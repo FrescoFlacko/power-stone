@@ -4,7 +4,7 @@
 typedef struct { int w[3]; } Stk3;
 struct o24_float { char p[0x24]; float v; };
 struct o719E_short { char p[0x719E]; short v; };
-int FUN_0c0a3d5c(int, int);
+int snd_play_floor_impact_se(int, int);
 int fx_spawn_double_ring(int, int, Stk3);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
@@ -43,7 +43,7 @@ int pl_valgas_special_id5(int a4)
         { struct mv3 { int w[3]; }; *(struct mv3 *)(((int)stk + 0)) = *(struct mv3 *)(((*(int *)((a4 + 0x1C))) + 0x20)); }
         *(float *)(((int)stk + 4)) = ((*(float *)(((int)stk + 4))) + (*(float *)0xC08A058));
         fx_spawn_double_ring((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x3))), ((int)stk + 0), *(Stk3 *)(((int)stk + 0)));
-        t28 = (FUN_0c0a3d5c(((-(*(signed char *)((a4 + 0x3)))) + 0x1), (*(signed char *)((a4 + 0x27C)))));
+        t28 = (snd_play_floor_impact_se(((-(*(signed char *)((a4 + 0x3)))) + 0x1), (*(signed char *)((a4 + 0x27C)))));
     }
     return t28;
 }

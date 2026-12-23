@@ -1,13 +1,19 @@
 /* attract/demo screen objects (bank SYUKYAKU/DEMO COMN) (0c028524-0c028a4c) */
 
-typedef struct { int x, y, z; } vec3_int_triple;
-typedef struct { float x, y, z; } vec3f;
-typedef struct { int x, y, z; } vec3i;
+typedef struct {
+    int x, y, z;
+} vec3_int_triple;
+typedef struct {
+    float x, y, z;
+} vec3f;
+typedef struct {
+    int x, y, z;
+} vec3i;
 extern void math_vec3_sub(vec3f *, vec3f *, vec3f *);
 extern void math_vec3i_sub(vec3i *, vec3i *, vec3i *);
 extern void math_vec3_add(vec3f *, vec3f *, vec3f *);
 extern void math_vec3i_add(vec3i *, vec3i *, vec3i *);
-extern void FUN_0c02a9bc(float);
+extern void demo_spawn_falling_petal(float);
 extern int obj_destroy(void *);
 #define ST (*(signed char *)(obj + 8))
 #define S236 (*(short *)(obj + 236))
@@ -66,12 +72,14 @@ void demo_tick_keyframe_mover(char *obj)
         }
         duration = (float)S236;
         key_idx = S238;
-        math_vec3_sub((vec3f *)(sub + 40), (vec3f *)(ROW(key_idx) + 8), (vec3f *)(ROW(key_idx - 1) + 8));
+        math_vec3_sub((vec3f *)(sub + 40), (vec3f *)(ROW(key_idx) + 8),
+                      (vec3f *)(ROW(key_idx - 1) + 8));
         PF(40) = PF(40) / duration;
         PF(44) = PF(44) / duration;
         PF(48) = PF(48) / duration;
         key_idx = S238;
-        math_vec3i_sub((vec3i *)(sub + 52), (vec3i *)(ROW(key_idx) + 20), (vec3i *)(ROW(key_idx - 1) + 20));
+        math_vec3i_sub((vec3i *)(sub + 52), (vec3i *)(ROW(key_idx) + 20),
+                       (vec3i *)(ROW(key_idx - 1) + 20));
         *(int *)(sub + 52) = (int)((float)*(int *)(sub + 52) / duration);
         *(int *)(sub + 56) = (int)((float)*(int *)(sub + 56) / duration);
         *(int *)(sub + 60) = (int)((float)*(int *)(sub + 60) / duration);
@@ -113,7 +121,7 @@ void demo_tick_keyframe_mover(char *obj)
     }
     if (*(int *)(ROW(S238) + 4) & 128) {
         if (!(S242 & 2)) {
-            FUN_0c02a9bc(PF(8) + -200.0f);
+            demo_spawn_falling_petal(PF(8) + -200.0f);
         }
     }
     PF(152) = PF(28);

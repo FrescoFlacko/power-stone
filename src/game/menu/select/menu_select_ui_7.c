@@ -2,27 +2,37 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_csel_ssel[];
-typedef struct { int a, b, c; } vec12;
+typedef struct {
+    int a, b, c;
+} vec12;
 extern char *obj_create(int, int, int, int);
 void obj_destroy(char *e, int a);
-void FUN_0c0623a6(char *model, void *table, int kind);
-typedef struct { float x, y, z; } VEC3;
+void obj_part_set_model_with_pose(char *model, void *table, int kind);
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define G ((signed char *)0x0C7F302C)
-#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i) * 4))
+#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i)*4))
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
-#define REC ((signed char *)0x0C7F2DF0 + (unsigned char)((unsigned short)(G[69] + 255) * (unsigned short)120))
-typedef struct { int x, y, z; } Vec12;
-struct V3 { float x, y, z; };
+#define REC                      \
+    ((signed char *)0x0C7F2DF0 + \
+     (unsigned char)((unsigned short)(G[69] + 255) * (unsigned short)120))
+typedef struct {
+    int x, y, z;
+} Vec12;
+struct V3 {
+    float x, y, z;
+};
 struct Sub {
-    char field_00;
+    char active;
     char pad_01;
-    short field_02;
+    short flags;
     float screen_x, screen_y;
     char pad_0c[20 - 12];
-    int field_14;
+    int rot_y;
     char pad_18[28 - 24];
     float scale_x, scale_y, scale_z;
     struct V3 rec;
@@ -36,7 +46,9 @@ struct Obj {
     struct Sub *sub[8];
 };
 void obj_part_set_model(struct Sub *dst, int tbl, int type);
-typedef struct { int w0, w1, w2; } vec3i;
+typedef struct {
+    int w0, w1, w2;
+} vec3i;
 extern void menu_ui_task_24(void);
 
 void menu_ui_spawn_23(int arg)
@@ -56,7 +68,12 @@ void menu_ui_spawn_23(int arg)
 
 void menu_ui_task_23(char *e)
 {
-    struct { int i; int k; VEC3 scale; VEC3 base; } s;
+    struct {
+        int i;
+        int k;
+        VEC3 scale;
+        VEC3 base;
+    } s;
     int i, j;
     float *t;
     signed char m;
@@ -77,7 +94,7 @@ void menu_ui_task_23(char *e)
         B(e, 5) = 25;
         for (s.i = 0; s.i < 8; s.i++) {
             s.k = s.i * 4;
-            FUN_0c0623a6(MDL(e, s.i), (void *)g_res_csel_ssel, 0);
+            obj_part_set_model_with_pose(MDL(e, s.i), (void *)g_res_csel_ssel, 0);
             H(MDL(e, s.i), 2) = 15;
             *(VEC3 *)(MDL(e, s.i) + 28) = s.scale;
             t = (float *)((char *)0x0C152970 + (unsigned char)(s.i * 12));
@@ -85,11 +102,11 @@ void menu_ui_task_23(char *e)
             F(MDL(e, s.i), 8) = t[1] + 650.0f;
             F(MDL(e, s.i), 12) = t[2];
         }
-        FUN_0c0623a6(MDL(e, 8), (void *)g_res_csel_ssel, 8);
+        obj_part_set_model_with_pose(MDL(e, 8), (void *)g_res_csel_ssel, 8);
         H(MDL(e, 8), 2) = 47;
         *(VEC3 *)(MDL(e, 8) + 28) = s.scale;
         F(MDL(e, 8), 8) = F(MDL(e, 8), 8) + 650.0f;
-        FUN_0c0623a6(MDL(e, 9), (void *)g_res_csel_ssel, 9);
+        obj_part_set_model_with_pose(MDL(e, 9), (void *)g_res_csel_ssel, 9);
         H(MDL(e, 9), 2) = 15;
         *(VEC3 *)(MDL(e, 9) + 28) = s.scale;
         F(MDL(e, 9), 4) = -485.0f;
@@ -237,12 +254,12 @@ void menu_ui_setup_subobject(struct Obj *obj, int n, int flag)
     else
         type = *(signed char *)(0xC152C2C + n * 16) + obj->kind4;
     obj_part_set_model(obj->sub[n], ((int)g_res_csel_ssel), type);
-    obj->sub[n]->field_00 = 1;
-    obj->sub[n]->field_02 = 287;
+    obj->sub[n]->active = 1;
+    obj->sub[n]->flags = 287;
     obj->sub[n]->rec = *(struct V3 *)(0xC152C20 + n * 16);
     if (n == 2) {
         obj->sub[n]->rec.x = obj->sub[n]->rec.x * (float)(flag != 0 ? -1 : 1);
-        obj->sub[n]->field_14 = flag != 0 ? 0x8000 : 0;
+        obj->sub[n]->rot_y = flag != 0 ? 0x8000 : 0;
     }
     sub_obj = obj->sub[n];
     sub_obj->screen_x = -(obj->size * sub_obj->rec.x * 1.0f) / 640.0f;

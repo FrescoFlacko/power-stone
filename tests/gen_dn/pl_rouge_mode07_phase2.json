@@ -1,0 +1,34 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 54 new instructions from 0C0817DE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000EC": "01"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 5 new instructions from 0C081856",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ]
+}

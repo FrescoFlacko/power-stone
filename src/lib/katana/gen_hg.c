@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_hg): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c0f9872(int);
+int kmiFlipVertexBuffer(int);
 struct o0_int { int v; };
 struct o0_uint { unsigned int v; };
 struct o10_int { char p[0x10]; int v; };
@@ -21,14 +21,14 @@ struct o50_uint { char p[0x50]; unsigned int v; };
 struct o54_uint { char p[0x54]; unsigned int v; };
 struct o8_int { char p[0x8]; int v; };
 struct oC_int { char p[0xC]; int v; };
-int FUN_0c0f5960(void);
-int FUN_0c0f99e0(void);
-int FUN_0c0fddbe(int, int, int);
-extern int FUN_0c108fe8();
+int kmiSetOpaqueDummy(void);
+int kmQueryFinishFlushVertexBuffer(void);
+int kmiMemCopy4(int, int, int);
+extern int kmiFatalErrorEntry();
 extern void _builtin_prefetch(void *);
-int FUN_0c0f61c0(void);
+int kmRender(void);
 
-int FUN_0c0f61c0(void)
+int kmRender(void)
 {
     int stk[22];
 
@@ -60,7 +60,7 @@ int FUN_0c0f61c0(void)
     if ((((((struct o0_int *)0xC817468)->v)) == 0)) goto L_C0F621C;
     if ((((((struct o8_int *)0xC817468)->v)) == 0)) goto L_C0F621C;
     if (((*(int *)0xC817184) == 0)) goto L_C0F621C;
-    FUN_0c0f5960();
+    kmiSetOpaqueDummy();
     L_C0F621C:;
     v0_0 = (((struct o18_int *)0xC8172FC)->v);
     *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x44);
@@ -92,7 +92,7 @@ int FUN_0c0f61c0(void)
     R9 = (0xF0FFFFFF);
     if ((((((struct o0_int *)0xC8172FC)->v)) == 0)) goto L_C0F62C2;
     if (((((((struct o0_int *)0xC8173D8)->v)) & 32) != 0)) goto L_C0F679C;
-    FUN_0c0f99e0();
+    kmQueryFinishFlushVertexBuffer();
     *(unsigned int *)(((int)stk + 0)) = v0_0;
     *(unsigned int *)(((int)stk + 4)) = (((int)stk + 0) + 0x10);
     L_C0F6B4E:;
@@ -106,7 +106,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F6B6A:;
     *(unsigned int *)((v0_7 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 8)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 8)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 8));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -132,7 +132,7 @@ int FUN_0c0f61c0(void)
     (((struct o4_uint *)0xC346FF4)->v) = v0_0;
     v0_0 = (((struct o0_int *)0xC346FF4)->v);
     (((struct o0_uint *)0xC346FF4)->v) = ((v0_0 + 0x1) & 0x1);
-    FUN_0c0f9872(((v0_0 + 0x1) & 0x1));
+    kmiFlipVertexBuffer(((v0_0 + 0x1) & 0x1));
     return 0x0;
     L_C0F6BD8:;
     if (((unsigned int)(*(int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 8)))))) + 0x0))) > (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F6BEC;
@@ -144,8 +144,8 @@ int FUN_0c0f61c0(void)
     v0_6 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = ((((int)stk + 0) + 0x44) + (v0_1 << 2));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((((int)stk + 0) + 0x44) + (v0_1 << 2)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((((int)stk + 0) + 0x44) + (v0_1 << 2)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (v0_1 << 2)))) + 0x0)) = 0x20;
     L_C0F6C46:;
     v0_6 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -154,8 +154,8 @@ int FUN_0c0f61c0(void)
     v0_6 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = ((((int)stk + 0) + 0x44) + (v0_1 << 2));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((((int)stk + 0) + 0x44) + (v0_1 << 2)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((((int)stk + 0) + 0x44) + (v0_1 << 2)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (v0_1 << 2)))) + 0x0)) = 0x20;
     L_C0F6CA0:;
     v0_6 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -164,8 +164,8 @@ int FUN_0c0f61c0(void)
     v0_6 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F6CF8:;
     v0_6 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -174,8 +174,8 @@ int FUN_0c0f61c0(void)
     v0_6 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F6D88:;
     v0_6 = (int)(v0_1 + 0x1) >= (int)v0_5;
@@ -189,15 +189,15 @@ int FUN_0c0f61c0(void)
     v0_6 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F6DEE:;
     v0_6 = (int)(v0_1 + 0x1) < (int)0x5;
     v0_1 = ((v0_1 + 0x1));
     if (v0_6) goto L_C0F6D98;
     L_C0F6DF6:;
-    v0_1 = ((int (*)(int, int, int, int))(FUN_0c108fe8))(0x2, R5, v0_3, v0_4);
+    v0_1 = ((int (*)(int, int, int, int))(kmiFatalErrorEntry))(0x2, R5, v0_3, v0_4);
     goto L_C0F6E10;
     L_C0F6DE6:;
     *(unsigned int *)(((*(int *)((v0_2 + (v0_1 << 2)))) + 0x0)) = v0_0;
@@ -237,7 +237,7 @@ int FUN_0c0f61c0(void)
     (((struct o4_uint *)0xFF000038)->v) = 0x10;
     *(unsigned int *)(((((int)stk + 0) + 0x10) + 0x0)) = ((R9 & (*(int *)(((((int)stk + 0) + 0x10) + 0x0)))) | (((((((struct o4_int *)0xC8173D8)->v)) & 0x7) << 16) << 8));
     v0_1 = *(int *)(((((((struct o4_int *)0xC8173D8)->v)) << 2) + (*(int *)((v0_6 + 0x0)))));
-    FUN_0c0fddbe(((v0_1 & 0x3FFFFFF) | 0xE0000000), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((v0_1 & 0x3FFFFFF) | 0xE0000000), (((int)stk + 0) + 0x10), 0x20);
     _builtin_prefetch((void *)((v0_1 & 0x3FFFFFF) | 0xE0000000));
     goto L_C0F6E10;
     L_C0F67C4:;
@@ -251,7 +251,7 @@ int FUN_0c0f61c0(void)
     v0_7 = ((v0_7 + 0x3));
     L_C0F67E8:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_7 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 8)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 8)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 8));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -272,8 +272,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_7 + 0x0)) = (((*(int *)((v0_7 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 8)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 8))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 8))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F68A6:;
     v0_7 = (v0_1 + 0x1) == ((((struct o4_int *)0xC8173D8)->v));
@@ -284,8 +284,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_7 + 0x0)) = (((*(int *)((v0_7 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 8)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 0)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 8)))))) + 0x0)) = 0x20;
     L_C0F690A:;
     v0_7 = (v0_1 + 0x1) == ((((struct o4_int *)0xC8173D8)->v));
@@ -296,8 +296,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_7 + 0x0)) = (((*(int *)((v0_7 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 8)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 8))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 8))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F69A8:;
     v0_7 = (v0_1 + 0x1) == ((((struct o4_int *)0xC8173D8)->v));
@@ -308,8 +308,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_7 + 0x0)) = (((*(int *)((v0_7 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 8)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 0)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 8)))))) + 0x0)) = 0x20;
     L_C0F6A0C:;
     v0_7 = (int)(v0_1 + 0x1) >= (int)v0_5;
@@ -324,15 +324,15 @@ int FUN_0c0f61c0(void)
     v0_5 = *(int *)(((int)stk + 4));
     *(unsigned int *)((v0_5 + 0x0)) = (((*(int *)((v0_5 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F6A7A:;
     v0_5 = (int)(v0_1 + 0x1) < (int)0x5;
     v0_1 = ((v0_1 + 0x1));
     if (v0_5) goto L_C0F6A1C;
     L_C0F6A82:;
-    v0_1 = ((int (*)(int, int, int, int))(FUN_0c108fe8))(0x2, R5, v0_3, v0_4);
+    v0_1 = ((int (*)(int, int, int, int))(kmiFatalErrorEntry))(0x2, R5, v0_3, v0_4);
     goto L_C0F6AA4;
     L_C0F6A72:;
     *(unsigned int *)(((*(int *)((v0_2 + (v0_1 << 2)))) + 0x0)) = v0_0;
@@ -364,7 +364,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F62F0:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 0));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -382,7 +382,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F633E:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 0));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -400,7 +400,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F638C:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 0));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -418,7 +418,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F63DA:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 0));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -442,7 +442,7 @@ int FUN_0c0f61c0(void)
     v0_8 = ((v0_8 + 0x3));
     L_C0F643A:;
     *(unsigned int *)((v0_9 + 0x0)) = (((v0_8 >> 1) >> 1) << 2);
-    FUN_0c0fddbe((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((v0_6 + 0x0))) + (*(int *)(((int)stk + 0)))))), 0xC15A9B0, 0x4);
     v0_7 = *(int *)(((int)stk + 0));
     v0_8 = *(int *)((v0_6 + 0x0));
     *(unsigned int *)((v0_8 + v0_7)) = ((*(int *)((v0_8 + v0_7))) + 0x20);
@@ -509,8 +509,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 4)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 0)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 4)))))) + 0x0)) = 0x20;
     L_C0F65FC:;
     v0_7 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -519,8 +519,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 4)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 0)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 0))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 4)))))) + 0x0)) = 0x20;
     L_C0F6648:;
     v0_7 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -529,8 +529,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 4)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F6694:;
     v0_7 = (((int)v0_5 << (int)(v0_1 + 0x1)) & (*(int *)0xC817420)) == 0;
@@ -539,8 +539,8 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 4)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F66E0:;
     v0_7 = (int)(v0_1 + 0x1) >= (int)v0_5;
@@ -554,14 +554,14 @@ int FUN_0c0f61c0(void)
     *(unsigned int *)((v0_6 + 0x0)) = (((*(int *)((v0_6 + 0x0))) & R9) | ((v0_1 << 16) << 8));
     *(unsigned int *)(((int)stk + 0)) = (v0_1 << 2);
     *(unsigned int *)(((int)stk + 4)) = ((v0_1 << 2) + (((int)stk + 0) + 0x44));
-    FUN_0c0fddbe((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
-    FUN_0c0fddbe(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
+    kmiMemCopy4((*(int *)(((*(int *)((((v0_1 << 2) + (((int)stk + 0) + 0x44)) + 0x0))) + 0x0))), (((int)stk + 0) + 0x10), 0x20);
+    kmiMemCopy4(((*(int *)(((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) + 0x0))) + 0x20), 0xC15A9B0, 0x4);
     *(unsigned int *)(((*(int *)((v0_2 + (*(int *)(((int)stk + 0)))))) + 0x0)) = 0x20;
     L_C0F673A:;
     v0_7 = (int)(v0_1 + 0x1) < (int)0x5;
     v0_1 = ((v0_1 + 0x1));
     if (v0_7) goto L_C0F66F0;
     L_C0F6742:;
-    v0_1 = ((int (*)(int, int, int, int))(FUN_0c108fe8))(0x2, R5, v0_3, v0_4);
+    v0_1 = ((int (*)(int, int, int, int))(kmiFatalErrorEntry))(0x2, R5, v0_3, v0_4);
     goto L_C0F6E10;
 }

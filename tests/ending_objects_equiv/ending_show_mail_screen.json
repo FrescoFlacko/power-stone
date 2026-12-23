@@ -884,6 +884,9 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 52 new instructions from 0C015114"
   }
  ],
  "holdout": [
@@ -1948,6 +1951,12 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C015126",
+   "poke": {
+    "0C7F302F": "01"
+   }
   }
  ]
 }

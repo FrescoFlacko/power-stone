@@ -63,7 +63,7 @@ float math_log2_float(int a4, int a5, int a6, int a7, float f4)
     return (t0 / (*(float *)0xC0DF898));
 }
 
-float FUN_0c0dfaf2(int a4, int a5, int a6, int a7)
+float math_sinh_angle16(int a4, int a5, int a6, int a7)
 {
     register float u0;
     register float u1;
@@ -126,7 +126,7 @@ float math_tan_reduce_quadrant(int a4, float f4)
     return (u1 / (1.0f - u0));
 }
 
-float FUN_0c0dfd72(int a4, int a5, int a6, int a7)
+float math_tanh_angle16(int a4, int a5, int a6, int a7)
 {
     register float u0;
     register float u1;

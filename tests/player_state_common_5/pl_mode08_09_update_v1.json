@@ -303,6 +303,16 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 13 new instructions from 0C065288",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00004": "09",
+    "0CA0719E": "25"
+   }
   }
  ],
  "holdout": [
@@ -987,6 +997,17 @@
     {
      "r0": "00000009",
      "fr0": "42C80000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C065276",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
     }
    ]
   }

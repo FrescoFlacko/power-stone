@@ -125,6 +125,12 @@
    "regs": {
     "r4": "00000005"
    }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0FE378",
+   "regs": {
+    "r4": "0CA00061"
+   }
   }
  ],
  "holdout": [

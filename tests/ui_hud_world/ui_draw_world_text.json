@@ -135,7 +135,7 @@
    "regs": {}
   },
   {
-   "about": "mode 0, not drawn (FUN_0c0555c4 says no), 1 chars",
+   "about": "mode 0, not drawn (game_is_battle_active says no), 1 chars",
    "regs": {
     "r4": "0C400000",
     "r5": "0C400100",

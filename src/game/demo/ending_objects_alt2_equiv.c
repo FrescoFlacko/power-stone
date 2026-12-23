@@ -2,25 +2,82 @@
 
 /* named globals (symbols.txt) */
 extern char g_game_substate[];
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_apply_accel(int);
 int obj_apply_velocity(int);
 int obj_destroy(int);
@@ -55,11 +112,14 @@ int ending_obj_update_t08(int a4)
                     t0 = 0x0;
                 } else {
                     t1 = (((struct o2E8_int *)(a4))->v);
-                    (((struct o1C_float *)(t1))->v) = (((((struct o1C_float *)(t1))->v)) + ((((struct o38_float *)(a4))->v)));
+                    (((struct o1C_float *)(t1))->v) =
+                        (((((struct o1C_float *)(t1))->v)) + ((((struct o38_float *)(a4))->v)));
                     t1 = (((struct o2E8_int *)(a4))->v);
-                    (((struct o20_float *)(t1))->v) = (((((struct o20_float *)(t1))->v)) + ((((struct o3C_float *)(a4))->v)));
+                    (((struct o20_float *)(t1))->v) =
+                        (((((struct o20_float *)(t1))->v)) + ((((struct o3C_float *)(a4))->v)));
                     t1 = (((struct o2E8_int *)(a4))->v);
-                    (((struct o24_float *)(t1))->v) = (((((struct o24_float *)(t1))->v)) + ((((struct o40_float *)(a4))->v)));
+                    (((struct o24_float *)(t1))->v) =
+                        (((((struct o24_float *)(t1))->v)) + ((((struct o40_float *)(a4))->v)));
                     obj_apply_accel(a4);
                     t1 = (((struct oEC_short *)(a4))->v);
                     (((struct oEC_ushort *)(a4))->v) = (t1 - 1);
@@ -131,10 +191,12 @@ int ending_obj_update_t08(int a4)
     }
     t0 = (((struct o2E0_int *)(a4))->v);
     *(unsigned int *)((t0 + 0x14)) = ((*(int *)((t0 + 0x14))) - 182);
-    t0 = math_atan2_angle16(t1, ((-((((struct o28_float *)(a4))->v))) + 640.0f), ((-((((struct o24_float *)(a4))->v))) + 0.0f));
+    t0 = math_atan2_angle16(t1, ((-((((struct o28_float *)(a4))->v))) + 640.0f),
+                            ((-((((struct o24_float *)(a4))->v))) + 0.0f));
     (((struct o8_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((math_cos_angle16(t0)) * 40.0f);
     (((struct oC_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((math_sin_angle16(t0)) * 40.0f);
-    *(unsigned char *)((((((struct o2E4_int *)(a4))->v)) + 0x0)) = ((((((((struct oF2_short *)(a4))->v)) & 2) == 0)) ? 1 : 0);
+    *(unsigned char *)((((((struct o2E4_int *)(a4))->v)) + 0x0)) =
+        ((((((((struct oF2_short *)(a4))->v)) & 2) == 0)) ? 1 : 0);
     t0 = (int)((int)((((struct oF2_short *)(a4))->v)) % (int)0x8);
     switch (t0) {
     case 0:

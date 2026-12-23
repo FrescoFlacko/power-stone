@@ -3,14 +3,14 @@
 struct o0_uint { unsigned int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
 struct o8_uint { char p[0x8]; unsigned int v; };
-extern int FUN_0c0ddc70();
+extern int nl_texture_size_code();
 struct o0_int { int v; };
 struct o4_int { char p[0x4]; int v; };
 int kmFreeTexture(int);
 
 int nl_texture_surface_words(int a4, int a5, int a6, int a7);
 
-int FUN_0c0ddd40(int a4, int a5)
+int nl_texture_surfaces_init(int a4, int a5)
 {
     register int t2;
     register int t0;
@@ -46,8 +46,8 @@ int nl_texture_surface_words(int a4, int a5, int a6, int a7)
     register int t9;
     register int t10;
 
-    t1 = ((int (*)(int, int, int, int))(FUN_0c0ddc70))((*(int *)((a4 + 0xC))), a5, a6, a7);
-    *(unsigned int *)((a4 + 0x30)) = ((((t1 << 2) << 1) & 0xFFFFFFF8) | (((int (*)(int))(FUN_0c0ddc70))((*(int *)((a4 + 0x10))))));
+    t1 = ((int (*)(int, int, int, int))(nl_texture_size_code))((*(int *)((a4 + 0xC))), a5, a6, a7);
+    *(unsigned int *)((a4 + 0x30)) = ((((t1 << 2) << 1) & 0xFFFFFFF8) | (((int (*)(int))(nl_texture_size_code))((*(int *)((a4 + 0x10))))));
     t5 = *(int *)((a4 + 0x18));
     t9 = ((0x1 & t5) & 0x1);
     t10 = *(int *)((a4 + 0x1C));
@@ -68,7 +68,7 @@ void nl_texture_slot_finish(int a4, int a5, int a6, int a7)
     *(unsigned int *)((((a4 * 0x3C) + t0) + 0x34)) = ((((struct o4_int *)0xC7F8800)->v));
 }
 
-int FUN_0c0dde30(void)
+int nl_texture_surfaces_free_all(void)
 {
     int t0;
     register int t1;

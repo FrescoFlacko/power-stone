@@ -398,6 +398,28 @@
    "regs": {
     "r4": "0C800000"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C105170",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "f00c",
+    "0CF00000": "ff",
+    "0CF00008": "ff"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C105180",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "f00c",
+    "0CF00000": "ff07",
+    "0CF00008": "ff07"
+   }
   }
  ],
  "holdout": [
@@ -795,6 +817,28 @@
    },
    "regs": {
     "r4": "0C800000"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C10517A",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "f00c",
+    "0CF00000": "ff03",
+    "0CF00008": "ff03"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C105176",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "f00c",
+    "0CF00000": "ff01",
+    "0CF00008": "ff01"
    }
   }
  ]

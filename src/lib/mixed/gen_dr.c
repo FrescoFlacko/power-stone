@@ -3,7 +3,7 @@
 
 int kmiWriteRegister(int, int);
 int kmi_set_system_config(int, ...);
-int FUN_0c10bce0(void);
+int kmiResetBoard(void);
 struct o0_int { int v; };
 struct o10_float { char p[0x10]; float v; };
 struct o10_int { char p[0x10]; int v; };
@@ -65,55 +65,55 @@ struct o0_uint { unsigned int v; };
 struct o20_int { char p[0x20]; int v; };
 int math_dir_xz_normalized(int, float, float, float, float);
 float math_interval_overlap(float, float, float, float);
-int FUN_0c02b884(int);
+int title_wave_overlay_model(int);
 int fx_scroll_model_uv(int);
 int ui_draw_text_stub(int, int, float, float, float, float);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_start_motion(int, int, int);
 int pl_change_state(int, int, int, int);
 int snd_play_side_se(int, int);
 int snd_play_stage_obj_se(int, int, int);
-float FUN_0c0d5bc0(void);
+float ui_get_text_y_offset(void);
 int cam_set_shake_ramp(int, int);
 float math_signed_sqrt(float);
 int nlTranslateV(int);
-float FUN_0c0e2220(int, int);
+float math_vec3_dot(int, int);
 int _modls(void);
 int _quick_odd_mvn(void);
-int FUN_0c0fae0e(int, int, int, int);
-int FUN_0c0fb4e0(void);
-int FUN_0c10c280(int, int, int, int);
+int kmiDiscardRenderPipeline(int, int, int, int);
+int kmi_display_registers_commit(void);
+int kmiFBControl(int, int, int, int);
 extern void _builtin_ftrv(float *, float *);
 extern void _builtin_prefetch(void *);
 int nlMultiMatrix(int);
 int sprintf(int, int, ...);
-int FUN_0c0d6874(int a4, int a5, int a6, int a7);
-int FUN_0c0fb820(int a4, int a5, int a6, int a7);
+int name_entry_draw(int a4, int a5, int a6, int a7);
+int kmChangeDisplayFilterMode(int a4, int a5, int a6, int a7);
 int fx_spawn_burst_sprites(int a4);
 int stage_gimmick_19_spawn(int a4);
-int FUN_0c0e17d0(int a4, int a5, int a6);
-float FUN_0c0ef980(int a4);
-int fx_spawn_034530(int a4);
-int fx_spawn_039424(int a4);
-int FUN_0c03a12c(int a4, int a5, int a6);
+int nl_matrix_project_plane_along_ray(int a4, int a5, int a6);
+float nl_model_compute_env_map_uvs(int a4);
+int fx_spawn_ryoma_atk68_flash(int a4);
+int fx_spawn_ayame_part_chain(int a4);
+int fx_spawn_ayame_state22_petals(int a4, int a5, int a6);
 int menu_ui_task_03(int a4, int a5, int a6, int a7);
 int stage_gimmick_08_spawn(void);
 int snd_bank_place(int a4, int a5, int a6, int a7);
-int FUN_0c0a703e(int a4, int a5, int a6, int a7);
-int FUN_0c018b96(int a4, int a5);
-int FUN_0c025332(int a4, int a5, int a6);
-int FUN_0c043384(int a4, int a5, int a6, int a7);
+int menu_ui_task_char_select_model2(int a4, int a5, int a6, int a7);
+int keycfg_spawn_pad_model_type_a(int a4, int a5);
+int hit_sphere_vs_cylinder_push(int a4, int a5, int a6);
+int fx_tick_burst_single_smoke(int a4, int a5, int a6, int a7);
 int fx_update_03(int a4, int a5, int a6, int a7);
-int FUN_0c020d20(int a4, int a5);
-int FUN_0c02ba14(int a4);
+int conv_s16x24_to_f32(int a4, int a5);
+int title_tick_overlay(int a4);
 int pl_hitreact_24_update(int a4, int a5, int a6, int a7);
 
-int FUN_0c0fb820(int a4, int a5, int a6, int a7)
+int kmChangeDisplayFilterMode(int a4, int a5, int a6, int a7)
 {
     int stk[12];
     register int t8;
@@ -134,7 +134,7 @@ int FUN_0c0fb820(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((((int)stk + 16) + 0x8) + 0xC)) = ((((struct oC_int *)0xC15AAD4)->v));
     *(unsigned int *)(((((int)stk + 16) + 0x8) + 0x10)) = ((((struct o10_int *)0xC15AAD4)->v));
     *(unsigned int *)(((((int)stk + 16) + 0x8) + 0x14)) = ((((struct o14_int *)0xC15AAD4)->v));
-    FUN_0c0fae0e(a4, a5, a6, a7);
+    kmiDiscardRenderPipeline(a4, a5, a6, a7);
     t8 = 0x0;
     if ((*(int *)(((int)stk + 20))) != 0) {
         t8 = 0x1;
@@ -171,12 +171,12 @@ int FUN_0c0fb820(int a4, int a5, int a6, int a7)
     }
     *(int *)((int)stk + 12) = (t8);
     *(int *)((int)stk + 8) = (t11);
-    FUN_0c10c280(t30, t31, ((((struct o4_int *)0xC816FE4)->v)), t32);
-    FUN_0c0fb4e0();
+    kmiFBControl(t30, t31, ((((struct o4_int *)0xC816FE4)->v)), t32);
+    kmi_display_registers_commit();
     kmiWriteRegister(0x44, (((((struct o20_int *)0xC817260)->v)) & 0xFFFFFFFE));
     kmiWriteRegister(0xE8, (*(int *)0xC8172BC));
     kmiWriteRegister(0x44, ((((struct o20_int *)0xC817260)->v)));
-    FUN_0c10bce0();
+    kmiResetBoard();
     *(int *)((int)stk + 4) = 0x0;
     t49 = (*(int *)0xC817028);
     *(int *)((int)stk + 0) = t49;
@@ -195,7 +195,7 @@ int FUN_0c0fb820(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c0e17d0(int a4, int a5, int a6)
+int nl_matrix_project_plane_along_ray(int a4, int a5, int a6)
 {
     int stk[19];
     register float u6;
@@ -247,7 +247,7 @@ int FUN_0c0e17d0(int a4, int a5, int a6)
     *(float *)(((int)stk + 48)) = (-(((((struct o4_float *)(((int)stk + 0)))->v)) * u32));
     u34 = (u28 * (1.0f / u13));
     *(float *)(((int)stk + 52)) = (((-(((((struct o8_float *)(((int)stk + 0)))->v)) * u34))) + 1.0f);
-    t36 = FUN_0c0e2220(a4, (a4 + 0xC));
+    t36 = math_vec3_dot(a4, (a4 + 0xC));
     u38 = (t36 * (1.0f / u13));
     *(float *)(((int)stk + 60)) = ((*(float *)((((int)stk + 0) + 0x0))) * u38);
     u40 = (t36 * (1.0f / u13));
@@ -262,7 +262,7 @@ int FUN_0c0e17d0(int a4, int a5, int a6)
     return (nlTranslateV(a5));
 }
 
-float FUN_0c0ef980(int a4)
+float nl_model_compute_env_map_uvs(int a4)
 {
     float u38;
     float u83;

@@ -1,6 +1,8 @@
 /* AI script opcode handlers (table 0C32D7F8); consecutive rows are one module game_ai (0c04fc9e-0c04fed8) */
 
-typedef struct { float x, y, z; } vec3f;
+typedef struct {
+    float x, y, z;
+} vec3f;
 extern signed char g_stage_id;
 extern vec3f *g_ai_stage_pos_tbl[];
 extern unsigned char g_ai_cur_slot;

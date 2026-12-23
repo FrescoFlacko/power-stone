@@ -1,18 +1,33 @@
 /* stage placement records: spawners and update/mode handlers for record types 1 2 3 4 8 11 12 and debris (0c0ace1c-0c0ad15c) */
 
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int);
 int math_rand_next(void);
 int math_vec3_normalize_fast(int);
 int _modls(void);
 int _quick_odd_mvn(void);
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
 
 
-int FUN_0c0acf90(int a4)
+int fx_update_debris_sprites(int a4)
 {
     int stk[1];
     register int t1;
@@ -115,7 +130,12 @@ int FUN_0c0acf90(int a4)
         u29 = ((((struct o30_float *)(t27))->v));
         u29 = (u29 * 20.0f);
         (((struct o30_float *)(t27))->v) = u29;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t23) = *(struct mv3 *)((0xC339ED8)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t23) = *(struct mv3 *)((0xC339ED8));
+        }
         t26 = (t26 + 0x1);
         *(unsigned int *)((t27 + 0x38)) = 0xE39;
     }

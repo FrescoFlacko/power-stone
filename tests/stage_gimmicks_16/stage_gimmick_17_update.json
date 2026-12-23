@@ -3,12 +3,113 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 51 new instructions from 0C0B0B3C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA002E2": "a50c",
+    "0CA002E6": "a60c",
+    "0CA002EA": "a70c",
+    "0CA002EE": "a80c",
+    "0CA002F2": "a90c",
+    "0CA50028": "04",
+    "0CA5002E": "803f"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  },
+  {
+   "about": "directed: 22 new instructions from 0C0B0BF6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA002E2": "a50c",
+    "0CA002E6": "a60c",
+    "0CA002EA": "a70c",
+    "0CA002EE": "a80c",
+    "0CA002F2": "a90c",
+    "0CA50028": "04",
+    "0CA5002E": "803f",
+    "0CA60038": "01",
+    "0CA70028": "01"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0B0B9E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0CA002E2": "a50c",
+    "0CA002E6": "a60c",
+    "0CA002EA": "a70c",
+    "0CA002EE": "a80c",
+    "0CA002F2": "a90c"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0B0BE4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA002E2": "a50c",
+    "0CA002E6": "a60c",
+    "0CA002EA": "a70c",
+    "0CA002EE": "a80c",
+    "0CA002F2": "a90c",
+    "0CA50028": "04",
+    "0CA5002E": "803f",
+    "0CA60038": "01",
+    "0CA70028": "ffffffff"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
   }
  ]
 }

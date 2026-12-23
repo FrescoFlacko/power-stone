@@ -797,6 +797,20 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 69 new instructions from 0C077AC4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C494D1E": "4843"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

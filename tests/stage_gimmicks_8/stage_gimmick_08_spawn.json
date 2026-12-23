@@ -3,6 +3,24 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 116 new instructions from 0C0AF512",
+   "poke": {
+    "0CA102E2": "a20c",
+    "0CA102E6": "a30c",
+    "0CA102EA": "a40c",
+    "0CA102EE": "a50c",
+    "0CA102F2": "a60c",
+    "0CA102F6": "a70c",
+    "0CA102FA": "a80c",
+    "0CA102FE": "a90c"
+   },
+   "calls": [
+    {
+     "r0": "0CA10000"
+    }
+   ]
   }
  ],
  "holdout": [

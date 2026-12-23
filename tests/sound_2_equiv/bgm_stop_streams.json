@@ -38,7 +38,30 @@
     }
    ],
    "steps": 2000000
+  },
+  {
+   "about": "directed: 8 new instructions from 0C0A2F8A",
+   "poke": {
+    "0C494048": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
- "holdout": []
+ "holdout": [
+  {
+   "about": "directed: 11 new instructions from 0C0A2FA2",
+   "poke": {
+    "0C49404C": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ]
 }

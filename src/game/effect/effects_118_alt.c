@@ -4,9 +4,9 @@
 extern char g_res_kyoutsuu[];
 int fx_init_perturbed_rows(int);
 int obj_destroy(int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 
-void fx_tick_0492a4(char *obj)
+void fx_tick_perturbed_rows(char *obj)
 {
     char **child_list;
     char *child;
@@ -49,11 +49,12 @@ void fx_tick_0492a4(char *obj)
                     bytes[1] = 0;
                     fx_init_perturbed_rows((int)child);
                 } else {
-                    FUN_0c06231c((int)child, ((int)g_res_kyoutsuu), bytes[1] + 0x21);
+                    obj_part_change_model((int)child, ((int)g_res_kyoutsuu), bytes[1] + 0x21);
                 }
             }
             if (child[0] != 0 && bytes[1] >= 12) {
-                *(float *)(child + 0x40) = ((float)bytes[0] + 3.0f * (-(float)bytes[1] + 15.0f)) / 12.0f;
+                *(float *)(child + 0x40) =
+                    ((float)bytes[0] + 3.0f * (-(float)bytes[1] + 15.0f)) / 12.0f;
             }
         }
         break;

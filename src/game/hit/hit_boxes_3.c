@@ -1,12 +1,27 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c022634-0c0228ac) */
 
-struct o10_float { char p[0x10]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_interval_overlap(float, float, float, float);
 float math_signed_sqrt(float);
-struct o14_float { char p[0x14]; float v; };
+struct o14_float {
+    char p[0x14];
+    float v;
+};
 
 int hit_cylinders_overlap(int a4, int a5, int a6, int a7)
 {
@@ -41,7 +56,7 @@ int hit_cylinders_overlap(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c0226da(int a4, int a5, int a6, int a7)
+int hit_box_cylinder_overlap(int a4, int a5, int a6, int a7)
 {
     int stk[7];
     register float u0;
@@ -90,15 +105,18 @@ int FUN_0c0226da(int a4, int a5, int a6, int a7)
     *(float *)(((int)stk + 0)) = u15;
     u16 = (((struct o10_float *)(a6))->v);
     *(float *)(((int)stk + 4)) = u16;
-    (((struct o4_float *)((((int)stk + 0) + 0x10)))->v) = (math_interval_overlap((u16 + (*(float *)(((int)stk + 0)))), (u15 - u16), (u13 + u14), (u12 - u13)));
+    (((struct o4_float *)((((int)stk + 0) + 0x10)))->v) = (math_interval_overlap(
+        (u16 + (*(float *)(((int)stk + 0)))), (u15 - u16), (u13 + u14), (u12 - u13)));
     t22 = 0x0;
-    if (!(0.0f > ((((struct o10_float *)(((int)stk + 0)))->v))) && ((u20 = (((struct o8_float *)((((int)stk + 0) + 0x10)))->v), !(0.0f > u20)) && (u21 = (((struct o4_float *)((((int)stk + 0) + 0x10)))->v), !(0.0f > u21)))) {
+    if (!(0.0f > ((((struct o10_float *)(((int)stk + 0)))->v))) &&
+        ((u20 = (((struct o8_float *)((((int)stk + 0) + 0x10)))->v), !(0.0f > u20)) &&
+         (u21 = (((struct o4_float *)((((int)stk + 0) + 0x10)))->v), !(0.0f > u21)))) {
         t22 = 0x1;
     }
     return t22;
 }
 
-int FUN_0c02279a(int a4, int a5, int a6, int a7)
+int hit_spheres_overlap(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register float u0;
@@ -131,7 +149,7 @@ int FUN_0c02279a(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c02280e(int a4, int a5, int a6, int a7)
+int hit_box_sphere_overlap(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     register float u0;
@@ -179,7 +197,9 @@ int FUN_0c02280e(int a4, int a5, int a6, int a7)
         u16 = (u15 - u14);
     }
     (((struct o4_float *)(((int)stk + 0)))->v) = ((u13 + u12) - u16);
-    if (!(0.0f > (*(float *)((((int)stk + 0) + 0x0)))) && ((u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(0.0f > u19)) && (u20 = (((struct o4_float *)(((int)stk + 0)))->v), !(0.0f > u20)))) {
+    if (!(0.0f > (*(float *)((((int)stk + 0) + 0x0)))) &&
+        ((u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(0.0f > u19)) &&
+         (u20 = (((struct o4_float *)(((int)stk + 0)))->v), !(0.0f > u20)))) {
         return 0x1;
     }
     return 0x0;

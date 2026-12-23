@@ -2,71 +2,99 @@
 
 /* named globals (symbols.txt) */
 int stage_point_in_box(int a4, int a5, int a6, int a7);
-int FUN_0c025d72(int a4, int a5, int a6, int a7);
-int FUN_0c025a0e(int a4, int a5, int a6, int a7);
+int hit_lists_record_overlap(int a4, int a5, int a6, int a7);
+int hit_lists_push_apart(int a4, int a5, int a6, int a7);
 extern char g_obj_list_heads[];
-struct o2A8_uchar { char p[0x2A8]; unsigned char v; };
-int FUN_0c0246b2(int);
-float FUN_0c02649a(int, int);
+struct o2A8_uchar {
+    char p[0x2A8];
+    unsigned char v;
+};
+int hit_refresh_body_volume(int);
+float hit_get_body_top_or_bottom(int, int);
 int hit_list_calc_displacement(int);
-extern int FUN_0c0235ca(int, int);
-extern int FUN_0c0235ce(int, int);
-extern int FUN_0c023680(int, int);
-extern int FUN_0c02374e(int, int);
-extern int FUN_0c02380c(int, int);
-extern int FUN_0c0238be(int, int);
-extern int FUN_0c0239b6(int, int);
-extern int FUN_0c023a52(int, int);
-extern int FUN_0c023b22(int, int);
+extern int hit_side_sphere_sphere(int, int);
+extern int hit_side_sphere_cylinder(int, int);
+extern int hit_side_sphere_box(int, int);
+extern int hit_side_cylinder_sphere(int, int);
+extern int hit_side_cylinder_cylinder(int, int);
+extern int hit_side_cylinder_box(int, int);
+extern int hit_side_box_sphere(int, int);
+extern int hit_side_box_cylinder(int, int);
+extern int hit_side_box_box(int, int);
 int conv_s16x6_to_f32(int, int);
 int conv_s16x5_to_f32(int, int);
 int conv_s16x4_to_f32(int, int);
 int hit_load_box_world(int, int, int);
 int hit_load_cylinder_world(int, int, int);
 int hit_load_sphere_world(int, int, int);
-struct o10_float { char p[0x10]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int _quick_evn_mvn(int, int);
 int _quick_odd_mvn(int, int);
-struct float_rec16 { float vals[4]; };
-struct float_rec20 { float vals[5]; };
-struct float_rec24 { float vals[6]; };
+struct float_rec16 {
+    float vals[4];
+};
+struct float_rec20 {
+    float vals[5];
+};
+struct float_rec24 {
+    float vals[6];
+};
 int hit_find_part_entry(int, int, int, int);
 int hit_get_sphere_entry(int, int, int);
 int hit_get_cylinder_entry(int, int, int);
 int hit_get_box_entry(int, int, int);
-struct o8_float { char p[0x8]; float v; };
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 float math_signed_sqrt(float);
 /* hit_test_part_vs_slot takes a fifth argument, the slot record, that the SH-4 passes on the stack (the callers store it at stk[0], the
    outgoing word, just before the call). On the host it travels in a register, so it has to be named in the call. */
 #ifdef NATIVE_PORT
 int hit_test_part_vs_slot(int, int, int, int, int);
-#define CALL_FUN_0c026076(a, b, c, d) hit_test_part_vs_slot(a, b, c, d, *(int *)((int)stk + 0))
+#define CALL_hit_test_part_vs_slot(a, b, c, d) hit_test_part_vs_slot(a, b, c, d, *(int *)((int)stk + 0))
 #else
 int hit_test_part_vs_slot(int, int, int, int);
-#define CALL_FUN_0c026076(a, b, c, d) hit_test_part_vs_slot(a, b, c, d)
+#define CALL_hit_test_part_vs_slot(a, b, c, d) hit_test_part_vs_slot(a, b, c, d)
 #endif
-struct o14_float { char p[0x14]; float v; };
+struct o14_float {
+    char p[0x14];
+    float v;
+};
 
 int hit_dispatch_shape_pair(int kind, int subkind, int arg_c, int arg_d);
 
-int FUN_0c025958(int a4, int a5)
+int hit_record_object_contact(int a4, int a5)
 {
     register int t0;
 
-    FUN_0c0246b2(a4);
-    FUN_0c0246b2(a5);
+    hit_refresh_body_volume(a4);
+    hit_refresh_body_volume(a5);
     if ((int)(*(signed char *)((a4 + 0x2A8))) < (int)0x5) {
-        *(unsigned char *)((((*(signed char *)((a4 + 0x2A8))) + (0x2A9 + a4)) + 0x0)) = (*(signed char *)((a5 + 0x248)));
-        *(unsigned int *)(((((*(signed char *)((a4 + 0x2A8))) << 2) + (0x280 + a4)) + 0x0)) = (0x264 + a5);
+        *(unsigned char *)((((*(signed char *)((a4 + 0x2A8))) + (0x2A9 + a4)) + 0x0)) =
+            (*(signed char *)((a5 + 0x248)));
+        *(unsigned int *)(((((*(signed char *)((a4 + 0x2A8))) << 2) + (0x280 + a4)) + 0x0)) =
+            (0x264 + a5);
         t0 = *(signed char *)((a4 + 0x2A8));
         (((struct o2A8_uchar *)(a4))->v) = (t0 + 0x1);
         *(unsigned int *)(((((signed char)((t0 + 0x1) - 1) << 2) + (0x294 + a4)) + 0x0)) = a5;
     }
     if ((int)(*(signed char *)((a5 + 0x2A8))) < (int)0x5) {
-        *(unsigned char *)((((*(signed char *)((a5 + 0x2A8))) + (0x2A9 + a5)) + 0x0)) = (*(signed char *)((a4 + 0x248)));
-        *(unsigned int *)(((((*(signed char *)((a5 + 0x2A8))) << 2) + (0x280 + a5)) + 0x0)) = (0x264 + a4);
+        *(unsigned char *)((((*(signed char *)((a5 + 0x2A8))) + (0x2A9 + a5)) + 0x0)) =
+            (*(signed char *)((a4 + 0x248)));
+        *(unsigned int *)(((((*(signed char *)((a5 + 0x2A8))) << 2) + (0x280 + a5)) + 0x0)) =
+            (0x264 + a4);
         t0 = *(signed char *)((a5 + 0x2A8));
         (((struct o2A8_uchar *)(a5))->v) = (t0 + 0x1);
         *(unsigned int *)(((((signed char)((t0 + 0x1) - 1) << 2) + (0x294 + a5)) + 0x0)) = a4;
@@ -74,7 +102,7 @@ int FUN_0c025958(int a4, int a5)
     return 0x2A8;
 }
 
-int FUN_0c0259ee(int a4, int a5)
+int hit_is_new_contact(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -95,10 +123,9 @@ int FUN_0c0259ee(int a4, int a5)
 }
 
 
-
 int hit_world_calc_displacement(void)
 {
-    hit_list_calc_displacement(0xC7E40C4);              /* the players, then the object classes' lists */
+    hit_list_calc_displacement(0xC7E40C4); /* the players, then the object classes' lists */
     hit_list_calc_displacement(*(int *)0xC7E4074);
     hit_list_calc_displacement(*(int *)0xC7E4078);
     hit_list_calc_displacement(*(int *)0xC7E407C);
@@ -111,39 +138,39 @@ int hit_dispatch_shape_pair(int kind, int subkind, int arg_c, int arg_d)
     case 0:
         switch (subkind & 15) {
         case 0:
-            kind = FUN_0c0235ca(arg_c, arg_d);
+            kind = hit_side_sphere_sphere(arg_c, arg_d);
             break;
         case 1:
-            kind = FUN_0c0235ce(arg_c, arg_d);
+            kind = hit_side_sphere_cylinder(arg_c, arg_d);
             break;
         case 2:
-            kind = FUN_0c023680(arg_c, arg_d);
+            kind = hit_side_sphere_box(arg_c, arg_d);
             break;
         }
         break;
     case 1:
         switch (subkind & 15) {
         case 0:
-            kind = FUN_0c02374e(arg_c, arg_d);
+            kind = hit_side_cylinder_sphere(arg_c, arg_d);
             break;
         case 1:
-            kind = FUN_0c02380c(arg_c, arg_d);
+            kind = hit_side_cylinder_cylinder(arg_c, arg_d);
             break;
         case 2:
-            kind = FUN_0c0238be(arg_c, arg_d);
+            kind = hit_side_cylinder_box(arg_c, arg_d);
             break;
         }
         break;
     case 2:
         switch (subkind & 15) {
         case 0:
-            kind = FUN_0c0239b6(arg_c, arg_d);
+            kind = hit_side_box_sphere(arg_c, arg_d);
             break;
         case 1:
-            kind = FUN_0c023a52(arg_c, arg_d);
+            kind = hit_side_box_cylinder(arg_c, arg_d);
             break;
         case 2:
-            kind = FUN_0c023b22(arg_c, arg_d);
+            kind = hit_side_box_box(arg_c, arg_d);
             break;
         }
         break;
@@ -151,12 +178,13 @@ int hit_dispatch_shape_pair(int kind, int subkind, int arg_c, int arg_d)
     return kind;
 }
 
-int FUN_0c026200(int a4, int a5)
+int hit_get_object_contact_side(int a4, int a5)
 {
-    return hit_dispatch_shape_pair((*(signed char *)((a4 + 0x248))), (*(signed char *)((a5 + 0x248))), (a4 + 0x24C), (a5 + 0x24C));
+    return hit_dispatch_shape_pair((*(signed char *)((a4 + 0x248))),
+                                   (*(signed char *)((a5 + 0x248))), (a4 + 0x24C), (a5 + 0x24C));
 }
 
-float FUN_0c026220(int a4, int a5, int a6)
+float hit_get_raw_volume_top(int a4, int a5, int a6)
 {
     int stk[15];
     register float u27;
@@ -186,7 +214,7 @@ float FUN_0c026220(int a4, int a5, int a6)
     return u27;
 }
 
-float FUN_0c02629e(int a4, int a5)
+float hit_get_volume_top(int a4, int a5)
 {
     int stk[15];
     register float u27;
@@ -197,23 +225,41 @@ float FUN_0c02629e(int a4, int a5)
         if (((signed char)a4 & 0xF) != 1) {
             if (((signed char)a4 & 0xF) != 2) {
             } else {
-                { struct mv6 { int w[6]; }; *(struct mv6 *)((((int)stk + 0) + 0x14)) = *(struct mv6 *)(a5); }
-                u7 = (((((struct o4_float *)((((int)stk + 0) + 0x14)))->v)) + ((((struct o10_float *)((((int)stk + 0) + 0x14)))->v)));
+                {
+                    struct mv6 {
+                        int w[6];
+                    };
+                    *(struct mv6 *)((((int)stk + 0) + 0x14)) = *(struct mv6 *)(a5);
+                }
+                u7 = (((((struct o4_float *)((((int)stk + 0) + 0x14)))->v)) +
+                      ((((struct o10_float *)((((int)stk + 0) + 0x14)))->v)));
             }
             u17 = u7;
         } else {
-            { struct mv5 { int w[5]; }; *(struct mv5 *)(((int)stk + 0)) = *(struct mv5 *)(a5); }
-            u17 = (((((struct o4_float *)(((int)stk + 0)))->v)) + ((((struct o10_float *)(((int)stk + 0)))->v)));
+            {
+                struct mv5 {
+                    int w[5];
+                };
+                *(struct mv5 *)(((int)stk + 0)) = *(struct mv5 *)(a5);
+            }
+            u17 = (((((struct o4_float *)(((int)stk + 0)))->v)) +
+                   ((((struct o10_float *)(((int)stk + 0)))->v)));
         }
         u27 = u17;
     } else {
-        { struct mv4 { int w[4]; }; *(struct mv4 *)((((int)stk + 0) + 0x2C)) = *(struct mv4 *)(a5); }
-        u27 = (((((struct o4_float *)((((int)stk + 0) + 0x2C)))->v)) + ((((struct oC_float *)((((int)stk + 0) + 0x2C)))->v)));
+        {
+            struct mv4 {
+                int w[4];
+            };
+            *(struct mv4 *)((((int)stk + 0) + 0x2C)) = *(struct mv4 *)(a5);
+        }
+        u27 = (((((struct o4_float *)((((int)stk + 0) + 0x2C)))->v)) +
+               ((((struct oC_float *)((((int)stk + 0) + 0x2C)))->v)));
     }
     return u27;
 }
 
-float FUN_0c0262f8(int a4)
+float hit_get_raw_cylinder_radius(int a4)
 {
     int stk[5];
 
@@ -221,7 +267,7 @@ float FUN_0c0262f8(int a4)
     return (*(float *)(((int)stk + 12)));
 }
 
-float FUN_0c026334(int a4, int a5, int a6)
+float hit_get_raw_volume_bottom(int a4, int a5, int a6)
 {
     int stk[15];
     register float u27;
@@ -251,7 +297,7 @@ float FUN_0c026334(int a4, int a5, int a6)
     return u27;
 }
 
-float FUN_0c0263b2(int selector, void *rec)
+float hit_get_volume_bottom(int selector, void *rec)
 {
     struct float_rec20 rec20;
     struct float_rec24 rec24;
@@ -275,7 +321,7 @@ float FUN_0c0263b2(int selector, void *rec)
     return diff;
 }
 
-int FUN_0c02642c(int a4, int a5)
+int hit_get_body_entry_and_kind(int a4, int a5)
 {
     int stk[15];
     register int t1;
@@ -286,28 +332,31 @@ int FUN_0c02642c(int a4, int a5)
     if ((t2 & 0xF) != 0) {
         if ((t2 & 0xF) != 1) {
             if ((t2 & 0xF) == 2) {
-                *(unsigned int *)((a4 + 0x0)) = (hit_get_box_entry(a5, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x14)));
+                *(unsigned int *)((a4 + 0x0)) =
+                    (hit_get_box_entry(a5, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x14)));
             }
         } else {
-            *(unsigned int *)((a4 + 0x0)) = (hit_get_cylinder_entry(a5, (*(short *)((t1 + 0x2))), ((int)stk + 0)));
+            *(unsigned int *)((a4 + 0x0)) =
+                (hit_get_cylinder_entry(a5, (*(short *)((t1 + 0x2))), ((int)stk + 0)));
         }
     } else {
-        *(unsigned int *)((a4 + 0x0)) = (hit_get_sphere_entry(a5, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x2C)));
+        *(unsigned int *)((a4 + 0x0)) =
+            (hit_get_sphere_entry(a5, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x2C)));
     }
     return (*(signed char *)((t1 + 0x1)));
 }
 
-float FUN_0c02651e(int a4)
+float hit_get_body_height(int a4)
 {
     register float t0;
     register float t1;
 
-    t0 = FUN_0c02649a(a4, 0x0);
-    t1 = FUN_0c02649a(a4, 0x1);
+    t0 = hit_get_body_top_or_bottom(a4, 0x0);
+    t1 = hit_get_body_top_or_bottom(a4, 0x1);
     return (t0 - t1);
 }
 
-int FUN_0c026554(int a4)
+int hit_has_any_contact(int a4)
 {
     if ((*(signed char *)((a4 + 0x2A8))) == 0) {
         if ((*(signed char *)((a4 + 0x2D8))) != 0) {
@@ -318,7 +367,7 @@ int FUN_0c026554(int a4)
     return 0x1;
 }
 
-int FUN_0c02656e(int a4, int a5)
+int hit_get_body_entry_and_shape(int a4, int a5)
 {
     int stk[15];
     register int t1;
@@ -329,18 +378,21 @@ int FUN_0c02656e(int a4, int a5)
     if ((t2 & 0xF) != 0) {
         if ((t2 & 0xF) != 1) {
             if ((t2 & 0xF) == 2) {
-                *(unsigned int *)((a5 + 0x0)) = (hit_get_box_entry(a4, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x14)));
+                *(unsigned int *)((a5 + 0x0)) =
+                    (hit_get_box_entry(a4, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x14)));
             }
         } else {
-            *(unsigned int *)((a5 + 0x0)) = (hit_get_cylinder_entry(a4, (*(short *)((t1 + 0x2))), ((int)stk + 0)));
+            *(unsigned int *)((a5 + 0x0)) =
+                (hit_get_cylinder_entry(a4, (*(short *)((t1 + 0x2))), ((int)stk + 0)));
         }
     } else {
-        *(unsigned int *)((a5 + 0x0)) = (hit_get_sphere_entry(a4, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x2C)));
+        *(unsigned int *)((a5 + 0x0)) =
+            (hit_get_sphere_entry(a4, (*(short *)((t1 + 0x2))), (((int)stk + 0) + 0x2C)));
     }
     return ((*(signed char *)((t1 + 0x1))) & 0xF);
 }
 
-int FUN_0c0265de(int a4)
+int hit_get_wall_contact_side(int a4)
 {
     int stk[16];
     register int t1;
@@ -383,7 +435,8 @@ int FUN_0c0265de(int a4)
         t23 = (t23 << 2);
         *(int *)((int)stk + 0) = ((*(int *)((((0x294 + a4) + t23) + 0x0))));
         t22 = (*(signed char *)((t1 + 0x1)));
-        t31 = CALL_FUN_0c026076(t22, (*(signed char *)((((0x2A9 + a4) + t24) + 0x0))), t19, (*(int *)((((0x280 + a4) + t23) + 0x0))));
+        t31 = CALL_hit_test_part_vs_slot(t22, (*(signed char *)((((0x2A9 + a4) + t24) + 0x0))), t19,
+                                (*(int *)((((0x280 + a4) + t23) + 0x0))));
         t22 = t31;
         if ((int)(signed char)t31 < (int)0x4) {
             t24 = (t24 + 0x1);
@@ -396,7 +449,9 @@ int FUN_0c0265de(int a4)
         if ((int)t32 >= (int)(*(signed char *)((a4 + 0x2D8)))) {
             return 0x0;
         }
-        t37 = hit_dispatch_shape_pair((*(signed char *)((t1 + 0x1))), (*(signed char *)((((0x2B8 + a4) + t32) + 0x0))), t19, (*(int *)((((t32 << 2) + (0x2C0 + a4)) + 0x0))));
+        t37 = hit_dispatch_shape_pair((*(signed char *)((t1 + 0x1))),
+                                      (*(signed char *)((((0x2B8 + a4) + t32) + 0x0))), t19,
+                                      (*(int *)((((t32 << 2) + (0x2C0 + a4)) + 0x0))));
         if ((int)(signed char)t37 >= (int)0x4) {
             break;
         }
@@ -405,7 +460,7 @@ int FUN_0c0265de(int a4)
     return t37;
 }
 
-int FUN_0c026880(int a4)
+int hit_get_solid_wall_contact_side(int a4)
 {
     int stk[16];
     register int t1;
@@ -465,7 +520,8 @@ int FUN_0c026880(int a4)
         t21 = (t21 + t24);
         *(int *)((int)stk + 0) = ((*(int *)((t21 + 0x0))));
         t23 = (*(signed char *)((t1 + 0x1)));
-        t36 = CALL_FUN_0c026076(t23, (*(signed char *)((((0x2A9 + a4) + t25) + 0x0))), t19, (*(int *)((((0x280 + a4) + t24) + 0x0))));
+        t36 = CALL_hit_test_part_vs_slot(t23, (*(signed char *)((((0x2A9 + a4) + t25) + 0x0))), t19,
+                                (*(int *)((((0x280 + a4) + t24) + 0x0))));
         t23 = t36;
         if ((int)(signed char)t36 < (int)0x4) {
             t25 = (t25 + 0x1);
@@ -478,7 +534,9 @@ int FUN_0c026880(int a4)
         if ((int)t37 >= (int)(*(signed char *)((a4 + 0x2D8)))) {
             return 0x0;
         }
-        t42 = hit_dispatch_shape_pair((*(signed char *)((t1 + 0x1))), (*(signed char *)((((0x2B8 + a4) + t37) + 0x0))), t19, (*(int *)((((t37 << 2) + (0x2C0 + a4)) + 0x0))));
+        t42 = hit_dispatch_shape_pair((*(signed char *)((t1 + 0x1))),
+                                      (*(signed char *)((((0x2B8 + a4) + t37) + 0x0))), t19,
+                                      (*(int *)((((t37 << 2) + (0x2C0 + a4)) + 0x0))));
         if ((int)(signed char)t42 >= (int)0x4) {
             break;
         }
@@ -507,9 +565,11 @@ int stage_point_in_cylinder(int a4, int a5)
     t0 = 0x0;
     if (!(0.0f > (((((struct oC_float *)(a5))->v)) - u0))) {
         t0 = 0x0;
-        if (!((((((struct o4_float *)(a5))->v)) - ((((struct o10_float *)(a5))->v))) > ((((struct o4_float *)(a4))->v)))) {
+        if (!((((((struct o4_float *)(a5))->v)) - ((((struct o10_float *)(a5))->v))) >
+              ((((struct o4_float *)(a4))->v)))) {
             t0 = 0x0;
-            if (!(((((struct o4_float *)(a4))->v)) > (((((struct o4_float *)(a5))->v)) + ((((struct o10_float *)(a5))->v))))) {
+            if (!(((((struct o4_float *)(a4))->v)) >
+                  (((((struct o4_float *)(a5))->v)) + ((((struct o10_float *)(a5))->v))))) {
                 t0 = 0x1;
             }
         }

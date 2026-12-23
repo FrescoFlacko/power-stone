@@ -1,6 +1,8 @@
 /* UI task objects (spawn/update pairs) of the player-select and stage-select screens (0c0a84d4-0c0a8600) */
 
-struct Vec3i { int x, y, z; };
+struct Vec3i {
+    int x, y, z;
+};
 struct Task {
     char live;
     char pad0[15];

@@ -2,15 +2,18 @@
 
 /* named globals (symbols.txt) */
 extern char g_fxslots[];
-struct Vec12 { int x, y, z; };
-extern char *fxslot_start(signed char slot_kind, int score, signed char aux, int z, int arg_w, int v);
+struct Vec12 {
+    int x, y, z;
+};
+extern char *fxslot_start(signed char slot_kind, int score, signed char aux, int z, int arg_w,
+                          int v);
 
 static int test(unsigned char *entry, int score)
 {
     return entry[0] != 0 && (unsigned char)score < entry[1];
 }
 
-void FUN_0c05f59c(int score, char aux, int arg_w, struct Vec12 *blk, short half_val)
+void fxslot_start_point_light(int score, char aux, int arg_w, struct Vec12 *blk, short half_val)
 {
     struct Vec12 const_blk;
     signed char *slot_kind = (signed char *)0xC383808;
@@ -21,13 +24,15 @@ void FUN_0c05f59c(int score, char aux, int arg_w, struct Vec12 *blk, short half_
         *slot_kind = 4;
         if (test(limits + 576, score)) {
             *slot_kind = 3;
-            if (test(limits + 432, score)) return;
+            if (test(limits + 432, score))
+                return;
         }
     } else {
         *slot_kind = 3;
         if (test(limits + 432, score)) {
             *slot_kind = 4;
-            if (test(limits + 576, score)) return;
+            if (test(limits + 576, score))
+                return;
         }
     }
     rec = fxslot_start(*slot_kind, score, aux, 0, arg_w, 0);

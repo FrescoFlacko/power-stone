@@ -1,25 +1,40 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c039c6c-0c039ed8) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEE_short { char p[0xEE]; short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
 int obj_destroy(int);
 int math_rand_next(void);
 int _modls(void);
 
-int fx_spawn_039c78(int a4, int a5, int a6, int a7);
+int fx_spawn_ayame_throw3_sparks(int a4, int a5, int a6, int a7);
 
-int FUN_0c039c6c(int a4, int a5, int a6)
+int fx_spawn_ayame_throw3_sparks_default(int a4, int a5, int a6)
 {
-    return (fx_spawn_039c78(a4, a5, a6, 0xA));
+    return (fx_spawn_ayame_throw3_sparks(a4, a5, a6, 0xA));
 }
 
-int fx_spawn_039c78(int a4, int a5, int a6, int a7)
+int fx_spawn_ayame_throw3_sparks(int a4, int a5, int a6, int a7)
 {
     int stk[4];
     register int t0;
@@ -45,9 +60,24 @@ int fx_spawn_039c78(int a4, int a5, int a6, int a7)
         *(unsigned char *)((t0 + 0x9)) = 0x0;
         (((struct oEC_ushort *)(t0))->v) = 0x0;
         (((struct oEE_ushort *)(t0))->v) = (*(signed char *)(((int)stk + 4)));
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((*(int *)(((int)stk + 8)))); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((*(int *)(((int)stk + 12)))); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC321504); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((*(int *)(((int)stk + 8))));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((*(int *)(((int)stk + 12))));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC321504);
+        }
         (((struct o118_uint *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC039D4A;
         t5 = *(signed char *)(((int)stk + 0));
@@ -56,7 +86,8 @@ int fx_spawn_039c78(int a4, int a5, int a6, int a7)
         for (;;) {
             t10 = *(int *)((t8 + 0x0));
             t8 = (t8 + 0x4);
-            obj_part_set_model(t10, ((signed char)((((t5 << 1) + t5) << 2) << 1) + 0xC6002D0), 0x14);
+            obj_part_set_model(t10, ((signed char)((((t5 << 1) + t5) << 2) << 1) + 0xC6002D0),
+                               0x14);
             *(unsigned char *)((t10 + 0x0)) = 0x0;
             t9 = (t9 + 0x1);
             *(unsigned short *)((t10 + 0x2)) = 0x13;
@@ -69,7 +100,7 @@ int fx_spawn_039c78(int a4, int a5, int a6, int a7)
     return t12;
 }
 
-int fx_tick_039c78(int a4)
+int fx_tick_ayame_throw3_sparks(int a4)
 {
     int stk[1];
     register int t0;
@@ -162,7 +193,8 @@ int fx_tick_039c78(int a4)
             t6 = (t6 + 0x1);
         }
         t34 = 0xEE;
-        if ((int)((((struct oEC_short *)(a4))->v)) > (int)(((((struct oEE_short *)(a4))->v)) + 0xF)) {
+        if ((int)((((struct oEC_short *)(a4))->v)) >
+            (int)(((((struct oEE_short *)(a4))->v)) + 0xF)) {
             t33 = *(signed char *)((a4 + 0x8));
             *(unsigned char *)((a4 + 0x8)) = (t33 + 0x1);
             t34 = (t33 + 0x1);

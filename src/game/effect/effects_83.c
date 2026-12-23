@@ -1,22 +1,44 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03fd08-0c040260) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int fx_spawn_04015c(int);
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
+int fx_spawn_boss_scatter(int);
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-typedef struct { int x, y, z; } S12;
-typedef struct { float x, y, z; } V3;
+typedef struct {
+    int x, y, z;
+} S12;
+typedef struct {
+    float x, y, z;
+} V3;
 extern void math_mat_transform_point(void *, void *);
 extern void math_vec3_sub(V3 *, V3 *, V3 *);
 extern int math_atan_angle16(float);
 
-int fx_spawn_03fd08(int a4)
+int fx_spawn_boss_target_beam(int a4)
 {
     register int t0;
     register int t2;
@@ -30,9 +52,24 @@ int fx_spawn_03fd08(int a4)
         *(unsigned short *)((t0 + 0x6)) = 0xF;
         *(unsigned char *)((t0 + 0x5)) = 0x19;
         *(unsigned int *)((t0 + 0x10)) = 0xC03FEC2;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC149AB8); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC149AC4); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC149AD0); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC149AB8);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC149AC4);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC149AD0);
+        }
         (((struct o28_float *)(t0))->v) = 50.0f;
         (((struct o24_float *)(t0))->v) = -30.0f;
         (((struct oEE_ushort *)(t0))->v) = 0x50;
@@ -44,13 +81,28 @@ int fx_spawn_03fd08(int a4)
         t3 = *(signed char *)((a4 + 0x3));
         obj_part_set_model(t2, ((signed char)((((t3 << 1) + t3) << 2) << 1) + 0xC6002D0), 0x11);
         *(unsigned short *)((t2 + 0x2)) = 0x230;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t2 + 0x4)) = *(struct mv3 *)(0xC149AB8); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t2 + 0x1C)) = *(struct mv3 *)(0xC149AB8); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t2 + 0x4)) = *(struct mv3 *)(0xC149AB8);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t2 + 0x1C)) = *(struct mv3 *)(0xC149AB8);
+        }
         (((struct o24_float *)(t2))->v) = 1.0f;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t2 + 0x44)) = *(struct mv3 *)(0xC149AB8); }
-        fx_spawn_04015c(t0);
-        fx_spawn_04015c(t0);
-        return fx_spawn_04015c(t0);
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t2 + 0x44)) = *(struct mv3 *)(0xC149AB8);
+        }
+        fx_spawn_boss_scatter(t0);
+        fx_spawn_boss_scatter(t0);
+        return fx_spawn_boss_scatter(t0);
     }
     return t0;
 }

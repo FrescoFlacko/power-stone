@@ -1,26 +1,52 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c040550-0c040a84) */
 
-int FUN_0c040938(int a4, int a5, int a6, int a7);
-struct vec3i { int x, y, z; };
+int fx_fade_sparks_boss_random_shards(int a4, int a5, int a6, int a7);
+struct vec3i {
+    int x, y, z;
+};
 extern unsigned char *obj_create(int, int, int, int);
 extern int obj_part_set_model(unsigned char *, int, int);
 extern float math_cos_angle16(int);
 extern float math_rand_float(void);
 extern float math_sin_angle16(int);
-extern int fx_tick_040550(void);
+extern int fx_tick_boss_random_shards(void);
 #define RND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
 int math_vec3_add(int, int, int);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
 int _quick_odd_mvn(void);
 
-void fx_spawn_040550(char obj, char arg1, struct vec3i *arg2)
+void fx_spawn_boss_random_shards(char obj, char arg1, struct vec3i *arg2)
 {
     unsigned char *burst;
     unsigned char *first_child;
@@ -39,7 +65,7 @@ void fx_spawn_040550(char obj, char arg1, struct vec3i *arg2)
     burst[1] = 1;
     *(short *)(burst + 6) = 15;
     burst[5] = 25;
-    *(void **)(burst + 16) = (void *)fx_tick_040550;
+    *(void **)(burst + 16) = (void *)fx_tick_boss_random_shards;
     *(struct vec3i *)(burst + 32) = *arg2;
     *(struct vec3i *)(burst + 80) = *(struct vec3i *)0xC149AEC;
     *(struct vec3i *)(burst + 44) = *(struct vec3i *)0xC149AF8;
@@ -79,7 +105,7 @@ void fx_spawn_040550(char obj, char arg1, struct vec3i *arg2)
     }
 }
 
-int FUN_0c0408d0(int a4)
+int fx_fade_core_boss_random_shards(int a4)
 {
     register int t0;
     register float u5;
@@ -104,4 +130,3 @@ int FUN_0c0408d0(int a4)
     }
     return 0x1;
 }
-

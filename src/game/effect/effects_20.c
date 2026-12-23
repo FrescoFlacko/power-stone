@@ -1,22 +1,45 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03598c-0c035c84) */
 
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
-struct o0_short { short v; };
-struct o2_short { char p[0x2]; short v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o4_short { char p[0x4]; short v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o0_short {
+    short v;
+};
+struct o2_short {
+    char p[0x2];
+    short v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o4_short {
+    char p[0x4];
+    short v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
 int math_vec3_sub(int, int, int);
 int math_vec3_mul_xyz(int, float, float, float);
 
-int fx_spawn_03598c(int a4)
+int fx_spawn_ryoma_spinning_triplet(int a4)
 {
     register int t0;
     register int t1;
@@ -40,8 +63,18 @@ int fx_spawn_03598c(int a4)
         }
         *(unsigned char *)((t0 + 0x5)) = t2;
         *(unsigned int *)((t0 + 0x10)) = 0xC035A78;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
         (((struct oEC_ushort *)(t0))->v) = (*(short *)0xC1496C4);
         t2 = (t0 + 0x2C);
         t3 = 0xC1496C4;
@@ -60,7 +93,8 @@ int fx_spawn_03598c(int a4)
             *(unsigned short *)((t2 + 0x2)) = 0xF;
             t7 = *(signed char *)(((0x3 + a4) + 0x0));
             t3 = 0xC06233A;
-            obj_part_set_model(t2, ((signed char)((((t7 << 1) + t7) << 2) << 1) + 0xC6002D0), (*(int *)((t6 + 0xC149670))));
+            obj_part_set_model(t2, ((signed char)((((t7 << 1) + t7) << 2) << 1) + 0xC6002D0),
+                               (*(int *)((t6 + 0xC149670))));
             t3 = t4;
             t3 = (t3 << 1);
             t3 = (t3 + t4);
@@ -69,7 +103,12 @@ int fx_spawn_03598c(int a4)
             t3 = (signed char)t3;
             t3 = (t3 + 0xC14967C);
             t2 = (t2 + 0x4);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(t2) = *(struct mv3 *)(t3); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(t2) = *(struct mv3 *)(t3);
+            }
             t4 = (t4 + 0x1);
         }
         t1 = 0x2DC;
@@ -77,7 +116,7 @@ int fx_spawn_03598c(int a4)
     return t1;
 }
 
-int fx_tick_03598c(int a4, int a5, int a6, int a7)
+int fx_tick_ryoma_spinning_triplet(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -109,12 +148,14 @@ int fx_tick_03598c(int a4, int a5, int a6, int a7)
             *(unsigned char *)((t0 + 0x0)) = 0x1;
             math_vec3_sub((t0 + 0x28), 0xC1496A0, 0xC149694);
             t1 = (((struct o2_short *)0xC1496C4)->v);
-            math_vec3_mul_xyz((t0 + 0x28), (1.0f / (float)t1), (1.0f / (float)t1), (1.0f / (float)t1));
+            math_vec3_mul_xyz((t0 + 0x28), (1.0f / (float)t1), (1.0f / (float)t1),
+                              (1.0f / (float)t1));
             t0 = (((struct o2E8_int *)(a4))->v);
             *(unsigned char *)((t0 + 0x0)) = 0x1;
             math_vec3_sub((t0 + 0x28), 0xC1496B8, 0xC1496AC);
             t1 = (((struct o4_short *)0xC1496C4)->v);
-            math_vec3_mul_xyz((t0 + 0x28), (1.0f / (float)t1), (1.0f / (float)t1), (1.0f / (float)t1));
+            math_vec3_mul_xyz((t0 + 0x28), (1.0f / (float)t1), (1.0f / (float)t1),
+                              (1.0f / (float)t1));
         }
     } else {
         t0 = (((struct o2E4_int *)(a4))->v);

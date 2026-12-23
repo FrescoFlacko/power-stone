@@ -1,0 +1,70 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 81 new instructions from 0C094FFE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000001"
+    },
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 12 new instructions from 0C094FCA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 19 new instructions from 0C09509A",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C094FE6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ]
+}

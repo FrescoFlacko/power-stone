@@ -1,7 +1,14 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c042728-0c043384) */
 
-struct vec3f { float x, y, z; };
-struct Obj { char pad[236]; short timer; char pad2[554]; float scale; };
+struct vec3f {
+    float x, y, z;
+};
+struct Obj {
+    char pad[236];
+    short timer;
+    char pad2[554];
+    float scale;
+};
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern struct Obj *fx_spawn_burst_slot(int, int, int, struct vec3f *, int, int);
@@ -33,7 +40,8 @@ void fx_spawn_double_ring(char kind, struct vec3f *center)
         }
         fx = fx_spawn_burst_slot(kind, 8, 2, pts, 0xC149EB4, 0xC14A110);
         if (fx) {
-            if ((signed char)rec[4] == 4 || (signed char)rec[4] == 5 || (signed char)rec[4] == 8 || (signed char)rec[4] == 9)
+            if ((signed char)rec[4] == 4 || (signed char)rec[4] == 5 || (signed char)rec[4] == 8 ||
+                (signed char)rec[4] == 9)
                 fx->scale = 1.19999993f;
             else
                 fx->scale = 1.0f;

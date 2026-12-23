@@ -1,25 +1,65 @@
 /* AI script opcode handlers (table 0C32D7F8); consecutive rows are one module game_ai (0c04f044-0c04fb04) */
 
-struct o0_int { int v; };
-struct o0_uint { unsigned int v; };
-struct o4_ushort { char p[0x4]; unsigned short v; };
+struct o0_int {
+    int v;
+};
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_ushort {
+    char p[0x4];
+    unsigned short v;
+};
 int ai_clear_op_state(void);
 float math_rand_float(void);
 int _modlu(void);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o26_ushort { char p[0x26]; unsigned short v; };
-struct o28_float { char p[0x28]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct o6C_int { char p[0x6C]; int v; };
-struct o6C_uint { char p[0x6C]; unsigned int v; };
-struct oC_float { char p[0xC]; float v; };
-int FUN_0c05d1d0(int);
-int FUN_0c0ac55c(int, int);
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o26_ushort {
+    char p[0x26];
+    unsigned short v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct o6C_int {
+    char p[0x6C];
+    int v;
+};
+struct o6C_uint {
+    char p[0x6C];
+    unsigned int v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+int obj_power_stone_is_available(int);
+int pl_can_use_item(int, int);
 float math_signed_sqrt(float);
-struct o10_float { char p[0x10]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
 
 int ai_op25_get_random(void)
 {
@@ -38,8 +78,12 @@ int ai_op25_get_random(void)
     }
     t1 = (((struct o0_int *)0xC3673E8)->v);
     (((struct o0_uint *)0xC3673E8)->v) = (t1 + 0x2);
-    *(unsigned short *)(((0xC366F66 + (short)((short)(unsigned char)t0 * (short)0x254)) + 0x0)) = ((int)((unsigned int)(int)u2 % (unsigned int)(unsigned short)(*(short *)((((t1 + 0x2) - 2) + 0x0)))));
-    *(unsigned int *)(((0xC366F4C + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) + 0x0)) = ((((struct o0_int *)0xC3673E8)->v));
+    *(unsigned short *)(((0xC366F66 + (short)((short)(unsigned char)t0 * (short)0x254)) + 0x0)) =
+        ((int)((unsigned int)(int)u2 %
+               (unsigned int)(unsigned short)(*(short *)((((t1 + 0x2) - 2) + 0x0)))));
+    *(unsigned int *)((
+        (0xC366F4C + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) +
+        0x0)) = ((((struct o0_int *)0xC3673E8)->v));
     t0 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t0;
@@ -47,19 +91,24 @@ int ai_op25_get_random(void)
 
 int ai_op26_clear_reg(void)
 {
-    *(unsigned short *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F66)) = 0x0;
+    *(unsigned short *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) +
+                         0xC366F66)) = 0x0;
     return 0xC366F66;
 }
 
 int ai_op27_clear_reg(void)
 {
-    *(unsigned short *)(((0xC366F66 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) + 0x0)) = 0x0;
+    *(unsigned short *)((
+        (0xC366F66 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) +
+        0x0)) = 0x0;
     return 0x0;
 }
 
 int ai_op28_clear_reg(void)
 {
-    *(unsigned short *)(((0xC366F66 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) + 0x0)) = 0x0;
+    *(unsigned short *)((
+        (0xC366F66 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) +
+        0x0)) = 0x0;
     return 0x0;
 }
 
@@ -138,7 +187,7 @@ int ai_op44_pick_item(int a4, float f4)
                 t20 = t3;
             } else {
                 t3 = a4;
-                t1 = (FUN_0c0ac55c(t3, t6));
+                t1 = (pl_can_use_item(t3, t6));
                 t1 = (signed char)t1;
                 if (t1 != 0) {
                     t1 = (unsigned short)t4;
@@ -259,20 +308,42 @@ int ai_op44_pick_item(int a4, float f4)
         t87 = (*(int *)(((((int)stk + 8) + 0x18) + 0x0)));
     } else {
         t86 = 0x0;
-        t87 = ((((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v));
+        t87 =
+            ((((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))
+                  ->v));
     }
-    (((struct o6C_uint *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) = t87;
+    (((struct o6C_uint *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) =
+        t87;
     t89 = *(signed char *)0xC3673EE;
-    u91 = (((struct o20_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t89 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o60_float *)(((short)((short)(unsigned char)t89 * (short)0x254) + 0xC366F40)))->v) = u91;
+    u91 =
+        (((struct o20_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t89 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o60_float *)(((short)((short)(unsigned char)t89 * (short)0x254) + 0xC366F40)))->v) =
+        u91;
     t92 = *(signed char *)0xC3673EE;
-    u94 = (((struct o24_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t92 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o64_float *)(((short)((short)(unsigned char)t92 * (short)0x254) + 0xC366F40)))->v) = u94;
+    u94 =
+        (((struct o24_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t92 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o64_float *)(((short)((short)(unsigned char)t92 * (short)0x254) + 0xC366F40)))->v) =
+        u94;
     t95 = *(signed char *)0xC3673EE;
-    u97 = (((struct o28_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t95 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o68_float *)(((short)((short)(unsigned char)t95 * (short)0x254) + 0xC366F40)))->v) = u97;
-    (((struct o26_ushort *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))->v) = t86;
-    *(unsigned int *)((((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) + 0xC)) = ((((struct o0_int *)0xC3673E8)->v));
+    u97 =
+        (((struct o28_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t95 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o68_float *)(((short)((short)(unsigned char)t95 * (short)0x254) + 0xC366F40)))->v) =
+        u97;
+    (((struct o26_ushort *)((
+          (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))
+         ->v) = t86;
+    *(unsigned int *)((
+        ((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) +
+        0xC)) = ((((struct o0_int *)0xC3673E8)->v));
     t101 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t101;
@@ -343,7 +414,9 @@ int ai_op71_pick_obj2_kind7(int a4, int a5, float f4)
         }
         t2 = (*(signed char *)((t3 + 0x0)));
         t4 = (*(int *)((t3 + 0x18)));
-        if ((t2 != 0) && ((t12 = *(signed char *)((t3 + 0x4)), t1 = t12, t1 == 7) && (t1 = 0x30D, t13 = *(signed char *)((t3 + t1)), t14 = (t2 == 0), t2 = t13, t2 == 0))) {
+        if ((t2 != 0) &&
+            ((t12 = *(signed char *)((t3 + 0x4)), t1 = t12, t1 == 7) &&
+             (t1 = 0x30D, t13 = *(signed char *)((t3 + t1)), t14 = (t2 == 0), t2 = t13, t2 == 0))) {
             t1 = (unsigned short)t5;
             t1 = (t1 << 2);
             t5 = (t5 + 0x1);
@@ -457,20 +530,42 @@ int ai_op71_pick_obj2_kind7(int a4, int a5, float f4)
         t80 = (*(int *)(((((int)stk + 8) + 0x18) + 0x0)));
     } else {
         t79 = 0x0;
-        t80 = ((((struct o6C_int *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v));
+        t80 =
+            ((((struct o6C_int *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))
+                  ->v));
     }
-    (((struct o6C_uint *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v) = t80;
+    (((struct o6C_uint *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v) =
+        t80;
     t82 = *(signed char *)0xC3673EE;
-    u84 = (((struct o20_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o60_float *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) = u84;
+    u84 =
+        (((struct o20_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o60_float *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) =
+        u84;
     t85 = *(signed char *)0xC3673EE;
-    u87 = (((struct o24_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o64_float *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v) = u87;
+    u87 =
+        (((struct o24_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o64_float *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v) =
+        u87;
     t88 = *(signed char *)0xC3673EE;
-    u90 = (((struct o28_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o68_float *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v) = u90;
-    (((struct o26_ushort *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))->v) = t79;
-    *(unsigned int *)((((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) + 0xC)) = ((((struct o0_int *)0xC3673E8)->v));
+    u90 =
+        (((struct o28_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o68_float *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v) =
+        u90;
+    (((struct o26_ushort *)((
+          (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))
+         ->v) = t79;
+    *(unsigned int *)((
+        ((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) +
+        0xC)) = ((((struct o0_int *)0xC3673E8)->v));
     t94 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t94;
@@ -541,7 +636,9 @@ int ai_op70_pick_obj3_kind6(int a4, int a5, float f4)
         }
         t2 = (*(signed char *)((t3 + 0x0)));
         t4 = (*(int *)((t3 + 0x18)));
-        if ((t2 != 0) && ((t12 = *(signed char *)((t3 + 0x4)), t1 = t12, t1 == 6) && (t1 = 0x30D, t13 = *(signed char *)((t3 + t1)), t14 = (t2 == 0), t2 = t13, t2 == 0))) {
+        if ((t2 != 0) &&
+            ((t12 = *(signed char *)((t3 + 0x4)), t1 = t12, t1 == 6) &&
+             (t1 = 0x30D, t13 = *(signed char *)((t3 + t1)), t14 = (t2 == 0), t2 = t13, t2 == 0))) {
             t1 = (unsigned short)t5;
             t1 = (t1 << 2);
             t5 = (t5 + 0x1);
@@ -655,20 +752,42 @@ int ai_op70_pick_obj3_kind6(int a4, int a5, float f4)
         t80 = (*(int *)(((((int)stk + 8) + 0x18) + 0x0)));
     } else {
         t79 = 0x0;
-        t80 = ((((struct o6C_int *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v));
+        t80 =
+            ((((struct o6C_int *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))
+                  ->v));
     }
-    (((struct o6C_uint *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v) = t80;
+    (((struct o6C_uint *)(((short)((short)(unsigned char)t75 * (short)0x254) + 0xC366F40)))->v) =
+        t80;
     t82 = *(signed char *)0xC3673EE;
-    u84 = (((struct o20_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o60_float *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) = u84;
+    u84 =
+        (((struct o20_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o60_float *)(((short)((short)(unsigned char)t82 * (short)0x254) + 0xC366F40)))->v) =
+        u84;
     t85 = *(signed char *)0xC3673EE;
-    u87 = (((struct o24_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o64_float *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v) = u87;
+    u87 =
+        (((struct o24_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o64_float *)(((short)((short)(unsigned char)t85 * (short)0x254) + 0xC366F40)))->v) =
+        u87;
     t88 = *(signed char *)0xC3673EE;
-    u90 = (((struct o28_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o68_float *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v) = u90;
-    (((struct o26_ushort *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))->v) = t79;
-    *(unsigned int *)((((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) + 0xC)) = ((((struct o0_int *)0xC3673E8)->v));
+    u90 =
+        (((struct o28_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o68_float *)(((short)((short)(unsigned char)t88 * (short)0x254) + 0xC366F40)))->v) =
+        u90;
+    (((struct o26_ushort *)((
+          (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))
+         ->v) = t79;
+    *(unsigned int *)((
+        ((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) +
+        0xC)) = ((((struct o0_int *)0xC3673E8)->v));
     t94 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t94;
@@ -760,7 +879,7 @@ int ai_op62_pick_obj3_kind5(int a4, float f4)
             u7 = (u7 + 500.0f);
             if (1000.0f > u7) {
                 t3 = t6;
-                t1 = (FUN_0c05d1d0(t3));
+                t1 = (obj_power_stone_is_available(t3));
                 t1 = (signed char)t1;
                 if (t1 != 0) {
                     t1 = (unsigned short)t4;
@@ -893,20 +1012,42 @@ int ai_op62_pick_obj3_kind5(int a4, float f4)
         t96 = (*(int *)(((((int)stk + 8) + 0x14) + 0x0)));
     } else {
         t95 = 0x0;
-        t96 = ((((struct o6C_int *)(((short)((short)(unsigned char)t91 * (short)0x254) + 0xC366F40)))->v));
+        t96 =
+            ((((struct o6C_int *)(((short)((short)(unsigned char)t91 * (short)0x254) + 0xC366F40)))
+                  ->v));
     }
-    (((struct o6C_uint *)(((short)((short)(unsigned char)t91 * (short)0x254) + 0xC366F40)))->v) = t96;
+    (((struct o6C_uint *)(((short)((short)(unsigned char)t91 * (short)0x254) + 0xC366F40)))->v) =
+        t96;
     t98 = *(signed char *)0xC3673EE;
-    u100 = (((struct o20_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t98 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o60_float *)(((short)((short)(unsigned char)t98 * (short)0x254) + 0xC366F40)))->v) = u100;
+    u100 =
+        (((struct o20_float *)((
+              (((struct o6C_int *)(((short)((short)(unsigned char)t98 * (short)0x254) + 0xC366F40)))
+                   ->v))))
+             ->v);
+    (((struct o60_float *)(((short)((short)(unsigned char)t98 * (short)0x254) + 0xC366F40)))->v) =
+        u100;
     t101 = *(signed char *)0xC3673EE;
-    u103 = (((struct o24_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t101 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o64_float *)(((short)((short)(unsigned char)t101 * (short)0x254) + 0xC366F40)))->v) = u103;
+    u103 =
+        (((struct o24_float *)(((
+              ((struct o6C_int *)(((short)((short)(unsigned char)t101 * (short)0x254) + 0xC366F40)))
+                  ->v))))
+             ->v);
+    (((struct o64_float *)(((short)((short)(unsigned char)t101 * (short)0x254) + 0xC366F40)))->v) =
+        u103;
     t104 = *(signed char *)0xC3673EE;
-    u106 = (((struct o28_float *)(((((struct o6C_int *)(((short)((short)(unsigned char)t104 * (short)0x254) + 0xC366F40)))->v))))->v);
-    (((struct o68_float *)(((short)((short)(unsigned char)t104 * (short)0x254) + 0xC366F40)))->v) = u106;
-    (((struct o26_ushort *)(((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))->v) = t95;
-    *(unsigned int *)((((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) + 0xC)) = ((((struct o0_int *)0xC3673E8)->v));
+    u106 =
+        (((struct o28_float *)(((
+              ((struct o6C_int *)(((short)((short)(unsigned char)t104 * (short)0x254) + 0xC366F40)))
+                  ->v))))
+             ->v);
+    (((struct o68_float *)(((short)((short)(unsigned char)t104 * (short)0x254) + 0xC366F40)))->v) =
+        u106;
+    (((struct o26_ushort *)((
+          (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40)))
+         ->v) = t95;
+    *(unsigned int *)((
+        ((short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254) + 0xC366F40) +
+        0xC)) = ((((struct o0_int *)0xC3673E8)->v));
     t110 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t110;

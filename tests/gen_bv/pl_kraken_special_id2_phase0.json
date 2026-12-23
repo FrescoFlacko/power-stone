@@ -1,0 +1,29 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C086A36",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB4001E": "b50c",
+    "0CB50004": "04"
+   },
+   "calls": [
+    {
+     "r0": "00400000"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  }
+ ]
+}

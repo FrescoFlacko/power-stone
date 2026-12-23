@@ -1,35 +1,37 @@
 /* debug motion viewer (Player No./Motion Kind) (0c0cf408-0c0cfe04) */
 
-void FUN_0c0cf898(char *d, int side);
-void thunk_FUN_0c05fff4(void);
-void FUN_0c09939c(void);
+void dbgmotion_update_pad_repeat(char *d, int side);
+void thunk_res_pl_textures_release_all(void);
+void res_load_players_for_debug(void);
 void pl_init_player_record(int side);
 void dbgmotion_set_start_positions(char *pl);
 void pl_start_motion(char *pl, int layer, int motion);
 void pl_reset_model_parts(char *pl);
 void dbgmotion_draw_info(char *d, int side);
-void FUN_0c0cf8de(char *pl, char *d);
+void dbgmotion_step_motion(char *pl, char *d);
 void testmode_check_exit_combo(void);
 #define PL(i) ((char *)((unsigned short)((unsigned short)(i) * (unsigned short)0x72D0) + 0xC7E40C4))
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
 #define PAD(n) (*(unsigned short *)((char *)0x0C361BF0 + (signed char)(side * 20) + (n)))
-#define RELOAD() \
+#define RELOAD()                    \
     *(signed char *)0x0C7F3071 = 3; \
-    B(pl, 0x71EC) = next; \
-    thunk_FUN_0c05fff4(); \
-    FUN_0c09939c(); \
+    B(pl, 0x71EC) = next;           \
+    thunk_res_pl_textures_release_all();           \
+    res_load_players_for_debug();                 \
     pl_init_player_record(side)
-#define REPLAY() \
+#define REPLAY()                            \
     pl_start_motion(pl, B(d, 6), I(d, 20)); \
-    B(pl, 0x723B) = 1; \
-    B(pl, 0x71A9) = 1; \
-    B(pl, 0x71A8) = 1; \
+    B(pl, 0x723B) = 1;                      \
+    B(pl, 0x71A9) = 1;                      \
+    B(pl, 0x71A8) = 1;                      \
     dbgmotion_set_start_positions(pl)
 #define WRAP(v, lo_to, hi) \
-    if ((v) < 0) (v) = (lo_to); \
-    if ((v) > (hi)) (v) = 0
+    if ((v) < 0)           \
+        (v) = (lo_to);     \
+    if ((v) > (hi))        \
+    (v) = 0
 
 void dbgmotion_update_player(char side)
 {
@@ -39,7 +41,7 @@ void dbgmotion_update_player(char side)
 
     pl = PL((signed char)side);
     d = (char *)0x0C494928 + (signed char)(side * 24);
-    FUN_0c0cf898(d, side);
+    dbgmotion_update_pad_repeat(d, side);
     next = side + 1;
     switch (B(d, 0)) {
     case 0:
@@ -158,12 +160,12 @@ void dbgmotion_update_player(char side)
     dbgmotion_draw_info(d, side);
     if (B(d, 10) != 0) {
         if (PAD(12) & 0x200)
-            FUN_0c0cf8de(pl, d);
+            dbgmotion_step_motion(pl, d);
     } else {
         B(d, 12) = B(d, 12) + 1;
         if (B(d, 12) > B(d, 9)) {
             B(d, 12) = 0;
-            FUN_0c0cf8de(pl, d);
+            dbgmotion_step_motion(pl, d);
         }
     }
     testmode_check_exit_combo();

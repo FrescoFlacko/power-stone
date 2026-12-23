@@ -2,11 +2,21 @@
 
 /* named globals (symbols.txt) */
 extern char g_fxslots[];
-struct o0_uint { unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o7C_float { char p[0x7C]; float v; };
-int FUN_0c05f59c(int, int, int, int);
-typedef struct { int a, b, c, d; } S16;
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
+struct o7C_float {
+    char p[0x7C];
+    float v;
+};
+int fxslot_start_point_light(int, int, int, int);
+typedef struct {
+    int a, b, c, d;
+} S16;
 typedef struct {
     char b0, b1, b2, b3, b4;
     char pad5[3];
@@ -22,15 +32,28 @@ typedef struct {
 } Rec;
 int gfx_set_fog_color(int);
 int gfx_set_fog_density(int);
-int thunk_FUN_0c0fbcf0(int);
-struct o0_float { float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+int thunk_kmSetFogTable(int);
+struct o0_float {
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_signed_sqrt(float);
-int FUN_0c0e0820(float);
-typedef struct { int w[4]; } Stk4;
-int FUN_0c05f4cc(int, ...);
+int gfx_set_fog_density_float(float);
+typedef struct {
+    int w[4];
+} Stk4;
+int fxslot_start_keyed_light(int, ...);
 
 int fxslot_clear_all(void);
 
@@ -46,7 +69,8 @@ int fxslot_clear_all(void)
 
     t0 = 0x0;
     for (;;) {
-        *(unsigned char *)((((short)(((((t0 << 2) << 1) + t0) << 2) << 2) + ((int)g_fxslots)) + 0x0)) = 0x0;
+        *(unsigned char *)((((short)(((((t0 << 2) << 1) + t0) << 2) << 2) + ((int)g_fxslots)) +
+                            0x0)) = 0x0;
         t2 = ((short)(((((t0 << 2) << 1) + t0) << 2) << 2) + ((int)g_fxslots));
         t0 = (t0 + 0x1);
         *(unsigned char *)((t2 + 0x1)) = 0x0;
@@ -59,7 +83,7 @@ int fxslot_clear_all(void)
     return 0x0;
 }
 
-int FUN_0c05eed2(void)
+int fxslot_init_all(void)
 {
     register int t0;
     register float u2;
@@ -98,7 +122,7 @@ Rec *fxslot_start(int idx, int level, int b3, int w8, float f, S16 *src, signed 
     return r;
 }
 
-int FUN_0c05f136(void)
+int gfx_fog_disable(void)
 {
     register int t0;
     register int t1;
@@ -113,12 +137,12 @@ int FUN_0c05f136(void)
             break;
         }
     }
-    thunk_FUN_0c0fbcf0(0xC494B18);
+    thunk_kmSetFogTable(0xC494B18);
     gfx_set_fog_color(0x101010);
     return gfx_set_fog_density(0xFF09);
 }
 
-int FUN_0c05f194(void)
+int gfx_fog_set_default_ramp(void)
 {
     register int t0;
     register int t1;
@@ -161,12 +185,12 @@ int FUN_0c05f194(void)
             break;
         }
     }
-    thunk_FUN_0c0fbcf0(0xC494B18);
+    thunk_kmSetFogTable(0xC494B18);
     gfx_set_fog_color(0x8DA295);
     return gfx_set_fog_density(0xFF0E);
 }
 
-int FUN_0c05f20e(int a4, float f4, float f5)
+int gfx_fog_set_ramp(int a4, float f4, float f5)
 {
     register int t0;
     register int t1;
@@ -180,7 +204,8 @@ int FUN_0c05f20e(int a4, float f4, float f5)
             t1 = t0;
             t2 = t0;
             t0 = (t0 + 0x1);
-            *(float *)((0xC494B18 + (t1 << 2))) = (1.0f - ((float)t2 / (float)((int)((-u0) + 128.0f) & 0x7F)));
+            *(float *)((0xC494B18 + (t1 << 2))) =
+                (1.0f - ((float)t2 / (float)((int)((-u0) + 128.0f) & 0x7F)));
             if ((int)t0 >= (int)((int)((-u0) + 128.0f) & 0x7F)) {
                 break;
             }
@@ -198,17 +223,17 @@ int FUN_0c05f20e(int a4, float f4, float f5)
             }
         }
     }
-    thunk_FUN_0c0fbcf0(0xC494B18);
+    thunk_kmSetFogTable(0xC494B18);
     gfx_set_fog_color(a4);
-    return FUN_0c0e0820(f4);
+    return gfx_set_fog_density_float(f4);
 }
 
-int FUN_0c05f56e(Stk4 s)
+int fxslot_start_keyed_light_preset(Stk4 s)
 {
-    return (FUN_0c05f4cc((((((signed char)(s.w[0] >> 0)) << 2) << 2) + 0xC14D768)));
+    return (fxslot_start_keyed_light((((((signed char)(s.w[0] >> 0)) << 2) << 2) + 0xC14D768)));
 }
 
-int FUN_0c05f68c(int a4, int a5, int a6)
+int fxslot_start_point_light_preset(int a4, int a5, int a6)
 {
     int stk[4];
 
@@ -216,5 +241,6 @@ int FUN_0c05f68c(int a4, int a5, int a6)
     *(unsigned int *)(((int)stk + 8)) = a5;
     *(unsigned short *)(((int)stk + 12)) = a6;
     *(int *)((int)stk + 0) = ((*(short *)(((int)stk + 12))));
-    return (FUN_0c05f59c(0x80, 0x0, ((((*(signed char *)(((int)stk + 4))) << 2) << 2) + 0xC14D768), (*(int *)(((int)stk + 8)))));
+    return (fxslot_start_point_light(0x80, 0x0, ((((*(signed char *)(((int)stk + 4))) << 2) << 2) + 0xC14D768),
+                         (*(int *)(((int)stk + 8)))));
 }

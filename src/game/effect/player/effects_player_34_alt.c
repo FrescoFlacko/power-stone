@@ -1,25 +1,49 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bfecc-0c0c033c) */
 
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 
-int FUN_0c0c00aa(int a4)
+int fx_update_garuda_spin_aura(int a4)
 {
     int t0;
     register int t1;
     register int t2;
     register int t3;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 == 1) {
         *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
     }
@@ -63,13 +87,19 @@ int FUN_0c0c00aa(int a4)
             } else {
                 t3 = t0;
                 if (t0 == 3) {
-                    (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
-                    (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
-                    (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
-                    (((struct o44_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
-                    (((struct o48_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
+                    (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                        ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
+                    (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                        ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
+                    (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                        ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
+                    (((struct o44_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                        ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
+                    (((struct o48_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                        ((float)((((struct oEC_short *)(a4))->v)) / 4.0f);
                     t0 = (((struct oEC_short *)(a4))->v);
-                    (((struct o4C_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)t0 / 4.0f);
+                    (((struct o4C_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                        ((float)t0 / 4.0f);
                     if (!(((float)t0 / 4.0f) > 0.0f)) {
                         t0 = (((struct o2E0_int *)(a4))->v);
                         (((struct o4C_float *)(t0))->v) = 0.0f;
@@ -94,11 +124,16 @@ int FUN_0c0c00aa(int a4)
         *(unsigned int *)((t1 + 0x14)) = ((*(int *)((t1 + 0x14))) - 0x3CA);
         t1 = (((struct o2E4_int *)(a4))->v);
         *(unsigned int *)((t1 + 0x14)) = ((*(int *)((t1 + 0x14))) + 0x3CA);
-        (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
-        (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
-        (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
-        (((struct o44_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
-        (((struct o48_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
+        (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+            ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
+        (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+            ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
+        (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+            ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
+        (((struct o44_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
+        (((struct o48_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            ((float)((((struct oEC_short *)(a4))->v)) / 15.0f);
         t1 = (((struct oEC_short *)(a4))->v);
         (((struct o4C_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)t1 / 15.0f);
         if (!(1.0f > ((float)t1 / 15.0f))) {
@@ -111,9 +146,11 @@ int FUN_0c0c00aa(int a4)
             (((struct o48_float *)(t1))->v) = 1.0f;
             (((struct o44_float *)(t1))->v) = 1.0f;
             t1 = *(signed char *)((a4 + 0x3));
-            FUN_0c06231c(((((struct o2E0_int *)(a4))->v)), ((signed char)((((t1 << 1) + t1) << 2) << 1) + 0xC6002D0), 0x15);
+            obj_part_change_model(((((struct o2E0_int *)(a4))->v)),
+                         ((signed char)((((t1 << 1) + t1) << 2) << 1) + 0xC6002D0), 0x15);
             t1 = *(signed char *)((a4 + 0x3));
-            FUN_0c06231c(((((struct o2E4_int *)(a4))->v)), ((signed char)((((t1 << 1) + t1) << 2) << 1) + 0xC6002D0), 0x15);
+            obj_part_change_model(((((struct o2E4_int *)(a4))->v)),
+                         ((signed char)((((t1 << 1) + t1) << 2) << 1) + 0xC6002D0), 0x15);
             t1 = (((struct o2E0_int *)(a4))->v);
             *(unsigned int *)((t1 + 0x14)) = ((*(int *)((t1 + 0x14))) + 0x2AAA);
             t1 = (((struct o2E4_int *)(a4))->v);

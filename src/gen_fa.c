@@ -10,12 +10,12 @@ struct o8_int { char p[0x8]; int v; };
 struct o90_uint { char p[0x90]; unsigned int v; };
 struct oB8_uint { char p[0xB8]; unsigned int v; };
 struct oC_int { char p[0xC]; int v; };
-int FUN_0c11035c(int, int, int);
-int FUN_0c110462(int, int);
+int kmi_set_ta_registers(int, int, int);
+int kmiCreateDummyTranslucentObject(int, int);
 int kmiCopyToPVRMemory(int, int, int);
-int FUN_0c1104c8(int a4, int a5, int a6, Stk2 s);
+int kmiCreateRegionArray(int a4, int a5, int a6, Stk2 s);
 
-int FUN_0c1104c8(int a4, int a5, int a6, Stk2 s)
+int kmiCreateRegionArray(int a4, int a5, int a6, Stk2 s)
 {
     int stk[48];
     int t1;
@@ -58,14 +58,14 @@ int FUN_0c1104c8(int a4, int a5, int a6, Stk2 s)
         t1 = 0x1;
     }
     if ((*(int *)0xC8171CC) == 0) {
-        FUN_0c11035c((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))), s.w[0]);
+        kmi_set_ta_registers((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))), s.w[0]);
     }
     t14 = *(int *)(((int)stk + 0));
     t15 = *(int *)(((int)stk + 4));
     *(unsigned int *)(((int)stk + 4)) = (t14 * t15);
     *(unsigned int *)(((int)stk + 12)) = (((*(int *)(((int)stk + 8))) * (((((t14 * t15) << 1) + (t14 * t15)) << 2) << 1)) + (*(int *)(((((s.w[0] << 2) << 2) << 1) + 0xC817428))));
     if ((((*(int *)0xC816FC8) & 32) != 0) && (t22 = (((struct o8_int *)0xC817414)->v), t22 != 0)) {
-        *(unsigned int *)(((int)stk + 20)) = (FUN_0c110462(((*(int *)(((0xC817424 + (((s.w[0] << 2) << 2) << 1)) + 0x4))) + ((((((t14 * t15) << 1) + (t14 * t15)) << 2) << 1) << 2)), (*(int *)(((((s.w[0] << 2) << 2) << 1) + 0xC817424)))));
+        *(unsigned int *)(((int)stk + 20)) = (kmiCreateDummyTranslucentObject(((*(int *)(((0xC817424 + (((s.w[0] << 2) << 2) << 1)) + 0x4))) + ((((((t14 * t15) << 1) + (t14 * t15)) << 2) << 1) << 2)), (*(int *)(((((s.w[0] << 2) << 2) << 1) + 0xC817424)))));
         t29 = 0x0;
         if ((((((struct o0_int *)0xC817468)->v)) == 0) && ((t27 = (((struct o8_int *)0xC817468)->v), t27 != 0) && (t1 != 0))) {
             t29 = 0x1;

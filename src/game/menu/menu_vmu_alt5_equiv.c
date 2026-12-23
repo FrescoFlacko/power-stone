@@ -2,7 +2,7 @@
 
 extern void vmu_menu_update_objs(void);
 extern int vmu_menu_spawn_message(int a);
-extern void FUN_0c01f9a0(int a, int b);
+extern void vmu_menu_debug_print_stub(int a, int b);
 extern signed char vmu_menu_poll_confirm_cancel(int a, int b);
 extern int vmu_step_write_vmgame(int a, int b);
 
@@ -15,12 +15,12 @@ void vmu_menu_step_notice_by_kind(char *obj)
         switch (obj[51]) {
         case 0:
             vmu_menu_spawn_message(20);
-            FUN_0c01f9a0(0, 4);
-            FUN_0c01f9a0(2, 128);
+            vmu_menu_debug_print_stub(0, 4);
+            vmu_menu_debug_print_stub(2, 128);
             break;
         case 1:
             vmu_menu_spawn_message(21);
-            FUN_0c01f9a0(0, 128);
+            vmu_menu_debug_print_stub(0, 128);
             break;
         case 2:
             vmu_menu_spawn_message(24);

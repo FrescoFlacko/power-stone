@@ -1,0 +1,144 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 88 new instructions from 0C0F9D36",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00004": "ffffffff",
+    "0CA00022": "a20c"
+   }
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0F9DD8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00004": "1f",
+    "0CA00022": "a20c",
+    "0CA00028": "ffffffff",
+    "0CA00034": "cdcccc3d"
+   }
+  },
+  {
+   "about": "directed: 15 new instructions from 0C0F9E02",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00022": "a20c1f"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0F9F68",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C816FC8": "40",
+    "0CA00022": "a20c"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0FA006",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00004": "1f",
+    "0CA00022": "a20c",
+    "0CA00028": "ffffffff",
+    "0CA0003C": "cdcccc3d"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0FA358",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C803DDC": "01",
+    "0CA00022": "a20c"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 24 new instructions from 0C0F9F48",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00022": "a20c",
+    "0CA0002C": "fcffffff"
+   }
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0F9EA8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00022": "a20c",
+    "0CA0002E": "ca42"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0FA292",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001C": "07",
+    "0CA00022": "a20c"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0FA2C6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C816FD8": "02",
+    "0C816FDA": "80",
+    "0CA00022": "a20c"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0F9FE2",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00004": "1f",
+    "0CA00022": "a20c",
+    "0CA00028": "ffffffff",
+    "0CA00038": "cdcccc3d"
+   }
+  }
+ ]
+}

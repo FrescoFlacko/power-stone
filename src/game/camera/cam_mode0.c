@@ -9,8 +9,16 @@ void cam_mode_00_variant0(CamRecord *c)
 {
     Fighter *p0 = &g_players[0];
     Fighter *p1 = &g_players[1];
-    struct { int *lim; signed char *pcnt; float wz2, wx2, mz2, mx2, vz2, vx2, ground; signed char cnt;
-             Vec3 b; Vec3 a; Vec3 w; Vec3 v; } s;
+    struct {
+        int *lim;
+        signed char *pcnt;
+        float wz2, wx2, mz2, mx2, vz2, vx2, ground;
+        signed char cnt;
+        Vec3 b;
+        Vec3 a;
+        Vec3 w;
+        Vec3 v;
+    } s;
     float d, f1, f2, sn, k;
     signed char m;
 
@@ -58,7 +66,8 @@ void cam_mode_00_variant0(CamRecord *c)
         s.vx2 = s.v.x;
         s.vz2 = s.v.z;
         c->dist[CAM_GOAL] = math_signed_sqrt(s.vz2 * s.vz2 + s.v.x * s.vx2);
-        c->dist[CAM_GOAL] = c->dist[CAM_GOAL] + (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
+        c->dist[CAM_GOAL] = c->dist[CAM_GOAL] +
+                            (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
         c->dist[CAM_GOAL] = c->dist[CAM_GOAL] + 300.0f;
         c->dist[CAM_GOAL] = c->dist[CAM_GOAL] / 2.0f * c->screen_w / (c->view_w / 2.0f * 1.0f);
         d = s.v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.799999952f);
@@ -97,12 +106,16 @@ void cam_mode_00_variant0(CamRecord *c)
         }
         if (c->dist[CAM_CUR] > c->dist[CAM_GOAL]) {
             if (ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) > 16.0f)
-                c->dist[CAM_CUR] = c->dist[CAM_CUR] + (c->dist[CAM_GOAL] - c->dist[CAM_CUR]) / 10.0f;
+                c->dist[CAM_CUR] =
+                    c->dist[CAM_CUR] + (c->dist[CAM_GOAL] - c->dist[CAM_CUR]) / 10.0f;
         } else {
             if (ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) > 16.0f)
-                c->dist[CAM_CUR] = c->dist[CAM_CUR] + (c->dist[CAM_GOAL] - c->dist[CAM_CUR]) / 10.0f;
+                c->dist[CAM_CUR] =
+                    c->dist[CAM_CUR] + (c->dist[CAM_GOAL] - c->dist[CAM_CUR]) / 10.0f;
         }
-        c->pitch[CAM_GOAL] = (int)(f1 * ((-c->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f + 4369.0f * (1.0f - f1));
+        c->pitch[CAM_GOAL] =
+            (int)(f1 * ((-c->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f +
+                  4369.0f * (1.0f - f1));
         c->pitch[CAM_CUR] = c->pitch[CAM_CUR] + (c->pitch[CAM_GOAL] - c->pitch[CAM_CUR]) / 4;
         c->elev[CAM_CUR] = c->elev[CAM_CUR] + (short)(c->elev[CAM_GOAL] - c->elev[CAM_CUR]) / 16;
         sn = math_cos_angle16(c->elev[CAM_CUR]);
@@ -110,13 +123,18 @@ void cam_mode_00_variant0(CamRecord *c)
         c->look[CAM_GOAL].x = (p0->pos.x + p1->pos.x) * 0.5f;
         c->look[CAM_GOAL].z = (p0->pos.z + p1->pos.z) * 0.5f;
         if (ABSD(c->look[CAM_GOAL].x, c->look[CAM_CUR].x) > 0.0698131621f)
-            c->look[CAM_CUR].x = c->look[CAM_CUR].x + (c->look[CAM_GOAL].x - c->look[CAM_CUR].x) / 8.0f;
+            c->look[CAM_CUR].x =
+                c->look[CAM_CUR].x + (c->look[CAM_GOAL].x - c->look[CAM_CUR].x) / 8.0f;
         if (ABSD(c->look[CAM_GOAL].z, c->look[CAM_CUR].z) > 0.0698131621f)
-            c->look[CAM_CUR].z = c->look[CAM_CUR].z + (c->look[CAM_GOAL].z - c->look[CAM_CUR].z) / 8.0f;
+            c->look[CAM_CUR].z =
+                c->look[CAM_CUR].z + (c->look[CAM_GOAL].z - c->look[CAM_CUR].z) / 8.0f;
         c->look[CAM_GOAL].y = (p0->pos.y + p1->pos.y + 200.0f) * 0.5f;
         if (ABSD(c->look[CAM_GOAL].y, c->look[CAM_CUR].y) > 10.0f)
-            c->look[CAM_CUR].y = c->look[CAM_CUR].y + (float)((short)(int)(c->look[CAM_GOAL].y - c->look[CAM_CUR].y) / 8);
-        c->eye[CAM_GOAL].y = c->look[CAM_CUR].y + c->dist[CAM_CUR] * math_tan_angle16(c->elev[CAM_CUR]);
+            c->look[CAM_CUR].y =
+                c->look[CAM_CUR].y +
+                (float)((short)(int)(c->look[CAM_GOAL].y - c->look[CAM_CUR].y) / 8);
+        c->eye[CAM_GOAL].y =
+            c->look[CAM_CUR].y + c->dist[CAM_CUR] * math_tan_angle16(c->elev[CAM_CUR]);
         m = g_stage_id;
         if (m == 1 || m == 8) {
             if ((500.0f > p0->pos.y || 500.0f > p1->pos.y) && c->eye[CAM_GOAL].y > 500.0f)
@@ -155,7 +173,15 @@ void cam_mode_00_variant0(CamRecord *c)
 
 void cam_mode_00_variant1(CamRecord *c)
 {
-    struct { Fighter *p0; float dx; Fighter *p1; float dz; Vec3 b; Vec3 a; Vec3 d; } s;
+    struct {
+        Fighter *p0;
+        float dx;
+        Fighter *p1;
+        float dz;
+        Vec3 b;
+        Vec3 a;
+        Vec3 d;
+    } s;
     int t;
     Fighter *pa, *pb;
     float dist, zoom;
@@ -208,7 +234,14 @@ void cam_mode_00_variant1(CamRecord *c)
 
 void cam_mode_00_variant3(CamRecord *c)
 {
-    struct { Fighter *p1; float dx, dz; Fighter *p0; Vec3 b; Vec3 a; Vec3 d; } s;
+    struct {
+        Fighter *p1;
+        float dx, dz;
+        Fighter *p0;
+        Vec3 b;
+        Vec3 a;
+        Vec3 d;
+    } s;
     int t;
     Fighter *pa, *pb;
     float dist, zoom;

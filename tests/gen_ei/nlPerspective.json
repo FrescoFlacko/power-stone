@@ -3,12 +3,53 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0E27D8",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000",
+    "fr5": "00000000",
+    "fr6": "00000000"
+   },
+   "poke": {
+    "0C346ABE": "803f"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0E28DC",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000",
+    "fr5": "00000000",
+    "fr6": "00000000"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "fr0": "BF800000"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 9 new instructions from 0C0E281A",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000",
+    "fr5": "00000000",
+    "fr6": "00000000"
+   },
+   "poke": {
+    "0C346AC2": "803f"
+   }
   }
  ]
 }

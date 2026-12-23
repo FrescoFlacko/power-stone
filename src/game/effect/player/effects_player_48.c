@@ -1,16 +1,21 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0c571c-0c0c6094) */
 
-typedef struct { int a, b, c; } vec12;
+typedef struct {
+    int a, b, c;
+} vec12;
 extern char *obj_create(int, int, int, int);
 extern char g_players[];
 extern char g_spr_bank_player_fx[];
 extern void thunk_math_mat_get_translate(char *, char *);
 extern void obj_set_record_char(char *, int);
 extern void obj_part_set_model(char *, char *, int);
-extern void FUN_0c0c5920(void);
-struct o105_uchar { char p[0x105]; unsigned char v; };
+extern void fx_update_kraken_hook(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
 
-char *FUN_0c0c571c(char *fighter, char marker_kind)
+char *fx_spawn_kraken_hook(char *fighter, char marker_kind)
 {
     char *slot, *child, *rec;
     int idx, val;
@@ -24,7 +29,7 @@ char *FUN_0c0c571c(char *fighter, char marker_kind)
     slot[1] = 1;
     *(short *)(slot + 6) = 31;
     slot[5] = (fighter[3] != 0) ? 4 : 2;
-    *(void (**)(void))(slot + 16) = FUN_0c0c5920;
+    *(void (**)(void))(slot + 16) = fx_update_kraken_hook;
     rec = g_players + (unsigned short)((unsigned short)fighter[3] * 0x72D0);
     thunk_math_mat_get_translate(rec + 0x300 + (short)(rec[0x71F1] * 3520) + 1408, slot + 32);
     *(vec12 *)(slot + 44) = *(vec12 *)(fighter + 44);
@@ -57,7 +62,7 @@ char *FUN_0c0c571c(char *fighter, char marker_kind)
     return slot;
 }
 
-int FUN_0c0c58da(int a4)
+int fx_kraken_hook_has_hit_opponent(int a4)
 {
     register int t1;
     register int t2;
@@ -81,7 +86,7 @@ int FUN_0c0c58da(int a4)
     return 0x0;
 }
 
-int FUN_0c0c5906(int a4, int a5)
+int fx_kraken_hook_start_retract(int a4, int a5)
 {
     *(unsigned char *)((a5 + 0x0)) = 0x3;
     *(unsigned char *)((a4 + 0x9)) = 0x2;

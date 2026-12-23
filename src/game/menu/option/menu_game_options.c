@@ -4,12 +4,14 @@
 extern char g_opt_game_settings_work[];
 extern char g_opt_unlock_flags[];
 int memset(int, int, int);
-struct opt_block { char bytes[11]; };
+struct opt_block {
+    char bytes[11];
+};
 extern void snd_play_side_se(int, int);
 extern void opt_game_settings_move_cursor(char *, int);
 extern void opt_reset_game_options(void);
 extern void opt_game_settings_draw(char *, char *);
-extern void FUN_0c0d7566(void);
+extern void menu_option_return_to_title(void);
 #define W1 (*(unsigned short *)(0xC361BF0 + 12))
 #define W2 (*(unsigned short *)(0xC361BF0 + 32))
 extern void ui_sprite_queue_add(void *, int, int, int, int, int);
@@ -90,14 +92,37 @@ void opt_game_settings_main(void)
                 menu[4] = 0;
         }
         switch (menu[1]) {
-        case 0: option_ptr = options + 4; option_max = 2; break;
-        case 1: option_ptr = options + 5; option_max = 1; break;
-        case 2: option_ptr = options + 6; option_max = 1; break;
-        case 3: option_ptr = options + 7; option_max = 1; break;
-        case 4: option_ptr = options + 8; option_max = 1; break;
-        case 5: option_ptr = options + 9; option_max = 3; break;
-        case 6: option_ptr = options + 10; option_max = 3; break;
-        case 7: option_ptr = 0; break;
+        case 0:
+            option_ptr = options + 4;
+            option_max = 2;
+            break;
+        case 1:
+            option_ptr = options + 5;
+            option_max = 1;
+            break;
+        case 2:
+            option_ptr = options + 6;
+            option_max = 1;
+            break;
+        case 3:
+            option_ptr = options + 7;
+            option_max = 1;
+            break;
+        case 4:
+            option_ptr = options + 8;
+            option_max = 1;
+            break;
+        case 5:
+            option_ptr = options + 9;
+            option_max = 3;
+            break;
+        case 6:
+            option_ptr = options + 10;
+            option_max = 3;
+            break;
+        case 7:
+            option_ptr = 0;
+            break;
         }
         if (menu[1] == 7) {
             if ((W1 & 4) || (W2 & 4)) {
@@ -133,7 +158,7 @@ void opt_game_settings_main(void)
         }
         return;
     default:
-        FUN_0c0d7566();
+        menu_option_return_to_title();
         return;
     }
 }

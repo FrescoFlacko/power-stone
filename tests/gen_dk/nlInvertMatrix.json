@@ -3,6 +3,19 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 129 new instructions from 0C0E0DDA",
+   "regs": {
+    "r4": "00000000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000024",
+     "fr0": "FFFFFFFD"
+    }
+   ]
   }
  ],
  "holdout": [

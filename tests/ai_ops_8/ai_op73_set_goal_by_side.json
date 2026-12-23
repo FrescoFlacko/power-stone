@@ -809,6 +809,16 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 11 new instructions from 0C04FD90",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00022": "c8c2",
+    "0CA00026": "c843"
+   }
   }
  ],
  "holdout": [

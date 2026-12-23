@@ -5,27 +5,88 @@ extern char g_key_config[];
 extern char g_keycfg_work[];
 extern char g_res_key_cfg[];
 extern char g_vib_disabled[];
-struct oF2_short { char p[0xF2]; short v; };
-struct o0_short { short v; };
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o14_short { char p[0x14]; short v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o2A_uchar { char p[0x2A]; unsigned char v; };
-struct o2C_uchar { char p[0x2C]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o39_uchar { char p[0x39]; unsigned char v; };
-struct o3A_uchar { char p[0x3A]; unsigned char v; };
-struct o3C_uchar { char p[0x3C]; unsigned char v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o5_uchar { char p[0x5]; unsigned char v; };
-struct o6_uchar { char p[0x6]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
-struct o8_uchar { char p[0x8]; unsigned char v; };
-struct oC_uchar { char p[0xC]; unsigned char v; };
-struct oD_uchar { char p[0xD]; unsigned char v; };
-struct oE_uchar { char p[0xE]; unsigned char v; };
-struct oF_uchar { char p[0xF]; unsigned char v; };
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct o0_short {
+    short v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o14_short {
+    char p[0x14];
+    short v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o2A_uchar {
+    char p[0x2A];
+    unsigned char v;
+};
+struct o2C_uchar {
+    char p[0x2C];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o39_uchar {
+    char p[0x39];
+    unsigned char v;
+};
+struct o3A_uchar {
+    char p[0x3A];
+    unsigned char v;
+};
+struct o3C_uchar {
+    char p[0x3C];
+    unsigned char v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o5_uchar {
+    char p[0x5];
+    unsigned char v;
+};
+struct o6_uchar {
+    char p[0x6];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
+struct o8_uchar {
+    char p[0x8];
+    unsigned char v;
+};
+struct oC_uchar {
+    char p[0xC];
+    unsigned char v;
+};
+struct oD_uchar {
+    char p[0xD];
+    unsigned char v;
+};
+struct oE_uchar {
+    char p[0xE];
+    unsigned char v;
+};
+struct oF_uchar {
+    char p[0xF];
+    unsigned char v;
+};
 int pad_get_type(int);
 extern int keycfg_step_cursor_row();
 int keycfg_queue_table_sprite(int);
@@ -33,48 +94,125 @@ int keycfg_queue_table_sprite_scaled(int, float, float);
 extern int keycfg_run_objects_in_mask();
 int vib_is_any_active(void);
 int snd_play_side_se(int, int);
-struct o12_uchar { char p[0x12]; unsigned char v; };
-struct o13_uchar { char p[0x13]; unsigned char v; };
-struct o14_uchar { char p[0x14]; unsigned char v; };
-struct o15_uchar { char p[0x15]; unsigned char v; };
-struct o16_uchar { char p[0x16]; unsigned char v; };
-struct o17_uchar { char p[0x17]; unsigned char v; };
+struct o12_uchar {
+    char p[0x12];
+    unsigned char v;
+};
+struct o13_uchar {
+    char p[0x13];
+    unsigned char v;
+};
+struct o14_uchar {
+    char p[0x14];
+    unsigned char v;
+};
+struct o15_uchar {
+    char p[0x15];
+    unsigned char v;
+};
+struct o16_uchar {
+    char p[0x16];
+    unsigned char v;
+};
+struct o17_uchar {
+    char p[0x17];
+    unsigned char v;
+};
 int opt_reset_system_settings(void);
 int opt_reset_key_config(int);
 int obj_destroy(int);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o2F0_int { char p[0x2F0]; int v; };
-struct o2F4_int { char p[0x2F4]; int v; };
-struct o2F8_int { char p[0x2F8]; int v; };
-struct o2FC_int { char p[0x2FC]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c06231c(int, int, int);
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct o0_float { float v; };
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o2F0_int {
+    char p[0x2F0];
+    int v;
+};
+struct o2F4_int {
+    char p[0x2F4];
+    int v;
+};
+struct o2F8_int {
+    char p[0x2F8];
+    int v;
+};
+struct o2FC_int {
+    char p[0x2FC];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int obj_part_change_model(int, int, int);
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct o0_float {
+    float v;
+};
 
 int keycfg_load_settings_to_screen(void);
 int keycfg_commit_screen_to_settings(void);
 int keycfg_reset_system_settings(void);
-int FUN_0c0187a8(int a4);
-int FUN_0c018b96(int a4, int a5);
-int FUN_0c018ed0(int a4, int a5);
-int FUN_0c019204(int a4, int a5);
-int FUN_0c0193b2(int a4, int a5);
-int FUN_0c0194dc(int a4, int a5);
+int keycfg_spawn_background(int a4);
+int keycfg_spawn_pad_model_type_a(int a4, int a5);
+int keycfg_spawn_pad_model_type_b(int a4, int a5);
+int keycfg_spawn_action_labels(int a4, int a5);
+int keycfg_spawn_cursor(int a4, int a5);
+int keycfg_spawn_type_panel(int a4, int a5);
 int keycfg_obj_in_mask(int a4);
 
 void keycfg_menu_init(void)
@@ -334,8 +472,10 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                             }
                             if ((*(signed char *)0xC3622EA) == 0) {
                                 if ((*(signed char *)0xC3622FA) == 0) {
-                                    (((struct o0_uchar *)g_keycfg_work)->v) = ((*(signed char *)g_keycfg_work) - 1);
-                                    t43 = ((int (*)(int, int, int, int))(keycfg_run_objects_in_mask))(0x4, a5, a6, a7);
+                                    (((struct o0_uchar *)g_keycfg_work)->v) =
+                                        ((*(signed char *)g_keycfg_work) - 1);
+                                    t43 = ((int (*)(int, int, int, int))(
+                                        keycfg_run_objects_in_mask))(0x4, a5, a6, a7);
                                     t44 = ((int (*)(int))(keycfg_run_objects_in_mask))(0x1);
                                     return ((int (*)(int))(keycfg_run_objects_in_mask))(0x2);
                                 }
@@ -367,7 +507,7 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                                 t46 = 0x1;
                                 *(unsigned char *)((t47 + 0xF)) = t46;
                                 t47 = t48;
-                                t46 = (FUN_0c018b96(t47, (t48 + 0x1)));
+                                t46 = (keycfg_spawn_pad_model_type_a(t47, (t48 + 0x1)));
                                 break;
                             case 1:
                                 t47 = t48;
@@ -379,7 +519,7 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                                 t46 = 0x0;
                                 *(unsigned char *)((t47 + 0xD)) = t46;
                                 t47 = t48;
-                                t46 = (FUN_0c018b96(t47, (t48 + 0x1)));
+                                t46 = (keycfg_spawn_pad_model_type_a(t47, (t48 + 0x1)));
                                 break;
                             case 2:
                                 t47 = t48;
@@ -391,18 +531,18 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                                 t46 = 0x1;
                                 *(unsigned char *)((t47 + 0xD)) = t46;
                                 t47 = t48;
-                                t46 = (FUN_0c018ed0(t47, (t48 + 0x1)));
+                                t46 = (keycfg_spawn_pad_model_type_b(t47, (t48 + 0x1)));
                                 break;
                             }
                             t46 = t48;
                             *(unsigned char *)(((((t48 << 2) << 2) + 0xC3622EA) + 0x1)) = t46;
                             *(unsigned short *)(((int)stk + 0)) = (t46 + 0x1);
                             t47 = t48;
-                            t46 = (FUN_0c019204(t47, (t46 + 0x1)));
+                            t46 = (keycfg_spawn_action_labels(t47, (t46 + 0x1)));
                             t47 = t48;
-                            t46 = (FUN_0c0193b2(t47, (*(short *)(((int)stk + 0)))));
+                            t46 = (keycfg_spawn_cursor(t47, (*(short *)(((int)stk + 0)))));
                             t47 = t48;
-                            t46 = (FUN_0c0194dc(t47, (*(short *)(((int)stk + 0)))));
+                            t46 = (keycfg_spawn_type_panel(t47, (*(short *)(((int)stk + 0)))));
                         } else {
                             t66 = 0xC3622EA;
                             t67 = (((t48 << 2) << 2) + 0xC3622EA);
@@ -431,7 +571,13 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                         t70 = (*(signed char *)((t72 + t70)));
                         if (t70 == 1) {
                             t73 = t74;
-                            t70 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int, int))(keycfg_step_cursor_row))(t73, 0x0, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24), *(int *)((int)stk + 0 + 28)));
+                            t70 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int,
+                                             int))(keycfg_step_cursor_row))(
+                                t73, 0x0, 0x0, 0x0, *(int *)((int)stk + 0),
+                                *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8),
+                                *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16),
+                                *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24),
+                                *(int *)((int)stk + 0 + 28)));
                         } else {
                             t71 = t74;
                             t71 = (t71 << 2);
@@ -523,7 +669,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                     }
                     if ((*(signed char *)0xC3622EA) == 0) {
                         if ((*(signed char *)0xC3622FA) == 0) {
-                            (((struct o0_uchar *)g_keycfg_work)->v) = ((*(signed char *)g_keycfg_work) - 1);
+                            (((struct o0_uchar *)g_keycfg_work)->v) =
+                                ((*(signed char *)g_keycfg_work) - 1);
                             t113 = ((int (*)(int))(keycfg_run_objects_in_mask))(0x4);
                             t114 = ((int (*)(int))(keycfg_run_objects_in_mask))(0x1);
                             return ((int (*)(int))(keycfg_run_objects_in_mask))(0x2);
@@ -539,7 +686,7 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                 *(unsigned char *)0xC362309 = 0x0;
                 (((struct o2C_uchar *)g_keycfg_work)->v) = 0x7;
                 (((struct o3C_uchar *)g_keycfg_work)->v) = 0x7;
-                FUN_0c0187a8(0x4);
+                keycfg_spawn_background(0x4);
                 t117 = *(signed char *)0xC3622C8;
                 (((struct o8_uchar *)g_keycfg_work)->v) = (t117 + 0x1);
                 t118 = (t117 + 0x1);
@@ -554,27 +701,27 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                             *(unsigned char *)(((0xC3622EA + ((t119 << 2) << 2)) + 0xD)) = t118;
                             t118 = 0x1;
                             *(unsigned char *)(((((t119 << 2) << 2) + 0xC3622EA) + 0xF)) = t118;
-                            t118 = (FUN_0c018b96(t119, (t119 + 0x1)));
+                            t118 = (keycfg_spawn_pad_model_type_a(t119, (t119 + 0x1)));
                             break;
                         case 1:
                             *(unsigned char *)(((0xC3622EA + ((t119 << 2) << 2)) + 0x0)) = 0x1;
                             t118 = 0x0;
                             *(unsigned char *)(((((t119 << 2) << 2) + 0xC3622EA) + 0xD)) = t118;
-                            t118 = (FUN_0c018b96(t119, (t119 + 0x1)));
+                            t118 = (keycfg_spawn_pad_model_type_a(t119, (t119 + 0x1)));
                             break;
                         case 2:
                             *(unsigned char *)(((0xC3622EA + ((t119 << 2) << 2)) + 0x0)) = 0x1;
                             t118 = 0x1;
                             *(unsigned char *)(((((t119 << 2) << 2) + 0xC3622EA) + 0xD)) = t118;
-                            t118 = (FUN_0c018ed0(t119, (t119 + 0x1)));
+                            t118 = (keycfg_spawn_pad_model_type_b(t119, (t119 + 0x1)));
                             break;
                         }
                         t118 = t119;
                         *(unsigned char *)(((((t119 << 2) << 2) + 0xC3622EA) + 0x1)) = t118;
                         *(unsigned short *)(((int)stk + 0)) = (t118 + 0x1);
-                        t118 = (FUN_0c019204(t119, (t118 + 0x1)));
-                        t118 = (FUN_0c0193b2(t119, (*(short *)(((int)stk + 0)))));
-                        t118 = (FUN_0c0194dc(t119, (*(short *)(((int)stk + 0)))));
+                        t118 = (keycfg_spawn_action_labels(t119, (t118 + 0x1)));
+                        t118 = (keycfg_spawn_cursor(t119, (*(short *)(((int)stk + 0)))));
+                        t118 = (keycfg_spawn_type_panel(t119, (*(short *)(((int)stk + 0)))));
                     } else {
                         t134 = 0xC3622EA;
                         t135 = (((t119 << 2) << 2) + 0xC3622EA);
@@ -601,7 +748,12 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                     t137 = (*(signed char *)((t139 + t137)));
                     if (t137 == 1) {
                         t141 = t142;
-                        t137 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int, int))(keycfg_step_cursor_row))(t141, 0x0, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24), *(int *)((int)stk + 0 + 28)));
+                        t137 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int,
+                                          int))(keycfg_step_cursor_row))(
+                            t141, 0x0, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4),
+                            *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12),
+                            *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20),
+                            *(int *)((int)stk + 0 + 24), *(int *)((int)stk + 0 + 28)));
                     } else {
                         t138 = t142;
                         t138 = (t138 << 2);
@@ -693,7 +845,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                 }
                 if ((*(signed char *)0xC3622EA) == 0) {
                     if ((*(signed char *)0xC3622FA) == 0) {
-                        (((struct o0_uchar *)g_keycfg_work)->v) = ((*(signed char *)g_keycfg_work) - 1);
+                        (((struct o0_uchar *)g_keycfg_work)->v) =
+                            ((*(signed char *)g_keycfg_work) - 1);
                         t181 = ((int (*)(int))(keycfg_run_objects_in_mask))(0x4);
                         t182 = ((int (*)(int))(keycfg_run_objects_in_mask))(0x1);
                         return ((int (*)(int))(keycfg_run_objects_in_mask))(0x2);
@@ -704,7 +857,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             return (keycfg_commit_screen_to_settings());
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x10) == 0) && (t185 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t185 & 0x10) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x10) == 0) &&
+            (t185 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t185 & 0x10) == 0)) {
         } else {
             snd_play_side_se(0x0, 0x4B);
             (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) - 1);
@@ -713,7 +867,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
                 (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) - 1);
             }
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x20) == 0) && (t196 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t196 & 0x20) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x20) == 0) &&
+            (t196 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t196 & 0x20) == 0)) {
         } else {
             snd_play_side_se(0x0, 0x4B);
             (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) + 0x1);
@@ -731,12 +886,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         t211 = *(signed char *)0xC3622C1;
         switch (t211) {
         case 0:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t372 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t372 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t372 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t372 & 64) == 0)) {
             } else {
                 (((struct o2_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C2) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t380 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t380 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t380 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t380 & 128) == 0)) {
             } else {
                 (((struct o2_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C2) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -750,12 +907,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 1:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t346 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t346 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t346 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t346 & 64) == 0)) {
             } else {
                 (((struct o3_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C3) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t354 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t354 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t354 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t354 & 128) == 0)) {
             } else {
                 (((struct o3_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C3) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -769,12 +928,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 2:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t219 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t219 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t219 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t219 & 64) == 0)) {
             } else {
                 (((struct o4_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C4) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t227 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t227 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t227 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t227 & 128) == 0)) {
             } else {
                 (((struct o4_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C4) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -788,12 +949,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 3:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t240 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t240 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t240 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t240 & 64) == 0)) {
             } else {
                 (((struct o5_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C5) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t248 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t248 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t248 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t248 & 128) == 0)) {
             } else {
                 (((struct o5_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C5) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -807,12 +970,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 4:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t262 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t262 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t262 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t262 & 64) == 0)) {
             } else {
                 (((struct o6_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C6) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t270 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t270 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t270 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t270 & 128) == 0)) {
             } else {
                 (((struct o6_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C6) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -827,12 +992,16 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         case 5:
             t283 = vib_is_any_active();
             if (t283 != 0) {
-                if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t287 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t287 & 64) == 0)) {
+                if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                    (t287 = (((struct o14_short *)0xC361BFC)->v),
+                     ((unsigned short)t287 & 64) == 0)) {
                 } else {
                     (((struct o7_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C7) - 1);
                     snd_play_side_se(0x0, 0x4C);
                 }
-                if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t292 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t292 & 128) == 0)) {
+                if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                    (t292 = (((struct o14_short *)0xC361BFC)->v),
+                     ((unsigned short)t292 & 128) == 0)) {
                 } else {
                     (((struct o7_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C7) + 0x1);
                     snd_play_side_se(0x0, 0x4C);
@@ -848,7 +1017,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 6:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) && (t306 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t306 & 4) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) &&
+                (t306 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t306 & 4) == 0)) {
             } else {
                 snd_play_side_se(0x0, 0x4D);
                 (((struct o0_uchar *)g_keycfg_work)->v) = ((*(signed char *)g_keycfg_work) + 0x1);
@@ -856,7 +1026,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             }
             break;
         case 7:
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) && (t314 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t314 & 4) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) &&
+                (t314 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t314 & 4) == 0)) {
             } else {
                 snd_play_side_se(0x0, 0x4D);
                 keycfg_reset_system_settings();
@@ -887,7 +1058,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         u420 = *(float *)((0xC11B6E4 + ((*(signed char *)0xC3622CC) << 2)));
         t421 = *(signed char *)0xC3622C1;
         *(unsigned char *)(((int)stk + 0)) = t421;
-        keycfg_queue_table_sprite_scaled(((*(signed char *)(((int)stk + 0))) + 0x35), (*(float *)((0xC11B6C4 + (t421 << 2)))), u420);
+        keycfg_queue_table_sprite_scaled(((*(signed char *)(((int)stk + 0))) + 0x35),
+                                         (*(float *)((0xC11B6C4 + (t421 << 2)))), u420);
         (((struct oD_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622CD) + 0x1);
         (((struct oD_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622CD) & 0x1);
         if ((*(signed char *)0xC3622CD) == 0) {
@@ -962,7 +1134,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             keycfg_queue_table_sprite(((*(signed char *)0xC3622C7) + 0x1B));
         }
         t500 = 0x20;
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x8) == 0) && (t498 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t498 & 0x8) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x8) == 0) &&
+            (t498 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t498 & 0x8) == 0)) {
         } else {
             t500 = snd_play_side_se(0x0, 0x4D);
             (((struct o0_uchar *)g_keycfg_work)->v) = 0xFFFFFFFF;
@@ -976,7 +1149,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
     (((struct oE_uchar *)g_keycfg_work)->v) = 0x0;
     (((struct oF_uchar *)g_keycfg_work)->v) = 0x0;
     keycfg_load_settings_to_screen();
-    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x10) == 0) && (t506 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t506 & 0x10) == 0)) {
+    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x10) == 0) &&
+        (t506 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t506 & 0x10) == 0)) {
     } else {
         snd_play_side_se(0x0, 0x4B);
         (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) - 1);
@@ -985,7 +1159,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
             (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) - 1);
         }
     }
-    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x20) == 0) && (t517 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t517 & 0x20) == 0)) {
+    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x20) == 0) &&
+        (t517 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t517 & 0x20) == 0)) {
     } else {
         snd_play_side_se(0x0, 0x4B);
         (((struct o1_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C1) + 0x1);
@@ -1003,12 +1178,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
     t532 = *(signed char *)0xC3622C1;
     switch (t532) {
     case 0:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t693 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t693 & 64) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+            (t693 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t693 & 64) == 0)) {
         } else {
             (((struct o2_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C2) - 1);
             snd_play_side_se(0x0, 0x4C);
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t701 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t701 & 128) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+            (t701 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t701 & 128) == 0)) {
         } else {
             (((struct o2_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C2) + 0x1);
             snd_play_side_se(0x0, 0x4C);
@@ -1022,12 +1199,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 1:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t667 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t667 & 64) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+            (t667 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t667 & 64) == 0)) {
         } else {
             (((struct o3_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C3) - 1);
             snd_play_side_se(0x0, 0x4C);
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t675 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t675 & 128) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+            (t675 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t675 & 128) == 0)) {
         } else {
             (((struct o3_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C3) + 0x1);
             snd_play_side_se(0x0, 0x4C);
@@ -1041,12 +1220,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 2:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t540 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t540 & 64) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+            (t540 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t540 & 64) == 0)) {
         } else {
             (((struct o4_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C4) - 1);
             snd_play_side_se(0x0, 0x4C);
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t548 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t548 & 128) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+            (t548 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t548 & 128) == 0)) {
         } else {
             (((struct o4_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C4) + 0x1);
             snd_play_side_se(0x0, 0x4C);
@@ -1060,12 +1241,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 3:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t561 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t561 & 64) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+            (t561 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t561 & 64) == 0)) {
         } else {
             (((struct o5_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C5) - 1);
             snd_play_side_se(0x0, 0x4C);
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t569 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t569 & 128) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+            (t569 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t569 & 128) == 0)) {
         } else {
             (((struct o5_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C5) + 0x1);
             snd_play_side_se(0x0, 0x4C);
@@ -1079,12 +1262,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 4:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t583 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t583 & 64) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+            (t583 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t583 & 64) == 0)) {
         } else {
             (((struct o6_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C6) - 1);
             snd_play_side_se(0x0, 0x4C);
         }
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t591 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t591 & 128) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+            (t591 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t591 & 128) == 0)) {
         } else {
             (((struct o6_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C6) + 0x1);
             snd_play_side_se(0x0, 0x4C);
@@ -1099,12 +1284,14 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
     case 5:
         t604 = vib_is_any_active();
         if (t604 != 0) {
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) && (t608 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t608 & 64) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 64) == 0) &&
+                (t608 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t608 & 64) == 0)) {
             } else {
                 (((struct o7_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C7) - 1);
                 snd_play_side_se(0x0, 0x4C);
             }
-            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) && (t613 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t613 & 128) == 0)) {
+            if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 128) == 0) &&
+                (t613 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t613 & 128) == 0)) {
             } else {
                 (((struct o7_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622C7) + 0x1);
                 snd_play_side_se(0x0, 0x4C);
@@ -1120,7 +1307,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 6:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) && (t627 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t627 & 4) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) &&
+            (t627 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t627 & 4) == 0)) {
         } else {
             snd_play_side_se(0x0, 0x4D);
             (((struct o0_uchar *)g_keycfg_work)->v) = ((*(signed char *)g_keycfg_work) + 0x1);
@@ -1128,7 +1316,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         }
         break;
     case 7:
-        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) && (t635 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t635 & 4) == 0)) {
+        if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 4) == 0) &&
+            (t635 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t635 & 4) == 0)) {
         } else {
             snd_play_side_se(0x0, 0x4D);
             keycfg_reset_system_settings();
@@ -1159,7 +1348,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
     u741 = *(float *)((0xC11B6E4 + ((*(signed char *)0xC3622CC) << 2)));
     t742 = *(signed char *)0xC3622C1;
     *(unsigned char *)(((int)stk + 0)) = t742;
-    keycfg_queue_table_sprite_scaled(((*(signed char *)(((int)stk + 0))) + 0x35), (*(float *)((0xC11B6C4 + (t742 << 2)))), u741);
+    keycfg_queue_table_sprite_scaled(((*(signed char *)(((int)stk + 0))) + 0x35),
+                                     (*(float *)((0xC11B6C4 + (t742 << 2)))), u741);
     (((struct oD_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622CD) + 0x1);
     (((struct oD_uchar *)g_keycfg_work)->v) = ((*(signed char *)0xC3622CD) & 0x1);
     if ((*(signed char *)0xC3622CD) == 0) {
@@ -1234,7 +1424,8 @@ int keycfg_menu_main(int a4, int a5, int a6, int a7)
         keycfg_queue_table_sprite(((*(signed char *)0xC3622C7) + 0x1B));
     }
     t821 = 0x20;
-    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x8) == 0) && (t819 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t819 & 0x8) == 0)) {
+    if ((((unsigned short)((((struct o0_short *)0xC361BFC)->v)) & 0x8) == 0) &&
+        (t819 = (((struct o14_short *)0xC361BFC)->v), ((unsigned short)t819 & 0x8) == 0)) {
     } else {
         t821 = snd_play_side_se(0x0, 0x4D);
         (((struct o0_uchar *)g_keycfg_work)->v) = 0xFFFFFFFF;
@@ -1248,22 +1439,41 @@ int keycfg_edit_button_value(int obj, int arg1)
     register int tmp1;
 
     tmp0 = *(signed char *)((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x1));
-    if (((unsigned short)(*(short *)((0xC361BFC + (signed char)(((tmp0 << 2) + tmp0) << 2)))) & 64) != 0) {
-        *(unsigned char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) = ((*(signed char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) - 1);
+    if (((unsigned short)(*(short *)((0xC361BFC + (signed char)(((tmp0 << 2) + tmp0) << 2)))) &
+         64) != 0) {
+        *(unsigned char *)((
+            ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) =
+            ((*(signed char *)((
+                 ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) +
+                 0x0))) -
+             1);
         snd_play_side_se(0x0, 0x4C);
     }
     tmp0 = *(signed char *)((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x1));
     tmp1 = *(short *)((0xC361BFC + (signed char)(((tmp0 << 2) + tmp0) << 2)));
     tmp0 = (unsigned short)tmp1;
     if (((unsigned short)tmp1 & 128) != 0) {
-        *(unsigned char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) = ((*(signed char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) + 0x1);
+        *(unsigned char *)((
+            ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) =
+            ((*(signed char *)((
+                 ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) +
+                 0x0))) +
+             0x1);
         tmp0 = (snd_play_side_se(0x0, 0x4C));
     }
-    if ((int)(*(signed char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) < 0) {
-        *(unsigned char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) = 0x8;
+    if ((int)(*(signed char *)((
+            ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) <
+        0) {
+        *(unsigned char *)((
+            ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0)) =
+            0x8;
     }
-    if ((int)(*(signed char *)((((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) > (int)0x8) {
-        *(unsigned char *)((((signed char)arg1 + (((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4)) + 0x0)) = 0x0;
+    if ((int)(*(signed char *)((
+            ((((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4) + (signed char)arg1) + 0x0))) >
+        (int)0x8) {
+        *(unsigned char *)((
+            ((signed char)arg1 + (((((signed char)obj << 2) << 2) + 0xC3622EA) + 0x4)) + 0x0)) =
+            0x0;
     }
     return tmp0;
 }
@@ -1330,7 +1540,8 @@ int keycfg_commit_screen_to_settings(void)
     for (;;) {
         t8 = 0x0;
         for (;;) {
-            *(unsigned char *)((t8 + (0xC7F4714 + ((t6 << 2) << 1)))) = (*(signed char *)(((((0xC3622EA + ((t6 << 2) << 2)) + 0x4) + t8) + 0x0)));
+            *(unsigned char *)((t8 + (0xC7F4714 + ((t6 << 2) << 1)))) =
+                (*(signed char *)(((((0xC3622EA + ((t6 << 2) << 2)) + 0x4) + t8) + 0x0)));
             t8 = (t8 + 0x1);
             if ((int)t8 >= (int)0x8) {
                 break;
@@ -1393,7 +1604,12 @@ int keycfg_settings_changed(int a4, int a5, int a6, int a7)
     int t8;
     register int t9;
 
-    if (((*(signed char *)0xC3622D4) == (*(signed char *)0xC3622C2)) && ((t0 = *(signed char *)0xC3622D5, t1 = *(signed char *)0xC3622C3, t0 == t1) && ((t2 = *(signed char *)0xC3622D6, t3 = *(signed char *)0xC3622C4, t2 == t3) && ((t4 = *(signed char *)0xC3622D7, t5 = *(signed char *)0xC3622C5, t4 == t5) && ((t6 = *(signed char *)0xC3622D8, t7 = *(signed char *)0xC3622C6, t6 == t7) && (t8 = *(signed char *)0xC3622D9, t9 = *(signed char *)0xC3622C7, t8 == t9)))))) {
+    if (((*(signed char *)0xC3622D4) == (*(signed char *)0xC3622C2)) &&
+        ((t0 = *(signed char *)0xC3622D5, t1 = *(signed char *)0xC3622C3, t0 == t1) &&
+         ((t2 = *(signed char *)0xC3622D6, t3 = *(signed char *)0xC3622C4, t2 == t3) &&
+          ((t4 = *(signed char *)0xC3622D7, t5 = *(signed char *)0xC3622C5, t4 == t5) &&
+           ((t6 = *(signed char *)0xC3622D8, t7 = *(signed char *)0xC3622C6, t6 == t7) &&
+            (t8 = *(signed char *)0xC3622D9, t9 = *(signed char *)0xC3622C7, t8 == t9)))))) {
         for (;;) {
             if ((int)0x0 >= (int)0x2) {
                 return 0x0;
@@ -1403,7 +1619,8 @@ int keycfg_settings_changed(int a4, int a5, int a6, int a7)
             t2 = 0x0;
             t3 = 0x0;
             for (;;) {
-                if ((*(signed char *)((t0 + (0xC3622DA + t2)))) != (*(signed char *)(((((0xC3622EA + t3) + 0x4) + t0) + 0x0)))) {
+                if ((*(signed char *)((t0 + (0xC3622DA + t2)))) !=
+                    (*(signed char *)(((((0xC3622EA + t3) + 0x4) + t0) + 0x0)))) {
                     break;
                 }
                 t0 = (t0 + 0x1);
@@ -1440,7 +1657,7 @@ int keycfg_tick_destroy_if_masked(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0187a8(int a4)
+int keycfg_spawn_background(int a4)
 {
     int stk[1];
     register int t0;
@@ -1469,7 +1686,7 @@ int FUN_0c0187a8(int a4)
     return t0;
 }
 
-int FUN_0c018b96(int a4, int a5)
+int keycfg_spawn_pad_model_type_a(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -1528,7 +1745,7 @@ int FUN_0c018b96(int a4, int a5)
     return t31;
 }
 
-int FUN_0c018cca(int a4)
+int keycfg_tick_pad_model_type_b(int a4)
 {
     int stk[1];
     register int t0;
@@ -1544,24 +1761,43 @@ int FUN_0c018cca(int a4)
     register int t100;
 
     t0 = *(signed char *)((a4 + 0x3));
-    if ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) != (*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x3)))) {
+    if ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) !=
+        (*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x3)))) {
         t3 = *(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x3));
         *(unsigned char *)(((int)stk + 0)) = t3;
-        FUN_0c06231c((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + a4)) + 0x0))), ((int)g_res_key_cfg), (*(signed char *)((((signed char)t3 << 1) + 0xC11B774))));
-        (((struct o40_float *)((*(int *)(((0x2E0 + a4) + ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x3))) << 2))))))->v) = 1.0f;
+        obj_part_change_model((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + a4)) + 0x0))),
+                     ((int)g_res_key_cfg),
+                     (*(signed char *)((((signed char)t3 << 1) + 0xC11B774))));
+        (((struct o40_float *)((*(int *)((
+              (0x2E0 + a4) +
+              ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x3))) << 2))))))
+             ->v) = 1.0f;
         *(unsigned char *)((a4 + 0x8)) = 0x0;
     }
     t17 = *(signed char *)((a4 + 0x8));
     switch (t17) {
     case 0:
-        if ((int)(*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) >= (int)0x6) {
+        if ((int)(*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) >=
+            (int)0x6) {
             *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
-            (((struct o40_float *)((*(int *)(((0x2E0 + a4) + ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) << 2))))))->v) = 1.0f;
+            (((struct o40_float *)((
+                  *(int *)(((0x2E0 + a4) +
+                            ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2)))
+                             << 2))))))
+                 ->v) = 1.0f;
         } else {
-            (((struct o40_float *)((*(int *)(((0x2E0 + a4) + ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) << 2))))))->v) = 0.0f;
+            (((struct o40_float *)((
+                  *(int *)(((0x2E0 + a4) +
+                            ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2)))
+                             << 2))))))
+                 ->v) = 0.0f;
             (((struct oEC_ushort *)(a4))->v) = 0x0;
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-            (((struct o40_float *)((*(int *)(((0x2E0 + a4) + ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) << 2))))))->v) = (*(float *)(((((((struct oEC_short *)(a4))->v)) << 2) + 0xC11B724)));
+            (((struct o40_float *)((
+                  *(int *)(((0x2E0 + a4) +
+                            ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2)))
+                             << 2))))))
+                 ->v) = (*(float *)(((((((struct oEC_short *)(a4))->v)) << 2) + 0xC11B724)));
             (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x1);
             (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) & 0xF);
             if (((((struct oEC_short *)(a4))->v)) == 0) {
@@ -1570,7 +1806,10 @@ int FUN_0c018cca(int a4)
         }
         break;
     case 1:
-        (((struct o40_float *)((*(int *)(((0x2E0 + a4) + ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) << 2))))))->v) = (*(float *)(((((((struct oEC_short *)(a4))->v)) << 2) + 0xC11B724)));
+        (((struct o40_float *)((*(int *)((
+              (0x2E0 + a4) +
+              ((*(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2))) << 2))))))
+             ->v) = (*(float *)(((((((struct oEC_short *)(a4))->v)) << 2) + 0xC11B724)));
         (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x1);
         (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) & 0xF);
         if (((((struct oEC_short *)(a4))->v)) == 0) {
@@ -1581,7 +1820,10 @@ int FUN_0c018cca(int a4)
         *(unsigned char *)((a4 + 0xF)) = ((-(*(signed char *)((a4 + 0xF)))) + 0x1);
         t20 = *(signed char *)(((0xC3622EA + (((signed char)t0 << 2) << 2)) + 0x2));
         *(unsigned char *)(((int)stk + 0)) = t20;
-        FUN_0c06231c((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + a4)) + 0x0))), ((int)g_res_key_cfg), (*(signed char *)(((((signed char)t20 << 1) + (*(signed char *)((a4 + 0xF)))) + 0xC11B774))));
+        obj_part_change_model((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + a4)) + 0x0))),
+                     ((int)g_res_key_cfg),
+                     (*(signed char *)(((((signed char)t20 << 1) + (*(signed char *)((a4 + 0xF)))) +
+                                        0xC11B774))));
         *(unsigned char *)((a4 + 0x8)) = 0x0;
         break;
     }
@@ -1598,7 +1840,8 @@ int FUN_0c018cca(int a4)
             }
         }
     }
-    if (((*(signed char *)(((((signed char)t0 << 2) << 2) + 0xC3622EA))) - (*(signed char *)((a4 + 0xE)))) == 1) {
+    if (((*(signed char *)(((((signed char)t0 << 2) << 2) + 0xC3622EA))) -
+         (*(signed char *)((a4 + 0xE)))) == 1) {
         t92 = (0x2E0 + a4);
         t93 = 0x0;
         for (;;) {
@@ -1611,7 +1854,8 @@ int FUN_0c018cca(int a4)
             }
         }
     }
-    *(unsigned char *)((a4 + 0xE)) = (*(signed char *)(((((signed char)t0 << 2) << 2) + 0xC3622EA)));
+    *(unsigned char *)((a4 + 0xE)) =
+        (*(signed char *)(((((signed char)t0 << 2) << 2) + 0xC3622EA)));
     t100 = keycfg_obj_in_mask(a4);
     if ((signed char)t100 != 0) {
         return obj_destroy(a4);
@@ -1619,7 +1863,7 @@ int FUN_0c018cca(int a4)
     return (signed char)t100;
 }
 
-int FUN_0c018ed0(int a4, int a5)
+int keycfg_spawn_pad_model_type_b(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -1679,27 +1923,59 @@ int FUN_0c018ed0(int a4, int a5)
     return t31;
 }
 
-int FUN_0c01901c(int a4)
+int keycfg_tick_action_labels(int a4)
 {
     register int t0;
 
-    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0xD))) == 0) {
-        FUN_0c06231c(((((struct o2E0_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x4))) + 0x1E));
-        FUN_0c06231c(((((struct o2E4_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x5))) + 0x1E));
-        FUN_0c06231c(((((struct o2E8_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x6))) + 0x1E));
-        FUN_0c06231c(((((struct o2EC_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x7))) + 0x1E));
-        FUN_0c06231c(((((struct o2F0_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x8))) + 0x1E));
+    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0xD))) ==
+        0) {
+        obj_part_change_model(((((struct o2E0_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x4))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2E4_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x5))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2E8_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x6))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2EC_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x7))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2F0_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x8))) +
+                      0x1E));
         t0 = (*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x9)));
     } else {
-        FUN_0c06231c(((((struct o2E0_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x4))) + 0x1E));
-        FUN_0c06231c(((((struct o2E4_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x5))) + 0x1E));
-        FUN_0c06231c(((((struct o2E8_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0xA))) + 0x1E));
-        FUN_0c06231c(((((struct o2EC_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x6))) + 0x1E));
-        FUN_0c06231c(((((struct o2F0_int *)(a4))->v)), ((int)g_res_key_cfg), ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x7))) + 0x1E));
+        obj_part_change_model(((((struct o2E0_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x4))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2E4_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x5))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2E8_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0xA))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2EC_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x6))) +
+                      0x1E));
+        obj_part_change_model(((((struct o2F0_int *)(a4))->v)), ((int)g_res_key_cfg),
+                     ((*(signed char *)((
+                          ((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x7))) +
+                      0x1E));
         t0 = (*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0xB)));
     }
-    FUN_0c06231c(((((struct o2F4_int *)(a4))->v)), ((int)g_res_key_cfg), (t0 + 0x1E));
-    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) == 0) {
+    obj_part_change_model(((((struct o2F4_int *)(a4))->v)), ((int)g_res_key_cfg), (t0 + 0x1E));
+    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) ==
+        0) {
         (((struct o5C_float *)(a4))->v) = 0.5f;
     }
     if ((*(signed char *)((0xC3622EA + (((*(signed char *)((a4 + 0x3))) << 2) << 2)))) == 1) {
@@ -1712,7 +1988,7 @@ int FUN_0c01901c(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c019204(int a4, int a5)
+int keycfg_spawn_action_labels(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -1753,8 +2029,10 @@ int FUN_0c019204(int a4, int a5)
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + t6) + 0x0))) + 0x0)) = 0x1;
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + t6) + 0x0))) + 0x1)) = 0x0;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + t6) + 0x0))) + 0x2)) = 0xF;
-            (((struct o4_float *)((*(int *)((((0x2E0 + t0) + t6) + 0x0)))))->v) = (*(float *)((t5 + 0x0)));
-            (((struct o8_float *)((*(int *)((((0x2E0 + t0) + t6) + 0x0)))))->v) = ((((struct o4_float *)(t5))->v));
+            (((struct o4_float *)((*(int *)((((0x2E0 + t0) + t6) + 0x0)))))->v) =
+                (*(float *)((t5 + 0x0)));
+            (((struct o8_float *)((*(int *)((((0x2E0 + t0) + t6) + 0x0)))))->v) =
+                ((((struct o4_float *)(t5))->v));
             (((struct oC_float *)((*(int *)((((0x2E0 + t0) + t6) + 0x0)))))->v) = 0.0f;
             t17 = *(signed char *)(((int)stk + 0));
             t3 = (t3 + 0x1);
@@ -1776,14 +2054,17 @@ int FUN_0c019204(int a4, int a5)
     return t24;
 }
 
-int FUN_0c019334(int a4)
+int keycfg_tick_cursor(int a4)
 {
     register int t0;
 
     t0 = *(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x2));
-    (((struct o20_float *)(a4))->v) = (*(float *)((((((signed char)t0 << 1) << 2) + 0xC11B784) + 0x0)));
-    (((struct o24_float *)(a4))->v) = ((((struct o4_float *)(((((signed char)t0 << 1) << 2) + 0xC11B784)))->v));
-    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) == 0) {
+    (((struct o20_float *)(a4))->v) =
+        (*(float *)((((((signed char)t0 << 1) << 2) + 0xC11B784) + 0x0)));
+    (((struct o24_float *)(a4))->v) =
+        ((((struct o4_float *)(((((signed char)t0 << 1) << 2) + 0xC11B784)))->v));
+    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) ==
+        0) {
         (((struct o5C_float *)(a4))->v) = (*(float *)0xC01946C);
     }
     if ((*(signed char *)((0xC3622EA + (((*(signed char *)((a4 + 0x3))) << 2) << 2)))) == 1) {
@@ -1796,7 +2077,7 @@ int FUN_0c019334(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0193b2(int a4, int a5)
+int keycfg_spawn_cursor(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -1838,11 +2119,12 @@ int FUN_0c0193b2(int a4, int a5)
     return t17;
 }
 
-int FUN_0c019488(int a4)
+int keycfg_tick_type_panel(int a4)
 {
     register int t11;
 
-    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) == 0) {
+    if ((*(signed char *)((((((*(signed char *)((a4 + 0x3))) << 2) << 2) + 0xC3622EA) + 0x0))) ==
+        0) {
         (((struct o5C_float *)(a4))->v) = (*(float *)0xC0195C4);
     }
     if ((*(signed char *)((0xC3622EA + (((*(signed char *)((a4 + 0x3))) << 2) << 2)))) == 1) {
@@ -1855,7 +2137,7 @@ int FUN_0c019488(int a4)
     return (signed char)t11;
 }
 
-int FUN_0c0194dc(int a4, int a5)
+int keycfg_spawn_type_panel(int a4, int a5)
 {
     int stk[1];
     register int t0;
@@ -1886,7 +2168,9 @@ int FUN_0c0194dc(int a4, int a5)
             u5 = ((((struct o4_float *)0xC0195D4)->v));
         }
         (((struct o20_float *)(t0))->v) = u5;
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((int)g_res_key_cfg), ((*(signed char *)(((((signed char)a4 << 2) << 2) + 0xC3622F7))) + 0x1B));
+        obj_part_set_model(
+            ((((struct o2E0_int *)(t0))->v)), ((int)g_res_key_cfg),
+            ((*(signed char *)(((((signed char)a4 << 2) << 2) + 0xC3622F7))) + 0x1B));
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x1)) = 0x0;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;

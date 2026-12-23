@@ -3,12 +3,140 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 23 new instructions from 0C0974D0",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA0000A": "02"
+   },
+   "calls": [
+    {
+     "fr0": "00000087"
+    },
+    {},
+    {},
+    {},
+    {
+     "r0": "00000010"
+    }
+   ]
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0974DC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA0000A": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C097588",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA0000A": "01"
+   },
+   "calls": [
+    {
+     "fr0": "00000087"
+    },
+    {},
+    {},
+    {},
+    {
+     "r0": "00000010"
+    }
+   ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C0974F6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 12 new instructions from 0C09750C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C09757E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09757A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA0000A": "03"
+   },
+   "calls": [
+    {
+     "fr0": "00000087"
+    },
+    {},
+    {},
+    {},
+    {
+     "r0": "00000010"
+    }
+   ]
   }
  ]
 }

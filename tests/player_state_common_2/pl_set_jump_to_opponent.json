@@ -1,0 +1,34 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0641C0",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000",
+    "fr5": "00000000"
+   },
+   "poke": {
+    "0C494D1E": "2f44",
+    "0CA00004": "04"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0641D6",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "41A80000",
+    "fr5": "00000000"
+   }
+  }
+ ]
+}

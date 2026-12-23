@@ -1,26 +1,62 @@
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05d536-0c05d970) */
 
-void FUN_0c05d594(int a4, float f4);
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2F4_int { char p[0x2F4]; int v; };
-struct o2F8_int { char p[0x2F8]; int v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o20_float { char p[0x20]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
+void item_chest_wait_and_open(int a4, float f4);
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2F4_int {
+    char p[0x2F4];
+    int v;
+};
+struct o2F8_int {
+    char p[0x2F8];
+    int v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
 int snd_play_side_se(int, int);
-int FUN_0c0ac5c4(int);
+int obj_find_contact_player(int);
 int math_rand_next(void);
 int math_vec3_normalize_fast(int);
 extern int _modls();
 int obj_destroy(int);
 
-int FUN_0c05d536(int a4, int a5, int a6, int a7)
+int item_chest_appear(int a4, int a5, int a6, int a7)
 {
     register float u1;
     register float u2;
@@ -58,20 +94,20 @@ int FUN_0c05d536(int a4, int a5, int a6, int a7)
 }
 
 
-int thunk_FUN_0c059330(int a4)
+int thunk_obj_destroy(int a4)
 {
     return obj_destroy(a4);
 }
 
-int FUN_0c05a96c(int, int);
+int item_spawn_weapon(int, int);
 
-/* an item breaking apart: phase 0 waits (300 frames, the flag at +0x30D or FUN_0c0ac5c4), phase 1 shakes it and throws
-   parts 2..4 out in random directions, phase 2 lets the parts fall to the floor (-40), then FUN_0c05a96c; after that it
+/* an item breaking apart: phase 0 waits (300 frames, the flag at +0x30D or obj_find_contact_player), phase 1 shakes it and throws
+   parts 2..4 out in random directions, phase 2 lets the parts fall to the floor (-40), then item_spawn_weapon; after that it
    blinks (+1) for 10 frames */
-#define PART(o, i) (*(char **)((o) + 0x2E0 + (i) * 4))
+#define PART(o, i) (*(char **)((o) + 0x2E0 + (i)*4))
 #define PF(p, n) (*(float *)((p) + (n)))
 
-void FUN_0c05d594(int a4, float f4)
+void item_chest_wait_and_open(int a4, float f4)
 {
     char *o = (char *)a4;
     char *part;
@@ -79,7 +115,7 @@ void FUN_0c05d594(int a4, float f4)
 
     switch (o[9]) {
     case 0:
-        if (++*(short *)(o + 0xEE) >= 300 || o[0x30D] != 0 || FUN_0c0ac5c4(a4) != 0) {
+        if (++*(short *)(o + 0xEE) >= 300 || o[0x30D] != 0 || obj_find_contact_player(a4) != 0) {
             o[9]++;
             *(short *)(o + 0xEC) = 0;
             o[0x106] = 1;
@@ -125,7 +161,7 @@ void FUN_0c05d594(int a4, float f4)
         if (++*(short *)(o + 0xEC) >= 30) {
             o[9]++;
             *(short *)(o + 0xEC) = 0;
-            FUN_0c05a96c(o[13], o[0x30C]);
+            item_spawn_weapon(o[13], o[0x30C]);
         }
         return;
     default:

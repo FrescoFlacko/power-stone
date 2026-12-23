@@ -2,12 +2,24 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_csel_ksel[];
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 
 int menu_ui_task_38(int a4, int a5, int a6, int a7, float f4)
 {
@@ -25,16 +37,22 @@ int menu_ui_task_38(int a4, int a5, int a6, int a7, float f4)
         if (t0 != 1) {
             if (t0 != 2) {
                 if (t0 == 3) {
-                    *(unsigned int *)((a4 + 0x30)) = ((0xA93E + (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)))) & 0xFFFF);
+                    *(unsigned int *)((a4 + 0x30)) =
+                        ((0xA93E +
+                          (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) +
+                                     0x14)))) &
+                         0xFFFF);
                     t0 = 0x0;
                     t1 = (0x2E0 + a4);
                     t2 = 0x0;
                     for (;;) {
                         t4 = *(int *)((((0x2E0 + a4) + t0) + 0x0));
-                        (((struct o40_float *)(t4))->v) = (((((struct o40_float *)(t4))->v)) - 0.049999997f);
+                        (((struct o40_float *)(t4))->v) =
+                            (((((struct o40_float *)(t4))->v)) - 0.049999997f);
                         t2 = (t2 + 0x1);
                         t3 = 0x40;
-                        if (0.0f > ((((struct o40_float *)((*(int *)((((0x2E0 + a4) + t0) + 0x0)))))->v))) {
+                        if (0.0f > ((((struct o40_float *)((*(int *)((((0x2E0 + a4) + t0) + 0x0)))))
+                                         ->v))) {
                             (((struct o40_float *)((*(int *)((t1 + 0x0)))))->v) = 0.0f;
                             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
                             *(unsigned char *)((a4 + 0x9)) = 0x0;
@@ -50,7 +68,10 @@ int menu_ui_task_38(int a4, int a5, int a6, int a7, float f4)
                 }
                 return obj_destroy(a4, 0xFFFF, a6, a7);
             }
-            *(unsigned int *)((a4 + 0x30)) = ((0xA93E + (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)))) & 0xFFFF);
+            *(unsigned int *)((a4 + 0x30)) =
+                ((0xA93E +
+                  (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)))) &
+                 0xFFFF);
             t0 = 0x0;
             for (;;) {
                 if ((t0 & 0x1) != 0) {
@@ -90,7 +111,9 @@ int menu_ui_task_38(int a4, int a5, int a6, int a7, float f4)
             }
             return t1;
         }
-        *(unsigned int *)((a4 + 0x30)) = ((0xA93E + (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)))) & 0xFFFF);
+        *(unsigned int *)((a4 + 0x30)) =
+            ((0xA93E + (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)))) &
+             0xFFFF);
         t0 = *(signed char *)0xC7F2EE7;
         t1 = (unsigned char)t0;
         if ((unsigned char)t0 != 2) {
@@ -115,7 +138,8 @@ int menu_ui_task_38(int a4, int a5, int a6, int a7, float f4)
     *(unsigned char *)((a4 + 0x5)) = 0x19;
     t0 = 0x0;
     for (;;) {
-        FUN_0c0623a6((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))), ((int)g_res_csel_ksel), (t0 + 0x6));
+        obj_part_set_model_with_pose((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))), ((int)g_res_csel_ksel),
+                     (t0 + 0x6));
         *(unsigned char *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x0)) = 0x1;
         *(unsigned short *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x2)) = 0xF;
         t1 = (t0 << 2);

@@ -1,63 +1,138 @@
 /* VMU save/load menu UI (handlers over the vmu_step_* state machines) (0c01e798-0c020258) */
 
 /* named globals (symbols.txt) */
-int FUN_0c01fb0c(int a4, int a5, int a6, int a7);
+int vmu_menu_check_vmgame_save_card(int a4, int a5, int a6, int a7);
 int vmu_menu_scan_port_masks(int a4, int a5, int a6, int a7);
 extern char g_res_system_font[];
 int memset(int, int, int);
-struct o0_uchar { unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o2F_uchar { char p[0x2F]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o30_uchar { char p[0x30]; unsigned char v; };
-struct o35_uchar { char p[0x35]; unsigned char v; };
-struct o8_ushort { char p[0x8]; unsigned short v; };
-struct oA_ushort { char p[0xA]; unsigned short v; };
-int FUN_0c01eb32(int);
+struct o0_uchar {
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o2F_uchar {
+    char p[0x2F];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o30_uchar {
+    char p[0x30];
+    unsigned char v;
+};
+struct o35_uchar {
+    char p[0x35];
+    unsigned char v;
+};
+struct o8_ushort {
+    char p[0x8];
+    unsigned short v;
+};
+struct oA_ushort {
+    char p[0xA];
+    unsigned short v;
+};
+int vmu_menu_run_save(int);
 int vmu_menu_spawn_choice_cursor(int);
 int vmu_menu_update_objs(int, int, int, int);
-struct o1_uchar { char p[0x1]; unsigned char v; };
-int FUN_0c01f0a8(int);
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+int vmu_menu_step_notice_no_space(int);
 int vmu_menu_step_choose_yes_no(int);
 int vmu_menu_step_notice_wait_ok(int, int, int, int);
 int vmu_menu_state_save(int a4, int a5, int a6, int a7);
-int FUN_0c01f9a0(void);
+int vmu_menu_debug_print_stub(void);
 int vmu_menu_poll_confirm_cancel(int);
 int obj_destroy(int, int, int, int);
-struct o0_float { float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o6_uchar { char p[0x6]; unsigned char v; };
+struct o0_float {
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o6_uchar {
+    char p[0x6];
+    unsigned char v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct o2D_uchar { char p[0x2D]; unsigned char v; };
-struct o300_int { char p[0x300]; int v; };
-struct o33_uchar { char p[0x33]; unsigned char v; };
-struct o4_float { char p[0x4]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2D_uchar {
+    char p[0x2D];
+    unsigned char v;
+};
+struct o300_int {
+    char p[0x300];
+    int v;
+};
+struct o33_uchar {
+    char p[0x33];
+    unsigned char v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int vmu_get_ready_mask(void);
 int vmu_get_savefile_mask(void);
 int vmu_get_vmgame_mask(void);
 int vmu_get_foreign_exec_mask(void);
 int vmu_get_free_space_mask(void);
-int FUN_0c0109e4(void);
+int vmu_get_vmgame_space_mask(void);
 float math_sin_angle16(int);
-struct o2C_uchar { char p[0x2C]; unsigned char v; };
+struct o2C_uchar {
+    char p[0x2C];
+    unsigned char v;
+};
 int snd_play_side_se(int, int);
-struct o31_uchar { char p[0x31]; unsigned char v; };
-struct o0_short { short v; };
-struct o14_short { char p[0x14]; short v; };
+struct o31_uchar {
+    char p[0x31];
+    unsigned char v;
+};
+struct o0_short {
+    short v;
+};
+struct o14_short {
+    char p[0x14];
+    short v;
+};
 
 int vmu_menu_step_save_done_notice(int a4, int a5, int a6, int a7);
 void vmu_menu_spawn_message(int);
-int FUN_0c01fa70(int a4);
+int vmu_menu_check_save_card(int a4);
 int vmu_menu_pad_pressed(int a4);
-int FUN_0c01ff6c(int a4);
+int vmu_menu_poll_yes_no_delayed(int a4);
 
 int vmu_menu_init(void)
 {
@@ -69,7 +144,7 @@ int vmu_menu_reset(void)
     return memset(0xC362A50, 0x0, 0x38);
 }
 
-int FUN_0c01e7ac(int a4, int a5, int a6, int a7)
+int vmu_menu_autosave_prompt_main(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -108,9 +183,9 @@ int FUN_0c01e7ac(int a4, int a5, int a6, int a7)
             (((struct o35_uchar *)0xC362A50)->v) = 0x2D;
             return 0x35;
         }
-        return FUN_0c01eb32(0xC362A50);
+        return vmu_menu_run_save(0xC362A50);
     }
-    t0 = FUN_0c01ff6c(0xC362A50);
+    t0 = vmu_menu_poll_yes_no_delayed(0xC362A50);
     if ((signed char)t0 != 0) {
         if ((signed char)t0 != 1) {
         } else {
@@ -148,7 +223,7 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
                         }
                         return vmu_menu_state_save(a4, a5, a6, a7);
                     }
-                    t0 = FUN_0c01fa70(a4);
+                    t0 = vmu_menu_check_save_card(a4);
                     if ((int)(signed char)t0 >= 0) {
                         return vmu_menu_step_choose_yes_no(a4);
                     }
@@ -158,13 +233,13 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
                 (((struct o2_uchar *)0xC362A52)->v) = 0x0;
                 return vmu_menu_state_save(a4, a5, a6, a7);
             }
-            t0 = FUN_0c01fa70(a4);
+            t0 = vmu_menu_check_save_card(a4);
             if ((int)(signed char)t0 >= 0) {
-                return FUN_0c01f0a8(a4);
+                return vmu_menu_step_notice_no_space(a4);
             }
             return (signed char)t0;
         }
-        t0 = FUN_0c01fa70(a4);
+        t0 = vmu_menu_check_save_card(a4);
         t1 = (signed char)t0;
         if ((int)(signed char)t0 >= 0) {
             (((struct o0_uchar *)0xC362A52)->v) = 0x2;
@@ -173,11 +248,11 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
         }
         return t1;
     }
-    
-    return (signed char)(FUN_0c01fa70(a4));
+
+    return (signed char)(vmu_menu_check_save_card(a4));
 }
 
-int FUN_0c01ef8e(int a4, int a5, int a6, int a7)
+int vmu_menu_step_no_card_save(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -202,8 +277,9 @@ int FUN_0c01ef8e(int a4, int a5, int a6, int a7)
         *(unsigned char *)((a4 + 0x3)) = ((*(signed char *)((a4 + 0x3))) + 0x1);
         t1 = ((int (*)(int, int, int, int))(vmu_menu_update_objs))(a4, a5, a6, a7);
         vmu_menu_spawn_message(0x1);
-        FUN_0c01f9a0();
-        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(0x3060E, 0x4);   /* the original passes 4 as the cancel mask */
+        vmu_menu_debug_print_stub();
+        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(
+            0x3060E, 0x4); /* the original passes 4 as the cancel mask */
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {
             t1 = ((int (*)(void))(vmu_menu_update_objs))();
@@ -215,7 +291,7 @@ int FUN_0c01ef8e(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c01efd0(int a4, int a5, int a6, int a7)
+int vmu_menu_step_no_card_load(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -252,7 +328,7 @@ int FUN_0c01efd0(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c01f164(int a4, int a5, int a6, int a7)
+int vmu_menu_step_notice_no_save_file(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -277,7 +353,8 @@ int FUN_0c01f164(int a4, int a5, int a6, int a7)
         vmu_menu_update_objs(a4, a5, a6, a7);
         vmu_menu_spawn_message(0x3);
         vmu_menu_spawn_message(0x16);
-        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(0x3060E, 0x0);   /* the original passes 0 as the cancel mask */
+        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(
+            0x3060E, 0x0); /* the original passes 0 as the cancel mask */
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {
             *(unsigned char *)((a4 + 0x2)) = 0x0;
@@ -315,7 +392,8 @@ int vmu_menu_step_save_done_notice(int a4, int a5, int a6, int a7)
         t1 = ((int (*)(int, int, int, int))(vmu_menu_update_objs))(a4, a5, a6, a7);
         vmu_menu_spawn_message(0xB);
         vmu_menu_spawn_message(0x16);
-        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(0x3060E, 0x0);   /* the original passes 0 as the cancel mask (mov #0,r5) */
+        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(
+            0x3060E, 0x0); /* the original passes 0 as the cancel mask (mov #0,r5) */
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {
             *(unsigned char *)((a4 + 0x4)) = ((*(signed char *)((a4 + 0x4))) + 0x1);
@@ -328,7 +406,7 @@ int vmu_menu_step_save_done_notice(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c01f350(int a4, int a5, int a6, int a7)
+int vmu_menu_step_load_done_notice(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -354,7 +432,8 @@ int FUN_0c01f350(int a4, int a5, int a6, int a7)
         t1 = ((int (*)(int, int, int, int))(vmu_menu_update_objs))(a4, a5, a6, a7);
         vmu_menu_spawn_message(0x6);
         vmu_menu_spawn_message(0x16);
-        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(0x3060E, 0x0);   /* the original passes 0 as the cancel mask */
+        t1 = ((int (*)(int, int))vmu_menu_poll_confirm_cancel)(
+            0x3060E, 0x0); /* the original passes 0 as the cancel mask */
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {
             t1 = ((int (*)(void))(vmu_menu_update_objs))();
@@ -366,7 +445,7 @@ int FUN_0c01f350(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-void FUN_0c01f48c(int a4, int a5)
+void vmu_menu_select_port(int a4, int a5)
 {
     *(unsigned int *)0xC362A70 = (((signed char)a4 << 1) + (signed char)a5);
 }
@@ -375,7 +454,7 @@ void vmu_menu_tick_message(int a4, int a5, int a6, int a7)
 {
     if ((*(signed char *)0xC362A7E) != 0) {
         obj_destroy(a4, a5, a6, a7);
-    return;
+        return;
     }
 }
 
@@ -408,12 +487,19 @@ void vmu_menu_spawn_message(int a4)
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;
         t6 = *(signed char *)(((int)stk + 0));
         *(unsigned int *)(((int)stk + 4)) = (((t6 << 2) << 2) + 0xC11C644);
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664B08, (*(signed char *)(((((t6 << 2) << 2) + 0xC11C644) + 0xC))));
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) = *(struct mv3 *)((*(int *)(((int)stk + 4)))); }
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664B08,
+                           (*(signed char *)(((((t6 << 2) << 2) + 0xC11C644) + 0xC))));
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) =
+                *(struct mv3 *)((*(int *)(((int)stk + 4))));
+        }
     }
 }
 
-int FUN_0c01f874(int a4)
+int vmu_menu_spawn_slot_grid(int a4)
 {
     int stk[2];
     register int t0;
@@ -424,7 +510,7 @@ int FUN_0c01f874(int a4)
 
     *(unsigned char *)(((int)stk + 4)) = a4;
     (((struct o6_uchar *)0xC362A78)->v) = 0x0;
-    t0 = obj_create(0x5, 0x1, 0x9, 0x0);    /* the original sets r7 to 0: the parts come from pool 0 */
+    t0 = obj_create(0x5, 0x1, 0x9, 0x0); /* the original sets r7 to 0: the parts come from pool 0 */
     t21 = t0;
     if (t0 != 0) {
         *(unsigned char *)((t0 + 0x0)) = 0x1;
@@ -449,7 +535,8 @@ int FUN_0c01f874(int a4)
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t3 << 2)) + 0x0))) + 0x0)) = 0x1;
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t3 << 2)) + 0x0))) + 0x1)) = 0x0;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + (t3 << 2)) + 0x0))) + 0x2)) = 0x40F;
-            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t3 << 2)) + 0x0))), ((int)g_res_system_font), ((0x1 & t3) + 0xC));
+            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t3 << 2)) + 0x0))),
+                               ((int)g_res_system_font), ((0x1 & t3) + 0xC));
             t3 = (t3 + 0x1);
             if ((int)t3 >= (int)0x8) {
                 break;
@@ -462,23 +549,24 @@ int FUN_0c01f874(int a4)
         t15 = (((struct o300_int *)(t0))->v);
         *(int *)((int)stk + 0) = (0x40 + t15);
         u20 = ((((struct o0_float *)0xC01F9E4)->v));
-        u20 = u20 + ((((struct o4_float *)0xC01F9E4)->v)) * (math_sin_angle16(((((struct oEC_short *)(t0))->v))));
+        u20 = u20 + ((((struct o4_float *)0xC01F9E4)->v)) *
+                        (math_sin_angle16(((((struct oEC_short *)(t0))->v))));
         (((struct o40_float *)(t15))->v) = u20;
         t21 = 0xC01F9E8;
     }
     return t21;
 }
 
-void FUN_0c01f98e(int a4, int a5, int a6, int a7)
+void vmu_menu_tick_destroy_if_closed(int a4, int a5, int a6, int a7)
 {
     if ((*(signed char *)0xC362A7E) != 0) {
         obj_destroy(a4, a5, a6, a7);
-    return;
+        return;
     }
 }
 
 
-int FUN_0c01fa70(int a4)
+int vmu_menu_check_save_card(int a4)
 {
     register int t0;
     register int t1;
@@ -538,7 +626,7 @@ int FUN_0c01fa70(int a4)
 }
 
 
-int FUN_0c01fc44(int a4)
+int vmu_menu_check_vmgame_card(int a4)
 {
     int stk[4];
 
@@ -554,37 +642,40 @@ int FUN_0c01fc44(int a4)
     v0_1 = vmu_get_ready_mask();
     v0_0 = (v0_3);
     v0_3 = (v0_1);
-    if (((int)v0_1 >= 0)) goto L_C01FC60;
+    if (((int)v0_1 >= 0))
+        goto L_C01FC60;
     v0_0 = (0xFFFFFFFF);
-    L_C01FD3A:;
+L_C01FD3A:;
     return v0_0;
-    L_C01FC60:;
+L_C01FC60:;
     v0_4 = *(int *)((v0_0 + 0x20));
     *(unsigned int *)((v0_0 + 0xC)) = v0_3;
     v0_1 = (0x0);
     v0_2 = (0xC362A50);
     R13 = (((int)0x1 << (int)v0_4));
-    if (((v0_3 & ((int)0x1 << (int)v0_4)) != 0)) goto L_C01FC82;
-    if (((*(signed char *)((v0_0 + 0x31))) == 2)) goto L_C01FD0E;
+    if (((v0_3 & ((int)0x1 << (int)v0_4)) != 0))
+        goto L_C01FC82;
+    if (((*(signed char *)((v0_0 + 0x31))) == 2))
+        goto L_C01FD0E;
     v0_0 = (0x2);
-    L_C01FC7C:;
+L_C01FC7C:;
     (((struct o31_uchar *)(v0_2))->v) = v0_0;
-    L_C01FCFE:;
+L_C01FCFE:;
     *(unsigned char *)((v0_2 + 0x4)) = v0_1;
-    L_C01FD38:;
+L_C01FD38:;
     v0_0 = (0x1);
     goto L_C01FD3A;
-    L_C01FD0E:;
+L_C01FD0E:;
     v0_0 = (0x0);
     goto L_C01FD3A;
-    L_C01FC82:;
+L_C01FC82:;
     v0_3 = vmu_get_savefile_mask();
     *(unsigned int *)((v0_0 + 0x14)) = v0_3;
     *(unsigned int *)(((int)stk + 8)) = (v0_3 & R13);
     v0_3 = vmu_get_free_space_mask();
     *(unsigned int *)((v0_0 + 0x10)) = v0_3;
     *(unsigned int *)(((int)stk + 4)) = (v0_3 & R13);
-    v0_3 = FUN_0c0109e4();
+    v0_3 = vmu_get_vmgame_space_mask();
     *(unsigned int *)((v0_0 + 0x1C)) = v0_3;
     *(unsigned int *)(((int)stk + 0)) = (v0_3 & R13);
     v0_3 = vmu_get_vmgame_mask();
@@ -592,41 +683,50 @@ int FUN_0c01fc44(int a4)
     *(unsigned int *)(((int)stk + 12)) = (v0_3 & R13);
     v0_3 = vmu_get_foreign_exec_mask();
     *(unsigned int *)((v0_0 + 0x24)) = v0_3;
-    if (((v0_3 & R13) == 0)) goto L_C01FCD6;
-    if (((*(signed char *)((v0_0 + 0x31))) == 17)) goto L_C01FD0E;
+    if (((v0_3 & R13) == 0))
+        goto L_C01FCD6;
+    if (((*(signed char *)((v0_0 + 0x31))) == 17))
+        goto L_C01FD0E;
     (((struct o31_uchar *)(v0_2))->v) = 0x11;
     *(unsigned char *)((v0_2 + 0x4)) = v0_1;
     (((struct o33_uchar *)(v0_0))->v) = 0x2;
     goto L_C01FD38;
-    L_C01FCD6:;
+L_C01FCD6:;
     v0_4 = *(int *)(((int)stk + 0));
     v0_3 = ((v0_4 & R13));
-    if (((v0_4 & R13) == 0)) goto L_C01FCEA;
-    if (((*(signed char *)((v0_0 + 0x31))) == 14)) goto L_C01FD0E;
+    if (((v0_4 & R13) == 0))
+        goto L_C01FCEA;
+    if (((*(signed char *)((v0_0 + 0x31))) == 14))
+        goto L_C01FD0E;
     v0_0 = (0xE);
     goto L_C01FC7C;
-    L_C01FCEA:;
-    if ((((*(int *)(((int)stk + 12))) & R13) == 0)) goto L_C01FD06;
-    if (((*(signed char *)((v0_0 + 0x31))) == 16)) goto L_C01FD0E;
+L_C01FCEA:;
+    if ((((*(int *)(((int)stk + 12))) & R13) == 0))
+        goto L_C01FD06;
+    if (((*(signed char *)((v0_0 + 0x31))) == 16))
+        goto L_C01FD0E;
     (((struct o31_uchar *)(v0_2))->v) = 0x10;
     goto L_C01FCFE;
-    L_C01FD06:;
-    if (((*(signed char *)((v0_0 + 0x31))) != 3)) goto L_C01FD12;
+L_C01FD06:;
+    if (((*(signed char *)((v0_0 + 0x31))) != 3))
+        goto L_C01FD12;
     goto L_C01FD0E;
-    L_C01FD12:;
+L_C01FD12:;
     (((struct o31_uchar *)(v0_2))->v) = 0x3;
     *(unsigned char *)((v0_2 + 0x4)) = v0_1;
-    if ((((*(int *)(((int)stk + 8))) & R13) != 0)) goto L_C01FD32;
-    if (((R13 & (*(int *)(((int)stk + 4)))) != 0)) goto L_C01FD30;
+    if ((((*(int *)(((int)stk + 8))) & R13) != 0))
+        goto L_C01FD32;
+    if (((R13 & (*(int *)(((int)stk + 4)))) != 0))
+        goto L_C01FD30;
     (((struct o33_uchar *)(v0_0))->v) = v0_1;
     goto L_C01FD38;
-    L_C01FD30:;
-    L_C01FD32:;
+L_C01FD30:;
+L_C01FD32:;
     (((struct o33_uchar *)(v0_0))->v) = 0x1;
     goto L_C01FD38;
 }
 
-int FUN_0c01fd48(int a4)
+int vmu_menu_check_load_card(int a4)
 {
     register int t0;
     register int t1;
@@ -685,7 +785,7 @@ int vmu_menu_pad_pressed(int a4)
     return 0x1;
 }
 
-int FUN_0c01fe52(int a4)
+int vmu_menu_move_slot_cursor(int a4)
 {
     register int t0;
     register int t3;
@@ -765,7 +865,7 @@ int vmu_menu_poll_yes_no(int a4)
     return t20;
 }
 
-int FUN_0c01ff6c(int a4)
+int vmu_menu_poll_yes_no_delayed(int a4)
 {
     int stk[1];
     register int t1;

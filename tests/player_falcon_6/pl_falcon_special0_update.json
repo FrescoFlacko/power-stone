@@ -3,12 +3,61 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 45 new instructions from 0C068FA6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0719E": "0e"
+   }
+  },
+  {
+   "about": "directed: 20 new instructions from 0C068FD0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0719E": "29"
+   }
+  },
+  {
+   "about": "directed: 8 new instructions from 0C068EE6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 34 new instructions from 0C069050",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0719E": "47"
+   }
+  },
+  {
+   "about": "directed: 20 new instructions from 0C068F4E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001E": "a20c",
+    "0CA000EE": "01",
+    "0CA271AA": "01"
+   }
   }
  ]
 }

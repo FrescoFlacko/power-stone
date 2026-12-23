@@ -1,0 +1,139 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 14 new instructions from 0C091FD4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000F8": "b4e5080c"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "0C08E5B4"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C091F76",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA07212": "10"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C091FFC",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB400FA": "b50c",
+    "0CB50006": "03"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C091FF4",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB400FA": "b50c",
+    "0CB50006": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000006"
+    },
+    {},
+    {
+     "r0": "000071D5"
+    }
+   ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C092014",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB400FA": "b50c",
+    "0CB50006": "05"
+   },
+   "calls": [
+    {
+     "r0": "00000004",
+     "fr0": "FFFFFFFC"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 9 new instructions from 0C09206E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA071D4": "ffff",
+    "0CA071F3": "01"
+   }
+  },
+  {
+   "about": "directed: 1 new instructions from 0C092022",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000B": "01",
+    "0CA000F8": "b4a5080c"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "0C08E5B4"
+    },
+    {
+     "fr0": "000000A4"
+    }
+   ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C091FF8",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB400FA": "b50c",
+    "0CB50006": "02"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C092010",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB400FA": "b50c",
+    "0CB471D4": "fcff",
+    "0CB50006": "04"
+   },
+   "calls": [
+    {
+     "r0": "00000004",
+     "fr0": "FFFFFFFC"
+    }
+   ]
+  }
+ ]
+}

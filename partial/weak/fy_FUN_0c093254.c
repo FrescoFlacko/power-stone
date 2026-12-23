@@ -47,26 +47,26 @@ struct oF0_short { char p[0xF0]; short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int fx_spawn_036a6c(int, int);
-int fx_spawn_0375d4(int);
-int fx_spawn_044e38(int);
+int fx_spawn_wangtang_scatter(int, int);
+int fx_spawn_wangtang_trail_puff(int);
+int fx_spawn_joint_glitter(int);
 int item_spawn_pickup_popup(int, int);
-int FUN_0c0555c4(void);
-int FUN_0c0555dc(void);
+int game_is_battle_active(void);
+int game_should_end_effects(void);
 int obj_destroy(int);
-int FUN_0c09375c(int);
+int pl_update_state(int);
 int pl_clear_tint_flag(int);
-int FUN_0c099a92(int);
-int FUN_0c099ac6(int);
-int FUN_0c099ae4(int);
-int FUN_0c099afe(int);
+int pl_set_tint_magenta(int);
+int pl_set_tint_orange(int);
+int pl_set_tint_cyan(int);
+int pl_set_tint_cycle(int);
 int pl_start_motion(int, int, int);
 int pl_get_held_item_class(int);
 int pl_mash_reduce_counter(int, int);
 int pl_get_hit_count_of_opponent(int);
 int pl_check_item_pickup(void);
 int pl_update_camera_side_flag(int);
-int FUN_0c0a0074(int);
+int pl_is_below_wall_kind9(int);
 int obj_set_record_char(int, int);
 int pl_change_state(int, int, int);
 int snd_play_side_se(int, int);
@@ -174,7 +174,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
             }
         }
         if ((*(signed char *)((a4 + 0x9))) == 0) {
-            t0 = FUN_0c0555c4();
+            t0 = game_is_battle_active();
             if (t0 != 0) {
                 t0 = pl_check_item_pickup();
                 if (((signed char)t0 != 1) && ((t4 = *(signed char *)((a4 + 0x71F1)), t4 != 0) || ((t5 = *(signed char *)((a4 + 0x71BA)), t5 == 23) || (t6 = *(signed char *)((a4 + 0x7230)), (int)t6 < (int)0x3)))) {
@@ -191,12 +191,12 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     }
                     if ((((((struct o7228_short *)(a4))->v)) == 0) && (t7 = *(signed char *)((a4 + 0x7226)), t7 == 0)) {
-                        t0 = FUN_0c0555dc();
+                        t0 = game_should_end_effects();
                         if (t0 != 0) {
                             t0 = *(signed char *)((a4 + 0x7226));
                             switch (t0) {
                             case 32:
-                                FUN_0c099a92(a4);
+                                pl_set_tint_magenta(a4);
                                 pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                                 if (((*(signed char *)((a4 + 0x7240))) == 0) && (t8 = (((struct o7228_short *)(a4))->v), (int)t8 > 0)) {
                                     (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -208,13 +208,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                                 }
                                 break;
                             case 64:
-                                FUN_0c099ac6(a4);
+                                pl_set_tint_orange(a4);
                                 break;
                             case 96:
-                                FUN_0c099afe(a4);
+                                pl_set_tint_cycle(a4);
                                 break;
                             case 0x80:
-                                FUN_0c099ae4(a4);
+                                pl_set_tint_cyan(a4);
                                 break;
                             }
                             t0 = (((struct o7228_short *)(a4))->v);
@@ -231,7 +231,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         t0 = *(signed char *)((a4 + 0x7226));
                         switch (t0) {
                         case 32:
-                            FUN_0c099a92(a4);
+                            pl_set_tint_magenta(a4);
                             pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                             if (((*(signed char *)((a4 + 0x7240))) == 0) && (t9 = (((struct o7228_short *)(a4))->v), (int)t9 > 0)) {
                                 (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -243,13 +243,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             break;
                         case 64:
-                            FUN_0c099ac6(a4);
+                            pl_set_tint_orange(a4);
                             break;
                         case 96:
-                            FUN_0c099afe(a4);
+                            pl_set_tint_cycle(a4);
                             break;
                         case 0x80:
-                            FUN_0c099ae4(a4);
+                            pl_set_tint_cyan(a4);
                             break;
                         }
                         t0 = (((struct o7228_short *)(a4))->v);
@@ -261,7 +261,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     }
                     if ((*(signed char *)((a4 + 0x71F1))) != 0) {
-                        t0 = FUN_0c0555c4();
+                        t0 = game_is_battle_active();
                         if (t0 != 0) {
                             if (((*(signed char *)((a4 + 0x71F1))) != 0) && ((t10 = (((struct o71F4_short *)(a4))->v), (int)t10 <= 0) && ((t11 = *(signed char *)((a4 + 0x9)), t11 == 0) && ((t12 = *(signed char *)((a4 + 0x71BA)), t12 != 10) && ((t13 = *(signed char *)((a4 + 0x71BA)), t13 != 11) && ((t14 = *(signed char *)((a4 + 0x71BA)), t14 != 23) && (t15 = *(signed char *)0xC7F3053, t15 == 0))))))) {
                                 return pl_change_state(a4, 0x17, 0x0);
@@ -271,11 +271,11 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                                     (((struct o71F4_ushort *)(a4))->v) = (((((struct o71F4_short *)(a4))->v)) - 1);
                                 }
                                 if (((*(signed char *)((a4 + 0x1))) != 0) && (t16 = *(signed char *)0xC7F319E, t16 == 0)) {
-                                    t0 = FUN_0c0555c4();
+                                    t0 = game_is_battle_active();
                                     if (t0 != 0) {
                                         if (((*(int *)0xC7F307C) & 7) != 0) {
                                         } else {
-                                            fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                            fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                                         }
                                     }
                                 }
@@ -296,7 +296,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             (((struct o2D9_uchar *)(a4))->v) = 0x0;
                             if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u0 = (((struct o729C_float *)(a4))->v), u0 == 0.0f)) {
-                                t0 = FUN_0c0a0074(a4);
+                                t0 = pl_is_below_wall_kind9(a4);
                                 if ((signed char)t0 != 0) {
                                     (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                     (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -320,7 +320,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             (((struct o2D9_uchar *)(a4))->v) = 0x0;
                             if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u1 = (((struct o729C_float *)(a4))->v), u1 == 0.0f)) {
-                                t0 = FUN_0c0a0074(a4);
+                                t0 = pl_is_below_wall_kind9(a4);
                                 if ((signed char)t0 != 0) {
                                     (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                     (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -330,9 +330,9 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     } else {
                         if (((int)(*(signed char *)((a4 + 0x7230))) >= (int)0x2) && ((t17 = *(signed char *)((a4 + 0x1)), t17 != 0) && (t18 = *(signed char *)0xC7F319E, t18 == 0))) {
-                            t0 = FUN_0c0555c4();
+                            t0 = game_is_battle_active();
                             if ((t0 != 0) && (t19 = *(int *)0xC7F307C, (t19 & 7) == 0)) {
-                                fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                             }
                         }
                         pl_update_camera_side_flag(a4);
@@ -351,7 +351,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         (((struct o2D9_uchar *)(a4))->v) = 0x0;
                         if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u2 = (((struct o729C_float *)(a4))->v), u2 == 0.0f)) {
-                            t0 = FUN_0c0a0074(a4);
+                            t0 = pl_is_below_wall_kind9(a4);
                             if ((signed char)t0 != 0) {
                                 (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                 (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -380,12 +380,12 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     }
                     if ((((((struct o7228_short *)(a4))->v)) == 0) && (t21 = *(signed char *)((a4 + 0x7226)), t21 == 0)) {
-                        t0 = FUN_0c0555dc();
+                        t0 = game_should_end_effects();
                         if (t0 != 0) {
                             t0 = *(signed char *)((a4 + 0x7226));
                             switch (t0) {
                             case 32:
-                                FUN_0c099a92(a4);
+                                pl_set_tint_magenta(a4);
                                 pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                                 if (((*(signed char *)((a4 + 0x7240))) == 0) && (t22 = (((struct o7228_short *)(a4))->v), (int)t22 > 0)) {
                                     (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -397,13 +397,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                                 }
                                 break;
                             case 64:
-                                FUN_0c099ac6(a4);
+                                pl_set_tint_orange(a4);
                                 break;
                             case 96:
-                                FUN_0c099afe(a4);
+                                pl_set_tint_cycle(a4);
                                 break;
                             case 0x80:
-                                FUN_0c099ae4(a4);
+                                pl_set_tint_cyan(a4);
                                 break;
                             }
                             t0 = (((struct o7228_short *)(a4))->v);
@@ -420,7 +420,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         t0 = *(signed char *)((a4 + 0x7226));
                         switch (t0) {
                         case 32:
-                            FUN_0c099a92(a4);
+                            pl_set_tint_magenta(a4);
                             pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                             if (((*(signed char *)((a4 + 0x7240))) == 0) && (t23 = (((struct o7228_short *)(a4))->v), (int)t23 > 0)) {
                                 (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -432,13 +432,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             break;
                         case 64:
-                            FUN_0c099ac6(a4);
+                            pl_set_tint_orange(a4);
                             break;
                         case 96:
-                            FUN_0c099afe(a4);
+                            pl_set_tint_cycle(a4);
                             break;
                         case 0x80:
-                            FUN_0c099ae4(a4);
+                            pl_set_tint_cyan(a4);
                             break;
                         }
                         t0 = (((struct o7228_short *)(a4))->v);
@@ -450,7 +450,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     }
                     if ((*(signed char *)((a4 + 0x71F1))) != 0) {
-                        t0 = FUN_0c0555c4();
+                        t0 = game_is_battle_active();
                         if (t0 != 0) {
                             if (((*(signed char *)((a4 + 0x71F1))) != 0) && ((t24 = (((struct o71F4_short *)(a4))->v), (int)t24 <= 0) && ((t25 = *(signed char *)((a4 + 0x9)), t25 == 0) && ((t26 = *(signed char *)((a4 + 0x71BA)), t26 != 10) && ((t27 = *(signed char *)((a4 + 0x71BA)), t27 != 11) && ((t28 = *(signed char *)((a4 + 0x71BA)), t28 != 23) && (t29 = *(signed char *)0xC7F3053, t29 == 0))))))) {
                                 return pl_change_state(a4, 0x17, 0x0);
@@ -460,11 +460,11 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                                     (((struct o71F4_ushort *)(a4))->v) = (((((struct o71F4_short *)(a4))->v)) - 1);
                                 }
                                 if (((*(signed char *)((a4 + 0x1))) != 0) && (t30 = *(signed char *)0xC7F319E, t30 == 0)) {
-                                    t0 = FUN_0c0555c4();
+                                    t0 = game_is_battle_active();
                                     if (t0 != 0) {
                                         if (((*(int *)0xC7F307C) & 7) != 0) {
                                         } else {
-                                            fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                            fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                                         }
                                     }
                                 }
@@ -485,7 +485,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             (((struct o2D9_uchar *)(a4))->v) = 0x0;
                             if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u3 = (((struct o729C_float *)(a4))->v), u3 == 0.0f)) {
-                                t0 = FUN_0c0a0074(a4);
+                                t0 = pl_is_below_wall_kind9(a4);
                                 if ((signed char)t0 != 0) {
                                     (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                     (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -509,7 +509,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             (((struct o2D9_uchar *)(a4))->v) = 0x0;
                             if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u4 = (((struct o729C_float *)(a4))->v), u4 == 0.0f)) {
-                                t0 = FUN_0c0a0074(a4);
+                                t0 = pl_is_below_wall_kind9(a4);
                                 if ((signed char)t0 != 0) {
                                     (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                     (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -519,9 +519,9 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                     } else {
                         if (((int)(*(signed char *)((a4 + 0x7230))) >= (int)0x2) && ((t31 = *(signed char *)((a4 + 0x1)), t31 != 0) && (t32 = *(signed char *)0xC7F319E, t32 == 0))) {
-                            t0 = FUN_0c0555c4();
+                            t0 = game_is_battle_active();
                             if ((t0 != 0) && (t33 = *(int *)0xC7F307C, (t33 & 7) == 0)) {
-                                fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                             }
                         }
                         pl_update_camera_side_flag(a4);
@@ -540,7 +540,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         (((struct o2D9_uchar *)(a4))->v) = 0x0;
                         if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u5 = (((struct o729C_float *)(a4))->v), u5 == 0.0f)) {
-                            t0 = FUN_0c0a0074(a4);
+                            t0 = pl_is_below_wall_kind9(a4);
                             if ((signed char)t0 != 0) {
                                 (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                 (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -563,12 +563,12 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                 }
                 if ((((((struct o7228_short *)(a4))->v)) == 0) && (t34 = *(signed char *)((a4 + 0x7226)), t34 == 0)) {
-                    t0 = FUN_0c0555dc();
+                    t0 = game_should_end_effects();
                     if (t0 != 0) {
                         t0 = *(signed char *)((a4 + 0x7226));
                         switch (t0) {
                         case 32:
-                            FUN_0c099a92(a4);
+                            pl_set_tint_magenta(a4);
                             pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                             if (((*(signed char *)((a4 + 0x7240))) == 0) && (t35 = (((struct o7228_short *)(a4))->v), (int)t35 > 0)) {
                                 (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -580,13 +580,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             }
                             break;
                         case 64:
-                            FUN_0c099ac6(a4);
+                            pl_set_tint_orange(a4);
                             break;
                         case 96:
-                            FUN_0c099afe(a4);
+                            pl_set_tint_cycle(a4);
                             break;
                         case 0x80:
-                            FUN_0c099ae4(a4);
+                            pl_set_tint_cyan(a4);
                             break;
                         }
                         t0 = (((struct o7228_short *)(a4))->v);
@@ -603,7 +603,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     t0 = *(signed char *)((a4 + 0x7226));
                     switch (t0) {
                     case 32:
-                        FUN_0c099a92(a4);
+                        pl_set_tint_magenta(a4);
                         pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                         if (((*(signed char *)((a4 + 0x7240))) == 0) && (t36 = (((struct o7228_short *)(a4))->v), (int)t36 > 0)) {
                             (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -615,13 +615,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         break;
                     case 64:
-                        FUN_0c099ac6(a4);
+                        pl_set_tint_orange(a4);
                         break;
                     case 96:
-                        FUN_0c099afe(a4);
+                        pl_set_tint_cycle(a4);
                         break;
                     case 0x80:
-                        FUN_0c099ae4(a4);
+                        pl_set_tint_cyan(a4);
                         break;
                     }
                     t0 = (((struct o7228_short *)(a4))->v);
@@ -633,7 +633,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                 }
                 if ((*(signed char *)((a4 + 0x71F1))) != 0) {
-                    t0 = FUN_0c0555c4();
+                    t0 = game_is_battle_active();
                     if (t0 != 0) {
                         if (((*(signed char *)((a4 + 0x71F1))) != 0) && ((t37 = (((struct o71F4_short *)(a4))->v), (int)t37 <= 0) && ((t38 = *(signed char *)((a4 + 0x9)), t38 == 0) && ((t39 = *(signed char *)((a4 + 0x71BA)), t39 != 10) && ((t40 = *(signed char *)((a4 + 0x71BA)), t40 != 11) && ((t41 = *(signed char *)((a4 + 0x71BA)), t41 != 23) && (t42 = *(signed char *)0xC7F3053, t42 == 0))))))) {
                             return pl_change_state(a4, 0x17, 0x0);
@@ -643,11 +643,11 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                                 (((struct o71F4_ushort *)(a4))->v) = (((((struct o71F4_short *)(a4))->v)) - 1);
                             }
                             if (((*(signed char *)((a4 + 0x1))) != 0) && (t43 = *(signed char *)0xC7F319E, t43 == 0)) {
-                                t0 = FUN_0c0555c4();
+                                t0 = game_is_battle_active();
                                 if (t0 != 0) {
                                     if (((*(int *)0xC7F307C) & 7) != 0) {
                                     } else {
-                                        fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                        fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                                     }
                                 }
                             }
@@ -668,7 +668,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         (((struct o2D9_uchar *)(a4))->v) = 0x0;
                         if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u6 = (((struct o729C_float *)(a4))->v), u6 == 0.0f)) {
-                            t0 = FUN_0c0a0074(a4);
+                            t0 = pl_is_below_wall_kind9(a4);
                             if ((signed char)t0 != 0) {
                                 (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                 (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -692,7 +692,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         (((struct o2D9_uchar *)(a4))->v) = 0x0;
                         if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u7 = (((struct o729C_float *)(a4))->v), u7 == 0.0f)) {
-                            t0 = FUN_0c0a0074(a4);
+                            t0 = pl_is_below_wall_kind9(a4);
                             if ((signed char)t0 != 0) {
                                 (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                                 (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -702,9 +702,9 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                 } else {
                     if (((int)(*(signed char *)((a4 + 0x7230))) >= (int)0x2) && ((t44 = *(signed char *)((a4 + 0x1)), t44 != 0) && (t45 = *(signed char *)0xC7F319E, t45 == 0))) {
-                        t0 = FUN_0c0555c4();
+                        t0 = game_is_battle_active();
                         if ((t0 != 0) && (t46 = *(int *)0xC7F307C, (t46 & 7) == 0)) {
-                            fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                            fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                         }
                     }
                     pl_update_camera_side_flag(a4);
@@ -723,7 +723,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                     (((struct o2D9_uchar *)(a4))->v) = 0x0;
                     if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u8 = (((struct o729C_float *)(a4))->v), u8 == 0.0f)) {
-                        t0 = FUN_0c0a0074(a4);
+                        t0 = pl_is_below_wall_kind9(a4);
                         if ((signed char)t0 != 0) {
                             (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                             (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -746,12 +746,12 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                 }
             }
             if ((((((struct o7228_short *)(a4))->v)) == 0) && (t47 = *(signed char *)((a4 + 0x7226)), t47 == 0)) {
-                t0 = FUN_0c0555dc();
+                t0 = game_should_end_effects();
                 if (t0 != 0) {
                     t0 = *(signed char *)((a4 + 0x7226));
                     switch (t0) {
                     case 32:
-                        FUN_0c099a92(a4);
+                        pl_set_tint_magenta(a4);
                         pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                         if (((*(signed char *)((a4 + 0x7240))) == 0) && (t48 = (((struct o7228_short *)(a4))->v), (int)t48 > 0)) {
                             (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -763,13 +763,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                         }
                         break;
                     case 64:
-                        FUN_0c099ac6(a4);
+                        pl_set_tint_orange(a4);
                         break;
                     case 96:
-                        FUN_0c099afe(a4);
+                        pl_set_tint_cycle(a4);
                         break;
                     case 0x80:
-                        FUN_0c099ae4(a4);
+                        pl_set_tint_cyan(a4);
                         break;
                     }
                     t0 = (((struct o7228_short *)(a4))->v);
@@ -786,7 +786,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                 t0 = *(signed char *)((a4 + 0x7226));
                 switch (t0) {
                 case 32:
-                    FUN_0c099a92(a4);
+                    pl_set_tint_magenta(a4);
                     pl_mash_reduce_counter(a4, ((0x723E + a4) + 0x2));
                     if (((*(signed char *)((a4 + 0x7240))) == 0) && (t49 = (((struct o7228_short *)(a4))->v), (int)t49 > 0)) {
                         (((struct o7240_uchar *)(a4))->v) = 0x14;
@@ -798,13 +798,13 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                     break;
                 case 64:
-                    FUN_0c099ac6(a4);
+                    pl_set_tint_orange(a4);
                     break;
                 case 96:
-                    FUN_0c099afe(a4);
+                    pl_set_tint_cycle(a4);
                     break;
                 case 0x80:
-                    FUN_0c099ae4(a4);
+                    pl_set_tint_cyan(a4);
                     break;
                 }
                 t0 = (((struct o7228_short *)(a4))->v);
@@ -816,7 +816,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                 }
             }
             if ((*(signed char *)((a4 + 0x71F1))) != 0) {
-                t0 = FUN_0c0555c4();
+                t0 = game_is_battle_active();
                 if (t0 != 0) {
                     if (((*(signed char *)((a4 + 0x71F1))) != 0) && ((t50 = (((struct o71F4_short *)(a4))->v), (int)t50 <= 0) && ((t51 = *(signed char *)((a4 + 0x9)), t51 == 0) && ((t52 = *(signed char *)((a4 + 0x71BA)), t52 != 10) && ((t53 = *(signed char *)((a4 + 0x71BA)), t53 != 11) && ((t54 = *(signed char *)((a4 + 0x71BA)), t54 != 23) && (t55 = *(signed char *)0xC7F3053, t55 == 0))))))) {
                         return pl_change_state(a4, 0x17, 0x0);
@@ -826,11 +826,11 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                             (((struct o71F4_ushort *)(a4))->v) = (((((struct o71F4_short *)(a4))->v)) - 1);
                         }
                         if (((*(signed char *)((a4 + 0x1))) != 0) && (t56 = *(signed char *)0xC7F319E, t56 == 0)) {
-                            t0 = FUN_0c0555c4();
+                            t0 = game_is_battle_active();
                             if (t0 != 0) {
                                 if (((*(int *)0xC7F307C) & 7) != 0) {
                                 } else {
-                                    fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                                    fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                                 }
                             }
                         }
@@ -851,7 +851,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                     (((struct o2D9_uchar *)(a4))->v) = 0x0;
                     if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u9 = (((struct o729C_float *)(a4))->v), u9 == 0.0f)) {
-                        t0 = FUN_0c0a0074(a4);
+                        t0 = pl_is_below_wall_kind9(a4);
                         if ((signed char)t0 != 0) {
                             (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                             (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -875,7 +875,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                     }
                     (((struct o2D9_uchar *)(a4))->v) = 0x0;
                     if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u10 = (((struct o729C_float *)(a4))->v), u10 == 0.0f)) {
-                        t0 = FUN_0c0a0074(a4);
+                        t0 = pl_is_below_wall_kind9(a4);
                         if ((signed char)t0 != 0) {
                             (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                             (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -885,9 +885,9 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                 }
             } else {
                 if (((int)(*(signed char *)((a4 + 0x7230))) >= (int)0x2) && ((t57 = *(signed char *)((a4 + 0x1)), t57 != 0) && (t58 = *(signed char *)0xC7F319E, t58 == 0))) {
-                    t0 = FUN_0c0555c4();
+                    t0 = game_is_battle_active();
                     if ((t0 != 0) && (t59 = *(int *)0xC7F307C, (t59 & 7) == 0)) {
-                        fx_spawn_044e38((*(signed char *)((a4 + 0x3))));
+                        fx_spawn_joint_glitter((*(signed char *)((a4 + 0x3))));
                     }
                 }
                 pl_update_camera_side_flag(a4);
@@ -906,7 +906,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
                 }
                 (((struct o2D9_uchar *)(a4))->v) = 0x0;
                 if (((*(signed char *)((a4 + 0x71BC))) == 2) && (u11 = (((struct o729C_float *)(a4))->v), u11 == 0.0f)) {
-                    t0 = FUN_0c0a0074(a4);
+                    t0 = pl_is_below_wall_kind9(a4);
                     if ((signed char)t0 != 0) {
                         (((struct o729C_float *)(a4))->v) = ((((struct o24_float *)(a4))->v));
                         (((struct o72A0_ushort *)(a4))->v) = (int)((((struct o20_float *)(a4))->v));
@@ -929,7 +929,7 @@ int pl_update_frame(int a4, int a5, int a6, int a7)
             }
             return ((int (*)(void))(0xC093694))();
         }
-        FUN_0c09375c(a4);
+        pl_update_state(a4);
         return ((int (*)(void))(0xC0936AE))();
     }
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);

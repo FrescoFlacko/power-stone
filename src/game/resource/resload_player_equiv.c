@@ -4,12 +4,29 @@
 extern char g_hit_table_desc[];
 extern int res_load_file_raw(int);
 extern void *memcpy(void *, const void *, unsigned int);
-struct o0_uint { unsigned int v; };
-struct o10_uint { char p[0x10]; unsigned int v; };
-struct o14_uint { char p[0x14]; unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o8_uint { char p[0x8]; unsigned int v; };
-struct oC_uint { char p[0xC]; unsigned int v; };
+struct o0_uint {
+    unsigned int v;
+};
+struct o10_uint {
+    char p[0x10];
+    unsigned int v;
+};
+struct o14_uint {
+    char p[0x14];
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
+struct o8_uint {
+    char p[0x8];
+    unsigned int v;
+};
+struct oC_uint {
+    char p[0xC];
+    unsigned int v;
+};
 
 int res_load_pl_motion_data(char slot_idx, char stage)
 {
@@ -50,24 +67,42 @@ int res_load_pl_motion_data(char slot_idx, char stage)
     return 0;
 }
 
-int FUN_0c062cf4(int a4, int a5)
+int hit_load_player_table(int a4, int a5)
 {
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x0)) = (*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0)));
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x4)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x640);
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x8)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x1900);
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0xC)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x1F40);
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x10)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x20D0);
-    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x14)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x22C4);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x0)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x251C);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x4)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x26AC);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x8)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2904);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0xC)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2C24);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x10)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2DB4);
-    *(unsigned int *)(((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x14)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2FA8);
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0x0)) = (*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0)));
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0x4)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x640);
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0x8)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x1900);
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0xC)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x1F40);
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0x10)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x20D0);
+    *(unsigned int *)((((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) +
+                       0x14)) = ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x22C4);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x0)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x251C);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x4)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x26AC);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x8)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2904);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0xC)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2C24);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x10)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2DB4);
+    *(unsigned int *)((
+        (((((((signed char)a4 << 1) << 2) << 2) << 1) + ((int)g_hit_table_desc)) + 0x20) + 0x14)) =
+        ((*(int *)(((((signed char)a5 << 2) + 0xC336660) + 0x0))) + 0x2FA8);
     return 0x0;
 }
 
-int FUN_0c062d78(void)
+int hit_load_object_table(void)
 {
     (((struct o0_uint *)0xC7D0960)->v) = 0xC13FDB0;
     (((struct o4_uint *)0xC7D0960)->v) = 0xC1405B0;
@@ -78,12 +113,12 @@ int FUN_0c062d78(void)
     return 0x0;
 }
 
-int FUN_0c062da2(void)
+int dbgedit_player_load_noop_stub_a(void)
 {
     return 0x0;
 }
 
-int FUN_0c062da6(void)
+int dbgedit_player_load_noop_stub_b(void)
 {
     return 0x0;
 }

@@ -1373,6 +1373,77 @@
    ],
    "endless": true,
    "steps": 20000
+  },
+  {
+   "about": "directed: 67 new instructions from 0C0E3752",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C7F87C0": "01",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0E37CC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C346B68": "01",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c"
+   }
+  },
+  {
+   "about": "directed: 12 new instructions from 0C0E38D8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C346B68": "01",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c",
+    "0C7FD052": "b40c",
+    "0CB4000F": "28"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0E38B0",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C7F87C2": "b70c",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c",
+    "0C7FD052": "b40c",
+    "0C7FD63A": "b80c",
+    "0CA80004": "ffffffff",
+    "0CB4000F": "28"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "FFFFFFFF"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -2749,6 +2820,57 @@
    ],
    "endless": true,
    "steps": 20000
+  },
+  {
+   "about": "directed: 9 new instructions from 0C0E370C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c",
+    "0CA50002": "ffff"
+   }
+  },
+  {
+   "about": "directed: 79 new instructions from 0C0E37E4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C7F87C2": "b70c",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c",
+    "0C7FD052": "b40c",
+    "0C7FD63A": "b80c",
+    "0CA80004": "ffffffff",
+    "0CB4000F": "28"
+   }
+  },
+  {
+   "about": "directed: 11 new instructions from 0C0E3818",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA80000",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C7F87C2": "b70c",
+    "0C7F87CA": "a40c",
+    "0C7FC4F2": "a60c",
+    "0C7FD046": "a50c",
+    "0C7FD052": "b40c",
+    "0C7FD63A": "b80c",
+    "0CA80004": "ffffffff",
+    "0CB4000F": "28",
+    "0CB7FFFC": "01"
+   }
   }
  ]
 }

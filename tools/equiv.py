@@ -83,7 +83,7 @@ def names():
             continue
         for line in open(path, errors='replace'):
             p = line.split()
-            if line.startswith('#') or len(p) <= n_col or (path == 'functions.txt' and p[0] != 'F'):
+            if line.startswith('#') or len(p) <= n_col or (path == 'functions.txt' and p[0] not in ('F', 'D')):
                 continue
             try:
                 out.setdefault(p[n_col], int(p[a_col], 16))
@@ -120,35 +120,46 @@ def compile_link(cfile, defines):
     sdk, rel = sdk_env()
     stem = os.path.splitext(os.path.basename(cfile))[0]
     os.makedirs('build/equiv', exist_ok=True)
-    tw = 'Z:' + ('/sdk/' + rel).replace('/', '\\')
-    me = '%s.%d' % (stem, os.getpid())      # the compiler's temp folder and the logs are per run: compiles may run side by side
-    sub = ['elf', 'start P(%08X)' % SCRATCH, 'output build\\equiv\\%s.elf' % stem,
-           'print build\\equiv\\%s.map' % stem, 'input build\\equiv\\%s.obj' % stem]
-    sub += ['define %s(%08X)' % (n, a) for n, a in sorted(defines.items())] + ['exit']
-    open('build/equiv/%s.sub' % stem, 'w').write('\n'.join(sub) + '\n')
+    local = os.environ.get('DC_LOCAL') == '1'
+    sdk_root = sdk if local else '/sdk'
+    app_root = os.getcwd() if local else '/app'
+    tw = 'Z:' + (sdk_root + '/' + rel).replace('/', '\\')
+    me = 'eq_%d' % os.getpid()      # the compiler's temp folder and the logs are per run: compiles may run side by side
+    tmp_win = 'Z:' + (app_root + '/build/tmp/' + me).replace('/', '\\')
+    sub = ['elf', 'start P(%08X)' % SCRATCH, 'output build\\equiv\\%s.elf' % me,
+           'print build\\equiv\\%s.map' % me, 'input build\\equiv\\%s.obj' % me]
+    sub += ['define %s(0%08X)' % (n, a) for n, a in sorted(defines.items())] + ['exit']
+    open('build/equiv/%s.sub' % me, 'w').write('\n'.join(sub) + '\n')
     inline = '#pragma inline_asm' in open(cfile, errors='replace').read()      # C with assembly text: shc to assembly source, then asmsh
-    # the compiler reads a short copy: shc's command line has a fixed buffer ("3320 (F) Command parameter buffer overflow"), and a
-    # long stem deep in the src/ tree overflows it; headers still come through -include=src
     os.makedirs('build/ec', exist_ok=True)
     shutil.copyfile(cfile, 'build/ec/%d.c' % os.getpid())
     cwin = 'build\\ec\\%d.c' % os.getpid()
-    first = ('SHC_LIB="$TW" SHC_INC="$TW" SHC_TMP="Z:\\app\\build\\tmp\\%s" wibo "/sdk/%s/shc.exe" "%s" '
+    shc_exe = '%s/%s/shc.exe' % (sdk_root, rel)
+    asm_exe = '%s/%s/asmsh.exe' % (sdk_root, rel)
+    lnk_exe = '%s/%s/lnk.exe' % (sdk_root, rel)
+    e2b_exe = '%s/%s/elf2bin.exe' % (sdk_root, rel)
+    first = ('SHC_LIB="$TW" SHC_INC="$TW" SHC_TMP="$EQ_TMP" wibo "%s" "%s" '
              '-object="build\\equiv\\%s.obj" %s > build/equiv/%s.shc.log 2>&1 || { cat build/equiv/%s.shc.log; exit 1; }; '
-             % (me, rel, cwin, stem, FLAGS, me, me))
+             % (shc_exe, cwin, me, FLAGS, me, me))
     if inline:
-        first = ('SHC_LIB="$TW" SHC_INC="$TW" SHC_TMP="Z:\\app\\build\\tmp\\%s" wibo "/sdk/%s/shc.exe" "%s" -code=asm '
+        first = ('SHC_LIB="$TW" SHC_INC="$TW" SHC_TMP="$EQ_TMP" wibo "%s" "%s" -code=asm '
                  '-object="build\\equiv\\%s.s" %s > build/equiv/%s.shc.log 2>&1 || { cat build/equiv/%s.shc.log; exit 1; }; '
-                 'wibo "/sdk/%s/asmsh.exe" "build\\equiv\\%s.s" -object="build\\equiv\\%s.obj" -cpu=sh4 -endian=little '
+                 'wibo "%s" "build\\equiv\\%s.s" -object="build\\equiv\\%s.obj" -cpu=sh4 -endian=little '
                  '> build/equiv/%s.asm.log 2>&1 || { cat build/equiv/%s.asm.log; exit 1; }; '
-                 % (me, rel, cwin, stem, FLAGS, me, me, rel, stem, stem, me, me))
+                 % (shc_exe, cwin, me, FLAGS, me, me, asm_exe, me, me, me, me))
     steps = ('set -e; mkdir -p build/tmp/%s; ' % me + first +
-             'wibo "/sdk/%s/lnk.exe" -subcommand="build\\equiv\\%s.sub" > build/equiv/%s.lnk.log 2>&1 || true; '
-             'wibo "/sdk/%s/elf2bin.exe" -s %08X "build\\equiv\\%s.elf" "build\\equiv\\%s.bin" > build/equiv/%s.elf2bin.log 2>&1 || true; '
+             'wibo "%s" -subcommand="build\\equiv\\%s.sub" > build/equiv/%s.lnk.log 2>&1 || true; '
+             'wibo "%s" -s %08X "build\\equiv\\%s.elf" "build\\equiv\\%s.bin" > build/equiv/%s.elf2bin.log 2>&1 || true; '
              'rm -rf build/tmp/%s'
-             % (rel, stem, me, rel, SCRATCH, stem, stem, me, me))
-    r = subprocess.run(['docker', 'run', '--rm', '-v', sdk + ':/sdk:ro', '-v', os.getcwd() + ':/app', '-w', '/app',
-                        '-e', 'TW=' + tw, os.environ.get('DC_TOOLS_IMAGE', 'dc-tools'), 'bash', '-c', steps],
-                       stdin=subprocess.DEVNULL, capture_output=True, text=True)
+             % (lnk_exe, me, me, e2b_exe, SCRATCH, me, me, me, me))
+    if local:
+        env = dict(os.environ, TW=tw, EQ_TMP=tmp_win)
+        r = subprocess.run(['bash', '-c', steps], stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env)
+    else:
+        r = subprocess.run(['docker', 'run', '--rm', '-v', sdk + ':/sdk:ro', '-v', os.getcwd() + ':/app', '-w', '/app',
+                            '-e', 'TW=' + tw, '-e', 'EQ_TMP=' + tmp_win,
+                            os.environ.get('DC_TOOLS_IMAGE', 'dc-tools'), 'bash', '-c', steps],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if r.returncode:
         sys.exit('[ERROR] compile failed:\n' + r.stdout + r.stderr)
     if not os.path.exists('build/equiv/%s.lnk.log' % me):      # the container stopped before the link: say what it printed
@@ -160,12 +171,16 @@ def compile_link(cfile, defines):
     os.remove('build/equiv/%s.lnk.log' % me)
     undefined = re.findall(r'UNDEFINED EXTERNAL SYMBOL\((?:\w+\.)?_?([^)\s]+)\)', log) or \
         re.findall(r'\(E\) UNDEFINED EXTERNAL SYMBOL\s*"?(\w+)', log)
-    if undefined or not os.path.exists('build/equiv/%s.bin' % stem):
+    if undefined or not os.path.exists('build/equiv/%s.bin' % me):
         return None, undefined or ['(link failed: %s)' % log.strip()[-200:]]
     syms = {}
-    for m in re.finditer(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa-f]{8})', open('build/equiv/%s.map' % stem, errors='replace').read()):
+    for m in re.finditer(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa-f]{8})', open('build/equiv/%s.map' % me, errors='replace').read()):
         syms.setdefault(m.group(1), int(m.group(2), 16))
-    return open('build/equiv/%s.bin' % stem, 'rb').read(), syms
+    data = open('build/equiv/%s.bin' % me, 'rb').read()
+    for ext in ('sub','obj','s','elf','map','bin'):
+        p_rm = 'build/equiv/%s.%s' % (me, ext)
+        if os.path.exists(p_rm): os.remove(p_rm)
+    return data, syms
 
 
 _INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
@@ -715,7 +730,7 @@ def alias_variants(case, orig):
 def alias_unusable(case, orig):
     """An aliased variant (alias_variants) is an input the case never had. When the original stops on it (a loop that never ends
     because an output now overlaps an input it walks, a fault), the variant says nothing about the C: no verdict, as for a fuzzed
-    case. Power Stone FUN_0c115fb8: `output r6 over r4` ran the original past 2,000,000 instructions and failed a correct C."""
+    case. Power Stone ADX_DecodeSteFloat: `output r6 over r4` ran the original past 2,000,000 instructions and failed a correct C."""
     return bool(case.get('alias')) and bool(orig.get('error'))
 
 
@@ -832,6 +847,29 @@ def save_cache(cache):
     json.dump(cache, open(tmp, 'w'), indent=0, sort_keys=True)
     os.replace(tmp, PROOF_CACHE)
 
+def _state_lock():
+    """Serialize parallel --jobs updates to tests/equivalent.txt, docs/equivalent.md, and proof-cache.json."""
+    import contextlib
+    @contextlib.contextmanager
+    def _cm():
+        os.makedirs('state', exist_ok=True)
+        lk = open(os.path.join('state', '.equiv-state.lock'), 'a+')
+        try:
+            try:
+                import fcntl
+                fcntl.flock(lk.fileno(), fcntl.LOCK_EX)
+            except ImportError:
+                pass
+            yield
+        finally:
+            try:
+                import fcntl
+                fcntl.flock(lk.fileno(), fcntl.LOCK_UN)
+            except ImportError:
+                pass
+            lk.close()
+    return _cm()
+
 
 def fuzz_words(seed, fn, n, count=24):
     """The words STACKFUZZ puts at the entry SP for case n of fn: nonzero, a float in [1, 2) or [8, 16) or a small integer, the same for the same seed."""
@@ -841,10 +879,47 @@ def fuzz_words(seed, fn, n, count=24):
 
 def main(argv):
     global SHOW
+    jobs = 1
+    clean_argv = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == '--jobs' and i + 1 < len(argv):
+            jobs = max(1, int(argv[i + 1]))
+            i += 2
+        elif argv[i].startswith('--jobs='):
+            jobs = max(1, int(argv[i].split('=', 1)[1]))
+            i += 1
+        else:
+            clean_argv.append(argv[i])
+            i += 1
+    argv = clean_argv
+    cases_dir = None
+    if '--cases-dir' in argv:
+        idx = argv.index('--cases-dir')
+        cases_dir = argv[idx + 1]
+        del argv[idx:idx + 2]
     quiet = '-q' in argv
-    fresh = '--fresh' in argv
+    check_only = '--check-only' in argv
+    fresh = '--fresh' in argv or check_only
     if '--full' in argv: SHOW = int(os.environ.get('EQUIV_SHOW', '6000'))
-    argv = [a for a in argv if a not in ('-q', '--full', '--fresh')]
+    flags = [a for a in argv[1:] if a in ('-q', '--full', '--fresh', '--check-only')]
+    if cases_dir:
+        flags += ['--cases-dir', cases_dir]
+    argv = [a for a in argv if a not in ('-q', '--full', '--fresh', '--check-only')]
+    # Multi-file mode (e.g., pre-commit hook: equiv.py -q --jobs 6 src/a.c src/b.c)
+    if len(argv) > 2 and all(a.endswith('.c') for a in argv[1:]):
+        from concurrent.futures import ThreadPoolExecutor
+        def run_one(cf):
+            r = subprocess.run([sys.executable, __file__, *flags, cf], capture_output=True, text=True)
+            return cf, r.returncode, r.stdout, r.stderr
+        bad = 0
+        with ThreadPoolExecutor(max_workers=jobs) as ex:
+            for cf, rc, out, err in ex.map(run_one, argv[1:]):
+                print('[equiv]', cf)
+                if out: print(out.rstrip())
+                if err: print(err.rstrip(), file=sys.stderr)
+                if rc != 0: bad += 1
+        return 1 if bad else 0
     if len(argv) < 2:
         sys.exit(__doc__)
     cfile = argv[1]
@@ -886,7 +961,7 @@ def main(argv):
     cache = load_cache()
     compared_all = (sorted(arity.items()), sorted(STACKN.items()), sorted(back.items()))
     for fn in want:
-        case_path = os.path.join('tests', stem, fn + '.json')
+        case_path = os.path.join(cases_dir, fn + '.json') if cases_dir else os.path.join('tests', stem, fn + '.json')
         if fn not in funcs or '_' + fn not in syms:
             results[fn] = (None, 'not in functions.txt or not compiled')
             continue
@@ -910,7 +985,7 @@ def main(argv):
                         unaffected=indirect_arity(cfile, fn) is None, printf=calls_printf(cfile, fn),
                         tail=shared_tail(exe_bytes, base, start, size))
         key = keys[0]
-        hit = None if fresh else next((cache[k_] for k_ in keys if k_ in cache), None)
+        hit = None if (fresh or check_only) else next((cache[k_] for k_ in keys if k_ in cache), None)
         if hit:          # proven before on exactly this code, these cases and this checker
             results[fn] = (True, hit['why'])
             evidence[fn] = (start, size, cfile, counts,
@@ -968,10 +1043,11 @@ def main(argv):
             evidence[fn] = (start, size, cfile, counts,
                             [c.get('about', '') for k in ('dev', 'holdout') for c in sets.get(k, [])] + ['the cases run %s' % covtext])
             cache[key] = {'fn': fn, 'why': results[fn][1], 'covtext': covtext}
-    if any(ok for ok, _ in results.values()) and not (stem.startswith('zz_') or fuzz):
-        fresh_cache = load_cache()          # another run may have added keys meanwhile
-        fresh_cache.update(cache)
-        save_cache(fresh_cache)
+    if any(ok for ok, _ in results.values()) and not (stem.startswith('zz_') or fuzz or check_only):
+        with _state_lock():
+            fresh_cache = load_cache()          # another run may have added keys meanwhile
+            fresh_cache.update(cache)
+            save_cache(fresh_cache)
     for fn, (ok, why) in results.items():
         if not quiet or ok is not True:
             print('%-28s %-11s %s' % (fn, {True: 'EQUIVALENT', False: 'DIFFERS', None: '-'}[ok], why))
@@ -979,15 +1055,21 @@ def main(argv):
         print('%d EQUIVALENT, %d DIFFERS, %d without cases or not compiled' % (
             sum(1 for ok, _ in results.values() if ok is True), sum(1 for ok, _ in results.values() if ok is False),
             sum(1 for ok, _ in results.values() if ok is None)))
+    if check_only:
+        return 1 if (not results or any(ok is not True for ok, _ in results.values())) else 0
     if stem.startswith('zz_') or fuzz:          # a scratch file (an experiment): its results are printed, never recorded
         return
-    path = os.path.join('tests', 'equivalent.txt')
-    have = set(open(path).read().split()) if os.path.exists(path) else set()
-    have |= {fn for fn, (ok, _) in results.items() if ok}
-    have -= {fn for fn, (ok, _) in results.items() if ok is False}
-    os.makedirs('tests', exist_ok=True)
-    open(path, 'w').write(''.join(f + '\n' for f in sorted(have)))
-    write_evidence(evidence, {fn for fn, (ok, _) in results.items() if ok is False})
+    with _state_lock():
+        path = os.path.join('tests', 'equivalent.txt')
+        have = set(open(path).read().split()) if os.path.exists(path) else set()
+        have |= {fn for fn, (ok, _) in results.items() if ok}
+        have -= {fn for fn, (ok, _) in results.items() if ok is False}
+        os.makedirs('tests', exist_ok=True)
+        tmp = path + '.%d' % os.getpid()
+        with open(tmp, 'w') as fh:
+            fh.write(''.join(f + '\n' for f in sorted(have)))
+        os.replace(tmp, path)
+        write_evidence(evidence, {fn for fn, (ok, _) in results.items() if ok is False})
 
 
 def write_evidence(new, failed):
@@ -1013,8 +1095,11 @@ def write_evidence(new, failed):
             '(`tools/equiv.py`: same calls, same final memory, same result). Written by `tools/equiv.py`; '
             'the cases are the evidence. Cases that start from a RAM dump (`"dump": "build/ram/<name>.bin"`) need '
             'your own dump there: all of RAM (16 MB from `0C000000`) at that moment, e.g. read with `tools/4-boosts/live.py`.\n')
-    open(path, 'w').write(head + ''.join('\n' + entries[k] for k in sorted(entries)))
+    tmp = path + '.%d' % os.getpid()
+    with open(tmp, 'w') as fh:
+        fh.write(head + ''.join('\n' + entries[k] for k in sorted(entries)))
+    os.replace(tmp, path)
 
 
 if __name__ == '__main__':
-    main(sys.argv)
+    sys.exit(main(sys.argv) or 0)

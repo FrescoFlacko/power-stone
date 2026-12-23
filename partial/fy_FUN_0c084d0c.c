@@ -8,12 +8,12 @@ void pl_kraken_attack_kind2_phase1(char *o)
         *(int *)(o + 0x1E80 + 0x1810 + 84) = *(int *)(o + 0x1E80 + 0x1810 + 84) + 0x4000;
     }
     if ((unsigned short)*(short *)(o + 0x719E) == 13) {
-        *(int *)(x + 8) = FUN_0c0c571c(o, 0);
+        *(int *)(x + 8) = fx_spawn_kraken_hook(o, 0);
         if (*(int *)(x + 8) == 0) {
             o[0x7223] = 0;
             pl_end_action_choose_state(o);
         } else {
-            fx_spawn_03d254(o, 0);
+            fx_spawn_kraken_spin_rings(o, 0);
             *(int *)(o + 0x1E80 + 0x1760 + 84) = 0;
             *(int *)(o + 0x1E80 + 0x1810 + 84) = 0;
             o[0x1E80 + 0x1760 + 64] = 0;

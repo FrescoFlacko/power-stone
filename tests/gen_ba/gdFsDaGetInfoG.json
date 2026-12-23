@@ -3,6 +3,28 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 50 new instructions from 0C0F14DC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C346BDA": "a70c",
+    "0CA60002": "a90c",
+    "0CA7000E": "a80c"
+   },
+   "calls": [
+    {
+     "r0": "0CA60000"
+    },
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

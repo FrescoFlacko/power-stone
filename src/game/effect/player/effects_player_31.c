@@ -1,18 +1,20 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bed78-0c0bf488) */
 
 char *obj_create(int a, int b, int c, int d);
-void FUN_0c0bf046(char *e);
+void fx_update_garuda_falling_shot(char *e);
 void obj_set_record_char(char *e, int action);
 void obj_part_set_model(char *model, char *palette, int kind);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
-#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i) * 4))
+#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i)*4))
 #define PAL(src) ((char *)0x0C6002D0 + (signed char)(B(src, 3) * 24))
 
-void FUN_0c0bed78(char *src, char kind)
+void fx_spawn_garuda_falling_shot(char *src, char kind)
 {
     char *e;
 
@@ -24,7 +26,7 @@ void FUN_0c0bed78(char *src, char kind)
     e[1] = 1;
     H(e, 6) = 31;
     e[5] = 25;
-    *(void (**)(char *))(e + 16) = FUN_0c0bf046;
+    *(void (**)(char *))(e + 16) = fx_update_garuda_falling_shot;
     *(VEC3 *)(e + 32) = *(VEC3 *)(src + 32);
     F(e, 56) = 0.0f;
     F(e, 60) = -40.0f;

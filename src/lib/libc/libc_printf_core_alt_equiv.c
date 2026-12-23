@@ -3,16 +3,16 @@
 struct fmt_spec {
     signed char flags;      /* bit 2 '#', bit 3 '+', bit 4 ' ' */
     signed char pad_char;        /* '0' or ' ' */
-    short field_2;
+    short pad_2;
     int width;
     int prec;
-    int field_12;
-    int field_16;
+    int length;
+    int prefix_end;
     char *start;            /* 20: where the digits (after sign / prefix) begin */
-    int field_24;
-    int field_28;
+    int suffix;
+    int prefix_zeros;
     int zeros;              /* 32 */
-    int field_36;
+    int suffix_zeros;
     int spaces;             /* 40 */
 };
 typedef struct OutStream {

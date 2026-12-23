@@ -2,15 +2,17 @@
 
 char *obj_create(int a, int b, int c, int d);
 void obj_part_set_model(char *model, char *palette, int kind);
-void FUN_0c0c0532(char *e);
-typedef struct { float x, y, z; } VEC3;
+void fx_update_garuda_hand_shot(char *e);
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
-#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i) * 4))
+#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i)*4))
 
-void FUN_0c0c033c(char *src, char kind)
+void fx_spawn_garuda_hand_shot(char *src, char kind)
 {
     char *e;
     int i;
@@ -23,7 +25,7 @@ void FUN_0c0c033c(char *src, char kind)
     e[1] = 1;
     H(e, 6) = 31;
     e[5] = 25;
-    *(void (**)(char *))(e + 16) = FUN_0c0c0532;
+    *(void (**)(char *))(e + 16) = fx_update_garuda_hand_shot;
     *(VEC3 *)(e + 32) = *(VEC3 *)(src + 32);
     *(VEC3 *)(e + 44) = *(VEC3 *)(src + 44);
     F(e, 64) = 0.0f;

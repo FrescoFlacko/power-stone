@@ -1,28 +1,78 @@
 /* same module (continues) (0c0c9834-0c0c99c0) */
 
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o316_uchar { char p[0x316]; unsigned char v; };
-struct o317_uchar { char p[0x317]; unsigned char v; };
-struct o318_uchar { char p[0x318]; unsigned char v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o90_uint { char p[0x90]; unsigned int v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-int fx_spawn_041820(int);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o316_uchar {
+    char p[0x316];
+    unsigned char v;
+};
+struct o317_uchar {
+    char p[0x317];
+    unsigned char v;
+};
+struct o318_uchar {
+    char p[0x318];
+    unsigned char v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o90_uint {
+    char p[0x90];
+    unsigned int v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+int fx_spawn_boss_segment_flash(int);
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 int memset(int, int, int);
-typedef struct { int x, y, z; } vec3i;
+typedef struct {
+    int x, y, z;
+} vec3i;
 
-int FUN_0c0c9834(int a4, int a5)
+int fx_spawn_boss_beam(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -51,7 +101,8 @@ int FUN_0c0c9834(int a4, int a5)
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x1F;
         t5 = *(signed char *)((a4 + 0x3));
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t5 << 1) + t5) << 2) << 1) + 0xC6002D0), 0x7);
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                           ((signed char)((((t5 << 1) + t5) << 2) << 1) + 0xC6002D0), 0x7);
         (((struct o24_float *)(((((struct o2E0_int *)(t0))->v))))->v) = 0.0f;
         (((struct o90_uint *)(((((struct o2E0_int *)(t0))->v))))->v) = (*(int *)(((int)stk + 0)));
         t14 = *(signed char *)((a4 + 0x3));
@@ -69,12 +120,12 @@ int FUN_0c0c9834(int a4, int a5)
         (((struct o316_uchar *)(t0))->v) = 0x0;
         (((struct o317_uchar *)(t0))->v) = 0x0;
         (((struct o318_uchar *)(t0))->v) = 0x8;
-        return fx_spawn_041820(t0);
+        return fx_spawn_boss_segment_flash(t0);
     }
     return t0;
 }
 
-void FUN_0c0c9962(char *obj)
+void fx_follow_owner_boss_segment_flash(char *obj)
 {
     signed char *partner_pos = *(signed char **)(obj + 28) + 0x308;
 
@@ -82,7 +133,7 @@ void FUN_0c0c9962(char *obj)
     *(short *)(obj + 0xEC) = partner_pos[13];
 }
 
-int FUN_0c0c9982(int a4)
+int fx_is_owner_ending_boss_segment_flash(int a4)
 {
     return ((((int)(*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x8))) >= (int)0x2)) ? 1 : 0);
 }

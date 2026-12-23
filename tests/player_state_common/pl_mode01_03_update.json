@@ -647,6 +647,15 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C063842",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0721E": "01"
+   }
   }
  ],
  "holdout": [

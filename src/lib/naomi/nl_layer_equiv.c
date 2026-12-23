@@ -1,8 +1,8 @@
 /* nl layer-object control helpers (end-of-frame) (0c0dca60-0c0dcae0) */
 
-int FUN_0c0efc6a(int, int, int, int, int, int);
+int kmSetUserClipping(int, int, int, int, int, int);
 
-int FUN_0c0dca60(int a4, int a5, int a6, int a7, int a8)
+int nl_set_user_clip_lists(int a4, int a5, int a6, int a7, int a8)
 {
     register int t0;
     register int t1;
@@ -39,7 +39,7 @@ int FUN_0c0dca60(int a4, int a5, int a6, int a7, int a8)
             t5 = a4;
             t6 = a5;
             t4 = t7;
-            t0 = (FUN_0c0efc6a(t3, t4, t5, t6, a6, (t1)));
+            t0 = (kmSetUserClipping(t3, t4, t5, t6, a6, (t1)));
         } else {
             t9 = t1;
             t10 = t2;
@@ -63,7 +63,7 @@ int FUN_0c0dca60(int a4, int a5, int a6, int a7, int a8)
     return t0;
 }
 
-void FUN_0c0dcac0(int a4, int a5)
+void nl_set_user_clip_mode(int a4, int a5)
 {
     *(unsigned int *)(((*(int *)0xC7F8E9C) + 0x0)) = ((a5 << 16) | 0x800000);
 }

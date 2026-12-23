@@ -3,57 +3,115 @@
 /* named globals (symbols.txt) */
 int opt_page3_main(int a4, int a5, int a6, int a7);
 extern char g_res_art_model[];
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct oF2_short { char p[0xF2]; short v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
 int memset(int, int, int);
-struct o0_uint { unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o6_short { char p[0x6]; short v; };
-struct o6_ushort { char p[0x6]; unsigned short v; };
-struct o8_uint { char p[0x8]; unsigned int v; };
-struct oE_uchar { char p[0xE]; unsigned char v; };
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
+struct o6_short {
+    char p[0x6];
+    short v;
+};
+struct o6_ushort {
+    char p[0x6];
+    unsigned short v;
+};
+struct o8_uint {
+    char p[0x8];
+    unsigned int v;
+};
+struct oE_uchar {
+    char p[0xE];
+    unsigned char v;
+};
 int ending_main(void);
-int FUN_0c01b274(int);
+int opt_page3_spawn_name_label(int);
 extern int opt_page3_run_objects_in_mask();
-int FUN_0c01b4f2(int, int);
-extern int FUN_0c01b570();
+int opt_page3_pad_pressed(int, int);
+extern int opt_page3_move_cursor();
 int opt_page_leave_reset(void);
 int game_reset_objects(void);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 extern int obj_tick_class();
-int FUN_0c05f2d4(int, int);
+int fxslot_setup_scene_lights(int, int);
 extern int res_switch_scene();
-int FUN_0c0a2f66(int);
+int snd_stop_port(int);
 int bgm_stop_streams(void);
 int snd_play_side_se(int, int);
 int cam_request_mode(int, int, int);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oC_float { char p[0xC]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int obj_destroy(int);
 float math_sin_angle16(int, int, int, int);
-struct o28_float { char p[0x28]; float v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int);
-struct o2E4_int { char p[0x2E4]; int v; };
-int FUN_0c06231c(int, int, int);
-struct o38_float { char p[0x38]; float v; };
-struct o68_int { char p[0x68]; int v; };
-struct o9C_int { char p[0x9C]; int v; };
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+int obj_part_change_model(int, int, int);
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o68_int {
+    char p[0x68];
+    int v;
+};
+struct o9C_int {
+    char p[0x9C];
+    int v;
+};
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_uv(int, int);
 int mdl_vtx_set_uv(int, int);
 
-void FUN_0c01b144(int, int);
+void opt_page3_spawn_ending_icon(int, int);
 int opt_page3_spawn_bg_scroll(int a4);
 int opt_page3_obj_in_mask(int a4);
-int FUN_0c01b4d6(int a4);
+int opt_page3_is_ending_unlocked(int a4);
 
 int opt_page3_init(void)
 {
@@ -64,7 +122,7 @@ int opt_page3_init(void)
 }
 
 
-int FUN_0c01b0a4(int a4, int a5, int a6, int a7)
+int opt_page3_tick_ending_icon(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register float u0;
@@ -91,7 +149,7 @@ int FUN_0c01b0a4(int a4, int a5, int a6, int a7)
     return (signed char)t0;
 }
 
-void FUN_0c01b144(int a4, int a5)
+void opt_page3_spawn_ending_icon(int a4, int a5)
 {
     int stk[1];
     register int t0;
@@ -119,7 +177,7 @@ void FUN_0c01b144(int a4, int a5)
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x1)) = 0x0;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x1F;
-        t5 = FUN_0c01b4d6(a5);
+        t5 = opt_page3_is_ending_unlocked(a5);
         t8 = 0xB;
         if ((short)t5 != 0) {
             t8 = (*(signed char *)(((((signed char)a5 << 2) << 2) + 0xC11C17C)));
@@ -129,21 +187,27 @@ void FUN_0c01b144(int a4, int a5)
         (((struct o24_float *)(t12))->v) = 1.0f;
         (((struct o20_float *)(t12))->v) = 1.0f;
         (((struct o1C_float *)(t12))->v) = 1.0f;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) = *(struct mv3 *)((0xC11C170 + (((signed char)a5 << 2) << 2))); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) =
+                *(struct mv3 *)((0xC11C170 + (((signed char)a5 << 2) << 2)));
+        }
     }
 }
 
-int FUN_0c01b206(int a4)
+int opt_page3_tick_name_label(int a4)
 {
     register int t0;
     register int t1;
 
-    t0 = FUN_0c01b4d6((*(signed char *)0xC362350));
+    t0 = opt_page3_is_ending_unlocked((*(signed char *)0xC362350));
     t1 = 0x19;
     if ((short)t0 != 0) {
         t1 = ((*(signed char *)0xC362350) + 0xE);
     }
-    FUN_0c06231c(((((struct o2E4_int *)(a4))->v)), ((int)g_res_art_model), t1);
+    obj_part_change_model(((((struct o2E4_int *)(a4))->v)), ((int)g_res_art_model), t1);
     t0 = opt_page3_obj_in_mask(a4);
     if ((signed char)t0 != 0) {
         return obj_destroy(a4);
@@ -162,15 +226,18 @@ int opt_page3_tick_bg_scroll(int a4)
     if (!(1.0f > (u0 + 0.000999999931f))) {
         (((struct o38_float *)(a4))->v) = (((((struct o38_float *)(a4))->v)) - 1.0f);
     }
-    mdl_vtx_iter_begin(((((struct o68_int *)((*(int *)0xC664AC8)))->v)), ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
+    mdl_vtx_iter_begin(((((struct o68_int *)((*(int *)0xC664AC8)))->v)),
+                       ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
     for (;;) {
         t9 = mdl_vtx_iter_next();
         if (t9 != 0) {
             break;
         }
         mdl_vtx_get_uv(((int)stk + 0), (((int)stk + 0) + 0x4));
-        *(float *)(((int)stk + 0)) = ((*(float *)(((int)stk + 0))) + ((((struct o38_float *)(a4))->v)));
-        *(float *)(((int)stk + 4)) = ((*(float *)(((int)stk + 4))) + ((((struct o38_float *)(a4))->v)));
+        *(float *)(((int)stk + 0)) =
+            ((*(float *)(((int)stk + 0))) + ((((struct o38_float *)(a4))->v)));
+        *(float *)(((int)stk + 4)) =
+            ((*(float *)(((int)stk + 4))) + ((((struct o38_float *)(a4))->v)));
         mdl_vtx_set_uv(((int)stk + 0), (((int)stk + 0) + 0x4));
     }
     return (opt_page3_obj_in_mask(a4));
@@ -214,7 +281,7 @@ int opt_page3_obj_in_mask(int a4)
     return 0x0;
 }
 
-int FUN_0c01b4d6(int a4)
+int opt_page3_is_ending_unlocked(int a4)
 {
     int t0;
 

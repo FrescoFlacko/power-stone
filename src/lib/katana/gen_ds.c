@@ -1,9 +1,9 @@
 /* Straight-line functions with calls and guards (batch gen_ds): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c0fae00(int);
-int FUN_0c0fad80(int);
-int FUN_0c0fac00(int);
+int kmiSetSysConfigFlag(int);
+int kmiAddSysConfigFlag(int);
+int kmiAllocSysConfig(int);
 struct o0_float { float v; };
 struct o0_int { int v; };
 struct o0_uchar { unsigned char v; };
@@ -105,8 +105,8 @@ int vmu_get_savefile_mask(void);
 int vmu_get_vmgame_mask(void);
 int vmu_get_foreign_exec_mask(void);
 int vmu_get_free_space_mask(void);
-int FUN_0c0109e4(void);
-float FUN_0c02649a(int, int);
+int vmu_get_vmgame_space_mask(void);
+float hit_get_body_top_or_bottom(int, int);
 int fx_spawn_on_player_part(int, int, int, int, int, int, int, int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
 int ai_clear_op_state(void);
@@ -117,7 +117,7 @@ int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_falcon_attack_kind24_phase0(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
@@ -131,16 +131,16 @@ int pl_landed(int);
 int obj_set_record_char(int, int);
 int pl_enter_state_27_28(int, int, int, int, int, int);
 int bgm_stop_all(void);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_side_se(int, int);
 int attract_set_step3_flag(int);
-int FUN_0c0d320a(void);
-int FUN_0c0d3366(void);
+int attract_restart_sequence(void);
+int attract_screen_capcom_logo(void);
 int attract_screen_adx_logo(int, int, int, int);
-int FUN_0c0d4094(void);
+int attract_screen_logo(void);
 int attract_title_screen(int, int, int, int);
 int attract_screen_urls(void);
-extern int FUN_0c0d452e();
+extern int attract_press_start_screen();
 float math_signed_sqrt(float);
 int math_atan_angle16(float);
 float math_cos_angle16(int);
@@ -150,13 +150,13 @@ int math_vec3_normalize_fast(int);
 int _modlu(void);
 int _quick_odd_mvn(void);
 int _slow_mvn(int);
-int FUN_0c0f05c8(void);
-int FUN_0c0f0d04(int, int, int, int);
-int FUN_0c0fae08(void);
-int FUN_0c10274c(int, int);
-int FUN_0c104742(int);
-int FUN_0c1048e6(int, int, int, int);
-int FUN_0c104962(int, int, int);
+int gdfs_mount(void);
+int gdFsCreateHnG(int, int, int, int);
+int kmiGetSysConfigFlag(void);
+int vmsfs_diskfree(int, int);
+int vmsfs_flush_dir(int);
+int vmsfs_unpack_entry(int, int, int, int);
+int vmsfs_find_file(int, int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int buIsFormat(int);
@@ -174,32 +174,32 @@ int nlRotateAY(int);
 int nlUnitMatrix(void);
 int set_vmstime(int, int);
 int thunk_math_mat_get_translate(int, int);
-int thunk_FUN_0c0d45fe(void);
+int thunk_attract_check_start_button(void);
 int vmsfs_unmount(int);
 int vmsio_ismount(int);
 int vmsio_isready(int);
 int pl_falcon_attack_kind24_phase2(int a4);
 int gdFsDaReleaseG(int a4, int a5, int a6, int a7);
-int FUN_0c018ed0(int a4, int a5);
-int FUN_0c08e5b4(int a4);
+int keycfg_spawn_pad_model_type_b(int a4, int a5);
+int pl_hitreact_calc_launch_velocity(int a4);
 int gdFsInitG(int a4, int a5, int a6, int a7, int a8);
-int FUN_0c01fb0c(int a4, int a5, int a6, int a7);
-int FUN_0c096a64(int a4, int a5, int a6, int a7);
+int vmu_menu_check_vmgame_save_card(int a4, int a5, int a6, int a7);
+int pl_state26_climb_by_stick(int a4, int a5, int a6, int a7);
 int kmActivateFrameBuffer(int a4, int a5, int a6, int a7);
 int vmsfs_findfirst_ex(int a4, int a5, int a6);
-int FUN_0c01f874(int a4);
+int vmu_menu_spawn_slot_grid(int a4);
 int ai_op54(int a4, int a5, int a6, int a7);
 int pl_ryoma_mode04_phase1(int a4);
 int pl_ryoma_mode07_phase1(int a4);
-int FUN_0c102632(int a4, int a5);
+int vmsfs_getinfo(int a4, int a5);
 int menu_ui_task_05(int a4, int a5, int a6, int a7);
 int menu_ui_task_29(int a4, int a5, int a6, int a7);
 int fx_spawn_33(int a4, int a5, int a6, int a7);
-int fx_tick_03c724(int a4, int a5, int a6, int a7);
-int FUN_0c064a1c(int a4);
-int FUN_0c09660c(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_growing_flash(int a4, int a5, int a6, int a7);
+int pl_mode10_dive_phase0(int a4);
+int pl_state34_climb_by_stick(int a4, int a5, int a6, int a7);
 int attract_run_sequence(int a4, int a5, int a6, int a7);
-int FUN_0c103c40(int a4, int a5, int a6);
+int vmsfs_fsettime(int a4, int a5, int a6);
 int hit_part_pair_overlap(int a4, int a5, int a6, float f4);
 
 int gdFsDaReleaseG(int a4, int a5, int a6, int a7)
@@ -308,9 +308,9 @@ int gdFsInitG(int a4, int a5, int a6, int a7, int a8)
     *(unsigned int *)((t0 + 0x14)) = (0x1080 + t0);
     t0 = *(int *)0xC346BD8;
     *(unsigned int *)((t0 + 0x18)) = ((0x1080 + t0) + 0x54);
-    FUN_0c0f0d04((*(int *)(((*(int *)0xC346BD8) + 0x14))), 0x0, 0x0, 0x0);
+    gdFsCreateHnG((*(int *)(((*(int *)0xC346BD8) + 0x14))), 0x0, 0x0, 0x0);
     _builtin_set_imask(((unsigned int)(((t1 & 0xF) << 2) << 2) >> 4));
-    return FUN_0c0f05c8();
+    return gdfs_mount();
 }
 
 int kmActivateFrameBuffer(int a4, int a5, int a6, int a7)
@@ -326,13 +326,13 @@ int kmActivateFrameBuffer(int a4, int a5, int a6, int a7)
         (((struct o2C_uint *)0xC803D90)->v) = a7;
         (((struct o0_uint *)0xC803D90)->v) = a6;
         *(unsigned int *)0xC816FF4 = a6;
-        t0 = FUN_0c0fae08();
+        t0 = kmiGetSysConfigFlag();
         if (t0 != 0x80000000) {
-            t0 = FUN_0c0fad80(0x800);
+            t0 = kmiAddSysConfigFlag(0x800);
             t2 = 0x0;
             if (t0 == 0xB00) {
-                FUN_0c0fae00(0x80000000);
-                t2 = (FUN_0c0fac00(((((struct o3C_int *)0xC803D90)->v))));
+                kmiSetSysConfigFlag(0x80000000);
+                t2 = (kmiAllocSysConfig(((((struct o3C_int *)0xC803D90)->v))));
             }
             t0 = t2;
         } else {
@@ -443,7 +443,7 @@ int vmsfs_findfirst_ex(int a4, int a5, int a6)
     if (((unsigned int)v0_3 < (unsigned int)v0_7)) goto L_C1036CC;
     *(unsigned char *)((v0_7 + 0x0)) = v0_4;
     *(unsigned int *)((v0_2 + 0x18)) = ((*(int *)((v0_2 + 0x18))) + 0x1);
-    FUN_0c1048e6(v0_5, (((int)stk + 0) + 0x8), v0_6, R7);
+    vmsfs_unpack_entry(v0_5, (((int)stk + 0) + 0x8), v0_6, R7);
     *(unsigned int *)((v0_0 + 0x0)) = ((*(int *)(((int)stk + 48))) * ((*(int *)(((*(int *)((v0_2 + 0x1C))) + 0x2C))) + 0x1));
     *(unsigned short *)((v0_0 + 0x4)) = (*(int *)(((int)stk + 48)));
     *(unsigned char *)((v0_0 + 0x6)) = (*(signed char *)(((int)stk + 12)));
@@ -474,7 +474,7 @@ int vmsfs_findfirst_ex(int a4, int a5, int a6)
     goto L_C10368C;
 }
 
-int FUN_0c102632(int a4, int a5)
+int vmsfs_getinfo(int a4, int a5)
 {
     int stk[3];
     register int t48;
@@ -533,10 +533,10 @@ int FUN_0c102632(int a4, int a5)
                     get_vmstime((a5 + 0x30), (((int)stk + 0) + 0x4));
                     (((struct o20_ushort *)(a5))->v) = ((*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x0))) + 0x1);
                     (((struct o22_ushort *)(a5))->v) = (*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x30)));
-                    (((struct o26_ushort *)(a5))->v) = (FUN_0c10274c(a4, 0x0));
+                    (((struct o26_ushort *)(a5))->v) = (vmsfs_diskfree(a4, 0x0));
                     (((struct o24_ushort *)(a5))->v) = ((((struct o26_short *)(a5))->v));
                     (((struct o28_ushort *)(a5))->v) = (*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x38)));
-                    (((struct o2A_ushort *)(a5))->v) = (FUN_0c10274c(a4, 0x1));
+                    (((struct o2A_ushort *)(a5))->v) = (vmsfs_diskfree(a4, 0x1));
                     (((struct o2C_ushort *)(a5))->v) = ((*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x2C))) + 0x1);
                     (((struct o2E_ushort *)(a5))->v) = (unsigned char)(*(signed char *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x20))) + 0x4E)));
                     t33 = 0x0;
@@ -550,7 +550,7 @@ int FUN_0c102632(int a4, int a5)
     return t48;
 }
 
-int FUN_0c103c40(int a4, int a5, int a6)
+int vmsfs_fsettime(int a4, int a5, int a6)
 {
     int stk[16];
     register int t0;
@@ -595,7 +595,7 @@ int FUN_0c103c40(int a4, int a5, int a6)
                     t10 = check_isopen();
                     t24 = 0xFFFFFF0B;
                     if ((int)t10 >= 0) {
-                        t12 = FUN_0c104962(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0xC));
+                        t12 = vmsfs_find_file(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0xC));
                         t22 = 0xFFFFFF05;
                         if ((int)t12 >= 0) {
                             t13 = direntry(a4, t12);
@@ -612,7 +612,7 @@ int FUN_0c103c40(int a4, int a5, int a6)
                                 t17 = (t17 + 0x1);
                             }
                             direntry_dirty(a4, t12);
-                            t22 = (FUN_0c104742(a4));
+                            t22 = (vmsfs_flush_dir(a4));
                         }
                         t24 = t22;
                     }

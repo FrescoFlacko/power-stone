@@ -1126,6 +1126,9 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 84 new instructions from 0C0A41FA"
   }
  ],
  "holdout": [
@@ -3600,6 +3603,13 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 16 new instructions from 0C0A4370",
+   "poke": {
+    "0C7F2EE5": "02",
+    "0C7F3036": "11"
+   }
   }
  ]
 }

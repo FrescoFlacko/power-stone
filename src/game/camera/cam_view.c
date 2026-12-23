@@ -2,7 +2,8 @@
 #include "game/camera/camera.h"
 
 /* record i: the game indexes the records with a 16-bit multiply */
-#define CAM_RECORD(i) ((CamRecord *)((char *)g_cam_records + (short)((short)(i) * (short)sizeof(CamRecord))))
+#define CAM_RECORD(i) \
+    ((CamRecord *)((char *)g_cam_records + (short)((short)(i) * (short)sizeof(CamRecord))))
 
 /* publishes the heading of the record that drives the controls (the split view: the player's own record) */
 void cam_publish_active_position(int index)
@@ -25,8 +26,9 @@ float cam_calc_fighter_dir(CamRecord *c)
     c->fighter_dir.x = FIGHTER(1 - c->index)->pos.x - FIGHTER(c->index)->pos.x;
     c->fighter_dir.y = FIGHTER(1 - c->index)->pos.y - FIGHTER(c->index)->pos.y;
     c->fighter_dir.z = FIGHTER(1 - c->index)->pos.z - FIGHTER(c->index)->pos.z;
-    len = math_signed_sqrt(c->fighter_dir.y * c->fighter_dir.y + c->fighter_dir.x * c->fighter_dir.x
-                           + c->fighter_dir.z * c->fighter_dir.z);
+    len =
+        math_signed_sqrt(c->fighter_dir.y * c->fighter_dir.y + c->fighter_dir.x * c->fighter_dir.x +
+                         c->fighter_dir.z * c->fighter_dir.z);
     div = len;
     if (len == 0.0f)
         div = 9.99999975e-06f;
@@ -332,7 +334,13 @@ void cam_update_view_matrices(void)
 /* modes 11 and 12: both fighters in view, the camera swinging round behind the line between them */
 void cam_mode_11_12(CamRecord *c)
 {
-    struct { float vz2, vx2; Vec3 v; Vec3 b; Vec3 a; Vec3 w; } s;
+    struct {
+        float vz2, vx2;
+        Vec3 v;
+        Vec3 b;
+        Vec3 a;
+        Vec3 w;
+    } s;
     float d, z, f1, f2, sn, lo, hi;
     int ang, wrapped, gap, step;
     Fighter *p0 = &g_players[0];
@@ -345,7 +353,8 @@ void cam_mode_11_12(CamRecord *c)
     s.vx2 = s.v.x;
     s.vz2 = s.v.z;
     c->dist[CAM_GOAL] = math_signed_sqrt(s.vz2 * s.vz2 + s.v.x * s.vx2);
-    c->dist[CAM_GOAL] = c->dist[CAM_GOAL] + (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
+    c->dist[CAM_GOAL] =
+        c->dist[CAM_GOAL] + (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
     z = c->dist[CAM_GOAL] * 0.100000024f / 1500.0f + 0.899999976f;
     if (z > 1.0f)
         z = 1.0f;
@@ -430,7 +439,8 @@ void cam_mode_11_12(CamRecord *c)
         c->look[CAM_GOAL].y += hi - c->look[CAM_GOAL].y - 0.0f;
     d = c->look[CAM_GOAL].y - c->look[CAM_CUR].y;
     if ((0.0f > d ? c->look[CAM_CUR].y - c->look[CAM_GOAL].y : d) > 10.0f)
-        c->look[CAM_CUR].y = c->look[CAM_CUR].y + (float)((short)(int)(c->look[CAM_GOAL].y - c->look[CAM_CUR].y) / 8);
+        c->look[CAM_CUR].y = c->look[CAM_CUR].y +
+                             (float)((short)(int)(c->look[CAM_GOAL].y - c->look[CAM_CUR].y) / 8);
     c->eye[CAM_GOAL].y = c->look[CAM_CUR].y + c->dist[CAM_CUR] * math_sin_angle16(c->elev[CAM_CUR]);
     c->eye[CAM_CUR].y = c->eye[CAM_CUR].y + (c->eye[CAM_GOAL].y - c->eye[CAM_CUR].y) / 4.0f;
     c->eye[CAM_CUR].x = c->look[CAM_CUR].x + sn * math_sin_angle16(c->yaw[CAM_CUR]);

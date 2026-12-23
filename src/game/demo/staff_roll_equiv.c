@@ -1,7 +1,13 @@
 /* staff roll: fade object and credit line spawner (0c017240-0c0172e0) */
 
-struct o24_float { char p[0x24]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
 int obj_destroy(int, int, int, int);
 
 int ending_fade_obj_update(int a4, int a5, int a6, int a7)
@@ -17,7 +23,8 @@ int ending_fade_obj_update(int a4, int a5, int a6, int a7)
                 if (t0 != 3) {
                     return obj_destroy(a4, a5, a6, a7);
                 }
-                (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + 0.0149999997f);
+                (((struct o24_float *)(a4))->v) =
+                    (((((struct o24_float *)(a4))->v)) + 0.0149999997f);
                 u0 = (((struct o5C_float *)(a4))->v);
                 (((struct o5C_float *)(a4))->v) = (u0 - 0.0199999996f);
                 t0 = 0x5C;

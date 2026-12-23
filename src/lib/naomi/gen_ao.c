@@ -22,7 +22,7 @@ extern void _builtin_st_ext(float (*)[4]);
 float nlMultiMatrixRevOrder8(int a4);
 int math_mat_transform_point(int a4, int a5);
 int math_mat_transform_vector(int a4, int a5);
-void FUN_0c0e09f0(int a4, int a5, int a6, float f4, float f5, float f6, float f7);
+void nl_matrix_copy(int a4, int a5, int a6, float f4, float f5, float f6, float f7);
 float math_vec3_normalize_fast(int a4);
 
 /* nlMultiMatrixRevOrder8(m): XMTRX = m . XMTRX, the reverse order of nlMultiMatrix8 (m 8-aligned, moved in pairs). The
@@ -48,7 +48,7 @@ float nlMultiMatrixRevOrder8(int a4)
 
 
 
-void FUN_0c0e09f0(int a4, int a5, int a6, float f4, float f5, float f6, float f7)
+void nl_matrix_copy(int a4, int a5, int a6, float f4, float f5, float f6, float f7)
 {
     register int t0;
     register int t1;

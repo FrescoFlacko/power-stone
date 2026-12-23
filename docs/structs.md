@@ -1,5 +1,7 @@
 # Structures of the game layer (consolidated from the six regional passes)
 
+The C definitions are in `include/ps1_*.h` (`ps1_object.h`, `ps1_fighter.h`, `ps1_game.h`...); this page gives the evidence for each field.
+
 Conventions: offsets hex from the object base; types u8/s8/u16/s16/s32/u32/f32/ptr; "ev" = evidence (a function or a table that proves it).
 Characters (USA names, one id per roster slot, +4 of a player object): 0 Falcon, 1 Ryoma, 2 Wang-Tang (identifiers: wangtang), 3 Jack, 4 Gunrock, 5 Garuda, 6 Ayame, 7 Rouge, 8 Kraken, 9/10 Valgas (two forms).
 Names of the globals are those of FINAL_GLOBALS.tsv / FINAL_NEWGLOBALS.tsv (`g_players` = array of 2 players at 0x0C7E40C4, `g_obj_pool` = 100 objects at 0x0C7D0980, `g_ai_slots`, `g_camera`/`g_cam_records`, `g_game_state` at 0x0C7F302C, `g_game_work` at 0x0C7F2EE0 ...).
@@ -223,7 +225,7 @@ Script runtime globals: g_ai_pc (0C3673E8, pointer into script, advances by shor
 | off | type | name | evidence |
 |---|---|---|---|
 | 0 | u8 | loaded | res_textures_register sets 1, res_textures_release clears 0; skipped when already in the wanted state |
-| 2 | s16 | count | loop bound over the pointer list (and argument of FUN_0c0dd9e0) |
+| 2 | s16 | count | loop bound over the pointer list (and argument of nl_texture_set_slot_base) |
 | 4 | ptr | model_or_base | argument of nl_sprite_set_register / 0c0e3bb2 |
 | 8 | ptr | list | array of `count` entries passed to nl_model_bind_textures / 0c0dd6c0 |
 | 12 | int | arg | second argument of nl_model_bind_textures |
@@ -305,13 +307,13 @@ pos (0..11) float x,y,z; normal (12..23); u (24), v (28). Cursors at 0xc439dc8..
 | 0x2E0.. | ptr[] | child sprite objects (kid0 at 0x2E0, kid1 at 0x2E4) | fx_burst_update `kid0`,`kid1` |
 
 ## Camera record (`g_cam_records`)
-Now defined in C: `CamRecord` and `CamKey` in src/game/camera/camera.h (offsets in the field comments).
+Now defined in C: `CamRecord` and `CamKey` in include/ps1_camera.h (offsets in the field comments).
 
 ## Mode work record (`g_game_work`, symbol g_0c7f2ee0; shared by all screen modes)
 | off | type | name | evidence |
 |---|---|---|---|
 | 0x00 | u8 | state (0 init, 1 run) | every mode function starts `switch (g_0c7f2ee0.s)` |
-| 0x01 | u8 | sub state | FUN_0c0d7ff0 switch |
+| 0x01 | u8 | sub state | vmu_autosave_scene_step switch |
 | 0x04 | u8 | step | attract_run_sequence `switch(+4)` then inner switch +5 |
 | 0x05..0x0A | u8 | step counters (+9 phase byte, +0xA row count in test mode) | rank screens, testmode |
 | 0x10 | s16 | screen timer (180 frames) | version_screen_draw |
@@ -338,7 +340,7 @@ Now defined in C: `CamRecord` and `CamKey` in src/game/camera/camera.h (offsets 
 | 0x120+i | u8 | second rank table byte | same copy loop |
 | 0x12A+4i | char[3]+pad | 1P points ranking initials | same |
 | 0x152+2i | u16 | 1P points (default 2) | same |
-| 0x171, 0x172 | u8 | flags cleared by FUN_0c0d54ac, read by cam_select_mode0_variant | m_0c0d54ac, cam d83c6 |
+| 0x171, 0x172 | u8 | flags cleared by game_clear_omake_mode_flags, read by cam_select_mode0_variant | m_0c0d54ac, cam d83c6 |
 (medium; the first rows are the least certain)
 
 ## Win record (`g_player_win_records`, symbol g_2df0; 2 x 120 bytes, second at 0xC7F2E68)

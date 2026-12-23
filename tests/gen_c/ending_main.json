@@ -4067,6 +4067,246 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 157 new instructions from 0C0151EA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F3081": "0a"
+   }
+  },
+  {
+   "about": "directed: 25 new instructions from 0C015202",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "ff",
+    "0C7F3081": "0a"
+   }
+  },
+  {
+   "about": "directed: 25 new instructions from 0C01531A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010602"
+   }
+  },
+  {
+   "about": "directed: 22 new instructions from 0C015302",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0103"
+   }
+  },
+  {
+   "about": "directed: 17 new instructions from 0C01554C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0106"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0154A6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F301E": "01",
+    "0C7F302C": "010401"
+   }
+  },
+  {
+   "about": "directed: 8 new instructions from 0C01521E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F3073": "01"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C015608",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F301E": "01",
+    "0C7F302C": "ff"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C015586",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010602",
+    "0C7F3038": "01"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0154F0",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0105ff"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0152B2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "01",
+    "0C7F3042": "01"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0153AE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "01",
+    "0C7F3036": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0155FC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F2F02": "01",
+    "0C7F302C": "ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C01556E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010601"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0153DA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0101ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0154AA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0104ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0153F8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010101"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015498",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010301"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015536",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0105",
+    "0C7F3048": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C01551A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010501",
+    "0C7F3038": "78"
+   }
+  },
+  {
+   "about": "directed: 1 new instructions from 0C015620",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "ff"
+   }
   }
  ],
  "holdout": [
@@ -8137,6 +8377,231 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 45 new instructions from 0C0151FE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F2F02": "01",
+    "0C7F302C": "0107"
+   }
+  },
+  {
+   "about": "directed: 25 new instructions from 0C0152FA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010201"
+   }
+  },
+  {
+   "about": "directed: 25 new instructions from 0C01530A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0104"
+   }
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0153CC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0101"
+   }
+  },
+  {
+   "about": "directed: 13 new instructions from 0C0153D2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C361C60": "6666663f",
+    "0C7F302C": "010102"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C015420",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010202"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C015430",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0102"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0155BE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0107"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C015472",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0103ff"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0155A8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0107ff"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0152C2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "01",
+    "0C7F3040": "01"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0153C6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C361C58": "fe7f",
+    "0C7F302C": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0152E0",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C361BFC": "08"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015326",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "01ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015424",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0102ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C01540E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010102"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015548",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "0106ff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0154DE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010401"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015464",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F302C": "010202",
+    "0C7F3038": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C015394",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F3081": "ff"
+   }
   }
  ]
 }

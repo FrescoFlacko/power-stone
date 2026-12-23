@@ -1,10 +1,25 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b0150-0c0b0324) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o54_float { char p[0x54]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_part_set_model(int, int, int);
 int math_rand_next(void);
 extern int _modls();
@@ -24,7 +39,13 @@ void stage_gimmick_11_update(int a4)
         (((struct o5C_float *)(a4))->v) = 1.0f;
         (((struct o54_float *)(a4))->v) = 0.0f;
         t0 = (int)((int)(math_rand_next()) % (int)0x6);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x20)) = *(struct mv3 *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC33A2D4)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((a4 + 0x20)) =
+                *(struct mv3 *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC33A2D4));
+        }
         break;
     case 1:
         obj_part_set_model(((((struct o2E0_int *)(a4))->v)), 0xC664958, (t0 + 0xE));

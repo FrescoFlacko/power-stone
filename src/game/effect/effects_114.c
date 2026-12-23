@@ -1,18 +1,39 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c0488b8-0c048aa0) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
 int obj_destroy(int);
 int bgm_set_volume(int, int);
-int FUN_0c0d5188(void);
+int game_play_is_state_07(void);
 
-int fx_spawn_0488b8(int a4, int a5, int a6, int a7)
+int fx_spawn_bgm_volume_fader(int a4, int a5, int a6, int a7)
 {
     int stk[4];
     register int t0;
@@ -41,13 +62,13 @@ int fx_spawn_0488b8(int a4, int a5, int a6, int a7)
     return t6;
 }
 
-int fx_tick_0488b8(int a4)
+int fx_tick_bgm_volume_fader(int a4)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0d5188();
+    t0 = game_play_is_state_07();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0xA;
     }
@@ -63,7 +84,8 @@ int fx_tick_0488b8(int a4)
                 if (t0 != 1) {
                 } else {
                     *(unsigned char *)((a4 + 0x8)) = 0xA;
-                    t1 = (bgm_set_volume((*(signed char *)((a4 + 0xF))), ((((struct oEC_short *)(a4))->v))));
+                    t1 = (bgm_set_volume((*(signed char *)((a4 + 0xF))),
+                                         ((((struct oEC_short *)(a4))->v))));
                 }
                 t0 = t1;
             } else {
@@ -86,7 +108,10 @@ int fx_tick_0488b8(int a4)
                 if (t0 != 2) {
                 } else {
                     (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1);
-                    bgm_set_volume((*(signed char *)((a4 + 0xF))), (int)(((float)((((struct oEE_short *)(a4))->v)) / (float)((((struct oEC_short *)(a4))->v))) * 127.0f));
+                    bgm_set_volume((*(signed char *)((a4 + 0xF))),
+                                   (int)(((float)((((struct oEE_short *)(a4))->v)) /
+                                          (float)((((struct oEC_short *)(a4))->v))) *
+                                         127.0f));
                     t0 = 0xEC;
                     if (((((struct oEE_short *)(a4))->v)) == ((((struct oEC_short *)(a4))->v))) {
                         *(unsigned char *)((a4 + 0x8)) = 0xA;
@@ -99,7 +124,10 @@ int fx_tick_0488b8(int a4)
                 (((struct oEE_ushort *)(a4))->v) = 0x0;
                 *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
                 (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1);
-                bgm_set_volume((*(signed char *)((a4 + 0xF))), (int)(((float)((((struct oEE_short *)(a4))->v)) / (float)((((struct oEC_short *)(a4))->v))) * 127.0f));
+                bgm_set_volume((*(signed char *)((a4 + 0xF))),
+                               (int)(((float)((((struct oEE_short *)(a4))->v)) /
+                                      (float)((((struct oEC_short *)(a4))->v))) *
+                                     127.0f));
                 t1 = 0xEC;
                 if (((((struct oEE_short *)(a4))->v)) == ((((struct oEC_short *)(a4))->v))) {
                     *(unsigned char *)((a4 + 0x8)) = 0xA;
@@ -128,7 +156,10 @@ int fx_tick_0488b8(int a4)
             if (t0 != 2) {
             } else {
                 (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) - 1);
-                bgm_set_volume((*(signed char *)((a4 + 0xF))), (int)(((float)((((struct oEE_short *)(a4))->v)) / (float)((((struct oEC_short *)(a4))->v))) * 127.0f));
+                bgm_set_volume((*(signed char *)((a4 + 0xF))),
+                               (int)(((float)((((struct oEE_short *)(a4))->v)) /
+                                      (float)((((struct oEC_short *)(a4))->v))) *
+                                     127.0f));
                 t0 = 0xEE;
                 if (((((struct oEE_short *)(a4))->v)) != 0) {
                 } else {
@@ -142,7 +173,10 @@ int fx_tick_0488b8(int a4)
             (((struct oEE_ushort *)(a4))->v) = ((((struct oEC_short *)(a4))->v));
             *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
             (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) - 1);
-            bgm_set_volume((*(signed char *)((a4 + 0xF))), (int)(((float)((((struct oEE_short *)(a4))->v)) / (float)((((struct oEC_short *)(a4))->v))) * 127.0f));
+            bgm_set_volume((*(signed char *)((a4 + 0xF))),
+                           (int)(((float)((((struct oEE_short *)(a4))->v)) /
+                                  (float)((((struct oEC_short *)(a4))->v))) *
+                                 127.0f));
             t1 = 0xEE;
             if (((((struct oEE_short *)(a4))->v)) != 0) {
             } else {

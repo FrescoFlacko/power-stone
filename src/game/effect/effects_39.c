@@ -1,28 +1,70 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c038b98-0c039090) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o20_float { char p[0x20]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int math_rand_next(void);
 float math_rand_float(void);
 int _modls(void);
 extern int _quick_odd_mvn();
-struct o1C_float { char p[0x1C]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int obj_destroy(int, int, int, int);
 
-int fx_spawn_038b98(int a4)
+int fx_spawn_gunrock_debris_burst(int a4)
 {
     int stk[1];
     register int t0;
@@ -48,10 +90,30 @@ int fx_spawn_038b98(int a4)
         (((struct oEC_ushort *)(t0))->v) = 0x0;
         (((struct oEE_ushort *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x1C)) = a4;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC3213C4); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x44)) = *(struct mv3 *)(0xC3213B8); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC3213C4);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x44)) = *(struct mv3 *)(0xC3213B8);
+        }
         (((struct o118_uint *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC038DB6;
         t2 = (((struct o2E0_int *)(t0))->v);
@@ -73,10 +135,17 @@ int fx_spawn_038b98(int a4)
             obj_part_set_model(t10, ((signed char)((((t9 << 1) + t9) << 2) << 1) + 0xC6002D0), 0x1);
             *(unsigned char *)((t10 + 0x0)) = 0x1;
             *(unsigned short *)((t10 + 0x2)) = 0x215;
-            (((struct o4_float *)(t10))->v) = ((float)((int)((int)(math_rand_next()) % (int)0x64)) + -50.0f);
-            (((struct o8_float *)(t10))->v) = ((float)((int)((int)(math_rand_next()) % (int)0xC8)) + 0.0f);
-            (((struct oC_float *)(t10))->v) = ((float)((int)((int)(math_rand_next()) % (int)0x64)) + -50.0f);
-            *(unsigned int *)((t10 + 0x14)) = ((int)(((((float)((int)((int)(math_rand_next()) % (int)0x168)) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF);
+            (((struct o4_float *)(t10))->v) =
+                ((float)((int)((int)(math_rand_next()) % (int)0x64)) + -50.0f);
+            (((struct o8_float *)(t10))->v) =
+                ((float)((int)((int)(math_rand_next()) % (int)0xC8)) + 0.0f);
+            (((struct oC_float *)(t10))->v) =
+                ((float)((int)((int)(math_rand_next()) % (int)0x64)) + -50.0f);
+            *(unsigned int *)((t10 + 0x14)) =
+                ((int)(((((float)((int)((int)(math_rand_next()) % (int)0x168)) * 65536.0f) /
+                         360.0f)) +
+                       0.5f) &
+                 0xFFFF);
             t7 = (t7 + 0x1);
             u24 = 0.5f;
             u24 = u24 + 2.0f * (math_rand_float());
@@ -84,7 +153,8 @@ int fx_spawn_038b98(int a4)
             (((struct o44_float *)(t10))->v) = 1.0f;
             (((struct o48_float *)(t10))->v) = 1.0f;
             (((struct o4C_float *)(t10))->v) = 1.0f;
-            if ((int)t7 < (int)0xA) continue;
+            if ((int)t7 < (int)0xA)
+                continue;
             break;
         }
         t25 = 0x4C;
@@ -92,7 +162,7 @@ int fx_spawn_038b98(int a4)
     return t25;
 }
 
-int fx_tick_038b98(int a4, int a5, int a6, int a7, float f4, float f5)
+int fx_tick_gunrock_debris_burst(int a4, int a5, int a6, int a7, float f4, float f5)
 {
     register int t0;
     register int t1;
@@ -323,7 +393,8 @@ int fx_tick_038b98(int a4, int a5, int a6, int a7, float f4, float f5)
                 *(unsigned char *)((t0 + 0x0)) = 0x0;
             }
             t0 = *(signed char *)((a4 + 0x3));
-            obj_part_set_model(((((struct o2E0_int *)(a4))->v)), ((signed char)((((t0 << 1) + t0) << 2) << 1) + 0xC6002D0), 0x8);
+            obj_part_set_model(((((struct o2E0_int *)(a4))->v)),
+                               ((signed char)((((t0 << 1) + t0) << 2) << 1) + 0xC6002D0), 0x8);
             *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
             *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0x31;
             (((struct o4_float *)(((((struct o2E0_int *)(a4))->v))))->v) = 0.0f;

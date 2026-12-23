@@ -6333,6 +6333,18 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 42 new instructions from 0C0B4652",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000000"
+   },
+   "poke": {
+    "0CA00008": "02",
+    "0CA000EC": "09",
+    "0CA000EE": "02"
+   }
   }
  ],
  "holdout": [

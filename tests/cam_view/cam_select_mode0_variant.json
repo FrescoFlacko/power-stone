@@ -431,6 +431,15 @@
    "regs": {
     "r4": "0C800000"
    }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D8406",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F3051": "0a"
+   }
   }
  ],
  "holdout": [
@@ -864,6 +873,17 @@
    },
    "regs": {
     "r4": "0C800000"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D8428",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7E40C8": "0a",
+    "0C7F301C": "01",
+    "0C7F319E": "01"
    }
   }
  ]

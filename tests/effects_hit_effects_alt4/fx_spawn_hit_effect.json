@@ -1421,6 +1421,15 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 14 new instructions from 0C04BF48",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30002"
+   }
   }
  ],
  "holdout": [
@@ -2845,6 +2854,15 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 13 new instructions from 0C04BF64",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30003"
+   }
   }
  ]
 }

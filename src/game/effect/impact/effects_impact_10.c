@@ -1,6 +1,8 @@
 /* short-lived effect objects spawned with position/angle/slot arguments (hit sparks etc) (0c0b7368-0c0b7590) */
 
-typedef struct { int x, y, z; } Vec3i;
+typedef struct {
+    int x, y, z;
+} Vec3i;
 extern char *obj_create(int, int, int, int);
 extern int thunk_math_mat_get_translate(int, float *);
 extern void obj_part_set_model(int a, char *b, int c);
@@ -32,11 +34,13 @@ void fx_spawn_falcon_shot(char *shooter, char throw_type)
     *(float *)(proj + 80) = one;
     shooter_base = (char *)(0xC7E40C4 + (unsigned short)(shooter[3] * 29392));
     slot = (signed char)shooter_base[0x71F1];
-    thunk_math_mat_get_translate((int)(shooter_base + 768 + (short)(slot * 3520) + 1408), (float *)(proj + 32));
+    thunk_math_mat_get_translate((int)(shooter_base + 768 + (short)(slot * 3520) + 1408),
+                                 (float *)(proj + 32));
     for (idx = 0; idx < 2; idx++) {
         *(char *)*(int *)(proj + 736 + idx * 4) = 1;
         *(short *)(*(int *)(proj + 736 + idx * 4) + 2) = 31;
-        obj_part_set_model(*(int *)(proj + 736 + idx * 4), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), idx);
+        obj_part_set_model(*(int *)(proj + 736 + idx * 4),
+                           (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), idx);
         *(float *)(*(int *)(proj + 736 + idx * 4) + 36) = one;
         *(float *)(*(int *)(proj + 736 + idx * 4) + 32) = one;
         *(float *)(*(int *)(proj + 736 + idx * 4) + 28) = one;

@@ -2,24 +2,26 @@
 
 void obj_release_class(int n);
 void pl_place_start_positions(void);
-void FUN_0c041e14(int n);
-void FUN_0c0cc074(void);
-void FUN_0c05fc00(void);
+void fx_spawn_stage_corner_frame(int n);
+void item_director_init(void);
+void fxslot_stop_dim(void);
 float math_rand_float(void);
 void cam_reset_shake(int a, int b, int c, int d);
 void cam_force_mode(int a, int b, int c);
 void cam_request_mode_06(int voice, int side);
 int pl_change_state(char *pl, int action, int arg);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define G ((char *)0x0C7F302C)
 #define PL(i) ((char *)((unsigned short)((unsigned short)(i) * (unsigned short)0x72D0) + 0xC7E40C4))
-extern int FUN_0c055782(int count);
-extern int FUN_0c0557d6(int count);
-extern int FUN_0c055838(int count, int a);
-extern int FUN_0c0558ac(int count);
-extern int FUN_0c0d487e(void);
+extern int save_unlock_set0_by_clear_count(int count);
+extern int save_unlock_set2_by_clear_count(int count);
+extern int save_unlock_set1_by_clears(int count, int a);
+extern int save_unlock_set3_4_by_character(int count);
+extern int game_play_request_omake_page(void);
 
-int FUN_0c055310(char side)
+int game_start_ranking_win_pose(char side)
 {
     unsigned int pick;
     char *row;
@@ -35,10 +37,10 @@ int FUN_0c055310(char side)
     obj_release_class(4);
     obj_release_class(5);
     pl_place_start_positions();
-    FUN_0c041e14(0);
-    FUN_0c041e14(1);
-    FUN_0c0cc074();
-    FUN_0c05fc00();
+    fx_spawn_stage_corner_frame(0);
+    fx_spawn_stage_corner_frame(1);
+    item_director_init();
+    fxslot_stop_dim();
     G[0x16B] = 0;
     G[0x24] = 0;
     G[0x166] = 0;
@@ -60,7 +62,7 @@ int FUN_0c055310(char side)
     return pl_change_state(PL((signed char)(1 - G[0x23])), 8, 0);
 }
 
-int FUN_0c05590c(char player_idx)
+int save_record_character_clear(char player_idx)
 {
     unsigned short rec_off = (unsigned short)((signed char)player_idx * 0x72d0);
     signed char bit = *(signed char *)(0xC7E40C8 + rec_off);
@@ -71,15 +73,17 @@ int FUN_0c05590c(char player_idx)
     *flags = old_flags | (1 << bit);
     changed = (old_flags != *flags);
     for (bit_idx = 0; bit_idx < 10; bit_idx++)
-        if (*flags & (1 << bit_idx)) count++;
-    if (count) state[5] = 1;
+        if (*flags & (1 << bit_idx))
+            count++;
+    if (count)
+        state[5] = 1;
     result = changed;
-    result |= FUN_0c055782(count);
-    result |= FUN_0c0557d6(count);
-    result |= FUN_0c055838(count, (signed char)player_idx);
-    result |= FUN_0c0558ac(count);
+    result |= save_unlock_set0_by_clear_count(count);
+    result |= save_unlock_set2_by_clear_count(count);
+    result |= save_unlock_set1_by_clears(count, (signed char)player_idx);
+    result |= save_unlock_set3_4_by_character(count);
     state[7] = 1;
     if (result != 0)
-        return FUN_0c0d487e();
+        return game_play_request_omake_page();
     return 1;
 }

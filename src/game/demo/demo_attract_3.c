@@ -1,19 +1,43 @@
 /* attract/demo screen objects (bank SYUKYAKU/DEMO COMN) (0c028c88-0c028dec) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_rand_float(void);
 extern int _modls();
 int _modlu(void);
 
-int FUN_0c028c88(int a4)
+int demo_tick_picture_shake(int a4)
 {
     register int t0;
     register int t1;

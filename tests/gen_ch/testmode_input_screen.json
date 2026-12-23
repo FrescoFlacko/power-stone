@@ -1,0 +1,32 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 44 new instructions from 0C0CD37C",
+   "regs": {
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C361BF8": "fcff"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 21 new instructions from 0C0CD436",
+   "regs": {
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C361BF8": "10"
+   }
+  }
+ ]
+}

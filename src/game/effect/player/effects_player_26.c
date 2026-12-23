@@ -1,16 +1,46 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0be25c-0c0be448) */
 
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int pl_tick_hitstop(int);
 
@@ -19,7 +49,7 @@ int fx_update_garuda_debris(int a4)
     register int t0;
     register int t1;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 == 1) {
         *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
     }
@@ -65,11 +95,14 @@ int fx_update_garuda_debris(int a4)
         case 1:
             if (1.0f > ((((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v))) {
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + 0.049999997f);
+                (((struct o1C_float *)(t0))->v) =
+                    (((((struct o1C_float *)(t0))->v)) + 0.049999997f);
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + 0.049999997f);
+                (((struct o20_float *)(t0))->v) =
+                    (((((struct o20_float *)(t0))->v)) + 0.049999997f);
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 0.049999997f);
+                (((struct o24_float *)(t0))->v) =
+                    (((((struct o24_float *)(t0))->v)) + 0.049999997f);
             } else {
                 t0 = (((struct o2E0_int *)(a4))->v);
                 (((struct o24_float *)(t0))->v) = 1.0f;
@@ -86,11 +119,14 @@ int fx_update_garuda_debris(int a4)
         case 2:
             if (1.0f > ((((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v))) {
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + 0.049999997f);
+                (((struct o1C_float *)(t0))->v) =
+                    (((((struct o1C_float *)(t0))->v)) + 0.049999997f);
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + 0.049999997f);
+                (((struct o20_float *)(t0))->v) =
+                    (((((struct o20_float *)(t0))->v)) + 0.049999997f);
                 t0 = (((struct o2E0_int *)(a4))->v);
-                (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 0.049999997f);
+                (((struct o24_float *)(t0))->v) =
+                    (((((struct o24_float *)(t0))->v)) + 0.049999997f);
             } else {
                 t0 = (((struct o2E0_int *)(a4))->v);
                 (((struct o24_float *)(t0))->v) = 1.0f;

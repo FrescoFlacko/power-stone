@@ -1,0 +1,179 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 181 new instructions from 0C0CBB68",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001E": "a50c",
+    "0CA00276": "803f",
+    "0CA002D8": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "0CA40000"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 16 new instructions from 0C0CBA86",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0CBD40",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001E": "a50c",
+    "0CA00276": "803f",
+    "0CA002D8": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "0CA40000"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0CBAA6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "ff"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 20 new instructions from 0C0CBA92",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "02"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0CBD32",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001E": "a50c",
+    "0CA00276": "803f",
+    "0CA002D8": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "0CA40000"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0CBD12",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0001E": "a50c",
+    "0CA00276": "803f",
+    "0CA002D8": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "0CA40000"
+    },
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0CBC30",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00276": "803f",
+    "0CA002D8": "01"
+   }
+  }
+ ]
+}

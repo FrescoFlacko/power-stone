@@ -1,40 +1,43 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c023d04-0c025958) */
 
-void FUN_0c023ebc(float *);
+void hit_debug_draw_point_marker(float *);
 signed char *hit_find_part_entry(char *, int, int, int);
-void FUN_0c0229d8(char *, int, float *);
+void hit_get_attack_sphere_entry(char *, int, float *);
 void hit_offset_point_by_owner(char *, float *, int);
-void FUN_0c022e90(char *, float *, int);
-void FUN_0c021120(char *, float *, signed char *);
-void FUN_0c0210f4(char *, float *, signed char *);
-void FUN_0c0210c8(char *, float *, signed char *);
-void FUN_0c024300(float *, float, float, float, float);
-void FUN_0c024298(float *, float, float, float, float, float);
-void FUN_0c0243b0(float *, float *, float, float, float);
+void hit_scale_sphere_by_owner(char *, float *, int);
+void hit_load_part_sphere_world(char *, float *, signed char *);
+void hit_load_part_cylinder_world(char *, float *, signed char *);
+void hit_load_part_box_world(char *, float *, signed char *);
+void hit_debug_draw_sphere(float *, float, float, float, float);
+void hit_debug_draw_cylinder(float *, float, float, float, float, float);
+void hit_debug_draw_box(float *, float *, float, float, float);
 int hit_list_save_positions(int);
-int FUN_0c024446(int);
-struct o2D8_uchar { char p[0x2D8]; unsigned char v; };
-int FUN_0c0246b2(int);
+int hit_list_load_body_volumes(int);
+struct o2D8_uchar {
+    char p[0x2D8];
+    unsigned char v;
+};
+int hit_refresh_body_volume(int);
 float math_interval_overlap(float, float, float, float);
 void math_dir_xz_normalized(float *, float, float, float, float);
-int FUN_0c020468(int);
-int FUN_0c023bf4(int, int);
-int FUN_0c0247d0(int, int);
+int hit_store_obj_translation(int);
+int hit_update_ground_from_box(int, int);
+int hit_set_ground_type(int, int);
 int hit_box_vs_box_side(int, int, int);
-int FUN_0c024992(int, int, int);
-int FUN_0c024b5e(int, int, int);
+int hit_box_vs_cylinder_side(int, int, int);
+int hit_box_vs_sphere_side(int, int, int);
 struct list_entry {
     char pad0[0x18];
-    struct list_entry *next;       /* 0x18 */
+    struct list_entry *next; /* 0x18 */
     char pad1c[0x107 - 0x1C];
-    signed char busy;       /* 0x107 */
+    signed char busy; /* 0x107 */
     char pad108[0x248 - 0x108];
-    signed char kind;       /* 0x248 */
+    signed char kind; /* 0x248 */
     char pad249[3];
-    char extra[1];          /* 0x24C */
+    char extra[1]; /* 0x24C */
 };
 
-int FUN_0c024764(int a4, int a5, int a6, int a7);
+int hit_record_stage_contact(int a4, int a5, int a6, int a7);
 
 void hit_debug_draw_object_parts(char *obj)
 {
@@ -43,15 +46,15 @@ void hit_debug_draw_object_parts(char *obj)
     signed char *part;
     int idx;
 
-    FUN_0c023ebc((float *)(obj + 32));
+    hit_debug_draw_point_marker((float *)(obj + 32));
     if (obj[0x105] == 0) {
         for (idx = 0; idx < part_counts[obj[2] * 2]; idx++) {
             part = hit_find_part_entry(obj, 0, obj[0x101], idx);
             if (part[1] == 0) {
-                FUN_0c0229d8(obj, *(short *)(part + 2), xform);
+                hit_get_attack_sphere_entry(obj, *(short *)(part + 2), xform);
                 hit_offset_point_by_owner(obj, xform, part[0]);
-                FUN_0c022e90(obj, xform, part[0]);
-                FUN_0c024300(xform, xform[3], 1.0f, 0.0f, 0.0f);
+                hit_scale_sphere_by_owner(obj, xform, part[0]);
+                hit_debug_draw_sphere(xform, xform[3], 1.0f, 0.0f, 0.0f);
             }
         }
     }
@@ -61,25 +64,25 @@ void hit_debug_draw_object_parts(char *obj)
             if (obj[0x107] == 0) {
                 switch (part[1] & 15) {
                 case 0:
-                    FUN_0c021120(obj, xform + 15, part);
-                    FUN_0c024300(xform + 15, xform[18], 0.0f, 0.0f, 1.0f);
+                    hit_load_part_sphere_world(obj, xform + 15, part);
+                    hit_debug_draw_sphere(xform + 15, xform[18], 0.0f, 0.0f, 1.0f);
                     break;
                 case 1:
-                    FUN_0c0210f4(obj, xform + 4, part);
-                    FUN_0c024298(xform + 4, xform[8], xform[7], 0.0f, 0.0f, 1.0f);
+                    hit_load_part_cylinder_world(obj, xform + 4, part);
+                    hit_debug_draw_cylinder(xform + 4, xform[8], xform[7], 0.0f, 0.0f, 1.0f);
                     break;
                 case 2:
-                    FUN_0c0210c8(obj, xform + 9, part);
-                    FUN_0c0243b0(xform + 9, xform + 12, 0.0f, 0.0f, 1.0f);
+                    hit_load_part_box_world(obj, xform + 9, part);
+                    hit_debug_draw_box(xform + 9, xform + 12, 0.0f, 0.0f, 1.0f);
                     break;
                 }
             }
         } else if (obj[0x106] == 0) {
             if (part[1] == 0) {
-                FUN_0c0229d8(obj, *(short *)(part + 2), xform);
+                hit_get_attack_sphere_entry(obj, *(short *)(part + 2), xform);
                 hit_offset_point_by_owner(obj, xform, part[0]);
-                FUN_0c022e90(obj, xform, part[0]);
-                FUN_0c024300(xform, xform[3], 0.0f, 1.0f, 0.0f);
+                hit_scale_sphere_by_owner(obj, xform, part[0]);
+                hit_debug_draw_sphere(xform, xform[3], 0.0f, 1.0f, 0.0f);
             }
         }
     }
@@ -88,10 +91,10 @@ void hit_debug_draw_object_parts(char *obj)
 int hit_list_reset(int a4)
 {
     hit_list_save_positions(a4);
-    return FUN_0c024446(a4);
+    return hit_list_load_body_volumes(a4);
 }
 
-int FUN_0c024764(int a4, int a5, int a6, int a7)
+int hit_record_stage_contact(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     register int t12;
@@ -100,12 +103,15 @@ int FUN_0c024764(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 0)) = a5;
     *(unsigned char *)(((int)stk + 8)) = a6;
     *(unsigned int *)(((int)stk + 4)) = a7;
-    FUN_0c0246b2(a4);
+    hit_refresh_body_volume(a4);
     t12 = 0x2D8;
     if ((int)(*(signed char *)((a4 + 0x2D8))) < (int)0x5) {
-        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2AE + a4)) + 0x0)) = (*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0)));
-        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2B3 + a4)) + 0x0)) = (*(signed char *)(((*(int *)(((int)stk + 0))) + 0x1)));
-        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2B8 + a4)) + 0x0)) = (*(signed char *)(((int)stk + 8)));
+        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2AE + a4)) + 0x0)) =
+            (*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0)));
+        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2B3 + a4)) + 0x0)) =
+            (*(signed char *)(((*(int *)(((int)stk + 0))) + 0x1)));
+        *(unsigned char *)((((*(signed char *)((a4 + 0x2D8))) + (0x2B8 + a4)) + 0x0)) =
+            (*(signed char *)(((int)stk + 8)));
         t10 = *(signed char *)((a4 + 0x2D8));
         (((struct o2D8_uchar *)(a4))->v) = (t10 + 0x1);
         t12 = *(int *)(((int)stk + 4));
@@ -134,7 +140,8 @@ int hit_box_vs_box_push(float *box_a, char *obj, float *box_b)
     tmp[3] = box_a[4];
     tmp[0] = box_b[1];
     tmp[1] = box_b[4];
-    overlap[1] = math_interval_overlap(tmp[1] + tmp[0], box_b[1] - box_b[4], box_a[4] + tmp[2], box_a[1] - box_a[4]);
+    overlap[1] = math_interval_overlap(tmp[1] + tmp[0], box_b[1] - box_b[4], box_a[4] + tmp[2],
+                                       box_a[1] - box_a[4]);
     if (0.0f > overlap[0])
         return 0;
     if (0.0f > overlap[2])
@@ -180,11 +187,11 @@ void hit_update_object_list(char *owner, int arg, struct list_entry *entry)
         run_update = 0;
         switch (entry->kind) {
         case 0:
-            result = FUN_0c024b5e(arg, (int)entry, (int)entry->extra);
+            result = hit_box_vs_sphere_side(arg, (int)entry, (int)entry->extra);
             run_update = result != 0;
             break;
         case 1:
-            result = FUN_0c024992(arg, (int)entry, (int)entry->extra);
+            result = hit_box_vs_cylinder_side(arg, (int)entry, (int)entry->extra);
             run_update = result != 0;
             break;
         case 2:
@@ -193,12 +200,12 @@ void hit_update_object_list(char *owner, int arg, struct list_entry *entry)
             break;
         }
         if (run_update) {
-            FUN_0c020468((int)entry);
-            FUN_0c024764((int)entry, (int)owner, 2, arg);
+            hit_store_obj_translation((int)entry);
+            hit_record_stage_contact((int)entry, (int)owner, 2, arg);
         }
-        FUN_0c023bf4((int)entry, arg);
+        hit_update_ground_from_box((int)entry, arg);
         if (result == 2) {
-            FUN_0c0247d0((int)entry, owner[1]);
+            hit_set_ground_type((int)entry, owner[1]);
         }
     }
 }

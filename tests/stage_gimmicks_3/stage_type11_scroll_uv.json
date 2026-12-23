@@ -51,6 +51,21 @@
      "r0": "000000FF"
     }
    ]
+  },
+  {
+   "about": "directed: 11 new instructions from 0C0AEDE0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ]
 }

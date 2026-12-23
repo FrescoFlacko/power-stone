@@ -2,17 +2,40 @@
 
 /* named globals (symbols.txt) */
 extern char g_camera_pos[];
-struct o0_float { float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o8_float { char p[0x8]; float v; };
+struct o0_float {
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 float math_signed_sqrt(float);
 
-float FUN_0c05d254(int a4)
+float item_chest_fade_near_camera(int a4)
 {
     register int t0;
     register int t1;

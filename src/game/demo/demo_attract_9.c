@@ -1,29 +1,64 @@
 /* attract/demo screen objects (bank SYUKYAKU/DEMO COMN) (0c02a1f4-0c02afc4) */
 
 /* named globals (symbols.txt) */
-int FUN_0c02a9bc(float f4);
+int demo_spawn_falling_petal(float f4);
 int demo_spawn_jitter_sparkle(int a4, int a5);
 extern char g_res_syukyaku[];
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int obj_destroy(int);
 float math_rand_float(void);
 int _modlu(void);
-struct o0_uint { unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o8_uint { char p[0x8]; unsigned int v; };
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
+struct o8_uint {
+    char p[0x8];
+    unsigned int v;
+};
 
 
-int FUN_0c02a4e0(int a4)
+int demo_tick_flash_lines(int a4)
 {
     register int t0;
     register int t1;
@@ -78,7 +113,7 @@ int FUN_0c02a4e0(int a4)
     return 0xEC;
 }
 
-int FUN_0c02a5e4(void)
+int demo_spawn_flash_lines(void)
 {
     register int t0;
     register int t5;
@@ -117,7 +152,7 @@ int FUN_0c02a5e4(void)
     return t5;
 }
 
-int FUN_0c02a6ac(int a4, int a5, int a6, int a7)
+int demo_tick_timed_sprite(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -129,7 +164,7 @@ int FUN_0c02a6ac(int a4, int a5, int a6, int a7)
     return 0xEC;
 }
 
-int FUN_0c02a6c4(void)
+int demo_spawn_flash_sprite(void)
 {
     register int t0;
     register int t5;
@@ -170,7 +205,7 @@ int FUN_0c02a6c4(void)
 }
 
 
-int FUN_0c02aa9c(int a4)
+int demo_set_background_grey(int a4)
 {
     register int t0;
 

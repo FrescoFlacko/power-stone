@@ -574,6 +574,9 @@
     }
    ],
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0F53F4"
   }
  ],
  "holdout": [

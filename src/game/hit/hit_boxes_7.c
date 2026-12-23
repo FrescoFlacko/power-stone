@@ -1,25 +1,61 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c023d04-0c025958) */
 
 /* named globals (symbols.txt) */
-int FUN_0c02565a(int a4, int a5, int a6, int a7);
-int FUN_0c0255ae(int a4, int a5, int a6, int a7);
-int FUN_0c024992(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c0246b2(int a4, int a5, int a6, int a7);
-int FUN_0c024446(int a4, int a5, int a6, int a7);
+int hit_stage_sphere_vs_list(int a4, int a5, int a6, int a7);
+int hit_stage_cylinder_vs_list(int a4, int a5, int a6, int a7);
+int hit_box_vs_cylinder_side(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9,
+                 float f10);
+int hit_refresh_body_volume(int a4, int a5, int a6, int a7);
+int hit_list_load_body_volumes(int a4, int a5, int a6, int a7);
 extern char g_obj_list_heads[];
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2D4_float { char p[0x2D4]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2D4_float {
+    char p[0x2D4];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_signed_sqrt(float);
-struct o10_float { char p[0x10]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
 int _quick_evn_mvn(void);
 int _quick_odd_mvn(void);
-typedef struct { int x, y, z; } vec3i;
-struct draw_params { int head; vec3i pos; float field_16, field_20; int pad24[4]; int field_40; float field_44; int pad48; int field_52; };
+typedef struct {
+    int x, y, z;
+} vec3i;
+struct draw_params {
+    int head;
+    vec3i pos;
+    float scale_x, scale_y;
+    int pad24[4];
+    int rot;
+    float alpha;
+    int pad48;
+    int layer;
+};
 void ui_sprite_queue_add(void *, int, int, int, int, int);
 int nl_model_bind_textures(int a4, int a5);
 int nlObjPutUseViewMatrix(int);
@@ -30,28 +66,50 @@ int nlScale(float, float, float);
 int nlTranslateV(int);
 int nlUnitMatrix(void);
 int nlScaleV(int);
-struct o27C_uchar { char p[0x27C]; unsigned char v; };
+struct o27C_uchar {
+    char p[0x27C];
+    unsigned char v;
+};
 int hit_debug_draw_object_parts(int);
-struct o0_int { int v; };
-struct o4_int { char p[0x4]; int v; };
-struct o8_int { char p[0x8]; int v; };
-struct oC_int { char p[0xC]; int v; };
-struct o0_uint { unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
+struct o0_int {
+    int v;
+};
+struct o4_int {
+    char p[0x4];
+    int v;
+};
+struct o8_int {
+    char p[0x8];
+    int v;
+};
+struct oC_int {
+    char p[0xC];
+    int v;
+};
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
 int hit_list_reset(int);
 int conv_s16x4_to_f32(int, int);
 int hit_load_sphere_world(int, int, int);
-struct o14_float { char p[0x14]; float v; };
+struct o14_float {
+    char p[0x14];
+    float v;
+};
 float math_interval_overlap(float, float, float, float, float, float, float);
 void math_dir_xz_normalized(float *dir, float ax, float az, float bx, float bz);
 #define F(o, n) (*(float *)((o) + (n)))
 
-int FUN_0c024298(int a4, float f4, float f5, float f6, float f7, float f8);
-int FUN_0c024300(int a4, float f4, float f5, float f6, float f7);
-int FUN_0c0243b0(int a4, int a5, float f4, float f5, float f6);
-int FUN_0c02440e(int a4);
+int hit_debug_draw_cylinder(int a4, float f4, float f5, float f6, float f7, float f8);
+int hit_debug_draw_sphere(int a4, float f4, float f5, float f6, float f7);
+int hit_debug_draw_box(int a4, int a5, float f4, float f5, float f6);
+int hit_debug_draw_object_list(int a4);
 
-int FUN_0c023d04(int a4, int a5)
+int hit_update_ground_from_sphere(int a4, int a5)
 {
     register int t0;
     register float u0;
@@ -70,10 +128,13 @@ int FUN_0c023d04(int a4, int a5)
     t0 = 0x0;
     if (!(0.0f > (((((struct oC_float *)(a5))->v)) - u0))) {
         t0 = 0x0;
-        if (!((((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v))) > (((((struct o24_float *)(a4))->v)) + 1.0f))) {
+        if (!((((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v))) >
+              (((((struct o24_float *)(a4))->v)) + 1.0f))) {
             t0 = 0x0;
-            if ((((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v))) > ((((struct o2D4_float *)(a4))->v))) {
-                (((struct o2D4_float *)(a4))->v) = (((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v)));
+            if ((((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v))) >
+                ((((struct o2D4_float *)(a4))->v))) {
+                (((struct o2D4_float *)(a4))->v) =
+                    (((((struct o4_float *)(a5))->v)) + ((((struct oC_float *)(a5))->v)));
                 t0 = 0x1;
             }
         }
@@ -81,7 +142,7 @@ int FUN_0c023d04(int a4, int a5)
     return t0;
 }
 
-int FUN_0c023d8e(void)
+int hit_debug_draw_stage_shapes(void)
 {
     int stk[15];
     register int t0;
@@ -98,8 +159,15 @@ int FUN_0c023d8e(void)
         if ((int)t0 >= (int)(*(signed char *)(((((t1 << 1) + t1) + 0xC33EC20) + 0x1)))) {
             break;
         }
-        { struct mv6 { int w[6]; }; *(struct mv6 *)((((int)stk + 0) + 0x14)) = *(struct mv6 *)(((*(int *)((0xC33EB20 + ((*(signed char *)0xC7F3051) << 2)))) + ((((t0 << 1) + t0) << 2) << 1))); }
-        FUN_0c0243b0((((int)stk + 0) + 0x14), ((((int)stk + 0) + 0x14) + 0xC), 1.0f, 0.0f, 1.0f);
+        {
+            struct mv6 {
+                int w[6];
+            };
+            *(struct mv6 *)((((int)stk + 0) + 0x14)) =
+                *(struct mv6 *)(((*(int *)((0xC33EB20 + ((*(signed char *)0xC7F3051) << 2)))) +
+                                 ((((t0 << 1) + t0) << 2) << 1)));
+        }
+        hit_debug_draw_box((((int)stk + 0) + 0x14), ((((int)stk + 0) + 0x14) + 0xC), 1.0f, 0.0f, 1.0f);
         t0 = (t0 + 0x1);
     }
     t10 = 0x0;
@@ -108,8 +176,16 @@ int FUN_0c023d8e(void)
         if ((int)t10 >= (int)(*(signed char *)(((((t11 << 1) + t11) + 0xC33EC20) + 0x0)))) {
             break;
         }
-        { struct mv5 { int w[5]; }; *(struct mv5 *)(((int)stk + 0)) = *(struct mv5 *)(((*(int *)((0xC33EAA0 + ((*(signed char *)0xC7F3051) << 2)))) + (((t10 << 2) + t10) << 2))); }
-        FUN_0c024298(((int)stk + 0), ((((struct o10_float *)(((int)stk + 0)))->v)), ((((struct oC_float *)(((int)stk + 0)))->v)), 1.0f, 0.0f, 1.0f);
+        {
+            struct mv5 {
+                int w[5];
+            };
+            *(struct mv5 *)(((int)stk + 0)) =
+                *(struct mv5 *)(((*(int *)((0xC33EAA0 + ((*(signed char *)0xC7F3051) << 2)))) +
+                                 (((t10 << 2) + t10) << 2)));
+        }
+        hit_debug_draw_cylinder(((int)stk + 0), ((((struct o10_float *)(((int)stk + 0)))->v)),
+                     ((((struct oC_float *)(((int)stk + 0)))->v)), 1.0f, 0.0f, 1.0f);
         t10 = (t10 + 0x1);
     }
     t20 = 0x0;
@@ -119,34 +195,41 @@ int FUN_0c023d8e(void)
         if ((int)t20 >= (int)t23) {
             break;
         }
-        { struct mv4 { int w[4]; }; *(struct mv4 *)((((int)stk + 0) + 0x2C)) = *(struct mv4 *)(((*(int *)((0xC33EBA0 + ((*(signed char *)0xC7F3051) << 2)))) + ((t20 << 2) << 2))); }
-        FUN_0c024300((((int)stk + 0) + 0x2C), ((((struct oC_float *)((((int)stk + 0) + 0x2C)))->v)), 1.0f, 0.0f, 1.0f);
+        {
+            struct mv4 {
+                int w[4];
+            };
+            *(struct mv4 *)((((int)stk + 0) + 0x2C)) = *(struct mv4 *)((
+                (*(int *)((0xC33EBA0 + ((*(signed char *)0xC7F3051) << 2)))) + ((t20 << 2) << 2)));
+        }
+        hit_debug_draw_sphere((((int)stk + 0) + 0x2C), ((((struct oC_float *)((((int)stk + 0) + 0x2C)))->v)),
+                     1.0f, 0.0f, 1.0f);
         t20 = (t20 + 0x1);
     }
     return t23;
 }
 
-void FUN_0c023ebc(vec3i *vec)
+void hit_debug_draw_point_marker(vec3i *vec)
 {
     struct draw_params params;
-    params.field_40 = 0;
-    params.field_52 = 10;
-    params.field_44 = 1.0f;
-    params.field_16 = 10.0f;
-    params.field_20 = 10.0f;
+    params.rot = 0;
+    params.layer = 10;
+    params.alpha = 1.0f;
+    params.scale_x = 10.0f;
+    params.scale_y = 10.0f;
     params.head = *(short *)0x0C17FDB2;
     params.pos = *vec;
     ui_sprite_queue_add(&params, 0x0c17fdb0, 3, 0, 0, 2);
 }
 
-int FUN_0c024274(void)
+int hit_debug_bind_shape_textures(void)
 {
     nl_model_bind_textures(0xC178D88, 0xC320008);
     nl_model_bind_textures(0xC178FC0, 0xC320008);
     return (nl_model_bind_textures(0xC179D00, 0xC320008));
 }
 
-int FUN_0c024298(int a4, float f4, float f5, float f6, float f7, float f8)
+int hit_debug_draw_cylinder(int a4, float f4, float f5, float f6, float f7, float f8)
 {
     nlPushMatrix(0x0);
     nlUnitMatrix();
@@ -158,7 +241,7 @@ int FUN_0c024298(int a4, float f4, float f5, float f6, float f7, float f8)
     return nlPopMatrix(0x1);
 }
 
-int FUN_0c024300(int a4, float f4, float f5, float f6, float f7)
+int hit_debug_draw_sphere(int a4, float f4, float f5, float f6, float f7)
 {
     nlPushMatrix(0x0);
     nlUnitMatrix();
@@ -170,7 +253,7 @@ int FUN_0c024300(int a4, float f4, float f5, float f6, float f7)
     return nlPopMatrix(0x1);
 }
 
-int FUN_0c0243b0(int a4, int a5, float f4, float f5, float f6)
+int hit_debug_draw_box(int a4, int a5, float f4, float f5, float f6)
 {
     nlPushMatrix(0x0);
     nlUnitMatrix();
@@ -182,7 +265,7 @@ int FUN_0c0243b0(int a4, int a5, float f4, float f5, float f6)
     return nlPopMatrix(0x1);
 }
 
-int FUN_0c02440e(int a4)
+int hit_debug_draw_object_list(int a4)
 {
     register int t1;
     register int t0;
@@ -198,13 +281,13 @@ int FUN_0c02440e(int a4)
     return t0;
 }
 
-int FUN_0c024426(void)
+int hit_debug_draw_all_objects(void)
 {
-    FUN_0c02440e(0xC7E40C4);
-    FUN_0c02440e(((((struct o0_int *)g_obj_list_heads)->v)));
-    FUN_0c02440e(((((struct o4_int *)g_obj_list_heads)->v)));
-    FUN_0c02440e(((((struct o8_int *)g_obj_list_heads)->v)));
-    return FUN_0c02440e(((((struct oC_int *)g_obj_list_heads)->v)));
+    hit_debug_draw_object_list(0xC7E40C4);
+    hit_debug_draw_object_list(((((struct o0_int *)g_obj_list_heads)->v)));
+    hit_debug_draw_object_list(((((struct o4_int *)g_obj_list_heads)->v)));
+    hit_debug_draw_object_list(((((struct o8_int *)g_obj_list_heads)->v)));
+    return hit_debug_draw_object_list(((((struct oC_int *)g_obj_list_heads)->v)));
 }
 
 
@@ -224,7 +307,7 @@ int hit_world_reset(void)
 }
 
 
-int FUN_0c0247d0(int a4, int a5)
+int hit_set_ground_type(int a4, int a5)
 {
     (((struct o27C_uchar *)(a4))->v) = a5;
     return 0x27C;
@@ -290,7 +373,7 @@ int hit_box_vs_box_side(float *box_a, char *owner, float *box_b)
 }
 
 
-int FUN_0c024b5e(int a4, int a5, int a6)
+int hit_box_vs_sphere_side(int a4, int a5, int a6)
 {
     int stk[3];
     register float u0;
@@ -409,9 +492,12 @@ int FUN_0c024b5e(int a4, int a5, int a6)
     return 0x1;
 }
 
-int FUN_0c02512e(float *a, char *o, float *b)
+int hit_sphere_vs_box_push(float *a, char *o, float *b)
 {
-    struct { float dir[3]; float pen[3]; } s;
+    struct {
+        float dir[3];
+        float pen[3];
+    } s;
     float d, m;
 
     d = b[0] - a[0];
@@ -459,8 +545,7 @@ int FUN_0c02512e(float *a, char *o, float *b)
 }
 
 
-
-int FUN_0c0258ae(int a4, int a5)
+int hit_boxes_overlap_raw(int a4, int a5)
 {
     int stk[3];
     register float u0;
@@ -508,7 +593,9 @@ int FUN_0c0258ae(int a4, int a5)
         u16 = (u15 - u14);
     }
     (((struct o8_float *)(((int)stk + 0)))->v) = ((u12 + u13) - u16);
-    if (!(0.0f > (*(float *)((((int)stk + 0) + 0x0)))) && ((u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(0.0f > u19)) && (u20 = (((struct o4_float *)(((int)stk + 0)))->v), !(0.0f > u20)))) {
+    if (!(0.0f > (*(float *)((((int)stk + 0) + 0x0)))) &&
+        ((u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(0.0f > u19)) &&
+         (u20 = (((struct o4_float *)(((int)stk + 0)))->v), !(0.0f > u20)))) {
         return 0x1;
     }
     return 0x0;

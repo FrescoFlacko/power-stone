@@ -18,12 +18,21 @@ typedef struct {
 } cell_rec;
 extern int g_res_option;
 void ui_sprite_queue_add(cell_rec *src, int *o, short idx, int n, char c5, char c6);
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int keycfg_obj_in_mask(int);
 int obj_destroy(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_tick_class(int, int, int, int);
 
 void keycfg_step_cursor_row(int slot_idx)
@@ -111,7 +120,7 @@ void keycfg_queue_table_sprite(signed char idx)
     ui_sprite_queue_add(&cell, &g_res_option, 0, *entry, 0, 0);
 }
 
-int FUN_0c018830(int a4, float f4)
+int keycfg_tick_pad_model_type_a(int a4, float f4)
 {
     int stk[2];
 
@@ -139,151 +148,203 @@ int FUN_0c018830(int a4, float f4)
     v0_3 = (((int)g_keycfg_work));
     v0_0 = (v0_5);
     w0_0 = (1.0f);
-    if (((*(signed char *)((((((signed char)v0_4 << 2) << 2) + 0xC3622EA) + 0x2))) == (*(signed char *)((((((signed char)v0_4 << 2) << 2) + 0xC3622EA) + 0x3))))) goto L_C0188AA;
+    if (((*(signed char *)((((((signed char)v0_4 << 2) << 2) + 0xC3622EA) + 0x2))) ==
+         (*(signed char *)((((((signed char)v0_4 << 2) << 2) + 0xC3622EA) + 0x3)))))
+        goto L_C0188AA;
     *(unsigned int *)(((int)stk + 4)) = (((signed char)v0_2 << 2) << 2);
     v0_4 = *(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x3));
     *(unsigned char *)(((int)stk + 0)) = v0_4;
-    FUN_0c06231c((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + v0_0)) + 0x0))), ((int)g_res_key_cfg), (*(signed char *)((((signed char)v0_4 << 1) + 0xC11B764))));
-    (((struct o40_float *)((*(int *)(((0x2E0 + v0_0) + ((*(signed char *)((((v0_3 + 0x2A) + (*(int *)(((int)stk + 4)))) + 0x3))) << 2))))))->v) = w0_0;
+    obj_part_change_model((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + v0_0)) + 0x0))),
+                 ((int)g_res_key_cfg), (*(signed char *)((((signed char)v0_4 << 1) + 0xC11B764))));
+    (((struct o40_float *)((*(int *)((
+          (0x2E0 + v0_0) +
+          ((*(signed char *)((((v0_3 + 0x2A) + (*(int *)(((int)stk + 4)))) + 0x3))) << 2))))))
+         ->v) = w0_0;
     *(unsigned char *)((v0_0 + 0x8)) = v0_1;
     *(unsigned char *)((v0_0 + 0x9)) = v0_1;
-    L_C0188AA:;
+L_C0188AA:;
     v0_4 = *(signed char *)((v0_0 + 0x8));
     v0_6 = (v0_4);
-    if ((v0_4 == 0)) goto L_C0188BC;
-    if ((v0_6 == 1)) goto L_C018936;
-    if (!((v0_6 == 2))) goto L_C0189B4;
+    if ((v0_4 == 0))
+        goto L_C0188BC;
+    if ((v0_6 == 1))
+        goto L_C018936;
+    if (!((v0_6 == 2)))
+        goto L_C0189B4;
     *(unsigned char *)((v0_0 + 0xF)) = ((-(*(signed char *)((v0_0 + 0xF)))) + 0x1);
     v0_4 = *(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2));
     *(unsigned char *)(((int)stk + 0)) = v0_4;
-    FUN_0c06231c((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + v0_0)) + 0x0))), ((int)g_res_key_cfg), (*(signed char *)(((((signed char)v0_4 << 1) + (*(signed char *)((v0_0 + 0xF)))) + 0xC11B764))));
+    obj_part_change_model((*(int *)(((((*(signed char *)(((int)stk + 0))) << 2) + (0x2E0 + v0_0)) + 0x0))),
+                 ((int)g_res_key_cfg),
+                 (*(signed char *)(((((signed char)v0_4 << 1) + (*(signed char *)((v0_0 + 0xF)))) +
+                                    0xC11B764))));
     *(unsigned char *)((v0_0 + 0x8)) = v0_1;
     goto L_C0189B4;
-    L_C0189B4:;
+L_C0189B4:;
     *(unsigned char *)((((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2)) + 0xC)) = v0_1;
     v0_7 = *(signed char *)((((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2)) + 0x2));
     v0_6 = (v0_7);
     v0_5 = (0x1);
     v0_4 = (0x400);
-    if ((v0_7 == 0)) goto L_C0189F8;
-    if ((v0_6 == 1)) goto L_C0189F8;
-    if ((v0_6 == 2)) goto L_C0189F8;
-    if ((v0_6 == 3)) goto L_C0189F8;
-    if ((v0_6 == 4)) goto L_C018A80;
-    if ((v0_6 == 5)) goto L_C018AB8;
-    if ((v0_6 == 6)) goto L_C0189F8;
-    if ((v0_6 == 7)) goto L_C0189F8;
-    L_C018AF4:;
+    if ((v0_7 == 0))
+        goto L_C0189F8;
+    if ((v0_6 == 1))
+        goto L_C0189F8;
+    if ((v0_6 == 2))
+        goto L_C0189F8;
+    if ((v0_6 == 3))
+        goto L_C0189F8;
+    if ((v0_6 == 4))
+        goto L_C018A80;
+    if ((v0_6 == 5))
+        goto L_C018AB8;
+    if ((v0_6 == 6))
+        goto L_C0189F8;
+    if ((v0_6 == 7))
+        goto L_C0189F8;
+L_C018AF4:;
     v0_5 = (0x7);
-    if (((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x0))) != 0)) goto L_C018B2C;
+    if (((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x0))) != 0))
+        goto L_C018B2C;
     v0_4 = ((0x2E0 + v0_0));
     R6 = (v0_1);
     w0_1 = (0.5f);
-    L_C018B28:;
-    if (!(((int)R6 < (int)v0_5))) goto L_C018B2C;
+L_C018B28:;
+    if (!(((int)R6 < (int)v0_5)))
+        goto L_C018B2C;
     (((struct o40_float *)((*(int *)((v0_4 + 0x0)))))->v) = w0_1;
     v0_4 = ((v0_4 + 0x4));
     R6 = ((R6 + 0x1));
     goto L_C018B28;
-    L_C018B2C:;
-    if ((((*(signed char *)(((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2)))) - (*(signed char *)((v0_0 + 0xE)))) != 1)) goto L_C018B5A;
+L_C018B2C:;
+    if ((((*(signed char *)(((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2)))) -
+          (*(signed char *)((v0_0 + 0xE)))) != 1))
+        goto L_C018B5A;
     v0_4 = ((0x2E0 + v0_0));
     R6 = (v0_1);
-    L_C018B56:;
-    if (!(((int)R6 < (int)v0_5))) goto L_C018B5A;
+L_C018B56:;
+    if (!(((int)R6 < (int)v0_5)))
+        goto L_C018B5A;
     (((struct o40_float *)((*(int *)((v0_4 + 0x0)))))->v) = w0_0;
     v0_4 = ((v0_4 + 0x4));
     R6 = ((R6 + 0x1));
     goto L_C018B56;
-    L_C018B5A:;
-    *(unsigned char *)((v0_0 + 0xE)) = (*(signed char *)(((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2))));
+L_C018B5A:;
+    *(unsigned char *)((v0_0 + 0xE)) =
+        (*(signed char *)(((v0_3 + 0x2A) + (((signed char)v0_2 << 2) << 2))));
     v0_1 = keycfg_obj_in_mask(v0_0);
     v0_6 = ((signed char)v0_1);
-    if (((signed char)v0_1 == 0)) goto L_C018B86;
+    if (((signed char)v0_1 == 0))
+        goto L_C018B86;
     return obj_destroy(v0_0, v0_4, R6);
-    L_C018B86:;
+L_C018B86:;
     return v0_6;
-    L_C0189F8:;
+L_C0189F8:;
     v0_7 = *(signed char *)((v0_0 + 0x9));
     v0_6 = (v0_7);
-    if ((v0_7 == 0)) goto L_C018A20;
-    if ((v0_6 == 1)) goto L_C018A36;
-    if ((v0_6 == 2)) goto L_C018A58;
+    if ((v0_7 == 0))
+        goto L_C018A20;
+    if ((v0_6 == 1))
+        goto L_C018A36;
+    if ((v0_6 == 2))
+        goto L_C018A58;
     *(unsigned int *)((v0_0 + 0x30)) = v0_1;
     goto L_C018AF4;
-    L_C018A58:;
+L_C018A58:;
     *(unsigned char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0xC)) = v0_5;
     v0_5 = *(int *)((v0_0 + 0x30));
     *(unsigned int *)((v0_0 + 0x30)) = (v0_5 - v0_4);
-    if (((int)(v0_5 - v0_4) > 0)) goto L_C018AF4;
-    L_C018A76:;
+    if (((int)(v0_5 - v0_4) > 0))
+        goto L_C018AF4;
+L_C018A76:;
     *(unsigned char *)((v0_0 + 0x9)) = 0xFFFFFFFF;
     goto L_C018AF4;
-    L_C018A36:;
+L_C018A36:;
     *(unsigned char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0xC)) = v0_5;
     v0_5 = *(int *)((v0_0 + 0x30));
     *(unsigned int *)((v0_0 + 0x30)) = (v0_5 + v0_4);
-    if (((int)(v0_5 + v0_4) < 0)) goto L_C018AF4;
+    if (((int)(v0_5 + v0_4) < 0))
+        goto L_C018AF4;
     goto L_C018A76;
-    L_C018A20:;
-    if (((*(int *)((v0_0 + 0x30))) == 0)) goto L_C018A76;
-    if (((int)(*(int *)((v0_0 + 0x30))) >= 0)) goto L_C018A30;
+L_C018A20:;
+    if (((*(int *)((v0_0 + 0x30))) == 0))
+        goto L_C018A76;
+    if (((int)(*(int *)((v0_0 + 0x30))) >= 0))
+        goto L_C018A30;
     v0_6 = (v0_5);
-    L_C018A32:;
+L_C018A32:;
     *(unsigned char *)((v0_0 + 0x9)) = v0_6;
     goto L_C018AF4;
-    L_C018A30:;
+L_C018A30:;
     v0_6 = (0x2);
     goto L_C018A32;
-    L_C018AB8:;
+L_C018AB8:;
     v0_7 = *(signed char *)((v0_0 + 0x9));
     v0_6 = (v0_7);
-    if ((v0_7 == 0)) goto L_C018AC6;
-    if ((v0_6 == 1)) goto L_C018ACC;
+    if ((v0_7 == 0))
+        goto L_C018AC6;
+    if ((v0_6 == 1))
+        goto L_C018ACC;
     goto L_C018AF4;
-    L_C018ACC:;
+L_C018ACC:;
     *(unsigned char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0xC)) = v0_5;
     v0_6 = *(int *)((v0_0 + 0x30));
     *(unsigned int *)((v0_0 + 0x30)) = (v0_6 - v0_4);
     v0_5 = (0xFFFFC800);
-    if (((int)(v0_6 - v0_4) > (int)0xFFFFC800)) goto L_C018AF4;
-    L_C018AEC:;
+    if (((int)(v0_6 - v0_4) > (int)0xFFFFC800))
+        goto L_C018AF4;
+L_C018AEC:;
     *(unsigned int *)((v0_0 + 0x30)) = v0_5;
     *(unsigned char *)((v0_0 + 0x9)) = ((*(signed char *)((v0_0 + 0x9))) + 0x1);
     goto L_C018AF4;
-    L_C018AC6:;
+L_C018AC6:;
     *(unsigned char *)((v0_0 + 0x9)) = ((*(signed char *)((v0_0 + 0x9))) + 0x1);
     goto L_C018ACC;
-    L_C018A80:;
+L_C018A80:;
     v0_7 = *(signed char *)((v0_0 + 0x9));
     v0_6 = (v0_7);
-    if ((v0_7 == 0)) goto L_C018A8E;
-    if ((v0_6 == 1)) goto L_C018A94;
+    if ((v0_7 == 0))
+        goto L_C018A8E;
+    if ((v0_6 == 1))
+        goto L_C018A94;
     goto L_C018AF4;
-    L_C018A94:;
+L_C018A94:;
     *(unsigned char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0xC)) = v0_5;
     v0_6 = *(int *)((v0_0 + 0x30));
     *(unsigned int *)((v0_0 + 0x30)) = (v0_6 + v0_4);
     v0_5 = (0x3800);
-    if (((int)(v0_6 + v0_4) < (int)0x3800)) goto L_C018AF4;
+    if (((int)(v0_6 + v0_4) < (int)0x3800))
+        goto L_C018AF4;
     goto L_C018AEC;
-    L_C018A8E:;
+L_C018A8E:;
     *(unsigned char *)((v0_0 + 0x9)) = ((*(signed char *)((v0_0 + 0x9))) + 0x1);
     goto L_C018A94;
-    L_C018936:;
-    (((struct o40_float *)((*(int *)(((0x2E0 + v0_0) + ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))->v) = (*(float *)(((((((struct oEC_short *)(v0_0))->v)) << 2) + 0xC11B724)));
+L_C018936:;
+    (((struct o40_float *)((*(int *)((
+          (0x2E0 + v0_0) +
+          ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))
+         ->v) = (*(float *)(((((((struct oEC_short *)(v0_0))->v)) << 2) + 0xC11B724)));
     (((struct oEC_ushort *)(v0_0))->v) = (((((struct oEC_short *)(v0_0))->v)) + 0x1);
     (((struct oEC_ushort *)(v0_0))->v) = (((((struct oEC_short *)(v0_0))->v)) & 0xF);
-    if ((((((struct oEC_short *)(v0_0))->v)) != 0)) goto L_C0189B4;
+    if ((((((struct oEC_short *)(v0_0))->v)) != 0))
+        goto L_C0189B4;
     *(unsigned char *)((v0_0 + 0x8)) = ((*(signed char *)((v0_0 + 0x8))) + 0x1);
     goto L_C0189B4;
-    L_C0188BC:;
-    if (((int)(*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) < (int)0x6)) goto L_C018910;
+L_C0188BC:;
+    if (((int)(*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) <
+         (int)0x6))
+        goto L_C018910;
     *(unsigned char *)((v0_0 + 0x8)) = 0xFFFFFFFF;
-    (((struct o40_float *)((*(int *)(((0x2E0 + v0_0) + ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))->v) = w0_0;
+    (((struct o40_float *)((*(int *)((
+          (0x2E0 + v0_0) +
+          ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))
+         ->v) = w0_0;
     goto L_C0189B4;
-    L_C018910:;
-    (((struct o40_float *)((*(int *)(((0x2E0 + v0_0) + ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))->v) = 0.0f;
+L_C018910:;
+    (((struct o40_float *)((*(int *)((
+          (0x2E0 + v0_0) +
+          ((*(signed char *)((((((signed char)v0_2 << 2) << 2) + (v0_3 + 0x2A)) + 0x2))) << 2))))))
+         ->v) = 0.0f;
     (((struct oEC_ushort *)(v0_0))->v) = v0_1;
     *(unsigned char *)((v0_0 + 0x8)) = ((*(signed char *)((v0_0 + 0x8))) + 0x1);
     goto L_C018936;

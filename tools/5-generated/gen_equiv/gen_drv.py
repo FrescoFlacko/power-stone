@@ -383,7 +383,7 @@ def inline_single(body,decls):
             if re.search(r'\b%s\b'%v,e) or 'volatile' in e:
                 i+=1; continue
             if device_read(e):      # a device register read stays a statement of its own: folded into a use that holds another one, the two are read
-                i+=1; continue      # in the compiler's order, not the original's (Power Stone FUN_0c100260: PVR 810C was read after 80DC)
+                i+=1; continue      # in the compiler's order, not the original's (Power Stone kdRecvFrame: PVR 810C was read after 80DC)
             reads_mem='*(' in e or re.search(r'\b[A-Za-z_]\w*\s*\(',e.replace('(int)','').replace('(float)','')) or 'stk' in e
             names=set(_IDENT.findall(e))
             j=i+1; ok=False

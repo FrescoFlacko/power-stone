@@ -1,12 +1,33 @@
 /* controller records (pad_state), pad polling, pad type (0c012568-0c012870) */
 
-struct o10_uchar { char p[0x10]; unsigned char v; };
-struct o11_uchar { char p[0x11]; unsigned char v; };
-struct o12_uchar { char p[0x12]; unsigned char v; };
-struct o13_uchar { char p[0x13]; unsigned char v; };
-struct o20_short { char p[0x20]; short v; };
-struct o20_ushort { char p[0x20]; unsigned short v; };
-struct o22_ushort { char p[0x22]; unsigned short v; };
+struct o10_uchar {
+    char p[0x10];
+    unsigned char v;
+};
+struct o11_uchar {
+    char p[0x11];
+    unsigned char v;
+};
+struct o12_uchar {
+    char p[0x12];
+    unsigned char v;
+};
+struct o13_uchar {
+    char p[0x13];
+    unsigned char v;
+};
+struct o20_short {
+    char p[0x20];
+    short v;
+};
+struct o20_ushort {
+    char p[0x20];
+    unsigned short v;
+};
+struct o22_ushort {
+    char p[0x22];
+    unsigned short v;
+};
 float math_signed_sqrt(float);
 int math_atan_angle16(int, float);
 int _divls(void);
@@ -68,8 +89,10 @@ int pad_poll_all(void)
                 *(unsigned int *)((t1 + 0x4)) = 0x2;
                 *(unsigned short *)((t1 + 0xA)) = (*(short *)((t1 + 0x8)));
                 *(unsigned short *)((t1 + 0x8)) = (*(short *)((t3 + 0x8)));
-                *(unsigned short *)((t1 + 0xC)) = ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
-                *(unsigned short *)((t1 + 0xE)) = ((*(short *)((t1 + 0xA))) & (~(*(short *)((t1 + 0x8)))));
+                *(unsigned short *)((t1 + 0xC)) =
+                    ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
+                *(unsigned short *)((t1 + 0xE)) =
+                    ((*(short *)((t1 + 0xA))) & (~(*(short *)((t1 + 0x8)))));
                 *(unsigned char *)(((t1 + 0x10) + 0x1)) = 0x0;
                 (((struct o10_uchar *)(t1))->v) = 0x0;
                 *(unsigned char *)(((t1 + 0x10) + 0x3)) = 0x80;
@@ -80,8 +103,10 @@ int pad_poll_all(void)
                 *(unsigned int *)((t1 + 0x4)) = 0x1;
                 *(unsigned short *)((t1 + 0xA)) = (*(short *)((t1 + 0x8)));
                 *(unsigned short *)((t1 + 0x8)) = (*(short *)((t3 + 0x8)));
-                *(unsigned short *)((t1 + 0xC)) = ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
-                *(unsigned short *)((t1 + 0xE)) = ((*(short *)((t1 + 0xA))) & (~(*(short *)((t1 + 0x8)))));
+                *(unsigned short *)((t1 + 0xC)) =
+                    ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
+                *(unsigned short *)((t1 + 0xE)) =
+                    ((*(short *)((t1 + 0xA))) & (~(*(short *)((t1 + 0x8)))));
                 (((struct o10_uchar *)(t1))->v) = (*(short *)((t3 + 0x18)));
                 (((struct o11_uchar *)(t1))->v) = (*(short *)((t3 + 0x1A)));
                 (((struct o12_uchar *)(t1))->v) = ((*(short *)((t3 + 0x1C))) + 0x80);
@@ -103,12 +128,15 @@ int pad_poll_all(void)
         t4 = *(signed char *)((t1 + 0x13));
         u0 = _builtin_fabsf((float)((unsigned char)t3 - 128));
         u1 = _builtin_fabsf((float)((unsigned char)t3 - 128));
-        u2 = (_builtin_fabsf((float)((unsigned char)t4 - 128)) * _builtin_fabsf((float)((unsigned char)t4 - 128)));
+        u2 = (_builtin_fabsf((float)((unsigned char)t4 - 128)) *
+              _builtin_fabsf((float)((unsigned char)t4 - 128)));
         u2 = u2 + u0 * u1;
         u0 = math_signed_sqrt(u2);
-        (((struct o22_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = (int)u0;
+        (((struct o22_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) =
+            (int)u0;
         if (!((float)(unsigned short)(int)u0 > 15.0f)) {
-            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = 0x0;
+            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                 ->v) = 0x0;
             t2 = 0x20;
             u0 = _builtin_fabsf((float)((unsigned char)t3 - 128));
             u1 = _builtin_fabsf((float)((unsigned char)t4 - 128));
@@ -121,16 +149,32 @@ int pad_poll_all(void)
             }
             u3 = (float)((unsigned char)t4 - 128);
             u3 = -u3;
-            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = ((math_atan_angle16((t1 + 0x10), (u3 / u2))) & 0xFFFF);
+            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                 ->v) = ((math_atan_angle16((t1 + 0x10), (u3 / u2))) & 0xFFFF);
             if (0.0f > u2) {
-                (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v)) + 0x8000);
+                (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                     ->v) = (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) +
+                                                      0xC7F31F0)))
+                                   ->v)) +
+                             0x8000);
             }
-            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v)) + 0x4000);
-            if (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v)) == 0) {
-                (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v) = 0x1;
+            (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                 ->v) =
+                (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                       ->v)) +
+                 0x4000);
+            if (((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                      ->v)) == 0) {
+                (((struct o20_ushort *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                     ->v) = 0x1;
             }
             *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) & 0xFF0F);
-            t3 = (int)((int)((unsigned short)((((struct o20_short *)(((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))->v)) + 0x1000) / (int)0x2000);
+            t3 = (int)((int)((unsigned short)((
+                                 ((struct o20_short *)((
+                                      (signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0)))
+                                     ->v)) +
+                             0x1000) /
+                       (int)0x2000);
             if ((t3 & 0x7) != 0) {
                 if ((t3 & 0x7) != 1) {
                     if ((t3 & 0x7) != 2) {
@@ -140,13 +184,16 @@ int pad_poll_all(void)
                                     if ((t3 & 0x7) != 6) {
                                         if ((t3 & 0x7) != 7) {
                                         } else {
-                                            *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) | 0x60);
+                                            *(unsigned short *)((t1 + 0x8)) =
+                                                ((*(short *)((t1 + 0x8))) | 0x60);
                                         }
                                     } else {
-                                        *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) | 0x40);
+                                        *(unsigned short *)((t1 + 0x8)) =
+                                            ((*(short *)((t1 + 0x8))) | 0x40);
                                     }
                                 } else {
-                                    *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) | 0x50);
+                                    *(unsigned short *)((t1 + 0x8)) =
+                                        ((*(short *)((t1 + 0x8))) | 0x50);
                                 }
                             } else {
                                 *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) | 0x10);
@@ -163,7 +210,8 @@ int pad_poll_all(void)
             } else {
                 *(unsigned short *)((t1 + 0x8)) = ((*(short *)((t1 + 0x8))) | 0x20);
             }
-            *(unsigned short *)((t1 + 0xC)) = ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
+            *(unsigned short *)((t1 + 0xC)) =
+                ((*(short *)((t1 + 0x8))) & (~(*(short *)((t1 + 0xA)))));
             t3 = *(short *)((t1 + 0x8));
             t4 = *(short *)((t1 + 0xA));
             *(unsigned short *)((t1 + 0xE)) = (t4 & (~t3));
@@ -173,7 +221,8 @@ int pad_poll_all(void)
         }
         t0 = (t0 + 0x1);
         t1 = (t1 + 0x14);
-        if ((int)t0 < (int)0x4) continue;
+        if ((int)t0 < (int)0x4)
+            continue;
         break;
     }
     return t2;

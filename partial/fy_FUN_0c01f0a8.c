@@ -1,5 +1,5 @@
 
-int FUN_0c01f0a8(int a4, int a5, int a6, int a7)
+int vmu_menu_step_notice_no_space(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -23,7 +23,7 @@ int FUN_0c01f0a8(int a4, int a5, int a6, int a7)
         *(unsigned char *)((a4 + 0x4)) = ((*(signed char *)((a4 + 0x4))) + 0x1);
         vmu_menu_update_objs(a4, a5, a6, a7);
         vmu_menu_spawn_message(0x8);
-        FUN_0c01f9a0();
+        vmu_menu_debug_print_stub();
         t1 = vmu_menu_poll_confirm_cancel(0x3060E);
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {

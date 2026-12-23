@@ -54,36 +54,36 @@ struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int ADXERR_CallErrFunc(int, int, int, int, int);
-int FUN_0c0229d8(int, int, int, int);
-int FUN_0c022a5a(int, int, int);
+int hit_get_attack_sphere_entry(int, int, int, int);
+int hit_get_capsule_entry(int, int, int);
 int hit_offset_point_by_owner(int, int, int);
-int FUN_0c03c2f6(int);
-int FUN_0c03c660(int);
+int fx_anim_flipbook_rouge_spin_sparks(int);
+int fx_anim_flipbook_rouge_shot_marker(int);
 int ai_clear_op_state(void);
 int ai_script_branch(int, int);
-int fx_spawn_0586de(void);
+int fx_spawn_banner_new_challenger(void);
 int obj_release(int);
 int obj_destroy(int, int, int, int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int, int);
 int item_attach_to_hand(int);
-int FUN_0c05b188(void);
-int FUN_0c05db76(int);
-int FUN_0c05dbf4(void);
-int FUN_0c05deec(int);
-int FUN_0c05df96(void);
-int FUN_0c05e01e(int);
-int FUN_0c05e06e(int, float);
-int FUN_0c05e424(int);
-int FUN_0c05e4e8(void);
-int FUN_0c05e564(int);
-int FUN_0c05e59e(int);
-int FUN_0c05fc00(void);
-int FUN_0c05fc08(void);
-int FUN_0c05fc1c(void);
+int item_held_noop(void);
+int item_kind11_held_init(int);
+int item_kind11_held_noop(void);
+int item_kind12_held_init(int);
+int item_kind12_held_noop(void);
+int item_kind12_use_init(int);
+int item_kind12_use_stretch(int, float);
+int item_gun_held_init(int);
+int item_gun_held_noop(void);
+int item_gun_firing_init(int);
+int item_gun_firing_step(int);
+int fxslot_stop_dim(void);
+int fxslot_start_long_dim(void);
+int fxslot_stop_long_dim(void);
 int pl_falcon_state_enter(int, int, int, int);
-int FUN_0c08bd78(int);
-int FUN_0c08cd18(int);
+int pl_boss_attack10_spawn_slam_fx(int);
+int ai_select_script_row_by_health(int);
 int ai_run_reaction_script(int);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
@@ -113,34 +113,34 @@ int bgm_stop_all(void);
 int bgm_play_here(void);
 int snd_play_side_se(int, int);
 int snd_play_char_voice(int, int);
-int FUN_0c0a3dcc(int, int);
+int snd_play_floor_land_se(int, int);
 int snd_play_se_indexed(int);
 int obj_set_mode_owner(int, int, int);
 int obj_find_hitting_player(int);
-int FUN_0c0ad408(int);
-int FUN_0c0ad46e(void);
+int stage_type01_held_init(int);
+int stage_type01_held_noop(void);
 int stage_type02_break_step(int);
-int FUN_0c0ae396(void);
+int stage_type02_mode_18_noop(void);
 int stage_gimmick_21_spawn_b(int, int);
 int stage_gimmick_24_spawn_b(int, int);
 int stage_gimmick_25_spawn_b(int, int);
 int stage_gimmick_41_spawn_b(int, int);
-int FUN_0c0d54ac(void);
+int game_clear_omake_mode_flags(void);
 int cam_reset_shake(int, int, int, int);
 float math_exp_float(int, int, int, int, float);
 int snd_send_command(int);
-int FUN_0c0efc6a(int, int, int, int, int, int);
-int FUN_0c0ff1ac(int, int, int, int);
-int FUN_0c0ff4b4(int);
-int FUN_0c100260(void);
-int FUN_0c106436(int, int, int, int);
-int FUN_0c1070a0(int);
-int FUN_0c1070b8(int);
-int FUN_0c107872(int, int);
-int FUN_0c10796a(int, int);
-int FUN_0c107e7e(int);
-int FUN_0c107ea4(int);
-int FUN_0c115032(int, int);
+int kmSetUserClipping(int, int, int, int, int, int);
+int syChainAddHandler(int, int, int, int);
+int syChainDeleteHandler(int);
+int kdRecvFrame(void);
+int ADXSTMF_Create(int, int, int, int);
+int mwRnaLockCs(int);
+int mwRnaUnlockCs(int);
+int mwRnaSetTransSw(int, int);
+int mwRnaSetPlaySw(int, int);
+int mwRnaGetTransSw(int);
+int mwRnaGetPlaySw(int);
+int mw_rna_snd_set_pitch(int, int);
 extern int _builtin_tas(char *);
 int gdFsLoadDirFast(void);
 int kdSetCallback(int, int, int);
@@ -157,37 +157,37 @@ int syRtcGetCountForce(void);
 int kdSetSetConditionEx(int a4, int a5, int a6, int a7, int a8);
 int pl_wangtang_mode10_phase2(int a4);
 int pl_kraken_mode04_phase3(int a4);
-int FUN_0c08bea0(int a4);
+int pl_boss_attack10_phase5(int a4);
 int pl_enter_state_21(int a4, int a5);
-int FUN_0c0230e2(int a4, int a5, int a6, int a7);
-int FUN_0c1065b8(int a4, int a5, int a6, int a7);
+int hit_test_sphere_capsule_unused(int a4, int a5, int a6, int a7);
+int ADXSTM_OpenFileRange(int a4, int a5, int a6, int a7);
 int ai_op30_jump_if_reg_ge(int a4, int a5);
 int ai_op59_jump_if_reg_eq(int a4, int a5);
-int FUN_0c05e3b8(int a4);
+int item_gun_tick_held(int a4);
 int pl_falcon_special2_phase3(int a4);
 int ai_slot_state0_update(int a4, int a5, int a6, int a7);
 int obj_release_all(void);
 int pl_wangtang_attack_kind13(int a4, int a5, int a6, int a7);
-int FUN_0c06f8a8(int a4);
-int FUN_0c08c0c2(int a4);
-int FUN_0c0d5222(void);
-int FUN_0c0de640(int a4, int a5, int a6, int a7, int a8);
-float FUN_0c0dfaf2(int a4, int a5, int a6, int a7);
-int FUN_0c0e6a20(int a4, int a5);
+int pl_wangtang_ground_shot_start(int a4);
+int pl_boss_state22_phase1(int a4);
+int game_play_state_07_wait(void);
+int gfx_set_user_clip_lists(int a4, int a5, int a6, int a7, int a8);
+float math_sinh_angle16(int a4, int a5, int a6, int a7);
+int snd_stream_cmd_master_param(int a4, int a5);
 int syRtcSetDate(void);
-int FUN_0c107508(int a4, int a5, int a6, int a7);
+int mwRnaPause(int a4, int a5, int a6, int a7);
 int ai_op64_clear_cmd_bits(void);
 int pl_garuda_victim_phase2(int a4);
-int FUN_0c0d51d2(int a4);
+int game_play_state_07_start_body(int a4);
 int ai_op20_get_target_height_diff(int a4);
 int ai_op21_get_own_height_diff(int a4);
 int ai_op80_wait_until_actionable(int a4);
 int pl_gunrock_mode11_phase0(int a4);
 int pl_kraken_attack_kind6_phase3(int a4);
-int FUN_0c08c074(int a4);
+int pl_boss_state22_phase0(int a4);
 int pl_state40_update(int a4);
-int FUN_0c0ed78c(int a4, int a5, int a6, int a7);
-int FUN_0c108188(int a4, int a5, int a6, int a7);
+int syG2DmaEndIntrruptHandler(int a4, int a5, int a6, int a7);
+int mwRnaSetPitch(int a4, int a5, int a6, int a7);
 int ai_op63_set_cmd_bits(void);
 int pl_falcon_check_special_input(int a4);
 int pl_falcon_state12_phase1(int a4);
@@ -200,14 +200,14 @@ int pl_ayame_get_state28_action(int a4);
 int pl_rouge_get_state28_action(int a4);
 int pl_kraken_get_state28_action(int a4);
 int stage_gimmick_36_update_b(int a4, int a5, int a6, int a7);
-int fx_tick_03c1ec(int a4, int a5, int a6, int a7);
-int fx_tick_03c5c0(int a4, int a5, int a6, int a7);
-int FUN_0c05b18c(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_spin_sparks(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_shot_marker(int a4, int a5, int a6, int a7);
+int item_tick_mode15_action(int a4, int a5, int a6, int a7);
 int item_tick_held(int a4);
-int FUN_0c05dea2(int a4);
-int FUN_0c05e4ec(int a4);
-int FUN_0c05db2c(int a4);
-int FUN_0c05dfd4(int a4, float f4);
+int item_kind12_tick_held(int a4);
+int item_gun_tick_firing(int a4);
+int item_kind11_tick_held(int a4);
+int item_kind12_tick_use(int a4, float f4);
 int pl_wangtang_mode11_phase1(int a4);
 int stage_type01_mode_05_held(int a4);
 int stage_gimmick_24_update(int a4, int a5, int a6, int a7);
@@ -215,8 +215,8 @@ int stage_gimmick_25_update(int a4, int a5, int a6, int a7);
 int stage_type02_mode_18_held(int a4);
 int stage_gimmick_21_update(int a4, int a5, int a6, int a7);
 int stage_gimmick_41_update(int a4, int a5, int a6, int a7);
-int FUN_0c0e47c0(int a4, int a5);
-int FUN_0c0e4810(int a4, int a5);
+int sys_int_set_hblank_handler(int a4, int a5);
+int sys_int_set_error_handler(int a4, int a5);
 int ai_op77_set_var18(void);
 int ai_op32_jump_if_reg_zero(int a4, int a5);
 int ai_op75_set_timer(void);
@@ -225,8 +225,8 @@ int ai_op33_jump_if_reg_nonzero(int a4, int a5);
 int ai_op39_jump_if_flag24_set(int a4, int a5);
 int ai_op41_jump_if_flag25_set(int a4, int a5);
 int ai_op40_jump_if_flag25_clear(int a4, int a5);
-int FUN_0c068558(int a4);
-int FUN_0c0fb7b6(int a4);
+int pl_falcon_bounce_off_contact(int a4);
+int kmBlankScreen(int a4);
 int pl_state09_update(int a4, int a5, int a6, int a7);
 int pl_rouge_attack_init(int a4, int a5, int a6, int a7);
 int pl_state36_phase1(int a4);
@@ -248,12 +248,12 @@ int kdSetSetConditionEx(int a4, int a5, int a6, int a7, int a8)
     }
     *(unsigned char *)(((*(int *)0xC112F54) + 0x0)) = 0x0;
     if (((((struct o10E8_int *)((*(int *)0xC843924)))->v)) != 0) {
-        FUN_0c100260();
+        kdRecvFrame();
     }
     return t2;
 }
 
-int FUN_0c1065b8(int a4, int a5, int a6, int a7)
+int ADXSTM_OpenFileRange(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t5;
@@ -263,13 +263,13 @@ int FUN_0c1065b8(int a4, int a5, int a6, int a7)
         ADXERR_CallErrFunc(t0, 0x0, 0x0, 0x0, 0xC15B198);
         t5 = 0x0;
     } else {
-        t5 = FUN_0c106436(t0, 0x0, (((a6 << 8) << 2) << 1), a7);
+        t5 = ADXSTMF_Create(t0, 0x0, (((a6 << 8) << 2) << 1), a7);
         strncpy((t5 + 0x40), a4, 0x20);
     }
     return t5;
 }
 
-int FUN_0c0e6a20(int a4, int a5)
+int snd_stream_cmd_master_param(int a4, int a5)
 {
     int stk[3];
     register int t0;
@@ -318,7 +318,7 @@ int syRtcSetDate(void)
     return t23;
 }
 
-int FUN_0c107508(int a4, int a5, int a6, int a7)
+int mwRnaPause(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     register int t3;
@@ -327,20 +327,20 @@ int FUN_0c107508(int a4, int a5, int a6, int a7)
     if (a4 == 0) {
         t11 = (mwRnaErrCallFunc(0xC15B31C, a5, a6, a7));
     } else {
-        FUN_0c1070a0(((int)stk + 0));
+        mwRnaLockCs(((int)stk + 0));
         if ((*(signed char *)((a4 + 0x7))) == 0) {
-            t3 = FUN_0c107e7e(a4);
-            (((struct o88_uint *)(a4))->v) = (t3 | (FUN_0c107ea4(a4)));
-            FUN_0c10796a(a4, 0x0);
-            FUN_0c107872(a4, 0x0);
+            t3 = mwRnaGetTransSw(a4);
+            (((struct o88_uint *)(a4))->v) = (t3 | (mwRnaGetPlaySw(a4)));
+            mwRnaSetPlaySw(a4, 0x0);
+            mwRnaSetTransSw(a4, 0x0);
             *(unsigned char *)((a4 + 0x7)) = 0x1;
         }
-        t11 = (FUN_0c1070b8(((int)stk + 0)));
+        t11 = (mwRnaUnlockCs(((int)stk + 0)));
     }
     return t11;
 }
 
-int FUN_0c0ed78c(int a4, int a5, int a6, int a7)
+int syG2DmaEndIntrruptHandler(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -363,7 +363,7 @@ int FUN_0c0ed78c(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c108188(int a4, int a5, int a6, int a7)
+int mwRnaSetPitch(int a4, int a5, int a6, int a7)
 {
     register int t1;
 
@@ -372,42 +372,42 @@ int FUN_0c108188(int a4, int a5, int a6, int a7)
     }
     (((struct o74_uint *)(a4))->v) = a5;
     (((struct o78_uint *)(a4))->v) = a6;
-    t1 = FUN_0c115032(((((struct o40_int *)(a4))->v)), a5);
+    t1 = mw_rna_snd_set_pitch(((((struct o40_int *)(a4))->v)), a5);
     if (t1 != 0) {
         return ((int (*)(int))(mwRnaErrCallFunc))(0xC15B4BC);
     }
     return t1;
 }
 
-int FUN_0c0e47c0(int a4, int a5)
+int sys_int_set_hblank_handler(int a4, int a5)
 {
     if (((((struct o0_int *)0xC7FD070)->v)) != 0) {
         (((struct o0_uint *)0xC7FD070)->v) = 0x0;
-        FUN_0c0ff4b4(((((struct o30_int *)0xC7FD070)->v)));
+        syChainDeleteHandler(((((struct o30_int *)0xC7FD070)->v)));
         (((struct o30_uint *)0xC7FD070)->v) = 0xFFFFFFFF;
     }
     if (a5 != 0) {
         (((struct o0_uint *)0xC7FD070)->v) = a5;
-        (((struct o30_uint *)0xC7FD070)->v) = (FUN_0c0ff1ac(0x920, a5, 0x0, 0x0));
+        (((struct o30_uint *)0xC7FD070)->v) = (syChainAddHandler(0x920, a5, 0x0, 0x0));
     }
     return 0x1;
 }
 
-int FUN_0c0e4810(int a4, int a5)
+int sys_int_set_error_handler(int a4, int a5)
 {
     if (((((struct o0_int *)0xC7FD074)->v)) != 0) {
         (((struct o0_uint *)0xC7FD074)->v) = 0x0;
-        FUN_0c0ff4b4(((((struct o30_int *)0xC7FD074)->v)));
+        syChainDeleteHandler(((((struct o30_int *)0xC7FD074)->v)));
         (((struct o30_uint *)0xC7FD074)->v) = 0xFFFFFFFF;
     }
     if (a5 != 0) {
         (((struct o0_uint *)0xC7FD074)->v) = a5;
-        (((struct o30_uint *)0xC7FD074)->v) = (FUN_0c0ff1ac(0xB00, a5, 0x0, 0x0));
+        (((struct o30_uint *)0xC7FD074)->v) = (syChainAddHandler(0xB00, a5, 0x0, 0x0));
     }
     return 0x1;
 }
 
-int FUN_0c0fb7b6(int a4)
+int kmBlankScreen(int a4)
 {
     register int t7;
 

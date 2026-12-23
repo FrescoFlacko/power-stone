@@ -6,13 +6,45 @@ extern char g_res_omake[];
 extern char g_res_omake_model[];
 extern char g_res_pstone_logo[];
 extern char g_res_system_font[];
-typedef struct { char byte_0; char byte_1; short half_2; int word_4; int word_8; int word_12; int word_16; int word_20; } dst_rec;
-typedef struct { int word_0; short half_4; short pad6; int word_8; int word_12; int word_16; } src_rec;
+typedef struct {
+    char byte_0;
+    char byte_1;
+    short half_2;
+    int word_4;
+    int word_8;
+    int word_12;
+    int word_16;
+    int word_20;
+} dst_rec;
+typedef struct {
+    int word_0;
+    short half_4;
+    short pad6;
+    int word_8;
+    int word_12;
+    int word_16;
+} src_rec;
 extern void res_load_file_unpack(int);
 extern void res_textures_register(dst_rec *, char *);
 extern void res_model_register(void *, char *);
-typedef struct { char field_0; char field_1; short field_2; int field_4; int field_8; int field_12; int field_16; int field_20; } dst_rec_r3;
-typedef struct { int field_0; short field_4; short pad_6; int field_8; int field_12; int field_16; } src_rec_r4;
+typedef struct {
+    char loaded;
+    char pad_1;
+    short count;
+    int tex_base;
+    int list;
+    int data_base;
+    int extra_a;
+    int extra_b;
+} dst_rec_r3;
+typedef struct {
+    int list;
+    short count;
+    short pad_6;
+    int extra_a;
+    int extra_b;
+    int data_base;
+} src_rec_r4;
 
 void res_pstone_logo_load(void)
 {
@@ -55,12 +87,12 @@ void res_key_cfg_load(void)
     res_load_file_unpack(175);
     src = (src_rec_r4 *)0x0c31feb0;
     dst = (dst_rec_r3 *)g_res_key_cfg;
-    dst->field_8 = src->field_0;
-    dst->field_2 = src->field_4;
-    dst->field_12 = src->field_16;
-    dst->field_16 = src->field_8;
-    dst->field_20 = src->field_12;
-    dst->field_4 = 1400;
+    dst->list = src->list;
+    dst->count = src->count;
+    dst->data_base = src->data_base;
+    dst->extra_a = src->extra_a;
+    dst->extra_b = src->extra_b;
+    dst->tex_base = 1400;
     res_textures_register(dst, (char *)0x0c14dfd4);
 }
 

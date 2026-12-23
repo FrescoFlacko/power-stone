@@ -2,7 +2,9 @@
 
 /* named globals (symbols.txt) */
 extern char g_item_state[];
-typedef struct { int x, y, z; } Vec3i;
+typedef struct {
+    int x, y, z;
+} Vec3i;
 typedef struct {
     char pad0[8];
     char cnt;
@@ -25,24 +27,51 @@ float math_sin_angle16(int);
 int math_rand_next(void);
 void math_vec3_accumulate(char *, char *);
 #define F(o) (*(float *)(p + (o)))
-struct Vec3i_r3 { int x, y, z; };
+struct Vec3i_r3 {
+    int x, y, z;
+};
 extern int item_init_hold_pose(unsigned char *);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int snd_play_side_se(int, int);
-struct sub_obj { char pad0[24]; int field_24; float scale_x, scale_y, scale_z; };
+struct sub_obj {
+    char pad0[24];
+    int rot_z;
+    float scale_x, scale_y, scale_z;
+};
 float math_sin_angle16(int a);
 int nlSelectMatrixStack(int a);
 int nlLoadMatrix(char *m);
 int nlCalcPoint(float *in, float *out);
 void fx_spawn_heading_shot(float *p, char *q, int a, int b);
 
-void FUN_0c05c1c0(Obj *obj)
+void item_kind1_free_init(Obj *obj)
 {
     obj->cnt = obj->cnt + 1;
     obj->h238 = 0;
@@ -54,7 +83,7 @@ void FUN_0c05c1c0(Obj *obj)
     obj->b263 = 0;
 }
 
-void FUN_0c05c220(char *p)
+void item_kind1_free_idle(char *p)
 {
     char *q;
     int n;
@@ -63,7 +92,8 @@ void FUN_0c05c220(char *p)
     *(short *)(p + 0xEC) = *(short *)(p + 0xEC) + 1;
     q = *(char **)(p + 0x2E0);
     n = *(short *)(p + 0xEC);
-    *(float *)(q + 8) = math_sin_angle16((int)((float)(6 * n) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
+    *(float *)(q + 8) =
+        math_sin_angle16((int)((float)(6 * n) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
     q = *(char **)(p + 0x2E0);
     *(int *)(q + 20) = *(int *)(q + 20) + 0xB6;
     m = *(short *)(p + 0xEC) % 30;
@@ -90,7 +120,7 @@ void FUN_0c05c220(char *p)
     math_vec3_accumulate(p + 56, p + 68);
 }
 
-void FUN_0c05c3be(unsigned char *obj)
+void item_kind1_held_init(unsigned char *obj)
 {
     unsigned char *owner = *(unsigned char **)(obj + 28);
     unsigned char *global_block;
@@ -104,7 +134,8 @@ void FUN_0c05c3be(unsigned char *obj)
     item_init_hold_pose(obj);
     *(struct Vec3i_r3 *)(*(unsigned char **)(obj + 0x2E0) + 4) = *(struct Vec3i_r3 *)0xC3362C8;
     *(struct Vec3i_r3 *)(*(unsigned char **)(obj + 0x2E0) + 16) = *(struct Vec3i_r3 *)0xC3362EC;
-    *(unsigned char **)(obj + 280) = owner + 768 + (short)((signed char)owner[0x71F1] * 3520) + 1408;
+    *(unsigned char **)(obj + 280) =
+        owner + 768 + (short)((signed char)owner[0x71F1] * 3520) + 1408;
     if (obj[11] == 0) {
         global_block = (unsigned char *)g_item_state;
         global_block[789] = obj[13];
@@ -113,12 +144,11 @@ void FUN_0c05c3be(unsigned char *obj)
     }
 }
 
-void FUN_0c05c44e(void)
+void item_kind1_held_noop(void)
 {
-    
 }
 
-int FUN_0c05c4ea(int a4)
+int item_kind1_use_init(int a4)
 {
     register float u2;
 
@@ -139,12 +169,15 @@ void fx_tick_pulsing_emitter(char *obj)
     float pts[6];
     char *owner = *(char **)(obj + 28);
     struct sub_obj *sub = *(struct sub_obj **)(obj + 0x2E4);
-    sub->field_24 = sub->field_24 + 12743;
+    sub->rot_z = sub->rot_z + 12743;
     switch (*(signed char *)(obj + 9)) {
     case 0:
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_x = (*(struct sub_obj **)(obj + 0x2E4))->scale_x + 0.199999988f;
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_y = (*(struct sub_obj **)(obj + 0x2E4))->scale_y + 0.199999988f;
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_z = (*(struct sub_obj **)(obj + 0x2E4))->scale_z + 0.199999988f;
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_x =
+            (*(struct sub_obj **)(obj + 0x2E4))->scale_x + 0.199999988f;
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_y =
+            (*(struct sub_obj **)(obj + 0x2E4))->scale_y + 0.199999988f;
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_z =
+            (*(struct sub_obj **)(obj + 0x2E4))->scale_z + 0.199999988f;
         *(short *)(obj + 236) = *(short *)(obj + 236) + 1;
         if (*(short *)(obj + 236) >= 3) {
             *(signed char *)(obj + 9) = *(signed char *)(obj + 9) + 1;
@@ -152,9 +185,12 @@ void fx_tick_pulsing_emitter(char *obj)
         }
         break;
     case 1:
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_x = 1.0f + 0.5f * math_sin_angle16((short)(*(short *)(obj + 236) * 30));
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_y = 1.0f + 0.5f * math_sin_angle16((short)(*(short *)(obj + 236) * 30));
-        (*(struct sub_obj **)(obj + 0x2E4))->scale_z = 1.0f + 0.25f * math_sin_angle16(*(short *)(obj + 236) * 15);
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_x =
+            1.0f + 0.5f * math_sin_angle16((short)(*(short *)(obj + 236) * 30));
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_y =
+            1.0f + 0.5f * math_sin_angle16((short)(*(short *)(obj + 236) * 30));
+        (*(struct sub_obj **)(obj + 0x2E4))->scale_z =
+            1.0f + 0.25f * math_sin_angle16(*(short *)(obj + 236) * 15);
         *(short *)(obj + 236) = *(short *)(obj + 236) + 1;
         if (*(short *)(obj + 236) >= 12)
             *(short *)(obj + 236) = 0;

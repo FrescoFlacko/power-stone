@@ -109,17 +109,17 @@ int ADXCRS_Lock(void);
 int ADXCRS_Unlock(void);
 int ADXERR_CallErrFunc(int, ...);
 int ADXSTM_GetCurOfst(int, int);
-int FUN_0c01013c(void);
+int pl_reset_model_parts_noop_hook(void);
 int ui_sprite_queue_add(int, int, int);
 int ui_draw_text_stub(void);
 int ui_fade_reset(void);
 int obj_create(int, int, int);
-int FUN_0c05ef8c(int);
-int FUN_0c05f136(void);
+int fxslot_start_player_light(int);
+int gfx_fog_disable(void);
 int obj_part_set_model(int, int, int);
-int FUN_0c062de8(int);
-int FUN_0c063428(int);
-int FUN_0c0634b4(int);
+int pl_sway_reset(int);
+int pl_held_item_set_mode15(int);
+int pl_held_item_release(int);
 int pl_falcon_aim_at_target(int);
 int pl_for_each_part_slot(int, int, int, int);
 int pl_reset_scale(int);
@@ -127,8 +127,8 @@ int pl_clear_tint_flag(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_spawn_hit_effect_with_se(int);
-int FUN_0c09c45a(int);
-int FUN_0c09c782(int);
+int pl_spawn_floor_impact(int);
+int pl_can_release_held_item(int);
 int pl_apply_velocity(int);
 int pl_apply_acceleration(int);
 int pl_apply_motion_translation(int);
@@ -138,14 +138,14 @@ int pl_end_action_choose_state(int);
 int bgm_stop_all(void);
 int snd_play_char_voice(int, int);
 int obj_set_mode_owner(int, int);
-int FUN_0c0b146e(int, int);
+int stage_gimmick_20_is_turn_negative(int, int);
 int fx_spawn_34(int, int);
 int dbg_print_at(int, float, float);
-int FUN_0c0ccf38(int, int, int);
+int pl_get_part_by_type(int, int, int);
 int attract_setup_demo_round(void);
 int attract_ranking_step(void);
-int FUN_0c0d44c4(void);
-float FUN_0c0d5bc0(void);
+int attract_urls_end(void);
+float ui_get_text_y_offset(void);
 int cam_set_shake_ramp(int, int);
 int nlObjPutUseViewMatrix(int);
 int nlSetLightColor(float, float, float);
@@ -163,121 +163,121 @@ int _modls(int);
 int _quick_evn_mvn(int);
 int _quick_odd_mvn(int, int, int);
 int sys_strided_copy_masked(int, int, int, int, int, int);
-int FUN_0c0efc6a(int, int, int, int, int, int);
-int FUN_0c0f1fa4(int, int, int);
+int kmSetUserClipping(int, int, int, int, int, int);
+int gdFsOpenRange(int, int, int);
 int vib_port_has_vibration(int);
 int pdVibMxStop(int);
 int ADXT_Stop(void);
 int ADXT_GetErrCode(int);
 int ADXT_ClearErrCode(int);
-int FUN_0c0f553a(int);
+int adxf_CloseSjStm(int);
 int kmCreateTextureSurface(int, int, int, int);
 int kmLoadTexture(int, int, int, int);
-int FUN_0c0fcea0(int, int);
-int FUN_0c100260(void);
+int kmtex_GetTextureLevel(int, int);
+int kdRecvFrame(void);
 int kdGetDeviceInfo(int);
 int kdDevGetLCDInfo(int, int);
 int kdSetCallback(int, int, int);
-int FUN_0c106436(int, int, int, int);
-int FUN_0c106654(int);
-int FUN_0c10a2e0(int, int, int);
-int FUN_0c10b5f2(int);
+int ADXSTMF_Create(int, int, int, int);
+int ADXSTM_Stop(int);
+int kmi_fb_alloc_block(int, int, int);
+int kmi_convert_address_64to32(int);
 int kmiWriteRegister(int, int);
 int kmiCopyToFrameBuffer(int, int, int);
 int mpdrv_dpf(int, ...);
 int mpdrv_set_getminfo_ns(int, int, int);
-int FUN_0c114fcc(int, int, int);
+int mw_rna_snd_set_pan(int, int, int);
 extern float _builtin_sqrtf(float);
 extern int _builtin_tas(char *);
 extern int mwRnaErrCallFunc();
 int strncpy(int, int, int);
-int fx_spawn_055cba(void);
-int fx_spawn_05600c(void);
-int fx_spawn_0565b4(void);
-int fx_spawn_056340(void);
-int fx_spawn_0567c4(void);
-int fx_spawn_056b2c(void);
-int fx_spawn_0577ca(void);
-int fx_spawn_057da8(void);
-int fx_spawn_057ab6(void);
-int fx_spawn_058460(void);
-int fx_spawn_0586de(void);
-int fx_spawn_056e2c(void);
+int fx_spawn_banner_challenge(void);
+int fx_spawn_banner_action(void);
+int fx_spawn_banner_time_up(void);
+int fx_spawn_banner_ko(void);
+int fx_spawn_banner_hurry_up(void);
+int fx_spawn_banner_double_ko(void);
+int fx_spawn_banner_victory(void);
+int fx_spawn_banner_continue(void);
+int fx_spawn_banner_perfect(void);
+int fx_spawn_banner_the_end(void);
+int fx_spawn_banner_new_challenger(void);
+int fx_spawn_banner_draw(void);
 int ai_reaction_check_0(int a4, int a5);
 int pl_garuda_mode04_phase2(int a4);
 int pl_reset_model_parts(int a4);
-int FUN_0c0a3274(void);
+int snd_check_adx_errors(void);
 int menu_ui_spawn_19(void);
 int menu_ui_spawn_25(int a4, int a5, int a6);
 int menu_ui_spawn_33(void);
-int FUN_0c0b147c(int a4, int a5, int a6);
-int FUN_0c0c63c4(int a4, int a5);
-int FUN_0c0fd1e0(int a4, int a5, int a6, int a7);
-int FUN_0c109440(int a4, int a5, int a6);
+int stage_gimmick_20_turn_to_target(int a4, int a5, int a6);
+int item_bomb_init_fuse_parts(int a4, int a5);
+int kmtex_load_small_vq(int a4, int a5, int a6, int a7);
+int kmiTAallocEx(int a4, int a5, int a6);
 int kmiInitializeBackGroundPlane(void);
-int FUN_0c019a06(int a4);
-int FUN_0c02754e(int a4, int a5);
-int FUN_0c024300(int a4, float f4, float f5, float f6, float f7);
-int FUN_0c0275ac(int a4, int a5);
-int FUN_0c0243b0(int a4, int a5, float f4, float f5, float f6);
-int FUN_0c05d536(int a4, int a5, int a6, int a7);
-int FUN_0c0638a0(int a4);
-int FUN_0c063bb8(int a4);
+int opt_game_settings_queue_panel(int a4);
+int cmd_input_step_release(int a4, int a5);
+int hit_debug_draw_sphere(int a4, float f4, float f5, float f6, float f7);
+int cmd_input_step_complete(int a4, int a5);
+int hit_debug_draw_box(int a4, int a5, float f4, float f5, float f6);
+int item_chest_appear(int a4, int a5, int a6, int a7);
+int pl_mode04_phase0(int a4);
+int pl_mode04_phase4(int a4);
 int pl_mode15_cls09_10_12_f1(int a4);
-int FUN_0c099966(int a4);
+int pl_init_part_visibility(int a4);
 int vib_stop_all(void);
 int pl_start_power_form_attack(int a4, int a5, int a6, int a7);
-int FUN_0c0d45fe(void);
+int attract_check_start_button(void);
 int attract_screen_urls(void);
-int FUN_0c0dca60(int a4, int a5, int a6, int a7, int a8);
+int nl_set_user_clip_lists(int a4, int a5, int a6, int a7, int a8);
 int nl_texture_slot_load(int a4, int a5, int a6);
 int pdVmsLcdIsReady(int a4);
-int FUN_0c0fcff0(int a4);
-int FUN_0c1126ba(int a4, int a5);
-int FUN_0c01e444(void);
-int FUN_0c05941e(int a4, int a5, int a6, int a7);
-int FUN_0c0597ce(void);
-int FUN_0c061f9c(int a4);
+int kmtex_calc_vq_size(int a4);
+int mpdrv_read_response(int a4, int a5);
+int continue_menu_init_elements(void);
+int obj_update_matrices_displaced(int a4, int a5, int a6, int a7);
+int game_init_cpu_level(void);
+int game_request_exit(int a4);
 int pl_mode15_cls11_f0(int a4);
-int FUN_0c0852a6(int a4, int a5);
-int FUN_0c0abd84(int a4);
+int pl_kraken_step_shot_salvo(int a4, int a5);
+int obj_reset_part_transforms(int a4);
 float obj_update_distance_cull(int a4);
 int testmode_game_config_load(void);
 int testmode_draw_text_table(int a4, int a5);
-int FUN_0c0ce910(int a4, int a5);
+int testmode_draw_text_table_8px(int a4, int a5);
 void ui_draw_no_challenge(int a4);
 int syRtcAicaGetCount(int a4);
-int FUN_0c0f0d04(int a4, int a5, int a6, int a7);
-int FUN_0c0fb4e0(void);
-int FUN_0c0fbfa2(int a4, int a5, int a6, int a7);
+int gdFsCreateHnG(int a4, int a5, int a6, int a7);
+int kmi_display_registers_commit(void);
+int kmSetPixelClipping(int a4, int a5, int a6, int a7);
 int kdSetGetMediaInfoEx(int a4, int a5, int a6, int a7);
 int ADXSTM_OpenRange(int a4, int a5, int a6);
-int FUN_0c108094(int a4, int a5, int a6, int a7);
-int FUN_0c10bb58(int a4);
+int mwRnaSetOutPan(int a4, int a5, int a6, int a7);
+int kmiQueryFinishDMA(int a4);
 int pl_mode15_cls15_f0_phase1(int a4);
-int FUN_0c09eb32(int a4, int a5);
+int pl_match_neutral_move_input(int a4, int a5);
 int ADXF_Stop(int a4);
-int FUN_0c01b4f2(int a4, int a5, int a6, int a7);
-int FUN_0c01b936(int a4, int a5);
-int FUN_0c01d1ce(int a4, int a5);
-int FUN_0c01e606(int a4, int a5);
+int opt_page3_pad_pressed(int a4, int a5, int a6, int a7);
+int opt_page4_pad_pressed(int a4, int a5);
+int omake_pad_pressed(int a4, int a5);
+int continue_menu_pad_pressed(int a4, int a5);
 int vec3s_midpoint_to_vec3f(int a4, int a5, int a6, int a7, int a8);
 int math_dir_xyz_normalized(int a4, Stk6 s, float f4, float f5, float f6, float f7);
 int ai_calc_angle_to_target(int a4);
 int game_poll_start_button(void);
-int FUN_0c0557d6(int a4);
+int save_unlock_set2_by_clear_count(int a4);
 int pl_falcon_attack_kind68_phase3(int a4);
 int pl_jack_mode04_phase0(int a4);
-int FUN_0c095472(void);
+int game_get_power_form_side(void);
 int math_sin_reduce_quadrant(int a4, int a5, int a6, int a7, float f4);
 
-int FUN_0c0fd1e0(int a4, int a5, int a6, int a7)
+int kmtex_load_small_vq(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t6;
     register int t7;
 
-    t0 = FUN_0c0fcea0(a6, a6);
+    t0 = kmtex_GetTextureLevel(a6, a6);
     if ((a7 & 1) != 0) {
         t6 = ((*(int *)(((t0 << 2) + 0xC15AC04))) + 0xA);
         t7 = (*(int *)(((t0 << 2) + 0xC15AB0C)));
@@ -332,7 +332,7 @@ int pdVmsLcdIsReady(int a4)
     return 0x0;
 }
 
-int FUN_0c0fcff0(int a4)
+int kmtex_calc_vq_size(int a4)
 {
     register int t0;
     register int t1;
@@ -393,7 +393,7 @@ int FUN_0c0fcff0(int a4)
     return (t3 + 0x800);
 }
 
-int FUN_0c1126ba(int a4, int a5)
+int mpdrv_read_response(int a4, int a5)
 {
     int stk[1];
     register int t13;
@@ -447,7 +447,7 @@ int syRtcAicaGetCount(int a4)
     return 0x0;
 }
 
-int FUN_0c0f0d04(int a4, int a5, int a6, int a7)
+int gdFsCreateHnG(int a4, int a5, int a6, int a7)
 {
     if (((((struct o4C_short *)(a4))->v)) != 0) {
         return 0x0;
@@ -475,7 +475,7 @@ int FUN_0c0f0d04(int a4, int a5, int a6, int a7)
     return a4;
 }
 
-int FUN_0c0fb4e0(void)
+int kmi_display_registers_commit(void)
 {
     kmiWriteRegister(0x68, ((((struct o0_int *)0xC81726C)->v)));
     kmiWriteRegister(0x6C, ((((struct o4_int *)0xC81726C)->v)));
@@ -488,7 +488,7 @@ int FUN_0c0fb4e0(void)
     return (kmiWriteRegister(0xE8, (((((struct o8_int *)0xC8172B4)->v)) | 0x8)));
 }
 
-int FUN_0c0fbfa2(int a4, int a5, int a6, int a7)
+int kmSetPixelClipping(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t2;
@@ -537,7 +537,7 @@ int kdSetGetMediaInfoEx(int a4, int a5, int a6, int a7)
     }
     *(unsigned char *)(((*(int *)0xC112F54) + 0x0)) = 0x0;
     if (((((struct o10E8_int *)((*(int *)0xC843924)))->v)) != 0) {
-        FUN_0c100260();
+        kdRecvFrame();
     }
     return t2;
 }
@@ -547,17 +547,17 @@ int ADXSTM_OpenRange(int a4, int a5, int a6)
     register int t0;
     register int t3;
 
-    t0 = FUN_0c0f1fa4(a4, a5, a6);
+    t0 = gdFsOpenRange(a4, a5, a6);
     if (t0 == 0) {
         ADXERR_CallErrFunc(0xC15B154);
         return 0x0;
     }
-    t3 = FUN_0c106436(t0, 0x0, (((a5 << 8) << 2) << 1), a6);
+    t3 = ADXSTMF_Create(t0, 0x0, (((a5 << 8) << 2) << 1), a6);
     strncpy((t3 + 0x40), 0xC15B18C, 0x20);
     return t3;
 }
 
-int FUN_0c108094(int a4, int a5, int a6, int a7)
+int mwRnaSetOutPan(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -575,14 +575,14 @@ int FUN_0c108094(int a4, int a5, int a6, int a7)
         t0 = t1;
     }
     *(unsigned int *)((((a5 << 2) + (a4 + 0x64)) + 0x0)) = t0;
-    t1 = FUN_0c114fcc(((((struct o40_int *)(a4))->v)), a5, t0);
+    t1 = mw_rna_snd_set_pan(((((struct o40_int *)(a4))->v)), a5, t0);
     if (t1 != 0) {
         return ((int (*)(int))(mwRnaErrCallFunc))(0xC15B47C);
     }
     return t1;
 }
 
-int FUN_0c10bb58(int a4)
+int kmiQueryFinishDMA(int a4)
 {
     register int t0;
     register int t1;
@@ -638,10 +638,10 @@ int ADXF_Stop(int a4)
     }
     if ((*(signed char *)((a4 + 0x1))) != 1) {
         ADXCRS_Lock();
-        FUN_0c106654((*(int *)((a4 + 0x4))));
+        ADXSTM_Stop((*(int *)((a4 + 0x4))));
         ADXSTM_GetCurOfst((*(int *)((a4 + 0x4))), ((int)stk + 0));
         *(unsigned int *)((a4 + 0x24)) = (*(int *)(((int)stk + 0)));
-        FUN_0c0f553a(a4);
+        adxf_CloseSjStm(a4);
         *(unsigned char *)((a4 + 0x1)) = 0x1;
         ADXCRS_Unlock();
     }

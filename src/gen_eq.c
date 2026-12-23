@@ -64,39 +64,39 @@ int ADXSJD_GetSfreq(int);
 int ADXSJD_GetTotalNumSmpl(int);
 int ADXSJD_SetTrapNumSmpl(int, int);
 int ADXT_Destroy(int);
-int FUN_0c105e8a(int);
-int FUN_0c105e9e(int, int);
-int FUN_0c1062f6(int, int);
-int FUN_0c106302(int, int);
-int FUN_0c106408(int);
-int FUN_0c1066a0(int, int, int);
-int FUN_0c1066a6(int, int);
-int FUN_0c106a86(int);
-int FUN_0c108776(int, int, int);
-int FUN_0c10aa20(void);
-int FUN_0c10aa80(int);
-int FUN_0c10aad4(int, int, int);
-int FUN_0c10ab20(int, int, int);
-int FUN_0c10ab3c(int, int, int);
-int FUN_0c11163a(void);
-int FUN_0c112f1e(int);
-int FUN_0c114f90(int, int, int);
+int ADXSJD_GetStat(int);
+int ADXSJD_SetMaxDecSmpl(int, int);
+int ADXSJD_SetTrapCnt(int, int);
+int ADXSJD_SetTrapDtLen(int, int);
+int ADXSJD_GetSpsdInfo(int);
+int ADXSTM_EntryEosFunc(int, int, int);
+int ADXSTM_SetEos(int, int);
+int adxt_set_outpan(int);
+int SJRBF_Create(int, int, int);
+int kmytex_FBAllocEntry(void);
+int kmytex_FBFreeEntry(int);
+int kmytex_FBEnQueueTop(int, int, int);
+int kmytex_FBEnQueueEntry(int, int, int);
+int kmytex_FBDeQueueEntry(int, int, int);
+int mpdrv_frame_make(void);
+int mpdrv_v2p(int);
+int mw_rna_snd_set_fx(int, int, int);
 extern int _builtin_tas(char *);
 int memset(int, int, int);
 int mpdrv_dpf(int, int, int, int, int);
 extern int mwRnaErrCallFunc();
 int thunk_ADXRNA_Create(int, int);
-int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c10a5c0(int a4, int a5, int a6, int a7);
+int kmi_fb_alloc_at(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmi_fb_alloc_vq_page_at(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmi_fb_alloc_vq_page(int a4, int a5, int a6, int a7);
 int mpdrv_frame_send(int a4, int a5, int a6, int a7);
 int adxt_stat_decinfo(int a4);
 int ADXT_Create(int a4, int a5, int a6, int a7);
-int FUN_0c10a47c(int a4, int a5, int a6);
-float FUN_0c0e4358(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9);
-int FUN_0c1080f0(int a4, int a5, int a6, int a7);
+int kmi_fb_alloc_texture(int a4, int a5, int a6);
+float nl_sprite_rotate_corners(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9);
+int mwRnaSetFx(int a4, int a5, int a6, int a7);
 
-int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmi_fb_alloc_at(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[4];
 
@@ -151,8 +151,8 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     L_C10A046:;
     if (!((v0_4 != 0))) goto L_C10A1FA;
     if (((*(int *)((v0_4 + 0x10))) != v0_0)) goto L_C10A0E0;
-    FUN_0c10ab3c(((v0_5 + v0_3) + 0x8), ((v0_5 + v0_3) + 0xC), v0_4);
-    FUN_0c10aad4((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_4);
+    kmytex_FBDeQueueEntry(((v0_5 + v0_3) + 0x8), ((v0_5 + v0_3) + 0xC), v0_4);
+    kmytex_FBEnQueueTop((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_4);
     *(unsigned int *)((v0_2 + 0x1C)) = (*(int *)((v0_4 + 0xC)));
     *(unsigned int *)((v0_4 + 0x14)) = v0_2;
     *(unsigned short *)((v0_4 + 0x0)) = 0x1;
@@ -182,7 +182,7 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10A08E;
     L_C10A0E0:;
     if (((*(int *)((v0_4 + 0xC))) != v0_1)) goto L_C10A180;
-    v0_1 = FUN_0c10aa20();
+    v0_1 = kmytex_FBAllocEntry();
     v0_6 = (v0_1);
     if ((v0_1 != 0)) goto L_C10A0F4;
     goto L_C10A1FA;
@@ -192,7 +192,7 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned int *)((v0_4 + 0x10)) = ((*(int *)((v0_4 + 0x10))) - v0_0);
     *(unsigned int *)((v0_4 + 0xC)) = ((*(int *)((v0_4 + 0xC))) + v0_0);
     *(unsigned int *)(((int)stk + 0)) = (v0_5 + v0_3);
-    FUN_0c10aad4((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)((v0_2 + 0x1C)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     if (((*(short *)(((int)stk + 4))) != 0)) goto L_C10A128;
@@ -212,14 +212,14 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10A130;
     L_C10A180:;
     if ((((*(int *)((v0_4 + 0xC))) + (*(int *)((v0_4 + 0x10)))) != v0_7)) goto L_C10A1E2;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     v0_6 = (v0_7);
     if ((v0_7 == 0)) goto L_C10A1FA;
     *(unsigned int *)((v0_4 + 0x10)) = ((*(int *)((v0_4 + 0x10))) - v0_0);
     *(unsigned int *)((v0_6 + 0xC)) = v0_1;
     *(unsigned int *)((v0_6 + 0x10)) = v0_0;
     *(unsigned int *)(((int)stk + 0)) = (v0_5 + v0_3);
-    FUN_0c10aad4((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)((v0_2 + 0x1C)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     if (((*(short *)(((int)stk + 4))) != 0)) goto L_C10A1C0;
@@ -237,13 +237,13 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned short *)((v0_6 + 0x0)) = ((*(short *)((v0_6 + 0x0))) | 0x100);
     goto L_C10A1C8;
     L_C10A1E2:;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     v0_6 = (v0_7);
     if ((v0_7 == 0)) goto L_C10A1FA;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     *(unsigned int *)(((int)stk + 0)) = v0_7;
     if ((v0_7 != 0)) goto L_C10A220;
-    FUN_0c10aa80(v0_6);
+    kmytex_FBFreeEntry(v0_6);
     goto L_C10A1FA;
     L_C10A220:;
     *(unsigned int *)(((int)stk + 12)) = (*(int *)((v0_4 + 0x10)));
@@ -252,10 +252,10 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned int *)((v0_4 + 0x10)) = (v0_1 - v0_7);
     *(unsigned int *)((v0_6 + 0xC)) = v0_1;
     *(unsigned int *)((v0_6 + 0x10)) = v0_0;
-    FUN_0c10aad4((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)(((*(int *)(((int)stk + 0))) + 0xC)) = (v0_1 + v0_0);
     *(unsigned int *)(((*(int *)(((int)stk + 0))) + 0x10)) = (((*(int *)(((int)stk + 12))) - v0_0) - (*(int *)(((int)stk + 8))));
-    FUN_0c10ab20(((v0_5 + v0_3) + 0xC), (*(int *)(((int)stk + 0))), (*(int *)(((v0_5 + v0_3) + 0xC))));
+    kmytex_FBEnQueueEntry(((v0_5 + v0_3) + 0xC), (*(int *)(((int)stk + 0))), (*(int *)(((v0_5 + v0_3) + 0xC))));
     *(unsigned int *)((v0_2 + 0x1C)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     v0_4 = ((v0_5 + v0_3));
@@ -276,7 +276,7 @@ int FUN_0c109fae(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10A042;
 }
 
-int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmi_fb_alloc_vq_page_at(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[4];
 
@@ -331,8 +331,8 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     L_C10AFDE:;
     if (!((v0_4 != 0))) goto L_C10B17C;
     if (((*(int *)((v0_4 + 0x10))) != v0_0)) goto L_C10B066;
-    FUN_0c10ab3c(((v0_5 + v0_3) + 0x8), ((v0_5 + v0_3) + 0xC), v0_4);
-    FUN_0c10aad4((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_4);
+    kmytex_FBDeQueueEntry(((v0_5 + v0_3) + 0x8), ((v0_5 + v0_3) + 0xC), v0_4);
+    kmytex_FBEnQueueTop((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_4);
     *(unsigned int *)((v0_2 + 0x8)) = (*(int *)((v0_4 + 0xC)));
     *(unsigned int *)((v0_4 + 0x14)) = v0_2;
     *(unsigned short *)((v0_4 + 0x0)) = 0x1;
@@ -362,7 +362,7 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10B048;
     L_C10B066:;
     if (((*(int *)((v0_4 + 0xC))) != v0_1)) goto L_C10B100;
-    v0_1 = FUN_0c10aa20();
+    v0_1 = kmytex_FBAllocEntry();
     v0_6 = (v0_1);
     if ((v0_1 != 0)) goto L_C10B07A;
     goto L_C10B17C;
@@ -372,7 +372,7 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned int *)((v0_4 + 0x10)) = ((*(int *)((v0_4 + 0x10))) - v0_0);
     *(unsigned int *)((v0_4 + 0xC)) = ((*(int *)((v0_4 + 0xC))) + v0_0);
     *(unsigned int *)(((int)stk + 0)) = (v0_5 + v0_3);
-    FUN_0c10aad4((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)((v0_2 + 0x8)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     if (((*(short *)(((int)stk + 4))) != 0)) goto L_C10B0B0;
@@ -392,14 +392,14 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10B0B8;
     L_C10B100:;
     if ((((*(int *)((v0_4 + 0xC))) + (*(int *)((v0_4 + 0x10)))) != v0_7)) goto L_C10B164;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     v0_6 = (v0_7);
     if ((v0_7 == 0)) goto L_C10B17C;
     *(unsigned int *)((v0_4 + 0x10)) = ((*(int *)((v0_4 + 0x10))) - v0_0);
     *(unsigned int *)((v0_6 + 0xC)) = v0_1;
     *(unsigned int *)((v0_6 + 0x10)) = v0_0;
     *(unsigned int *)(((int)stk + 0)) = (v0_5 + v0_3);
-    FUN_0c10aad4((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((*(int *)(((int)stk + 0))), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)((v0_2 + 0x8)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     if (((*(short *)(((int)stk + 4))) != 0)) goto L_C10B142;
@@ -417,13 +417,13 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned short *)((v0_6 + 0x0)) = ((*(short *)((v0_6 + 0x0))) | 0x1000);
     goto L_C10B14A;
     L_C10B164:;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     v0_6 = (v0_7);
     if ((v0_7 == 0)) goto L_C10B17C;
-    v0_7 = FUN_0c10aa20();
+    v0_7 = kmytex_FBAllocEntry();
     *(unsigned int *)(((int)stk + 0)) = v0_7;
     if ((v0_7 != 0)) goto L_C10B1A0;
-    FUN_0c10aa80(v0_6);
+    kmytex_FBFreeEntry(v0_6);
     goto L_C10B17C;
     L_C10B1A0:;
     *(unsigned int *)(((int)stk + 12)) = (*(int *)((v0_4 + 0x10)));
@@ -432,10 +432,10 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     *(unsigned int *)((v0_4 + 0x10)) = (v0_1 - v0_7);
     *(unsigned int *)((v0_6 + 0xC)) = v0_1;
     *(unsigned int *)((v0_6 + 0x10)) = v0_0;
-    FUN_0c10aad4((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_6);
+    kmytex_FBEnQueueTop((v0_5 + v0_3), ((v0_5 + v0_3) + 0x4), v0_6);
     *(unsigned int *)(((*(int *)(((int)stk + 0))) + 0xC)) = (v0_1 + v0_0);
     *(unsigned int *)(((*(int *)(((int)stk + 0))) + 0x10)) = (((*(int *)(((int)stk + 12))) - v0_0) - (*(int *)(((int)stk + 8))));
-    FUN_0c10ab20(((v0_5 + v0_3) + 0xC), (*(int *)(((int)stk + 0))), (*(int *)(((v0_5 + v0_3) + 0xC))));
+    kmytex_FBEnQueueEntry(((v0_5 + v0_3) + 0xC), (*(int *)(((int)stk + 0))), (*(int *)(((v0_5 + v0_3) + 0xC))));
     *(unsigned int *)((v0_2 + 0x8)) = (*(int *)((v0_6 + 0xC)));
     *(unsigned int *)((v0_6 + 0x14)) = v0_2;
     v0_4 = ((v0_5 + v0_3));
@@ -456,7 +456,7 @@ int FUN_0c10af66(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10AFDA;
 }
 
-int FUN_0c10a5c0(int a4, int a5, int a6, int a7)
+int kmi_fb_alloc_vq_page(int a4, int a5, int a6, int a7)
 {
     int stk[5];
     register int t0;
@@ -570,11 +570,11 @@ int FUN_0c10a5c0(int a4, int a5, int a6, int a7)
         if (t50 == 2) {
             *(int *)((int)stk + 4) = 0x1;
             *(int *)((int)stk + 0) = 0x0;
-            t111 = (FUN_0c10af66((*(short *)(((int)stk + 16))), t45, t1, (*(int *)(((int)stk + 12))), 0x0, 0x1));
+            t111 = (kmi_fb_alloc_vq_page_at((*(short *)(((int)stk + 16))), t45, t1, (*(int *)(((int)stk + 12))), 0x0, 0x1));
         } else {
             if ((*(int *)((t49 + 0x10))) == t1) {
-                FUN_0c10ab3c((((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x8), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0xC), t49);
-                FUN_0c10aad4(((signed char)(((t4 << 2) + t4) << 2) + 0xC347648), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x4), t49);
+                kmytex_FBDeQueueEntry((((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x8), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0xC), t49);
+                kmytex_FBEnQueueTop(((signed char)(((t4 << 2) + t4) << 2) + 0xC347648), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x4), t49);
                 *(unsigned int *)(((*(int *)(((int)stk + 12))) + 0x8)) = (*(int *)((t49 + 0xC)));
                 *(unsigned int *)((t49 + 0x14)) = (*(int *)(((int)stk + 12)));
                 *(unsigned short *)((t49 + 0x0)) = 0x1;
@@ -587,7 +587,7 @@ int FUN_0c10a5c0(int a4, int a5, int a6, int a7)
                 *(unsigned int *)((((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x10)) = ((*(int *)((((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x10))) - (*(int *)((t49 + 0x10))));
                 t111 = 0x0;
             } else {
-                t72 = FUN_0c10aa20();
+                t72 = kmytex_FBAllocEntry();
                 t111 = 0x3;
                 if (t72 == 0) {
                 } else {
@@ -596,7 +596,7 @@ int FUN_0c10a5c0(int a4, int a5, int a6, int a7)
                     *(unsigned int *)((t49 + 0x10)) = ((*(int *)((t49 + 0x10))) - t1);
                     *(unsigned int *)((t49 + 0xC)) = ((*(int *)((t49 + 0xC))) + t1);
                     *(unsigned int *)(((int)stk + 8)) = ((signed char)(((t4 << 2) + t4) << 2) + 0xC347648);
-                    FUN_0c10aad4((*(int *)(((int)stk + 8))), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x4), t72);
+                    kmytex_FBEnQueueTop((*(int *)(((int)stk + 8))), (((signed char)(((t4 << 2) + t4) << 2) + 0xC347648) + 0x4), t72);
                     *(unsigned int *)(((*(int *)(((int)stk + 12))) + 0x8)) = (*(int *)((t72 + 0xC)));
                     *(unsigned int *)((t72 + 0x14)) = (*(int *)(((int)stk + 12)));
                     if ((*(short *)(((int)stk + 16))) == 0) {
@@ -649,11 +649,11 @@ int mpdrv_frame_send(int a4, int a5, int a6, int a7)
                     (((struct o80_uint *)(((((struct o10F4_int *)(t3))->v))))->v) = (((((struct o10C0_int *)(t3))->v)) | ((((struct o10D0_int *)(t3))->v)));
                     *(unsigned int *)((((((struct o10F4_int *)((*(int *)0xC843924)))->v)) + 0x14)) = 0x1;
                 }
-                FUN_0c11163a();
+                mpdrv_frame_make();
                 t3 = *(int *)0xC843924;
                 (((struct o10B0_uint *)(t3))->v) = (*(int *)((((((((struct o10B8_int *)(t3))->v)) << 2) + (0x10A8 + t3)) + 0x0)));
                 t3 = *(int *)0xC843924;
-                *(unsigned int *)(((((((struct o10F4_int *)(t3))->v)) + 0x4) + 0x0)) = (FUN_0c112f1e((*(int *)((((((((struct o10B8_int *)(t3))->v)) << 2) + (0x10A8 + t3)) + 0x0)))));
+                *(unsigned int *)(((((((struct o10F4_int *)(t3))->v)) + 0x4) + 0x0)) = (mpdrv_v2p((*(int *)((((((((struct o10B8_int *)(t3))->v)) << 2) + (0x10A8 + t3)) + 0x0)))));
                 *(unsigned int *)((((((struct o10F4_int *)((*(int *)0xC843924)))->v)) + 0x18)) = 0x1;
                 (((struct oFD8_uint *)((*(int *)0xC843924)))->v) = 0x0;
                 t3 = *(int *)0xC843924;
@@ -712,7 +712,7 @@ int adxt_stat_decinfo(int a4)
     register int t5;
 
     t0 = *(int *)((a4 + 0x4));
-    t1 = FUN_0c105e8a(t0);
+    t1 = ADXSJD_GetStat(t0);
     t2 = t1;
     if (t1 != 2) {
     } else {
@@ -728,7 +728,7 @@ int adxt_stat_decinfo(int a4)
         (((struct o48_uint *)(a4))->v) = t5;
         t1 = ADXSJD_GetBlkSmpl(t0);
         (((struct o48_uint *)(a4))->v) = (((int)((int)(((((struct o48_int *)(a4))->v)) + (t1 << 1)) / (int)(t1 << 1))) * (t1 << 1));
-        FUN_0c105e9e(t0, ((((struct o48_int *)(a4))->v)));
+        ADXSJD_SetMaxDecSmpl(t0, ((((struct o48_int *)(a4))->v)));
         if ((int)t3 > 0) {
             if ((*(signed char *)((a4 + 0x2))) == 2) {
                 (((struct o50_uint *)(a4))->v) = 0x0;
@@ -736,17 +736,17 @@ int adxt_stat_decinfo(int a4)
                 t1 = ADXSJD_GetLpEndOfst(t0);
                 (((struct o50_uint *)(a4))->v) = (0x800 - ((int)((int)t1 % (int)0x800)));
                 (((struct o50_uint *)(a4))->v) = ((int)((int)((((struct o50_int *)(a4))->v)) % (int)0x800));
-                FUN_0c1066a6((*(int *)((a4 + 0x8))), ((int)((int)((0x800 + t1) - 1) / (int)0x800)));
-                FUN_0c1066a0((*(int *)((a4 + 0x8))), 0xC106A60, a4);
+                ADXSTM_SetEos((*(int *)((a4 + 0x8))), ((int)((int)((0x800 + t1) - 1) / (int)0x800)));
+                ADXSTM_EntryEosFunc((*(int *)((a4 + 0x8))), 0xC106A60, a4);
             }
             t1 = ADXSJD_GetLpEndPos(t0);
             ADXSJD_SetTrapNumSmpl(t0, t1);
-            FUN_0c106302(t0, 0x0);
-            FUN_0c1062f6(t0, 0x0);
+            ADXSJD_SetTrapDtLen(t0, 0x0);
+            ADXSJD_SetTrapCnt(t0, 0x0);
             ADXSJD_EntryTrapFunc(t0, 0xC106994, a4);
         } else {
             if ((*(int *)((a4 + 0x8))) != 0) {
-                FUN_0c1066a6((*(int *)((a4 + 0x8))), 0x7FFFFFFF);
+                ADXSTM_SetEos((*(int *)((a4 + 0x8))), 0x7FFFFFFF);
             }
         }
         t1 = ADXSJD_GetSfreq(t0);
@@ -759,10 +759,10 @@ int adxt_stat_decinfo(int a4)
         *(volatile int *)((a4 + 0xC));
         ADXRNA_SetTotalNumSmpl();
         ADXRNA_SetOutVol((*(int *)((a4 + 0xC))), ((((struct o40_short *)(a4))->v)));
-        FUN_0c106a86(a4);
+        adxt_set_outpan(a4);
         t1 = ADXSJD_GetFormat(t0);
         if (t1 == 2) {
-            t1 = FUN_0c106408(t0);
+            t1 = ADXSJD_GetSpsdInfo(t0);
             ADXRNA_SetStmHdInfo((*(int *)((a4 + 0xC))), t1);
         }
         ADXRNA_SetTransSw((*(int *)((a4 + 0xC))), 0x1);
@@ -802,7 +802,7 @@ int ADXT_Create(int a4, int a5, int a6, int a7)
         *(unsigned int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x2C)) = ((a5 + 0x1F) & 0xFFFFFFE0);
         *(unsigned int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x30)) = 0x2000;
         *(unsigned int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x34)) = 0x2020;
-        t2 = FUN_0c108776((*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x20))), (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x24))), (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x28))));
+        t2 = SJRBF_Create((*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x20))), (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x24))), (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x28))));
         *(unsigned int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x10)) = t2;
         *(unsigned int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x14)) = t2;
         if (t2 != 0) {
@@ -811,7 +811,7 @@ int ADXT_Create(int a4, int a5, int a6, int a7)
                 for (;;) {
                     t3 = *(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x34));
                     t4 = *(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x30));
-                    *(unsigned int *)((((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x18) + (t2 << 2)) + 0x0)) = (FUN_0c108776((((t3 * t2) << 1) + (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x2C)))), (t4 << 1), ((t3 - t4) << 1)));
+                    *(unsigned int *)((((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x18) + (t2 << 2)) + 0x0)) = (SJRBF_Create((((t3 * t2) << 1) + (*(int *)((((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x2C)))), (t4 << 1), ((t3 - t4) << 1)));
                     if ((*(int *)((((t2 << 2) + (((short)((short)t0 * (short)0x74) + 0xC346C2C) + 0x18)) + 0x0))) != 0) {
                         t2 = (t2 + 0x1);
                         if ((int)t2 >= (int)a4) {
@@ -920,7 +920,7 @@ int ADXT_Create(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c10a47c(int a4, int a5, int a6)
+int kmi_fb_alloc_texture(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -954,8 +954,8 @@ int FUN_0c10a47c(int a4, int a5, int a6)
     t0 = 0x3;
     if (t2 != 0) {
         if ((*(int *)((t2 + 0x10))) == t1) {
-            FUN_0c10ab3c((((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x8), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0xC), t2);
-            FUN_0c10aad4(((signed char)(((a4 << 2) + a4) << 2) + 0xC347648), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x4), t2);
+            kmytex_FBDeQueueEntry((((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x8), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0xC), t2);
+            kmytex_FBEnQueueTop(((signed char)(((a4 << 2) + a4) << 2) + 0xC347648), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x4), t2);
             *(unsigned int *)((a6 + 0x1C)) = (*(int *)((t2 + 0xC)));
             *(unsigned int *)((t2 + 0x14)) = a6;
             *(unsigned short *)((t2 + 0x0)) = 0x1;
@@ -969,7 +969,7 @@ int FUN_0c10a47c(int a4, int a5, int a6)
             *(unsigned int *)((((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x10)) = ((*(int *)((((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x10))) - (*(int *)((t2 + 0x10))));
             t3 = 0x0;
         } else {
-            t4 = FUN_0c10aa20();
+            t4 = kmytex_FBAllocEntry();
             t3 = 0x3;
             if (t4 == 0) {
             } else {
@@ -977,7 +977,7 @@ int FUN_0c10a47c(int a4, int a5, int a6)
                 *(unsigned int *)((t4 + 0x10)) = t1;
                 *(unsigned int *)((t2 + 0x10)) = ((*(int *)((t2 + 0x10))) - t1);
                 *(unsigned int *)((t2 + 0xC)) = ((*(int *)((t2 + 0xC))) + t1);
-                FUN_0c10aad4(((signed char)(((a4 << 2) + a4) << 2) + 0xC347648), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x4), t4);
+                kmytex_FBEnQueueTop(((signed char)(((a4 << 2) + a4) << 2) + 0xC347648), (((signed char)(((a4 << 2) + a4) << 2) + 0xC347648) + 0x4), t4);
                 *(unsigned int *)((a6 + 0x1C)) = (*(int *)((t4 + 0xC)));
                 *(unsigned int *)((t4 + 0x14)) = a6;
                 if ((short)a4 == 0) {
@@ -996,7 +996,7 @@ int FUN_0c10a47c(int a4, int a5, int a6)
     return t0;
 }
 
-float FUN_0c0e4358(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9)
+float nl_sprite_rotate_corners(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9)
 {
     int stk[15];
     register float u0;
@@ -1118,7 +1118,7 @@ float FUN_0c0e4358(int a4, int a5, int a6, float f4, float f5, float f6, float f
     return u23;
 }
 
-int FUN_0c1080f0(int a4, int a5, int a6, int a7)
+int mwRnaSetFx(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -1144,7 +1144,7 @@ int FUN_0c1080f0(int a4, int a5, int a6, int a7)
     if (((int)a5 >= 0) && ((int)a5 <= (int)0x10)) {
         (((struct o6C_uint *)(a4))->v) = a5;
         (((struct o70_uint *)(a4))->v) = a6;
-        t1 = FUN_0c114f90(((((struct o40_int *)(a4))->v)), a5, t0);
+        t1 = mw_rna_snd_set_fx(((((struct o40_int *)(a4))->v)), a5, t0);
         if (t1 != 0) {
             return ((int (*)(int))(mwRnaErrCallFunc))(0xC15B49C);
         }

@@ -5,21 +5,23 @@
 #include "game/camera/camera.h"
 
 #define HUD_NO_INTRO (*(signed char *)0x0C7F4769)
-#define ITEM_KIND_MAX ((char *)0x0C336120)              /* 4 bytes per item kind: +1 max (kind 14), +2 short max */
-#define ITEM_KIND_COLOUR ((int *)0x0C3211EC)            /* per item kind: which bar colour pair */
-#define RADAR_QUADRANT_SLOT ((signed char *)0x0C14948E) /* 4 per stage: the radar slot of each quadrant of the stage */
-#define RADAR_SLOT_POS ((float *)0x0C1494BC)            /* 4 x (x, y) offsets of the radar slots */
+#define ITEM_KIND_MAX \
+    ((char *)0x0C336120) /* 4 bytes per item kind: +1 max (kind 14), +2 short max */
+#define ITEM_KIND_COLOUR ((int *)0x0C3211EC) /* per item kind: which bar colour pair */
+#define RADAR_QUADRANT_SLOT \
+    ((signed char *)0x0C14948E) /* 4 per stage: the radar slot of each quadrant of the stage */
+#define RADAR_SLOT_POS ((float *)0x0C1494BC) /* 4 x (x, y) offsets of the radar slots */
 
 extern int g_res_eyecatch[];
 extern char g_item_state[];
 
 /* from other modules */
-int thunk_math_mat_get_translate(char *mat, Vec3 *out);   /* math_mat_get_translate */
+int thunk_math_mat_get_translate(char *mat, Vec3 *out); /* math_mat_get_translate */
 int nlPushMatrix(float *matrix);
 void nlCalcPoint(Vec3 *in, Vec3 *out);
 void nlCalcPoint44(Vec3 *in, float *out);
 int nlPopMatrix(int n);
-int FUN_0c0555c4(void);
+int game_is_battle_active(void);
 int strlen(char *s);
 int sprintf(char *buf, const char *fmt, ...);
 extern char g_hit_fmt_d[];
@@ -31,7 +33,8 @@ void ui_project_fighter_to_screen(char slot, Vec3 *out)
     Vec3 pos;
     Fighter *f = FIGHTER(slot);
 
-    thunk_math_mat_get_translate((char *)f + 0x300 + (short)((short)f->power_form * 0xDC0) + 0x2C0, &pos);
+    thunk_math_mat_get_translate(
+        (char *)f + 0x300 + (short)((short)(unsigned char)f->power_form * 0xDC0) + 0x2C0, &pos);
     nlPushMatrix(0);
     nlSelectMatrixStack(2);
     nlCalcPoint(&pos, &pos);
@@ -44,15 +47,15 @@ void ui_project_fighter_to_screen(char slot, Vec3 *out)
 }
 
 /* each HUD half fades to half while either fighter is in the top corner under it, and comes back when both leave */
-void FUN_0c030920(void)
+void ui_update_hud_transparency(void)
 {
     Vec3 p1, p0;
 
     ui_project_fighter_to_screen(g_players[0].slot, &p0);
     ui_project_fighter_to_screen(g_players[1].slot, &p1);
 
-    if ((!(p0.x > 200.0f) && !(p0.y > g_hud_state.layout[0] + 100.0f))
-        || (!(p1.x > 200.0f) && !(p1.y > g_hud_state.layout[0] + 100.0f))) {
+    if ((!(p0.x > 200.0f) && !(p0.y > g_hud_state.layout[0] + 100.0f)) ||
+        (!(p1.x > 200.0f) && !(p1.y > g_hud_state.layout[0] + 100.0f))) {
         if (g_hud_state.x2 > 0)
             g_hud_state.x2--;
     } else if (40.0f > (float)g_hud_state.x2) {
@@ -60,8 +63,8 @@ void FUN_0c030920(void)
     }
     g_hud_state.layout[4] = (float)g_hud_state.x2 / 80.0f + 0.5f;
 
-    if ((!(440.0f > p0.x) && !(p0.y > g_hud_state.layout[0] + 100.0f))
-        || (!(440.0f > p1.x) && !(p1.y > g_hud_state.layout[0] + 100.0f))) {
+    if ((!(440.0f > p0.x) && !(p0.y > g_hud_state.layout[0] + 100.0f)) ||
+        (!(440.0f > p1.x) && !(p1.y > g_hud_state.layout[0] + 100.0f))) {
         if (g_hud_state.x3 > 0)
             g_hud_state.x3--;
     } else if (40.0f > (float)g_hud_state.x3) {
@@ -99,7 +102,7 @@ void ui_draw_world_text(Vec3 *world, char *text, char mode, float height)
     float scale;
     int len;
 
-    if (FUN_0c0555c4() == 0)
+    if (game_is_battle_active() == 0)
         return;
     pos = *world;
     ui_project_world_to_screen(&pos, &pos, &scale, height);
@@ -156,7 +159,7 @@ void ui_draw_world_number(Vec3 *pos, unsigned short kind, unsigned short count, 
     char text[8];
     int i, groups, colour;
 
-    if (FUN_0c0555c4() == 0)
+    if (game_is_battle_active() == 0)
         return;
     screen = *pos;
     ui_project_world_to_screen(&screen, &screen, &scale, 1.0f);
@@ -168,7 +171,7 @@ void ui_draw_world_number(Vec3 *pos, unsigned short kind, unsigned short count, 
     s.rot = 0;
     s.z = 9.0f;
     if (kind == 0) {
-        s.rot += 0x4000;            /* a quarter turn: upright marks */
+        s.rot += 0x4000; /* a quarter turn: upright marks */
         s.x -= scale * 30.0f;
         for (i = 0; i < count; i++) {
             ui_sprite_queue_add(&s, g_res_cockpit, 9, 1, 0, 0);
@@ -176,14 +179,14 @@ void ui_draw_world_number(Vec3 *pos, unsigned short kind, unsigned short count, 
         }
     } else if (kind == 2) {
         s.x -= scale * 40.0f;
-        s.rot += 0x4000;            /* a quarter turn: upright marks */
+        s.rot += 0x4000; /* a quarter turn: upright marks */
         for (i = 0; i < count; i++) {
             ui_sprite_queue_add(&s, g_res_cockpit, 9, 0, 0, 0);
             s.x += 8.0f * scale;
         }
     } else if (kind == 13) {
         s.x -= scale * 40.0f;
-        s.rot += 0x4000;            /* a quarter turn: upright marks */
+        s.rot += 0x4000; /* a quarter turn: upright marks */
         groups = (count - 1) / 5 + 1;
         for (i = 0; i < groups; i++) {
             ui_sprite_queue_add(&s, g_res_cockpit, 9, 0, 0, 0);
@@ -217,7 +220,7 @@ void ui_draw_world_number(Vec3 *pos, unsigned short kind, unsigned short count, 
 }
 
 /* the eyecatch in the bottom-right corner */
-void FUN_0c031030(void)
+void ui_draw_corner_logo(void)
 {
     UiSprite s;
 
@@ -235,16 +238,17 @@ void FUN_0c031030(void)
 /* the item radar (0x0C366EEC): four marks around a point at the bottom of the screen, turned with the camera, one per
    quadrant of the stage; each shows an item lying there, cycling through the kinds when several are. It blinks. */
 typedef struct ItemRadar {
-    signed char state;          /* 0 start, 1 running */
+    signed char state; /* 0 start, 1 running */
     char _01[3];
-    signed char kind[4];        /* 0x04 the kind (0-2) each slot shows */
-    signed char mask[4];        /* 0x08 bit k: an item k lies in the slot's quadrant */
-    signed char count[4];       /* 0x0C items in the quadrant */
-    signed char timer;          /* 0x10 */
-    signed char visible;        /* 0x11 */
+    signed char kind[4]; /* 0x04 the kind (0-2) each slot shows */
+    signed char mask[4]; /* 0x08 bit k: an item k lies in the slot's quadrant */
+    signed char count[4]; /* 0x0C items in the quadrant */
+    signed char timer; /* 0x10 */
+    signed char visible; /* 0x11 */
 } ItemRadar;
 #define ITEM_RADAR (*(ItemRadar *)0x0C366EEC)
-#define RADAR_ITEMS_FIXED (g_save_options[5] != 0 && g_save_options[21] != 0)   /* the marks never cycle */
+#define RADAR_ITEMS_FIXED \
+    (g_save_options[5] != 0 && g_save_options[21] != 0) /* the marks never cycle */
 #define ITEM_OBJ(i) (((char **)(g_item_state + 0x318))[i])
 
 void ui_update_item_radar(void)
@@ -276,7 +280,7 @@ void ui_update_item_radar(void)
                     if (RADAR_ITEMS_FIXED) {
                         r->kind[i] = 0;
                     } else {
-                        for (k = 0; k < 3; k++) {       /* on to the next kind lying there */
+                        for (k = 0; k < 3; k++) { /* on to the next kind lying there */
                             r->kind[i] = (r->kind[i] + 1) % 3;
                             if (r->mask[i] & (1 << r->kind[i]))
                                 break;
@@ -315,7 +319,7 @@ void ui_update_item_radar(void)
                 if ((r->mask[i] >> k) & 1)
                     r->kind[i] = k;
             }
-            if (r->count[i] > 1)        /* several: keep cycling from where it was */
+            if (r->count[i] > 1) /* several: keep cycling from where it was */
                 r->kind[i] = first;
         }
     }
@@ -325,11 +329,11 @@ void ui_update_item_radar(void)
     for (i = 0; i < 4; i++) {
         if (r->mask[i] == 0)
             continue;
-        s.x = math_cos_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2]
-            - math_sin_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2 + 1] + 320.0f;
-        s.y = math_sin_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2]
-            + math_cos_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2 + 1]
-            + g_hud_state.layout[1] + 430.0f;
+        s.x = math_cos_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2] -
+              math_sin_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2 + 1] + 320.0f;
+        s.y = math_sin_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2] +
+              math_cos_angle16(g_cam_records[0].yaw[1]) * RADAR_SLOT_POS[i * 2 + 1] +
+              g_hud_state.layout[1] + 430.0f;
         s.z = 8.0f;
         s.layer = 10;
         s.alpha = 1.0f;
@@ -363,15 +367,15 @@ void ui_draw_hud(void)
 {
     if (g_hud_state.enabled == 0)
         return;
-    FUN_0c030920();
+    ui_update_hud_transparency();
     ui_draw_hud_gauges();
     ui_draw_round_clock();
     ui_draw_hud_cell_pair();
     ui_update_hud_indicators();
     ui_draw_hud_panels();
-    FUN_0c02ee3c();
+    ui_draw_hud_noop_stub_a();
     ui_update_hit_counter();
-    FUN_0c03082e();
+    ui_draw_hud_noop_stub_b();
     ui_draw_hud_faces();
     if (HUD_NO_INTRO == 0)
         ui_update_item_radar();

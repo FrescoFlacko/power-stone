@@ -41,8 +41,8 @@ float math_sin_angle16(int);
 float math_cos_angle16(int);
 void pl_start_motion(struct O *, int, int);
 void thunk_math_mat_get_translate(void *, void *);
-void FUN_0c064a1c(struct O *o);
-void FUN_0c064a1c(struct O *o)
+void pl_mode10_dive_phase0(struct O *o);
+void pl_mode10_dive_phase0(struct O *o)
 {
     volatile int x[1];
     float d;

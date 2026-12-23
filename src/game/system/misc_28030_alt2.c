@@ -1,28 +1,77 @@
 /* not identified yet (keep old name) (0c028030-0c028524) */
 
-struct o0_int { int v; };
-struct o0_uint { unsigned int v; };
-struct o4_int { char p[0x4]; int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
+struct o0_int {
+    int v;
+};
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_int {
+    char p[0x4];
+    int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
 int draw_project_point_sprite(int);
 int draw_project_point_sprite_z01(int);
 int nl_sprite_draw(int);
 int _quick_evn_mvn(int, int);
-struct o10_float { char p[0x10]; float v; };
-struct o14_float { char p[0x14]; float v; };
-struct o18_float { char p[0x18]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_short { char p[0x20]; short v; };
-struct o22_short { char p[0x22]; short v; };
-struct o4_float { char p[0x4]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oB0_int { char p[0xB0]; int v; };
-struct oBC_float { char p[0xBC]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o18_float {
+    char p[0x18];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_short {
+    char p[0x20];
+    short v;
+};
+struct o22_short {
+    char p[0x22];
+    short v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oB0_int {
+    char p[0xB0];
+    int v;
+};
+struct oBC_float {
+    char p[0xBC];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 
-int FUN_0c0282cc(void)
+int ui_sprite_queue_flush(void)
 {
     int stk[14];
     register int t13;
@@ -64,7 +113,12 @@ int FUN_0c0282cc(void)
         t17 = (t17 + 0xC363A70);
         t16 = (*(int *)((t17 + 0x4)));
         t13 = 0x38;
-        { struct mv14 { int w[14]; }; *(struct mv14 *)(t14) = *(struct mv14 *)((t17 + 0x8)); }
+        {
+            struct mv14 {
+                int w[14];
+            };
+            *(struct mv14 *)(t14) = *(struct mv14 *)((t17 + 0x8));
+        }
         t13 = 0x4;
         *(unsigned int *)(((int)stk + 0)) = (*(short *)((t16 + 0x0)));
         u19 = (*(float *)((t16 + t13)));
@@ -134,7 +188,7 @@ int FUN_0c0282cc(void)
     return t13;
 }
 
-int FUN_0c02842a(int a4, int a5)
+int ui_draw_cell_object(int a4, int a5)
 {
     int stk[14];
     register int t1;

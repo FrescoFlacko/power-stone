@@ -2,19 +2,43 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_int { char p[0x118]; int v; };
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct o9C_uint { char p[0x9C]; unsigned int v; };
+struct o118_int {
+    char p[0x118];
+    int v;
+};
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct o9C_uint {
+    char p[0x9C];
+    unsigned int v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
 
-int FUN_0c04a8ec(int a4, int a5)
+int fx_spawn_stage_model_fade(int a4, int a5)
 {
     register int t0;
     register int t5;
@@ -33,9 +57,24 @@ int FUN_0c04a8ec(int a4, int a5)
         *(unsigned char *)((t0 + 0xA)) = 0x0;
         *(unsigned char *)((t0 + 0xB)) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC04A9D8;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)((a4 + 0x50)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)((a4 + 0x50));
+        }
         (((struct o5C_float *)(t0))->v) = (*(float *)0xC04AA10);
         (((struct o60_float *)(t0))->v) = 1.0f;
         (((struct o64_float *)(t0))->v) = 1.0f;
@@ -51,7 +90,7 @@ int FUN_0c04a8ec(int a4, int a5)
     return t5;
 }
 
-int FUN_0c04a9d8(int a4, int a5, int a6, int a7)
+int fx_tick_stage_model_fade(int a4, int a5, int a6, int a7)
 {
     register int t0;
 

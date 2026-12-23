@@ -6,15 +6,17 @@ int ai_calc_dist_to_goal_obj(int);
 int ai_angle_to_pad_dir(int);
 float math_rand_float(void);
 struct actor_rec {
-    unsigned char step;       /* 0x00 */
+    unsigned char step; /* 0x00 */
     char pad1[0xB];
-    int script_ptr;               /* 0x0C */
+    int script_ptr; /* 0x0C */
     char pad10[0x1C - 0x10];
-    unsigned short frames;     /* 0x1C */
+    unsigned short frames; /* 0x1C */
     char pad1e[0x2A - 0x1E];
-    unsigned short side_flag;    /* 0x2A */
+    unsigned short side_flag; /* 0x2A */
 };
-#define ENT ((struct actor_rec *)(0xC366F40 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)))
+#define ENT                                                                                       \
+    ((struct actor_rec *)(0xC366F40 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * \
+                                              (short)0x254)))
 
 void ai_op49(int obj)
 {
@@ -80,7 +82,8 @@ void ai_op49(int obj)
         } else if (target_word > cur_angle + 10) {
             *(unsigned *)(obj + 0x2DC) = *(unsigned *)(obj + 0x2DC) | (unsigned short)mask_a;
         } else {
-            *(unsigned *)(obj + 0x2DC) = *(unsigned *)(obj + 0x2DC) | (unsigned short)ai_angle_to_pad_dir(base_angle);
+            *(unsigned *)(obj + 0x2DC) =
+                *(unsigned *)(obj + 0x2DC) | (unsigned short)ai_angle_to_pad_dir(base_angle);
             ENT->step = ENT->step + 1;
         }
         break;

@@ -1,18 +1,33 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c040260-0c040550) */
 
-struct oF0_short { char p[0xF0]; short v; };
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
 int math_vec3_add(int, int, int);
 int _quick_odd_mvn(int);
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-int FUN_0c040260(int);
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+int fx_emit_part_boss_scatter(int);
 int obj_destroy(int, int, int, int);
 
-int FUN_0c040410(int a4);
+int fx_move_parts_boss_scatter(int a4);
 
-int FUN_0c040410(int a4)
+int fx_move_parts_boss_scatter(int a4)
 {
     register int t0;
     register int t1;
@@ -43,7 +58,12 @@ int FUN_0c040410(int a4)
                 *(float *)((t5 + t0)) = (u1 + u0);
                 if (!(1.0f > (u1 + u0))) {
                     t0 = 0xC;
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)((t5 + 0x44)) = *(struct mv3 *)(0xC149AC4); }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)((t5 + 0x44)) = *(struct mv3 *)(0xC149AC4);
+                    }
                 }
             }
             t1 = t5;
@@ -70,7 +90,7 @@ int FUN_0c040410(int a4)
     return ((((struct oF0_short *)(a4))->v));
 }
 
-int fx_tick_04015c(int a4, int a5, int a6, int a7)
+int fx_tick_boss_scatter(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -87,7 +107,7 @@ int fx_tick_04015c(int a4, int a5, int a6, int a7)
                 }
                 return obj_destroy(a4, a5, a6, a7);
             }
-            t0 = FUN_0c040410(a4);
+            t0 = fx_move_parts_boss_scatter(a4);
             t1 = (signed char)t0;
             if ((signed char)t0 == 0) {
                 t0 = *(signed char *)((a4 + 0x8));
@@ -102,8 +122,8 @@ int fx_tick_04015c(int a4, int a5, int a6, int a7)
         (((struct oEE_ushort *)(a4))->v) = 0x0;
         (((struct oF0_ushort *)(a4))->v) = 0x0;
     }
-    FUN_0c040260(a4);
-    FUN_0c040410(a4);
+    fx_emit_part_boss_scatter(a4);
+    fx_move_parts_boss_scatter(a4);
     t0 = 0xF2;
     if (((((struct oF2_short *)((*(int *)((a4 + 0x1C)))))->v)) == 0) {
     } else {

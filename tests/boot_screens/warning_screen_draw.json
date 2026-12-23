@@ -3887,6 +3887,27 @@
     }
    ],
    "regs": {}
+  },
+  {
+   "about": "directed: 68 new instructions from 0C0D569E",
+   "poke": {
+    "0C7F2F08": "06"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D5708"
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D5710",
+   "poke": {
+    "0C7F2F08": "02"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D571C",
+   "poke": {
+    "0C7F2F08": "05"
+   }
   }
  ],
  "holdout": [
@@ -7777,6 +7798,24 @@
     }
    ],
    "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D5714",
+   "poke": {
+    "0C7F2F08": "03"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D570C",
+   "poke": {
+    "0C7F2F08": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D5718",
+   "poke": {
+    "0C7F2F08": "04"
+   }
   }
  ]
 }

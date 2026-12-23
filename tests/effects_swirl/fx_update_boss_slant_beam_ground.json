@@ -1,0 +1,65 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 29 new instructions from 0C0CBDD4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "02"
+   }
+  },
+  {
+   "about": "directed: 9 new instructions from 0C0CBDC6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0CBDE0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "ff"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0CBD94",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000F": "01",
+    "0CA0001A": "a30c",
+    "0CA30010": "1cbf0c0c",
+    "0CA30108": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0CBDB2",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000F": "01",
+    "0CA0001A": "a30c"
+   }
+  }
+ ]
+}

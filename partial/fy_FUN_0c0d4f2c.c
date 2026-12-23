@@ -1,7 +1,7 @@
 
 void game_play_state_04(void)
 {
-    FUN_0c0d54ac();
+    game_clear_omake_mode_flags();
     if (g_301c == 0) {
         g_game_state[369] = (g_save_options[24] != 0) ? 1 : 0;
     } else {

@@ -575,6 +575,17 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 40 new instructions from 0C062356",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA0009C": "01"
+   }
   }
  ],
  "holdout": [

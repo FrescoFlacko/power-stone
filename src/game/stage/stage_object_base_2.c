@@ -2,13 +2,28 @@
 
 /* named globals (symbols.txt) */
 extern char g_obj_class_head[];
-struct o30D_uchar { char p[0x30D]; unsigned char v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o30D_uchar {
+    char p[0x30D];
+    unsigned char v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 extern int _quick_odd_mvn();
 int _slow_mvn(int);
-struct o2E0_int { char p[0x2E0]; int v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
 
 
 int obj_set_mode_owner(int a4, int a5, int a6)
@@ -29,21 +44,38 @@ int obj_set_mode_owner(int a4, int a5, int a6)
         t4 = *(signed char *)((a4 + 0x4));
         t5 = t4;
         if (t4 != 16) {
-            if (((*(signed char *)((a4 + 0x2))) == 2) && ((t0 = *(signed char *)((a4 + 0x4)), t0 == 1) || (t0 == 2))) {
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x4)) = *(struct mv3 *)(0xC339C90); }
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x10)) = *(struct mv3 *)(0xC339CA8); }
+            if (((*(signed char *)((a4 + 0x2))) == 2) &&
+                ((t0 = *(signed char *)((a4 + 0x4)), t0 == 1) || (t0 == 2))) {
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x4)) =
+                        *(struct mv3 *)(0xC339C90);
+                }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x10)) =
+                        *(struct mv3 *)(0xC339CA8);
+                }
                 (((struct o5C_float *)(a4))->v) = 1.0f;
-                if (((*(signed char *)((a4 + 0x2))) == 2) && ((t1 = *(signed char *)((a4 + 0x4)), t1 == 1) || (t1 == 2))) {
+                if (((*(signed char *)((a4 + 0x2))) == 2) &&
+                    ((t1 = *(signed char *)((a4 + 0x4)), t1 == 1) || (t1 == 2))) {
                     *(unsigned char *)((a4 + 0x3)) = a6;
                 }
             }
-            if (((*(signed char *)((a4 + 0x2))) == 3) && (t2 = *(signed char *)((a4 + 0x4)), t2 == 6)) {
+            if (((*(signed char *)((a4 + 0x2))) == 3) &&
+                (t2 = *(signed char *)((a4 + 0x4)), t2 == 6)) {
                 *(unsigned char *)((a4 + 0x3)) = a6;
             }
             if ((signed char)a6 == 2) {
                 *(unsigned int *)((a4 + 0x1C)) = 0x0;
             } else {
-                *(unsigned int *)((a4 + 0x1C)) = ((unsigned short)((unsigned short)(signed char)a6 * (unsigned short)0x72D0) + 0xC7E40C4);
+                *(unsigned int *)((a4 + 0x1C)) =
+                    ((unsigned short)((unsigned short)(signed char)a6 * (unsigned short)0x72D0) +
+                     0xC7E40C4);
             }
             t5 = (signed char)a6;
         }
@@ -55,7 +87,9 @@ int obj_set_mode_owner(int a4, int a5, int a6)
         if ((signed char)a6 == 2) {
             *(unsigned int *)((a4 + 0x1C)) = 0x0;
         } else {
-            *(unsigned int *)((a4 + 0x1C)) = ((unsigned short)((unsigned short)(signed char)a6 * (unsigned short)0x72D0) + 0xC7E40C4);
+            *(unsigned int *)((a4 + 0x1C)) =
+                ((unsigned short)((unsigned short)(signed char)a6 * (unsigned short)0x72D0) +
+                 0xC7E40C4);
         }
         t0 = (signed char)a6;
     }

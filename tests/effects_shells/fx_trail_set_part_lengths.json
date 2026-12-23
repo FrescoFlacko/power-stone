@@ -345,6 +345,18 @@
     "r6": "00000001",
     "fr4": 0.1
    }
+  },
+  {
+   "about": "directed: 12 new instructions from 0C0C8D0E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000000",
+    "r6": "00000001",
+    "fr4": "457A0000"
+   },
+   "poke": {
+    "0CA002E2": "a40c"
+   }
   }
  ],
  "holdout": [

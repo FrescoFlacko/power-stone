@@ -1,19 +1,58 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c048074-0c0485f8) */
 
 int obj_create(int, int, int, int);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o300_int { char p[0x300]; int v; };
-struct o308_uchar { char p[0x308]; unsigned char v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o300_int {
+    char p[0x300];
+    int v;
+};
+struct o308_uchar {
+    char p[0x308];
+    unsigned char v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int fx_tick_popup_marker(int, int);
 int obj_destroy(int);
 float math_cos_angle16(int);
@@ -22,9 +61,9 @@ float math_sin_angle16(int);
 int _modlu(void);
 int ui_sprite_queue_add(int, int, int, int, int, int);
 
-int FUN_0c048314(int a4, int a5);
+int fx_draw_sprites_hud_popup_marker(int a4, int a5);
 
-int fx_spawn_048074(int a4)
+int fx_spawn_hud_popup_marker(int a4)
 {
     int stk[1];
     register int t0;
@@ -60,7 +99,7 @@ int fx_spawn_048074(int a4)
     return t7;
 }
 
-int fx_tick_048074(int a4, float f4)
+int fx_tick_hud_popup_marker(int a4, float f4)
 {
     register int t0;
     register int t1;
@@ -71,7 +110,7 @@ int fx_tick_048074(int a4, float f4)
     if (t0 != 0) {
         if (t0 != 1) {
             if (t0 == 2) {
-                FUN_0c048314(a4, (0x308 + a4));
+                fx_draw_sprites_hud_popup_marker(a4, (0x308 + a4));
                 fx_tick_popup_marker(a4, (0x308 + a4));
                 t1 = *(signed char *)(((0x308 + a4) + 0x1));
                 if (t1 == 0) {
@@ -97,19 +136,27 @@ int fx_tick_048074(int a4, float f4)
                 *(unsigned int *)((t1 + 0x18)) = (((t0 << 8) << 2) << 1);
                 *(unsigned char *)((t1 + 0x1)) = 0xC;
                 u0 = math_cos_angle16((*(int *)((t1 + 0x18))));
-                (((struct o28_float *)(t1))->v) = (-((u0 * 160.0f) / (float)(*(signed char *)((t1 + 0x1)))));
-                (((struct o4_float *)(t1))->v) = (((((struct o20_float *)(a4))->v)) + ((u0 * 160.0f)));
+                (((struct o28_float *)(t1))->v) =
+                    (-((u0 * 160.0f) / (float)(*(signed char *)((t1 + 0x1)))));
+                (((struct o4_float *)(t1))->v) =
+                    (((((struct o20_float *)(a4))->v)) + ((u0 * 160.0f)));
                 u0 = math_sin_angle16((*(int *)((t1 + 0x18))));
-                (((struct o2C_float *)(t1))->v) = (-(((u0 * 480.0f) / 8.0f) / (float)(*(signed char *)((t1 + 0x1)))));
-                (((struct o8_float *)(t1))->v) = (((((struct o24_float *)(a4))->v)) + (((u0 * 480.0f) / 8.0f)));
+                (((struct o2C_float *)(t1))->v) =
+                    (-(((u0 * 480.0f) / 8.0f) / (float)(*(signed char *)((t1 + 0x1)))));
+                (((struct o8_float *)(t1))->v) =
+                    (((((struct o24_float *)(a4))->v)) + (((u0 * 480.0f) / 8.0f)));
                 (((struct oC_float *)(t1))->v) = ((((struct o28_float *)(a4))->v));
-                *(unsigned char *)((((*(signed char *)(((0x308 + a4) + 0x0))) + ((0x308 + a4) + 0x4)) + 0x0)) = 0x0;
-                *(unsigned char *)((((*(signed char *)(((0x308 + a4) + 0x0))) + ((0x308 + a4) + 0xC)) + 0x0)) = 0x2;
-                *(unsigned char *)(((0x308 + a4) + 0x1)) = ((*(signed char *)(((0x308 + a4) + 0x1))) + 0x1);
-                (((struct o308_uchar *)(a4))->v) = (((*(signed char *)(((0x308 + a4) + 0x0))) + 0x1) & 0x7);
+                *(unsigned char *)((
+                    ((*(signed char *)(((0x308 + a4) + 0x0))) + ((0x308 + a4) + 0x4)) + 0x0)) = 0x0;
+                *(unsigned char *)((
+                    ((*(signed char *)(((0x308 + a4) + 0x0))) + ((0x308 + a4) + 0xC)) + 0x0)) = 0x2;
+                *(unsigned char *)(((0x308 + a4) + 0x1)) =
+                    ((*(signed char *)(((0x308 + a4) + 0x1))) + 0x1);
+                (((struct o308_uchar *)(a4))->v) =
+                    (((*(signed char *)(((0x308 + a4) + 0x0))) + 0x1) & 0x7);
             }
         }
-        FUN_0c048314(a4, (0x308 + a4));
+        fx_draw_sprites_hud_popup_marker(a4, (0x308 + a4));
         fx_tick_popup_marker(a4, (0x308 + a4));
         t0 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
@@ -122,11 +169,14 @@ int fx_tick_048074(int a4, float f4)
         return t1;
     }
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-    (((struct o20_float *)(a4))->v) = (*(float *)((0xC14A920 + ((*(signed char *)((a4 + 0x3))) << 2))));
+    (((struct o20_float *)(a4))->v) =
+        (*(float *)((0xC14A920 + ((*(signed char *)((a4 + 0x3))) << 2))));
     (((struct o24_float *)(a4))->v) = 440.0f;
     if ((*(int *)0xC7F3020) != 0) {
         (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) - 16.0f);
-        (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + (((-((float)(*(signed char *)((a4 + 0x3))) * 32.0f))) + 16.0f));
+        (((struct o20_float *)(a4))->v) =
+            (((((struct o20_float *)(a4))->v)) +
+             (((-((float)(*(signed char *)((a4 + 0x3))) * 32.0f))) + 16.0f));
     }
     (((struct o28_float *)(a4))->v) = 7.0f;
     (((struct oEC_ushort *)(a4))->v) = 0x3C;
@@ -142,7 +192,7 @@ int fx_tick_048074(int a4, float f4)
     return (t0 + 0x1);
 }
 
-int FUN_0c048314(int a4, int a5)
+int fx_draw_sprites_hud_popup_marker(int a4, int a5)
 {
     int stk[17];
     register int t0;
@@ -210,7 +260,8 @@ int FUN_0c048314(int a4, int a5)
             *(float *)((((int)stk + 8) + t0)) = u27;
             *(unsigned int *)(((int)stk + 52)) = (*(int *)(((*(int *)(((int)stk + 8))) + 0x18)));
             t0 = (*(signed char *)(((*(int *)(((int)stk + 8))) + 0x1)));
-            t0 = ((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) + ((((int)0x0 > (int)t0)) ? 1u : 0u)));
+            t0 = ((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) +
+                        ((((int)0x0 > (int)t0)) ? 1u : 0u)));
             t0 = (t0 >> 1);
             u36 = ((-(float)t0) + 6.0f);
             t0 = 0x30;
@@ -226,7 +277,8 @@ int FUN_0c048314(int a4, int a5)
             t0 = (*(signed char *)((a4 + 0x3)));
             t43 = t0;
             *(int *)((int)stk + 0) = t43;
-            t0 = (ui_sprite_queue_add((((int)stk + 0) + 0xC), t1, 0x4, ((*(signed char *)((t4 + 0x0))) + 0x2), t43, 0x0));
+            t0 = (ui_sprite_queue_add((((int)stk + 0) + 0xC), t1, 0x4,
+                                      ((*(signed char *)((t4 + 0x0))) + 0x2), t43, 0x0));
             t46 = *(int *)(((int)stk + 8));
             t0 = (*(signed char *)((t46 + 0x1)));
             t0 = (t0 - 1);
@@ -246,7 +298,8 @@ int FUN_0c048314(int a4, int a5)
         t4 = (t4 + 0x1);
         t2 = (t2 + 0x1);
         t3 = (t3 + 0x1);
-        if ((int)t5 < (int)0x8) continue;
+        if ((int)t5 < (int)0x8)
+            continue;
         break;
     }
     return t0;

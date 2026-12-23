@@ -56,26 +56,26 @@ struct oA0_int { char p[0xA0]; int v; };
 struct oB4_int { char p[0xB4]; int v; };
 struct oB8_int { char p[0xB8]; int v; };
 struct oBC_int { char p[0xBC]; int v; };
-int fx_spawn_03d254(int, int);
-int fx_spawn_03d60c(int, int);
+int fx_spawn_kraken_spin_rings(int, int);
+int fx_spawn_kraken_spinners(int, int);
 int obj_destroy(int, int, int, int);
 int pl_get_hit_count_of_opponent(int);
 int obj_set_record_char(int, int);
-int FUN_0c0c58da(int);
-int FUN_0c0c5906(int, int);
+int fx_kraken_hook_has_hit_opponent(int);
+int fx_kraken_hook_start_retract(int, int);
 int math_atan2_angle16(float, float);
 float math_cos_angle16(int);
 float math_pow_float(float, float);
 float math_sin_angle16(int);
 extern int _quick_odd_mvn();
-extern int FUN_0c0f7e80();
+extern int kmiConvertUVnum();
 extern float _builtin_sqrtf(float);
 int thunk_math_mat_get_translate(int, int);
-float FUN_0c0c5920(int a4, int a5, int a6, int a7, float f4, float f5);
-int FUN_0c0f8180(int a4);
-int FUN_0c03a918(int a4, int a5, int a6);
+float fx_update_kraken_hook(int a4, int a5, int a6, int a7, float f4, float f5);
+int kmProcessVertexRenderState(int a4);
+int fx_ayame_state22_phase2(int a4, int a5, int a6);
 
-int FUN_0c0f8180(int a4)
+int kmProcessVertexRenderState(int a4)
 {
     int stk[8];
     register int t0;
@@ -391,9 +391,9 @@ int FUN_0c0f8180(int a4)
     }
     t202 = t186;
     if ((((*(int *)((a4 + 0x20))) >> 1) == 1) && (t192 = (((struct o6C_int *)(a4))->v), t192 != 0)) {
-        t195 = ((int (*)(int, int, int, int))(FUN_0c0f7e80))((*(int *)((((((struct o6C_int *)(a4))->v)) + 0xC))), 0x3, 0x1000, 0x14000000);
+        t195 = ((int (*)(int, int, int, int))(kmiConvertUVnum))((*(int *)((((((struct o6C_int *)(a4))->v)) + 0xC))), 0x3, 0x1000, 0x14000000);
         *(unsigned int *)(((int)stk + 0)) = ((t186 & 0xFFFFFFC7) | ((t195 << 2) << 1));
-        t202 = ((((t186 & 0xFFFFFFC7) | ((t195 << 2) << 1)) & 0xFFFFFFF8) | (((int (*)(int))(FUN_0c0f7e80))((*(int *)((((((struct o6C_int *)(a4))->v)) + 0x10))))));
+        t202 = ((((t186 & 0xFFFFFFC7) | ((t195 << 2) << 1)) & 0xFFFFFFF8) | (((int (*)(int))(kmiConvertUVnum))((*(int *)((((((struct o6C_int *)(a4))->v)) + 0x10))))));
     }
     if (((*(int *)((a4 + 0x20))) >> 1) != 1) {
     } else {

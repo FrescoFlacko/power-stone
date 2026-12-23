@@ -449,6 +449,18 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C054DA4",
+   "poke": {
+    "0C7F302D": "02"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C054DA8",
+   "poke": {
+    "0C7F302D": "03"
+   }
   }
  ],
  "holdout": [
@@ -901,6 +913,12 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C054DAC",
+   "poke": {
+    "0C7F302D": "04"
+   }
   }
  ]
 }

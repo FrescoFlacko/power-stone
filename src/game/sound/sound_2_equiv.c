@@ -1,27 +1,55 @@
 /* sound/BGM layer: ADX stream control bgm_play_* and snd_play_* table lookups (0c0a2eec-0c0a4030) */
 
-int FUN_0c0a3988(int a4, int a5, int a6, int a7);
-int FUN_0c0a3824(int a4, int a5, int a6, int a7);
-struct o719E_short { char p[0x719E]; short v; };
-struct o71D4_short { char p[0x71D4]; short v; };
+int pl_play_common_motion_voices(int a4, int a5, int a6, int a7);
+int pl_play_common_motion_sounds(int a4, int a5, int a6, int a7);
+struct o719E_short {
+    char p[0x719E];
+    short v;
+};
+struct o71D4_short {
+    char p[0x71D4];
+    short v;
+};
 int snd_send_command(int);
 int snd_send_port_command(int, int, int);
 int ADXT_StartFname(int, int);
 int ADXT_SetOutVol(int, int);
-struct o0_int { int v; };
-struct o4_int { char p[0x4]; int v; };
+struct o0_int {
+    int v;
+};
+struct o4_int {
+    char p[0x4];
+    int v;
+};
 int res_load_file_raw_c(int);
 int snd_bank_load(int, int);
 int snd_bank_unload(int);
 int ADXT_Stop(int);
 int ADXT_GetStat(int);
-struct o8_int { char p[0x8]; int v; };
-struct oC_int { char p[0xC]; int v; };
-struct o8_uint { char p[0x8]; unsigned int v; };
-struct oC_uint { char p[0xC]; unsigned int v; };
+struct o8_int {
+    char p[0x8];
+    int v;
+};
+struct oC_int {
+    char p[0xC];
+    int v;
+};
+struct o8_uint {
+    char p[0x8];
+    unsigned int v;
+};
+struct oC_uint {
+    char p[0xC];
+    unsigned int v;
+};
 int ADXT_GetOutVol(int);
-struct o0_uint { unsigned int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
 int snd_driver_upload(int, int);
 int snd_stream_setup(int, int, int);
 int ADXT_Create(int, int, int);
@@ -30,7 +58,7 @@ int ADXT_ClearErrCode(int);
 
 int snd_play_se(int a4);
 int snd_play_se_raw(int a4);
-int FUN_0c0a2f5c(void);
+int snd_stop_all_ports(void);
 int bgm_stop_streams(void);
 int snd_play_side_se(int a4, int a5);
 int snd_play_char_voice(int a4, int a5);
@@ -53,24 +81,25 @@ int snd_play_se_raw(int a4)
 void bgm_start_file(int a4, int a5)
 {
     if ((*(int *)((((a4 << 2) + 0xC494048) + 0x0))) != 0) {
-        ADXT_StartFname((*(int *)((((a4 << 2) + 0xC494048) + 0x0))), (*(int *)((a5 << 2) + 0xC180BD0)));
+        ADXT_StartFname((*(int *)((((a4 << 2) + 0xC494048) + 0x0))),
+                        (*(int *)((a5 << 2) + 0xC180BD0)));
         ADXT_SetOutVol((*(int *)((((a4 << 2) + 0xC494048) + 0x0))), (*(int *)0xC494058));
-    return;
+        return;
     }
 }
 
 int bgm_stop_all(void)
 {
-    FUN_0c0a2f5c();
+    snd_stop_all_ports();
     return bgm_stop_streams();
 }
 
-int FUN_0c0a2f5c(void)
+int snd_stop_all_ports(void)
 {
     return snd_send_port_command(0x0, 0x300A0, 0x0);
 }
 
-int FUN_0c0a2f66(int a4)
+int snd_stop_port(int a4)
 {
     int stk[1];
 
@@ -89,7 +118,7 @@ int bgm_stop_streams(void)
         t1 = ADXT_GetStat(t0);
         t0 = t1;
         if (t1 != 0) {
-                        t0 = (ADXT_Stop(*(int *)0xC494048));
+            t0 = (ADXT_Stop(*(int *)0xC494048));
         }
         t1 = t0;
     }
@@ -97,7 +126,7 @@ int bgm_stop_streams(void)
     if (t0 != 0) {
         t2 = ADXT_GetStat(t0);
         if (t2 != 0) {
-                        return ADXT_Stop(*(int *)0xC49404C);
+            return ADXT_Stop(*(int *)0xC49404C);
         }
         return t2;
     }
@@ -116,14 +145,14 @@ int bgm_stop_slot(int a4)
     if (t1 != 0) {
         t2 = ADXT_GetStat(t1);
         if (t2 != 0) {
-                        return ADXT_Stop(*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC494048)));
+            return ADXT_Stop(*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC494048)));
         }
         return t2;
     }
     return 0xC494048;
 }
 
-int FUN_0c0a3062(int a4)
+int snd_set_output_mode(int a4)
 {
     register int t0;
     register int t1;
@@ -148,13 +177,13 @@ int bgm_duck(void)
     if (t0 != 0) {
         (((struct o8_uint *)0xC494048)->v) = (ADXT_GetOutVol(((((struct o0_int *)0xC494048)->v))));
         ADXT_SetOutVol(((((struct o0_int *)0xC494048)->v)), 0xFFFFFC40);
-        FUN_0c0a2f5c();
+        snd_stop_all_ports();
     }
     t0 = ADXT_GetStat(((((struct o4_int *)0xC494048)->v)));
     if (t0 != 0) {
         (((struct oC_uint *)0xC494048)->v) = (ADXT_GetOutVol(((((struct o4_int *)0xC494048)->v))));
         ADXT_SetOutVol(((((struct o4_int *)0xC494048)->v)), 0xFFFFFC40);
-        return FUN_0c0a2f5c();
+        return snd_stop_all_ports();
     }
     return t0;
 }
@@ -169,7 +198,8 @@ int bgm_unduck(void)
     }
     t0 = ADXT_GetStat(((((struct o4_int *)0xC494048)->v)));
     if (t0 != 0) {
-        return ADXT_SetOutVol(((((struct o4_int *)0xC494048)->v)), ((((struct oC_int *)0xC494048)->v)));
+        return ADXT_SetOutVol(((((struct o4_int *)0xC494048)->v)),
+                              ((((struct oC_int *)0xC494048)->v)));
     }
     return t0;
 }
@@ -192,7 +222,7 @@ int snd_init_adx(void)
     return t9;
 }
 
-int FUN_0c0a3274(void)
+int snd_check_adx_errors(void)
 {
     register int t2;
     register int t3;
@@ -242,7 +272,7 @@ int FUN_0c0a3274(void)
     return t0;
 }
 
-int FUN_0c0a32dc(void)
+int res_load_select_sound_banks(void)
 {
     snd_bank_unload(0x4);
     snd_bank_unload(0x3);
@@ -251,12 +281,11 @@ int FUN_0c0a32dc(void)
     return (snd_bank_load(0xCC00000, 0x2));
 }
 
-void FUN_0c0a3304(void)
+void res_load_title_sound_noop(void)
 {
-    
 }
 
-int FUN_0c0a3308(int a4)
+int res_load_ending_sound_banks(int a4)
 {
     int stk[1];
 
@@ -288,14 +317,16 @@ void res_load_match_sound_banks(int obj, int arg1, int arg2)
     snd_bank_unload(0x2);
     tmp3 = *(signed char *)(((int)stack_args + 8));
     tmp6 = 0xC151BA8;
-    if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) && (tmp5 = *(signed char *)0xC7F2F10, tmp5 == 0)) {
+    if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) &&
+        (tmp5 = *(signed char *)0xC7F2F10, tmp5 == 0)) {
         tmp6 = 0xC151BD4;
     }
     res_load_file_raw_c((*(int *)(((tmp3 << 2) + tmp6))));
     snd_bank_load(0xCC00000, 0x2);
     tmp11 = *(signed char *)(((int)stack_args + 0));
     tmp14 = 0xC151BA8;
-    if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) && (tmp13 = *(signed char *)0xC7F2F10, tmp13 == 0)) {
+    if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) &&
+        (tmp13 = *(signed char *)0xC7F2F10, tmp13 == 0)) {
         tmp14 = 0xC151BD4;
     }
     res_load_file_raw_c((*(int *)(((tmp11 << 2) + tmp14))));
@@ -304,7 +335,7 @@ void res_load_match_sound_banks(int obj, int arg1, int arg2)
     snd_bank_load(0xCC00000, 0x4);
 }
 
-int FUN_0c0a3426(int a4)
+int res_load_sound_test_bank(int a4)
 {
     int stk[1];
 
@@ -316,12 +347,12 @@ int FUN_0c0a3426(int a4)
     return (snd_bank_load(0xCC00000, 0x2));
 }
 
-int FUN_0c0a375c(void)
+int snd_play_coin_se(void)
 {
     return snd_play_se_raw(0x1A9);
 }
 
-int FUN_0c0a3762(int a4, int a5)
+int snd_play_hit_se(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -331,14 +362,14 @@ int FUN_0c0a3762(int a4, int a5)
     t0 = *(signed char *)(((int)stk + 4));
     if ((int)(unsigned char)t0 <= (int)0xA) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
-        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151D04))) + (*(signed char *)(((int)stk + 0)))));
+        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151D04))) +
+                            (*(signed char *)(((int)stk + 0)))));
     }
     return (unsigned char)t0;
 }
 
-void FUN_0c0a3792(void)
+void snd_block_se_noop(void)
 {
-    
 }
 
 int snd_play_side_se(int a4, int a5)
@@ -349,9 +380,11 @@ int snd_play_side_se(int a4, int a5)
     *(unsigned char *)(((int)stk + 0)) = a4;
     *(unsigned char *)(((int)stk + 4)) = a5;
     t0 = *(signed char *)(((int)stk + 4));
-    if (((int)(unsigned char)t0 <= (int)0x4F) && (((int)(unsigned char)t0 < (int)0x37) || ((int)(unsigned char)t0 > (int)0x3F))) {
+    if (((int)(unsigned char)t0 <= (int)0x4F) &&
+        (((int)(unsigned char)t0 < (int)0x37) || ((int)(unsigned char)t0 > (int)0x3F))) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
-        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151D30))) + (*(signed char *)(((int)stk + 0)))));
+        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151D30))) +
+                            (*(signed char *)(((int)stk + 0)))));
     }
     return t0;
 }
@@ -362,8 +395,10 @@ int pl_play_side_se_at_frame(int a4, int a5, int a6)
 
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned char *)(((int)stk + 4)) = a6;
-    if ((unsigned short)((((struct o719E_short *)((*(int *)(((int)stk + 0)))))->v)) == (unsigned char)a5) {
-        return snd_play_side_se((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x3))), (*(signed char *)(((int)stk + 4))));
+    if ((unsigned short)((((struct o719E_short *)((*(int *)(((int)stk + 0)))))->v)) ==
+        (unsigned char)a5) {
+        return snd_play_side_se((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x3))),
+                                (*(signed char *)(((int)stk + 4))));
     }
     return 0x719E;
 }
@@ -378,9 +413,12 @@ int snd_play_char_voice(int a4, int a5)
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned char *)(((int)stk + 4)) = a5;
     t0 = *(signed char *)(((int)stk + 4));
-    if (((int)(unsigned char)t0 <= (int)0x3F) && (((int)(unsigned char)t0 < (int)0x20) || ((int)(unsigned char)t0 > (int)0x2F))) {
+    if (((int)(unsigned char)t0 <= (int)0x3F) &&
+        (((int)(unsigned char)t0 < (int)0x20) || ((int)(unsigned char)t0 > (int)0x2F))) {
         t2 = *(int *)(((int)stk + 0));
-        return snd_play_se((((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151E70))) + (((*(signed char *)((t2 + 0x4))) << 8) << 1)) + (*(signed char *)((t2 + 0x3)))));
+        return snd_play_se((((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC151E70))) +
+                             (((*(signed char *)((t2 + 0x4))) << 8) << 1)) +
+                            (*(signed char *)((t2 + 0x3)))));
     }
     return t0;
 }
@@ -400,7 +438,7 @@ int pl_play_voice_at_frame(int a4, int a5, int a6)
 }
 
 
-int FUN_0c0a3cb0(int a4, int a5)
+int snd_play_jump_se(int a4, int a5)
 {
     if ((signed char)a5 == 0) {
         return snd_play_se((((((struct o0_int *)0xC151D64)->v)) + (signed char)(a4 & 0x1)));
@@ -408,17 +446,26 @@ int FUN_0c0a3cb0(int a4, int a5)
     return snd_play_se((((((struct o8_int *)0xC151D64)->v)) + (signed char)(a4 & 0x1)));
 }
 
-int FUN_0c0a3cd6(int a4)
+int snd_play_high_jump_se(int a4)
 {
     snd_play_se(((*(int *)0xC151D6C) + (signed char)(a4 & 0x1)));
-    return snd_play_se((((*(int *)0xC151EB4) + (((*(signed char *)(((unsigned short)((unsigned short)(signed char)(a4 & 0x1) * (unsigned short)0x72D0) + 0xC7E40C8))) << 8) << 1)) + (signed char)(a4 & 0x1)));
+    return snd_play_se(
+        (((*(int *)0xC151EB4) +
+          (((*(signed char *)((
+                (unsigned short)((unsigned short)(signed char)(a4 & 0x1) * (unsigned short)0x72D0) +
+                0xC7E40C8)))
+            << 8)
+           << 1)) +
+         (signed char)(a4 & 0x1)));
 }
 
-int FUN_0c0a3d16(int a4)
+int snd_play_throw_start_se(int a4)
 {
     register int t9;
 
-    if ((*(signed char *)(((unsigned short)((unsigned short)(signed char)(a4 & 0x1) * (unsigned short)0x72D0) + 0xC7EB2B5))) == 0) {
+    if ((*(signed char *)((
+            (unsigned short)((unsigned short)(signed char)(a4 & 0x1) * (unsigned short)0x72D0) +
+            0xC7EB2B5))) == 0) {
         t9 = (((*(int *)0xC151D90) - (signed char)(a4 & 0x1)) + 0x1);
     } else {
         snd_play_se((((((struct o0_int *)0xC151DD8)->v)) + (signed char)(a4 & 0x1)));
@@ -427,7 +474,7 @@ int FUN_0c0a3d16(int a4)
     return snd_play_se(t9);
 }
 
-void FUN_0c0a3d5c(int a4, int a5)
+void snd_play_floor_impact_se(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -436,15 +483,19 @@ void FUN_0c0a3d5c(int a4, int a5)
     if ((int)(unsigned char)a5 <= (int)0x5) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
         t1 = *(signed char *)0xC7F3051;
-        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC151F70) + 0x0))) != 0xFFFFFF) {
-            snd_play_se(((*(signed char *)(((int)stk + 0))) + (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC151F70) + 0x0)))));
-    return;
+        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC151F70) + 0x0))) !=
+            0xFFFFFF) {
+            snd_play_se(
+                ((*(signed char *)(((int)stk + 0))) +
+                 (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC151F70) +
+                            0x0)))));
+            return;
         }
         return;
     }
 }
 
-void FUN_0c0a3dcc(int a4, int a5)
+void snd_play_floor_land_se(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -453,33 +504,45 @@ void FUN_0c0a3dcc(int a4, int a5)
     if ((int)(unsigned char)a5 <= (int)0x5) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
         t1 = *(signed char *)0xC7F3051;
-        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152078) + 0x0))) != 0xFFFFFF) {
-            snd_play_se(((*(signed char *)(((int)stk + 0))) + (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152078) + 0x0)))));
-    return;
+        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152078) + 0x0))) !=
+            0xFFFFFF) {
+            snd_play_se(
+                ((*(signed char *)(((int)stk + 0))) +
+                 (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152078) +
+                            0x0)))));
+            return;
         }
         return;
     }
 }
 
-void FUN_0c0a3e10(int a4, int a5, int a6)
+void snd_play_floor_footstep_se(int a4, int a5, int a6)
 {
     register int t0;
 
     if ((int)(unsigned char)a5 <= (int)0x5) {
         t0 = *(signed char *)0xC7F3051;
-        if ((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) + 0x0))) != 0xFFFFFF) {
+        if ((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) + 0x0))) !=
+            0xFFFFFF) {
             if ((signed char)a6 == 0) {
-                snd_play_se(((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) + 0x0))) + (signed char)(a4 & 0x1)));
-    return;
+                snd_play_se(
+                    ((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) +
+                                0x0))) +
+                     (signed char)(a4 & 0x1)));
+                return;
             }
-            snd_play_se((((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) + 0x0))) + (signed char)(a4 & 0x1)) + 0x10000));
-    return;
+            snd_play_se(
+                (((*(int *)(((((((t0 << 1) + (t0 << 2)) + (signed char)a5) << 2) + 0xC152180) +
+                             0x0))) +
+                  (signed char)(a4 & 0x1)) +
+                 0x10000));
+            return;
         }
         return;
     }
 }
 
-void FUN_0c0a3e64(int a4, int a5)
+void snd_play_floor_step_se(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -488,15 +551,19 @@ void FUN_0c0a3e64(int a4, int a5)
     if ((int)(unsigned char)a5 <= (int)0x5) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
         t1 = *(signed char *)0xC7F3051;
-        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152288) + 0x0))) != 0xFFFFFF) {
-            snd_play_se(((*(signed char *)(((int)stk + 0))) + (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152288) + 0x0)))));
-    return;
+        if ((*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152288) + 0x0))) !=
+            0xFFFFFF) {
+            snd_play_se(
+                ((*(signed char *)(((int)stk + 0))) +
+                 (*(int *)(((((((t1 << 1) + (t1 << 2)) + (signed char)a5) << 2) + 0xC152288) +
+                            0x0)))));
+            return;
         }
         return;
     }
 }
 
-int FUN_0c0a3ea8(int a4)
+int snd_play_wall_hit_se(int a4)
 {
     int stk[1];
     register int t0;
@@ -517,30 +584,33 @@ int snd_play_stage_obj_se(int a4, int a5, int a6)
     t0 = *(signed char *)(((int)stk + 4));
     if ((int)(unsigned char)t0 <= (int)0x8) {
         *(unsigned char *)(((int)stk + 0)) = ((*(signed char *)(((int)stk + 0))) & 0x1);
-        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC152390))) + (*(signed char *)(((int)stk + 0)))));
+        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 4))) << 2) + 0xC152390))) +
+                            (*(signed char *)(((int)stk + 0)))));
     }
     return (unsigned char)t0;
 }
 
-void FUN_0c0a3eec(int a4)
+void snd_play_ending_se(int a4)
 {
     int stk[1];
 
     *(unsigned char *)(((int)stk + 0)) = a4;
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0x13) {
-        snd_play_se((*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + 0xC1523B4))));
-    return;
+        snd_play_se(
+            (*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + 0xC1523B4))));
+        return;
     }
 }
 
-void FUN_0c0a3f0e(int a4)
+void snd_play_boss_event_se(int a4)
 {
     int stk[1];
 
     *(unsigned char *)(((int)stk + 0)) = a4;
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0x7) {
-        snd_play_se((*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + 0xC152404))));
-    return;
+        snd_play_se(
+            (*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + 0xC152404))));
+        return;
     }
 }
 
@@ -551,11 +621,11 @@ void snd_play_se_indexed(int a4)
     *(unsigned char *)(((int)stk + 0)) = a4;
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0x2D) {
         snd_play_se((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC152424))));
-    return;
+        return;
     }
 }
 
-void FUN_0c0a3f50(int a4)
+void snd_play_attract_demo_se(int a4)
 {
     int stk[1];
     register int t0;
@@ -564,37 +634,41 @@ void FUN_0c0a3f50(int a4)
     t0 = *(signed char *)(((int)stk + 0));
     if (((int)(unsigned char)t0 >= (int)0x3) && ((int)(unsigned char)t0 <= (int)0x7)) {
         snd_play_se((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC1524DC))));
-    return;
+        return;
     }
 }
 
 void snd_play_announcer(int a4, int a5)
 {
-    if ((int)(unsigned char)(((unsigned short)(a4 & 0x1) * (unsigned short)0xB) + a5) <= (int)0x18) {
-        snd_play_se((*(int *)((((unsigned char)(((unsigned short)(a4 & 0x1) * (unsigned short)0xB) + a5) << 2) + 0xC152500))));
-    return;
+    if ((int)(unsigned char)(((unsigned short)(a4 & 0x1) * (unsigned short)0xB) + a5) <=
+        (int)0x18) {
+        snd_play_se((*(int *)((
+            ((unsigned char)(((unsigned short)(a4 & 0x1) * (unsigned short)0xB) + a5) << 2) +
+            0xC152500))));
+        return;
     }
 }
 
-int FUN_0c0a3fa4(int a4, int a5)
+int snd_play_ending_voice(int a4, int a5)
 {
     int stk[2];
 
     *(unsigned char *)(((int)stk + 4)) = a4;
     *(unsigned char *)(((int)stk + 0)) = a5;
     if ((int)(*(signed char *)(((int)stk + 0))) <= (int)0xF) {
-        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC152564))) + ((*(signed char *)(((int)stk + 4))) << 8)));
+        return snd_play_se(((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC152564))) +
+                            ((*(signed char *)(((int)stk + 4))) << 8)));
     }
     return a4;
 }
 
-void FUN_0c0a3fce(int a4)
+void snd_play_test_inst(int a4)
 {
     int stk[1];
 
     *(unsigned char *)(((int)stk + 0)) = a4;
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0x27) {
         snd_play_se((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC1510B8))));
-    return;
+        return;
     }
 }

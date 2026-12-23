@@ -1,26 +1,79 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0be7dc-0c0bed78) */
 
-typedef struct { int x, y, z; } vec3_int;
+typedef struct {
+    int x, y, z;
+} vec3_int;
 extern char *obj_create(int, int, int, int);
 extern void obj_part_set_model(int shooter, char *b, int c);
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 
 void fx_spawn_four_particle_trail(char *shooter)
@@ -58,7 +111,8 @@ void fx_spawn_four_particle_trail(char *shooter)
     effect[11] = 0;
     tenth_f = 0.0999999940f;
 
-    obj_part_set_model(*(int *)(effect + 736), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), 4);
+    obj_part_set_model(*(int *)(effect + 736), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)),
+                       4);
     particle = (char *)*(int *)(effect + 736);
     *particle = 1;
     *(short *)(*(int *)(effect + 736) + 2) = 1055;
@@ -71,7 +125,8 @@ void fx_spawn_four_particle_trail(char *shooter)
     *(int *)(*(int *)(effect + 736) + 24) = 0;
     *(short *)(effect + 236) = 20;
 
-    obj_part_set_model(*(int *)(effect + 740), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), 5);
+    obj_part_set_model(*(int *)(effect + 740), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)),
+                       5);
     particle = (char *)*(int *)(effect + 740);
     *particle = 1;
     *(short *)(*(int *)(effect + 740) + 2) = 1055;
@@ -84,7 +139,8 @@ void fx_spawn_four_particle_trail(char *shooter)
     *(int *)(*(int *)(effect + 740) + 24) = 0;
     *(short *)(effect + 238) = 18;
 
-    obj_part_set_model(*(int *)(effect + 744), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), 6);
+    obj_part_set_model(*(int *)(effect + 744), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)),
+                       6);
     particle = (char *)*(int *)(effect + 744);
     *particle = 1;
     *(short *)(*(int *)(effect + 744) + 2) = 31;
@@ -97,7 +153,8 @@ void fx_spawn_four_particle_trail(char *shooter)
     *(int *)(*(int *)(effect + 744) + 24) = 0;
     *(short *)(effect + 240) = 1;
 
-    obj_part_set_model(*(int *)(effect + 748), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), 6);
+    obj_part_set_model(*(int *)(effect + 748), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)),
+                       6);
     particle = (char *)*(int *)(effect + 748);
     *particle = 1;
     *(short *)(*(int *)(effect + 748) + 2) = 31;
@@ -111,13 +168,13 @@ void fx_spawn_four_particle_trail(char *shooter)
     *(short *)(effect + 242) = 10;
 }
 
-int FUN_0c0bea16(int a4)
+int fx_update_four_particle_trail(int a4)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 == 1) {
         *(unsigned char *)((a4 + 0xF)) = 0xFFFFFFFF;
     }
@@ -227,11 +284,14 @@ int FUN_0c0bea16(int a4)
                 t1 = t0;
             } else {
                 t0 = (((struct o2EC_int *)(a4))->v);
-                (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + 0.0399999991f);
+                (((struct o1C_float *)(t0))->v) =
+                    (((((struct o1C_float *)(t0))->v)) + 0.0399999991f);
                 t0 = (((struct o2EC_int *)(a4))->v);
-                (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + 0.00999999978f);
+                (((struct o20_float *)(t0))->v) =
+                    (((((struct o20_float *)(t0))->v)) + 0.00999999978f);
                 t0 = (((struct o2EC_int *)(a4))->v);
-                (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 0.0399999991f);
+                (((struct o24_float *)(t0))->v) =
+                    (((((struct o24_float *)(t0))->v)) + 0.0399999991f);
                 t0 = (((struct o2EC_int *)(a4))->v);
                 *(unsigned int *)((t0 + 0x14)) = ((*(int *)((t0 + 0x14))) + 0x1000);
                 t0 = (((struct oF2_short *)(a4))->v);

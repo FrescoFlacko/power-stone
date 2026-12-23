@@ -1,8 +1,8 @@
 /* Straight-line functions with calls and guards (batch gen_fk): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c0fac00(int);
-int FUN_0c0fa6c0(int);
+int kmiAllocSysConfig(int);
+int kmiCopyDummyGlobalData(int);
 struct o0_int { int v; };
 struct o0_uchar { unsigned char v; };
 struct o0_uint { unsigned int v; };
@@ -55,20 +55,20 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct o28_int { char p[0x28]; int v; };
-int FUN_0c02f3a6(int, int);
-int fx_spawn_03c5c0(int, int);
-int FUN_0c0555c4(void);
+int ui_gauge_break_segment(int, int);
+int fx_spawn_rouge_shot_marker(int, int);
+int game_is_battle_active(void);
 int obj_destroy(int);
 int math_vec3_sub(int, int, int);
 float math_vec3_length(int);
-int FUN_0c0b13c8(int, int);
-int FUN_0c0b147c(int, int, int);
-int FUN_0c0b1508(int, int, int);
-int FUN_0c0b1536(int, int);
+int stage_gimmick_20_update_zone(int, int);
+int stage_gimmick_20_turn_to_target(int, int, int);
+int stage_gimmick_20_turn_step(int, int, int);
+int stage_gimmick_20_set_target_angle(int, int);
 int stage_gimmick_20_pick_random_point(int, int);
-extern float FUN_0c0b1652();
+extern float stage_gimmick_20_target_distance();
 int dbg_print_at(int, float, float);
-int FUN_0c0ce910(int, int);
+int testmode_draw_text_table_8px(int, int);
 int testmode_check_start_shot1(void);
 float math_cos_angle16(int);
 float math_rand_float(void);
@@ -76,15 +76,15 @@ float math_sin_angle16(int);
 int _divls(void);
 int _modls(void);
 int _modlu(void);
-int FUN_0c0f059e(int);
-int FUN_0c0f0cba(int, int);
+int gdfs_fix_root_parent(int);
+int gdFsGetDirInfoG(int, int);
 int gfx_set_frame_buffer_size(int, int, int);
-int FUN_0c0fa42e(int, int, int, int, int);
-int FUN_0c0fa540(int, int, int, int, int, int);
-int FUN_0c0fa8c0(int);
-int FUN_0c0fa966(int, int, int, int, int, int, int);
-int FUN_0c0ff1ac(int, int, int, int);
-int FUN_0c109440(int, int, int);
+int kmiChkActiveListType(int, int, int, int, int);
+int kmiGetPackOBPParam(int, int, int, int, int, int);
+int kmiGetNativeRegOBPSize(int);
+int kmiGetVertexBasePointer(int, int, int, int, int, int, int);
+int syChainAddHandler(int, int, int, int);
+int kmiTAallocEx(int, int, int);
 int kmi_set_system_config(int, ...);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
@@ -97,11 +97,11 @@ int gdFsWaitCompleteReq(int, int, int, int);
 int stage_gimmick_20_run(int a4, int a5, int a6, int a7, float f4);
 int testmode_input_test_screen(void);
 int ui_update_gauge(int a4, int a5, int a6, int a7, float f4, float f5);
-int FUN_0c0f05c8(int a4, int a5, int a6, int a7);
+int gdfs_mount(int a4, int a5, int a6, int a7);
 int fx_update_30(int a4);
-int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8);
+int kmCreateVertexBuffer(int a4, int a5, int a6, int a7, int a8);
 
-int FUN_0c0f05c8(int a4, int a5, int a6, int a7)
+int gdfs_mount(int a4, int a5, int a6, int a7)
 {
     int stk[9];
 
@@ -134,11 +134,11 @@ int FUN_0c0f05c8(int a4, int a5, int a6, int a7)
     v0_4 = (0xC7FE6AF);
     v0_5 = (0xC7FE6A0);
     if ((((((struct o0_int *)0xC346BDC)->v)) != 0)) goto L_C0F0626;
-    *(unsigned int *)((v0_2 + 0x0)) = (FUN_0c0ff1ac(0x900, 0xC0F0590, 0x50, (*(int *)((v0_0 + 0x0)))));
+    *(unsigned int *)((v0_2 + 0x0)) = (syChainAddHandler(0x900, 0xC0F0590, 0x50, (*(int *)((v0_0 + 0x0)))));
     L_C0F0626:;
     v0_2 = (0xC346BE0);
     if ((((((struct o4_int *)0xC346BDC)->v)) != 0)) goto L_C0F063C;
-    *(unsigned int *)((v0_2 + 0x0)) = (FUN_0c0ff1ac(0xA40, 0xC0F0576, 0x10, (*(int *)((v0_0 + 0x0)))));
+    *(unsigned int *)((v0_2 + 0x0)) = (syChainAddHandler(0xA40, 0xC0F0576, 0x10, (*(int *)((v0_0 + 0x0)))));
     L_C0F063C:;
     v0_6 = gdFsReopenHn((*(int *)(((*(int *)((v0_0 + 0x0))) + 0x14))), 0x0, 0x0, 0x0);
     v0_2 = (0xC0F1622);
@@ -251,7 +251,7 @@ int FUN_0c0f05c8(int a4, int a5, int a6, int a7)
     v0_4 = *(int *)((v0_2 + 0x0));
     v0_3 = (v0_4);
     if (((*(short *)((v0_4 + 0x0))) != 1)) goto L_C0F08A0;
-    v0_3 = (FUN_0c0f0cba((v0_3 + 0x8), (((int)stk + 4) + 0x14))) != 0;
+    v0_3 = (gdFsGetDirInfoG((v0_3 + 0x8), (((int)stk + 4) + 0x14))) != 0;
     if (v0_3) goto L_C0F0886;
     v0_3 = *(int *)(((int)stk + 24));
     *(unsigned int *)(((*(int *)((v0_2 + 0x0))) + 0x4)) = v0_3;
@@ -266,14 +266,14 @@ int FUN_0c0f05c8(int a4, int a5, int a6, int a7)
     if (((*(int *)(((*(int *)(((*(int *)((v0_0 + 0x0))) + 0x10))) + 0x0))) != 0)) goto L_C0F089A;
     goto L_C0F0894;
     L_C0F089A:;
-    FUN_0c0f059e((*(int *)(((*(int *)((v0_0 + 0x0))) + 0x10))));
+    gdfs_fix_root_parent((*(int *)(((*(int *)((v0_0 + 0x0))) + 0x10))));
     L_C0F08A0:;
     (((struct o38_ushort *)((*(int *)((v0_0 + 0x0)))))->v) = 0x1;
     v0_4 = (v0_1);
     goto L_C0F08AA;
 }
 
-int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
+int kmCreateVertexBuffer(int a4, int a5, int a6, int a7, int a8)
 {
     int stk[26];
     register int t12;
@@ -340,11 +340,11 @@ int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
         t144 = 0x0;
         if ((t12 | 0x100) == 0xB00) {
             (((struct o0_uint *)0xC3471D0)->v) = 0x80000000;
-            t144 = (FUN_0c0fac00(((((struct o0_int *)0xC803DCC)->v))));
+            t144 = (kmiAllocSysConfig(((((struct o0_int *)0xC803DCC)->v))));
         }
     } else {
         *(int *)((int)stk + 12) = 0x0;
-        *(unsigned int *)(((int)stk + 28)) = (FUN_0c0fa42e((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 20))), (*(int *)(((int)stk + 24))), a8, 0x0));
+        *(unsigned int *)(((int)stk + 28)) = (kmiChkActiveListType((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 20))), (*(int *)(((int)stk + 24))), a8, 0x0));
         *(unsigned int *)((a4 + 0x10)) = ((((struct o10_int *)0xC817410)->v));
         (((struct o4_uint *)0xC3471D0)->v) = 0x0;
         t30 = 0xC803E60;
@@ -361,9 +361,9 @@ int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
         }
         *(int *)((int)stk + 12) = 0x0;
         *(int *)((int)stk + 8) = 0x0;
-        t35 = FUN_0c0fa540((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 20))), (*(int *)(((int)stk + 24))), a8, 0x0, 0x0);
+        t35 = kmiGetPackOBPParam((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 20))), (*(int *)(((int)stk + 24))), a8, 0x0, 0x0);
         *(unsigned int *)(((int)stk + 32)) = t35;
-        FUN_0c0fa8c0(t35);
+        kmiGetNativeRegOBPSize(t35);
         t37 = *(int *)(((int)stk + 16));
         t38 = *(int *)(((int)stk + 20));
         t39 = *(int *)(((int)stk + 24));
@@ -417,7 +417,7 @@ int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
         t73 = (*(int *)(((int)stk + 28)));
         *(int *)((int)stk + 8) = t73;
         *(int *)((int)stk + 4) = 0x0;
-        t77 = FUN_0c0fa966((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 24))), (*(int *)(((int)stk + 20))), t67, 0x0, t73, t71);
+        t77 = kmiGetVertexBasePointer((*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 24))), (*(int *)(((int)stk + 20))), t67, 0x0, t73, t71);
         t136 = t77;
         if (t77 == 0) {
             gfx_set_frame_buffer_size(0xFF, ((((struct o18_int *)0xC803D78)->v)), ((((struct o24_int *)0xC803D78)->v)));
@@ -430,7 +430,7 @@ int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
             if ((unsigned int)((((struct o4_int *)0xC803DCC)->v)) > (unsigned int)((-t84) + 0x200000)) {
                 (((struct o4_uint *)0xC803DCC)->v) = ((-t84) + 0x200000);
             }
-            t88 = FUN_0c109440(((((struct o4_int *)0xC803DCC)->v)), 0xC803E58, 0xC803E5C);
+            t88 = kmiTAallocEx(((((struct o4_int *)0xC803DCC)->v)), 0xC803E58, 0xC803E5C);
             if (t88 == 0) {
                 (((struct o0_uint *)0xC817410)->v) = ((((struct o4_int *)0xC803DCC)->v));
                 *(int *)((int)stk + 12) = 0x0;
@@ -478,7 +478,7 @@ int FUN_0c0f94a0(int a4, int a5, int a6, int a7, int a8)
                         }
                     }
                 }
-                FUN_0c0fa6c0(t69);
+                kmiCopyDummyGlobalData(t69);
                 t117 = 0x0;
                 t118 = 0x0;
                 for (;;) {

@@ -207,6 +207,25 @@
     }
    ],
    "steps": 2000000
+  },
+  {
+   "about": "directed: 205 new instructions from 0C0B0E2C",
+   "poke": {
+    "0CA102E2": "a20c",
+    "0CA102E6": "a30c",
+    "0CA102EA": "a40c",
+    "0CA102EE": "a50c",
+    "0CA102F2": "a60c",
+    "0CA102F6": "a70c",
+    "0CA102FA": "a80c",
+    "0CA102FE": "a90c",
+    "0CA10302": "aa0c"
+   },
+   "calls": [
+    {
+     "r0": "0CA10000"
+    }
+   ]
   }
  ],
  "holdout": [

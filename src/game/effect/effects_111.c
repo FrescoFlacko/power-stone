@@ -3,22 +3,52 @@ int obj_part_set_model(int, int, int);
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 float math_rand_float(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEE_short { char p[0xEE]; short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
 int obj_destroy(int, int, int, int);
-int FUN_0c06231c(int, int, int);
-struct oC_float { char p[0xC]; float v; };
+int obj_part_change_model(int, int, int);
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 
 
 int fx_spawn_item_sparkle(int a4)
@@ -39,7 +69,12 @@ int fx_spawn_item_sparkle(int a4)
         *(unsigned short *)((t0 + 0x6)) = 0x29;
         *(unsigned char *)((t0 + 0x5)) = 0x1;
         *(unsigned int *)((t0 + 0x10)) = 0xC047FDE;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4);
+        }
         u0 = math_rand_float();
         u1 = (u0 * 255.0f);
         if (!(2.14748365e+09f > (u0 * 255.0f))) {
@@ -80,14 +115,26 @@ int fx_spawn_item_sparkle(int a4)
         u1 = u1 + 10.0f * ((u0 + 1.0f));
         (((struct o28_float *)(t0))->v) = (((((struct o28_float *)(t0))->v)) + u1);
         (((struct o118_uint *)(t0))->v) = 0x0;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC14A910); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC14A910);
+        }
         u0 = math_rand_float();
         u1 = (u0 * 255.0f);
         if (!(2.14748365e+09f > (u0 * 255.0f))) {
             u1 = (((u0 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
         }
-        *(unsigned int *)((t0 + 0x34)) = (((((((int)((unsigned int)(int)u1 % (unsigned int)0x4)) << 8) << 2) << 2) << 2) & 0xFFFF);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC14A904); }
+        *(unsigned int *)((t0 + 0x34)) =
+            (((((((int)((unsigned int)(int)u1 % (unsigned int)0x4)) << 8) << 2) << 2) << 2) &
+             0xFFFF);
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC14A904);
+        }
         *(unsigned int *)((t0 + 0x1C)) = 0x0;
         (((struct oEC_ushort *)(t0))->v) = 0x4;
         (((struct oEE_ushort *)(t0))->v) = 0x0;
@@ -128,7 +175,8 @@ int fx_tick_item_sparkle(int a4, int a5, int a6, int a7)
             return 0x0;
         }
         (((struct oEC_ushort *)(a4))->v) = 0x4;
-        return FUN_0c06231c(((((struct o2E0_int *)(a4))->v)), ((int)g_res_kyoutsuu), ((*(signed char *)((a4 + 0xEE))) - 128));
+        return obj_part_change_model(((((struct o2E0_int *)(a4))->v)), ((int)g_res_kyoutsuu),
+                            ((*(signed char *)((a4 + 0xEE))) - 128));
     }
     return 0xEC;
 }

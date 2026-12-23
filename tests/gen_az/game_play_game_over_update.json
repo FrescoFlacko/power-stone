@@ -1061,6 +1061,23 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 32 new instructions from 0C0D5032",
+   "poke": {
+    "0C7F2EE6": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C0D50B2",
+   "poke": {
+    "0C7F2EE6": "01"
+   }
   }
  ],
  "holdout": [
@@ -2125,6 +2142,13 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0D5060",
+   "poke": {
+    "0C33F6B8": "01",
+    "0C7F2EE6": "01"
+   }
   }
  ]
 }

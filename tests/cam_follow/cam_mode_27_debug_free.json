@@ -949,6 +949,15 @@
      "r0": "0"
     }
    ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0DAEF4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C361C34": "20"
+   }
   }
  ],
  "holdout": [
@@ -1176,6 +1185,25 @@
      "r0": "0"
     }
    ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0DAEA8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C361C34": "80"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0DAF2E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C361C34": "04",
+    "0CA00004": "01"
+   }
   }
  ]
 }

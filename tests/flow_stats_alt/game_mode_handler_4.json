@@ -41,7 +41,23 @@
     }
    ],
    "steps": 2000000
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0540E8",
+   "poke": {
+    "0C7F302D": "01"
+   }
   }
  ],
- "holdout": []
+ "holdout": [
+  {
+   "about": "directed: 2 new instructions from 0C0540EC",
+   "poke": {
+    "0C7F302D": "02"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0540E4"
+  }
+ ]
 }

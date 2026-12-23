@@ -145,6 +145,14 @@
     "0C439DDC": "00000000",
     "0C439DE0": "00000000"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0629DC",
+   "poke": {
+    "0C439DCE": "810c",
+    "0C439DD5": "01",
+    "0C810000": "01"
+   }
   }
  ]
 }

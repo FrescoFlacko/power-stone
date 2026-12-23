@@ -1,0 +1,37 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 40 new instructions from 0C107F5E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 7 new instructions from 0C107F86",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000001",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  }
+ ]
+}

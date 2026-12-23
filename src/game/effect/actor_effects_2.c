@@ -1,6 +1,8 @@
 /* actor objects: reset/update routines sharing the entity header (counter byte 8, rotation 44..52, velocity 56..64); exact class not identified (0c05dd00-0c05e20c) */
 
-typedef struct { int x, y, z; } Vec12;
+typedef struct {
+    int x, y, z;
+} Vec12;
 typedef struct {
     char pad_00[8];
     char counter;
@@ -17,22 +19,40 @@ typedef struct {
     char flag_262;
     char flag_263;
 } PoolObj;
-struct o71CC_uint { char p[0x71CC]; unsigned int v; };
-int FUN_0c05deec(int);
-int FUN_0c05df96(void);
+struct o71CC_uint {
+    char p[0x71CC];
+    unsigned int v;
+};
+int item_kind12_held_init(int);
+int item_kind12_held_noop(void);
 int obj_set_mode_owner(int, int, int);
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int item_init_hold_pose(int);
 int fx_spawn_06(int);
-struct o20_float { char p[0x20]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 
-int FUN_0c05e01e(int a4);
-int FUN_0c05e06e(int a4, float f4);
+int item_kind12_use_init(int a4);
+int item_kind12_use_stretch(int a4, float f4);
 
-void FUN_0c05dd00(PoolObj *obj)
+void item_kind12_free_init(PoolObj *obj)
 {
     obj->counter = obj->counter + 1;
     obj->half_238 = 0;
@@ -44,7 +64,7 @@ void FUN_0c05dd00(PoolObj *obj)
     obj->flag_263 = 0;
 }
 
-int FUN_0c05dea2(int a4)
+int item_kind12_tick_held(int a4)
 {
     register int t0;
     register int t4;
@@ -57,16 +77,16 @@ int FUN_0c05dea2(int a4)
     if (t4 != 0) {
         if (t4 != 1) {
         } else {
-            FUN_0c05df96();
+            item_kind12_held_noop();
         }
     } else {
-        FUN_0c05deec(a4);
+        item_kind12_held_init(a4);
     }
     (((struct o71CC_uint *)(t0))->v) = a4;
     return 0x71CC;
 }
 
-int FUN_0c05dfd4(int a4, float f4)
+int item_kind12_tick_use(int a4, float f4)
 {
     register int t0;
     register int t4;
@@ -79,16 +99,16 @@ int FUN_0c05dfd4(int a4, float f4)
     if (t4 != 0) {
         if (t4 != 1) {
         } else {
-            FUN_0c05e06e(a4, f4);
+            item_kind12_use_stretch(a4, f4);
         }
     } else {
-        FUN_0c05e01e(a4);
+        item_kind12_use_init(a4);
     }
     (((struct o71CC_uint *)(t0))->v) = a4;
     return 0x71CC;
 }
 
-int FUN_0c05e01e(int a4)
+int item_kind12_use_init(int a4)
 {
     register int t1;
 
@@ -98,11 +118,12 @@ int FUN_0c05e01e(int a4)
     *(unsigned char *)((a4 + 0x3)) = (*(signed char *)((t1 + 0x3)));
     (((struct oEC_ushort *)(a4))->v) = 0x0;
     item_init_hold_pose(a4);
-    (((struct o118_uint *)(a4))->v) = (((short)((short)(*(signed char *)((t1 + 0x71F1))) * (short)0xDC0) + (0x300 + t1)) + 0x580);
+    (((struct o118_uint *)(a4))->v) =
+        (((short)((short)(*(signed char *)((t1 + 0x71F1))) * (short)0xDC0) + (0x300 + t1)) + 0x580);
     return fx_spawn_06(t1);
 }
 
-int FUN_0c05e06e(int a4, float f4)
+int item_kind12_use_stretch(int a4, float f4)
 {
     register int t0;
     register int t2;

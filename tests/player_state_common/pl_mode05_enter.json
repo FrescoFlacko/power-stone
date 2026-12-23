@@ -899,6 +899,15 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 50 new instructions from 0C063CD2",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA071BC": "02"
+   }
   }
  ],
  "holdout": [

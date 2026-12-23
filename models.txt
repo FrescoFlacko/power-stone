@@ -22,7 +22,7 @@
 # Falcon (P00.MDL, base form; the character ids follow the sound-bank order: 0 Falcon, 1 Ryoma, 2 Wang-Tang-Tang, 3 Jack, 4 Gunrock, 5 Garuda, 6 Ayame, 7 Rouge, 8 Kraken, 9 and 10 Valgas), in bind pose. The loader's record at 0C34BBA0 holds the offsets of the parts in the file (word 0, 19 of them), the 19 bone
 # offsets (word 10) and the second group of parts with their offsets (word 11) and links (word 14, a byte pair each: the second is the bone it hangs
 # from); words 1-4 of the record are the models the setup hangs on bones 4 (head, 2 variants), 8 and 12 (hands, 4 variants each), the first of each is placed;
-# the parents of the 19 bones are the table at 0C14E3D4 (FUN_0c0624ea, character setup: 128 marks the root).
+# the parents of the 19 bones are the table at 0C14E3D4 (pl_init_model_parts, character setup: 128 marks the root).
 fileparts Character_00_form_0 0x00 file=P00.MDL models=C347720:19 bones=C347820 parents=C14E3D4:128 extra=C3477B8:3:C347904:C34794C attach=C3477D0:1:4 attach=C3477E0:1:8 attach=C347800:1:12 mot=P00_MOT.MDT
 fileparts Character_00_form_1 0x00 file=P01.MDL models=C347954:19 bones=C347A54 parents=C14E3D4:128 extra=C3479EC:3:C347B38:C347B80 attach=C347A04:1:4 attach=C347A14:1:8 attach=C347A34:1:12 mot=P00_MOT.MDT
 fileparts Character_01_form_0 0x01 file=P10.MDL models=C347B88:19 bones=C347D00 parents=C14E3D4:128 extra=C347C20:18:C347DE4:C347F94 attach=C347CB0:1:4 attach=C347CC0:1:8 attach=C347CE0:1:12 mot=P10_MOT.MDT

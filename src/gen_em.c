@@ -9,12 +9,12 @@ struct o208_int { char p[0x208]; int v; };
 struct o2690_uint { char p[0x2690]; unsigned int v; };
 struct o4_int { char p[0x4]; int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
-int FUN_0c0eedf0(int, int);
-int FUN_0c0eee64(int, int, int, int, float, float, float, float, float, float, float, float);
-int FUN_0c115416(int, int);
-int FUN_0c1155ac(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
+int longjmp(int, int);
+int setjmp(int, int, int, int, float, float, float, float, float, float, float, float);
+int bu_fiber_free_slot(int, int);
+int buFbrExecFiberServer(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
 
-int FUN_0c1155ac(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11)
+int buFbrExecFiberServer(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11)
 {
     register int t0;
     register int t1;
@@ -25,7 +25,7 @@ int FUN_0c1155ac(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     t0 = _builtin_get_fpscr();
     _builtin_set_fpscr(0x40001);
     (((struct o0_uint *)0xC857C80)->v) = a4;
-    FUN_0c0eee64((a4 + 0x4), a5, a6, a7, f4, f5, f6, f7, f8, f9, f10, f11);
+    setjmp((a4 + 0x4), a5, a6, a7, f4, f5, f6, f7, f8, f9, f10, f11);
     t1 = 0x0;
     t2 = (0x210 + a4);
     for (;;) {
@@ -38,12 +38,12 @@ int FUN_0c1155ac(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
         case 0:
             break;
         case 3:
-            FUN_0c115416(a4, t2);
+            bu_fiber_free_slot(a4, t2);
             break;
         case 1:
             t3 = (*(int *)((t2 + 0x14)));
             if ((unsigned int)t3 <= (unsigned int)((((struct o204_int *)(a4))->v))) {
-                FUN_0c0eedf0((t2 + 0x18), 0x1);
+                longjmp((t2 + 0x18), 0x1);
             }
             break;
         case 2:

@@ -665,6 +665,16 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C0DD284",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0CA00000": "01"
+   }
   }
  ],
  "holdout": [
@@ -1333,6 +1343,13 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C0DD272",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   }
   }
  ]
 }

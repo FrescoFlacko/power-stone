@@ -3,6 +3,23 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 7 new instructions from 0C111A24",
+   "poke": {
+    "0C843926": "b40c",
+    "0CB410F6": "b50c",
+    "0CB50018": "01"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "00400000"
+    },
+    {
+     "r0": "000186A1"
+    }
+   ]
   }
  ],
  "holdout": [

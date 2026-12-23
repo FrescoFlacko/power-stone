@@ -5,7 +5,7 @@ extern signed char g_2f11;
 extern unsigned char g_player_win_records[];
 extern unsigned char t1_e138[];
 extern unsigned char t2_e180[];
-void FUN_0c05986c(void)
+void game_clamp_cpu_level_raise(void)
 {
     unsigned char *p = g_game_state;
     unsigned char v = p[69];

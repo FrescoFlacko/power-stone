@@ -1,0 +1,114 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 31 new instructions from 0C018CFA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C3622EC": "01",
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c"
+   }
+  },
+  {
+   "about": "directed: 13 new instructions from 0C018D82",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C3622EC": "0606",
+    "0CA002E2": "a30c",
+    "0CA002E6": "a40c",
+    "0CA002EA": "a50c",
+    "0CA002EE": "a60c",
+    "0CA002F2": "a70c",
+    "0CA002F6": "a80c",
+    "0CA002FA": "a20c"
+   }
+  },
+  {
+   "about": "directed: 9 new instructions from 0C018E68",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000E": "ff",
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 31 new instructions from 0C018D3E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "02",
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C018E8E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C018D46",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "ff",
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c"
+   }
+  }
+ ]
+}

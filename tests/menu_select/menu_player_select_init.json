@@ -3,12 +3,24 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0A44A2",
+   "poke": {
+    "0C7F301C": "01"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0A4500",
+   "poke": {
+    "0C7F4751": "01"
+   }
   }
  ]
 }

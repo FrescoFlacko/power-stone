@@ -1,4 +1,4 @@
-int FUN_0c0eb0c0(int, int, int);
+int nl_palette_store_entries(int, int, int);
 /* Straight-line functions with calls and guards (batch gen_dg): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
@@ -59,7 +59,7 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF8_int { char p[0xF8]; int v; };
-int FUN_0c0210f4(int, int, int);
+int hit_load_part_cylinder_world(int, int, int);
 int hit_find_part_entry(int, int, int, int);
 int ui_sprite_queue_add(int, int, int, int, int, int);
 int ui_hud_enabled(void);
@@ -67,7 +67,7 @@ int fx_spawn_spark_rings(int, int, float, float);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int, float);
 int ai_angle_to_pad_dir(int);
-int FUN_0c0555c4(void);
+int game_is_battle_active(void);
 int obj_destroy(int, int, int, int);
 int pl_wangtang_mode11_phase0(int);
 int pl_wangtang_mode11_phase1(int);
@@ -75,12 +75,12 @@ int pl_wangtang_wait_anim_end_b(int);
 int pl_state34_phase0(int);
 int pl_state34_phase1(int);
 int pl_state34_phase2(int);
-int FUN_0c0967a0(int);
+int pl_state34_shift_off_object(int);
 int pl_stick_dir_angle(int);
 int pl_try_start_basic_attack(int);
 int pl_button_jump_pressed(int);
-int FUN_0c0a00e4(int);
-int FUN_0c0a022e(int, float);
+int pl_can_enter_state39_hang(int);
+int pl_snap_to_climb_obj_kind1(int, float);
 int obj_set_record(int, int);
 int pl_change_state(int, int, int, int);
 int snd_play_stage_obj_se(int, int, int);
@@ -91,22 +91,22 @@ float math_sin_angle16(int);
 int _modlu(int);
 int _quick_odd_mvn(int, int, int, int);
 int res_texture_slot_tick_release(int);
-int FUN_0c0eae20(int, int);
-int FUN_0c0eaef0(int, int);
+int nl_palette_find_free_blocks(int, int);
+int nl_palette_mark_blocks_used(int, int);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlaneSetPCW(int, int, int);
 int pl_state34_update(int a4);
 int kmiProcessVertex_02(int a4);
-int fx_tick_039424(int a4, int a5, int a6, int a7);
+int fx_tick_ayame_part_chain(int a4, int a5, int a6, int a7);
 float pl_opponent_dist_to_body_sphere(int a4, float f4);
 float ai_op66(int a4, float f4);
 int ending_obj_update_t06(int a4, int a5, int a6);
 int ai_op73_set_goal_by_side(int a4);
 int stage_gimmick_24_update_b(int a4, int a5, int a6, int a7);
 int pl_wangtang_mode11_update(int a4);
-int FUN_0c08e704(int a4, int a5, int a6, int a7);
-int FUN_0c048314(int a4, int a5);
-int fx_tick_049b7c(int a4, int a5, int a6, int a7);
+int pl_hitreact_resolve_reaction_id(int a4, int a5, int a6, int a7);
+int fx_draw_sprites_hud_popup_marker(int a4, int a5);
+int fx_tick_hud_enable_mover(int a4, int a5, int a6, int a7);
 int nl_material_set_palette(int a4, int a5, int a6, int a7);
 
 int kmiProcessVertex_02(int a4)
@@ -154,8 +154,8 @@ int kmiProcessVertex_02(int a4)
 
 /* A material's palette: a5 is a texture list, a6 the material (offset by *0x0C7FD490). When the material's texture is
    palettised (format 5 or 6 in TCW bits 27-29), the old palette's slot is released and palette a7 is taken: its CLUT
-   bank is reused when already resident (reference count up), else allocated and loaded (FUN_0c0eae20, FUN_0c0eaef0,
-   FUN_0c0eb0c0); the bank goes into TCW bits 21-26. Returns the palette the material had; -1 with no list. */
+   bank is reused when already resident (reference count up), else allocated and loaded (nl_palette_find_free_blocks, nl_palette_mark_blocks_used,
+   nl_palette_store_entries); the bank goes into TCW bits 21-26. Returns the palette the material had; -1 with no list. */
 int nl_material_set_palette(int a4, int a5, int a6, int a7)
 {
     int stk[15];
@@ -214,12 +214,12 @@ int nl_material_set_palette(int a4, int a5, int a6, int a7)
                     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x4)) = 0x1;
                     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x6)) = (*(short *)(((int)stk + 28)));
                     *(unsigned int *)(((int)stk + 0)) = (*(int *)(((*(int *)(((int)stk + 8))) + 0x8)));
-                    t51 = FUN_0c0eae20((*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (*(int *)(((int)stk + 0))));
+                    t51 = nl_palette_find_free_blocks((*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (*(int *)(((int)stk + 0))));
                     *(unsigned int *)(((int)stk + 4)) = t51;
                     if ((int)t51 >= 0) {
                         *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x0)) = (*(int *)(((int)stk + 4)));
-                        FUN_0c0eaef0((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 0))));
-                        FUN_0c0eb0c0((((*(int *)(((int)stk + 4))) << 2) << 2), (*(int *)(((*(int *)(((int)stk + 8))) + 0x4))), (*(int *)(((int)stk + 0))));
+                        nl_palette_mark_blocks_used((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 0))));
+                        nl_palette_store_entries((((*(int *)(((int)stk + 4))) << 2) << 2), (*(int *)(((*(int *)(((int)stk + 8))) + 0x4))), (*(int *)(((int)stk + 0))));
                     } else {
                         *(unsigned int *)(((int)stk + 4)) = 0x0;
                     }

@@ -2,9 +2,14 @@
 
 /* named globals (symbols.txt) */
 extern char g_cam_split_flag[];
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-int FUN_0c0555c4(void);
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+int game_is_battle_active(void);
 int item_create(int, int);
 int item_director_count_free_slots(void);
 int item_director_pick_spot(void);
@@ -15,16 +20,22 @@ int item_director_phase1(void);
 int item_director_phase2(void);
 int item_director_phase3(void);
 int item_director_phase4(void);
-int FUN_0c0ccb60(void);
-struct o118_int { char p[0x118]; int v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-float FUN_0c02649a(int, int);
+int item_director_get_camera_zone(void);
+struct o118_int {
+    char p[0x118];
+    int v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+float hit_get_body_top_or_bottom(int, int);
 int _divls(void);
 int _modls(void);
 int _quick_odd_mvn(int, int, int, int, float, float, float, float, float, float, float);
 int _slow_mvn(int);
 
-int FUN_0c0ccbca(void);
+int item_director_update_spot_order(void);
 
 int item_director_tick(void)
 {
@@ -33,11 +44,11 @@ int item_director_tick(void)
     register int t2;
     register int t3;
 
-    t1 = FUN_0c0555c4();
+    t1 = game_is_battle_active();
     t2 = t1;
     if (t1 != 0) {
         if ((*(signed char *)g_cam_split_flag) == 0) {
-            FUN_0c0ccbca();
+            item_director_update_spot_order();
         }
         if (((*(signed char *)0xC7E40C8) == 10) && (t0 = *(signed char *)0xC7EB398, t0 == 10)) {
             t1 = t0;
@@ -86,14 +97,14 @@ int item_director_tick(void)
     return t2;
 }
 
-int FUN_0c0ccbca(void)
+int item_director_update_spot_order(void)
 {
     register int t1;
     register int t2;
     register int t3;
     register int t4;
 
-    *(unsigned char *)0xC7F2945 = (FUN_0c0ccb60());
+    *(unsigned char *)0xC7F2945 = (item_director_get_camera_zone());
     t1 = 0x0;
     for (;;) {
         t2 = *(signed char *)0xC7F2945;
@@ -108,7 +119,8 @@ int FUN_0c0ccbca(void)
     return ((t2 << 2) + 0xC33D08C);
 }
 
-float FUN_0c0ccc98(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10)
+float item_update_target_markers(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8,
+                   float f9, float f10)
 {
     int stk[6];
 
@@ -141,102 +153,134 @@ float FUN_0c0ccc98(int a4, int a5, int a6, int a7, float f4, float f5, float f6,
     v0_5 = (0xC7E407C);
     v0_3 = (0xC02649A);
     v0_3 = (0x1);
-    L_C0CCE76:;
-    if (((int)v0_1 >= (int)0x2)) goto L_C0CCE80;
+L_C0CCE76:;
+    if (((int)v0_1 >= (int)0x2))
+        goto L_C0CCE80;
     *(unsigned char *)(((*(int *)((((0x2E0 + v0_0) + (v0_1 << 2)) + 0x0))) + 0x0)) = 0x0;
     *(unsigned int *)((v0_2 + (v0_1 << 2))) = (*(int *)(((*(int *)(((int)stk + 8))) + 0x0)));
     v0_7 = ((v0_1 << 2));
     v0_6 = (((v0_1 << 2) + v0_2));
     v0_4 = ((v0_1 << 2));
-    L_C0CCDBC:;
-    if (!(((*(int *)((v0_6 + 0x0))) != 0))) goto L_C0CCDC2;
+L_C0CCDBC:;
+    if (!(((*(int *)((v0_6 + 0x0))) != 0)))
+        goto L_C0CCDC2;
     v0_5 = *(int *)((v0_6 + 0x0));
     v0_7 = (v0_5);
-    if (((*(signed char *)((((0x310 + v0_5) + v0_1) + 0x0))) == 0)) goto L_C0CCDB6;
+    if (((*(signed char *)((((0x310 + v0_5) + v0_1) + 0x0))) == 0))
+        goto L_C0CCDB6;
     v0_7 = *(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x4));
     v0_5 = (v0_7);
-    if ((v0_7 == 1)) goto L_C0CCD58;
-    if ((v0_5 == 2)) goto L_C0CCD58;
+    if ((v0_7 == 1))
+        goto L_C0CCD58;
+    if ((v0_5 == 2))
+        goto L_C0CCD58;
     v0_7 = (v0_5);
-    if ((v0_5 != 3)) goto L_C0CCDB6;
+    if ((v0_5 != 3))
+        goto L_C0CCDB6;
     goto L_C0CCD58;
-    L_C0CCDC2:;
-    if (((*(signed char *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x0))) != 0)) goto L_C0CCE74;
+L_C0CCDC2:;
+    if (((*(signed char *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x0))) != 0))
+        goto L_C0CCE74;
     *(unsigned int *)((v0_2 + v0_4)) = (*(int *)(((*(int *)(((int)stk + 4))) + 0x0)));
     v0_7 = (v0_4);
     v0_6 = ((v0_4 + v0_2));
-    L_C0CCE6E:;
-    if (!(((*(int *)((v0_6 + 0x0))) != 0))) goto L_C0CCE74;
+L_C0CCE6E:;
+    if (!(((*(int *)((v0_6 + 0x0))) != 0)))
+        goto L_C0CCE74;
     v0_5 = *(int *)((v0_6 + 0x0));
     v0_7 = (v0_5);
-    if (((*(signed char *)((((0x310 + v0_5) + v0_1) + 0x0))) == 0)) goto L_C0CCE68;
+    if (((*(signed char *)((((0x310 + v0_5) + v0_1) + 0x0))) == 0))
+        goto L_C0CCE68;
     v0_5 = *(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x4));
     v0_7 = (v0_5);
-    if ((v0_5 != 6)) goto L_C0CCE68;
+    if ((v0_5 != 6))
+        goto L_C0CCE68;
     v0_7 = (0x30D);
-    if (((*(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x30D))) != 0)) goto L_C0CCE68;
+    if (((*(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x30D))) != 0))
+        goto L_C0CCE68;
     v0_7 = (0x118);
-    if ((((((struct o118_int *)((*(int *)((v0_6 + 0x0)))))->v)) != 0)) goto L_C0CCE68;
+    if ((((((struct o118_int *)((*(int *)((v0_6 + 0x0)))))->v)) != 0))
+        goto L_C0CCE68;
     *(unsigned char *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x0)) = v0_3;
-    { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x4)) = *(struct mv3 *)(((*(int *)(((v0_4 + v0_2) + 0x0))) + 0x20)); }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x4)) =
+            *(struct mv3 *)(((*(int *)(((v0_4 + v0_2) + 0x0))) + 0x20));
+    }
     v0_5 = *(int *)((v0_4 + (0x2E0 + v0_0)));
     *(int *)((int)stk + 0) = (0x8 + v0_5);
-    FUN_0c02649a((*(int *)(((v0_4 + v0_2) + 0x0))), 0x1);
+    hit_get_body_top_or_bottom((*(int *)(((v0_4 + v0_2) + 0x0))), 0x1);
     *(unsigned int *)(((int)stk + 0)) = (0x8 + v0_5);
-    if ((v0_1 == 0)) goto L_C0CCE5C;
+    if ((v0_1 == 0))
+        goto L_C0CCE5C;
     v0_7 = (0xC0CCEE8);
     w0_0 = (1.5f);
     goto L_C0CCE60;
-    L_C0CCE74:;
+L_C0CCE74:;
     v0_1 = ((v0_1 + 0x1));
     goto L_C0CCE76;
-    L_C0CCE60:;
+L_C0CCE60:;
     *(float *)(((*(int *)((int)stk + 0)) + 0x0)) = (F0 + w0_0);
     F0 = ((F0 + w0_0));
     goto L_C0CCE74;
-    L_C0CCE5C:;
+L_C0CCE5C:;
     v0_7 = (0xC0CCEEC);
     w0_0 = (2.0f);
     goto L_C0CCE60;
-    L_C0CCE68:;
+L_C0CCE68:;
     *(unsigned int *)((v0_6 + 0x0)) = (*(int *)(((*(int *)((v0_6 + 0x0))) + 0x18)));
     goto L_C0CCE6E;
-    L_C0CCD58:;
+L_C0CCD58:;
     v0_7 = (0x30D);
-    if (((*(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x30D))) != 0)) goto L_C0CCDB6;
+    if (((*(signed char *)(((*(int *)((v0_6 + 0x0))) + 0x30D))) != 0))
+        goto L_C0CCDB6;
     v0_7 = (0x118);
-    if ((((((struct o118_int *)((*(int *)((v0_6 + 0x0)))))->v)) != 0)) goto L_C0CCDB6;
+    if ((((((struct o118_int *)((*(int *)((v0_6 + 0x0)))))->v)) != 0))
+        goto L_C0CCDB6;
     *(unsigned char *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x0)) = v0_3;
-    { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x4)) = *(struct mv3 *)(((*(int *)(((v0_4 + v0_2) + 0x0))) + 0x20)); }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)(((*(int *)((((0x2E0 + v0_0) + v0_4) + 0x0))) + 0x4)) =
+            *(struct mv3 *)(((*(int *)(((v0_4 + v0_2) + 0x0))) + 0x20));
+    }
     v0_5 = *(int *)((v0_4 + (0x2E0 + v0_0)));
     *(int *)((int)stk + 0) = (0x8 + v0_5);
-    FUN_0c02649a((*(int *)(((v0_4 + v0_2) + 0x0))), 0x1);
+    hit_get_body_top_or_bottom((*(int *)(((v0_4 + v0_2) + 0x0))), 0x1);
     *(unsigned int *)(((int)stk + 0)) = (0x8 + v0_5);
-    if ((v0_1 == 0)) goto L_C0CCDAA;
+    if ((v0_1 == 0))
+        goto L_C0CCDAA;
     v0_7 = (0xC0CCDEC);
     w0_0 = (1.5f);
-    L_C0CCDAE:;
+L_C0CCDAE:;
     *(float *)(((*(int *)((int)stk + 0)) + 0x0)) = (F0 + w0_0);
     F0 = ((F0 + w0_0));
     goto L_C0CCDC2;
-    L_C0CCDAA:;
+L_C0CCDAA:;
     v0_7 = (0xC0CCDF0);
     w0_0 = (2.0f);
     goto L_C0CCDAE;
-    L_C0CCDB6:;
+L_C0CCDB6:;
     *(unsigned int *)((v0_6 + 0x0)) = (*(int *)(((*(int *)((v0_6 + 0x0))) + 0x18)));
     goto L_C0CCDBC;
-    L_C0CCE80:;
+L_C0CCE80:;
     v0_5 = ((0x2E0 + v0_0));
-    if (((*(signed char *)((((((struct o2E0_int *)(v0_0))->v)) + 0x0))) == 0)) goto L_C0CCEC8;
-    if (((*(signed char *)(((*(int *)((v0_5 + 0x4))) + 0x0))) == 0)) goto L_C0CCEC8;
-    if (((*(int *)((v0_2 + 0x0))) != (*(int *)((v0_2 + 0x4))))) goto L_C0CCEC8;
+    if (((*(signed char *)((((((struct o2E0_int *)(v0_0))->v)) + 0x0))) == 0))
+        goto L_C0CCEC8;
+    if (((*(signed char *)(((*(int *)((v0_5 + 0x4))) + 0x0))) == 0))
+        goto L_C0CCEC8;
+    if (((*(int *)((v0_2 + 0x0))) != (*(int *)((v0_2 + 0x4)))))
+        goto L_C0CCEC8;
     v0_1 = ((((struct o2E0_int *)(v0_0))->v));
     *(int *)((int)stk + 0) = v0_1;
-    *(unsigned char *)((v0_1 + 0x0)) = ((int)((int)((int)((int)(*(int *)0xC7F3014) / (int)0xA)) % (int)0x2));
+    *(unsigned char *)((v0_1 + 0x0)) =
+        ((int)((int)((int)((int)(*(int *)0xC7F3014) / (int)0xA)) % (int)0x2));
     v0_1 = *(signed char *)((((((struct o2E0_int *)(v0_0))->v)) + 0x0));
     *(unsigned char *)(((*(int *)(((0x2E0 + v0_0) + 0x4))) + 0x0)) = ((-v0_1) + 0x1);
     v0_7 = (((-v0_1) + 0x1));
-    L_C0CCEC8:;
+L_C0CCEC8:;
     return F0;
 }

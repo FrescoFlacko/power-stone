@@ -9207,6 +9207,17 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 9 new instructions from 0C011C8C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C361BAA": "a00c"
+   }
   }
  ]
 }

@@ -3,12 +3,158 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 151 new instructions from 0C0125E4",
+   "poke": {
+    "0CA20004": "fe06",
+    "0CA2001C": "ffff"
+   },
+   "calls": [
+    {
+     "r0": "0CA20000"
+    },
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "00002000"
+    },
+    {
+     "r0": "0CA30000"
+    },
+    {},
+    {
+     "r0": "00000080"
+    },
+    {
+     "r0": "00002000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C01277A",
+   "calls": [
+    {},
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "0000C000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C01281E",
+   "calls": [
+    {
+     "r0": "0CA20000"
+    },
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "0C0E7000"
+    },
+    {
+     "r0": "0CA30000"
+    },
+    {},
+    {},
+    {
+     "r0": "00002000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C01280C",
+   "calls": [
+    {},
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "00001000"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 29 new instructions from 0C0125EE",
+   "poke": {
+    "0CA20004": "ffffffff"
+   },
+   "calls": [
+    {
+     "r0": "0CA20000"
+    },
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "0C0E6D00"
+    },
+    {
+     "r0": "0CA30000"
+    },
+    {},
+    {},
+    {
+     "r0": "00002000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C012800",
+   "poke": {
+    "0CA20004": "fe06",
+    "0CA2001C": "ffff"
+   },
+   "calls": [
+    {
+     "r0": "0CA20000"
+    },
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "0C0E6D00"
+    },
+    {
+     "r0": "0CA30000"
+    },
+    {},
+    {},
+    {
+     "r0": "00002000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C012806",
+   "calls": [
+    {},
+    {
+     "fr0": "41800000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C012812",
+   "calls": [
+    {},
+    {
+     "fr0": "41800000"
+    },
+    {
+     "r0": "00003000"
+    }
+   ]
   }
  ]
 }

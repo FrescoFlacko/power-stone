@@ -3,15 +3,19 @@
 /* named globals (symbols.txt) */
 extern char g_item_state[];
 extern char g_res_item[];
-struct Vec12 { int x, y, z; };
+struct Vec12 {
+    int x, y, z;
+};
 extern void item_init_hold_pose(void *obj);
-void FUN_0c0624c4(char *model, void *table, int kind);
+void mdl_slot_set_model(char *model, void *table, int kind);
 int math_rand_next(void);
 float math_cos_angle16(int angle);
 float math_sin_angle16(int angle);
 void fx_spawn_07(float *pos, int yaw, int side);
 void obj_set_mode_owner(char *e, int kind, int side);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
@@ -34,7 +38,7 @@ static void path(char *m, int t)
     I(m, 16) = (int)((ang[0] + f * ((ang[1] - ang[0]) / 4.0f)) * 65536.0f / 360.0f + 0.5f) & 0xFFFF;
 }
 
-void FUN_0c05e424(char *obj)
+void item_gun_held_init(char *obj)
 {
     char *owner = *(char **)(obj + 28);
     int i;
@@ -58,12 +62,11 @@ void FUN_0c05e424(char *obj)
     }
 }
 
-void FUN_0c05e4e8(void)
+void item_gun_held_noop(void)
 {
-    
 }
 
-void FUN_0c05e59e(char *e)
+void item_gun_firing_step(char *e)
 {
     VEC3 p;
     char *f;
@@ -72,7 +75,7 @@ void FUN_0c05e59e(char *e)
     f = *(char **)(e + 28);
     I(MDL(e, 0x2E4), 24) = I(MDL(e, 0x2E4), 24) + 10923;
     if (*(int *)0x0C7F307C & 1) {
-        FUN_0c0624c4(MDL(e, 0x2F4) + 156, (void *)g_res_item, B(e, 0xF0) + 25);
+        mdl_slot_set_model(MDL(e, 0x2F4) + 156, (void *)g_res_item, B(e, 0xF0) + 25);
         H(e, 0xF0) = H(e, 0xF0) + 1;
         if (H(e, 0xF0) >= 4)
             H(e, 0xF0) = 0;

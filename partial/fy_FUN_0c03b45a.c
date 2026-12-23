@@ -1,5 +1,5 @@
 
-int fx_tick_03b384(int a4)
+int fx_tick_ayame_blade_step(int a4)
 {
     register int t0;
     register int t2;

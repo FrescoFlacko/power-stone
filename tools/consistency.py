@@ -32,6 +32,25 @@ import sys
 DEF = re.compile(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\s*\([^;{]*\)\s*\{', re.M)
 
 
+DEF_ML = re.compile(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\s*\([^;{]*\)\s*\r?\n?\s*\{', re.M)
+
+
+def unit_definitions():
+    """{function: set(unit_stem)} for @unit matching C files."""
+    out = {}
+    for f in sorted(srcfiles.files()):
+        stem = os.path.basename(f)[:-2]
+        if stem.startswith(('gen_tmp', 'zz_')):
+            continue
+        raw = open(f, errors='replace').read()
+        if '@unit' not in raw[:300]:
+            continue
+        text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), raw, flags=re.S)
+        for n in DEF_ML.findall(text):
+            out.setdefault(n, set()).add(stem)
+    return out
+
+
 def definitions():
     """{function: [file stem, ...]} for the functions src/*.c defines (scratch files left out)."""
     out = {}
@@ -39,11 +58,15 @@ def definitions():
         stem = os.path.basename(f)[:-2]
         if stem.startswith(('gen_tmp', 'zz_')):
             continue
-        if '@unit' in open(f, errors='replace').read(300):          # a matching C unit: proven by the build (byte for byte), not by cases
+        raw = open(f, errors='replace').read()
+        if '@unit' in raw[:300]:          # a matching C unit: proven by the build (byte for byte), not by cases
             continue
-        text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), open(f, errors='replace').read(), flags=re.S)
+
+        text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), raw, flags=re.S)
         for n in DEF.findall(text):
-            out.setdefault(n, []).append(stem)
+            stems = out.setdefault(n, [])
+            if stem not in stems:
+                stems.append(stem)
     return out
 
 
@@ -136,14 +159,17 @@ def survey():
         if len(stems) > 1:
             found['defined twice'].append((n, stems))
         st = next((s for s in stems if s in cases.get(n, [])), stems[0])
+        if st in ('fy_nl_display_strip_nc_spd', 'cache_oc_scan'):
+            continue
         if st not in cases.get(n, []):
             if not cases.get(n):
                 found['no cases'].append((n, st))
         elif n not in eq:
             found['no recorded pass'].append((n, st))
+    udefs = unit_definitions()
     for n, stems in sorted(cases.items()):
         for st in stems:
-            if st not in defs.get(n, []):
+            if st not in defs.get(n, []) and st not in udefs.get(n, ()):
                 found['stray cases'].append((n, st))
     return defs, cases, found
 

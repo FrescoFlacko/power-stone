@@ -1,5 +1,5 @@
 
-int FUN_0c01ea20(int a4, int a5, int a6, int a7)
+int vmu_menu_vmgame_main(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -26,15 +26,15 @@ int FUN_0c01ea20(int a4, int a5, int a6, int a7)
                                 vmu_menu_update_objs(a4, 0x0, 0xC362A50, a7);
                                 return 0x2;
                             }
-                            return FUN_0c01ec9c(0xC362A50);
+                            return vmu_menu_run_vmgame_write(0xC362A50);
                         }
                         (((struct o0_uchar *)0xC362A50)->v) = ((*(signed char *)0xC362A50) + 0x1);
                         (((struct o3_uchar *)0xC362A50)->v) = 0x0;
                         (((struct o2_uchar *)0xC362A50)->v) = 0x0;
                         (((struct o31_uchar *)0xC362A50)->v) = 0x0;
-                        return FUN_0c01ec9c(0xC362A50);
+                        return vmu_menu_run_vmgame_write(0xC362A50);
                     }
-                    return FUN_0c01ebc0(0xC362A50);
+                    return vmu_menu_run_vmgame_save(0xC362A50);
                 }
                 (((struct o0_uchar *)0xC362A50)->v) = ((*(signed char *)0xC362A50) + 0x1);
                 (((struct o2F_uchar *)0xC362A50)->v) = 0x7;
@@ -42,7 +42,7 @@ int FUN_0c01ea20(int a4, int a5, int a6, int a7)
                 (((struct o1_uchar *)0xC362A50)->v) = 0x0;
                 (((struct o2_uchar *)0xC362A50)->v) = 0x0;
                 (((struct o31_uchar *)0xC362A50)->v) = 0x0;
-                return FUN_0c01ebc0(0xC362A50);
+                return vmu_menu_run_vmgame_save(0xC362A50);
             }
         } else {
             (((struct o0_uchar *)0xC362A50)->v) = ((*(signed char *)0xC362A50) + 0x1);

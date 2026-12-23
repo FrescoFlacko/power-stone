@@ -1,5 +1,5 @@
 
-int FUN_0c0c9b08(int a4)
+int fx_update_boss_beam(int a4)
 {
     register int t0;
     register int t1;
@@ -19,11 +19,11 @@ int FUN_0c0c9b08(int a4)
     if ((*(signed char *)((t0 + 0x71BA))) != 11) {
         *(unsigned char *)((a4 + 0x8)) = 0x3;
     }
-    t1 = FUN_0c0555dc();
+    t1 = game_should_end_effects();
     if (t1 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x3;
     }
-    FUN_0c0c9a4c(a4, t0);
+    fx_boss_beam_follow_owner(a4, t0);
     t1 = *(signed char *)((a4 + 0x8));
     if (t1 != 0) {
         if (t1 != 1) {
@@ -60,7 +60,7 @@ int FUN_0c0c9b08(int a4)
             }
             if ((*(signed char *)((a4 + 0xD))) == 0) {
                 u0 = (((struct oF0_float *)(a4))->v);
-                FUN_0c0c9eb8(a4);
+                fx_boss_beam_check_hits(a4);
                 if ((*(signed char *)((a4 + 0xF))) == 0) {
                     if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x10B))) == 0) {
                         (((struct oF0_float *)(a4))->v) = (((((struct oF0_float *)(a4))->v)) + 100.0f);
@@ -74,9 +74,9 @@ int FUN_0c0c9b08(int a4)
                     }
                 }
             }
-            FUN_0c0c99c0(a4, 0x0, 0x1, ((((struct oF0_float *)(a4))->v)));
+            fx_boss_beam_set_length(a4, 0x0, 0x1, ((((struct oF0_float *)(a4))->v)));
             fx_trail_resize_list(a4);
-            FUN_0c0ca050(a4);
+            fx_boss_beam_move_pulse(a4);
             t2 = (((struct oEE_short *)(a4))->v);
             u0 = *(float *)(((t2 << 2) + 0xC33C998));
             u1 = (((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v);
@@ -150,7 +150,7 @@ int FUN_0c0c9b08(int a4)
         }
         if ((*(signed char *)((a4 + 0xD))) == 0) {
             u0 = (((struct oF0_float *)(a4))->v);
-            FUN_0c0c9eb8(a4);
+            fx_boss_beam_check_hits(a4);
             if ((*(signed char *)((a4 + 0xF))) == 0) {
                 if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x10B))) == 0) {
                     (((struct oF0_float *)(a4))->v) = (((((struct oF0_float *)(a4))->v)) + 100.0f);
@@ -164,9 +164,9 @@ int FUN_0c0c9b08(int a4)
                 }
             }
         }
-        FUN_0c0c99c0(a4, 0x0, 0x1, ((((struct oF0_float *)(a4))->v)));
+        fx_boss_beam_set_length(a4, 0x0, 0x1, ((((struct oF0_float *)(a4))->v)));
         fx_trail_resize_list(a4);
-        FUN_0c0ca050(a4);
+        fx_boss_beam_move_pulse(a4);
         t1 = (((struct oEE_short *)(a4))->v);
         u0 = *(float *)(((t1 << 2) + 0xC33C998));
         u1 = (((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v);

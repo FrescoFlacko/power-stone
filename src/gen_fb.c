@@ -2,9 +2,9 @@
 
 struct o20_ushort { char p[0x20]; unsigned short v; };
 struct o22_ushort { char p[0x22]; unsigned short v; };
-int FUN_0c0f22d0(int a4, int a5, int a6);
+int pd_peripheral_decode_buttons(int a4, int a5, int a6);
 
-int FUN_0c0f22d0(int a4, int a5, int a6)
+int pd_peripheral_decode_buttons(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;

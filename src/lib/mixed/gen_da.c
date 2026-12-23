@@ -63,11 +63,11 @@ struct oEE_short { char p[0xEE]; short v; };
 struct o2A_short { char p[0x2A]; short v; };
 struct o18_int { char p[0x18]; int v; };
 struct o20_uint { char p[0x20]; unsigned int v; };
-extern int FUN_0c0229d8();
+extern int hit_get_attack_sphere_entry();
 int hit_offset_point_by_owner(int, int, int);
-int FUN_0c022e90(int, int, int);
+int hit_scale_sphere_by_owner(int, int, int);
 int fx_spawn_spark_rings(int, int, float, float);
-int FUN_0c0555c4(void);
+int game_is_battle_active(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
@@ -92,36 +92,36 @@ int dbg_set_cursor_cell(int, int);
 int dbg_set_text_color(int);
 int dbg_printf(int, ...);
 int math_vec3_normalize_fast(int);
-int FUN_0c0e4688(int);
+int nl_sprite_record_free(int);
 int _divls(void);
 int _modls(void);
 int _quick_odd_mvn(void);
-int FUN_0c0ed7e4(int);
-int FUN_0c0ed8f4(int, int);
+int syG2DmaReset(int);
+int syG2DmaSetProtect(int, int);
 int kmFreeTexture(int);
-int FUN_0c0ff1ac(int, int, int, int);
-int FUN_0c1104c8(int, int, int, int, int, int);
+int syChainAddHandler(int, int, int, int);
+int kmiCreateRegionArray(int, int, int, int, int, int);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlanePutColor2(int, int, int, int);
 int kmiBGPlanePutWord(int, int, int);
 int kmiBGPlaneSetPCW(int, int, int);
 int memset(int, int, int);
-int FUN_0c05f6d8(int a4, float f4, float f5, float f6);
-int FUN_0c0eb238(void);
+int fxslot_tick_keyed(int a4, float f4, float f5, float f6);
+int syG2SysInit(void);
 int kmiProcessVertex_11(int a4);
 int fx_spawn_29(int a4, int a5, int a6);
-int fx_tick_0454b4(int a4);
+int fx_tick_item_grow_shrink(int a4);
 int pl_state28_sub0_update(int a4, int a5, int a6, int a7);
-int FUN_0c10d4ea(void);
-int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8);
+int kmi_start_render(void);
+int hit_calc_sphere_contact_point(int a4, int a5, int a6, int a7, int a8);
 int stage_gimmick_28_update_c(int a4, int a5, int a6, int a7);
 int item_create(int a4, int a5);
-int FUN_0c044408(int a4, int a5, int a6, int a7);
+int fx_spawn_player_afterimage(int a4, int a5, int a6, int a7);
 int dbgmotion_draw_info(int a4, int a5);
-int fx_tick_039c78(int a4, int a5, int a6, int a7);
-int FUN_0c0acf90(int a4, int a5, int a6, int a7);
+int fx_tick_ayame_throw3_sparks(int a4, int a5, int a6, int a7);
+int fx_update_debris_sprites(int a4, int a5, int a6, int a7);
 int nl_sprite_texture_release(int a4, int a5, int a6);
-int FUN_0c0e6834(int a4, int a5, int a6);
+int snd_stream_header_get_param(int a4, int a5, int a6);
 int stage_gimmick_23_update_b(int a4, int a5, int a6, int a7);
 
 int kmiProcessVertex_11(int a4)
@@ -179,7 +179,7 @@ int kmiProcessVertex_11(int a4)
     return 0x0;
 }
 
-int FUN_0c10d4ea(void)
+int kmi_start_render(void)
 {
     register int t0;
     register int t1;
@@ -201,7 +201,7 @@ int FUN_0c10d4ea(void)
         break;
     }
     if ((((t1 & 0x1) + 0x1) & ((((struct o10_int *)0xC817170)->v))) != 0) {
-        FUN_0c1104c8(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, (t1 & 0x1), ((~(*(int *)0xC817028)) & 0x1));
+        kmiCreateRegionArray(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, (t1 & 0x1), ((~(*(int *)0xC817028)) & 0x1));
         (((struct o10_uint *)0xC817170)->v) = (((~((t1 & 0x1) + 0x1)) & ((((struct o10_int *)0xC817170)->v))) & 0x3);
     }
     *(unsigned int *)0xC8171C8 = 0x1;
@@ -276,7 +276,7 @@ int nl_sprite_texture_release(int a4, int a5, int a6)
             *(unsigned int *)((((t2 * 0x3C) + (*(int *)0xC7FC4F0)) + 0x38)) = 0xFFFFFFFF;
             t5 = *(short *)((((t0 + a6) << 1) + ((((struct o4_int *)0xC7FD040)->v))));
             nl_texture_slot_free(t2, t4);
-            FUN_0c0e4688((short)t5);
+            nl_sprite_record_free((short)t5);
             *(unsigned int *)((((((t0 + a6) << 2) << 1) + ((((struct o8_int *)0xC7F87C0)->v))) + 0x4)) = 0xFFFFFFFF;
             *(unsigned short *)((((t0 + a6) << 1) + ((((struct o4_int *)0xC7FD040)->v)))) = 0xFFFFFFFF;
             t0 = 0xC346B68;
@@ -299,7 +299,7 @@ int nl_sprite_texture_release(int a4, int a5, int a6)
     return t1;
 }
 
-int FUN_0c0e6834(int a4, int a5, int a6)
+int snd_stream_header_get_param(int a4, int a5, int a6)
 {
     int stk[3];
 

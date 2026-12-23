@@ -1,0 +1,30 @@
+{
+ "dev": [
+  {
+   "about": "rescue: flips 0C0EED78",
+   "regs": {},
+   "poke": {
+    "00000000": "80"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0EECC6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "fr4": "FFFFFFFC",
+    "fr5": "00000000"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: flips 0C0EED78",
+   "regs": {},
+   "poke": {
+    "00000000": "ff"
+   }
+  }
+ ]
+}

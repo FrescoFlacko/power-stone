@@ -1,18 +1,39 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03ed0c-0c03ef18) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o28_float { char p[0x28]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
 int obj_destroy(int, int, int, int);
 
-int fx_spawn_03ed0c(int a4)
+int fx_spawn_valgas_trail_afterglow(int a4)
 {
     register int t0;
     register int t1;
@@ -30,9 +51,24 @@ int fx_spawn_03ed0c(int a4)
         *(unsigned short *)((t0 + 0x6)) = 0xF;
         *(unsigned char *)((t0 + 0x5)) = 0x19;
         *(unsigned int *)((t0 + 0x10)) = 0xC03EDFA;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC14993C); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC14993C);
+        }
         (((struct o118_uint *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x1C)) = a4;
         u0 = *(float *)0xC03EE30;
@@ -44,7 +80,12 @@ int fx_spawn_03ed0c(int a4)
             obj_part_set_model(t3, ((signed char)((((t4 << 1) + t4) << 2) << 1) + 0xC6002D0), 0x19);
             *(unsigned short *)((t3 + 0x2)) = 0x411;
             (((struct o28_float *)(t3))->v) = (float)(t2 << 1);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((t3 + 0x1C)) = *(struct mv3 *)(0xC149930); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((t3 + 0x1C)) = *(struct mv3 *)(0xC149930);
+            }
             t4 = t2;
             t2 = (t2 + 0x1);
             (((struct oC_float *)(t3))->v) = ((float)t4 * u0);
@@ -58,7 +99,7 @@ int fx_spawn_03ed0c(int a4)
     return t1;
 }
 
-int fx_tick_03ed0c(int a4, int a5, int a6, int a7)
+int fx_tick_valgas_trail_afterglow(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -91,19 +132,27 @@ int fx_tick_03ed0c(int a4, int a5, int a6, int a7)
         t11 = *(int *)((t7 + 0x0));
         t7 = (t7 + 0x4);
         t10 = 0x28;
-        if ((((((struct o28_float *)(t11))->v)) != 0.0f) || (t0 = *(signed char *)((t11 + 0x0)), t1 = t0, t1 != 0)) {
+        if ((((((struct o28_float *)(t11))->v)) != 0.0f) ||
+            (t0 = *(signed char *)((t11 + 0x0)), t1 = t0, t1 != 0)) {
             t8 = (t8 + 0x1);
             if (((((struct o28_float *)(t11))->v)) != 0.0f) {
                 u2 = (((struct o28_float *)(t11))->v);
                 (((struct o28_float *)(t11))->v) = (u2 - 1.0f);
-                if (((u2 - 1.0f) == (0.0f)) && ((t2 = *(int *)((a4 + 0x1C)), t6 = t2, t3 = *(int *)((t6 + 0x10)), t1 = t3, t1 == 0xC0C8D80) && (t4 = 0xF0, u0 = (((struct oC_float *)(t11))->v), t4 = (t4 + t6), u1 = *(float *)((t4 + 0x0)), !(u0 > u1)))) {
+                if (((u2 - 1.0f) == (0.0f)) &&
+                    ((t2 = *(int *)((a4 + 0x1C)), t6 = t2, t3 = *(int *)((t6 + 0x10)), t1 = t3,
+                      t1 == 0xC0C8D80) &&
+                     (t4 = 0xF0, u0 = (((struct oC_float *)(t11))->v), t4 = (t4 + t6),
+                      u1 = *(float *)((t4 + 0x0)), !(u0 > u1)))) {
                     *(unsigned char *)((t11 + 0x0)) = 0x1;
                 }
             }
             t10 = 0x28;
-            if ((((((struct o28_float *)(t11))->v)) == 0.0f) && (t5 = *(signed char *)((t11 + 0x0)), t1 = t5, t1 != 0)) {
-                (((struct o1C_float *)(t11))->v) = (((((struct o1C_float *)(t11))->v)) + 0.099999994f);
-                (((struct o20_float *)(t11))->v) = (((((struct o20_float *)(t11))->v)) + 0.099999994f);
+            if ((((((struct o28_float *)(t11))->v)) == 0.0f) &&
+                (t5 = *(signed char *)((t11 + 0x0)), t1 = t5, t1 != 0)) {
+                (((struct o1C_float *)(t11))->v) =
+                    (((((struct o1C_float *)(t11))->v)) + 0.099999994f);
+                (((struct o20_float *)(t11))->v) =
+                    (((((struct o20_float *)(t11))->v)) + 0.099999994f);
                 u2 = (((struct o24_float *)(t11))->v);
                 (((struct o24_float *)(t11))->v) = (u2 + 0.099999994f);
                 t10 = 0x24;

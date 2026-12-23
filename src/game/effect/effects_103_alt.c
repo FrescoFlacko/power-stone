@@ -2,19 +2,43 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o98_float { char p[0x98]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o98_float {
+    char p[0x98];
+    float v;
+};
 int obj_create_beside(int, int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int, int);
 
-int fx_spawn_0446ce(int a4)
+int fx_spawn_item_light_column(int a4)
 {
     register int t0;
     register int t1;
@@ -37,7 +61,12 @@ int fx_spawn_0446ce(int a4)
         (((struct o58_float *)(t0))->v) = 1.0f;
         (((struct o54_float *)(t0))->v) = 1.0f;
         (((struct o50_float *)(t0))->v) = 1.0f;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
         *(unsigned int *)((t0 + 0x1C)) = a4;
         t2 = (0x2E0 + t0);
         t0 = 0x0;

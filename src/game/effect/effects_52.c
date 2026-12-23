@@ -1,17 +1,38 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03a918-0c03adf8) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2F4_int { char p[0x2F4]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2F4_int {
+    char p[0x2F4];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_sin_angle16(int);
 extern int _quick_odd_mvn();
 
-int FUN_0c03a918(int a4, int a5, int a6)
+int fx_ayame_state22_phase2(int a4, int a5, int a6)
 {
     int stk[6];
     register int t0;
@@ -100,7 +121,8 @@ int FUN_0c03a918(int a4, int a5, int a6)
             }
             if (t0 == 3) {
                 t12 = (((struct o2E0_int *)(a4))->v);
-                (((struct o4_float *)(t12))->v) = (((((struct o4_float *)(t12))->v)) + -2.74576259f);
+                (((struct o4_float *)(t12))->v) =
+                    (((((struct o4_float *)(t12))->v)) + -2.74576259f);
                 (((struct o8_float *)(t12))->v) = (((((struct o8_float *)(t12))->v)) + 5.62711859f);
                 u15 = (((struct oC_float *)(t12))->v);
                 (((struct oC_float *)(t12))->v) = (u15 + 3.72881341f);
@@ -131,7 +153,10 @@ int FUN_0c03a918(int a4, int a5, int a6)
                         t27 = *(short *)((a4 + t16));
                         t17 = t27;
                         u21 = (u26 - (*(float *)((t18 + 0x0))));
-                        u20 = (math_sin_angle16(((int)(((((float)(((t27 << 1) + t17) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u20 = (math_sin_angle16(
+                            ((int)(((((float)(((t27 << 1) + t17) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u21 = (u21 * u20);
                         t16 = (0x10 + t23);
                         u21 = (u21 * 65536.0f);
@@ -151,7 +176,10 @@ int FUN_0c03a918(int a4, int a5, int a6)
                         t37 = *(short *)((a4 + t16));
                         t17 = t37;
                         u21 = (u36 - u35);
-                        u20 = (math_sin_angle16(((int)(((((float)(((t37 << 1) + t17) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u20 = (math_sin_angle16(
+                            ((int)(((((float)(((t37 << 1) + t17) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u21 = (u21 * u20);
                         t16 = (0x14 + t33);
                         u21 = (u21 * 65536.0f);
@@ -171,7 +199,10 @@ int FUN_0c03a918(int a4, int a5, int a6)
                         t47 = *(short *)((a4 + t16));
                         t17 = t47;
                         u21 = (u46 - u45);
-                        u20 = (math_sin_angle16(((int)(((((float)(((t47 << 1) + t17) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u20 = (math_sin_angle16(
+                            ((int)(((((float)(((t47 << 1) + t17) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u21 = (u21 * u20);
                         t16 = (0x18 + t43);
                         t19 = (t19 + 0x1);
@@ -213,15 +244,19 @@ int FUN_0c03a918(int a4, int a5, int a6)
                 *(int *)((int)stk + 0) = (0x10 + t61);
                 t67 = *(int *)(((int)stk + 4));
                 *(unsigned int *)(((int)stk + 20)) = (signed char)(((t67 << 1) + t67) << 2);
-                *(unsigned int *)(((int)stk + 16)) = ((signed char)(((t67 << 1) + t67) << 2) + 0xC321644);
+                *(unsigned int *)(((int)stk + 16)) =
+                    ((signed char)(((t67 << 1) + t67) << 2) + 0xC321644);
                 t60 = (*(int *)(((int)stk + 20)));
                 t60 = (t60 + 0xC32168C);
                 *(unsigned int *)(((int)stk + 8)) = t60;
                 u70 = *(float *)((t60 + 0x0));
                 t60 = 0xEC;
                 t72 = *(short *)((a4 + t60));
-                u63 = ((*(float *)((((signed char)(((t67 << 1) + t67) << 2) + 0xC321644) + 0x0))) - u70);
-                u62 = (math_sin_angle16(((int)(((((float)(((t72 << 1) + t72) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                u63 = ((*(float *)((((signed char)(((t67 << 1) + t67) << 2) + 0xC321644) + 0x0))) -
+                       u70);
+                u62 = (math_sin_angle16(
+                    ((int)(((((float)(((t72 << 1) + t72) << 2) * 65536.0f) / 360.0f)) + 0.5f) &
+                     0xFFFF)));
                 u63 = (u63 * u62);
                 t60 = (0x10 + t61);
                 t61 = 0x2E0;
@@ -243,7 +278,9 @@ int FUN_0c03a918(int a4, int a5, int a6)
                 t60 = 0xEC;
                 t83 = *(short *)((a4 + t60));
                 u63 = (u82 - u81);
-                u62 = (math_sin_angle16(((int)(((((float)(((t83 << 1) + t83) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                u62 = (math_sin_angle16(
+                    ((int)(((((float)(((t83 << 1) + t83) << 2) * 65536.0f) / 360.0f)) + 0.5f) &
+                     0xFFFF)));
                 u63 = (u63 * u62);
                 t60 = t78;
                 t61 = 0x2E0;
@@ -265,7 +302,9 @@ int FUN_0c03a918(int a4, int a5, int a6)
                 t60 = 0xEC;
                 t95 = *(short *)((a4 + t60));
                 u63 = (u94 - u93);
-                u62 = (math_sin_angle16(((int)(((((float)(((t95 << 1) + t95) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                u62 = (math_sin_angle16(
+                    ((int)(((((float)(((t95 << 1) + t95) << 2) * 65536.0f) / 360.0f)) + 0.5f) &
+                     0xFFFF)));
                 u63 = (u63 * u62);
                 t60 = t90;
                 u63 = (u63 * 65536.0f);
@@ -310,7 +349,12 @@ int FUN_0c03a918(int a4, int a5, int a6)
                 t104 = t108;
                 t103 = (t103 + 0x4);
                 t104 = (t104 + 0xC3215B4);
-                { struct mv3 { int w[3]; }; *(struct mv3 *)(t103) = *(struct mv3 *)(t104); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)(t103) = *(struct mv3 *)(t104);
+                }
                 t103 = 0x2E0;
                 t104 = t108;
                 t104 = (t104 + 0xC3215FC);
@@ -318,7 +362,12 @@ int FUN_0c03a918(int a4, int a5, int a6)
                 t103 = (t103 + t107);
                 t103 = (*(int *)((t103 + 0x0)));
                 t103 = (t103 + 0x10);
-                { struct mv3 { int w[3]; }; *(struct mv3 *)(t103) = *(struct mv3 *)(t104); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)(t103) = *(struct mv3 *)(t104);
+                }
                 t106 = (t106 + 0x1);
             }
             *(unsigned char *)((((((struct o2F4_int *)(a4))->v)) + 0x0)) = 0x1;
@@ -354,7 +403,12 @@ int FUN_0c03a918(int a4, int a5, int a6)
         t122 = t126;
         t121 = (t121 + 0x4);
         t122 = (t122 + 0xC3215B4);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t121) = *(struct mv3 *)(t122); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t121) = *(struct mv3 *)(t122);
+        }
         t121 = 0x2E0;
         t122 = t126;
         t122 = (t122 + 0xC3215FC);
@@ -362,7 +416,12 @@ int FUN_0c03a918(int a4, int a5, int a6)
         t121 = (t121 + t125);
         t121 = (*(int *)((t121 + 0x0)));
         t121 = (t121 + 0x10);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t121) = *(struct mv3 *)(t122); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t121) = *(struct mv3 *)(t122);
+        }
         t124 = (t124 + 0x1);
     }
     *(unsigned char *)((((((struct o2F4_int *)(a4))->v)) + 0x0)) = 0x0;

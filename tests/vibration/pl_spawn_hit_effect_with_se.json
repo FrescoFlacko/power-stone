@@ -3,6 +3,24 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 7 new instructions from 0C09C430",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000",
+    "fr4": "00000000",
+    "fr5": "00000000",
+    "fr6": "00000000",
+    "fr7": "00000000",
+    "fr8": "00000000",
+    "fr9": "00000000"
+   },
+   "poke": {
+    "0CA0027C": "02"
+   }
   }
  ],
  "holdout": [

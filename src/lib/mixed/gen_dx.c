@@ -85,16 +85,16 @@ int vmu_get_savefile_mask(void);
 int vmu_get_vmgame_mask(void);
 int vmu_get_foreign_exec_mask(void);
 int vmu_get_free_space_mask(void);
-int FUN_0c0109e4(void);
+int vmu_get_vmgame_space_mask(void);
 int pad_get_type(int);
 int ui_draw_element_sprite(int);
 int vec3f_to_vec3s(int, int);
 int vec3s_to_vec3f(int, int);
-float FUN_0c02651e(int);
+float hit_get_body_height(int);
 int fx_spawn_spark_rings(int, int, float, float);
 int ai_clear_op_state(void);
 int ai_angle_to_pad_dir(int);
-int FUN_0c050a12(int);
+int ai_calc_reverse_heading_angle(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int math_mat_transform_vector(int, int);
@@ -128,27 +128,27 @@ extern void _builtin_prefetch(void *);
 extern float _builtin_sqrtf(float);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlaneSetPCW(int, int, int);
-int fx_spawn_03b4d0(int a4, int a5, int a6, int a7, float f4);
+int fx_spawn_rouge_sparks(int a4, int a5, int a6, int a7, float f4);
 int pl_kraken_mode04_phase2(int a4, float f4);
-int fx_spawn_033ba8(int a4, int a5, int a6);
-int fx_spawn_04aa24(int a4, int a5);
+int fx_spawn_ryoma_blade_trail(int a4, int a5, int a6);
+int fx_spawn_hit_freeze_sprites(int a4, int a5);
 int kmiProcessVertex_09(int a4);
-int FUN_0c02048e(int a4, int a5, int a6);
+int hit_transform_point_s16(int a4, int a5, int a6);
 int ai_op86(int a4, int a5, int a6, int a7);
 float pl_enter_state_39(int a4, int a5);
 int stage_gimmick_22_update_b(int a4, int a5, int a6, int a7);
-int FUN_0c0e5b20(int a4, int a5, int a6);
-int FUN_0c01fc44(int a4);
-int FUN_0c02a4e0(int a4, int a5, int a6, int a7);
+int snd_midi_set_channel_param(int a4, int a5, int a6);
+int vmu_menu_check_vmgame_card(int a4);
+int demo_tick_flash_lines(int a4, int a5, int a6, int a7);
 int pl_load_motion_prev_key(int a4, int a5);
 int cam_near_goal(int a4, int a5, int a6, int a7);
 int nl_display_strip_spd(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
-int FUN_0c01dde2(int a4);
-int FUN_0c02743c(int a4, int a5);
+int keycfg_menu_tick_button_label(int a4);
+int cmd_input_step_change_dir(int a4, int a5);
 int pl_mode15_cls14_f1(int a4, int a5, int a6, int a7);
 int pl_load_motion_key(int a4, int a5);
-int FUN_0c0c68cc(int a4, int a5, int a6, int a7);
-int FUN_0c0e6364(int a4);
+int fx34_home_on_opponent(int a4, int a5, int a6, int a7);
+int snd_stream_alloc(int a4);
 
 int kmiProcessVertex_09(int a4)
 {
@@ -185,7 +185,7 @@ int kmiProcessVertex_09(int a4)
     return 0x0;
 }
 
-int FUN_0c0e5b20(int a4, int a5, int a6)
+int snd_midi_set_channel_param(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -228,7 +228,7 @@ int FUN_0c0e5b20(int a4, int a5, int a6)
     return t1;
 }
 
-int FUN_0c0e6364(int a4)
+int snd_stream_alloc(int a4)
 {
     int stk[3];
     register int t12;

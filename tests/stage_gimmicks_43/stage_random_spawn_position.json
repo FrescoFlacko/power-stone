@@ -213,6 +213,39 @@
      "r0": "0B"
     }
    ]
+  },
+  {
+   "about": "directed: 32 new instructions from 0C0B5794",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000007"
+    }
+   ]
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0B57E0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000004"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0B57B0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "FFFFFFFF"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -427,6 +460,28 @@
     },
     {
      "r0": "FFFFFFFF"
+    }
+   ]
+  },
+  {
+   "about": "directed: 19 new instructions from 0C0B57AC",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000008"
+    }
+   ]
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0B5804",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000006"
     }
    ]
   }

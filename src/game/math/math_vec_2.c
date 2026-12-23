@@ -1,7 +1,13 @@
 /* float/int vector and matrix helpers (0c06208c-0c0620a4) */
 
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 
 int math_vec3_mul_xyz(int a4, float f4, float f5, float f6)
 {

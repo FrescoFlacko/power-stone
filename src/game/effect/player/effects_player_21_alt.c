@@ -1,16 +1,46 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bd078-0c0bd4fc) */
 
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 
 int fx_update_burst_sprites(int a4)
@@ -19,7 +49,7 @@ int fx_update_burst_sprites(int a4)
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 == 1) {
         *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
     }
@@ -50,12 +80,15 @@ int fx_update_burst_sprites(int a4)
         t1 = 0x0;
         for (;;) {
             t2 = *(int *)((((0x2E0 + a4) + t0) + 0x0));
-            (((struct o4_float *)(t2))->v) = (((((struct o4_float *)(t2))->v)) + ((((struct o28_float *)(t2))->v)));
+            (((struct o4_float *)(t2))->v) =
+                (((((struct o4_float *)(t2))->v)) + ((((struct o28_float *)(t2))->v)));
             t2 = *(int *)((((0x2E0 + a4) + t0) + 0x0));
-            (((struct oC_float *)(t2))->v) = (((((struct oC_float *)(t2))->v)) + ((((struct o30_float *)(t2))->v)));
+            (((struct oC_float *)(t2))->v) =
+                (((((struct oC_float *)(t2))->v)) + ((((struct o30_float *)(t2))->v)));
             t2 = *(int *)((((0x2E0 + a4) + t0) + 0x0));
             t1 = (t1 + 0x1);
-            (((struct o8_float *)(t2))->v) = (((((struct o8_float *)(t2))->v)) + ((((struct o2C_float *)(t2))->v)));
+            (((struct o8_float *)(t2))->v) =
+                (((((struct o8_float *)(t2))->v)) + ((((struct o2C_float *)(t2))->v)));
             t0 = (t0 + 0x4);
             if ((int)t1 >= (int)0xA) {
                 break;

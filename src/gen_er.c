@@ -43,22 +43,22 @@ int ADXF_Close(int);
 int ADXF_Open(int);
 int ADXSJD_GetLpStartOfst(int);
 int ADXSTM_GetFad(int, int);
-int FUN_0c0e6102(int, int);
-int FUN_0c0e64c4(int);
-int FUN_0c0e6668(int, int, int);
-int FUN_0c0e6afc(int, int);
-int FUN_0c0e6b60(int, int);
-int FUN_0c106688(int, int);
-int FUN_0c107432(int, int, int, int, int);
-int FUN_0c108734(void);
-int FUN_0c10874c(int, int);
-int FUN_0c109e20(int, int);
-int FUN_0c109fae(int, int, int, int, int, int);
-int FUN_0c10a2e0(int, int, int, int);
-int FUN_0c10a7e0(int, int, int);
-int FUN_0c10b5f2(int);
-int FUN_0c10c760(Stk63);
-int FUN_0c115174(int, int);
+int snd_stream_upload_header(int, int);
+int snd_stream_start(int);
+int snd_stream_header_set_pitch(int, int, int);
+int snd_stream_cmd_pitch_coarse(int, int);
+int snd_stream_cmd_pitch_fine(int, int);
+int ADXSTM_Seek(int, int);
+int mwlRnaTransfer(int, int, int, int, int);
+int SJRBF_Lock(void);
+int SJRBF_Unlock(int, int);
+int kmi_fb_find_dual_bank_offset(int, int);
+int kmi_fb_alloc_at(int, int, int, int, int, int);
+int kmi_fb_alloc_block(int, int, int, int);
+int kmi_fb_find_released_pair(int, int, int);
+int kmi_convert_address_64to32(int);
+int kmiDACControl(Stk63);
+int mw_rna_snd_set_bits(int, int);
 int adxf_ChkPrmPt(int, int);
 int adxf_LoadData(int, int, int, int, int, int, int, int, int, int, int);
 int gdFsLoadDir(void);
@@ -66,38 +66,38 @@ int nlInitMatrixStack(int, int, int);
 int nlLoadMatrix(int);
 int nlStoreMatrix(int);
 int syRtcDateToCount(void);
-int thunk_FUN_0c115240(int, int, int);
-int FUN_0c0f50dc(int a4, int a5, int a6, int a7);
-int FUN_0c1076ba(int a4, int a5, int a6, int a7);
-int FUN_0c11574c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
-int FUN_0c107abc(int a4);
-int FUN_0c10cf60(void);
-int FUN_0c1095c2(int a4, int a5);
-int FUN_0c1089f4(int a4, int a5, int a6, int a7);
-int FUN_0c113e3c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
-int FUN_0c1092e0(int a4, int a5);
-int FUN_0c1077d4(int a4);
-int FUN_0c109382(int a4, int a5, int a6);
+int thunk_SJ_SplitChunk(int, int, int);
+int ADXF_LoadPartition(int a4, int a5, int a6, int a7);
+int mwlRnaAddWrPos(int a4, int a5, int a6, int a7);
+int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int mwlRnaStartCopy(int a4);
+int kmiInitVGA(void);
+int kmiMIPalloc(int a4, int a5);
+int SJRBF_UngetChunk(int a4, int a5, int a6, int a7);
+int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int kmiFBalloc(int a4, int a5);
+int mwlRnaAddFlushPos(int a4);
+int kmiFBallocEx(int a4, int a5, int a6);
 int set_vmstime(int a4, int a5);
-int FUN_0c106436(int a4, int a5, int a6, int a7);
-int FUN_0c115032(int a4, int a5, int a6);
-int FUN_0c0ffbac(int a4, int a5);
-int FUN_0c109f4c(int a4, int a5, int a6);
-int FUN_0c109440(int a4, int a5, int a6);
-int FUN_0c0ffb56(int a4, int a5);
+int ADXSTMF_Create(int a4, int a5, int a6, int a7);
+int mw_rna_snd_set_pitch(int a4, int a5, int a6);
+int syTmrGenMicroToCount(int a4, int a5);
+int kmi_fb_check_range_free(int a4, int a5, int a6);
+int kmiTAallocEx(int a4, int a5, int a6);
+int syTmrGenCountToMicro(int a4, int a5);
 int nlSelectMatrixStack(int a4);
-int FUN_0c115128(int a4, int a5);
+int mw_rna_snd_set_freq(int a4, int a5);
 int nlInitMatrix(int a4, int a5);
 int syRtcMakeAgeOfMoon(void);
-int FUN_0c114d44(int a4, int a5, int a6);
+int mw_rna_snd_start(int a4, int a5, int a6);
 int syRtcMakeDayOfWeek(int a4, int a5, int a6);
-int FUN_0c0ff8ba(int a4);
+int syTmrCountToMicro(int a4);
 int ADXSTM_GetFsizeSct(int a4, int a5);
 int adxt_eos_entry(int a4);
 int DECtoBCD(int a4);
-int FUN_0c0e4960(int a4, int a5);
+int sys_int_get_vbr_handler(int a4, int a5);
 
-int FUN_0c0f50dc(int a4, int a5, int a6, int a7)
+int ADXF_LoadPartition(int a4, int a5, int a6, int a7)
 {
     int stk[7];
 
@@ -212,7 +212,7 @@ int FUN_0c0f50dc(int a4, int a5, int a6, int a7)
     goto L_C0F5216;
 }
 
-int FUN_0c1076ba(int a4, int a5, int a6, int a7)
+int mwlRnaAddWrPos(int a4, int a5, int a6, int a7)
 {
     int stk[12];
     register int t2;
@@ -232,7 +232,7 @@ int FUN_0c1076ba(int a4, int a5, int a6, int a7)
         }
         *(unsigned int *)(((int)stk + 20)) = (*(int *)((((a4 + 0x18) + ((t2 << 2) << 1)) + 0x0)));
         *(unsigned int *)(((int)stk + 24)) = (*(int *)(((((t2 << 2) << 1) + (a4 + 0x18)) + 0x4)));
-        thunk_FUN_0c115240((((int)stk + 4) + 0x10), ((int)((int)(((((struct o44_int *)(a4))->v)) * (*(int *)((a4 + 0x8)))) / (int)0x8)), (((int)stk + 4) + 0x8));
+        thunk_SJ_SplitChunk((((int)stk + 4) + 0x10), ((int)((int)(((((struct o44_int *)(a4))->v)) * (*(int *)((a4 + 0x8)))) / (int)0x8)), (((int)stk + 4) + 0x8));
         t24 = t2;
         t24 = (t24 << 2);
         t0 = a4;
@@ -266,7 +266,7 @@ int FUN_0c1076ba(int a4, int a5, int a6, int a7)
             t24 = (*(int *)((t24 + 0x0)));
             *(int *)((int)stk + 0) = 0x4;
             t24 = (t24 + t31);
-            FUN_0c107432(a4, t25, t23, t24, 0x4);
+            mwlRnaTransfer(a4, t25, t23, t24, 0x4);
             t25 = (t25 + 0x1);
         }
     }
@@ -276,7 +276,7 @@ int FUN_0c1076ba(int a4, int a5, int a6, int a7)
     return 0x84;
 }
 
-int FUN_0c11574c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
+int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
 {
     register int t0;
 
@@ -301,7 +301,7 @@ int FUN_0c11574c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a1
     return 0x0;
 }
 
-int FUN_0c107abc(int a4)
+int mwlRnaStartCopy(int a4)
 {
     register int t0;
     register int t1;
@@ -355,7 +355,7 @@ int FUN_0c107abc(int a4)
         t2 = (*(int *)((t2 + 0x0)));
         t2 = (t2 + ((int)((int)((*(int *)((a4 + 0x34))) * (*(int *)((a4 + 0x8)))) / (int)0x8)));
         t1 = a4;
-        t1 = (FUN_0c107432(t1, t3, t4, t2, (t0)));
+        t1 = (mwlRnaTransfer(t1, t3, t4, t2, (t0)));
         t3 = (t3 + 0x1);
     }
     t0 = (int)((int)t1 / (int)(*(int *)((a4 + 0x8))));
@@ -363,7 +363,7 @@ int FUN_0c107abc(int a4)
     return ((t0 << 2) << 1);
 }
 
-int FUN_0c10cf60(void)
+int kmiInitVGA(void)
 {
     int stk[126];
     register int t7;
@@ -419,10 +419,10 @@ int FUN_0c10cf60(void)
     t8 = (((int)stk + 252) + 252);
     t9 = ((int)stk + 0);
     for (;;) { t10 = *(int *)t7; t7 = (t7 + 4); if ((unsigned int)t8 < (unsigned int)t7) break; *(unsigned int *)t9 = t10; t9 = (t9 + 4); }
-    return (FUN_0c10c760(*(Stk63 *)((int)stk + 0)));
+    return (kmiDACControl(*(Stk63 *)((int)stk + 0)));
 }
 
-int FUN_0c1095c2(int a4, int a5)
+int kmiMIPalloc(int a4, int a5)
 {
     int stk[12];
     register int t0;
@@ -438,10 +438,10 @@ int FUN_0c1095c2(int a4, int a5)
     if (t0 != 0) {
         t1 = (a4 + (0x20 - t0));
     }
-    t4 = FUN_0c10a7e0(0x0, t1, a5);
+    t4 = kmi_fb_find_released_pair(0x0, t1, a5);
     t7 = t4;
     if (t4 == 0) {
-        t7 = (FUN_0c10a7e0(0x1, t1, a5));
+        t7 = (kmi_fb_find_released_pair(0x1, t1, a5));
     }
     if (t7 != 0) {
         *(unsigned int *)((a5 + 0x1C)) = (*(int *)((t7 + 0xC)));
@@ -449,31 +449,31 @@ int FUN_0c1095c2(int a4, int a5)
         *(unsigned short *)((t7 + 0x0)) = ((*(short *)((t7 + 0x0))) | 0x4);
         t22 = 0x0;
     } else {
-        t11 = FUN_0c109e20(t1, a5);
+        t11 = kmi_fb_find_dual_bank_offset(t1, a5);
         t22 = 0x3;
         if (t11 == -1) {
         } else {
             *(int *)((int)stk + 4) = 0x1;
             *(int *)((int)stk + 0) = 0x1;
-            t12 = FUN_0c109fae(0x0, t11, t1, a5, 0x1, 0x1);
+            t12 = kmi_fb_alloc_at(0x0, t11, t1, a5, 0x1, 0x1);
             t22 = t12;
             if (t12 == 0) {
                 *(int *)((int)stk + 4) = 0x0;
                 *(int *)((int)stk + 0) = 0x1;
-                t22 = (FUN_0c109fae(0x1, ((*(int *)0xC34763C) + t11), t1, (((int)stk + 0) + 0x8), 0x1, 0x0));
+                t22 = (kmi_fb_alloc_at(0x1, ((*(int *)0xC34763C) + t11), t1, (((int)stk + 0) + 0x8), 0x1, 0x0));
             }
         }
     }
     return t22;
 }
 
-int FUN_0c1089f4(int a4, int a5, int a6, int a7)
+int SJRBF_UngetChunk(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c108734();
+    t0 = SJRBF_Lock();
     if (a5 == 0) {
         t1 = *(int *)((a4 + 0x20));
         t2 = (int)((int)(((*(int *)((a4 + 0x14))) + t1) - (*(int *)((a6 + 0x4)))) % (int)t1);
@@ -506,10 +506,10 @@ int FUN_0c1089f4(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c10874c(a4, t0);
+    return SJRBF_Unlock(a4, t0);
 }
 
-int FUN_0c113e3c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
+int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
 {
     register int t0;
     register int t1;
@@ -553,7 +553,7 @@ int FUN_0c113e3c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a1
     return t0;
 }
 
-int FUN_0c1092e0(int a4, int a5)
+int kmiFBalloc(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -570,21 +570,21 @@ int FUN_0c1092e0(int a4, int a5)
             if ((unsigned int)((((struct o0_int *)0xC347658)->v)) < (unsigned int)((((struct o14_int *)0xC347658)->v))) {
                 t0 = 0x1;
             }
-            t2 = (FUN_0c10a2e0(t0, (t1 << 1), a5, 0x8));
+            t2 = (kmi_fb_alloc_block(t0, (t1 << 1), a5, 0x8));
         } else {
-            t2 = (FUN_0c10a2e0(0x0, (t1 << 1), a5, 0x8));
+            t2 = (kmi_fb_alloc_block(0x0, (t1 << 1), a5, 0x8));
         }
         if (t2 == 0) {
             (((struct o20_uint *)0xC347658)->v) = t1;
             (((struct o1C_uint *)0xC347658)->v) = (*(int *)((a5 + 0x1C)));
             t0 = *(int *)((a5 + 0x1C));
             *(unsigned int *)((a5 + 0x14)) = t1;
-            *(unsigned int *)((a5 + 0x1C)) = (FUN_0c10b5f2(t0));
+            *(unsigned int *)((a5 + 0x1C)) = (kmi_convert_address_64to32(t0));
         }
         t0 = t2;
     } else {
         *(unsigned int *)((a5 + 0x14)) = t1;
-        *(unsigned int *)((a5 + 0x1C)) = (FUN_0c10b5f2((((((struct o1C_int *)0xC347658)->v)) + 0x4)));
+        *(unsigned int *)((a5 + 0x1C)) = (kmi_convert_address_64to32((((((struct o1C_int *)0xC347658)->v)) + 0x4)));
         (((struct o20_uint *)0xC347658)->v) = 0x0;
         (((struct o1C_uint *)0xC347658)->v) = 0x0;
         t0 = 0x0;
@@ -592,7 +592,7 @@ int FUN_0c1092e0(int a4, int a5)
     return t0;
 }
 
-int FUN_0c1077d4(int a4)
+int mwlRnaAddFlushPos(int a4)
 {
     int t0;
     register int t1;
@@ -613,7 +613,7 @@ int FUN_0c1077d4(int a4)
             t2 = (t2 + (a4 + 0x28));
             t2 = (*(int *)((t2 + 0x0)));
             t2 = (t2 + ((int)((int)((*(int *)((a4 + 0x30))) * (*(int *)((a4 + 0x8)))) / (int)0x8)));
-            FUN_0c107432(a4, t1, t0, t2, 0x4);
+            mwlRnaTransfer(a4, t1, t0, t2, 0x4);
             t1 = (t1 + 0x1);
         }
     }
@@ -622,7 +622,7 @@ int FUN_0c1077d4(int a4)
     return 0x58;
 }
 
-int FUN_0c109382(int a4, int a5, int a6)
+int kmiFBallocEx(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -638,16 +638,16 @@ int FUN_0c109382(int a4, int a5, int a6)
         if ((unsigned int)((((struct o0_int *)0xC347658)->v)) <= (unsigned int)((((struct o14_int *)0xC347658)->v))) {
             t0 = 0x1;
         }
-        t2 = (FUN_0c10a2e0(t0, (t1 << 1), a5, 0x8));
+        t2 = (kmi_fb_alloc_block(t0, (t1 << 1), a5, 0x8));
     } else {
-        t2 = (FUN_0c10a2e0(0x0, (t1 << 1), a5, 0x8));
+        t2 = (kmi_fb_alloc_block(0x0, (t1 << 1), a5, 0x8));
     }
     if (t2 == 0) {
         t0 = *(int *)((a5 + 0x1C));
         *(unsigned int *)((a5 + 0x14)) = t1;
-        *(unsigned int *)((a5 + 0x1C)) = (FUN_0c10b5f2(t0));
+        *(unsigned int *)((a5 + 0x1C)) = (kmi_convert_address_64to32(t0));
         *(unsigned int *)((a6 + 0x14)) = t1;
-        *(unsigned int *)(((a6 + 0x1C) + 0x0)) = (FUN_0c10b5f2((t0 + 0x4)));
+        *(unsigned int *)(((a6 + 0x1C) + 0x0)) = (kmi_convert_address_64to32((t0 + 0x4)));
     }
     return t2;
 }
@@ -668,7 +668,7 @@ int set_vmstime(int a4, int a5)
     return ((unsigned char)t16 & 0x7);
 }
 
-int FUN_0c106436(int a4, int a5, int a6, int a7)
+int ADXSTMF_Create(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t11;
@@ -706,7 +706,7 @@ int FUN_0c106436(int a4, int a5, int a6, int a7)
     return t12;
 }
 
-int FUN_0c115032(int a4, int a5, int a6)
+int mw_rna_snd_set_pitch(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -730,12 +730,12 @@ int FUN_0c115032(int a4, int a5, int a6)
             t1 = ((int)((int)((((short)a6 << 2) << 2) << 2) / (int)0x64));
         }
     }
-    FUN_0c0e6afc((*(short *)((a4 + 0x2))), t0);
-    FUN_0c0e6b60((*(short *)((a4 + 0x2))), t1);
+    snd_stream_cmd_pitch_coarse((*(short *)((a4 + 0x2))), t0);
+    snd_stream_cmd_pitch_fine((*(short *)((a4 + 0x2))), t1);
     return 0x0;
 }
 
-int FUN_0c0ffbac(int a4, int a5)
+int syTmrGenMicroToCount(int a4, int a5)
 {
     register int t6;
 
@@ -755,7 +755,7 @@ int FUN_0c0ffbac(int a4, int a5)
     return ((((int)((unsigned int)a4 / (unsigned int)t6)) * 0x64) + ((int)((unsigned int)(((int)((unsigned int)a4 % (unsigned int)t6)) * 0x64) / (unsigned int)t6)));
 }
 
-int FUN_0c109f4c(int a4, int a5, int a6)
+int kmi_fb_check_range_free(int a4, int a5, int a6)
 {
     register int t0;
     int t1;
@@ -792,7 +792,7 @@ int FUN_0c109f4c(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c109440(int a4, int a5, int a6)
+int kmiTAallocEx(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -802,16 +802,16 @@ int FUN_0c109440(int a4, int a5, int a6)
     if (t0 != 0) {
         t1 = (a4 + (0x20 - t0));
     }
-    t0 = FUN_0c10a2e0(0x0, (t1 << 1), a5, 0x2000);
+    t0 = kmi_fb_alloc_block(0x0, (t1 << 1), a5, 0x2000);
     if (t0 == 0) {
         t1 = *(int *)((a5 + 0x0));
-        *(unsigned int *)((a5 + 0x0)) = (FUN_0c10b5f2(t1));
-        *(unsigned int *)((a6 + 0x0)) = (FUN_0c10b5f2((t1 + 0x4)));
+        *(unsigned int *)((a5 + 0x0)) = (kmi_convert_address_64to32(t1));
+        *(unsigned int *)((a6 + 0x0)) = (kmi_convert_address_64to32((t1 + 0x4)));
     }
     return t0;
 }
 
-int FUN_0c0ffb56(int a4, int a5)
+int syTmrGenCountToMicro(int a4, int a5)
 {
     register int t6;
 
@@ -844,12 +844,12 @@ int nlSelectMatrixStack(int a4)
     return nlLoadMatrix(((((struct oC_int *)0xC7FCCB0)->v)));
 }
 
-int FUN_0c115128(int a4, int a5)
+int mw_rna_snd_set_freq(int a4, int a5)
 {
     register int t1;
 
     t1 = *(signed char *)((0xC15B774 + ((int)((int)0xAC44 / (int)(a5 + 0x1)))));
-    FUN_0c0e6668((*(int *)(((*(int *)((a4 + 0x10))) + 0x4))), (0xF & (-t1)), (0x3FF & ((int)((int)(((a5 - ((int)0xAC44 << (int)(-t1))) << 8) << 2) / (int)((int)0xAC44 << (int)(-t1))))));
+    snd_stream_header_set_pitch((*(int *)(((*(int *)((a4 + 0x10))) + 0x4))), (0xF & (-t1)), (0x3FF & ((int)((int)(((a5 - ((int)0xAC44 << (int)(-t1))) << 8) << 2) / (int)((int)0xAC44 << (int)(-t1))))));
     return 0x0;
 }
 
@@ -879,13 +879,13 @@ int syRtcMakeAgeOfMoon(void)
     return ((int)((unsigned int)t9 / (unsigned int)0x15180));
 }
 
-int FUN_0c114d44(int a4, int a5, int a6)
+int mw_rna_snd_start(int a4, int a5, int a6)
 {
     register int t3;
 
     if ((*(signed char *)((a4 + 0x1))) == 0) {
-        FUN_0c115128(a4, a6);
-        FUN_0c115174(a4, a5);
+        mw_rna_snd_set_freq(a4, a6);
+        mw_rna_snd_set_bits(a4, a5);
         t3 = 0x2710;
         for (;;) {
             t3 = (t3 - 0x1);
@@ -894,8 +894,8 @@ int FUN_0c114d44(int a4, int a5, int a6)
             }
         }
     }
-    FUN_0c0e6102((*(short *)((a4 + 0x2))), (*(int *)(((*(int *)((a4 + 0x10))) + 0x4))));
-    FUN_0c0e64c4((*(short *)((a4 + 0x2))));
+    snd_stream_upload_header((*(short *)((a4 + 0x2))), (*(int *)(((*(int *)((a4 + 0x10))) + 0x4))));
+    snd_stream_start((*(short *)((a4 + 0x2))));
     *(unsigned int *)((a4 + 0xC)) = 0x1;
     return 0x0;
 }
@@ -914,7 +914,7 @@ int syRtcMakeDayOfWeek(int a4, int a5, int a6)
     return ((int)((int)(((((((unsigned short)t0 >> 1) >> 1) + ((int)((int)(((unsigned short)(unsigned char)t1 * (unsigned short)0xD) + 0x8) / (int)0x5))) + (unsigned short)t0) + (unsigned char)a6) - 15) % (int)0x7));
 }
 
-int FUN_0c0ff8ba(int a4)
+int syTmrCountToMicro(int a4)
 {
     return (((((((int)((unsigned int)a4 / (unsigned int)0x64)) << 2) << 2) << 2) << 1) + ((int)((unsigned int)((((((int)((unsigned int)a4 % (unsigned int)0x64)) << 2) << 2) << 2) << 1) / (unsigned int)0x64)));
 }
@@ -937,7 +937,7 @@ int adxt_eos_entry(int a4)
 
     t0 = *(int *)((a4 + 0x8));
     t3 = (int)((int)(ADXSJD_GetLpStartOfst((*(int *)((a4 + 0x4))))) / (int)0x800);
-    return FUN_0c106688(t0, t3);
+    return ADXSTM_Seek(t0, t3);
 }
 
 int DECtoBCD(int a4)
@@ -945,7 +945,7 @@ int DECtoBCD(int a4)
     return (((((int)((unsigned int)a4 / (unsigned int)0xA)) << 2) << 2) + ((int)((unsigned int)a4 % (unsigned int)0xA)));
 }
 
-int FUN_0c0e4960(int a4, int a5)
+int sys_int_get_vbr_handler(int a4, int a5)
 {
     *(unsigned int *)((a5 + 0x0)) = (*(int *)((0xC0001C0 + ((int)((int)(*(short *)((((a4 - 4) << 1) + 0xC155B10))) / (int)0x8)))));
     return 0x1;

@@ -78,14 +78,14 @@ struct o28_uint { char p[0x28]; unsigned int v; };
 struct o34_uint { char p[0x34]; unsigned int v; };
 struct o38_int { char p[0x38]; int v; };
 extern int hit_update_object_list();
-extern int FUN_0c0255ae();
-float FUN_0c02649a(int, int);
-float FUN_0c02651e(int);
+extern int hit_stage_cylinder_vs_list();
+float hit_get_body_top_or_bottom(int, int);
+float hit_get_body_height(int);
 int fx_spawn_linked_effect(int, int, int, int, int, int, int, int, int);
-int fx_spawn_048aa0(int);
-int FUN_0c049288(void);
-int fx_spawn_04a294(int);
-int fx_spawn_04a4c4(int);
+int fx_spawn_joint_marker(int);
+int fx_spawn_perturbed_rows_both_players(void);
+int fx_spawn_state13_ring(int);
+int fx_spawn_state13_scatter(int);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int);
 int ai_calc_angle_to_goal_point(int);
@@ -93,8 +93,8 @@ int ai_calc_dist_to_goal_obj(int);
 int ai_angle_to_pad_dir(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int);
-int obj_spawn_05ca54(int);
-int FUN_0c06231c(int, int, int);
+int obj_spawn_power_stone_burst(int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
 int pl_reset_pose(int);
 int pl_timer_disable(int);
@@ -111,29 +111,29 @@ int stage_obj_load_layout_pos(int);
 int obj_can_interact(int, int, int, int, int, int, int, int, int, int, int, int);
 int stage_spawn_layout_objects(void);
 int fx_spawn_04(int, int);
-int FUN_0c0ccbfe(void);
+int item_spawn_target_markers(void);
 float math_cos_angle16(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int _modlu(int);
 int _quick_odd_mvn(int, int, float);
-int FUN_0c0ffdba(void);
-int FUN_0c100260(int, int, int);
+int kd_refresh_device_cache(void);
+int kdRecvFrame(int, int, int);
 extern int mpdrv_frame_send();
 int thunk_math_mat_get_translate(int, int);
 int pl_enter_state_24(int a4, int a5);
 int fx_spawn_22(int a4);
-int FUN_0c0fffb8(int a4, int a5, int a6, int a7);
-int FUN_0c0cc074(int a4, int a5, int a6, int a7);
-int FUN_0c025706(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
+int kdSendFrame(int a4, int a5, int a6, int a7);
+int item_director_init(int a4, int a5, int a6, int a7);
+int hit_stage_shapes_step(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
 int ai_op3(int a4, int a5, int a6, int a7);
 int pl_enter_state_13(int a4, int a5);
 int pl_enter_state_34(int a4, int a5);
 int ai_op47(int a4, float f4);
-int fx_tick_04a294(int a4);
+int fx_tick_state13_ring(int a4);
 int stage_gimmick_32_update(int a4, int a5);
 
-int FUN_0c0fffb8(int a4, int a5, int a6, int a7)
+int kdSendFrame(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -227,10 +227,10 @@ int FUN_0c0fffb8(int a4, int a5, int a6, int a7)
                 t7 = t0;
             }
             *(unsigned int *)0xA05F6908 = 0xF00;
-            t2 = ((int (*)(int, int, int))(FUN_0c100260))(t5, t6, t7);
+            t2 = ((int (*)(int, int, int))(kdRecvFrame))(t5, t6, t7);
             t2 = ((int (*)(void))(mpdrv_frame_send))();
             if ((int)t2 >= 0) {
-                FUN_0c0ffdba();
+                kd_refresh_device_cache();
             } else {
                 if (((((struct o38_int *)0xC805488)->v)) != 0) {
                     t0 = ((int (*)(int, int, int, int))(((((struct o38_int *)0xC805488)->v))))(0x1, 0xFFFFFFFA, ((((struct o8_int *)0xC805488)->v)), t2);
@@ -243,10 +243,10 @@ int FUN_0c0fffb8(int a4, int a5, int a6, int a7)
                 (((struct o34_uint *)0xC805708)->v) = 0x0;
                 *(unsigned short *)((((((((struct o4_int *)0xC805708)->v)) << 1) + 0xC8054BC) + 0x0)) = 0x0;
                 *(unsigned short *)((((((((struct o4_int *)0xC805708)->v)) << 1) + 0xC8054B4) + 0x0)) = ((*(int *)0xA05F810C) & 0x3FF);
-                FUN_0c0ffdba();
+                kd_refresh_device_cache();
                 (((struct o0_uint *)0xC805488)->v) = (((((struct o0_int *)0xC805488)->v)) + 0x1);
             } else {
-                t1 = ((int (*)(void))(FUN_0c100260))();
+                t1 = ((int (*)(void))(kdRecvFrame))();
                 (((struct o10_uint *)0xC805488)->v) = (((((struct o10_int *)0xC805488)->v)) + 0x1);
                 if (((((struct o38_int *)0xC805488)->v)) != 0) {
                     t1 = ((int (*)(int, int, int, int))(((((struct o38_int *)0xC805488)->v))))(0x1, 0xFFFFFFF9, ((((struct o8_int *)0xC805488)->v)), t2);

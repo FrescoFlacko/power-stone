@@ -27,11 +27,11 @@ int ai_angle_to_pad_dir(int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-int FUN_0c103e50(int, int, int, int);
-int FUN_0c105190(int, int, int, int);
-int FUN_0c10521a(int, int);
-int FUN_0c1058e2(int, int, int, int, int);
-int thunk_FUN_0c1155a8(void);
+int vmsfs_fsetattr(int, int, int, int);
+int vmsfs_read_disk_image(int, int, int, int);
+int vmsfs_write_disk_image(int, int);
+int vmsfs_rewrite_exec_file(int, int, int, int, int);
+int thunk_buFbrSleepVFiber(void);
 int vmsfs_fclose(int, int, int, int);
 int vmsfs_fdelete(int, int);
 int vmsfs_fdelete_ex(int, int, int);
@@ -46,10 +46,10 @@ int vmsfs_save_exec_file(int, int, int, int, int, int);
 int vmsfs_save_file(int, int, int, int, int, int);
 int vmsfs_xdefrag(int, int, int, int);
 int ai_op4(int a4, int a5, float f4);
-int FUN_0c10151a(int a4, int a5, int a6, int a7, int a8, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
-int fx_tick_058e62(int a4, int a5, int a6, int a7, float f4);
+int vmsfs_c_dispatch_fiber(int a4, int a5, int a6, int a7, int a8, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
+int fx_tick_banner_the_end_test(int a4, int a5, int a6, int a7, float f4);
 
-int FUN_0c10151a(int a4, int a5, int a6, int a7, int a8, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11)
+int vmsfs_c_dispatch_fiber(int a4, int a5, int a6, int a7, int a8, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11)
 {
     int stk[12];
 
@@ -83,13 +83,13 @@ int FUN_0c10151a(int a4, int a5, int a6, int a7, int a8, float f4, float f5, flo
     switch (((v0_6 << 1))) { case 0: goto L_C10177A; case 2: goto L_C10160A; case 4: goto L_C10177A; case 6: goto L_C101618; case 8: goto L_C101634; case 10: goto L_C101646; case 12: goto L_C10165A; case 14: goto L_C10166E; case 16: goto L_C101680; case 18: goto L_C1016AC; case 20: goto L_C101696; case 22: goto L_C1016DC; case 24: goto L_C1016F2; case 26: goto L_C101712; case 28: goto L_C101732; case 30: goto L_C1016BC; case 32: goto L_C1016CC; case 34: goto L_C10174C; case 36: goto L_C1015FE; case 38: goto L_C10177A; case 40: goto L_C10175E; }
     goto L_C10175E;
     L_C10177A:;
-    thunk_FUN_0c1155a8();
+    thunk_buFbrSleepVFiber();
     goto L_C1015AC;
     L_C10175E:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));
     v0_5 = (*(int *)((v0_4 + 0x24)));
     *(int *)((int)stk + 8) = v0_5;
-    v0_6 = ((FUN_0c1058e2((*(int *)((v0_4 + 0x14))), (v0_4 + 0x2C), (*(int *)((v0_4 + 0x1C))), (*(int *)((v0_4 + 0x20))), v0_5)));
+    v0_6 = ((vmsfs_rewrite_exec_file((*(int *)((v0_4 + 0x14))), (v0_4 + 0x2C), (*(int *)((v0_4 + 0x1C))), (*(int *)((v0_4 + 0x20))), v0_5)));
     L_C101776:;
     return ((int (*)(int, int, int, int))(0xC101784))(v0_3, v0_0, v0_1, v0_2);
     L_C10174C:;
@@ -122,11 +122,11 @@ int FUN_0c10151a(int a4, int a5, int a6, int a7, int a8, float f4, float f5, flo
     goto L_C101776;
     L_C1016CC:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));
-    v0_6 = ((FUN_0c10521a((*(int *)((v0_4 + 0x14))), (*(int *)((v0_4 + 0x18))))));
+    v0_6 = ((vmsfs_write_disk_image((*(int *)((v0_4 + 0x14))), (*(int *)((v0_4 + 0x18))))));
     goto L_C101776;
     L_C1016BC:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));
-    v0_6 = ((FUN_0c105190((*(int *)((v0_4 + 0x14))), (*(int *)((v0_4 + 0x18))), v0_1, v0_2)));
+    v0_6 = ((vmsfs_read_disk_image((*(int *)((v0_4 + 0x14))), (*(int *)((v0_4 + 0x18))), v0_1, v0_2)));
     goto L_C101776;
     L_C1016AC:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));
@@ -134,7 +134,7 @@ int FUN_0c10151a(int a4, int a5, int a6, int a7, int a8, float f4, float f5, flo
     goto L_C101776;
     L_C101696:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));
-    v0_6 = ((FUN_0c103e50((*(int *)((v0_4 + 0x14))), (v0_4 + 0x2C), (*(int *)((v0_4 + 0x1C))), (*(int *)((v0_4 + 0x20))))));
+    v0_6 = ((vmsfs_fsetattr((*(int *)((v0_4 + 0x14))), (v0_4 + 0x2C), (*(int *)((v0_4 + 0x1C))), (*(int *)((v0_4 + 0x20))))));
     goto L_C101776;
     L_C101680:;
     *(unsigned int *)((v0_4 + 0x10)) = (*(int *)((v0_4 + 0x14)));

@@ -1,13 +1,29 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c02380c-0c023bf4) */
 
-struct o10_float { char p[0x10]; float v; };
-struct o14_float { char p[0x14]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_interval_overlap(float, float, float, float, float, float, float);
 
-int FUN_0c0238be(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9, float f10)
+int hit_side_cylinder_box(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9,
+                 float f10)
 {
     int stk[7];
     register float u0;
@@ -59,7 +75,8 @@ int FUN_0c0238be(int a4, int a5, float f4, float f5, float f6, float f7, float f
     *(float *)(((int)stk + 8)) = u15;
     u16 = (((struct o10_float *)(a5))->v);
     *(float *)(((int)stk + 4)) = u16;
-    t18 = math_interval_overlap((u16 + (*(float *)(((int)stk + 8)))), (u15 - u16), (u13 + u14), (u12 - u13), f8, f9, f10);
+    t18 = math_interval_overlap((u16 + (*(float *)(((int)stk + 8)))), (u15 - u16), (u13 + u14),
+                                (u12 - u13), f8, f9, f10);
     (((struct o4_float *)((((int)stk + 0) + 0x10)))->v) = t18;
     u19 = (((struct o10_float *)(((int)stk + 0)))->v);
     if (!(u19 > t18) && (u20 = (((struct o8_float *)((((int)stk + 0) + 0x10)))->v), !(u19 > u20))) {
@@ -69,7 +86,8 @@ int FUN_0c0238be(int a4, int a5, float f4, float f5, float f6, float f7, float f
         }
     } else {
         u52 = (((struct o8_float *)((((int)stk + 0) + 0x10)))->v);
-        if ((((((struct o10_float *)(((int)stk + 0)))->v)) > u52) && (u53 = (((struct o4_float *)((((int)stk + 0) + 0x10)))->v), u53 > u52)) {
+        if ((((((struct o10_float *)(((int)stk + 0)))->v)) > u52) &&
+            (u53 = (((struct o4_float *)((((int)stk + 0) + 0x10)))->v), u53 > u52)) {
             t76 = 0x6;
             if (((((struct o8_float *)(a5))->v)) > ((((struct o8_float *)(a4))->v))) {
                 t76 = 0x4;

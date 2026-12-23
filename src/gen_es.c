@@ -4,10 +4,10 @@
 typedef struct { int w[12]; } Stk12;
 int syRtcMakeAgeOfMoon(void);
 extern int syRtcMakeDayOfWeek();
-int FUN_0c115fb8(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, float f4, float f5, float f6);
+int ADX_DecodeSteFloat(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, float f4, float f5, float f6);
 int syRtcCountToDate(int a4, int a5);
 
-int FUN_0c115fb8(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, float f4, float f5, float f6)
+int ADX_DecodeSteFloat(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, float f4, float f5, float f6)
 {
     int stk[6];
     register int t0;

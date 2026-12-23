@@ -32,25 +32,25 @@
 0c3373b4	g_ayame_move_update_tab	fn*[16]	index = move slot +7238
 0c337810	g_rouge_move_init_tab	fn*[19]	index = move slot +7238
 0c33785c	g_rouge_move_update_tab	fn*[19]	index = move slot +7238
-0c337b50	g_kraken_move_update_tab	fn*[14]	index = move slot +7238 (hand_FUN_0c084310)
+0c337b50	g_kraken_move_update_tab	fn*[14]	index = move slot +7238 (hand_pl_kraken_attack_update)
 0c337ff8	g_valgas_move_init_tab	fn*[11]	index = move slot +7238
 0c338024	g_valgas_move_update_tab	fn*[11]	index = move slot +7238
 0c338a98	g_attack_record_tab	ptr[11] to 20-byte records	obj_set_owner_hit_record: F8 = tab[char] + id*20
 0c338d38	g_pl_state_flags_tbl	u8[state][4]	pl_change_state copies byte 0 to o[0x7216]; bytes 1 and 2 are tested by the opponent-interaction code
 0c338e4c	g_move_cmd_list_tab	ptr[11] to 16-byte entries (99 ends)	pl_find_move_input_any / pl_try_start_move
 0c338ff8	g_hit_reaction_tab	fn*[29]	indexed by +71DD in 0xC091EEE
-0c339070	g_pl_char_frame_hook_tbl	void(*[11])(Player*)	per-character frame hook, indexed by Player.char_id (+4); read in FUN_0c093254 | other readings: g_char_frame_hook_tab: per character id (+4); entries 07ac0c, 07e774, 080ff4...
-0c3390a4	g_pl_char_param_ptr_tbl	void*[11]	per-character data pointers read in FUN_0c093254 (r5 of FUN_0c09bb9e)
+0c339070	g_pl_char_frame_hook_tbl	void(*[11])(Player*)	per-character frame hook, indexed by Player.char_id (+4); read in pl_update_frame | other readings: g_char_frame_hook_tab: per character id (+4); entries 07ac0c, 07e774, 080ff4...
+0c3390a4	g_pl_char_param_ptr_tbl	void*[11]	per-character data pointers read in pl_update_frame (r5 of pl_apply_part_changes_by_motion)
 0c3390d4	g_pl_state_update_tbl	fn*[43]	called every frame as table[+71BA state] (pl_update_frame region, state machine)
-0c339180	g_char_attack_update_tab	void(*[11])(Player*)	per-character state-update dispatcher, called by the fighter step FUN_0c09468c | other readings: g_char_attack_update_tab: used by state 10 update (pl_state_attack_update)
+0c339180	g_char_attack_update_tab	void(*[11])(Player*)	per-character state-update dispatcher, called by the fighter step pl_state_attack_update | other readings: g_char_attack_update_tab: used by state 10 update (pl_state_attack_update)
 0c3391d8	g_char_state21_update_tab	void(*[11])(Player*)	per-character hook called by pl_state21_update (state table 0c3390d4 entry 21)
 0c339204	g_char_state22_update_tab	void(*[11])(Player*)	per-character hook called by pl_state22_update (state table 0c3390d4 entry 22)
 0c339230	g_char_state31_update_tab	void(*[11])(Player*)	entries are pl_<character>_state31_update; jumped through by char id (+4) from the dispatcher at 0c096454
 0c339310	g_pl_special_move_tbl	void(*[11])(Player*)	per-character special-move dispatch (index = byte +0x7209)
-0c339338	g_pl_victim_tbl	void(*[11])(Player*)	per-character victim-side hook, indexed by the OPPONENT's char id in FUN_0c0989ea | other readings: pl_char_fn_tbl_c: indexed by o[4] and by other object's o[4]; per-character fu
+0c339338	g_pl_victim_tbl	void(*[11])(Player*)	per-character victim-side hook, indexed by the OPPONENT's char id in pl_state29_run_thrower_handler | other readings: pl_char_fn_tbl_c: indexed by o[4] and by other object's o[4]; per-character fu
 0c3393e0	g_pl_check_special_input_tbl	signed char(*[11])(Player*)	per-character input matcher: returns special index 0..2 or 99 | other readings: g_char_state28_action_tab: used by 0xC0A2C02 to pick the state 28 action; pl_char_special_fn_tbl: indexed by character id o[4]; called by pl_try_char_special_
 0c339408	g_vib_handles	int[2][2]	pl_vib_start_preset/pl_vib_stop index it by slot*8 and call pdVib*
-0c339468	g_char_attack_init_tab	void(*[11])(Player*)	per-character state-enter dispatcher (switch on mode byte +0x721f) | other readings: g_char_attack_init_tab: used by attack state init (0xC0A1AC0); pl_char_fn_tbl_b: indexed by o[4] in a state dispatch (FUN_0c0a1ac0 neighbourh
+0c339468	g_char_attack_init_tab	void(*[11])(Player*)	per-character state-enter dispatcher (switch on mode byte +0x721f) | other readings: g_char_attack_init_tab: used by attack state init (0xC0A1AC0); pl_char_fn_tbl_b: indexed by o[4] in a state dispatch (pl_enter_state_10 neighbourh
 0c339490	g_pl_state_enter_tbl	fn*[43]	called by set_state (0xC0A2E26) as table[state](o, arg) | other readings: pl_state_enter_tbl: indexed by new state in pl_change_state; entry i sets o[0x71
 0c339540	g_pl_char_param_tbl	struct[11] of 0x98 (2 forms of 0x4C)	pl_load_gravity, pl_launch_jump read it with char*0x98+form*0x4C | other readings: pl_char_param_tbl: char*152 + powerForm*76; floats at +64/+68 used as speeds, +
 0c339dc0	g_stage_obj_se_cue_tbl	u8[stage][16]	cue per stage and gimmick, used by stage_obj_play_break_se
@@ -58,7 +58,7 @@
 0c339fa8	g_vec3_gravity_339fa8	float[3]	{0,-2,0}; copied into object +0x44 (accel y = -2)
 0c33a09c	g_stage_gimmick_spawn_tbl	void (*[42])(rec*)	indexed by placement record byte 7 in stage_spawn_gimmick_by_kind (entries 3..41 used)
 0c33bfd8	g_proj_def_tbl	struct[?] 10B each	indexed by obj[0x314]; bytes 3..7 copied to obj record/hit flags by stage type-1 mode handlers
-0c33c05c	g_proj_char_offset_tbl	float[10][6]	24 bytes per character; forward/side offsets used when spawning projectiles (FUN_0c0ad4d8/0ad818)
+0c33c05c	g_proj_char_offset_tbl	float[10][6]	24 bytes per character; forward/side offsets used when spawning projectiles (stage_type01_init_thrown_from_owner/0ad818)
 0c33ee54	g_tbl_testmode_value_strings	char*[]	pointers to coin/chute/sound/difficulty strings for config values
 0c33f970	g_tbl_menu_option_item_handlers	fnptr[7]	jump table used by menu_option_run_item
 0c3458f4	g_start_pos_tab	float[3] entries of 12 bytes	pl_place_start_positions copies tab[i*12] and +180

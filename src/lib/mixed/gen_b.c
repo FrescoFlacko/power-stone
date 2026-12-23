@@ -73,23 +73,23 @@ struct o8_uint { char p[0x8]; unsigned int v; };
 int save_reset_all_data(void);
 int vmu_check_step(int, int, int, int, int, int, int, int, int, int, int);
 int ending_exec_command(int);
-int FUN_0c01b4d6(int);
+int opt_page3_is_ending_unlocked(int);
 float math_interval_overlap(float, float, float, float);
 int game_draw_frame(void);
-int FUN_0c055562(void);
-int FUN_0c0555c4(void);
+int game_frame_noop_hook(void);
+int game_is_battle_active(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
-int FUN_0c05f2d4(int, int);
-int FUN_0c05f952(void);
+int fxslot_setup_scene_lights(int, int);
+int fxslot_update_all(void);
 int obj_part_set_model(int, int, int);
-int FUN_0c08c864(int);
-int FUN_0c08e3bc(int, int);
-int FUN_0c08e3f2(int, int);
-int FUN_0c095472(void);
+int pl_boss_play_motion_sounds(int);
+int hit_set_screen_flash(int, int);
+int pl_set_status_effect(int, int);
+int game_get_power_form_side(void);
 int pl_reset_combo_counter(int);
 int pl_stick_dir_angle(int);
-int FUN_0c0a2f66(int);
+int snd_stop_port(int);
 int bgm_stop_streams(void);
 int bgm_set_volume(int, int);
 int bgm_play_hen_00(void);
@@ -105,16 +105,16 @@ float math_cos_angle16(int);
 float math_sin_angle16(int);
 int snd_send_command(int);
 int _quick_odd_mvn(int);
-int FUN_0c0ed9d4(int, int, int);
+int syBtFlWrite(int, int, int);
 int gdFsReadWG(int, int, int);
-int FUN_0c0fcea0(int, int);
-int FUN_0c0fddce(int);
+int kmtex_GetTextureLevel(int, int);
+int kmiPurgeCache(int);
 int gdFsGet1DirEnt(int, int);
 int vmsfs_unmount(int);
-int FUN_0c10274c(int, int, int, int);
+int vmsfs_diskfree(int, int, int, int);
 int vmsfs_xcreate(int, int, int, int);
 int direntry(int, int);
-int FUN_0c10563c(int, int, int, int, int, int);
+int vmsfs_save_exec_file_verify(int, int, int, int, int, int);
 int kmiReadRegister(int);
 int kmiCopyToFrameBuffer(int, int, int);
 int kmiCopyFromFrameBuffer(int, int, int);
@@ -122,43 +122,43 @@ int vmsio_isready(int);
 int vmsio_ismount(int);
 int fmMngMcpy4(int, int, int);
 int fmMngNum2Bit(int, int, int);
-int FUN_0c11568c(int, int);
+int fmcalccrc(int, int);
 int buIsFormat(int);
 int buUnmount(int);
 int memset(int, int, int);
 int fmMngMcpy(void);
 void vmu_unmount_current(int a4, int a5, int a6, int a7);
-int FUN_0c023a52(int a4, int a5, int a6, int a7);
-float FUN_0c05d254(int a4);
+int hit_side_box_cylinder(int a4, int a5, int a6, int a7);
+float item_chest_fade_near_camera(int a4);
 float pl_jack_mode12_phase0(int a4, float f4, float f5);
 int stage_gimmick_23_spawn_b(int a4, int a5);
 int stage_gimmick_24_spawn_b(int a4, int a5);
 int vmsfs_save_exec_file(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c113890(int a4);
-int fx_spawn_034dd0(int a4, int a5);
-int fx_spawn_03dfd0(int a4, int a5);
-int FUN_0c055686(void);
-int FUN_0c085782(int a4);
-int FUN_0c0ed7e4(int a4);
+int fm_mng_append_block(int a4);
+int fx_spawn_ryoma_owner_flash(int a4, int a5);
+int fx_spawn_valgas_debris(int a4, int a5);
+int game_update_power_form_bgm(void);
+int pl_kraken_drag_opponent(int a4);
+int syG2DmaReset(int a4);
 int gdFsGetDirEnt(int a4, int a5, int a6, int a7);
 int vmsfs_findnext(int a4, int a5, int a6, int a7);
 int ending_spawn_obj_typed(int a4, int a5, int a6, int a7);
 int ending_script_update(int a4);
-int FUN_0c08a6e4(int a4);
-int FUN_0c09c5f4(int a4);
-int FUN_0c0fb236(int a4);
-int FUN_0c0fd560(int a4, int a5, int a6);
-int FUN_0c10d114(void);
-int FUN_0c01ab4c(int a4);
-int FUN_0c01b144(int a4, int a5);
-int FUN_0c08e4bc(int a4);
+int pl_boss_update_limits(int a4);
+int pl_step_extra_pushback(int a4);
+int kmGetCurrentScanline(int a4);
+int kmtex_reload_mipmap_16bpp(int a4, int a5, int a6);
+int kmi_show_rendered_frame(void);
+int opt_page2_spawn_sound_panel(int a4);
+int opt_page3_spawn_ending_icon(int a4, int a5);
+int hit_apply_record_extras(int a4);
 int game_play_state_07(void);
-int FUN_0c0e6518(int a4);
+int snd_stream_stop(int a4);
 int vmu_check_task(void);
-int FUN_0c0226da(int a4, int a5, int a6, int a7);
+int hit_box_cylinder_overlap(int a4, int a5, int a6, int a7);
 int ai_script_branch(int a4, int a5);
-int FUN_0c0a18f8(int a4, int a5, int a6, int a7);
-int FUN_0c10dabe(int a4, int a5, int a6);
+int pl_can_start_throw(int a4, int a5, int a6, int a7);
+int kmi_ta_done_interrupt(int a4, int a5, int a6);
 
 int vmsfs_save_exec_file(int a4, int a5, int a6, int a7, int a8, int a9)
 {
@@ -176,7 +176,7 @@ int vmsfs_save_exec_file(int a4, int a5, int a6, int a7, int a8, int a9)
 
     *(unsigned int *)(((int)stk + 16)) = a5;
     *(unsigned int *)(((int)stk + 12)) = a6;
-    t0 = FUN_0c10274c(a4, 0x1, a6, a7);
+    t0 = vmsfs_diskfree(a4, 0x1, a6, a7);
     t42 = t0;
     if ((int)t0 >= 0) {
         t36 = 0xFFFFFF04;
@@ -185,7 +185,7 @@ int vmsfs_save_exec_file(int a4, int a5, int a6, int a7, int a8, int a9)
             if ((0x80000000 & a9) != 0) {
                 *(int *)((int)stk + 4) = a9;
                 *(int *)((int)stk + 0) = a8;
-                t31 = (FUN_0c10563c(a4, (*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 12))), a7, a8, a9));
+                t31 = (vmsfs_save_exec_file_verify(a4, (*(int *)(((int)stk + 16))), (*(int *)(((int)stk + 12))), a7, a8, a9));
             } else {
                 t5 = vmsfs_xcreate(a4, (*(int *)(((int)stk + 16))), a8, ((int)stk + 8));
                 t30 = t5;
@@ -223,7 +223,7 @@ int vmsfs_save_exec_file(int a4, int a5, int a6, int a7, int a8, int a9)
     return t42;
 }
 
-int FUN_0c113890(int a4)
+int fm_mng_append_block(int a4)
 {
     register int t0;
     register int t3;
@@ -234,19 +234,19 @@ int FUN_0c113890(int a4)
         (((struct o34_ushort *)(a4))->v) = (*(int *)((a4 + 0x28)));
         *(volatile int *)((a4 + 0x30));
         fmMngMcpy();
-        (((struct o3E_ushort *)((a4 + 0x34)))->v) = (FUN_0c11568c(0x3E, (a4 + 0x34)));
+        (((struct o3E_ushort *)((a4 + 0x34)))->v) = (fmcalccrc(0x3E, (a4 + 0x34)));
         fmMngMcpy4((a4 + 0x34), ((*(int *)((a4 + 0xC))) + (((((*(int *)((a4 + 0x28))) + 0x1) << 2) << 2) << 2)), 0x40);
         t0 = 0xFFFFFFF6;
         if ((int)(*(int *)((a4 + 0x10))) >= (int)(*(int *)((a4 + 0x14)))) {
         } else {
             t0 = *(int *)((a4 + 0x14));
             fmMngNum2Bit(((*(int *)((a4 + 0x10))) + 0x1), ((*(int *)((a4 + 0xC))) + ((((t0 + 0x1) << 2) << 2) << 2)), (*(int *)((a4 + 0x18))));
-            t3 = FUN_0c0ed9d4(((*(int *)((a4 + 0x4))) + ((((t0 + 0x1) << 2) << 2) << 2)), ((*(int *)((a4 + 0xC))) + ((((t0 + 0x1) << 2) << 2) << 2)), ((((*(int *)((a4 + 0x18))) << 2) << 2) << 2));
+            t3 = syBtFlWrite(((*(int *)((a4 + 0x4))) + ((((t0 + 0x1) << 2) << 2) << 2)), ((*(int *)((a4 + 0xC))) + ((((t0 + 0x1) << 2) << 2) << 2)), ((((*(int *)((a4 + 0x18))) << 2) << 2) << 2));
             t0 = 0xFFFFFFFE;
             if (t3 == ((((*(int *)((a4 + 0x18))) << 2) << 2) << 2)) {
                 t3 = *(int *)((a4 + 0x10));
                 *(unsigned int *)((a4 + 0x10)) = ((*(int *)((a4 + 0x10))) + 0x1);
-                t4 = FUN_0c0ed9d4(((*(int *)((a4 + 0x4))) + ((((t3 + 0x1) << 2) << 2) << 2)), (a4 + 0x34), 0x40);
+                t4 = syBtFlWrite(((*(int *)((a4 + 0x4))) + ((((t3 + 0x1) << 2) << 2) << 2)), (a4 + 0x34), 0x40);
                 t3 = 0x0;
                 if (t4 != 64) {
                     t3 = 0xFFFFFFFE;
@@ -258,7 +258,7 @@ int FUN_0c113890(int a4)
     return t0;
 }
 
-int FUN_0c0ed7e4(int a4)
+int syG2DmaReset(int a4)
 {
     register int t0;
 
@@ -451,7 +451,7 @@ int vmsfs_findnext(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c0fb236(int a4)
+int kmGetCurrentScanline(int a4)
 {
     register int t4;
     register int t5;
@@ -510,7 +510,7 @@ int FUN_0c0fb236(int a4)
     return 0x0;
 }
 
-int FUN_0c0fd560(int a4, int a5, int a6)
+int kmtex_reload_mipmap_16bpp(int a4, int a5, int a6)
 {
     int stk[5];
     register int t0;
@@ -528,7 +528,7 @@ int FUN_0c0fd560(int a4, int a5, int a6)
     register int t31;
     register int t32;
 
-    t0 = FUN_0c0fcea0(a6, a6);
+    t0 = kmtex_GetTextureLevel(a6, a6);
     if ((int)a6 <= (int)0x2) {
         *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x4);
         kmiCopyFromFrameBuffer((((int)stk + 0) + 0x4), (*(int *)((a4 + 0x1C))), 0x10);
@@ -570,8 +570,8 @@ int FUN_0c0fd560(int a4, int a5, int a6)
             }
         }
         *(unsigned int *)(((int)stk + 0)) = (*(int *)((a4 + 0x1C)));
-        FUN_0c0fddce((((int)stk + 0) + 0x4));
-        FUN_0c0fddce(((((int)stk + 0) + 0x4) + 0x20));
+        kmiPurgeCache((((int)stk + 0) + 0x4));
+        kmiPurgeCache(((((int)stk + 0) + 0x4) + 0x20));
         t30 = (*(int *)(((int)stk + 0)));
         t31 = (((int)stk + 0) + 0x4);
         t32 = 0x10;
@@ -585,7 +585,7 @@ int FUN_0c0fd560(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c10d114(void)
+int kmi_show_rendered_frame(void)
 {
     int t0;
     register int t1;
@@ -628,7 +628,7 @@ int FUN_0c10d114(void)
     return t1;
 }
 
-int FUN_0c0e6518(int a4)
+int snd_stream_stop(int a4)
 {
     int stk[8];
     register int t0;
@@ -665,7 +665,7 @@ int FUN_0c0e6518(int a4)
     return t30;
 }
 
-int FUN_0c10dabe(int a4, int a5, int a6)
+int kmi_ta_done_interrupt(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;

@@ -1,16 +1,40 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0af7e8-0c0afac2) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct o50_float { char p[0x50]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEE_short { char p[0xEE]; short v; };
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
 int math_rand_next(void);
 extern int _modls();
 
@@ -32,9 +56,30 @@ int stage_gimmick_09_spawn(void)
         (((struct oEE_ushort *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC0AF89C;
         *(unsigned char *)((t0 + 0x4)) = 0xD;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(((*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) + 0x18))) + 0x1D4)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(((*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) + 0x1C))) + 0x1D4)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A264); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((
+                (*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) +
+                           0x18))) +
+                0x1D4));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((
+                (*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) +
+                           0x1C))) +
+                0x1D4));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A264);
+        }
         obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958, 0x27);
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;
@@ -61,7 +106,8 @@ int stage_gimmick_09_update(int a4)
                     if (t1 != 4) {
                     } else {
                         t1 = 0xEE;
-                        if ((int)((((struct oEC_short *)(a4))->v)) > (int)((((struct oEE_short *)(a4))->v))) {
+                        if ((int)((((struct oEC_short *)(a4))->v)) >
+                            (int)((((struct oEE_short *)(a4))->v))) {
                             *(unsigned char *)((a4 + 0x8)) = 0x0;
                             (((struct oEC_ushort *)(a4))->v) = 0x0;
                             *(unsigned char *)((a4 + 0x1)) = 0x1;
@@ -72,7 +118,8 @@ int stage_gimmick_09_update(int a4)
                     t1 = t2;
                 } else {
                     obj_part_set_model(((((struct o2E0_int *)(a4))->v)), 0xC664958, (t0 + 0x27));
-                    (((struct o5C_float *)(a4))->v) = (((((struct o5C_float *)(a4))->v)) - 0.099999994f);
+                    (((struct o5C_float *)(a4))->v) =
+                        (((((struct o5C_float *)(a4))->v)) - 0.099999994f);
                     t2 = 0xEC;
                     if ((int)((((struct oEC_short *)(a4))->v)) > (int)0x46) {
                         *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);

@@ -786,8 +786,8 @@ def _run_structured(name,passthru=False):
 _ENDS_OK=('rts','rte','bra','braf','jmp','jsr','bsr','bsrf')      # a body may end here (a call that never returns included)
 _BRANCHES=('bra','bt','bf','bt/s','bf/s')
 def tail_region(t,own_end=0):
-    """The instructions a branch to t runs in another function (a shared tail longer than an epilogue: Power Stone FUN_0c0fd240 ->
-    0C0FC870, the rest of FUN_0c0fc812): every instruction control flow reaches from t, with the code lower in that function that a
+    """The instructions a branch to t runs in another function (a shared tail longer than an epilogue: Power Stone kmtex_get_small_vq ->
+    0C0FC870, the rest of kmLoadYUVTexture): every instruction control flow reaches from t, with the code lower in that function that a
     branch of the tail goes back to, within the host's listed range and at most 0x600 bytes around t. A set of addresses; None when
     the flow reaches no return or jump, or when t starts like a function (a register push: an entry the listing lacks, which the
     check that names the host refuses, as before)."""

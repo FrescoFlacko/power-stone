@@ -362,6 +362,17 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C06F046",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

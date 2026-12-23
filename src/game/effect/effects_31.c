@@ -1,21 +1,48 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c037ab8-0c037d88) */
 
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int thunk_math_mat_get_translate(int, int);
 
-int obj_spawn_037ab8(int a4)
+int obj_spawn_wt_joint_rings(int a4)
 {
     register int t0;
     register int t1;
@@ -41,7 +68,9 @@ int obj_spawn_037ab8(int a4)
         t2 = 0x0;
         for (;;) {
             t3 = *(signed char *)((a4 + 0x3));
-            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))), ((signed char)((((t3 << 1) + t3) << 2) << 1) + 0xC6002D0), (t2 + 0x17));
+            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))),
+                               ((signed char)((((t3 << 1) + t3) << 2) << 1) + 0xC6002D0),
+                               (t2 + 0x17));
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x0)) = 0x1;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x2)) = 0x3F;
             (((struct o1C_float *)((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0)))))->v) = 0.0f;
@@ -59,7 +88,7 @@ int obj_spawn_037ab8(int a4)
     return t1;
 }
 
-int obj_tick_037ab8(int a4)
+int obj_tick_wt_joint_rings(int a4)
 {
     int stk[4];
     register int t0;
@@ -84,7 +113,7 @@ int obj_tick_037ab8(int a4)
     register int t19;
     register int t20;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x4;
     }
@@ -102,8 +131,19 @@ int obj_tick_037ab8(int a4)
                 }
             } else {
                 t11 = *(signed char *)(((*(int *)((a4 + 0x1C))) + 0x3));
-                *(unsigned int *)(((int)stk + 0)) = ((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) + 0xC7E40C4);
-                thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + 0xC60), (int)stk + 4);
+                *(unsigned int *)(((int)stk + 0)) =
+                    ((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) + 0xC7E40C4);
+                thunk_math_mat_get_translate(
+                    (((((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) +
+                        0xC7E40C4) +
+                       0x300) +
+                      (short)((short)(*(signed char *)((
+                                  ((unsigned short)((unsigned short)t11 * (unsigned short)0x72D0) +
+                                   0xC7E40C4) +
+                                  0x71F1))) *
+                              (short)0xDC0)) +
+                     0xC60),
+                    (int)stk + 4);
                 (((struct o20_float *)(a4))->v) = (*(float *)(((int)stk + 4)));
                 (((struct o24_float *)(a4))->v) = (*(float *)(((int)stk + 8)));
                 u16 = *(float *)(((int)stk + 12));
@@ -162,8 +202,18 @@ int obj_tick_037ab8(int a4)
             t99 = t36;
         } else {
             t48 = *(signed char *)(((*(int *)((a4 + 0x1C))) + 0x3));
-            *(unsigned int *)(((int)stk + 0)) = ((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) + 0xC7E40C4);
-            thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + 0xC60), (int)stk + 4);
+            *(unsigned int *)(((int)stk + 0)) =
+                ((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) + 0xC7E40C4);
+            thunk_math_mat_get_translate(
+                (((((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) + 0xC7E40C4) +
+                   0x300) +
+                  (short)((short)(*(signed char *)((
+                              ((unsigned short)((unsigned short)t48 * (unsigned short)0x72D0) +
+                               0xC7E40C4) +
+                              0x71F1))) *
+                          (short)0xDC0)) +
+                 0xC60),
+                (int)stk + 4);
             (((struct o20_float *)(a4))->v) = (*(float *)(((int)stk + 4)));
             (((struct o24_float *)(a4))->v) = (*(float *)(((int)stk + 8)));
             (((struct o28_float *)(a4))->v) = (*(float *)(((int)stk + 12)));
@@ -190,8 +240,18 @@ int obj_tick_037ab8(int a4)
         (((struct oEC_ushort *)(a4))->v) = 0x64;
         *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
         t83 = *(signed char *)(((*(int *)((a4 + 0x1C))) + 0x3));
-        *(unsigned int *)(((int)stk + 0)) = ((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) + 0xC7E40C4);
-        thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + 0xC60), (int)stk + 4);
+        *(unsigned int *)(((int)stk + 0)) =
+            ((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) + 0xC7E40C4);
+        thunk_math_mat_get_translate(
+            (((((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) + 0xC7E40C4) +
+               0x300) +
+              (short)((short)(*(signed char *)((
+                          ((unsigned short)((unsigned short)t83 * (unsigned short)0x72D0) +
+                           0xC7E40C4) +
+                          0x71F1))) *
+                      (short)0xDC0)) +
+             0xC60),
+            (int)stk + 4);
         (((struct o20_float *)(a4))->v) = (*(float *)(((int)stk + 4)));
         (((struct o24_float *)(a4))->v) = (*(float *)(((int)stk + 8)));
         (((struct o28_float *)(a4))->v) = (*(float *)(((int)stk + 12)));

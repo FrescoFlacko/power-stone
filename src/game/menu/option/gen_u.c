@@ -1,83 +1,266 @@
 /* Straight-line functions with calls and guards (batch gen_u): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_float { float v; };
-struct o0_short { short v; };
-struct o0_uchar { unsigned char v; };
-struct o10_float { char p[0x10]; float v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o14_float { char p[0x14]; float v; };
-struct o14_short { char p[0x14]; short v; };
-struct o16_short { char p[0x16]; short v; };
-struct o18_float { char p[0x18]; float v; };
-struct o18_short { char p[0x18]; short v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o2_short { char p[0x2]; short v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o274_float { char p[0x274]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2DC_int { char p[0x2DC]; int v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o30_float { char p[0x30]; float v; };
-struct o31_uchar { char p[0x31]; unsigned char v; };
-struct o34_float { char p[0x34]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o4_short { char p[0x4]; short v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct o6C_float { char p[0x6C]; float v; };
-struct o6C_uchar { char p[0x6C]; unsigned char v; };
-struct o70_float { char p[0x70]; float v; };
-struct o70_int { char p[0x70]; int v; };
-struct o70_uint { char p[0x70]; unsigned int v; };
-struct o710A_uchar { char p[0x710A]; unsigned char v; };
-struct o710B_uchar { char p[0x710B]; unsigned char v; };
-struct o710C_uchar { char p[0x710C]; unsigned char v; };
-struct o719E_short { char p[0x719E]; short v; };
-struct o71F8_int { char p[0x71F8]; int v; };
-struct o7222_uchar { char p[0x7222]; unsigned char v; };
-struct o72AD_uchar { char p[0x72AD]; unsigned char v; };
-struct o72AE_uchar { char p[0x72AE]; unsigned char v; };
-struct o72AF_uchar { char p[0x72AF]; unsigned char v; };
-struct o74_float { char p[0x74]; float v; };
-struct o75C_float { char p[0x75C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct o90_int { char p[0x90]; int v; };
-struct o9C_int { char p[0x9C]; int v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-int FUN_0c01f164(int);
-int FUN_0c01f350(int, int, int, int);
-int FUN_0c01fd48(int);
-int FUN_0c0207a2(int, int);
+struct o0_float {
+    float v;
+};
+struct o0_short {
+    short v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o14_short {
+    char p[0x14];
+    short v;
+};
+struct o16_short {
+    char p[0x16];
+    short v;
+};
+struct o18_float {
+    char p[0x18];
+    float v;
+};
+struct o18_short {
+    char p[0x18];
+    short v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o2_short {
+    char p[0x2];
+    short v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o274_float {
+    char p[0x274];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2DC_int {
+    char p[0x2DC];
+    int v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o31_uchar {
+    char p[0x31];
+    unsigned char v;
+};
+struct o34_float {
+    char p[0x34];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o4_short {
+    char p[0x4];
+    short v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct o6C_float {
+    char p[0x6C];
+    float v;
+};
+struct o6C_uchar {
+    char p[0x6C];
+    unsigned char v;
+};
+struct o70_float {
+    char p[0x70];
+    float v;
+};
+struct o70_int {
+    char p[0x70];
+    int v;
+};
+struct o70_uint {
+    char p[0x70];
+    unsigned int v;
+};
+struct o710A_uchar {
+    char p[0x710A];
+    unsigned char v;
+};
+struct o710B_uchar {
+    char p[0x710B];
+    unsigned char v;
+};
+struct o710C_uchar {
+    char p[0x710C];
+    unsigned char v;
+};
+struct o719E_short {
+    char p[0x719E];
+    short v;
+};
+struct o71F8_int {
+    char p[0x71F8];
+    int v;
+};
+struct o7222_uchar {
+    char p[0x7222];
+    unsigned char v;
+};
+struct o72AD_uchar {
+    char p[0x72AD];
+    unsigned char v;
+};
+struct o72AE_uchar {
+    char p[0x72AE];
+    unsigned char v;
+};
+struct o72AF_uchar {
+    char p[0x72AF];
+    unsigned char v;
+};
+struct o74_float {
+    char p[0x74];
+    float v;
+};
+struct o75C_float {
+    char p[0x75C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct o90_int {
+    char p[0x90];
+    int v;
+};
+struct o9C_int {
+    char p[0x9C];
+    int v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+int vmu_menu_step_notice_no_save_file(int);
+int vmu_menu_step_load_done_notice(int, int, int, int);
+int vmu_menu_check_load_card(int);
+int hit_is_new_target(int, int);
 int conv_s16x6_to_f32(int, int);
 int math_dir_xz_normalized(int, float, float, float, float);
 float math_interval_overlap(float, float, float, float);
-int FUN_0c059c44(int, int);
-int FUN_0c059cec(int, int, int);
-int FUN_0c05d254(int);
-int FUN_0c0646fe(int);
-int FUN_0c0647f0(int, int);
-int FUN_0c0648d4(int);
-int FUN_0c0d0e50(int, int, int, int);
-int FUN_0c0d2424(int);
+int pl_deform_find_neighbors(int, int);
+int pl_deform_extract_vertices(int, int, int);
+int item_chest_fade_near_camera(int);
+int pl_mode10_alt_update(int);
+int pl_mode10_phase0(int, int);
+int pl_mode10_phase1(int);
+int dbgedit_edit_player_params(int, int, int, int);
+int dbgedit_hit_update(int);
 int nlLoadMatrix(int);
 int nlSelectMatrixStack(int);
 int math_vec3_accumulate(int, int);
@@ -85,7 +268,7 @@ int _modls(int);
 int _quick_odd_mvn(int);
 int conv_s16x4_to_f32(int, int);
 int conv_s16x5_to_f32(int, int);
-int fx_spawn_0454b4(int, int);
+int fx_spawn_item_grow_shrink(int, int);
 int hit_any_part_pair_overlap(int, int);
 int hit_load_box_world(int, int, int);
 int hit_load_cylinder_world(int, int, int);
@@ -118,40 +301,40 @@ int ui_draw_text_stub(int, int, float, float, float, float);
 int vmu_menu_state_load(int, int, int, int);
 int vmu_menu_step_notice_wait_ok_flag(int, int, int, int);
 int fx_tick_model_effect(int a4);
-int FUN_0c059d7e(int a4, int a5, int a6, int a7);
-int FUN_0c024fe4(int a4, int a5, int a6);
-int FUN_0c025332(int a4, int a5, int a6);
-int FUN_0c05d0d8(int a4);
-int FUN_0c0906e6(int a4);
+int pl_deform_init_player(int a4, int a5, int a6, int a7);
+int hit_cylinder_vs_sphere_push(int a4, int a5, int a6);
+int hit_sphere_vs_cylinder_push(int a4, int a5, int a6);
+int obj_power_stone_vanish(int a4);
+int pl_hitreact_08_step_scale(int a4);
 int ui_hud_slide_text(int a4, float f4, float f5, float f6, float f7, float f8);
-int FUN_0c0207ca(int a4, int a5);
-int FUN_0c033390(int a4);
-int FUN_0c0246b2(int a4);
-int FUN_0c01eee0(int a4, int a5, int a6, int a7);
-int FUN_0c02bc0e(int a4);
+int hit_check_attacker_vs_list(int a4, int a5);
+int fx_tick_falcon_attack68_burst_core(int a4);
+int hit_refresh_body_volume(int a4);
+int vmu_menu_load_flow_dispatch(int a4, int a5, int a6, int a7);
+int title_tick_logo_swing(int a4);
 int hit_list_save_positions(int a4, int a5, int a6);
-int FUN_0c028ea0(int a4, int a5, float f4);
+int demo_init_text_object(int a4, int a5, float f4);
 void item_tick_falling(int);
-int FUN_0c0d0d80(int a4, int a5, int a6, int a7);
-int FUN_0c053dcc(void);
-int FUN_0c09c2ce(void);
-int FUN_0c0ac4d0(float f4);
-int FUN_0c09c80e(int a4);
-int FUN_0c09de5e(int a4);
+int dbgedit_update_player_editor(int a4, int a5, int a6, int a7);
+int game_mode4_protect_winner(void);
+int pl_is_any_in_throw(void);
+int stage_update_object_culling(float f4);
+int pl_update_distance_flags(int a4);
+int pl_get_stick_dir_index(int a4);
 int pl_start_power_form_attack(int a4, int a5, int a6, int a7);
 int pl_set_effect_at_frame(int a4, int a5, int a6, int a7);
-int FUN_0c01b4f2(int a4, int a5);
+int opt_page3_pad_pressed(int a4, int a5);
 int pl_mode10_update(int a4);
 int stage_point_in_box(int a4, int a5);
 int vmu_menu_update_objs(int a4, int a5, int a6, int a7);
-int FUN_0c04ca94(int a4);
-int FUN_0c0ccb60(void);
-int FUN_0c0ccfba(int a4, int a5, int a6, int a7);
-int FUN_0c0c3ab2(int a4);
-int FUN_0c09ca88(int a4, int a5);
+int ai_find_contact_obj_kind7(int a4);
+int item_director_get_camera_zone(void);
+int math_clamp_angle16(int a4, int a5, int a6, int a7);
+int fx31_is_attack_changed(int a4);
+int hit_find_contact_obj_of_type(int a4, int a5);
 int pl_falcon_attack_kind68(int a4);
 int pl_jack_mode04_update(int a4);
-int FUN_0c0ac5c4(int a4);
+int obj_find_contact_player(int a4);
 int pl_mode09_enter(int a4);
 
 int fx_tick_model_effect(int a4)
@@ -355,7 +538,22 @@ int fx_tick_model_effect(int a4)
             *(unsigned int *)(((int)stk + 8)) = (0x75C + t0);
             u9 = *(float *)((t8 + 0x0));
             t725 = 0x8;
-            if ((u9 == ((((struct o75C_float *)(t0))->v))) && ((t11 = *(int *)(((int)stk + 8)), t12 = *(int *)(((int)stk + 0)), u13 = (((struct o4_float *)(t11))->v), u14 = (((struct o4_float *)(t12))->v), u14 == u13) && ((t15 = *(int *)(((int)stk + 8)), t16 = *(int *)(((int)stk + 0)), u17 = (((struct o8_float *)(t15))->v), u18 = (((struct o8_float *)(t16))->v), u18 == u17) && ((t19 = *(int *)(((int)stk + 8)), t20 = *(int *)(((int)stk + 4)), u21 = *(float *)((t20 + 0x0)), u22 = (((struct oC_float *)(t19))->v), u21 == u22) && ((t23 = *(int *)(((int)stk + 8)), t24 = *(int *)(((int)stk + 4)), u25 = (((struct o4_float *)(t24))->v), u26 = (((struct o4_float *)((t23 + 0xC)))->v), u25 == u26) && (t27 = *(int *)(((int)stk + 8)), t28 = *(int *)(((int)stk + 4)), u29 = (((struct o8_float *)(t28))->v), u30 = (((struct o8_float *)((t27 + 0xC)))->v), u29 == u30)))))) {
+            if ((u9 == ((((struct o75C_float *)(t0))->v))) &&
+                ((t11 = *(int *)(((int)stk + 8)), t12 = *(int *)(((int)stk + 0)),
+                  u13 = (((struct o4_float *)(t11))->v), u14 = (((struct o4_float *)(t12))->v),
+                  u14 == u13) &&
+                 ((t15 = *(int *)(((int)stk + 8)), t16 = *(int *)(((int)stk + 0)),
+                   u17 = (((struct o8_float *)(t15))->v), u18 = (((struct o8_float *)(t16))->v),
+                   u18 == u17) &&
+                  ((t19 = *(int *)(((int)stk + 8)), t20 = *(int *)(((int)stk + 4)),
+                    u21 = *(float *)((t20 + 0x0)), u22 = (((struct oC_float *)(t19))->v),
+                    u21 == u22) &&
+                   ((t23 = *(int *)(((int)stk + 8)), t24 = *(int *)(((int)stk + 4)),
+                     u25 = (((struct o4_float *)(t24))->v),
+                     u26 = (((struct o4_float *)((t23 + 0xC)))->v), u25 == u26) &&
+                    (t27 = *(int *)(((int)stk + 8)), t28 = *(int *)(((int)stk + 4)),
+                     u29 = (((struct o8_float *)(t28))->v),
+                     u30 = (((struct o8_float *)((t27 + 0xC)))->v), u29 == u30)))))) {
             } else {
                 *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
                 t31 = *(signed char *)((a4 + 0xA));
@@ -366,7 +564,8 @@ int fx_tick_model_effect(int a4)
                             t33 = (t31 & 0x70);
                             t36 = t35;
                             for (;;) {
-                                if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <=
+                                    0) {
                                     break;
                                 }
                                 t34 = 0x75C;
@@ -378,7 +577,12 @@ int fx_tick_model_effect(int a4)
                                 t34 = (t34 + (short)((((t36 << 1) + t36) << 2) << 1));
                                 t46 = ((short)(((((t36 - 1) << 1) + (t36 - 1)) << 2) << 1) + t33);
                                 t33 = 0xC;
-                                { struct mv3 { int w[3]; }; *(struct mv3 *)(t34) = *(struct mv3 *)(t46); }
+                                {
+                                    struct mv3 {
+                                        int w[3];
+                                    };
+                                    *(struct mv3 *)(t34) = *(struct mv3 *)(t46);
+                                }
                                 t33 = (*(int *)(((int)stk + 0)));
                                 t36 = 0x75C;
                                 t33 = (*(signed char *)((t33 + 0x0)));
@@ -401,35 +605,68 @@ int fx_tick_model_effect(int a4)
                                 t34 = (t34 + 0xC);
                                 t56 = (((short)t33 + t36) + 0xC);
                                 t33 = 0xC;
-                                { struct mv3 { int w[3]; }; *(struct mv3 *)(t34) = *(struct mv3 *)(t56); }
+                                {
+                                    struct mv3 {
+                                        int w[3];
+                                    };
+                                    *(struct mv3 *)(t34) = *(struct mv3 *)(t56);
+                                }
                                 t33 = (*(int *)(((int)stk + 0)));
-                                *(unsigned char *)((t33 + 0x0)) = ((*(signed char *)((t33 + 0x0))) - 1);
+                                *(unsigned char *)((t33 + 0x0)) =
+                                    ((*(signed char *)((t33 + 0x0))) - 1);
                             }
-                            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
-                            u60 = *(float *)((0xC14A880 + (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
+                            {
+                                struct mv3 {
+                                    int w[3];
+                                };
+                                *(struct mv3 *)((0x75C + t0)) =
+                                    *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                            }
+                            {
+                                struct mv3 {
+                                    int w[3];
+                                };
+                                *(struct mv3 *)((0x768 + t0)) =
+                                    *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                            }
+                            u60 = *(float *)((0xC14A880 +
+                                              (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
                             *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
                             (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x5;
                             *(unsigned int *)(((int)stk + 8)) = (((int)stk + 0) + 0x3C);
                             *(unsigned int *)(((int)stk + 4)) = ((((int)stk + 0) + 0x3C) + 0xC);
                             for (;;) {
-                                if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <=
+                                    0) {
                                     break;
                                 }
                                 t65 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                *(unsigned int *)(((int)stk + 12)) = ((short)((((t65 << 1) + t65) << 2) << 1) + (0x75C + t0));
-                                math_vec3_add((*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))), (((short)((((t65 << 1) + t65) << 2) << 1) + (0x75C + t0)) + 0xC));
+                                *(unsigned int *)(((int)stk + 12)) =
+                                    ((short)((((t65 << 1) + t65) << 2) << 1) + (0x75C + t0));
+                                math_vec3_add(
+                                    (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))),
+                                    (((short)((((t65 << 1) + t65) << 2) << 1) + (0x75C + t0)) +
+                                     0xC));
                                 math_vec3_mul_xyz((*(int *)(((int)stk + 8))), 0.5f, 0.5f, 0.5f);
                                 t74 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                math_vec3_sub((*(int *)(((int)stk + 4))), ((short)((((t74 << 1) + t74) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))));
+                                math_vec3_sub(
+                                    (*(int *)(((int)stk + 4))),
+                                    ((short)((((t74 << 1) + t74) << 2) << 1) + (0x75C + t0)),
+                                    (*(int *)(((int)stk + 8))));
                                 math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u60, u60, u60);
                                 t83 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                math_vec3_add(((short)((((t83 << 1) + t83) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                                math_vec3_add(
+                                    ((short)((((t83 << 1) + t83) << 2) << 1) + (0x75C + t0)),
+                                    (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
                                 math_vec3_mul_xyz((*(int *)(((int)stk + 4))), -1.0f, -1.0f, -1.0f);
                                 t92 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                math_vec3_add((((short)((((t92 << 1) + t92) << 2) << 1) + (0x75C + t0)) + 0xC), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                                math_vec3_add(
+                                    (((short)((((t92 << 1) + t92) << 2) << 1) + (0x75C + t0)) +
+                                     0xC),
+                                    (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
                                 t98 = *(int *)(((int)stk + 0));
-                                *(unsigned char *)((t98 + 0x0)) = ((*(signed char *)((t98 + 0x0))) - 1);
+                                *(unsigned char *)((t98 + 0x0)) =
+                                    ((*(signed char *)((t98 + 0x0))) - 1);
                             }
                         } else {
                             if ((t31 & 0x70) == 48) {
@@ -438,7 +675,8 @@ int fx_tick_model_effect(int a4)
                                 t103 = 0xC14A880;
                                 t105 = t104;
                                 for (;;) {
-                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                0x0))) <= 0) {
                                         break;
                                     }
                                     t105 = (*(int *)(((int)stk + 0)));
@@ -453,7 +691,14 @@ int fx_tick_model_effect(int a4)
                                     t102 = (short)t102;
                                     t102 = (t102 + t103);
                                     t101 = 0xC;
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t102) = *(struct mv3 *)(((short)(((((t105 - 1) << 1) + (t105 - 1)) << 2) << 1) + t103)); }
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)(t102) = *(struct mv3 *)((
+                                            (short)(((((t105 - 1) << 1) + (t105 - 1)) << 2) << 1) +
+                                            t103));
+                                    }
                                     t105 = (*(int *)(((int)stk + 0)));
                                     t103 = 0x75C;
                                     t105 = (*(signed char *)((t105 + 0x0)));
@@ -467,12 +712,33 @@ int fx_tick_model_effect(int a4)
                                     t102 = (t102 + t103);
                                     t102 = (t102 + 0xC);
                                     t101 = 0xC;
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t102) = *(struct mv3 *)((((short)(((((t105 - 1) << 1) + (t105 - 1)) << 2) << 1) + t103) + 0xC)); }
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)(t102) = *(struct mv3 *)((
+                                            ((short)(((((t105 - 1) << 1) + (t105 - 1)) << 2) << 1) +
+                                             t103) +
+                                            0xC));
+                                    }
                                     t101 = (*(int *)(((int)stk + 0)));
-                                    *(unsigned char *)((t101 + 0x0)) = ((*(signed char *)((t101 + 0x0))) - 1);
+                                    *(unsigned char *)((t101 + 0x0)) =
+                                        ((*(signed char *)((t101 + 0x0))) - 1);
                                 }
-                                { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
+                                {
+                                    struct mv3 {
+                                        int w[3];
+                                    };
+                                    *(struct mv3 *)((0x75C + t0)) =
+                                        *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                                }
+                                {
+                                    struct mv3 {
+                                        int w[3];
+                                    };
+                                    *(struct mv3 *)((0x768 + t0)) =
+                                        *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                                }
                                 t123 = *(signed char *)((a4 + 0xA));
                                 u124 = *(float *)((((t123 & 0xF) << 2) + 0xC14A898));
                                 u125 = *(float *)((((t123 & 0xF) << 2) + 0xC14A8A4));
@@ -481,31 +747,49 @@ int fx_tick_model_effect(int a4)
                                 *(unsigned int *)(((int)stk + 8)) = (((int)stk + 0) + 0x3C);
                                 *(unsigned int *)(((int)stk + 4)) = ((((int)stk + 0) + 0x3C) + 0xC);
                                 for (;;) {
-                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) < 0) {
+                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                0x0))) < 0) {
                                         break;
                                     }
                                     t130 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                    *(unsigned int *)(((int)stk + 12)) = ((short)((((t130 << 1) + t130) << 2) << 1) + (0x75C + t0));
-                                    math_vec3_add((*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))), (((short)((((t130 << 1) + t130) << 2) << 1) + (0x75C + t0)) + 0xC));
+                                    *(unsigned int *)(((int)stk + 12)) =
+                                        ((short)((((t130 << 1) + t130) << 2) << 1) + (0x75C + t0));
+                                    math_vec3_add((*(int *)(((int)stk + 8))),
+                                                  (*(int *)(((int)stk + 12))),
+                                                  (((short)((((t130 << 1) + t130) << 2) << 1) +
+                                                    (0x75C + t0)) +
+                                                   0xC));
                                     math_vec3_mul_xyz((*(int *)(((int)stk + 8))), 0.5f, 0.5f, 0.5f);
                                     t139 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                    math_vec3_sub((*(int *)(((int)stk + 4))), ((short)((((t139 << 1) + t139) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))));
+                                    math_vec3_sub(
+                                        (*(int *)(((int)stk + 4))),
+                                        ((short)((((t139 << 1) + t139) << 2) << 1) + (0x75C + t0)),
+                                        (*(int *)(((int)stk + 8))));
                                     u147 = u124;
                                     u148 = u124;
                                     u149 = u124;
-                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) > (int)0x1) {
+                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                0x0))) > (int)0x1) {
                                         u147 = u125;
                                         u148 = u125;
                                         u149 = u125;
                                     }
                                     math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u147, u148, u149);
                                     t154 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                    math_vec3_add(((short)((((t154 << 1) + t154) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
-                                    math_vec3_mul_xyz((*(int *)(((int)stk + 4))), -1.0f, -1.0f, -1.0f);
+                                    math_vec3_add(
+                                        ((short)((((t154 << 1) + t154) << 2) << 1) + (0x75C + t0)),
+                                        (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                                    math_vec3_mul_xyz((*(int *)(((int)stk + 4))), -1.0f, -1.0f,
+                                                      -1.0f);
                                     t163 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                    math_vec3_add((((short)((((t163 << 1) + t163) << 2) << 1) + (0x75C + t0)) + 0xC), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                                    math_vec3_add((((short)((((t163 << 1) + t163) << 2) << 1) +
+                                                    (0x75C + t0)) +
+                                                   0xC),
+                                                  (*(int *)(((int)stk + 8))),
+                                                  (*(int *)(((int)stk + 4))));
                                     t169 = *(int *)(((int)stk + 0));
-                                    *(unsigned char *)((t169 + 0x0)) = ((*(signed char *)((t169 + 0x0))) - 1);
+                                    *(unsigned char *)((t169 + 0x0)) =
+                                        ((*(signed char *)((t169 + 0x0))) - 1);
                                 }
                             } else {
                                 if ((t31 & 0x70) == 64) {
@@ -514,7 +798,8 @@ int fx_tick_model_effect(int a4)
                                     t174 = 0xC14A880;
                                     t176 = t175;
                                     for (;;) {
-                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                    0x0))) <= 0) {
                                             break;
                                         }
                                         t174 = (*(int *)(((int)stk + 0)));
@@ -529,7 +814,15 @@ int fx_tick_model_effect(int a4)
                                         t173 = (short)t173;
                                         t173 = (t173 + t176);
                                         t172 = 0xC;
-                                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t173) = *(struct mv3 *)(((short)(((((t174 - 1) << 1) + (t174 - 1)) << 2) << 1) + t176)); }
+                                        {
+                                            struct mv3 {
+                                                int w[3];
+                                            };
+                                            *(struct mv3 *)(t173) = *(struct mv3 *)((
+                                                (short)(((((t174 - 1) << 1) + (t174 - 1)) << 2)
+                                                        << 1) +
+                                                t176));
+                                        }
                                         t174 = (*(int *)(((int)stk + 0)));
                                         t176 = 0x75C;
                                         t174 = (*(signed char *)((t174 + 0x0)));
@@ -543,39 +836,79 @@ int fx_tick_model_effect(int a4)
                                         t173 = (t173 + t176);
                                         t173 = (t173 + 0xC);
                                         t172 = 0xC;
-                                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t173) = *(struct mv3 *)((((short)(((((t174 - 1) << 1) + (t174 - 1)) << 2) << 1) + t176) + 0xC)); }
+                                        {
+                                            struct mv3 {
+                                                int w[3];
+                                            };
+                                            *(struct mv3 *)(t173) = *(struct mv3 *)((
+                                                ((short)(((((t174 - 1) << 1) + (t174 - 1)) << 2)
+                                                         << 1) +
+                                                 t176) +
+                                                0xC));
+                                        }
                                         t172 = (*(int *)(((int)stk + 0)));
-                                        *(unsigned char *)((t172 + 0x0)) = ((*(signed char *)((t172 + 0x0))) - 1);
+                                        *(unsigned char *)((t172 + 0x0)) =
+                                            ((*(signed char *)((t172 + 0x0))) - 1);
                                     }
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
-                                    u195 = *(float *)((0xC14A8B0 + (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)((0x75C + t0)) =
+                                            *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                                    }
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)((0x768 + t0)) =
+                                            *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                                    }
+                                    u195 = *(float *)((
+                                        0xC14A8B0 + (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
                                     *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
                                     (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x5;
                                     *(unsigned int *)(((int)stk + 4)) = (((int)stk + 0) + 0x3C);
                                     for (;;) {
-                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                    0x0))) <= 0) {
                                             break;
                                         }
                                         t200 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                        *(unsigned int *)(((int)stk + 8)) = ((short)((((t200 << 1) + t200) << 2) << 1) + (0x75C + t0));
-                                        math_vec3_sub((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 8))), (((short)((((t200 << 1) + t200) << 2) << 1) + (0x75C + t0)) + 0xC));
-                                        math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u195, u195, u195);
+                                        *(unsigned int *)(((int)stk + 8)) =
+                                            ((short)((((t200 << 1) + t200) << 2) << 1) +
+                                             (0x75C + t0));
+                                        math_vec3_sub((*(int *)(((int)stk + 4))),
+                                                      (*(int *)(((int)stk + 8))),
+                                                      (((short)((((t200 << 1) + t200) << 2) << 1) +
+                                                        (0x75C + t0)) +
+                                                       0xC));
+                                        math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u195, u195,
+                                                          u195);
                                         t209 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                                         t210 = *(int *)(((int)stk + 4));
-                                        *(unsigned int *)(((int)stk + 8)) = ((short)((((t209 << 1) + t209) << 2) << 1) + (0x75C + t0));
-                                        math_vec3_add((*(int *)(((int)stk + 8))), (((short)((((t209 << 1) + t209) << 2) << 1) + (0x75C + t0)) + 0xC), t210);
+                                        *(unsigned int *)(((int)stk + 8)) =
+                                            ((short)((((t209 << 1) + t209) << 2) << 1) +
+                                             (0x75C + t0));
+                                        math_vec3_add((*(int *)(((int)stk + 8))),
+                                                      (((short)((((t209 << 1) + t209) << 2) << 1) +
+                                                        (0x75C + t0)) +
+                                                       0xC),
+                                                      t210);
                                         t215 = *(int *)(((int)stk + 0));
-                                        *(unsigned char *)((t215 + 0x0)) = ((*(signed char *)((t215 + 0x0))) - 1);
+                                        *(unsigned char *)((t215 + 0x0)) =
+                                            ((*(signed char *)((t215 + 0x0))) - 1);
                                     }
                                 } else {
                                     if ((t31 & 0x70) == 80) {
-                                        *(unsigned char *)(((*(int *)(((int)stk + 0))) + 0x0)) = 0x5;
+                                        *(unsigned char *)(((*(int *)(((int)stk + 0))) + 0x0)) =
+                                            0x5;
                                         t218 = (t31 & 0x70);
                                         t220 = 0xC14A880;
                                         t222 = t221;
                                         for (;;) {
-                                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                        0x0))) <= 0) {
                                                 break;
                                             }
                                             t222 = (*(int *)(((int)stk + 0)));
@@ -590,7 +923,15 @@ int fx_tick_model_effect(int a4)
                                             t219 = (short)t219;
                                             t219 = (t219 + t220);
                                             t218 = 0xC;
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t219) = *(struct mv3 *)(((short)(((((t222 - 1) << 1) + (t222 - 1)) << 2) << 1) + t220)); }
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)(t219) = *(struct mv3 *)((
+                                                    (short)(((((t222 - 1) << 1) + (t222 - 1)) << 2)
+                                                            << 1) +
+                                                    t220));
+                                            }
                                             t222 = (*(int *)(((int)stk + 0)));
                                             t220 = 0x75C;
                                             t222 = (*(signed char *)((t222 + 0x0)));
@@ -604,50 +945,114 @@ int fx_tick_model_effect(int a4)
                                             t219 = (t219 + t220);
                                             t219 = (t219 + 0xC);
                                             t218 = 0xC;
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t219) = *(struct mv3 *)((((short)(((((t222 - 1) << 1) + (t222 - 1)) << 2) << 1) + t220) + 0xC)); }
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)(t219) = *(struct mv3 *)((
+                                                    ((short)(((((t222 - 1) << 1) + (t222 - 1)) << 2)
+                                                             << 1) +
+                                                     t220) +
+                                                    0xC));
+                                            }
                                             t218 = (*(int *)(((int)stk + 0)));
-                                            *(unsigned char *)((t218 + 0x0)) = ((*(signed char *)((t218 + 0x0))) - 1);
+                                            *(unsigned char *)((t218 + 0x0)) =
+                                                ((*(signed char *)((t218 + 0x0))) - 1);
                                         }
-                                        { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                        { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
+                                        {
+                                            struct mv3 {
+                                                int w[3];
+                                            };
+                                            *(struct mv3 *)((0x75C + t0)) =
+                                                *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                                        }
+                                        {
+                                            struct mv3 {
+                                                int w[3];
+                                            };
+                                            *(struct mv3 *)((0x768 + t0)) =
+                                                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                                        }
                                         t240 = *(signed char *)((a4 + 0xA));
                                         u241 = *(float *)((((t240 & 0xF) << 2) + 0xC14A8C8));
                                         u242 = *(float *)((((t240 & 0xF) << 2) + 0xC14A8E0));
                                         *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
                                         (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x5;
                                         *(unsigned int *)(((int)stk + 4)) = (((int)stk + 0) + 0x3C);
-                                        *(unsigned int *)(((int)stk + 8)) = ((((int)stk + 0) + 0x3C) + 0xC);
+                                        *(unsigned int *)(((int)stk + 8)) =
+                                            ((((int)stk + 0) + 0x3C) + 0xC);
                                         for (;;) {
-                                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) +
+                                                                        0x0))) <= 0) {
                                                 break;
                                             }
-                                            t247 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                            *(unsigned int *)(((int)stk + 12)) = ((short)((((t247 << 1) + t247) << 2) << 1) + (0x75C + t0));
-                                            math_vec3_sub((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 12))), (((short)((((t247 << 1) + t247) << 2) << 1) + (0x75C + t0)) + 0xC));
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)((*(int *)(((int)stk + 8)))) = *(struct mv3 *)((*(int *)(((int)stk + 4)))); }
-                                            math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u241, u241, u241);
-                                            math_vec3_mul_xyz((*(int *)(((int)stk + 8))), u242, u242, u242);
-                                            t260 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
+                                            t247 = *(
+                                                signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
+                                            *(unsigned int *)(((int)stk + 12)) =
+                                                ((short)((((t247 << 1) + t247) << 2) << 1) +
+                                                 (0x75C + t0));
+                                            math_vec3_sub(
+                                                (*(int *)(((int)stk + 4))),
+                                                (*(int *)(((int)stk + 12))),
+                                                (((short)((((t247 << 1) + t247) << 2) << 1) +
+                                                  (0x75C + t0)) +
+                                                 0xC));
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)((*(int *)(((int)stk + 8)))) =
+                                                    *(struct mv3 *)((*(int *)(((int)stk + 4))));
+                                            }
+                                            math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u241,
+                                                              u241, u241);
+                                            math_vec3_mul_xyz((*(int *)(((int)stk + 8))), u242,
+                                                              u242, u242);
+                                            t260 = *(
+                                                signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                                             t261 = *(int *)(((int)stk + 4));
-                                            *(unsigned int *)(((int)stk + 12)) = ((short)((((t260 << 1) + t260) << 2) << 1) + (0x75C + t0));
-                                            math_vec3_add((*(int *)(((int)stk + 12))), (((short)((((t260 << 1) + t260) << 2) << 1) + (0x75C + t0)) + 0xC), t261);
-                                            t267 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
+                                            *(unsigned int *)(((int)stk + 12)) =
+                                                ((short)((((t260 << 1) + t260) << 2) << 1) +
+                                                 (0x75C + t0));
+                                            math_vec3_add(
+                                                (*(int *)(((int)stk + 12))),
+                                                (((short)((((t260 << 1) + t260) << 2) << 1) +
+                                                  (0x75C + t0)) +
+                                                 0xC),
+                                                t261);
+                                            t267 = *(
+                                                signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                                             t268 = *(int *)(((int)stk + 8));
-                                            *(unsigned int *)(((int)stk + 12)) = (((short)((((t267 << 1) + t267) << 2) << 1) + (0x75C + t0)) + 0xC);
-                                            math_vec3_add((((short)((((t267 << 1) + t267) << 2) << 1) + (0x75C + t0)) + 0xC), (((short)((((t267 << 1) + t267) << 2) << 1) + (0x75C + t0)) + 0xC), t268);
+                                            *(unsigned int *)(((int)stk + 12)) =
+                                                (((short)((((t267 << 1) + t267) << 2) << 1) +
+                                                  (0x75C + t0)) +
+                                                 0xC);
+                                            math_vec3_add(
+                                                (((short)((((t267 << 1) + t267) << 2) << 1) +
+                                                  (0x75C + t0)) +
+                                                 0xC),
+                                                (((short)((((t267 << 1) + t267) << 2) << 1) +
+                                                  (0x75C + t0)) +
+                                                 0xC),
+                                                t268);
                                             t272 = *(int *)(((int)stk + 0));
-                                            *(unsigned char *)((t272 + 0x0)) = ((*(signed char *)((t272 + 0x0))) - 1);
+                                            *(unsigned char *)((t272 + 0x0)) =
+                                                ((*(signed char *)((t272 + 0x0))) - 1);
                                         }
                                     } else {
                                         if ((t31 & 0x70) == 96) {
-                                            t278 = (int)((int)((((struct oEE_short *)(a4))->v)) % (int)((*(signed char *)((a4 + 0xA))) & 0xF));
+                                            t278 =
+                                                (int)((int)((((struct oEE_short *)(a4))->v)) %
+                                                      (int)((*(signed char *)((a4 + 0xA))) & 0xF));
                                             if (t278 == 0) {
                                                 t279 = *(int *)(((int)stk + 0));
                                                 *(unsigned char *)((t279 + 0x0)) = 0x5;
                                                 t280 = 0x5;
                                                 t281 = 0xF;
                                                 for (;;) {
-                                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                                    if ((int)(*(signed char *)((
+                                                            (*(int *)(((int)stk + 0))) + 0x0))) <=
+                                                        0) {
                                                         break;
                                                     }
                                                     t281 = (*(int *)(((int)stk + 0)));
@@ -662,7 +1067,17 @@ int fx_tick_model_effect(int a4)
                                                     t279 = (short)t279;
                                                     t279 = (t279 + t280);
                                                     t278 = 0xC;
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t279) = *(struct mv3 *)(((short)(((((t281 - 1) << 1) + (t281 - 1)) << 2) << 1) + t280)); }
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)(t279) = *(struct mv3 *)((
+                                                            (short)(((((t281 - 1) << 1) +
+                                                                      (t281 - 1))
+                                                                     << 2)
+                                                                    << 1) +
+                                                            t280));
+                                                    }
                                                     t281 = (*(int *)(((int)stk + 0)));
                                                     t280 = 0x75C;
                                                     t281 = (*(signed char *)((t281 + 0x0)));
@@ -676,26 +1091,69 @@ int fx_tick_model_effect(int a4)
                                                     t279 = (t279 + t280);
                                                     t279 = (t279 + 0xC);
                                                     t278 = 0xC;
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t279) = *(struct mv3 *)((((short)(((((t281 - 1) << 1) + (t281 - 1)) << 2) << 1) + t280) + 0xC)); }
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)(t279) = *(struct mv3 *)((
+                                                            ((short)(((((t281 - 1) << 1) +
+                                                                       (t281 - 1))
+                                                                      << 2)
+                                                                     << 1) +
+                                                             t280) +
+                                                            0xC));
+                                                    }
                                                     t278 = (*(int *)(((int)stk + 0)));
-                                                    *(unsigned char *)((t278 + 0x0)) = ((*(signed char *)((t278 + 0x0))) - 1);
+                                                    *(unsigned char *)((t278 + 0x0)) =
+                                                        ((*(signed char *)((t278 + 0x0))) - 1);
                                                 }
                                             }
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)((0x75C + t0)) =
+                                                    *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                                            }
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)((0x768 + t0)) = *(
+                                                    struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                                            }
                                         } else {
                                             if ((t31 & 0x70) == 112) {
-                                                t310 = (int)((int)((((struct oEE_short *)(a4))->v)) % (int)((*(signed char *)((a4 + 0xA))) & 0xF));
+                                                t310 =
+                                                    (int)((int)((((struct oEE_short *)(a4))->v)) %
+                                                          (int)((*(signed char *)((a4 + 0xA))) &
+                                                                0xF));
                                                 if (t310 != 0) {
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)((0x75C + t0)) = *(
+                                                            struct mv3 *)((((int)stk + 0) + 0x3C));
+                                                    }
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)((0x768 + t0)) =
+                                                            *(struct mv3 *)((
+                                                                (((int)stk + 0) + 0x3C) + 0xC));
+                                                    }
                                                 } else {
                                                     u309 = *(float *)0xC14A880;
-                                                    *(unsigned char *)(((*(int *)(((int)stk + 0))) + 0x0)) = 0x5;
+                                                    *(unsigned char *)(((*(int *)(((int)stk + 0))) +
+                                                                        0x0)) = 0x5;
                                                     t312 = 0xF;
                                                     t313 = 0xC14A880;
                                                     for (;;) {
-                                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                                        if ((int)(*(signed char *)((
+                                                                (*(int *)(((int)stk + 0))) +
+                                                                0x0))) <= 0) {
                                                             break;
                                                         }
                                                         t312 = (*(int *)(((int)stk + 0)));
@@ -710,7 +1168,18 @@ int fx_tick_model_effect(int a4)
                                                         t311 = (short)t311;
                                                         t311 = (t311 + t313);
                                                         t310 = 0xC;
-                                                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t311) = *(struct mv3 *)(((short)(((((t312 - 1) << 1) + (t312 - 1)) << 2) << 1) + t313)); }
+                                                        {
+                                                            struct mv3 {
+                                                                int w[3];
+                                                            };
+                                                            *(struct mv3 *)(t311) =
+                                                                *(struct mv3 *)((
+                                                                    (short)(((((t312 - 1) << 1) +
+                                                                              (t312 - 1))
+                                                                             << 2)
+                                                                            << 1) +
+                                                                    t313));
+                                                        }
                                                         t312 = (*(int *)(((int)stk + 0)));
                                                         t313 = 0x75C;
                                                         t312 = (*(signed char *)((t312 + 0x0)));
@@ -724,34 +1193,102 @@ int fx_tick_model_effect(int a4)
                                                         t311 = (t311 + t313);
                                                         t311 = (t311 + 0xC);
                                                         t310 = 0xC;
-                                                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t311) = *(struct mv3 *)((((short)(((((t312 - 1) << 1) + (t312 - 1)) << 2) << 1) + t313) + 0xC)); }
+                                                        {
+                                                            struct mv3 {
+                                                                int w[3];
+                                                            };
+                                                            *(struct mv3 *)(t311) =
+                                                                *(struct mv3 *)((
+                                                                    ((short)(((((t312 - 1) << 1) +
+                                                                               (t312 - 1))
+                                                                              << 2)
+                                                                             << 1) +
+                                                                     t313) +
+                                                                    0xC));
+                                                        }
                                                         t310 = (*(int *)(((int)stk + 0)));
-                                                        *(unsigned char *)((t310 + 0x0)) = ((*(signed char *)((t310 + 0x0))) - 1);
+                                                        *(unsigned char *)((t310 + 0x0)) =
+                                                            ((*(signed char *)((t310 + 0x0))) - 1);
                                                     }
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                                                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
-                                                    *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
-                                                    (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x5;
-                                                    *(unsigned int *)(((int)stk + 4)) = (((int)stk + 0) + 0x3C);
-                                                    *(unsigned int *)(((int)stk + 8)) = ((((int)stk + 0) + 0x3C) + 0xC);
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)((0x75C + t0)) = *(
+                                                            struct mv3 *)((((int)stk + 0) + 0x3C));
+                                                    }
+                                                    {
+                                                        struct mv3 {
+                                                            int w[3];
+                                                        };
+                                                        *(struct mv3 *)((0x768 + t0)) =
+                                                            *(struct mv3 *)((
+                                                                (((int)stk + 0) + 0x3C) + 0xC));
+                                                    }
+                                                    *(unsigned int *)(((int)stk + 0)) =
+                                                        (((int)stk + 0) + 0x6C);
+                                                    (((struct o6C_uchar *)(((int)stk + 0)))->v) =
+                                                        0x5;
+                                                    *(unsigned int *)(((int)stk + 4)) =
+                                                        (((int)stk + 0) + 0x3C);
+                                                    *(unsigned int *)(((int)stk + 8)) =
+                                                        ((((int)stk + 0) + 0x3C) + 0xC);
                                                     for (;;) {
-                                                        if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <= 0) {
+                                                        if ((int)(*(signed char *)((
+                                                                (*(int *)(((int)stk + 0))) +
+                                                                0x0))) <= 0) {
                                                             break;
                                                         }
-                                                        t335 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                                        *(unsigned int *)(((int)stk + 12)) = ((short)((((t335 << 1) + t335) << 2) << 1) + (0x75C + t0));
-                                                        math_vec3_add((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 12))), (((short)((((t335 << 1) + t335) << 2) << 1) + (0x75C + t0)) + 0xC));
-                                                        math_vec3_mul_xyz((*(int *)(((int)stk + 4))), 0.5f, 0.5f, 0.5f);
-                                                        t344 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                                        math_vec3_sub((*(int *)(((int)stk + 8))), ((short)((((t344 << 1) + t344) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 4))));
-                                                        math_vec3_mul_xyz((*(int *)(((int)stk + 8))), u309, u309, u309);
-                                                        t353 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                                        math_vec3_add(((short)((((t353 << 1) + t353) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 8))));
-                                                        math_vec3_mul_xyz((*(int *)(((int)stk + 8))), -1.0f, -1.0f, -1.0f);
-                                                        t362 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                                                        math_vec3_add((((short)((((t362 << 1) + t362) << 2) << 1) + (0x75C + t0)) + 0xC), (*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 8))));
+                                                        t335 = *(signed char *)((
+                                                            (*(int *)(((int)stk + 0))) + 0x0));
+                                                        *(unsigned int *)(((int)stk + 12)) =
+                                                            ((short)((((t335 << 1) + t335) << 2)
+                                                                     << 1) +
+                                                             (0x75C + t0));
+                                                        math_vec3_add(
+                                                            (*(int *)(((int)stk + 4))),
+                                                            (*(int *)(((int)stk + 12))),
+                                                            (((short)((((t335 << 1) + t335) << 2)
+                                                                      << 1) +
+                                                              (0x75C + t0)) +
+                                                             0xC));
+                                                        math_vec3_mul_xyz(
+                                                            (*(int *)(((int)stk + 4))), 0.5f, 0.5f,
+                                                            0.5f);
+                                                        t344 = *(signed char *)((
+                                                            (*(int *)(((int)stk + 0))) + 0x0));
+                                                        math_vec3_sub(
+                                                            (*(int *)(((int)stk + 8))),
+                                                            ((short)((((t344 << 1) + t344) << 2)
+                                                                     << 1) +
+                                                             (0x75C + t0)),
+                                                            (*(int *)(((int)stk + 4))));
+                                                        math_vec3_mul_xyz(
+                                                            (*(int *)(((int)stk + 8))), u309, u309,
+                                                            u309);
+                                                        t353 = *(signed char *)((
+                                                            (*(int *)(((int)stk + 0))) + 0x0));
+                                                        math_vec3_add(
+                                                            ((short)((((t353 << 1) + t353) << 2)
+                                                                     << 1) +
+                                                             (0x75C + t0)),
+                                                            (*(int *)(((int)stk + 4))),
+                                                            (*(int *)(((int)stk + 8))));
+                                                        math_vec3_mul_xyz(
+                                                            (*(int *)(((int)stk + 8))), -1.0f,
+                                                            -1.0f, -1.0f);
+                                                        t362 = *(signed char *)((
+                                                            (*(int *)(((int)stk + 0))) + 0x0));
+                                                        math_vec3_add(
+                                                            (((short)((((t362 << 1) + t362) << 2)
+                                                                      << 1) +
+                                                              (0x75C + t0)) +
+                                                             0xC),
+                                                            (*(int *)(((int)stk + 4))),
+                                                            (*(int *)(((int)stk + 8))));
                                                         t368 = *(int *)(((int)stk + 0));
-                                                        *(unsigned char *)((t368 + 0x0)) = ((*(signed char *)((t368 + 0x0))) - 1);
+                                                        *(unsigned char *)((t368 + 0x0)) =
+                                                            ((*(signed char *)((t368 + 0x0))) - 1);
                                                     }
                                                 }
                                             }
@@ -781,7 +1318,13 @@ int fx_tick_model_effect(int a4)
                             t428 = (short)t428;
                             t428 = (t428 + t429);
                             t427 = 0xC;
-                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t428) = *(struct mv3 *)(((short)(((((t431 - 1) << 1) + (t431 - 1)) << 2) << 1) + t429)); }
+                            {
+                                struct mv3 {
+                                    int w[3];
+                                };
+                                *(struct mv3 *)(t428) = *(struct mv3 *)((
+                                    (short)(((((t431 - 1) << 1) + (t431 - 1)) << 2) << 1) + t429));
+                            }
                             t429 = (*(int *)(((int)stk + 0)));
                             t431 = 0x75C;
                             t429 = (*(signed char *)((t429 + 0x0)));
@@ -795,13 +1338,34 @@ int fx_tick_model_effect(int a4)
                             t428 = (t428 + t431);
                             t428 = (t428 + 0xC);
                             t427 = 0xC;
-                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t428) = *(struct mv3 *)((((short)(((((t429 - 1) << 1) + (t429 - 1)) << 2) << 1) + t431) + 0xC)); }
+                            {
+                                struct mv3 {
+                                    int w[3];
+                                };
+                                *(struct mv3 *)(t428) = *(struct mv3 *)((
+                                    ((short)(((((t429 - 1) << 1) + (t429 - 1)) << 2) << 1) + t431) +
+                                    0xC));
+                            }
                             t427 = (*(int *)(((int)stk + 0)));
-                            *(unsigned char *)((t427 + 0x0)) = ((*(signed char *)((t427 + 0x0))) - 1);
+                            *(unsigned char *)((t427 + 0x0)) =
+                                ((*(signed char *)((t427 + 0x0))) - 1);
                         }
-                        { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                        { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
-                        u450 = *(float *)((0xC14A86C + (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
+                        {
+                            struct mv3 {
+                                int w[3];
+                            };
+                            *(struct mv3 *)((0x75C + t0)) =
+                                *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                        }
+                        {
+                            struct mv3 {
+                                int w[3];
+                            };
+                            *(struct mv3 *)((0x768 + t0)) =
+                                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                        }
+                        u450 =
+                            *(float *)((0xC14A86C + (((*(signed char *)((a4 + 0xA))) & 0xF) << 2)));
                         *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
                         (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x5;
                         *(unsigned int *)(((int)stk + 8)) = (((int)stk + 0) + 0x3C);
@@ -811,19 +1375,30 @@ int fx_tick_model_effect(int a4)
                                 break;
                             }
                             t455 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                            *(unsigned int *)(((int)stk + 12)) = ((short)((((t455 << 1) + t455) << 2) << 1) + (0x75C + t0));
-                            math_vec3_add((*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))), (((short)((((t455 << 1) + t455) << 2) << 1) + (0x75C + t0)) + 0xC));
+                            *(unsigned int *)(((int)stk + 12)) =
+                                ((short)((((t455 << 1) + t455) << 2) << 1) + (0x75C + t0));
+                            math_vec3_add(
+                                (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))),
+                                (((short)((((t455 << 1) + t455) << 2) << 1) + (0x75C + t0)) + 0xC));
                             math_vec3_mul_xyz((*(int *)(((int)stk + 8))), 0.5f, 0.5f, 0.5f);
                             t464 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                            math_vec3_sub((*(int *)(((int)stk + 4))), ((short)((((t464 << 1) + t464) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))));
+                            math_vec3_sub(
+                                (*(int *)(((int)stk + 4))),
+                                ((short)((((t464 << 1) + t464) << 2) << 1) + (0x75C + t0)),
+                                (*(int *)(((int)stk + 8))));
                             math_vec3_mul_xyz((*(int *)(((int)stk + 4))), u450, u450, u450);
                             t473 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                            math_vec3_add(((short)((((t473 << 1) + t473) << 2) << 1) + (0x75C + t0)), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                            math_vec3_add(
+                                ((short)((((t473 << 1) + t473) << 2) << 1) + (0x75C + t0)),
+                                (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
                             math_vec3_mul_xyz((*(int *)(((int)stk + 4))), -1.0f, -1.0f, -1.0f);
                             t482 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                            math_vec3_add((((short)((((t482 << 1) + t482) << 2) << 1) + (0x75C + t0)) + 0xC), (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
+                            math_vec3_add(
+                                (((short)((((t482 << 1) + t482) << 2) << 1) + (0x75C + t0)) + 0xC),
+                                (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 4))));
                             t488 = *(int *)(((int)stk + 0));
-                            *(unsigned char *)((t488 + 0x0)) = ((*(signed char *)((t488 + 0x0))) - 1);
+                            *(unsigned char *)((t488 + 0x0)) =
+                                ((*(signed char *)((t488 + 0x0))) - 1);
                         }
                     }
                 } else {
@@ -847,7 +1422,13 @@ int fx_tick_model_effect(int a4)
                         t502 = (short)t502;
                         t502 = (t502 + t503);
                         t501 = 0xC;
-                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t502) = *(struct mv3 *)(((short)(((((t504 - 1) << 1) + (t504 - 1)) << 2) << 1) + t503)); }
+                        {
+                            struct mv3 {
+                                int w[3];
+                            };
+                            *(struct mv3 *)(t502) = *(struct mv3 *)((
+                                (short)(((((t504 - 1) << 1) + (t504 - 1)) << 2) << 1) + t503));
+                        }
                         t504 = (*(int *)(((int)stk + 0)));
                         t503 = 0x75C;
                         t504 = (*(signed char *)((t504 + 0x0)));
@@ -861,12 +1442,30 @@ int fx_tick_model_effect(int a4)
                         t502 = (t502 + t503);
                         t502 = (t502 + 0xC);
                         t501 = 0xC;
-                        { struct mv3 { int w[3]; }; *(struct mv3 *)(t502) = *(struct mv3 *)((((short)(((((t504 - 1) << 1) + (t504 - 1)) << 2) << 1) + t503) + 0xC)); }
+                        {
+                            struct mv3 {
+                                int w[3];
+                            };
+                            *(struct mv3 *)(t502) = *(struct mv3 *)((
+                                ((short)(((((t504 - 1) << 1) + (t504 - 1)) << 2) << 1) + t503) +
+                                0xC));
+                        }
                         t501 = (*(int *)(((int)stk + 0)));
                         *(unsigned char *)((t501 + 0x0)) = ((*(signed char *)((t501 + 0x0))) - 1);
                     }
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C)); }
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC)); }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((((int)stk + 0) + 0x3C));
+                    }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)((0x768 + t0)) =
+                            *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0xC));
+                    }
                 }
                 *(float *)(((int)stk + 56)) = -99999.0f;
                 *(float *)(((int)stk + 52)) = -99999.0f;
@@ -911,7 +1510,8 @@ int fx_tick_model_effect(int a4)
                     if ((int)(*(signed char *)(((*(int *)(((int)stk + 8))) + 0x0))) < (int)0x4) {
                         *(unsigned char *)(((*(int *)(((int)stk + 0))) + 0x0)) = 0x0;
                         for (;;) {
-                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) < (int)0x2) {
+                            if ((int)(*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) <
+                                (int)0x2) {
                                 if ((*(signed char *)(((*(int *)(((int)stk + 8))) + 0x0))) != 0) {
                                     t536 = 0x20;
                                     t540 = 0x75C;
@@ -946,7 +1546,12 @@ int fx_tick_model_effect(int a4)
                                     t537 = (*(int *)(((int)stk + 12)));
                                     t572 = ((short)(((t569 << 1) + t569) << 2) + t536);
                                     t536 = 0xC;
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t537) = *(struct mv3 *)(t572); }
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)(t537) = *(struct mv3 *)(t572);
+                                    }
                                     t573 = t537;
                                     t576 = t538;
                                     t577 = t539;
@@ -965,9 +1570,17 @@ int fx_tick_model_effect(int a4)
                                 t536 = 0x75C;
                                 t537 = (*(int *)(((int)stk + 20)));
                                 t536 = (t536 + t0);
-                                t590 = ((short)((((((t585 + 0x1) << 1) + t586) << 1) + (((t585 + 0x1) << 1) + t586)) << 2) + t536);
+                                t590 = ((short)((((((t585 + 0x1) << 1) + t586) << 1) +
+                                                 (((t585 + 0x1) << 1) + t586))
+                                                << 2) +
+                                        t536);
                                 t536 = 0xC;
-                                { struct mv3 { int w[3]; }; *(struct mv3 *)(t537) = *(struct mv3 *)(t590); }
+                                {
+                                    struct mv3 {
+                                        int w[3];
+                                    };
+                                    *(struct mv3 *)(t537) = *(struct mv3 *)(t590);
+                                }
                                 t536 = 0x20;
                                 t540 = 0x75C;
                                 t540 = (t540 + t0);
@@ -997,7 +1610,8 @@ int fx_tick_model_effect(int a4)
                                 t536 = (math_vec3_mul_xyz(t538, 0.5f, 0.5f, 0.5f));
                                 *(unsigned char *)(((*(int *)(((int)stk + 4))) + 0x0)) = 0x0;
                                 for (;;) {
-                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 4))) + 0x0))) < (int)0x6) {
+                                    if ((int)(*(signed char *)(((*(int *)(((int)stk + 4))) +
+                                                                0x0))) < (int)0x6) {
                                         t540 = (*(int *)(((int)stk + 4)));
                                         t613 = *(signed char *)(((*(int *)(((int)stk + 8))) + 0x0));
                                         t538 = (*(int *)(((int)stk + 0)));
@@ -1052,7 +1666,8 @@ int fx_tick_model_effect(int a4)
                                         }
                                         t536 = 0x4;
                                         t537 = 0xC14A824;
-                                        *(unsigned int *)((t538 + 0x0)) = ((*(int *)((t538 + 0x0))) | 0x1);
+                                        *(unsigned int *)((t538 + 0x0)) =
+                                            ((*(int *)((t538 + 0x0))) | 0x1);
                                         t538 = (t538 + 0x4);
                                         t539 = (*(int *)(((int)stk + 4)));
                                         t539 = (*(signed char *)((t539 + 0x0)));
@@ -1136,13 +1751,15 @@ int fx_tick_model_effect(int a4)
                                             *(float *)((((int)stk + 0) + t536)) = u543;
                                         }
                                         t689 = *(int *)(((int)stk + 4));
-                                        *(unsigned char *)((t689 + 0x0)) = ((*(signed char *)((t689 + 0x0))) + 0x1);
+                                        *(unsigned char *)((t689 + 0x0)) =
+                                            ((*(signed char *)((t689 + 0x0))) + 0x1);
                                         continue;
                                     }
                                     break;
                                 }
                                 t537 = (*(int *)(((int)stk + 0)));
-                                *(unsigned char *)((t537 + 0x0)) = ((*(signed char *)((t537 + 0x0))) + 0x1);
+                                *(unsigned char *)((t537 + 0x0)) =
+                                    ((*(signed char *)((t537 + 0x0))) + 0x1);
                                 continue;
                             }
                             break;
@@ -1202,8 +1819,18 @@ int fx_tick_model_effect(int a4)
             nlCalcPoint((a4 + 0x20), (((int)stk + 0) + 0x3C));
             *(unsigned int *)(((int)stk + 4)) = ((((int)stk + 0) + 0x3C) + 0xC);
             nlCalcPoint((t0 + 0x4), ((((int)stk + 0) + 0x3C) + 0xC));
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 0)))); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 4)))); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 0))));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 4))));
+            }
             t757 = *(int *)(((int)stk + 0));
             *(unsigned int *)((t757 + 0x0)) = ((*(int *)((t757 + 0x0))) | 0x1);
             t759 = *(int *)(((int)stk + 4));
@@ -1219,11 +1846,31 @@ int fx_tick_model_effect(int a4)
             *(unsigned int *)(((int)stk + 12)) = ((((int)stk + 0) + 0x3C) + 0xC);
             nlCalcPoint((t0 + 0x4), ((((int)stk + 0) + 0x3C) + 0xC));
             *(unsigned int *)(((int)stk + 0)) = ((((int)stk + 0) + 0x3C) + 0x18);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x18)) = *(struct mv3 *)((0x75C + t0)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x18)) = *(struct mv3 *)((0x75C + t0));
+            }
             *(unsigned int *)(((int)stk + 4)) = ((((int)stk + 0) + 0x3C) + 0x24);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x24)) = *(struct mv3 *)((0x768 + t0)); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 8)))); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 12)))); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x24)) = *(struct mv3 *)((0x768 + t0));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((0x75C + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 8))));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((0x768 + t0)) = *(struct mv3 *)((*(int *)(((int)stk + 12))));
+            }
             t769 = *(int *)(((int)stk + 0));
             math_vec3_sub(t769, t769, (*(int *)(((int)stk + 8))));
             t772 = *(int *)(((int)stk + 4));
@@ -1239,17 +1886,38 @@ int fx_tick_model_effect(int a4)
                     break;
                 }
                 t783 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                { struct mv3 { int w[3]; }; *(struct mv3 *)(((short)((((t783 << 1) + t783) << 2) << 1) + (0x75C + t0))) = *(struct mv3 *)(((short)(((((t783 - 1) << 1) + (t783 - 1)) << 2) << 1) + (0x75C + t0))); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)(((short)((((t783 << 1) + t783) << 2) << 1) + (0x75C + t0))) =
+                        *(struct mv3 *)(((short)(((((t783 - 1) << 1) + (t783 - 1)) << 2) << 1) +
+                                         (0x75C + t0)));
+                }
                 t789 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((short)((((t789 << 1) + t789) << 2) << 1) + (0x75C + t0)) + 0xC)) = *(struct mv3 *)((((short)(((((t789 - 1) << 1) + (t789 - 1)) << 2) << 1) + (0x75C + t0)) + 0xC)); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((short)((((t789 << 1) + t789) << 2) << 1) + (0x75C + t0)) +
+                                     0xC)) =
+                        *(struct mv3 *)((
+                            ((short)(((((t789 - 1) << 1) + (t789 - 1)) << 2) << 1) + (0x75C + t0)) +
+                            0xC));
+                }
                 t795 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t796 = *(int *)(((int)stk + 4));
-                *(unsigned int *)(((int)stk + 12)) = ((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0));
-                math_vec3_add(((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0)), ((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0)), t796);
+                *(unsigned int *)(((int)stk + 12)) =
+                    ((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0));
+                math_vec3_add(((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0)),
+                              ((short)((((t795 << 1) + t795) << 2) << 1) + (0x75C + t0)), t796);
                 t801 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t802 = *(int *)(((int)stk + 8));
-                *(unsigned int *)(((int)stk + 12)) = (((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC);
-                math_vec3_add((((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC), (((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC), t802);
+                *(unsigned int *)(((int)stk + 12)) =
+                    (((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC);
+                math_vec3_add((((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC),
+                              (((short)((((t801 << 1) + t801) << 2) << 1) + (0x75C + t0)) + 0xC),
+                              t802);
                 t806 = *(int *)(((int)stk + 0));
                 *(unsigned char *)((t806 + 0x0)) = ((*(signed char *)((t806 + 0x0))) + 0x1);
             }
@@ -1258,21 +1926,44 @@ int fx_tick_model_effect(int a4)
             *(unsigned int *)(((int)stk + 0)) = ((((int)stk + 0) + 0x3C) + 0xC);
             nlCalcPoint((t0 + 0x4), ((((int)stk + 0) + 0x3C) + 0xC));
             *(unsigned int *)(((int)stk + 8)) = ((((int)stk + 0) + 0x3C) + 0x18);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x18)) = *(struct mv3 *)((0x75C + t0)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x18)) = *(struct mv3 *)((0x75C + t0));
+            }
             *(unsigned int *)(((int)stk + 12)) = ((((int)stk + 0) + 0x3C) + 0x24);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x24)) = *(struct mv3 *)((0x768 + t0)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((((int)stk + 0) + 0x3C) + 0x24)) = *(struct mv3 *)((0x768 + t0));
+            }
             t810 = *(int *)(((int)stk + 8));
             math_vec3_sub(t810, t810, (*(int *)(((int)stk + 4))));
             t813 = *(int *)(((int)stk + 12));
             math_vec3_sub(t813, t813, (*(int *)(((int)stk + 0))));
             math_vec3_mul_xyz((*(int *)(((int)stk + 8))), 0.043478258f, 0.043478258f, 0.043478258f);
-            math_vec3_mul_xyz((*(int *)(((int)stk + 12))), 0.043478258f, 0.043478258f, 0.043478258f);
+            math_vec3_mul_xyz((*(int *)(((int)stk + 12))), 0.043478258f, 0.043478258f,
+                              0.043478258f);
             t820 = *(int *)(((int)stk + 4));
             *(unsigned int *)((t820 + 0x0)) = ((*(int *)((t820 + 0x0))) | 0x1);
             t822 = *(int *)(((int)stk + 0));
             *(unsigned int *)((t822 + 0x0)) = ((*(int *)((t822 + 0x0))) | 0x1);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o9C_int *)(t0))->v)) + 0x70)) = *(struct mv3 *)((*(int *)(((int)stk + 4)))); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o9C_int *)(t0))->v)) + 0x90)) = *(struct mv3 *)((*(int *)(((int)stk + 0)))); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((((((struct o9C_int *)(t0))->v)) + 0x70)) =
+                    *(struct mv3 *)((*(int *)(((int)stk + 4))));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((((((struct o9C_int *)(t0))->v)) + 0x90)) =
+                    *(struct mv3 *)((*(int *)(((int)stk + 0))));
+            }
             *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x6C);
             (((struct o6C_uchar *)(((int)stk + 0)))->v) = 0x1;
             *(unsigned int *)(((int)stk + 8)) = ((((int)stk + 0) + 0x3C) + 0x18);
@@ -1286,20 +1977,51 @@ int fx_tick_model_effect(int a4)
                 t832 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t833 = *(int *)((t0 + t828));
                 t828 = 0xC;
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((t832 << 2) << 2) << 2) + t833) + 0x70)) = *(struct mv3 *)(((((((t832 - 1) << 2) << 2) << 2) + t833) + 0x70)); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((t832 << 2) << 2) << 2) + t833) + 0x70)) =
+                        *(struct mv3 *)(((((((t832 - 1) << 2) << 2) << 2) + t833) + 0x70));
+                }
                 t828 = 0x9C;
                 t835 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t836 = *(int *)((t0 + t828));
                 t828 = 0xC;
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((((t835 << 1) + 0x1) << 2) << 1) << 2) + t836) + 0x70)) = *(struct mv3 *)(((((((((t835 - 1) << 1) + 0x1) << 2) << 1) << 2) + t836) + 0x70)); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((((t835 << 1) + 0x1) << 2) << 1) << 2) + t836) + 0x70)) =
+                        *(struct mv3 *)(((((((((t835 - 1) << 1) + 0x1) << 2) << 1) << 2) + t836) +
+                                         0x70));
+                }
                 t828 = 0x9C;
                 t844 = *(int *)((t0 + t828));
                 t828 = 0x9C;
-                t828 = (math_vec3_add(((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 2) << 2) << 2) + (*(int *)((t0 + t828)))) + 0x70), ((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 2) << 2) << 2) + t844) + 0x70), (*(int *)(((int)stk + 8)))));
+                t828 = (math_vec3_add(
+                    ((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 2) << 2) << 2) +
+                      (*(int *)((t0 + t828)))) +
+                     0x70),
+                    ((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 2) << 2) << 2) +
+                      t844) +
+                     0x70),
+                    (*(int *)(((int)stk + 8)))));
                 t828 = 0x9C;
                 t855 = *(int *)((t0 + t828));
                 t828 = 0x9C;
-                t828 = (math_vec3_add(((((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 1) + 0x1) << 2) << 1) << 2) + (*(int *)((t0 + t828)))) + 0x70), ((((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 1) + 0x1) << 2) << 1) << 2) + t855) + 0x70), (*(int *)(((int)stk + 4)))));
+                t828 = (math_vec3_add(
+                    ((((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 1) + 0x1) << 2)
+                        << 1)
+                       << 2) +
+                      (*(int *)((t0 + t828)))) +
+                     0x70),
+                    ((((((((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) << 1) + 0x1) << 2)
+                        << 1)
+                       << 2) +
+                      t855) +
+                     0x70),
+                    (*(int *)(((int)stk + 4)))));
                 t828 = 0x9C;
                 t862 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t863 = *(int *)((t0 + t828));
@@ -1309,9 +2031,11 @@ int fx_tick_model_effect(int a4)
                 t828 = 0x9C;
                 t866 = *(signed char *)(((*(int *)(((int)stk + 0))) + 0x0));
                 t867 = *(int *)((t0 + t828));
-                t828 = ((((struct o70_int *)(((((((t866 << 1) + 0x1) << 2) << 1) << 2) + t867)))->v));
+                t828 =
+                    ((((struct o70_int *)(((((((t866 << 1) + 0x1) << 2) << 1) << 2) + t867)))->v));
                 t828 = (t828 | 0x1);
-                (((struct o70_uint *)(((((((t866 << 1) + 0x1) << 2) << 1) << 2) + t867)))->v) = t828;
+                (((struct o70_uint *)(((((((t866 << 1) + 0x1) << 2) << 1) << 2) + t867)))->v) =
+                    t828;
                 t871 = *(int *)(((int)stk + 0));
                 *(unsigned char *)((t871 + 0x0)) = ((*(signed char *)((t871 + 0x0))) + 0x1);
             }
@@ -1326,7 +2050,7 @@ int fx_tick_model_effect(int a4)
     return t879;
 }
 
-int FUN_0c059d7e(int a4, int a5, int a6, int a7)
+int pl_deform_init_player(int a4, int a5, int a6, int a7)
 {
     int stk[12];
     register int t0;
@@ -1522,7 +2246,12 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                             t0 = (*(signed char *)((t9 + 0x3)));
                             *(unsigned char *)((t10 + 0x3)) = t0;
                             t0 = 0xC;
-                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t28) = *(struct mv3 *)((t9 + 0x4)); }
+                            {
+                                struct mv3 {
+                                    int w[3];
+                                };
+                                *(struct mv3 *)(t28) = *(struct mv3 *)((t9 + 0x4));
+                            }
                             t0 = 0x10;
                             u12 = (*(float *)((t9 + t0)));
                             *(float *)((t10 + t0)) = u12;
@@ -1540,7 +2269,7 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                             t3 = (*(int *)((t10 + 0x30)));
                             t4 = (*(int *)((t8 + t0)));
                             t2 = (*(int *)((t10 + 0x2C)));
-                            t0 = (FUN_0c059cec(t2, t3, t4));
+                            t0 = (pl_deform_extract_vertices(t2, t3, t4));
                             *(unsigned int *)((t10 + 0x28)) = t0;
                             t7 = 0x0;
                             for (;;) {
@@ -1552,7 +2281,12 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                                     t1 = t83;
                                     t85 = ((short)(((t83 << 1) + t1) << 2) + t0);
                                     t0 = 0xC;
-                                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t28) = *(struct mv3 *)(t85); }
+                                    {
+                                        struct mv3 {
+                                            int w[3];
+                                        };
+                                        *(struct mv3 *)(t28) = *(struct mv3 *)(t85);
+                                    }
                                     t0 = (*(signed char *)((t10 + 0x2)));
                                     if (t0 != 0) {
                                         if (t0 != 1) {
@@ -1564,7 +2298,13 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                                                 t28 = ((int)stk + 0);
                                                 t28 = (t28 + 0x18);
                                                 t0 = 0xC;
-                                                { struct mv3 { int w[3]; }; *(struct mv3 *)(t28) = *(struct mv3 *)((t10 + 0x4)); }
+                                                {
+                                                    struct mv3 {
+                                                        int w[3];
+                                                    };
+                                                    *(struct mv3 *)(t28) =
+                                                        *(struct mv3 *)((t10 + 0x4));
+                                                }
                                                 t3 = ((int)stk + 0);
                                                 t4 = ((int)stk + 0);
                                                 t2 = ((int)stk + 0);
@@ -1591,7 +2331,12 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                                             t28 = ((int)stk + 0);
                                             t28 = (t28 + 0x18);
                                             t0 = 0xC;
-                                            { struct mv3 { int w[3]; }; *(struct mv3 *)(t28) = *(struct mv3 *)((0x98 + t8)); }
+                                            {
+                                                struct mv3 {
+                                                    int w[3];
+                                                };
+                                                *(struct mv3 *)(t28) = *(struct mv3 *)((0x98 + t8));
+                                            }
                                             t2 = ((int)stk + 0);
                                             t2 = (t2 + 0x18);
                                             t0 = (math_vec3_mul_xyz(t2, -1.0f, -1.0f, -1.0f));
@@ -1652,7 +2397,7 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
                             t0 = 0x90;
                             t3 = t10;
                             t2 = (*(int *)((t8 + t0)));
-                            t0 = (FUN_0c059c44(t2, t3));
+                            t0 = (pl_deform_find_neighbors(t2, t3));
                             t2 = 0x0;
                             for (;;) {
                                 t1 = (*(int *)((t10 + 0x28)));
@@ -1726,7 +2471,7 @@ int FUN_0c059d7e(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c024fe4(int a4, int a5, int a6)
+int hit_cylinder_vs_sphere_push(int a4, int a5, int a6)
 {
     int stk[9];
     register float u0;
@@ -1770,13 +2515,16 @@ int FUN_0c024fe4(int a4, int a5, int a6)
     *(float *)(((int)stk + 8)) = u13;
     u14 = (((struct oC_float *)(a6))->v);
     *(float *)(((int)stk + 12)) = u14;
-    t16 = math_interval_overlap((u14 + (*(float *)(((int)stk + 8)))), (u13 - u14), (u11 + u12), (u10 - u11));
+    t16 = math_interval_overlap((u14 + (*(float *)(((int)stk + 8)))), (u13 - u14), (u11 + u12),
+                                (u10 - u11));
     t64 = 0x0;
     if (!(0.0f > ((u0 + u1) - t9)) && !(0.0f > t16)) {
         t64 = 0x1;
         if ((*(signed char *)((a5 + 0x2D9))) != 0) {
         } else {
-            math_dir_xz_normalized((((int)stk + 0) + 0x18), (*(float *)((a6 + 0x0))), ((((struct o8_float *)(a6))->v)), (*(float *)((a4 + 0x0))), ((((struct o8_float *)(a4))->v)));
+            math_dir_xz_normalized((((int)stk + 0) + 0x18), (*(float *)((a6 + 0x0))),
+                                   ((((struct o8_float *)(a6))->v)), (*(float *)((a4 + 0x0))),
+                                   ((((struct o8_float *)(a4))->v)));
             if (t16 > ((u0 + u1) - t9)) {
                 u29 = (((((struct o18_float *)(((int)stk + 0)))->v)) * ((u0 + u1) - t9));
                 u29 = -u29;
@@ -1789,9 +2537,11 @@ int FUN_0c024fe4(int a4, int a5, int a6)
                 u33 = (((struct o4_float *)(a6))->v);
                 u34 = (((struct o4_float *)(a4))->v);
                 if (u34 > u33) {
-                    u39 = ((u34 - ((((struct o10_float *)(a4))->v))) - ((((struct oC_float *)(a6))->v)));
+                    u39 = ((u34 - ((((struct o10_float *)(a4))->v))) -
+                           ((((struct oC_float *)(a6))->v)));
                 } else {
-                    u39 = ((u34 + ((((struct o10_float *)(a4))->v))) + ((((struct oC_float *)(a6))->v)));
+                    u39 = ((u34 + ((((struct o10_float *)(a4))->v))) +
+                           ((((struct oC_float *)(a6))->v)));
                 }
                 (((struct o24_float *)(a5))->v) = ((u39 - u33) + ((((struct o24_float *)(a5))->v)));
                 t64 = 0x2;
@@ -1804,7 +2554,7 @@ int FUN_0c024fe4(int a4, int a5, int a6)
     return t64;
 }
 
-int FUN_0c025332(int a4, int a5, int a6)
+int hit_sphere_vs_cylinder_push(int a4, int a5, int a6)
 {
     int stk[9];
     register float u0;
@@ -1847,15 +2597,23 @@ int FUN_0c025332(int a4, int a5, int a6)
     *(float *)(((int)stk + 8)) = u13;
     u14 = (((struct oC_float *)(a4))->v);
     *(float *)(((int)stk + 12)) = u14;
-    t16 = math_interval_overlap((u14 + (*(float *)(((int)stk + 8)))), (u13 - u14), (u11 + u12), (u10 - u11));
+    t16 = math_interval_overlap((u14 + (*(float *)(((int)stk + 8)))), (u13 - u14), (u11 + u12),
+                                (u10 - u11));
     t47 = 0x0;
     if (!(0.0f > ((u0 + u1) - t9)) && !(0.0f > t16)) {
         t47 = 0x1;
         if ((*(signed char *)((a5 + 0x2D9))) != 0) {
         } else {
-            math_dir_xz_normalized((((int)stk + 0) + 0x18), (*(float *)((a4 + 0x0))), ((((struct o8_float *)(a4))->v)), (*(float *)((a6 + 0x0))), ((((struct o8_float *)(a6))->v)));
-            if (!(t16 > ((u0 + u1) - t9)) && (u25 = (((struct o4_float *)(a4))->v), u26 = (((struct o4_float *)(a6))->v), u25 > u26)) {
-                (((struct o24_float *)(a5))->v) = ((((((((struct o4_float *)(a4))->v)) - ((((struct oC_float *)(a4))->v))) - ((((struct o10_float *)(a6))->v))) - ((((struct o4_float *)(a6))->v))) + ((((struct o24_float *)(a5))->v)));
+            math_dir_xz_normalized((((int)stk + 0) + 0x18), (*(float *)((a4 + 0x0))),
+                                   ((((struct o8_float *)(a4))->v)), (*(float *)((a6 + 0x0))),
+                                   ((((struct o8_float *)(a6))->v)));
+            if (!(t16 > ((u0 + u1) - t9)) && (u25 = (((struct o4_float *)(a4))->v),
+                                              u26 = (((struct o4_float *)(a6))->v), u25 > u26)) {
+                (((struct o24_float *)(a5))->v) =
+                    ((((((((struct o4_float *)(a4))->v)) - ((((struct oC_float *)(a4))->v))) -
+                       ((((struct o10_float *)(a6))->v))) -
+                      ((((struct o4_float *)(a6))->v))) +
+                     ((((struct o24_float *)(a5))->v)));
                 t47 = 0x3;
             } else {
                 u34 = (((((struct o18_float *)(((int)stk + 0)))->v)) * ((u0 + u1) - t9));
@@ -1871,7 +2629,7 @@ int FUN_0c025332(int a4, int a5, int a6)
     return t47;
 }
 
-int FUN_0c05d0d8(int a4)
+int obj_power_stone_vanish(int a4)
 {
     register int t0;
     register float u0;
@@ -1909,10 +2667,10 @@ int FUN_0c05d0d8(int a4)
     *(unsigned char *)((((((struct o2E8_int *)(a4))->v)) + 0x0)) = 0x0;
     *(unsigned char *)((((((struct o2EC_int *)(a4))->v)) + 0x0)) = 0x0;
     *(unsigned char *)((a4 + 0xA)) = 0x1;
-    return fx_spawn_0454b4((a4 + 0x20), (*(signed char *)((a4 + 0xE))));
+    return fx_spawn_item_grow_shrink((a4 + 0x20), (*(signed char *)((a4 + 0xE))));
 }
 
-int FUN_0c0906e6(int a4)
+int pl_hitreact_08_step_scale(int a4)
 {
     register int t0;
     register int t1;
@@ -1923,7 +2681,8 @@ int FUN_0c0906e6(int a4)
 
     t0 = 0x0;
     for (;;) {
-        if ((int)(*(short *)((((((signed char)t0 << 2) << 2) + 0xC150800) + 0x0))) > (int)((((struct oEC_short *)(a4))->v))) {
+        if ((int)(*(short *)((((((signed char)t0 << 2) << 2) + 0xC150800) + 0x0))) >
+            (int)((((struct oEC_short *)(a4))->v))) {
             break;
         }
         t0 = (t0 + 0x1);
@@ -1933,20 +2692,26 @@ int FUN_0c0906e6(int a4)
     t3 = *(short *)((((((signed char)t0 << 2) << 2) + 0xC150800) + 0x0));
     u0 = (((struct o6C_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
     u1 = (((struct o6C_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
-    (((struct o6C_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) = (u1 + ((((((struct o4_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) / (float)(t3 - t1)));
+    (((struct o6C_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) =
+        (u1 + ((((((struct o4_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) /
+               (float)(t3 - t1)));
     t2 = *(signed char *)((a4 + 0x71F1));
     u0 = (((struct o70_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
     u1 = (((struct o70_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
-    (((struct o70_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) = (u1 + ((((((struct o8_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) / (float)(t3 - t1)));
+    (((struct o70_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) =
+        (u1 + ((((((struct o8_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) /
+               (float)(t3 - t1)));
     t2 = *(signed char *)((a4 + 0x71F1));
     u0 = (((struct o74_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
     u1 = (((struct o74_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v);
-    (((struct o74_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) = (u1 + ((((((struct oC_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) / (float)(t3 - t1)));
+    (((struct o74_float *)(((short)((short)t2 * (short)0xDC0) + (0x300 + a4))))->v) =
+        (u1 + ((((((struct oC_float *)(((((signed char)t0 << 2) << 2) + 0xC150800)))->v)) - u0) /
+               (float)(t3 - t1)));
     return 0x74;
 }
 
 
-int FUN_0c0207ca(int a4, int a5)
+int hit_check_attacker_vs_list(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -1997,14 +2762,22 @@ int FUN_0c0207ca(int a4, int a5)
                 if (t17 == 0) {
                     t13 = (*(signed char *)((a4 + 0x3)));
                     t24 = t0;
-                    if ((t13 != 2) && ((t1 = *(signed char *)((t12 + 0x3)), t2 = (t13 == 2), t13 = t1, t13 != 2) && ((t3 = *(signed char *)((a4 + 0x3)), t4 = (t13 == 2), t13 = t3, t13 != 3) && ((t5 = *(signed char *)((t12 + 0x3)), t6 = (t13 == 2), t13 = t5, t13 != 3) && (t7 = *(signed char *)((a4 + 0x3)), t8 = (t13 == 2), t13 = t7, t17 = t13, t9 = *(signed char *)((t12 + 0x3)), t13 = t9, t17 == t13))))) {
+                    if ((t13 != 2) &&
+                        ((t1 = *(signed char *)((t12 + 0x3)), t2 = (t13 == 2), t13 = t1,
+                          t13 != 2) &&
+                         ((t3 = *(signed char *)((a4 + 0x3)), t4 = (t13 == 2), t13 = t3,
+                           t13 != 3) &&
+                          ((t5 = *(signed char *)((t12 + 0x3)), t6 = (t13 == 2), t13 = t5,
+                            t13 != 3) &&
+                           (t7 = *(signed char *)((a4 + 0x3)), t8 = (t13 == 2), t13 = t7, t17 = t13,
+                            t9 = *(signed char *)((t12 + 0x3)), t13 = t9, t17 == t13))))) {
                         t25 = t17;
                         t15 = t10;
                         t16 = t11;
                     } else {
                         t11 = t12;
                         t10 = a4;
-                        t13 = (FUN_0c0207a2(t10, t11));
+                        t13 = (hit_is_new_target(t10, t11));
                         if (t13 != 0) {
                             t17 = 0xC02343C;
                             t11 = t12;
@@ -2060,7 +2833,7 @@ int FUN_0c0207ca(int a4, int a5)
     return t13;
 }
 
-int FUN_0c033390(int a4)
+int fx_tick_falcon_attack68_burst_core(int a4)
 {
     register int t0;
     register int t1;
@@ -2090,8 +2863,10 @@ int FUN_0c033390(int a4)
             }
             t1 = t2;
         } else {
-            (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
-            (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
+            (((struct o1C_float *)(t0))->v) =
+                (((((struct o1C_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
+            (((struct o20_float *)(t0))->v) =
+                (((((struct o20_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
             u0 = (((struct o24_float *)(t0))->v);
             u1 = (((struct o30_float *)(t0))->v);
             (((struct o24_float *)(t0))->v) = (u0 + u1);
@@ -2109,8 +2884,10 @@ int FUN_0c033390(int a4)
         (((struct o30_float *)(t0))->v) = (*(float *)0xC03351C);
         *(unsigned short *)((t0 + 0x2)) = 0x1F;
         *(unsigned int *)((t0 + 0x14)) = (*(int *)(((*(int *)((a4 + 0x1C))) + 0x30)));
-        (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
-        (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
+        (((struct o1C_float *)(t0))->v) =
+            (((((struct o1C_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
+        (((struct o20_float *)(t0))->v) =
+            (((((struct o20_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
         u0 = (((struct o24_float *)(t0))->v);
         u1 = (((struct o30_float *)(t0))->v);
         (((struct o24_float *)(t0))->v) = (u0 + u1);
@@ -2125,7 +2902,7 @@ int FUN_0c033390(int a4)
     return t2;
 }
 
-int FUN_0c0246b2(int a4)
+int hit_refresh_body_volume(int a4)
 {
     int stk[15];
     register int t0;
@@ -2151,7 +2928,7 @@ int FUN_0c0246b2(int a4)
     return t13;
 }
 
-int FUN_0c01eee0(int a4, int a5, int a6, int a7)
+int vmu_menu_load_flow_dispatch(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -2165,16 +2942,17 @@ int FUN_0c01eee0(int a4, int a5, int a6, int a7)
                         if (t0 != 10) {
                             if (t0 != 11) {
                                 vmu_menu_update_objs(a4, a5, a6, a7);
-                                (((struct o0_uchar *)0xC362A50)->v) = (*(signed char *)((a4 + 0x30)));
+                                (((struct o0_uchar *)0xC362A50)->v) =
+                                    (*(signed char *)((a4 + 0x30)));
                                 return 0x30;
                             }
                             return vmu_menu_step_notice_wait_ok_flag(a4, a5, a6, a7);
                         }
-                        return FUN_0c01f350(a4, a5, a6, a7);
+                        return vmu_menu_step_load_done_notice(a4, a5, a6, a7);
                     }
                     return vmu_menu_state_load(a4, a5, a6, a7);
                 }
-                t0 = FUN_0c01fd48(a4);
+                t0 = vmu_menu_check_load_card(a4);
                 t1 = (signed char)t0;
                 if ((int)(signed char)t0 >= 0) {
                     (((struct o31_uchar *)0xC362A50)->v) = 0x9;
@@ -2183,13 +2961,13 @@ int FUN_0c01eee0(int a4, int a5, int a6, int a7)
                 }
                 return t1;
             }
-            t0 = FUN_0c01fd48(a4);
+            t0 = vmu_menu_check_load_card(a4);
             if ((int)(signed char)t0 >= 0) {
-                return FUN_0c01f164(a4);
+                return vmu_menu_step_notice_no_save_file(a4);
             }
             return (signed char)t0;
         }
-        t0 = FUN_0c01fd48(a4);
+        t0 = vmu_menu_check_load_card(a4);
         t1 = (signed char)t0;
         if ((int)(signed char)t0 >= 0) {
             (((struct o2_uchar *)0xC362A50)->v) = 0x2;
@@ -2198,11 +2976,11 @@ int FUN_0c01eee0(int a4, int a5, int a6, int a7)
         }
         return t1;
     }
-    
-    return (signed char)(FUN_0c01fd48(a4));
+
+    return (signed char)(vmu_menu_check_load_card(a4));
 }
 
-int FUN_0c02bc0e(int a4)
+int title_tick_logo_swing(int a4)
 {
     register int t0;
     register int t1;
@@ -2236,7 +3014,9 @@ int FUN_0c02bc0e(int a4)
         t1 = t0;
     } else {
         t0 = (((struct o2E4_int *)(a4))->v);
-        *(unsigned int *)((t0 + 0x18)) = ((*(int *)((t0 + 0x18))) - (int)(((float)((((struct oEC_short *)(a4))->v)) * 65536.0f) / 360.0f));
+        *(unsigned int *)((t0 + 0x18)) =
+            ((*(int *)((t0 + 0x18))) -
+             (int)(((float)((((struct oEC_short *)(a4))->v)) * 65536.0f) / 360.0f));
         (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) - 1);
         if (((((struct oEC_short *)(a4))->v)) == 0) {
             *(unsigned char *)((a4 + 0xA)) = ((*(signed char *)((a4 + 0xA))) + 0x1);
@@ -2332,7 +3112,7 @@ int hit_list_save_positions(int a4, int a5, int a6)
     return t0;
 }
 
-int FUN_0c028ea0(int a4, int a5, float f4)
+int demo_init_text_object(int a4, int a5, float f4)
 {
     register float u2;
 
@@ -2375,32 +3155,43 @@ void item_tick_falling(int a4)
         }
         t0 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t0 + 0x1);
-        if (((int)(short)(t0 + 0x1) > (int)0x5) && (u0 = (((struct o274_float *)(a4))->v), u0 > 0.0f)) {
+        if (((int)(short)(t0 + 0x1) > (int)0x5) &&
+            (u0 = (((struct o274_float *)(a4))->v), u0 > 0.0f)) {
             obj_set_mode_owner(a4, 0x0, (*(signed char *)((a4 + 0x3))));
-    return;
+            return;
         }
         math_vec3_accumulate((a4 + 0x20), (a4 + 0x38));
         math_vec3_accumulate((a4 + 0x38), (a4 + 0x44));
-    return;
+        return;
     }
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-    { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x38)) = *(struct mv3 *)(0xC336244); }
-    { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x44)) = *(struct mv3 *)(0xC336250); }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)((a4 + 0x38)) = *(struct mv3 *)(0xC336244);
+    }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)((a4 + 0x44)) = *(struct mv3 *)(0xC336250);
+    }
 }
 
-int FUN_0c0d0d80(int a4, int a5, int a6, int a7)
+int dbgedit_update_player_editor(int a4, int a5, int a6, int a7)
 {
     register int t2;
 
     *(volatile signed char *)((a4 + 0x5));
     t2 = *(signed char *)((a4 + 0x5));
     if (((*(int *)((0xC7F31F0 + (signed char)((((t2 << 2) << 1) + t2) << 2)))) & 1) != 0) {
-        return FUN_0c0d0e50(a4, a5, a6, a7);
+        return dbgedit_edit_player_params(a4, a5, a6, a7);
     }
-    return FUN_0c0d2424(a4);
+    return dbgedit_hit_update(a4);
 }
 
-int FUN_0c053dcc(void)
+int game_mode4_protect_winner(void)
 {
     register int t0;
     register int t1;
@@ -2415,10 +3206,15 @@ int FUN_0c053dcc(void)
             } else {
                 t0 = *(signed char *)0xC7F3053;
                 if (((t0 & 0xF) != 1) && ((t0 & 0xF) != 2)) {
-                    
+
                     t2 = (t0 & 0xF);
                 } else {
-                    (((struct o106_uchar *)((0xC7E40C4 + (unsigned short)((unsigned short)(((*(signed char *)0xC7F3053) & 0xF) + 0xFFFF) * (unsigned short)0x72D0))))->v) = 0x7F;
+                    (((struct o106_uchar *)((
+                          0xC7E40C4 +
+                          (unsigned short)((unsigned short)(((*(signed char *)0xC7F3053) & 0xF) +
+                                                            0xFFFF) *
+                                           (unsigned short)0x72D0))))
+                         ->v) = 0x7F;
                     t2 = 0x106;
                 }
             }
@@ -2429,7 +3225,11 @@ int FUN_0c053dcc(void)
         t1 = *(signed char *)0xC7F3053;
         t2 = (t1 & 0xF);
         if (((t1 & 0xF) == 1) || ((t1 & 0xF) == 2)) {
-            (((struct o106_uchar *)((0xC7E40C4 + (unsigned short)((unsigned short)(((*(signed char *)0xC7F3053) & 0xF) + 0xFFFF) * (unsigned short)0x72D0))))->v) = 0x7F;
+            (((struct o106_uchar *)((
+                  0xC7E40C4 +
+                  (unsigned short)((unsigned short)(((*(signed char *)0xC7F3053) & 0xF) + 0xFFFF) *
+                                   (unsigned short)0x72D0))))
+                 ->v) = 0x7F;
             t2 = 0x106;
         }
         t0 = t2;
@@ -2437,7 +3237,7 @@ int FUN_0c053dcc(void)
     return t0;
 }
 
-int FUN_0c09c2ce(void)
+int pl_is_any_in_throw(void)
 {
     if ((*(signed char *)0xC7E40CD) != 2) {
         if ((*(signed char *)0xC7E40CD) != 3) {
@@ -2454,7 +3254,7 @@ int FUN_0c09c2ce(void)
     return 0x1;
 }
 
-int FUN_0c0ac4d0(float f4)
+int stage_update_object_culling(float f4)
 {
     register int t0;
     int t1;
@@ -2482,7 +3282,7 @@ int FUN_0c0ac4d0(float f4)
                             }
                             t4 = t3;
                         } else {
-                            t1 = (FUN_0c05d254(t0));
+                            t1 = (item_chest_fade_near_camera(t0));
                         }
                         t3 = t4;
                     } else {
@@ -2506,7 +3306,7 @@ int FUN_0c0ac4d0(float f4)
     return t1;
 }
 
-int FUN_0c09c80e(int a4)
+int pl_update_distance_flags(int a4)
 {
     register int t0;
 
@@ -2517,13 +3317,15 @@ int FUN_0c09c80e(int a4)
         (((struct o72AD_uchar *)(a4))->v) = 0x1;
     }
     t0 = *(signed char *)((a4 + 0x4));
-    if (((((struct o4_float *)(((((t0 << 1) + t0) << 2) + 0xC339BC8)))->v)) > (*(float *)0xC494D1C)) {
+    if (((((struct o4_float *)(((((t0 << 1) + t0) << 2) + 0xC339BC8)))->v)) >
+        (*(float *)0xC494D1C)) {
         (((struct o72AE_uchar *)(a4))->v) = 0x1;
     } else {
         (((struct o72AE_uchar *)(a4))->v) = 0x0;
     }
     t0 = *(signed char *)((a4 + 0x4));
-    if ((*(float *)0xC494D1C) > ((((struct o8_float *)((0xC339BC8 + (((t0 << 1) + t0) << 2))))->v))) {
+    if ((*(float *)0xC494D1C) >
+        ((((struct o8_float *)((0xC339BC8 + (((t0 << 1) + t0) << 2))))->v))) {
         (((struct o72AF_uchar *)(a4))->v) = 0x0;
     } else {
         (((struct o72AF_uchar *)(a4))->v) = 0x1;
@@ -2531,7 +3333,7 @@ int FUN_0c09c80e(int a4)
     return 0x72AF;
 }
 
-int FUN_0c09de5e(int a4)
+int pl_get_stick_dir_index(int a4)
 {
     register int t0;
 
@@ -2565,13 +3367,17 @@ int pl_start_power_form_attack(int a4, int a5, int a6, int a7)
     int stk[1];
 
     if ((*(signed char *)((a4 + 0x71BC))) != 2) {
-        if ((((((((struct o2E4_int *)(a4))->v)) | ((((struct o2DC_int *)(a4))->v))) | ((((struct o71F8_int *)(a4))->v))) & 0x400) != 0) {
+        if ((((((((struct o2E4_int *)(a4))->v)) | ((((struct o2DC_int *)(a4))->v))) |
+              ((((struct o71F8_int *)(a4))->v))) &
+             0x400) != 0) {
             (((struct o7222_uchar *)(a4))->v) = 0x5;
         } else {
             (((struct o7222_uchar *)(a4))->v) = 0x6;
         }
     } else {
-        if ((((((((struct o2E4_int *)(a4))->v)) | ((((struct o2DC_int *)(a4))->v))) | ((((struct o71F8_int *)(a4))->v))) & 0x400) != 0) {
+        if ((((((((struct o2E4_int *)(a4))->v)) | ((((struct o2DC_int *)(a4))->v))) |
+              ((((struct o71F8_int *)(a4))->v))) &
+             0x400) != 0) {
             (((struct o7222_uchar *)(a4))->v) = 0x7;
         } else {
             (((struct o7222_uchar *)(a4))->v) = 0x8;
@@ -2599,48 +3405,57 @@ int pl_set_effect_at_frame(int a4, int a5, int a6, int a7)
     R6 = a6;
     R7 = a7;
     R0 = (0x719E);
-    if (((unsigned short)((((struct o719E_short *)(R4))->v)) != (unsigned char)R5)) goto L_C07AC02;
+    if (((unsigned short)((((struct o719E_short *)(R4))->v)) != (unsigned char)R5))
+        goto L_C07AC02;
     R0 = ((signed char)R6);
-    if (((signed char)R6 == 0)) goto L_C07ABB0;
-    if ((R0 == 1)) goto L_C07ABB6;
-    if ((R0 == 2)) goto L_C07ABBC;
-    if ((R0 == 3)) goto L_C07ABC6;
-    if ((R0 == 4)) goto L_C07ABD6;
-    if ((R0 == 5)) goto L_C07ABF2;
-    L_C07AC02:;
+    if (((signed char)R6 == 0))
+        goto L_C07ABB0;
+    if ((R0 == 1))
+        goto L_C07ABB6;
+    if ((R0 == 2))
+        goto L_C07ABBC;
+    if ((R0 == 3))
+        goto L_C07ABC6;
+    if ((R0 == 4))
+        goto L_C07ABD6;
+    if ((R0 == 5))
+        goto L_C07ABF2;
+L_C07AC02:;
     return R0;
-    L_C07ABF2:;
+L_C07ABF2:;
     R0 = (0x71F1);
-    if (((*(signed char *)(((*(int *)((R4 + 0x1C))) + 0x71F1))) != 0)) goto L_C07AC02;
+    if (((*(signed char *)(((*(int *)((R4 + 0x1C))) + 0x71F1))) != 0))
+        goto L_C07AC02;
     (((struct o710A_uchar *)((*(int *)((R4 + 0x1C)))))->v) = R7;
     R0 = (0x710A);
     goto L_C07AC02;
-    L_C07ABD6:;
+L_C07ABD6:;
     R0 = (0x71F1);
-    if (((*(signed char *)((R4 + 0x71F1))) != 0)) goto L_C07AC02;
+    if (((*(signed char *)((R4 + 0x71F1))) != 0))
+        goto L_C07AC02;
     (((struct o710A_uchar *)(R4))->v) = R7;
     R0 = (0x710A);
     goto L_C07AC02;
-    L_C07ABC6:;
+L_C07ABC6:;
     (((struct o710B_uchar *)((*(int *)((R4 + 0x1C)))))->v) = R7;
     (((struct o710C_uchar *)((*(int *)((R4 + 0x1C)))))->v) = R7;
     R0 = (0x710C);
     goto L_C07AC02;
-    L_C07ABBC:;
+L_C07ABBC:;
     (((struct o710B_uchar *)(R4))->v) = R7;
     R0 = (0x710C);
-    L_C07ABC2:;
+L_C07ABC2:;
     *(unsigned char *)((R4 + R0)) = R7;
     goto L_C07AC02;
-    L_C07ABB6:;
+L_C07ABB6:;
     R0 = (0x710C);
     goto L_C07ABC2;
-    L_C07ABB0:;
+L_C07ABB0:;
     R0 = (0x710B);
     goto L_C07ABC2;
 }
 
-int FUN_0c01b4f2(int a4, int a5)
+int opt_page3_pad_pressed(int a4, int a5)
 {
     if ((signed char)a4 != 0) {
         if ((signed char)a4 != 1) {
@@ -2678,7 +3493,8 @@ int pl_mode10_update(int a4)
     register int t1;
 
     t1 = *(signed char *)((a4 + 0x4));
-    if ((t1 != 4) && ((t1 != 5) && ((t1 != 9) && (t0 = *(signed char *)((a4 + 0x71F1)), t0 == 0)))) {
+    if ((t1 != 4) &&
+        ((t1 != 5) && ((t1 != 9) && (t0 = *(signed char *)((a4 + 0x71F1)), t0 == 0)))) {
         t0 = *(signed char *)((a4 + 0xA));
         if (t0 != 0) {
             if (t0 != 1) {
@@ -2687,11 +3503,11 @@ int pl_mode10_update(int a4)
                 }
                 return pl_wait_anim_end_b(a4);
             }
-            return FUN_0c0648d4(a4);
+            return pl_mode10_phase1(a4);
         }
-        return FUN_0c0647f0(a4, t1);
+        return pl_mode10_phase0(a4, t1);
     }
-    return FUN_0c0646fe(a4);
+    return pl_mode10_alt_update(a4);
 }
 
 int stage_point_in_box(int a4, int a5)
@@ -2705,10 +3521,15 @@ int stage_point_in_box(int a4, int a5)
     u2 = *(float *)((a4 + 0x0));
     if (!((u0 - u1) > u2)) {
         if (!(u2 > (u1 + u0))) {
-            if (!((((((struct o8_float *)(a5))->v)) - ((((struct o14_float *)(a5))->v))) > ((((struct o8_float *)(a4))->v)))) {
-                if (!(((((struct o8_float *)(a4))->v)) > (((((struct o8_float *)(a5))->v)) + ((((struct o14_float *)(a5))->v))))) {
-                    if (!((((((struct o4_float *)(a5))->v)) - ((((struct o10_float *)(a5))->v))) > ((((struct o4_float *)(a4))->v)))) {
-                        if (!(((((struct o4_float *)(a4))->v)) > (((((struct o4_float *)(a5))->v)) + ((((struct o10_float *)(a5))->v))))) {
+            if (!((((((struct o8_float *)(a5))->v)) - ((((struct o14_float *)(a5))->v))) >
+                  ((((struct o8_float *)(a4))->v)))) {
+                if (!(((((struct o8_float *)(a4))->v)) >
+                      (((((struct o8_float *)(a5))->v)) + ((((struct o14_float *)(a5))->v))))) {
+                    if (!((((((struct o4_float *)(a5))->v)) - ((((struct o10_float *)(a5))->v))) >
+                          ((((struct o4_float *)(a4))->v)))) {
+                        if (!(((((struct o4_float *)(a4))->v)) >
+                              (((((struct o4_float *)(a5))->v)) +
+                               ((((struct o10_float *)(a5))->v))))) {
                             return 0x1;
                         }
                         return 0x0;
@@ -2751,7 +3572,8 @@ int vmu_menu_update_objs(int a4, int a5, int a6, int a7)
         t0 = (*(signed char *)((t3 + 0x0)));
         if (t0 != 0) {
             t2 = (*(int *)((t3 + 0x10)));
-            if ((t2 != 0xC01F49A) && ((t2 != 0xC01F574) && ((t2 != 0xC01F6FC) && (t2 != 0xC01F98E)))) {
+            if ((t2 != 0xC01F49A) &&
+                ((t2 != 0xC01F574) && ((t2 != 0xC01F6FC) && (t2 != 0xC01F98E)))) {
                 t5 = 0xC01F6FC;
                 t6 = 0xC01F574;
                 t7 = 0xC01F98E;
@@ -2786,7 +3608,7 @@ int vmu_menu_update_objs(int a4, int a5, int a6, int a7)
     return t4;
 }
 
-int FUN_0c04ca94(int a4)
+int ai_find_contact_obj_kind7(int a4)
 {
     register int t0;
     register int t8;
@@ -2799,7 +3621,11 @@ int FUN_0c04ca94(int a4)
         if ((int)(signed char)t0 >= (int)(*(signed char *)((a4 + 0x2A8)))) {
             return 0x0;
         }
-        if (((*(int *)((((0x294 + a4) + ((signed char)t0 << 2)) + 0x0))) != 0) && ((t8 = *(int *)((((signed char)t0 << 2) + (0x294 + a4))), t9 = *(signed char *)((t8 + 0x2)), t9 == 2) && (t10 = *(int *)((((signed char)t0 << 2) + (0x294 + a4))), t11 = *(signed char *)((t10 + 0x4)), t11 == 7))) {
+        if (((*(int *)((((0x294 + a4) + ((signed char)t0 << 2)) + 0x0))) != 0) &&
+            ((t8 = *(int *)((((signed char)t0 << 2) + (0x294 + a4))),
+              t9 = *(signed char *)((t8 + 0x2)), t9 == 2) &&
+             (t10 = *(int *)((((signed char)t0 << 2) + (0x294 + a4))),
+              t11 = *(signed char *)((t10 + 0x4)), t11 == 7))) {
             break;
         }
         t0 = (t0 + 0x1);
@@ -2807,7 +3633,7 @@ int FUN_0c04ca94(int a4)
     return (*(int *)((((signed char)t0 << 2) + (0x294 + a4))));
 }
 
-int FUN_0c0ccb60(void)
+int item_director_get_camera_zone(void)
 {
     register int t0;
     register int t1;
@@ -2836,7 +3662,7 @@ int FUN_0c0ccb60(void)
     return t2;
 }
 
-int FUN_0c0ccfba(int a4, int a5, int a6, int a7)
+int math_clamp_angle16(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -2874,7 +3700,7 @@ int FUN_0c0ccfba(int a4, int a5, int a6, int a7)
     return t2;
 }
 
-int FUN_0c0c3ab2(int a4)
+int fx31_is_attack_changed(int a4)
 {
     register int t0;
     register int t8;
@@ -2895,7 +3721,7 @@ int FUN_0c0c3ab2(int a4)
     return 0x0;
 }
 
-int FUN_0c09ca88(int a4, int a5)
+int hit_find_contact_obj_of_type(int a4, int a5)
 {
     register int t0;
     register int t7;
@@ -2910,7 +3736,10 @@ int FUN_0c09ca88(int a4, int a5)
             return 0x0;
         }
         t7 = *(int *)((((0x294 + a4) + ((signed char)t0 << 2)) + 0x0));
-        if ((t7 != 0) && (((t8 = *(signed char *)((t7 + 0x2)), t8 == 2) || (t9 = *(signed char *)((t7 + 0x2)), t9 == 3)) && (t10 = *(int *)(((((signed char)t0 << 2) + (0x294 + a4)) + 0x0)), t11 = *(signed char *)((t10 + 0x4)), t11 == (signed char)a5))) {
+        if ((t7 != 0) && (((t8 = *(signed char *)((t7 + 0x2)), t8 == 2) ||
+                           (t9 = *(signed char *)((t7 + 0x2)), t9 == 3)) &&
+                          (t10 = *(int *)(((((signed char)t0 << 2) + (0x294 + a4)) + 0x0)),
+                           t11 = *(signed char *)((t10 + 0x4)), t11 == (signed char)a5))) {
             break;
         }
         t0 = (t0 + 0x1);
@@ -2964,7 +3793,7 @@ int pl_jack_mode04_update(int a4)
     return pl_jack_mode04_phase0(a4);
 }
 
-int FUN_0c0ac5c4(int a4)
+int obj_find_contact_player(int a4)
 {
     register int t0;
 

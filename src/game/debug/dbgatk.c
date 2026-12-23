@@ -9,7 +9,10 @@ void dbg_print_at(char *text, int colour, float x, float y, float sx, float sy);
 
 void dbgatk_edit_params(char *p)
 {
-    struct { int i; int col; } s;
+    struct {
+        int i;
+        int col;
+    } s;
     signed char *e;
     short *h;
     int j;

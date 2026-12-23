@@ -1,13 +1,13 @@
 /* Straight-line functions with calls and guards (batch gen_gf): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c0fcea0(int, int, int, int);
-int FUN_0c0fddce(int);
+int kmtex_GetTextureLevel(int, int, int, int);
+int kmiPurgeCache(int);
 int kmiCopyFromFrameBuffer(int, int, int);
 int kmiCopyToFrameBuffer(int, int, int);
-int FUN_0c0fd2ce(int a4, int a5, int a6, int a7);
+int kmtex_reload_mipmap_4bpp(int a4, int a5, int a6, int a7);
 
-int FUN_0c0fd2ce(int a4, int a5, int a6, int a7)
+int kmtex_reload_mipmap_4bpp(int a4, int a5, int a6, int a7)
 {
     int stk[8];
     register int t3;
@@ -39,7 +39,7 @@ int FUN_0c0fd2ce(int a4, int a5, int a6, int a7)
     register int t72;
 
     *(unsigned int *)(((int)stk + 4)) = a5;
-    *(unsigned int *)(((int)stk + 8)) = (FUN_0c0fcea0(a6, a6, a6, a7));
+    *(unsigned int *)(((int)stk + 8)) = (kmtex_GetTextureLevel(a6, a6, a6, a7));
     *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x10);
     if ((int)a6 <= (int)0x4) {
         *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x10);
@@ -87,8 +87,8 @@ int FUN_0c0fd2ce(int a4, int a5, int a6, int a7)
             }
         }
         *(unsigned int *)(((int)stk + 4)) = (*(int *)((a4 + 0x1C)));
-        FUN_0c0fddce((((int)stk + 0) + 0x10));
-        FUN_0c0fddce(((((int)stk + 0) + 0x10) + 0x20));
+        kmiPurgeCache((((int)stk + 0) + 0x10));
+        kmiPurgeCache(((((int)stk + 0) + 0x10) + 0x20));
         kmiCopyToFrameBuffer((*(int *)(((int)stk + 4))), (((int)stk + 0) + 0x10), 0x10);
     } else {
         *(unsigned int *)(((int)stk + 0)) = (((int)stk + 0) + 0x10);
@@ -113,8 +113,8 @@ int FUN_0c0fd2ce(int a4, int a5, int a6, int a7)
         }
         *(unsigned int *)(((int)stk + 0)) = (*(int *)((a4 + 0x1C)));
         *(unsigned int *)(((int)stk + 0)) = ((*(int *)(((int)stk + 0))) + ((*(int *)((0xC15AC88 + (t31 << 2)))) - 12));
-        FUN_0c0fddce((((int)stk + 0) + 0x10));
-        FUN_0c0fddce(((((int)stk + 0) + 0x10) + 0x20));
+        kmiPurgeCache((((int)stk + 0) + 0x10));
+        kmiPurgeCache(((((int)stk + 0) + 0x10) + 0x20));
         kmiCopyToFrameBuffer((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x10), 0x10);
         if ((unsigned int)((*(int *)((0xC15ACB4 + (t31 << 2)))) - 16) > (unsigned int)0x0) {
             t50 = *(int *)((0xC15AC88 + (t31 << 2)));
@@ -150,7 +150,7 @@ int FUN_0c0fd2ce(int a4, int a5, int a6, int a7)
         t72 = *(int *)(((int)stk + 8));
         *(volatile int *)((a4 + 0x1C));
         *(volatile int *)((0xC15AC88 + ((t72 + 0x1) << 2)));
-        FUN_0c0fddce((((int)stk + 0) + 0x10));
+        kmiPurgeCache((((int)stk + 0) + 0x10));
     }
     return 0x0;
 }

@@ -89,8 +89,8 @@ struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int staffroll_spawn_line(int, int);
 int opt_page1_obj_in_mask(int);
 int opt_page3_obj_in_mask(int);
-int FUN_0c026200(int, int);
-float FUN_0c02651e(int);
+int hit_get_object_contact_side(int, int);
+float hit_get_body_height(int);
 int fx_spawn_table_burst(int, int, float);
 int fx_tick_model_effect(int, int, int, int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
@@ -99,7 +99,7 @@ int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int math_mat_transform_point(int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_uv(int, int);
@@ -123,7 +123,7 @@ int pl_timer_arm_forever(int);
 int pl_start_motion(int, int, int);
 int pl_start_motion_owner(int, int, int);
 int pl_step_motion(int);
-int FUN_0c09c2ce(int, int, int, int);
+int pl_is_any_in_throw(int, int, int, int);
 int obj_place_linked_ahead(int, int, float);
 int pl_apply_motion_translation(int);
 int pl_angle_to_opponent(int);
@@ -141,13 +141,13 @@ float math_cos_angle16(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int nlMultiMatrix(int);
-int FUN_0c0e3510(void);
+int nl_projection_commit_matrix(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0eb5dc(int, int);
+int gdGdcGetCmdStat(int, int);
 int gdFsReopenHn(int, int, int, int);
-int FUN_0c108734(void);
-int FUN_0c10874c(int, int);
+int SJRBF_Lock(void);
+int SJRBF_Unlock(int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int memcpy(int, int, int);
@@ -156,7 +156,7 @@ int opt_page3_tick_bg_scroll(int a4);
 int pl_enter_state_41(int a4);
 int stage_gimmick_28_spawn(int a4);
 int opt_page1_tick_bg_scroll(int a4);
-int fx_spawn_034bfc(int a4);
+int fx_spawn_ryoma_spray_fade(int a4);
 int stage_gimmick_14_spawn(int a4);
 int gdFsDaPauseG(void);
 int stage_gimmick_23_spawn(int a4);
@@ -164,33 +164,33 @@ int stage_gimmick_24_spawn(int a4);
 int stage_gimmick_25_spawn(int a4);
 int stage_gimmick_34_spawn(int a4);
 int gdDcfRepStat_(int a4, int a5);
-int FUN_0c10893a(int a4, int a5, int a6, int a7);
+int SJRBF_PutChunk(int a4, int a5, int a6, int a7);
 int pl_enter_state_37(int a4, int a5);
 int pl_falcon_special0_start(int a4);
-int FUN_0c08c210(int a4);
+int pl_boss_special_id0_phase0(int a4);
 int pl_valgas_attack_update(int a4, int a5, int a6, int a7);
-int FUN_0c0aa93c(int a4, int a5, int a6, int a7);
+int menu_ui_task_stage_select_model9(int a4, int a5, int a6, int a7);
 int nlSysMetricsGetFrameBufferUser(int a4);
-int FUN_0c028dec(int a4, int a5, int a6, int a7);
-int fx_tick_03dca8(int a4, int a5, int a6, int a7);
+int demo_tick_picture_fade(int a4, int a5, int a6, int a7);
+int fx_tick_valgas_muzzle_flash(int a4, int a5, int a6, int a7);
 int pl_garuda_attack_update(int a4, int a5, int a6, int a7);
 int stage_gimmick_09_spawn(void);
 int stage_gimmick_06_spawn(int a4);
-int FUN_0c0e2590(float f4, float f5, float f6, float f7, float f8, float f9);
-int fx_spawn_03743c(int a4);
-int fx_tick_0357e0(int a4, int a5, int a6, int a7, float f4);
+int nl_frustum_rh(float f4, float f5, float f6, float f7, float f8, float f9);
+int fx_spawn_wangtang_shot_trail(int a4);
+int fx_tick_ryoma_joint_trail(int a4, int a5, int a6, int a7, float f4);
 int ai_op2(int a4);
 int pl_special_a_start(int a4);
 int pl_special_b_start(int a4);
-int FUN_0c0497fc(int a4);
-int FUN_0c0e2650(float f4, float f5, float f6, float f7, float f8, float f9);
+int fx_tick_on_player_model_part(int a4);
+int nl_frustum_lh(float f4, float f5, float f6, float f7, float f8, float f9);
 int pl_kraken_mode13_update_v1(int a4);
 int cam_request_mode_19(int a4, int a5);
 int stage_gimmick_21_update_b(int a4, int a5, int a6, int a7);
 int stage_type11_update(int a4, int a5, int a6, int a7);
-void FUN_0c0f1aec(int a4, int a5, int a6, int a7);
+void gdFsTrans32(int a4, int a5, int a6, int a7);
 int staffroll_task_update(int a4, int a5, int a6, int a7);
-int FUN_0c0a7320(int a4, int a5, int a6, int a7);
+int menu_ui_task_char_select_spin(int a4, int a5, int a6, int a7);
 
 int gdFsDaPauseG(void)
 {
@@ -240,7 +240,7 @@ int gdDcfRepStat_(int a4, int a5)
     register int v0_4;
     v0_0 = a4;
     v0_3 = a5;
-    v0_4 = FUN_0c0eb5dc(v0_0, ((int)stk + 0));
+    v0_4 = gdGdcGetCmdStat(v0_0, ((int)stk + 0));
     v0_2 = (v0_4);
     v0_1 = (v0_3);
     v0_0 = (v0_4);
@@ -324,7 +324,7 @@ int gdDcfRepStat_(int a4, int a5)
     goto L_C0FE1C2;
 }
 
-int FUN_0c10893a(int a4, int a5, int a6, int a7)
+int SJRBF_PutChunk(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -334,7 +334,7 @@ int FUN_0c10893a(int a4, int a5, int a6, int a7)
     register int t5;
     register int t6;
 
-    t0 = FUN_0c108734();
+    t0 = SJRBF_Lock();
     if (a5 == 1) {
         *(unsigned int *)((a4 + 0xC)) = ((*(int *)((a4 + 0xC))) + (*(int *)((a6 + 0x4))));
         t1 = *(int *)((a4 + 0x1C));
@@ -372,10 +372,10 @@ int FUN_0c10893a(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c10874c(a4, t0);
+    return SJRBF_Unlock(a4, t0);
 }
 
-int FUN_0c0e2590(float f4, float f5, float f6, float f7, float f8, float f9)
+int nl_frustum_rh(float f4, float f5, float f6, float f7, float f8, float f9)
 {
     int stk[16];
     register float u0;
@@ -408,10 +408,10 @@ int FUN_0c0e2590(float f4, float f5, float f6, float f7, float f8, float f9)
     (((struct o1C_float *)0xC7FCC8C)->v) = f9;
     (((struct o14_float *)0xC7FCC8C)->v) = (1.0f / f8);
     nlMultiMatrix(((int)stk + 0));
-    return (FUN_0c0e3510());
+    return (nl_projection_commit_matrix());
 }
 
-int FUN_0c0e2650(float f4, float f5, float f6, float f7, float f8, float f9)
+int nl_frustum_lh(float f4, float f5, float f6, float f7, float f8, float f9)
 {
     int stk[16];
     register float u0;
@@ -441,10 +441,10 @@ int FUN_0c0e2650(float f4, float f5, float f6, float f7, float f8, float f9)
     (((struct o1C_float *)0xC7FCC8C)->v) = f9;
     (((struct o14_float *)0xC7FCC8C)->v) = (1.0f / f8);
     nlMultiMatrix(((int)stk + 0));
-    return (FUN_0c0e3510());
+    return (nl_projection_commit_matrix());
 }
 
-void FUN_0c0f1aec(int a4, int a5, int a6, int a7)
+void gdFsTrans32(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;

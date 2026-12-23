@@ -1,20 +1,47 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c039424-0c0396bc) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct o2E0_int { char p[0x2E0]; int v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
 
 
-void fx_spawn_039424(int a4)
+void fx_spawn_ayame_part_chain(int a4)
 {
     register int t0;
     register int t1;
@@ -36,10 +63,30 @@ void fx_spawn_039424(int a4)
         (((struct oEC_ushort *)(t0))->v) = 0x0;
         (((struct oEE_ushort *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x1C)) = a4;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC321430); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC321448); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC32143C); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x38)) = *(struct mv3 *)(0xC321430); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC321430);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC321448);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC32143C);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x38)) = *(struct mv3 *)(0xC321430);
+        }
         (((struct o118_uint *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC039548;
         t1 = 0x0;
@@ -61,11 +108,23 @@ void fx_spawn_039424(int a4)
                 break;
             }
         }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)) =
+                *(struct mv3 *)((a4 + 0x20));
+        }
         t1 = 0x4;
         t2 = 0x1;
         for (;;) {
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((t1 + (0x2E0 + t0)))) + 0x4)) = *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((t1 + (0x2E0 + t0)))) + 0x4)) =
+                    *(struct mv3 *)((((((struct o2E0_int *)(t0))->v)) + 0x4));
+            }
             t2 = (t2 + 0x1);
             t1 = (t1 + 0x4);
             if ((int)t2 >= (int)0xA) {

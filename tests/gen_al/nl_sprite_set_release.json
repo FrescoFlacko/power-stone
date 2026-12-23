@@ -7523,6 +7523,18 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 11 new instructions from 0C0E3BCC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "00000000",
+    "r7": "00000000"
+   },
+   "poke": {
+    "0CA00014": "ffffffff"
+   }
   }
  ],
  "holdout": [

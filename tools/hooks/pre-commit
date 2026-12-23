@@ -1,36 +1,52 @@
 #!/usr/bin/env bash
-# Keeps the README's Progress block current: on every commit it rewrites the lines between
-# <!-- progress --> and <!-- /progress --> with tools/progress.py's report, and stages README.md and the badges/ directory.
+# Strict byte-matching pre-commit gate (ported from Power Stone 2 pipeline).
 # Enable once per clone: git config core.hooksPath tools/hooks
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-# No build here: a commit does not compile and link the sources. The checks below are quick: retcheck (a function's C returns in the
-# register the original uses), rawcalls (no new C that calls original code by address where no listed function starts) and the
-# audit of tests/equivalent.txt. SKIP_BUILD_CHECK=1 skips them. The staged sources are not
-# proven again either: each function was proven when its C was written (tools/equiv.py records it in tests/equivalent.txt).
-if [ "${SKIP_BUILD_CHECK:-}" != "1" ]; then
-    if [ -f tools/8-build/retcheck.py ] && ! python3 tools/8-build/retcheck.py >/dev/null 2>&1; then
-        python3 tools/8-build/retcheck.py >&2 || true
-        echo "[pre-commit] commit refused: a function's C returns in the other register than the original (tools/8-build/retcheck.py)" >&2
+export PATH="$PATH:$HOME/dc-tools/bin:$HOME/.local/bin"
+
+if [ "${SKIP_BUILD_CHECK:-}" != "1" ] && [ -f build.sh ]; then
+    # Default to DC_LOCAL=1 when wibo is installed locally and DC_LOCAL was not explicitly forced to 0
+    if [ -z "${DC_LOCAL:-}" ] && command -v wibo >/dev/null 2>&1; then
+        export DC_LOCAL=1
+    fi
+    echo "[pre-commit] build.sh: check dependencies, compile changed units and link..." >&2
+    if ! out="$(bash build.sh 2>&1)"; then
+        printf '%s\n' "$out" | tail -25 >&2
+        echo "[pre-commit] build.sh failed: commit refused" >&2
         exit 1
     fi
-    if [ -f tools/8-build/rawcalls.py ]; then
-        if ! python3 tools/8-build/rawcalls.py --update >/dev/null 2>&1; then
-            python3 tools/8-build/rawcalls.py >&2 || true
-            echo "[pre-commit] commit refused: C calls original code by address where no function in functions.txt starts (tools/8-build/rawcalls.py)" >&2
-            exit 1
-        fi
-        git add tests/rawcalls_allowed.txt 2>/dev/null || true
+    if ! grep -q '^MATCH: ' <<< "$out"; then
+        printf '%s\n' "$out" | tail -25 >&2
+        echo "[pre-commit] build.sh did not print MATCH: commit refused" >&2
+        exit 1
+    fi
+    if [ -f tools/8-build/retcheck.py ] && ! python3 tools/8-build/retcheck.py >/dev/null 2>&1; then
+        python3 tools/8-build/retcheck.py >&2 || true
+        echo "[pre-commit] commit refused: return register mismatch (tools/8-build/retcheck.py)" >&2
+        exit 1
     fi
     if [ -f tools/equiv.py ]; then
-        if [ -f tools/5-generated/audit_equivalent.py ] && ! python3 tools/5-generated/audit_equivalent.py >/dev/null 2>&1; then
-            python3 tools/5-generated/audit_equivalent.py >&2 || true
-            echo "[pre-commit] commit refused: tests/equivalent.txt names functions with no C behind them (python3 tools/5-generated/audit_equivalent.py --fix removes them)" >&2
+        if ! git diff --cached --name-only --diff-filter=AM -z -- 'src/*.c' | (
+            mapfile -d '' -t staged_c || exit 1
+            if (( ${#staged_c[@]} )); then
+                python3 tools/equiv.py -q --jobs "${DC_EQUIV_JOBS:-6}" "${staged_c[@]}"
+            fi
+        ); then
+            echo "[pre-commit] staged source equivalence check failed: commit refused" >&2
             exit 1
         fi
         git add tests/equivalent.txt docs/equivalent.md 2>/dev/null || true
+        if [ -f tools/5-generated/audit_equivalent.py ] && ! python3 tools/5-generated/audit_equivalent.py >/dev/null 2>&1; then
+            python3 tools/5-generated/audit_equivalent.py >&2 || true
+            echo "[pre-commit] commit refused: tests/equivalent.txt audit failed" >&2
+            exit 1
+        fi
     fi
 fi
+
+# Worker branches (work/*) skip README progress.py regeneration (wave merge on main runs full gates & progress_history.py)
+case "$(git branch --show-current 2>/dev/null || true)" in work/*) exit 0 ;; esac
 grep -q '<!-- progress -->' README.md || exit 0
 [ -f functions.txt ] || exit 0
 report="$(python3 tools/progress.py 2>/dev/null)" || { echo "[pre-commit] tools/progress.py failed: Progress block left as is" >&2; exit 0; }

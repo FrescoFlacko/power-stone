@@ -249,164 +249,164 @@
 0c031496	ui_fade_start	medium	stores mode/direction/duration/colour into 0C7F31C8..CC, counter 0C7F31CB; 17 callers
 0c0314dc	ui_fade_reset	medium	clears the fade counter 0C7F31CB
 0c0314e4	ui_fade_draw	medium	full-screen quad (+-320, 100) coloured from 0C7F31CC with alpha = counter/duration, uses nlUnitMatrix
-0c0318e0	fx_spawn_0318e0	high	creates a pooled object via obj_create (class None) and stores its tick pointer (031daa)
-0c031daa	fx_tick_0318e0	high	tick of spawn function 0318e0; runs a state machine and ends with obj_destroy
+0c0318e0	fx_spawn_falcon_atk57	high	creates a pooled object via obj_create (class None) and stores its tick pointer (031daa)
+0c031daa	fx_tick_falcon_atk57	high	tick of spawn function 0318e0; runs a state machine and ends with obj_destroy
 0c03202c	fx_randomize_particle	medium	random speeds scales heading of particle record
-0c032fd4	fx_spawn_032fd4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033114)
-0c033114	fx_tick_032fd4	high	tick of spawn function 032fd4; runs a state machine and ends with obj_destroy
-0c0332a0	fx_spawn_0332a0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033602)
-0c033602	fx_tick_0332a0	high	tick of spawn function 0332a0; runs a state machine and ends with obj_destroy
-0c033670	fx_spawn_033670	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03379e)
-0c03379e	fx_tick_033670	high	tick of spawn function 033670; runs a state machine and ends with obj_destroy
-0c033990	fx_spawn_033990	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033a42)
-0c033a42	fx_tick_033990	high	tick of spawn function 033990; runs a state machine and ends with obj_destroy
-0c033ba8	fx_spawn_033ba8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033cd0)
-0c033cd0	fx_tick_033ba8	high	tick of spawn function 033ba8; runs a state machine and ends with obj_destroy
-0c0342a0	fx_spawn_0342a0	high	creates a pooled object via obj_create (class None) and stores its tick pointer (03449e)
-0c03449e	fx_tick_0342a0	high	tick of spawn function 0342a0; runs a state machine and ends with obj_destroy
-0c034530	fx_spawn_034530	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034654)
-0c034654	fx_tick_034530	high	tick of spawn function 034530; runs a state machine and ends with obj_destroy
-0c034884	fx_spawn_034884	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0349b2)
-0c0349b2	fx_tick_034884	high	tick of spawn function 034884; runs a state machine and ends with obj_destroy
-0c034bfc	fx_spawn_034bfc	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034cb8)
-0c034cb8	fx_tick_034bfc	high	tick of spawn function 034bfc; runs a state machine and ends with obj_destroy
-0c034dd0	fx_spawn_034dd0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034eb0)
-0c034eb0	fx_tick_034dd0	high	tick of spawn function 034dd0; runs a state machine and ends with obj_destroy
-0c0350e0	fx_spawn_0350e0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0351da)
-0c0351da	fx_tick_0350e0	high	tick of spawn function 0350e0; runs a state machine and ends with obj_destroy
-0c035444	fx_spawn_035444	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0354d8)
-0c0354d8	fx_tick_035444	high	tick of spawn function 035444; runs a state machine and ends with obj_destroy
-0c0355cc	fx_spawn_0355cc	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0356de)
-0c0356de	fx_tick_0355cc	high	tick of spawn function 0355cc; runs a state machine and ends with obj_destroy
-0c0357e0	fx_spawn_0357e0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0358b4)
-0c0358b4	fx_tick_0357e0	high	tick of spawn function 0357e0; runs a state machine and ends with obj_destroy
-0c03598c	fx_spawn_03598c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (035a78)
-0c035a78	fx_tick_03598c	high	tick of spawn function 03598c; runs a state machine and ends with obj_destroy
-0c035c84	fx_spawn_035c84	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (035d46)
-0c035d46	fx_tick_035c84	high	tick of spawn function 035c84; runs a state machine and ends with obj_destroy
-0c036248	fx_tick_035d46	high	tick of spawn function 035d46; runs a state machine and ends with obj_destroy
-0c036598	fx_spawn_036598	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03662c)
-0c03662c	fx_tick_036598	high	tick of spawn function 036598; runs a state machine and ends with obj_destroy
-0c0367e4	obj_spawn_0367e4	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (0368a0)
-0c0368a0	obj_tick_0367e4	high	tick of spawn function 0367e4; runs a state machine and ends with obj_destroy
-0c036a6c	fx_spawn_036a6c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (036b3c)
-0c036b3c	fx_tick_036a6c	high	tick of spawn function 036a6c; runs a state machine and ends with obj_destroy
-0c036fe4	fx_spawn_036fe4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0370a4)
-0c0370a4	fx_tick_036fe4	high	tick of spawn function 036fe4; runs a state machine and ends with obj_destroy
-0c0372a8	fx_spawn_0372a8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03733e)
-0c03733e	fx_tick_0372a8	high	tick of spawn function 0372a8; runs a state machine and ends with obj_destroy
-0c03743c	fx_spawn_03743c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0374ee)
-0c0374ee	fx_tick_03743c	high	tick of spawn function 03743c; runs a state machine and ends with obj_destroy
-0c0375d4	fx_spawn_0375d4	high	creates a pooled object via obj_create (class None) and stores its tick pointer (0377ac)
-0c0377ac	fx_tick_0375d4	high	tick of spawn function 0375d4; runs a state machine and ends with obj_destroy
-0c037848	obj_spawn_037848	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (03792c)
-0c03792c	obj_tick_037848	high	tick of spawn function 037848; runs a state machine and ends with obj_destroy
-0c037ab8	obj_spawn_037ab8	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (037b9c)
-0c037b9c	obj_tick_037ab8	high	tick of spawn function 037ab8; runs a state machine and ends with obj_destroy
-0c037d88	fx_spawn_037d88	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (037e74)
-0c037e74	fx_tick_037d88	high	tick of spawn function 037d88; runs a state machine and ends with obj_destroy
-0c0380d4	fx_spawn_0380d4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03819e)
-0c03819e	fx_tick_0380d4	high	tick of spawn function 0380d4; runs a state machine and ends with obj_destroy
-0c0382a8	fx_spawn_0382a8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038418)
-0c038418	fx_tick_0382a8	high	tick of spawn function 0382a8; runs a state machine and ends with obj_destroy
-0c038640	fx_spawn_038640	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038724)
-0c038724	fx_tick_038640	high	tick of spawn function 038640; runs a state machine and ends with obj_destroy
-0c0387ec	fx_spawn_0387ec	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0388c8)
-0c0388c8	fx_tick_0387ec	high	tick of spawn function 0387ec; runs a state machine and ends with obj_destroy
-0c038a0c	fx_spawn_038a0c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038afe)
-0c038afe	fx_tick_038a0c	high	tick of spawn function 038a0c; runs a state machine and ends with obj_destroy
-0c038b98	fx_spawn_038b98	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038db6)
-0c038db6	fx_tick_038b98	high	tick of spawn function 038b98; runs a state machine and ends with obj_destroy
-0c039090	fx_spawn_039090	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03921c)
-0c03921c	fx_tick_039090	high	tick of spawn function 039090; runs a state machine and ends with obj_destroy
-0c039424	fx_spawn_039424	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039548)
-0c039548	fx_tick_039424	high	tick of spawn function 039424; runs a state machine and ends with obj_destroy
-0c0396bc	fx_spawn_0396bc	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039772)
-0c039772	fx_tick_0396bc	high	tick of spawn function 0396bc; runs a state machine and ends with obj_destroy
-0c039828	fx_spawn_039828	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0398fa)
-0c0398fa	fx_tick_039828	high	tick of spawn function 039828; runs a state machine and ends with obj_destroy
-0c039aa0	fx_spawn_039aa0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039b7a)
-0c039b7a	fx_tick_039aa0	high	tick of spawn function 039aa0; runs a state machine and ends with obj_destroy
-0c039c78	fx_spawn_039c78	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039d4a)
-0c039d4a	fx_tick_039c78	high	tick of spawn function 039c78; runs a state machine and ends with obj_destroy
-0c039ed8	fx_spawn_039ed8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039fae)
-0c039fae	fx_tick_039ed8	high	tick of spawn function 039ed8; runs a state machine and ends with obj_destroy
-0c03a024	fx_spawn_03a024	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03a0cc)
-0c03a0cc	fx_tick_03a024	high	tick of spawn function 03a024; runs a state machine and ends with obj_destroy
-0c03adf8	fx_spawn_03adf8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03aec0)
-0c03aec0	fx_tick_03adf8	high	tick of spawn function 03adf8; runs a state machine and ends with obj_destroy
-0c03af38	fx_spawn_03af38	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b00a)
-0c03b00a	fx_tick_03af38	high	tick of spawn function 03af38; runs a state machine and ends with obj_destroy
-0c03b1ec	fx_spawn_03b1ec	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b2d6)
-0c03b2d6	fx_tick_03b1ec	high	tick of spawn function 03b1ec; runs a state machine and ends with obj_destroy
-0c03b384	fx_spawn_03b384	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b45a)
-0c03b45a	fx_tick_03b384	high	tick of spawn function 03b384; runs a state machine and ends with obj_destroy
-0c03b4d0	fx_spawn_03b4d0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b660)
-0c03b660	fx_tick_03b4d0	high	tick of spawn function 03b4d0; runs a state machine and ends with obj_destroy
-0c03b86c	fx_spawn_03b86c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ba7a)
-0c03ba7a	fx_tick_03b86c	high	tick of spawn function 03b86c; runs a state machine and ends with obj_destroy
-0c03bcac	fx_spawn_03bcac	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03be40)
-0c03be40	fx_tick_03bcac	high	tick of spawn function 03bcac; runs a state machine and ends with obj_destroy
-0c03c02c	fx_spawn_03c02c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c150)
-0c03c150	fx_tick_03c02c	high	tick of spawn function 03c02c; runs a state machine and ends with obj_destroy
-0c03c1ec	fx_spawn_03c1ec	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c380)
-0c03c380	fx_tick_03c1ec	high	tick of spawn function 03c1ec; runs a state machine and ends with obj_destroy
-0c03c3ca	fx_spawn_03c3ca	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c478)
-0c03c478	fx_tick_03c3ca	high	tick of spawn function 03c3ca; runs a state machine and ends with obj_destroy
-0c03c5c0	fx_spawn_03c5c0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c6b2)
-0c03c6b2	fx_tick_03c5c0	high	tick of spawn function 03c5c0; runs a state machine and ends with obj_destroy
-0c03c724	fx_spawn_03c724	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c7e2)
-0c03c7e2	fx_tick_03c724	high	tick of spawn function 03c724; runs a state machine and ends with obj_destroy
-0c03c904	fx_spawn_03c904	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ca16)
-0c03ca16	fx_tick_03c904	high	tick of spawn function 03c904; runs a state machine and ends with obj_destroy
-0c03cb28	fx_spawn_03cb28	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ccf2)
-0c03ccf2	fx_tick_03cb28	high	tick of spawn function 03cb28; runs a state machine and ends with obj_destroy
-0c03cf50	fx_spawn_03cf50	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d062)
-0c03d062	fx_tick_03cf50	high	tick of spawn function 03cf50; runs a state machine and ends with obj_destroy
-0c03d0d4	fx_spawn_03d0d4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d1ea)
-0c03d1ea	fx_tick_03d0d4	high	tick of spawn function 03d0d4; runs a state machine and ends with obj_destroy
-0c03d254	fx_spawn_03d254	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d3a4)
-0c03d3a4	fx_tick_03d254	high	tick of spawn function 03d254; runs a state machine and ends with obj_destroy
-0c03d60c	fx_spawn_03d60c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d6f4)
-0c03d6f4	fx_tick_03d60c	high	tick of spawn function 03d60c; runs a state machine and ends with obj_destroy
-0c03d8b0	fx_spawn_03d8b0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d932)
-0c03d932	fx_tick_03d8b0	high	tick of spawn function 03d8b0; runs a state machine and ends with obj_destroy
-0c03dca8	fx_spawn_03dca8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03dd66)
-0c03dd66	fx_tick_03dca8	high	tick of spawn function 03dca8; runs a state machine and ends with obj_destroy
-0c03de24	fx_spawn_03de24	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03df0a)
-0c03df0a	fx_tick_03de24	high	tick of spawn function 03de24; runs a state machine and ends with obj_destroy
-0c03dfd0	fx_spawn_03dfd0	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (03e148)
-0c03e148	fx_tick_03dfd0	high	tick of spawn function 03dfd0; runs a state machine and ends with obj_destroy
-0c03e354	fx_spawn_03e354	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03e452)
-0c03e452	fx_tick_03e354	high	tick of spawn function 03e354; runs a state machine and ends with obj_destroy
-0c03e918	fx_spawn_03e918	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ec80)
+0c032fd4	fx_spawn_falcon_atk68_ring	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033114)
+0c033114	fx_tick_falcon_atk68_ring	high	tick of spawn function 032fd4; runs a state machine and ends with obj_destroy
+0c0332a0	fx_spawn_falcon_attack68_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033602)
+0c033602	fx_tick_falcon_attack68_burst	high	tick of spawn function 0332a0; runs a state machine and ends with obj_destroy
+0c033670	fx_spawn_ryoma_mode21	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03379e)
+0c03379e	fx_tick_ryoma_mode21	high	tick of spawn function 033670; runs a state machine and ends with obj_destroy
+0c033990	fx_spawn_ryoma_shot_hit_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033a42)
+0c033a42	fx_tick_ryoma_shot_hit_flash	high	tick of spawn function 033990; runs a state machine and ends with obj_destroy
+0c033ba8	fx_spawn_ryoma_blade_trail	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (033cd0)
+0c033cd0	fx_tick_ryoma_blade_trail	high	tick of spawn function 033ba8; runs a state machine and ends with obj_destroy
+0c0342a0	fx_spawn_ryoma_state11_petals	high	creates a pooled object via obj_create (class None) and stores its tick pointer (03449e)
+0c03449e	fx_tick_ryoma_state11_petals	high	tick of spawn function 0342a0; runs a state machine and ends with obj_destroy
+0c034530	fx_spawn_ryoma_atk68_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034654)
+0c034654	fx_tick_ryoma_atk68_flash	high	tick of spawn function 034530; runs a state machine and ends with obj_destroy
+0c034884	fx_spawn_ryoma_atk2_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0349b2)
+0c0349b2	fx_tick_ryoma_atk2_flash	high	tick of spawn function 034884; runs a state machine and ends with obj_destroy
+0c034bfc	fx_spawn_ryoma_spray_fade	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034cb8)
+0c034cb8	fx_tick_ryoma_spray_fade	high	tick of spawn function 034bfc; runs a state machine and ends with obj_destroy
+0c034dd0	fx_spawn_ryoma_owner_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (034eb0)
+0c034eb0	fx_tick_ryoma_owner_flash	high	tick of spawn function 034dd0; runs a state machine and ends with obj_destroy
+0c0350e0	fx_spawn_ryoma_spin_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0351da)
+0c0351da	fx_tick_ryoma_spin_flash	high	tick of spawn function 0350e0; runs a state machine and ends with obj_destroy
+0c035444	fx_spawn_ryoma_joint_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0354d8)
+0c0354d8	fx_tick_ryoma_joint_flash	high	tick of spawn function 035444; runs a state machine and ends with obj_destroy
+0c0355cc	fx_spawn_ryoma_st11_rising	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0356de)
+0c0356de	fx_tick_ryoma_st11_rising	high	tick of spawn function 0355cc; runs a state machine and ends with obj_destroy
+0c0357e0	fx_spawn_ryoma_joint_trail	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0358b4)
+0c0358b4	fx_tick_ryoma_joint_trail	high	tick of spawn function 0357e0; runs a state machine and ends with obj_destroy
+0c03598c	fx_spawn_ryoma_spinning_triplet	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (035a78)
+0c035a78	fx_tick_ryoma_spinning_triplet	high	tick of spawn function 03598c; runs a state machine and ends with obj_destroy
+0c035c84	fx_spawn_ryoma_st11_sparks	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (035d46)
+0c035d46	fx_tick_ryoma_st11_sparks	high	tick of spawn function 035c84; runs a state machine and ends with obj_destroy
+0c036248	fx_tick_wangtang_spin_shot	high	tick of spawn function 035d46; runs a state machine and ends with obj_destroy
+0c036598	fx_spawn_wangtang_atk24_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03662c)
+0c03662c	fx_tick_wangtang_atk24_burst	high	tick of spawn function 036598; runs a state machine and ends with obj_destroy
+0c0367e4	obj_spawn_wangtang_shot_impact	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (0368a0)
+0c0368a0	obj_tick_wangtang_shot_impact	high	tick of spawn function 0367e4; runs a state machine and ends with obj_destroy
+0c036a6c	fx_spawn_wangtang_scatter	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (036b3c)
+0c036b3c	fx_tick_wangtang_scatter	high	tick of spawn function 036a6c; runs a state machine and ends with obj_destroy
+0c036fe4	fx_spawn_wangtang_moving_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0370a4)
+0c0370a4	fx_tick_wangtang_moving_flash	high	tick of spawn function 036fe4; runs a state machine and ends with obj_destroy
+0c0372a8	fx_spawn_wangtang_drift_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03733e)
+0c03733e	fx_tick_wangtang_drift_flash	high	tick of spawn function 0372a8; runs a state machine and ends with obj_destroy
+0c03743c	fx_spawn_wangtang_shot_trail	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0374ee)
+0c0374ee	fx_tick_wangtang_shot_trail	high	tick of spawn function 03743c; runs a state machine and ends with obj_destroy
+0c0375d4	fx_spawn_wangtang_trail_puff	high	creates a pooled object via obj_create (class None) and stores its tick pointer (0377ac)
+0c0377ac	fx_tick_wangtang_trail_puff	high	tick of spawn function 0375d4; runs a state machine and ends with obj_destroy
+0c037848	obj_spawn_wt_joint_hit_ring	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (03792c)
+0c03792c	obj_tick_wt_joint_hit_ring	high	tick of spawn function 037848; runs a state machine and ends with obj_destroy
+0c037ab8	obj_spawn_wt_joint_rings	high	creates a pooled object via obj_create (class 1) and stores its tick pointer (037b9c)
+0c037b9c	obj_tick_wt_joint_rings	high	tick of spawn function 037ab8; runs a state machine and ends with obj_destroy
+0c037d88	fx_spawn_jack_blade_glint	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (037e74)
+0c037e74	fx_tick_jack_blade_glint	high	tick of spawn function 037d88; runs a state machine and ends with obj_destroy
+0c0380d4	fx_spawn_jack_blade_spin_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03819e)
+0c03819e	fx_tick_jack_blade_spin_flash	high	tick of spawn function 0380d4; runs a state machine and ends with obj_destroy
+0c0382a8	fx_spawn_jack_model_row	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038418)
+0c038418	fx_tick_jack_model_row	high	tick of spawn function 0382a8; runs a state machine and ends with obj_destroy
+0c038640	fx_spawn_jack_owner_marker	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038724)
+0c038724	fx_tick_jack_owner_marker	high	tick of spawn function 038640; runs a state machine and ends with obj_destroy
+0c0387ec	fx_spawn_jack_row_pulse	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0388c8)
+0c0388c8	fx_tick_jack_row_pulse	high	tick of spawn function 0387ec; runs a state machine and ends with obj_destroy
+0c038a0c	fx_spawn_jack_short_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038afe)
+0c038afe	fx_tick_jack_short_flash	high	tick of spawn function 038a0c; runs a state machine and ends with obj_destroy
+0c038b98	fx_spawn_gunrock_debris_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (038db6)
+0c038db6	fx_tick_gunrock_debris_burst	high	tick of spawn function 038b98; runs a state machine and ends with obj_destroy
+0c039090	fx_spawn_ayame_chain	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03921c)
+0c03921c	fx_tick_ayame_chain	high	tick of spawn function 039090; runs a state machine and ends with obj_destroy
+0c039424	fx_spawn_ayame_part_chain	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039548)
+0c039548	fx_tick_ayame_part_chain	high	tick of spawn function 039424; runs a state machine and ends with obj_destroy
+0c0396bc	fx_spawn_ayame_throw3_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039772)
+0c039772	fx_tick_ayame_throw3_flash	high	tick of spawn function 0396bc; runs a state machine and ends with obj_destroy
+0c039828	fx_spawn_ayame_state11_petals	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0398fa)
+0c0398fa	fx_tick_ayame_state11_petals	high	tick of spawn function 039828; runs a state machine and ends with obj_destroy
+0c039aa0	fx_spawn_ayame_throw3_spin_pair	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039b7a)
+0c039b7a	fx_tick_ayame_throw3_spin_pair	high	tick of spawn function 039aa0; runs a state machine and ends with obj_destroy
+0c039c78	fx_spawn_ayame_throw3_sparks	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039d4a)
+0c039d4a	fx_tick_ayame_throw3_sparks	high	tick of spawn function 039c78; runs a state machine and ends with obj_destroy
+0c039ed8	fx_spawn_ayame_atk_glint	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (039fae)
+0c039fae	fx_tick_ayame_atk_glint	high	tick of spawn function 039ed8; runs a state machine and ends with obj_destroy
+0c03a024	fx_spawn_ayame_state22_glint	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03a0cc)
+0c03a0cc	fx_tick_ayame_state22_glint	high	tick of spawn function 03a024; runs a state machine and ends with obj_destroy
+0c03adf8	fx_spawn_ayame_atk_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03aec0)
+0c03aec0	fx_tick_ayame_atk_flash	high	tick of spawn function 03adf8; runs a state machine and ends with obj_destroy
+0c03af38	fx_spawn_ayame_move2_petal_spin	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b00a)
+0c03b00a	fx_tick_ayame_move2_petal_spin	high	tick of spawn function 03af38; runs a state machine and ends with obj_destroy
+0c03b1ec	fx_spawn_ayame_state11_ring	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b2d6)
+0c03b2d6	fx_tick_ayame_state11_ring	high	tick of spawn function 03b1ec; runs a state machine and ends with obj_destroy
+0c03b384	fx_spawn_ayame_blade_step	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b45a)
+0c03b45a	fx_tick_ayame_blade_step	high	tick of spawn function 03b384; runs a state machine and ends with obj_destroy
+0c03b4d0	fx_spawn_rouge_sparks	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03b660)
+0c03b660	fx_tick_rouge_sparks	high	tick of spawn function 03b4d0; runs a state machine and ends with obj_destroy
+0c03b86c	fx_spawn_rouge_spark_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ba7a)
+0c03ba7a	fx_tick_rouge_spark_burst	high	tick of spawn function 03b86c; runs a state machine and ends with obj_destroy
+0c03bcac	fx_spawn_rouge_flame_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03be40)
+0c03be40	fx_tick_rouge_flame_burst	high	tick of spawn function 03bcac; runs a state machine and ends with obj_destroy
+0c03c02c	fx_spawn_rouge_flame_pair	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c150)
+0c03c150	fx_tick_rouge_flame_pair	high	tick of spawn function 03c02c; runs a state machine and ends with obj_destroy
+0c03c1ec	fx_spawn_rouge_spin_sparks	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c380)
+0c03c380	fx_tick_rouge_spin_sparks	high	tick of spawn function 03c1ec; runs a state machine and ends with obj_destroy
+0c03c3ca	fx_spawn_rouge_spin_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c478)
+0c03c478	fx_tick_rouge_spin_burst	high	tick of spawn function 03c3ca; runs a state machine and ends with obj_destroy
+0c03c5c0	fx_spawn_rouge_shot_marker	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c6b2)
+0c03c6b2	fx_tick_rouge_shot_marker	high	tick of spawn function 03c5c0; runs a state machine and ends with obj_destroy
+0c03c724	fx_spawn_rouge_growing_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03c7e2)
+0c03c7e2	fx_tick_rouge_growing_flash	high	tick of spawn function 03c724; runs a state machine and ends with obj_destroy
+0c03c904	fx_spawn_rouge_joint_flame	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ca16)
+0c03ca16	fx_tick_rouge_joint_flame	high	tick of spawn function 03c904; runs a state machine and ends with obj_destroy
+0c03cb28	fx_spawn_rouge_aura	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ccf2)
+0c03ccf2	fx_tick_rouge_aura	high	tick of spawn function 03cb28; runs a state machine and ends with obj_destroy
+0c03cf50	fx_spawn_rouge_shot_afterglow	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d062)
+0c03d062	fx_tick_rouge_shot_afterglow	high	tick of spawn function 03cf50; runs a state machine and ends with obj_destroy
+0c03d0d4	fx_spawn_rouge_part_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d1ea)
+0c03d1ea	fx_tick_rouge_part_flash	high	tick of spawn function 03d0d4; runs a state machine and ends with obj_destroy
+0c03d254	fx_spawn_kraken_spin_rings	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d3a4)
+0c03d3a4	fx_tick_kraken_spin_rings	high	tick of spawn function 03d254; runs a state machine and ends with obj_destroy
+0c03d60c	fx_spawn_kraken_spinners	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d6f4)
+0c03d6f4	fx_tick_kraken_spinners	high	tick of spawn function 03d60c; runs a state machine and ends with obj_destroy
+0c03d8b0	fx_spawn_kraken_splash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03d932)
+0c03d932	fx_tick_kraken_splash	high	tick of spawn function 03d8b0; runs a state machine and ends with obj_destroy
+0c03dca8	fx_spawn_valgas_muzzle_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03dd66)
+0c03dd66	fx_tick_valgas_muzzle_flash	high	tick of spawn function 03dca8; runs a state machine and ends with obj_destroy
+0c03de24	fx_spawn_valgas_jnt_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03df0a)
+0c03df0a	fx_tick_valgas_jnt_flash	high	tick of spawn function 03de24; runs a state machine and ends with obj_destroy
+0c03dfd0	fx_spawn_valgas_debris	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (03e148)
+0c03e148	fx_tick_valgas_debris	high	tick of spawn function 03dfd0; runs a state machine and ends with obj_destroy
+0c03e354	fx_spawn_valgas_ground_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03e452)
+0c03e452	fx_tick_valgas_ground_flash	high	tick of spawn function 03e354; runs a state machine and ends with obj_destroy
+0c03e918	fx_spawn_valgas_spark_sequence	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03ec80)
 0c03e9e6	fx_spawn_next_spark	medium	countdown then picks next of 4 particle slots; caller fx_tick
-0c03ec80	fx_tick_03e918	high	tick of spawn function 03e918; runs a state machine and ends with obj_destroy
-0c03ed0c	fx_spawn_03ed0c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03edfa)
-0c03edfa	fx_tick_03ed0c	high	tick of spawn function 03ed0c; runs a state machine and ends with obj_destroy
-0c03ef18	fx_spawn_03ef18	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03f004)
-0c03f004	fx_tick_03ef18	high	tick of spawn function 03ef18; runs a state machine and ends with obj_destroy
-0c03f2c8	fx_spawn_03f2c8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03f738)
-0c03f738	fx_tick_03f2c8	high	tick of spawn function 03f2c8; runs a state machine and ends with obj_destroy
-0c03fab4	fx_spawn_03fab4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03fb92)
-0c03fb92	fx_tick_03fab4	high	tick of spawn function 03fab4; runs a state machine and ends with obj_destroy
-0c03fd08	fx_spawn_03fd08	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03fec2)
+0c03ec80	fx_tick_valgas_spark_sequence	high	tick of spawn function 03e918; runs a state machine and ends with obj_destroy
+0c03ed0c	fx_spawn_valgas_trail_afterglow	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03edfa)
+0c03edfa	fx_tick_valgas_trail_afterglow	high	tick of spawn function 03ed0c; runs a state machine and ends with obj_destroy
+0c03ef18	fx_spawn_valgas_impact_ring	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03f004)
+0c03f004	fx_tick_valgas_impact_ring	high	tick of spawn function 03ef18; runs a state machine and ends with obj_destroy
+0c03f2c8	fx_spawn_valgas_sp	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03f738)
+0c03f738	fx_tick_valgas_sp	high	tick of spawn function 03f2c8; runs a state machine and ends with obj_destroy
+0c03fab4	fx_spawn_valgas_shrinkring	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03fb92)
+0c03fb92	fx_tick_valgas_shrinkring	high	tick of spawn function 03fab4; runs a state machine and ends with obj_destroy
+0c03fd08	fx_spawn_boss_target_beam	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (03fec2)
 0c03fe2c	fx_aim_at_target	medium	places point relative to target and sets yaw via atan; caller fx_tick
-0c03fec2	fx_tick_03fd08	high	tick of spawn function 03fd08; runs a state machine and ends with obj_destroy
-0c04015c	fx_spawn_04015c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0404ba)
-0c0404ba	fx_tick_04015c	high	tick of spawn function 04015c; runs a state machine and ends with obj_destroy
-0c040550	fx_spawn_040550	high	creates a pooled object via obj_create (class None) and stores its tick pointer (040a42)
-0c040a42	fx_tick_040550	high	tick of spawn function 040550; runs a state machine and ends with obj_destroy
-0c040a84	fx_spawn_040a84	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0411b8)
-0c0411b8	fx_tick_040a84	high	tick of spawn function 040a84; runs a state machine and ends with obj_destroy
-0c0416d8	fx_spawn_0416d8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04179a)
-0c04179a	fx_tick_0416d8	high	tick of spawn function 0416d8; runs a state machine and ends with obj_destroy
-0c041820	fx_spawn_041820	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0418b4)
-0c0418b4	fx_tick_041820	high	tick of spawn function 041820; runs a state machine and ends with obj_destroy
+0c03fec2	fx_tick_boss_target_beam	high	tick of spawn function 03fd08; runs a state machine and ends with obj_destroy
+0c04015c	fx_spawn_boss_scatter	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0404ba)
+0c0404ba	fx_tick_boss_scatter	high	tick of spawn function 04015c; runs a state machine and ends with obj_destroy
+0c040550	fx_spawn_boss_random_shards	high	creates a pooled object via obj_create (class None) and stores its tick pointer (040a42)
+0c040a42	fx_tick_boss_random_shards	high	tick of spawn function 040550; runs a state machine and ends with obj_destroy
+0c040a84	fx_spawn_boss_blast	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0411b8)
+0c0411b8	fx_tick_boss_blast	high	tick of spawn function 040a84; runs a state machine and ends with obj_destroy
+0c0416d8	fx_spawn_boss_spinning_debris	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04179a)
+0c04179a	fx_tick_boss_spinning_debris	high	tick of spawn function 0416d8; runs a state machine and ends with obj_destroy
+0c041820	fx_spawn_boss_segment_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0418b4)
+0c0418b4	fx_tick_boss_segment_flash	high	tick of spawn function 041820; runs a state machine and ends with obj_destroy
 0c041e84	cam_frame_stage_corners	medium	projects 19 stage corner points and sets camera centre and half-extents
 0c042150	fx_init_subblock_effect	medium	inits effect object and its 8 sub-blocks
-0c042514	fx_spawn_042514	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0425e0)
-0c0425e0	fx_tick_042514	high	tick of spawn function 042514; runs a state machine and ends with obj_destroy
+0c042514	fx_spawn_falling_sprite_kind85	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0425e0)
+0c0425e0	fx_tick_falling_sprite_kind85	high	tick of spawn function 042514; runs a state machine and ends with obj_destroy
 0c042728	fx_spawn_table_burst	medium	kind 2 spawn via fx_spawn_burst_slot with table entry floats
 0c0427bc	fx_spawn_periodic_trail	medium	spawns only when n multiple of per-slot period
 0c0428ca	fx_spawn_effect_at_point	medium	table-rotated position then fx_spawn_burst_slot, sets scale floats
@@ -415,32 +415,32 @@
 0c042d68	fx_spawn_spark_rings	medium	two rings of 8 sparks; callers gunrock attack and stage gimmicks
 0c042eac	fx_spawn_with_params	medium	spawns via fx_spawn_burst_slot and stores four float args
 0c042f48	fx_spawn_burst_slot	medium	creates type-5 slot object with child particles via obj_create
-0c043730	fx_spawn_043730	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0438a4)
-0c0438a4	fx_tick_043730	high	tick of spawn function 043730; runs a state machine and ends with obj_destroy
-0c043bdc	fx_spawn_043bdc	high	creates a pooled object via obj_create (class None) and stores its tick pointer (043dda)
-0c043dda	fx_tick_043bdc	high	tick of spawn function 043bdc; runs a state machine and ends with obj_destroy
-0c044094	fx_spawn_044094	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04415a)
-0c04415a	fx_tick_044094	high	tick of spawn function 044094; runs a state machine and ends with obj_destroy
-0c044250	fx_spawn_044250	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (044316)
-0c044316	fx_tick_044250	high	tick of spawn function 044250; runs a state machine and ends with obj_destroy
-0c04463c	fx_spawn_04463c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (044b40)
-0c0446ce	fx_spawn_0446ce	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (044b94)
-0c044b40	fx_tick_04463c	high	tick of spawn function 04463c; runs a state machine and ends with obj_destroy
-0c044b94	fx_tick_0446ce	high	tick of spawn function 0446ce; runs a state machine and ends with obj_destroy
-0c044e38	fx_spawn_044e38	high	creates a pooled object via obj_create (class None) and stores its tick pointer (045048)
-0c045048	fx_tick_044e38	high	tick of spawn function 044e38; runs a state machine and ends with obj_destroy
-0c04512c	fx_spawn_04512c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (045354)
-0c045354	fx_tick_04512c	high	tick of spawn function 04512c; runs a state machine and ends with obj_destroy
-0c0454b4	fx_spawn_0454b4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (045592)
-0c045592	fx_tick_0454b4	high	tick of spawn function 0454b4; runs a state machine and ends with obj_destroy
+0c043730	fx_spawn_falling_random_sprites	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0438a4)
+0c0438a4	fx_tick_falling_random_sprites	high	tick of spawn function 043730; runs a state machine and ends with obj_destroy
+0c043bdc	fx_spawn_joint_rubble_ring	high	creates a pooled object via obj_create (class None) and stores its tick pointer (043dda)
+0c043dda	fx_tick_joint_rubble_ring	high	tick of spawn function 043bdc; runs a state machine and ends with obj_destroy
+0c044094	fx_spawn_falling_sprite_kind84	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04415a)
+0c04415a	fx_tick_falling_sprite_kind84	high	tick of spawn function 044094; runs a state machine and ends with obj_destroy
+0c044250	fx_spawn_knockback_sprite	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (044316)
+0c044316	fx_tick_knockback_sprite	high	tick of spawn function 044250; runs a state machine and ends with obj_destroy
+0c04463c	fx_spawn_item_ring_column	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (044b40)
+0c0446ce	fx_spawn_item_light_column	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (044b94)
+0c044b40	fx_tick_item_ring_column	high	tick of spawn function 04463c; runs a state machine and ends with obj_destroy
+0c044b94	fx_tick_item_light_column	high	tick of spawn function 0446ce; runs a state machine and ends with obj_destroy
+0c044e38	fx_spawn_joint_glitter	high	creates a pooled object via obj_create (class None) and stores its tick pointer (045048)
+0c045048	fx_tick_joint_glitter	high	tick of spawn function 044e38; runs a state machine and ends with obj_destroy
+0c04512c	fx_spawn_aimed_growing_streaks	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (045354)
+0c045354	fx_tick_aimed_growing_streaks	high	tick of spawn function 04512c; runs a state machine and ends with obj_destroy
+0c0454b4	fx_spawn_item_grow_shrink	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (045592)
+0c045592	fx_tick_item_grow_shrink	high	tick of spawn function 0454b4; runs a state machine and ends with obj_destroy
 0c04571c	snd_spawn_delayed_sound	high	class-6 object holding player a, sound id b, delay c; tick plays it
 0c045774	snd_tick_delayed_sound	high	after the delay calls the sound function 0A3796(player, id) then obj_destroy
-0c0457d0	fx_spawn_0457d0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (045aac)
-0c045aac	fx_tick_0457d0	high	tick of spawn function 0457d0; runs a state machine and ends with obj_destroy
-0c045f9c	fx_spawn_045f9c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (046072)
-0c046072	fx_tick_045f9c	high	tick of spawn function 045f9c; runs a state machine and ends with obj_destroy
-0c046360	fx_spawn_046360	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (046534)
-0c046534	fx_tick_046360	high	tick of spawn function 046360; runs a state machine and ends with obj_destroy
+0c0457d0	fx_spawn_capcom_logo_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (045aac)
+0c045aac	fx_tick_capcom_logo_burst	high	tick of spawn function 0457d0; runs a state machine and ends with obj_destroy
+0c045f9c	fx_spawn_pickup_spin_rings	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (046072)
+0c046072	fx_tick_pickup_spin_rings	high	tick of spawn function 045f9c; runs a state machine and ends with obj_destroy
+0c046360	fx_spawn_hitreact_rubble	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (046534)
+0c046534	fx_tick_hitreact_rubble	high	tick of spawn function 046360; runs a state machine and ends with obj_destroy
 0c046798	fx_spawn_linked_effect	medium	calls fx_spawn_model_effect, then ties it to an owner record (valid byte + key)
 0c0467e0	fx_tick_linked_effect	medium	destroys itself when the owner record is invalid/changed, else runs fx_tick_model_effect
 0c046830	fx_spawn_on_player_part	medium	switch 0..4 picks the offset of a body-part matrix block in the player record (0x300/0x1E80/..) and calls fx_spawn_model_effect
@@ -448,47 +448,47 @@
 0c047c6c	fx_spawn_model_effect	medium	generic class-5 effect from a model/node table, copies 12-byte vectors (memcpy, nlUnitMatrix)
 0c047df4	fx_spawn_item_sparkle	medium	class-5 object at a random offset around a position, 4-tick life; callers are item idle code (05AF40, 05B6DC...)
 0c047fde	fx_tick_item_sparkle	medium	tick of fx_spawn_item_sparkle: 4 steps then obj_destroy
-0c048074	fx_spawn_048074	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0480e2)
-0c0480e2	fx_tick_048074	high	tick of spawn function 048074; runs a state machine and ends with obj_destroy
+0c048074	fx_spawn_hud_popup_marker	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0480e2)
+0c0480e2	fx_tick_hud_popup_marker	high	tick of spawn function 048074; runs a state machine and ends with obj_destroy
 0c048480	fx_tick_popup_marker	medium	phase machine spawn/grow/fade and sprite draw; caller fx_tick
-0c0485f8	fx_spawn_0485f8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0486a8)
-0c0486a8	fx_tick_0485f8	high	tick of spawn function 0485f8; runs a state machine and ends with obj_destroy
-0c0488b8	fx_spawn_0488b8	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (048926)
-0c048926	fx_tick_0488b8	high	tick of spawn function 0488b8; runs a state machine and ends with obj_destroy
-0c048aa0	fx_spawn_048aa0	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (048b5a)
-0c048b5a	fx_tick_048aa0	high	tick of spawn function 048aa0; runs a state machine and ends with obj_destroy
-0c048c18	fx_spawn_048c18	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (048ea8)
-0c048ea8	fx_tick_048c18	high	tick of spawn function 048c18; runs a state machine and ends with obj_destroy
-0c0492a4	fx_spawn_0492a4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04951e)
+0c0485f8	fx_spawn_joint_rand_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0486a8)
+0c0486a8	fx_tick_joint_rand_flash	high	tick of spawn function 0485f8; runs a state machine and ends with obj_destroy
+0c0488b8	fx_spawn_bgm_volume_fader	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (048926)
+0c048926	fx_tick_bgm_volume_fader	high	tick of spawn function 0488b8; runs a state machine and ends with obj_destroy
+0c048aa0	fx_spawn_joint_marker	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (048b5a)
+0c048b5a	fx_tick_joint_marker	high	tick of spawn function 048aa0; runs a state machine and ends with obj_destroy
+0c048c18	fx_spawn_impact_burst	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (048ea8)
+0c048ea8	fx_tick_impact_burst	high	tick of spawn function 048c18; runs a state machine and ends with obj_destroy
+0c0492a4	fx_spawn_perturbed_rows	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04951e)
 0c049408	fx_init_perturbed_rows	medium	copies base/spread rows and perturbs with math_rand_float
-0c04951e	fx_tick_0492a4	high	tick of spawn function 0492a4; runs a state machine and ends with obj_destroy
-0c0498c4	fx_spawn_0498c4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04997c)
-0c04997c	fx_tick_0498c4	high	tick of spawn function 0498c4; runs a state machine and ends with obj_destroy
-0c049b7c	fx_spawn_049b7c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (049d14)
-0c049d14	fx_tick_049b7c	high	tick of spawn function 049b7c; runs a state machine and ends with obj_destroy
+0c04951e	fx_tick_perturbed_rows	high	tick of spawn function 0492a4; runs a state machine and ends with obj_destroy
+0c0498c4	fx_spawn_projectile_glitter_row	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04997c)
+0c04997c	fx_tick_projectile_glitter_row	high	tick of spawn function 0498c4; runs a state machine and ends with obj_destroy
+0c049b7c	fx_spawn_hud_enable_mover	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (049d14)
+0c049d14	fx_tick_hud_enable_mover	high	tick of spawn function 049b7c; runs a state machine and ends with obj_destroy
 0c049e68	item_spawn_pickup_popup	medium	class-5 object whose tick 049EE4 loads the strings POWER UP / LIFE UP and sprintf; arg = item/player, kind table 0C14AA08
 0c049ee4	item_tick_pickup_popup	high	loads the strings POWER UP and LIFE UP, sprintf, easing scale/position, then obj_destroy
-0c04a13c	fx_spawn_04a13c	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a1ea)
-0c04a1ea	fx_tick_04a13c	high	tick of spawn function 04a13c; runs a state machine and ends with obj_destroy
-0c04a294	fx_spawn_04a294	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a324)
-0c04a324	fx_tick_04a294	high	tick of spawn function 04a294; runs a state machine and ends with obj_destroy
-0c04a4c4	fx_spawn_04a4c4	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a558)
-0c04a558	fx_tick_04a4c4	high	tick of spawn function 04a4c4; runs a state machine and ends with obj_destroy
-0c04aa24	fx_spawn_04aa24	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04ab2c)
-0c04ab2c	fx_tick_04aa24	high	tick of spawn function 04aa24; runs a state machine and ends with obj_destroy
-0c04b054	fx_spawn_04b054	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04b114)
-0c04b114	fx_tick_04b054	high	tick of spawn function 04b054; runs a state machine and ends with obj_destroy
-0c04b1f0	fx_spawn_04b1f0	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04b22e)
-0c04b22e	fx_tick_04b1f0	high	tick of spawn function 04b1f0; runs a state machine and ends with obj_destroy
-0c04b2d4	fx_spawn_04b2d4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04b428)
-0c04b428	fx_tick_04b2d4	high	tick of spawn function 04b2d4; runs a state machine and ends with obj_destroy
-0c04b6b8	fx_spawn_04b6b8	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04b7b4)
-0c04b7b4	fx_tick_04b6b8	high	tick of spawn function 04b6b8; runs a state machine and ends with obj_destroy
-0c04b840	fx_spawn_random_offset_task	medium	like fx_spawn_04baa6 with random offsets; caller fx_spawn_hit_effect_set
-0c04baa6	fx_spawn_04baa6	high	creates a pooled object via obj_create (class None) and stores its tick pointer (04bbf8)
-0c04bbf8	fx_tick_04baa6	high	tick of spawn function 04baa6; runs a state machine and ends with obj_destroy
-0c04bc94	fx_spawn_04bc94	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04bda4)
-0c04bda4	fx_tick_04bc94	high	tick of spawn function 04bc94; runs a state machine and ends with obj_destroy
+0c04a13c	fx_spawn_item_model_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a1ea)
+0c04a1ea	fx_tick_item_model_flash	high	tick of spawn function 04a13c; runs a state machine and ends with obj_destroy
+0c04a294	fx_spawn_state13_ring	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a324)
+0c04a324	fx_tick_state13_ring	high	tick of spawn function 04a294; runs a state machine and ends with obj_destroy
+0c04a4c4	fx_spawn_state13_scatter	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04a558)
+0c04a558	fx_tick_state13_scatter	high	tick of spawn function 04a4c4; runs a state machine and ends with obj_destroy
+0c04aa24	fx_spawn_hit_freeze_sprites	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04ab2c)
+0c04ab2c	fx_tick_hit_freeze_sprites	high	tick of spawn function 04aa24; runs a state machine and ends with obj_destroy
+0c04b054	fx_spawn_hitreact_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04b114)
+0c04b114	fx_tick_hitreact_flash	high	tick of spawn function 04b054; runs a state machine and ends with obj_destroy
+0c04b1f0	fx_spawn_state23_ring_group	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04b22e)
+0c04b22e	fx_tick_state23_ring_group	high	tick of spawn function 04b1f0; runs a state machine and ends with obj_destroy
+0c04b2d4	fx_spawn_state23_ring	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (04b428)
+0c04b428	fx_tick_state23_ring	high	tick of spawn function 04b2d4; runs a state machine and ends with obj_destroy
+0c04b6b8	fx_spawn_hit_spark_anim	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04b7b4)
+0c04b7b4	fx_tick_hit_spark_anim	high	tick of spawn function 04b6b8; runs a state machine and ends with obj_destroy
+0c04b840	fx_spawn_random_offset_task	medium	like fx_spawn_hit_debris with random offsets; caller fx_spawn_hit_effect_set
+0c04baa6	fx_spawn_hit_debris	high	creates a pooled object via obj_create (class None) and stores its tick pointer (04bbf8)
+0c04bbf8	fx_tick_hit_debris	high	tick of spawn function 04baa6; runs a state machine and ends with obj_destroy
+0c04bc94	fx_spawn_hit_flash	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (04bda4)
+0c04bda4	fx_tick_hit_flash	high	tick of spawn function 04bc94; runs a state machine and ends with obj_destroy
 0c04be14	fx_spawn_hit_effect_set	medium	switch 0..9 spawning combinations of the four hit-effect spawners 04B6B8/04B840/04BAA6/04BC94
 0c04bef2	fx_spawn_hit_effect	medium	chain of compares on arg4 (0..9) spawning hit effects; 30+ callers in character code
 0c04bfd0	ai_calc_angle_to_target	high	atan2 of the z/x difference between a fighter (+0x20,+0x28) and its opponent (+0x1c)
@@ -610,42 +610,42 @@
 0c054e2a	game_mode_handler_6	high	entry 6 of the mode handler table 0C32DE40 (indexed by g_game_mode)
 0c0552f8	game_mode_handler_8	high	entry 8 of the mode handler table 0C32DE40
 0c055544	game_mode_handler_9	high	entry 9 of the mode handler table 0C32DE40
-0c0559bc	fx_tick_055cba	high	tick of spawn function 055cba; runs a state machine and ends with obj_destroy
-0c055cba	fx_spawn_055cba	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0559bc)
-0c055d38	fx_tick_05600c	high	tick of spawn function 05600c; runs a state machine and ends with obj_destroy
-0c05600c	fx_spawn_05600c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (055d38)
-0c05606c	fx_tick_056340	high	tick of spawn function 056340; runs a state machine and ends with obj_destroy
-0c056340	fx_spawn_056340	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05606c)
-0c0563a0	fx_tick_0565b4	high	tick of spawn function 0565b4; runs a state machine and ends with obj_destroy
-0c0565b4	fx_spawn_0565b4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0563a0)
-0c056614	fx_tick_0567c4	high	tick of spawn function 0567c4; runs a state machine and ends with obj_destroy
-0c0567c4	fx_spawn_0567c4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056614)
-0c056824	fx_tick_056b2c	high	tick of spawn function 056b2c; runs a state machine and ends with obj_destroy
-0c056b2c	fx_spawn_056b2c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056824)
-0c056bb4	fx_tick_056e2c	high	tick of spawn function 056e2c; runs a state machine and ends with obj_destroy
-0c056e2c	fx_spawn_056e2c	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056bb4)
-0c056e8c	fx_tick_057128	high	tick of spawn function 057128; runs a state machine and ends with obj_destroy
-0c057128	fx_spawn_057128	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056e8c)
-0c0571a2	fx_tick_0574d2	high	tick of spawn function 0574d2; runs a state machine and ends with obj_destroy
-0c0574d2	fx_spawn_0574d2	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0571a2)
-0c057542	fx_tick_0577ca	high	tick of spawn function 0577ca; runs a state machine and ends with obj_destroy
-0c0577ca	fx_spawn_0577ca	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057542)
-0c057850	fx_tick_057ab6	high	tick of spawn function 057ab6; runs a state machine and ends with obj_destroy
-0c057ab6	fx_spawn_057ab6	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057850)
-0c057b3c	fx_tick_057da8	high	tick of spawn function 057da8; runs a state machine and ends with obj_destroy
-0c057da8	fx_spawn_057da8	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057b3c)
-0c057e28	fx_tick_0581b4	high	tick of spawn function 0581b4; runs a state machine and ends with obj_destroy
-0c0581b4	fx_spawn_0581b4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057e28)
-0c05821c	fx_tick_058460	high	tick of spawn function 058460; runs a state machine and ends with obj_destroy
-0c058460	fx_spawn_058460	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05821c)
-0c0584e8	fx_tick_0586de	high	tick of spawn function 0586de; runs a state machine and ends with obj_destroy
-0c0586de	fx_spawn_0586de	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0584e8)
-0c05876c	fx_tick_0588d8	high	tick of spawn function 0588d8; runs a state machine and ends with obj_destroy
-0c0588d8	fx_spawn_0588d8	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05876c)
-0c058930	fx_tick_058ba4	high	tick of spawn function 058ba4; runs a state machine and ends with obj_destroy
-0c058ba4	fx_spawn_058ba4	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (058930)
-0c058c04	fx_tick_058e62	high	tick of spawn function 058e62; runs a state machine and ends with obj_destroy
-0c058e62	fx_spawn_058e62	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (058c04)
+0c0559bc	fx_tick_banner_challenge	high	tick of spawn function 055cba; runs a state machine and ends with obj_destroy
+0c055cba	fx_spawn_banner_challenge	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0559bc)
+0c055d38	fx_tick_banner_action	high	tick of spawn function 05600c; runs a state machine and ends with obj_destroy
+0c05600c	fx_spawn_banner_action	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (055d38)
+0c05606c	fx_tick_banner_ko	high	tick of spawn function 056340; runs a state machine and ends with obj_destroy
+0c056340	fx_spawn_banner_ko	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05606c)
+0c0563a0	fx_tick_banner_time_up	high	tick of spawn function 0565b4; runs a state machine and ends with obj_destroy
+0c0565b4	fx_spawn_banner_time_up	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0563a0)
+0c056614	fx_tick_banner_hurry_up	high	tick of spawn function 0567c4; runs a state machine and ends with obj_destroy
+0c0567c4	fx_spawn_banner_hurry_up	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056614)
+0c056824	fx_tick_banner_double_ko	high	tick of spawn function 056b2c; runs a state machine and ends with obj_destroy
+0c056b2c	fx_spawn_banner_double_ko	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056824)
+0c056bb4	fx_tick_banner_draw	high	tick of spawn function 056e2c; runs a state machine and ends with obj_destroy
+0c056e2c	fx_spawn_banner_draw	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056bb4)
+0c056e8c	fx_tick_banner_winner_name	high	tick of spawn function 057128; runs a state machine and ends with obj_destroy
+0c057128	fx_spawn_banner_winner_name	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (056e8c)
+0c0571a2	fx_tick_banner_char_name	high	tick of spawn function 0574d2; runs a state machine and ends with obj_destroy
+0c0574d2	fx_spawn_banner_char_name	high	creates a pooled object via obj_create (class 5) and stores its tick pointer (0571a2)
+0c057542	fx_tick_banner_victory	high	tick of spawn function 0577ca; runs a state machine and ends with obj_destroy
+0c0577ca	fx_spawn_banner_victory	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057542)
+0c057850	fx_tick_banner_perfect	high	tick of spawn function 057ab6; runs a state machine and ends with obj_destroy
+0c057ab6	fx_spawn_banner_perfect	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057850)
+0c057b3c	fx_tick_banner_continue	high	tick of spawn function 057da8; runs a state machine and ends with obj_destroy
+0c057da8	fx_spawn_banner_continue	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057b3c)
+0c057e28	fx_tick_banner_continue_count	high	tick of spawn function 0581b4; runs a state machine and ends with obj_destroy
+0c0581b4	fx_spawn_banner_continue_count	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (057e28)
+0c05821c	fx_tick_banner_the_end	high	tick of spawn function 058460; runs a state machine and ends with obj_destroy
+0c058460	fx_spawn_banner_the_end	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05821c)
+0c0584e8	fx_tick_banner_new_challenger	high	tick of spawn function 0586de; runs a state machine and ends with obj_destroy
+0c0586de	fx_spawn_banner_new_challenger	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (0584e8)
+0c05876c	fx_tick_debug_font_viewer	high	tick of spawn function 0588d8; runs a state machine and ends with obj_destroy
+0c0588d8	fx_spawn_debug_font_viewer	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (05876c)
+0c058930	fx_tick_banner_continue_test	high	tick of spawn function 058ba4; runs a state machine and ends with obj_destroy
+0c058ba4	fx_spawn_banner_continue_test	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (058930)
+0c058c04	fx_tick_banner_the_end_test	high	tick of spawn function 058e62; runs a state machine and ends with obj_destroy
+0c058e62	fx_spawn_banner_the_end_test	high	creates a pooled object via obj_create (class 6) and stores its tick pointer (058c04)
 0c058ef4	pl_reset_pair	high	memsets both 0x72D0 player records at g_players, links them as opponents (+0x1c), indices 0/1
 0c058f3a	item_clear_state	medium	memset of the 0x334-byte block 0C7F2664 that only item code uses
 0c058f4e	game_reset_objects	high	calls item_clear_state, pl_reset_pair, obj_system_init
@@ -683,20 +683,20 @@
 0c05b6dc	item_tick	medium	class-2 object tick, switch on mode (+4) 0,4,5,13,16; mode 0 bobs and spawns sparkles; callees item_tick_thrown/held/..
 0c05be4a	obj_tick_owner_projectile	medium	3-state update: launch, move, free via obj_destroy
 0c05c532	fx_tick_pulsing_emitter	medium	grows then pulses sub-object scale, emits particles periodically
-0c05ca54	obj_spawn_05ca54	high	creates a pooled object via obj_create (class 3) and stores its tick pointer (05cd68)
-0c05cd68	obj_tick_05ca54	high	tick of spawn function 05ca54; runs a state machine and ends with obj_destroy
+0c05ca54	obj_spawn_power_stone_burst	high	creates a pooled object via obj_create (class 3) and stores its tick pointer (05cd68)
+0c05cd68	obj_tick_power_stone_burst	high	tick of spawn function 05ca54; runs a state machine and ends with obj_destroy
 0c05d338	item_create	medium	obj_create(class 2, 7 parts), kind +0x30C = arg2, slot +0xD = arg1, tick at 05D4E4
 0c05eea0	fxslot_clear_all	medium	clears bytes 0 and 1 of 8 records of 144 bytes at 0xc7f3238 and two globals
-0c05ef02	fxslot_start	medium	fills slot idx (144-byte record) when the new level is not below its current level (fx_FUN_0c05ef02.c)
+0c05ef02	fxslot_start	medium	fills slot idx (144-byte record) when the new level is not below its current level (fx_fxslot_start.c)
 0c05f8f8	cam_init_from_stage_block	medium	camera-like object from vectors in block c7f29f8, math_vec3_normalize
 0c05fc50	res_load_file_raw	high	calls the file loader sys_load_file with destination 0x0cc00000 and returns
-0c05fc68	res_load_file_unpack	high	loads file into 0x0ca00000 (sys_load_file), expands to 0x0cc00000 (FUN_0c0612f4), flushes, returns size
+0c05fc68	res_load_file_unpack	high	loads file into 0x0ca00000 (sys_load_file), expands to 0x0cc00000 (res_unpack_rle), flushes, returns size
 0c05fcaa	res_load_file_raw_b	medium	body identical to res_load_file_raw
 0c05fcc2	res_load_file_raw_c	medium	body identical to res_load_file_raw
 0c05fcda	res_load_file_raw_d	medium	body identical to res_load_file_raw
-0c05fcf2	res_model_release	high	if record loaded: FUN_0c0dd9e0(h2) then nl_sprite_set_release(w4,0), clears flag byte 0
-0c05fd1a	res_textures_release	high	for each of h2 entries of the 24-byte record call FUN_0c0dd6c0 (release), clear flag
-0c05fd5e	res_model_register	high	FUN_0c0dd9e0(h2) then nl_sprite_set_register(w4,0), sets flag byte 0 = 1
+0c05fcf2	res_model_release	high	if record loaded: nl_texture_set_slot_base(h2) then nl_sprite_set_release(w4,0), clears flag byte 0
+0c05fd1a	res_textures_release	high	for each of h2 entries of the 24-byte record call nl_model_release_textures (release), clear flag
+0c05fd5e	res_model_register	high	nl_texture_set_slot_base(h2) then nl_sprite_set_register(w4,0), sets flag byte 0 = 1
 0c05fd86	res_textures_register	high	for each of h2 entries call nl_model_bind_textures(entry,w12), sets flag byte 0 = 1
 0c05fdc6	res_player_entry_release	high	release_textures on entry r4*24 of g_res_player_entries
 0c05fddc	res_player_entries_release_all	high	loop 0..1 calling res_player_entry_release
@@ -708,7 +708,7 @@
 0c05fff4	res_pl_textures_release_all	medium	calls res_pl_textures_release for slots 0 and 1
 0c060018	res_load_pl_models	medium	per player slot (g_players stride 0x72d0, char id +4, form flag +0x71ec): loads model files and fills the texture records
 0c060360	res_player_release	high	res_pl_textures_release(slot) then res_player_entry_release(slot)
-0c060372	res_player_load	high	res_load_pl_models + res_load_pl_effect + res_load_pl_motion_data + FUN_0c062cf4 for the player slot
+0c060372	res_player_load	high	res_load_pl_models + res_load_pl_effect + res_load_pl_motion_data + hit_load_player_table for the player slot
 0c0603c4	res_stage_release	high	releases the three STAGE texture records 0xc664940/958/970
 0c0603d8	res_stage_load	high	strings STAGE and SET BRK; copies stage model block to 0xc618940 and builds three draw records
 0c060514	res_item_release	high	res_textures_release(0xc664988) (record of ITEM)
@@ -765,7 +765,7 @@
 0c062050	math_vec3_add	high	d=a+b on 3 floats (m_0c062050_vec1.c)
 0c06206e	math_vec3_sub	high	d=a-b on 3 floats
 0c06208c	math_vec3_mul_xyz	high	d.x*=x, d.y*=y, d.z*=z
-0c0620a4	math_vec3_length	high	sqrt(x*x+y*y+z*z) with FUN_0c0df340 = sqrt
+0c0620a4	math_vec3_length	high	sqrt(x*x+y*y+z*z) with math_signed_sqrt = sqrt
 0c0620dc	math_vec3_normalize	high	divides the vector by math_vec3_length when it is not 0
 0c062108	math_vec2_cos_between	medium	(x1*x2+y1*y2)/(len1*len2) of two 2D vectors given as 4 floats
 0c06215c	math_vec3_cos_between	medium	dot(a,b)/(len(a)*len(b)) of two 3D vectors
@@ -779,17 +779,17 @@
 0c0622c6	math_vec3i_add	high	d=a+b on 3 ints
 0c0622e0	math_vec3i_sub	high	d=a-b on 3 ints
 0c062954	mdl_vtx_iter_begin	medium	sets the cursors at 0xc439dc8..0xc439ddc to the start (+24) of the source and destination vertex data
-0c06297a	mdl_vtx_iter_next	high	steps a vertex cursor (32-byte records) over a model command stream, -1 at the end (fx_FUN_0c06297a.c)
+0c06297a	mdl_vtx_iter_next	high	steps a vertex cursor (32-byte records) over a model command stream, -1 at the end (fx_mdl_vtx_iter_next.c)
 0c062a7e	mdl_vtx_get_pos	high	copies 12 bytes from the current source vertex (+0)
 0c062aa8	mdl_vtx_get_uv	high	reads two floats at +24/+28 of the current source vertex
 0c062abe	mdl_vtx_set_pos	high	copies 12 bytes to the destination vertex and sets bit 0 of its first word
 0c062af0	mdl_vtx_set_uv	high	writes two floats at +24/+28 of the destination vertex
 0c062b1c	res_load_pl_motion_data	medium	loads file per character (table 0xc14e488) and copies the pieces into g_pl_motion_data + slot*0xb5ec8
-0c0634ec	pl_start_motion_10	high	tail-calls FUN_0c09a808(p,1,10)
+0c0634ec	pl_start_motion_10	high	tail-calls pl_start_motion(p,1,10)
 0c063812	pl_mode01_03_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
 0c06382e	pl_mode01_03_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
 0c06384a	pl_mode04_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
-0c063c1c	pl_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c063c1c	pl_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c063c78	pl_mode04_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
 0c063cb2	pl_mode05_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
 0c063d60	pl_mode05_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
@@ -799,7 +799,7 @@
 0c064340	pl_update_hit_reaction	medium	per-frame hit/guard reaction; caller pl_mode07_update, pl_change_state
 0c0645c4	pl_mode07_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
 0c064744	pl_mode10_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
-0c06497e	pl_wait_anim_end_b	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c06497e	pl_wait_anim_end_b	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c0649a0	pl_mode10_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
 0c064cc8	pl_mode10_phase3	medium	phase k=3 of the dispatcher closing pl_mode10_update (steps motion, leaves via pl_change_state)
 0c064d32	pl_mode08_09_enter_v0	high	variant 0 (byte 0x721e) of pl_mode08_enter and pl_mode09_enter: turn to opponent, start motion 162
@@ -822,7 +822,7 @@
 0c065468	pl_mode12_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
 0c065470	pl_mode12_phase0	high	k=0 case of the byte-10 dispatcher in pl_mode12_update
 0c06551e	pl_mode12_phase1	high	k=1 case of the dispatcher in pl_mode12_update
-0c0655d6	pl_wait_anim_end_c	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c0655d6	pl_wait_anim_end_c	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c065630	pl_mode12_phase3	high	k=3 case of the dispatcher in pl_mode12_update (steps motion then pl_change_state)
 0c06566a	pl_mode12_update	high	case of the byte-0x721f switch in pl_*_state_update (e.g. 0c067a68) calls this handler
 0c065694	pl_mode13_enter	high	case of the byte-0x721f switch in pl_*_state_enter (e.g. 0c067944) calls this handler
@@ -842,7 +842,7 @@
 0c066540	pl_mode15_cls04_16_f1	high	case of pl_mode15_update switch on class byte +10 (held-item class from pl_get_held_item_class), flag byte +11 = 1
 0c066616	pl_mode15_cls15_f0_phase0	high	k=0 of the flag-0 dispatcher of class 15
 0c066668	pl_mode15_cls15_f0_phase1	high	k=1 of the flag-0 dispatcher of class 15
-0c0666c2	pl_wait_anim_end_d	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c0666c2	pl_wait_anim_end_d	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c0666e4	pl_mode15_cls15_f0	high	case of pl_mode15_update switch on class byte +10 (held-item class from pl_get_held_item_class), flag byte +11 = 0
 0c0667da	pl_mode15_cls15_f1_phase0	high	k=0 of the flag-1 dispatcher of class 15
 0c0668a0	pl_mode15_cls15_f1_phase2	high	k=2 of the flag-1 dispatcher of class 15
@@ -870,21 +870,21 @@
 0c067670	pl_special_c_start	medium	sets own motion 7 and the opponent (ptr at +28) motion 66, starts an effect; first phase of a shared 2-phase special/grab
 0c067774	pl_special_c_update	medium	second phase of the shared special: anim step, position update, then leave
 0c067854	pl_special_c_dispatch	high	switch on byte 10: 0 -> start, 1 -> update (tables of per-character specials point here)
-0c067870	pl_falcon_frame_hook	high	entry 0 of the per-character table 0c339070 called each frame by the fighter step FUN_0c093254
-0c0678c8	pl_falcon_start_motion_16	high	tiny wrapper in action table 0x0c336928[0]: calls the set-motion helper (FUN_0c09a808) with motion 16
-0c0678d0	pl_falcon_start_motion_17	high	tiny wrapper in action table 0x0c336928[1]: calls the set-motion helper (FUN_0c09a808) with motion 17
-0c0678d8	pl_falcon_start_motion_18	high	tiny wrapper in action table 0x0c336928[2]: calls the set-motion helper (FUN_0c09a808) with motion 18
-0c0678e0	pl_falcon_start_motion_19	high	tiny wrapper in action table 0x0c336928[3]: calls the set-motion helper (FUN_0c09a808) with motion 19
-0c0678e8	pl_falcon_start_motion_24	high	tiny wrapper in action table 0x0c336928[4]: calls the set-motion helper (FUN_0c09a808) with motion 24
-0c0678f0	pl_falcon_start_motion_25	high	tiny wrapper in action table 0x0c336928[5]: calls the set-motion helper (FUN_0c09a808) with motion 25
-0c0678f8	pl_falcon_start_motion_27	high	tiny wrapper in action table 0x0c336928[6]: calls the set-motion helper (FUN_0c09a808) with motion 27
-0c067900	pl_falcon_start_motion_26	high	tiny wrapper in action table 0x0c336928[7]: calls the set-motion helper (FUN_0c09a808) with motion 26
-0c067908	pl_falcon_start_motion_23	high	tiny wrapper in action table 0x0c336928[8]: calls the set-motion helper (FUN_0c09a808) with motion 23
-0c067910	pl_falcon_start_motion_21	high	tiny wrapper in action table 0x0c336928[9]: calls the set-motion helper (FUN_0c09a808) with motion 21
-0c067918	pl_falcon_start_motion_20	high	tiny wrapper in action table 0x0c336928[10]: calls the set-motion helper (FUN_0c09a808) with motion 20
-0c067920	pl_falcon_start_motion_30	high	tiny wrapper in action table 0x0c336928[11]: calls the set-motion helper (FUN_0c09a808) with motion 30
+0c067870	pl_falcon_frame_hook	high	entry 0 of the per-character table 0c339070 called each frame by the fighter step pl_update_frame
+0c0678c8	pl_falcon_start_motion_16	high	tiny wrapper in action table 0x0c336928[0]: calls the set-motion helper (pl_start_motion) with motion 16
+0c0678d0	pl_falcon_start_motion_17	high	tiny wrapper in action table 0x0c336928[1]: calls the set-motion helper (pl_start_motion) with motion 17
+0c0678d8	pl_falcon_start_motion_18	high	tiny wrapper in action table 0x0c336928[2]: calls the set-motion helper (pl_start_motion) with motion 18
+0c0678e0	pl_falcon_start_motion_19	high	tiny wrapper in action table 0x0c336928[3]: calls the set-motion helper (pl_start_motion) with motion 19
+0c0678e8	pl_falcon_start_motion_24	high	tiny wrapper in action table 0x0c336928[4]: calls the set-motion helper (pl_start_motion) with motion 24
+0c0678f0	pl_falcon_start_motion_25	high	tiny wrapper in action table 0x0c336928[5]: calls the set-motion helper (pl_start_motion) with motion 25
+0c0678f8	pl_falcon_start_motion_27	high	tiny wrapper in action table 0x0c336928[6]: calls the set-motion helper (pl_start_motion) with motion 27
+0c067900	pl_falcon_start_motion_26	high	tiny wrapper in action table 0x0c336928[7]: calls the set-motion helper (pl_start_motion) with motion 26
+0c067908	pl_falcon_start_motion_23	high	tiny wrapper in action table 0x0c336928[8]: calls the set-motion helper (pl_start_motion) with motion 23
+0c067910	pl_falcon_start_motion_21	high	tiny wrapper in action table 0x0c336928[9]: calls the set-motion helper (pl_start_motion) with motion 21
+0c067918	pl_falcon_start_motion_20	high	tiny wrapper in action table 0x0c336928[10]: calls the set-motion helper (pl_start_motion) with motion 20
+0c067920	pl_falcon_start_motion_30	high	tiny wrapper in action table 0x0c336928[11]: calls the set-motion helper (pl_start_motion) with motion 30
 0c067944	pl_falcon_state_enter	high	entry 0 of table 0c339468; switch on byte 0x721f calling the shared enter handlers
-0c067a68	pl_falcon_state_update	high	entry 0 of table 0c339180 called by the fighter step FUN_0c09468c; switch on byte 0x721f
+0c067a68	pl_falcon_state_update	high	entry 0 of table 0c339180 called by the fighter step pl_state_attack_update; switch on byte 0x721f
 0c067b20	pl_falcon_update_action_default	medium	most used entry (11 times) of per-action update table 0x0c336958
 0c067b48	pl_falcon_update_action_7	medium	entry 7 of per-action update table 0x0c336958
 0c067bcc	pl_falcon_spawn_timed_fx	medium	per-action tables (0x14ee60..) indexed by byte 0x7238 + frame counter +240 trigger fx_spawn_on_player_part
@@ -892,7 +892,7 @@
 0c067f40	pl_falcon_attack_kind24_phase1	high	k=1 of the kind 2/4 dispatcher
 0c067fe2	pl_falcon_attack_kind24_phase2	high	k=2 of the kind 2/4 dispatcher
 0c068102	pl_falcon_attack_kind24_phase3	high	k=3 of the kind 2/4 dispatcher
-0c068192	pl_falcon_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c068192	pl_falcon_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c0681e4	pl_falcon_attack_kind24	high	attack-kind 2 and 4 target of the Falcon attack dispatcher at 0c067d10; own phase dispatcher k=1..3
 0c068466	pl_falcon_attack_kind13	high	attack-kind (byte 0x7223) 1 and 3 target of the Falcon attack dispatcher at 0c067d10
 0c0685a0	pl_falcon_aim_at_target	medium	hand-written aim: heading via atan2 to the target and velocity from sin/cos*40; used by kind 6/8 phases 1 and 3
@@ -906,14 +906,14 @@
 0c068b18	pl_falcon_attack_kind57_phase0	high	k=0 of the kind 5/7 dispatcher
 0c068b64	pl_falcon_attack_kind57_phase1	high	k=1 of the kind 5/7 dispatcher
 0c068bce	pl_falcon_attack_kind57	high	attack-kind 5 and 7 target of the Falcon attack dispatcher; dispatches phases 0..1
-0c068be8	pl_falcon_state11_update	medium	entry 0 of table 0c3391d8 reached via thunk FUN_0c095452 (state 11 slot, indexed by char id); switch on byte 10
+0c068be8	pl_falcon_state11_update	medium	entry 0 of table 0c3391d8 reached via thunk pl_state21_update (state 11 slot, indexed by char id); switch on byte 10
 0c068c76	pl_falcon_state12_phase0	high	k=0 of the dispatcher in pl_falcon_state12_update
 0c068cb8	pl_falcon_state12_phase1	high	k=1 of the dispatcher in pl_falcon_state12_update
-0c068d20	pl_falcon_state12_update	medium	entry 0 of table 0c339204 reached via thunk FUN_0c095462 (state 12 slot); switch on byte 10
+0c068d20	pl_falcon_state12_update	medium	entry 0 of table 0c339204 reached via thunk pl_state22_update (state 12 slot); switch on byte 10
 0c068d3a	pl_falcon_state31_phase0	high	k=0 of the dispatcher of pl_falcon_state31_update
 0c068d5e	pl_falcon_state31_phase1	high	k=1 of the dispatcher of pl_falcon_state31_update
 0c068d7e	pl_falcon_state31_update	high	entry 0 of per-char state-31 update table 0xC339230 (garuda is entry 5)
-0c068d98	pl_falcon_check_special_input	high	entry 0 of table 0c3393e0: three input patterns tested with FUN_0c0a28bc, returns 0,1,2 or 99 (none)
+0c068d98	pl_falcon_check_special_input	high	entry 0 of table 0c3393e0: three input patterns tested with pl_detect_special_input, returns 0,1,2 or 99 (none)
 0c068de4	pl_falcon_special_move_dispatch	medium	entry 0 of table 0c339310; jumps through a per-char table indexed by byte 0x7209
 0c068e10	pl_falcon_special0_start	medium	phase of special 0 of falcon reached from its dispatcher (byte 10 / phase table)
 0c068ec6	pl_falcon_special0_update	medium	phase of special 0 of falcon reached from its dispatcher (byte 10 / phase table)
@@ -926,9 +926,9 @@
 0c069404	pl_falcon_special2_dispatch	medium	special-move table of falcon (byte 0x7209 index 2); switch on byte 10 or jump through a phase table
 0c069426	pl_falcon_victim_phase1	medium	target of the byte-11 switch of pl_falcon_victim_dispatch (case 1)
 0c069452	pl_falcon_victim_phase2	medium	target of the byte-11 switch of pl_falcon_victim_dispatch (case 2)
-0c069514	pl_falcon_victim_dispatch	medium	entry 0 of table 0c339338, indexed by the opponent char id (FUN_0c0989ea); switch on byte 11
-0c069536	pl_falcon_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers FUN_0c0a37da/0c0a395c
-0c069a98	pl_ryoma_frame_hook	high	entry 1 of the per-character table 0c339070 called each frame by the fighter step FUN_0c093254
+0c069514	pl_falcon_victim_dispatch	medium	entry 0 of table 0c339338, indexed by the opponent char id (pl_state29_run_thrower_handler); switch on byte 11
+0c069536	pl_falcon_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers pl_play_side_se_at_frame/0c0a395c
+0c069a98	pl_ryoma_frame_hook	high	entry 1 of the per-character table 0c339070 called each frame by the fighter step pl_update_frame
 0c069aa6	pl_ryoma_mode07_enter	high	state 7 target of the Ryoma state-enter switch
 0c069adc	pl_ryoma_mode07_phase0	high	k=0 of the mode-7 dispatcher 0c069d02
 0c069b70	pl_ryoma_mode07_phase1	high	k=1 of the mode-7 dispatcher 0c069d02
@@ -938,7 +938,7 @@
 0c069d68	pl_ryoma_mode04_phase0	high	k=0 of the mode-4 dispatcher 0c069fbe
 0c069e08	pl_ryoma_mode04_phase1	high	k=1 of the mode-4 dispatcher 0c069fbe
 0c069f6c	pl_ryoma_mode04_phase2	high	k=2 of the mode-4 dispatcher 0c069fbe
-0c069f9c	pl_ryoma_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c069f9c	pl_ryoma_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c069fbe	pl_ryoma_mode04_update	high	state 4 target of the Ryoma state-update switch; phases 0..3
 0c069fe8	pl_ryoma_mode10_enter	high	state 10 target of the Ryoma state-enter switch
 0c06a248	pl_ryoma_mode10_phase2	high	k=2 of the mode-10 dispatcher in pl_ryoma_mode10_update
@@ -953,7 +953,7 @@
 0c06ac80	pl_ryoma_update_action_9	medium	entry 9 of per-action update table 0x0c336d00
 0c06b284	pl_ryoma_attack_kind68_phase1	high	k=1 of the kind 6/8 dispatcher
 0c06b41c	pl_ryoma_attack_kind68_phase2	high	k=2 of the kind 6/8 dispatcher
-0c06b512	pl_ryoma_wait_anim_end_b	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c06b512	pl_ryoma_wait_anim_end_b	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c06b580	pl_ryoma_attack_kind68	high	attack kind 6 and 8 case of pl_ryoma_update_action_9
 0c06b5fe	pl_ryoma_attack_kind3_phase0	high	k=0 of the kind-3 dispatcher
 0c06b816	pl_ryoma_attack_kind3	high	attack kind 3 case of pl_ryoma_update_action_9
@@ -966,10 +966,10 @@
 0c06c326	pl_ryoma_attack_kind5	high	attack kind 5 case of pl_ryoma_update_action_9 (pool word)
 0c06c5ae	pl_ryoma_attack_kind7	high	attack kind 7 case of pl_ryoma_update_action_9 (pool word)
 0c06c5d0	pl_ryoma_cue_table_next	medium	compares a table byte with arg, copies two bytes to +0x710b/c and advances the index; called by state11/12 update
-0c06c5f0	pl_ryoma_state11_update	medium	entry 1 of table 0c3391d8 reached via thunk FUN_0c095452 (state 11 slot, indexed by char id); switch on byte 10
-0c06c940	pl_ryoma_state12_update	medium	entry 1 of table 0c339204 reached via thunk FUN_0c095462 (state 12 slot); switch on byte 10
+0c06c5f0	pl_ryoma_state11_update	medium	entry 1 of table 0c3391d8 reached via thunk pl_state21_update (state 11 slot, indexed by char id); switch on byte 10
+0c06c940	pl_ryoma_state12_update	medium	entry 1 of table 0c339204 reached via thunk pl_state22_update (state 12 slot); switch on byte 10
 0c06ca1c	pl_ryoma_state31_update	high	entry 1 of per-char state-31 update table 0xC339230
-0c06ca36	pl_ryoma_check_special_input	high	entry 1 of table 0c3393e0: three input patterns tested with FUN_0c0a28bc, returns 0,1,2 or 99 (none)
+0c06ca36	pl_ryoma_check_special_input	high	entry 1 of table 0c3393e0: three input patterns tested with pl_detect_special_input, returns 0,1,2 or 99 (none)
 0c06ca82	pl_ryoma_special_move_dispatch	medium	entry 1 of table 0c339310; jumps through a per-char table indexed by byte 0x7209
 0c06ce50	pl_ryoma_update_action_21	medium	entry 21 of per-action update table 0x0c336d00
 0c06ce6a	pl_ryoma_special2_phase0	medium	phase of special 2 of ryoma reached from its dispatcher (byte 10 / phase table)
@@ -979,43 +979,43 @@
 0c06d3d4	pl_ryoma_special2_phase4	medium	phase of special 2 of ryoma reached from its dispatcher (byte 10 / phase table)
 0c06d41e	pl_ryoma_special2_dispatch	medium	special-move table of ryoma (byte 0x7209 index 2); switch on byte 10 or jump through a phase table
 0c06d5ba	pl_ryoma_special3_dispatch	medium	special-move table of ryoma (byte 0x7209 index 3); switch on byte 10 or jump through a phase table
-0c06d880	pl_ryoma_victim_dispatch	medium	entry 1 of table 0c339338, indexed by the opponent char id (FUN_0c0989ea); switch on byte 11
-0c06d8b0	pl_ryoma_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers FUN_0c0a37da/0c0a395c
-0c06dff0	pl_wangtang_frame_hook	high	entry 2 of the per-character table 0c339070 called each frame by the fighter step FUN_0c093254
-0c06e0fc	pl_wangtang_start_motion_16	high	tiny wrapper in action table 0x0c336e50[0]: calls the set-motion helper (FUN_0c09a808) with motion 16
-0c06e104	pl_wangtang_start_motion_24	high	tiny wrapper in action table 0x0c336e50[1]: calls the set-motion helper (FUN_0c09a808) with motion 24
-0c06e10c	pl_wangtang_start_motion_17	high	tiny wrapper in action table 0x0c336e50[2]: calls the set-motion helper (FUN_0c09a808) with motion 17
-0c06e114	pl_wangtang_start_motion_25	high	tiny wrapper in action table 0x0c336e50[3]: calls the set-motion helper (FUN_0c09a808) with motion 25
-0c06e11c	pl_wangtang_start_motion_18	high	tiny wrapper in action table 0x0c336e50[4]: calls the set-motion helper (FUN_0c09a808) with motion 18
-0c06e124	pl_wangtang_start_motion_29	high	tiny wrapper in action table 0x0c336e50[5]: calls the set-motion helper (FUN_0c09a808) with motion 29
-0c06e12c	pl_wangtang_start_motion_20	high	tiny wrapper in action table 0x0c336e50[6]: calls the set-motion helper (FUN_0c09a808) with motion 20
-0c06e134	pl_wangtang_start_motion_26	high	tiny wrapper in action table 0x0c336e50[7]: calls the set-motion helper (FUN_0c09a808) with motion 26
-0c06e13c	pl_wangtang_start_motion_19	high	tiny wrapper in action table 0x0c336e50[8]: calls the set-motion helper (FUN_0c09a808) with motion 19
-0c06e18c	pl_wangtang_start_motion_28	high	tiny wrapper in action table 0x0c336e50[9]: calls the set-motion helper (FUN_0c09a808) with motion 28
-0c06e194	pl_wangtang_start_motion_0	high	tiny wrapper in action table 0x0c336e50[10]: calls the set-motion helper (FUN_0c09a808) with motion 0
-0c06e19c	pl_wangtang_start_motion_1	high	tiny wrapper in action table 0x0c336e50[11]: calls the set-motion helper (FUN_0c09a808) with motion 1
-0c06e1a4	pl_wangtang_start_motion_21	high	tiny wrapper in action table 0x0c336e50[12]: calls the set-motion helper (FUN_0c09a808) with motion 21
-0c06e1ac	pl_wangtang_start_motion_3	high	tiny wrapper in action table 0x0c336e50[13]: calls the set-motion helper (FUN_0c09a808) with motion 3
-0c06e1b4	pl_wangtang_start_motion_19_b	high	tiny wrapper in action table 0x0c336e50[14]: calls the set-motion helper (FUN_0c09a808) with motion 19
-0c06e1bc	pl_wangtang_start_motion_27_fx	medium	action table 0x0c336e50[15]: motion 27 then spawns an effect via FUN_0c046830
-0c06e1f2	pl_wangtang_start_motion_2	high	tiny wrapper in action table 0x0c336e50[16]: calls the set-motion helper (FUN_0c09a808) with motion 2
-0c06e1fa	pl_wangtang_start_motion_fx_17	medium	action table 0x0c336e50[17]: set motion then spawns an effect via FUN_0c046830
-0c06e256	pl_wangtang_start_motion_0_b	high	tiny wrapper in action table 0x0c336e50[18]: calls the set-motion helper (FUN_0c09a808) with motion 0
-0c06e25e	pl_wangtang_start_motion_28_b	high	tiny wrapper in action table 0x0c336e50[19]: calls the set-motion helper (FUN_0c09a808) with motion 28
-0c06e266	pl_wangtang_start_motion_0_c	high	tiny wrapper in action table 0x0c336e50[20]: calls the set-motion helper (FUN_0c09a808) with motion 0
-0c06e26e	pl_wangtang_start_motion_1_b	high	tiny wrapper in action table 0x0c336e50[21]: calls the set-motion helper (FUN_0c09a808) with motion 1
-0c06e276	pl_wangtang_start_motion_2_b	high	tiny wrapper in action table 0x0c336e50[22]: calls the set-motion helper (FUN_0c09a808) with motion 2
-0c06e27e	pl_wangtang_start_motion_3_b	high	tiny wrapper in action table 0x0c336e50[23]: calls the set-motion helper (FUN_0c09a808) with motion 3
-0c06e286	pl_wangtang_start_motion_5	high	tiny wrapper in action table 0x0c336eb0[1]: calls the set-motion helper (FUN_0c09a808) with motion 5
-0c06e28e	pl_wangtang_start_motion_14	high	tiny wrapper in action table 0x0c336eb0[2]: calls the set-motion helper (FUN_0c09a808) with motion 14
-0c06e296	pl_wangtang_start_motion_48	high	tiny wrapper in action table 0x0c336eb0[3]: calls the set-motion helper (FUN_0c09a808) with motion 48
-0c06e29e	pl_wangtang_start_motion_49	high	tiny wrapper in action table 0x0c336eb0[4]: calls the set-motion helper (FUN_0c09a808) with motion 49
+0c06d880	pl_ryoma_victim_dispatch	medium	entry 1 of table 0c339338, indexed by the opponent char id (pl_state29_run_thrower_handler); switch on byte 11
+0c06d8b0	pl_ryoma_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers pl_play_side_se_at_frame/0c0a395c
+0c06dff0	pl_wangtang_frame_hook	high	entry 2 of the per-character table 0c339070 called each frame by the fighter step pl_update_frame
+0c06e0fc	pl_wangtang_start_motion_16	high	tiny wrapper in action table 0x0c336e50[0]: calls the set-motion helper (pl_start_motion) with motion 16
+0c06e104	pl_wangtang_start_motion_24	high	tiny wrapper in action table 0x0c336e50[1]: calls the set-motion helper (pl_start_motion) with motion 24
+0c06e10c	pl_wangtang_start_motion_17	high	tiny wrapper in action table 0x0c336e50[2]: calls the set-motion helper (pl_start_motion) with motion 17
+0c06e114	pl_wangtang_start_motion_25	high	tiny wrapper in action table 0x0c336e50[3]: calls the set-motion helper (pl_start_motion) with motion 25
+0c06e11c	pl_wangtang_start_motion_18	high	tiny wrapper in action table 0x0c336e50[4]: calls the set-motion helper (pl_start_motion) with motion 18
+0c06e124	pl_wangtang_start_motion_29	high	tiny wrapper in action table 0x0c336e50[5]: calls the set-motion helper (pl_start_motion) with motion 29
+0c06e12c	pl_wangtang_start_motion_20	high	tiny wrapper in action table 0x0c336e50[6]: calls the set-motion helper (pl_start_motion) with motion 20
+0c06e134	pl_wangtang_start_motion_26	high	tiny wrapper in action table 0x0c336e50[7]: calls the set-motion helper (pl_start_motion) with motion 26
+0c06e13c	pl_wangtang_start_motion_19	high	tiny wrapper in action table 0x0c336e50[8]: calls the set-motion helper (pl_start_motion) with motion 19
+0c06e18c	pl_wangtang_start_motion_28	high	tiny wrapper in action table 0x0c336e50[9]: calls the set-motion helper (pl_start_motion) with motion 28
+0c06e194	pl_wangtang_start_motion_0	high	tiny wrapper in action table 0x0c336e50[10]: calls the set-motion helper (pl_start_motion) with motion 0
+0c06e19c	pl_wangtang_start_motion_1	high	tiny wrapper in action table 0x0c336e50[11]: calls the set-motion helper (pl_start_motion) with motion 1
+0c06e1a4	pl_wangtang_start_motion_21	high	tiny wrapper in action table 0x0c336e50[12]: calls the set-motion helper (pl_start_motion) with motion 21
+0c06e1ac	pl_wangtang_start_motion_3	high	tiny wrapper in action table 0x0c336e50[13]: calls the set-motion helper (pl_start_motion) with motion 3
+0c06e1b4	pl_wangtang_start_motion_19_b	high	tiny wrapper in action table 0x0c336e50[14]: calls the set-motion helper (pl_start_motion) with motion 19
+0c06e1bc	pl_wangtang_start_motion_27_fx	medium	action table 0x0c336e50[15]: motion 27 then spawns an effect via fx_spawn_on_player_part
+0c06e1f2	pl_wangtang_start_motion_2	high	tiny wrapper in action table 0x0c336e50[16]: calls the set-motion helper (pl_start_motion) with motion 2
+0c06e1fa	pl_wangtang_start_motion_fx_17	medium	action table 0x0c336e50[17]: set motion then spawns an effect via fx_spawn_on_player_part
+0c06e256	pl_wangtang_start_motion_0_b	high	tiny wrapper in action table 0x0c336e50[18]: calls the set-motion helper (pl_start_motion) with motion 0
+0c06e25e	pl_wangtang_start_motion_28_b	high	tiny wrapper in action table 0x0c336e50[19]: calls the set-motion helper (pl_start_motion) with motion 28
+0c06e266	pl_wangtang_start_motion_0_c	high	tiny wrapper in action table 0x0c336e50[20]: calls the set-motion helper (pl_start_motion) with motion 0
+0c06e26e	pl_wangtang_start_motion_1_b	high	tiny wrapper in action table 0x0c336e50[21]: calls the set-motion helper (pl_start_motion) with motion 1
+0c06e276	pl_wangtang_start_motion_2_b	high	tiny wrapper in action table 0x0c336e50[22]: calls the set-motion helper (pl_start_motion) with motion 2
+0c06e27e	pl_wangtang_start_motion_3_b	high	tiny wrapper in action table 0x0c336e50[23]: calls the set-motion helper (pl_start_motion) with motion 3
+0c06e286	pl_wangtang_start_motion_5	high	tiny wrapper in action table 0x0c336eb0[1]: calls the set-motion helper (pl_start_motion) with motion 5
+0c06e28e	pl_wangtang_start_motion_14	high	tiny wrapper in action table 0x0c336eb0[2]: calls the set-motion helper (pl_start_motion) with motion 14
+0c06e296	pl_wangtang_start_motion_48	high	tiny wrapper in action table 0x0c336eb0[3]: calls the set-motion helper (pl_start_motion) with motion 48
+0c06e29e	pl_wangtang_start_motion_49	high	tiny wrapper in action table 0x0c336eb0[4]: calls the set-motion helper (pl_start_motion) with motion 49
 0c06e37e	pl_wangtang_update_action_default	medium	most used entry (22 times) of per-action update table 0x0c336eb0
 0c06e3c6	pl_wangtang_update_action_22	medium	entry 22 of per-action update table 0x0c336eb0
 0c06e9c6	pl_wangtang_mode12_phase0	high	k=0 of the mode-12 dispatcher
 0c06ea2c	pl_wangtang_mode12_phase1	high	k=1 of the mode-12 dispatcher
 0c06eade	pl_wangtang_mode12_phase2	high	k=2 of the mode-12 dispatcher
-0c06eb0a	pl_wangtang_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c06eb0a	pl_wangtang_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c06eb58	pl_wangtang_mode12_update	high	state 12 target of the Wangtang state-update switch (0c06e29e); phases 0..3
 0c06ebd6	pl_wangtang_mode07_phase1	high	k=1 of the mode-7 dispatcher
 0c06ec94	pl_wangtang_mode07_phase2	high	k=2 of the mode-7 dispatcher
@@ -1025,31 +1025,31 @@
 0c06ee6c	pl_wangtang_special3_dispatch	medium	special-move table of wangtang (byte 0x7209 index 3); switch on byte 10 or jump through a phase table
 0c06eeb4	pl_wangtang_mode11_phase0	high	k=0 of the mode-11 dispatcher
 0c06efec	pl_wangtang_mode11_phase1	high	k=1 of the mode-11 dispatcher
-0c06f036	pl_wangtang_wait_anim_end_b	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c06f036	pl_wangtang_wait_anim_end_b	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c06f058	pl_wangtang_mode11_update	high	state 11 target of the Wangtang state-update switch; phases 0..1
 0c06f1fe	pl_wangtang_mode10_phase2	high	k=2 of the mode-10 dispatcher
 0c06f256	pl_wangtang_mode10_phase3	high	k=3 of the mode-10 dispatcher
 0c06f2c4	pl_wangtang_mode10_update	high	state 10 target of the Wangtang state-update switch; phases 0..3
 0c06f2ee	pl_wangtang_attack_state_update	medium	entry 2 of table 0c3391ac; dispatches on attack-kind byte 0x7223
-0c06f85c	pl_wangtang_wait_anim_end_c	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
-0c06fa0c	pl_wangtang_wait_anim_end_d	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c06f85c	pl_wangtang_wait_anim_end_c	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
+0c06fa0c	pl_wangtang_wait_anim_end_d	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c07051c	pl_wangtang_attack_kind68	high	attack kind 6/8 target of pl_wangtang_attack_state_update
 0c070b46	pl_wangtang_attack_kind13	high	attack kind 1/3 target of pl_wangtang_attack_state_update
-0c071264	pl_wangtang_wait_anim_end_e	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c071264	pl_wangtang_wait_anim_end_e	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c071286	pl_wangtang_attack_kind57	high	attack kind 5/7 target of pl_wangtang_attack_state_update
 0c0712d8	pl_wangtang_attack_kind24_phase0	high	k=0 of the kind 2/4 dispatcher
 0c07133e	pl_wangtang_attack_kind24_phase1	high	k=1 of the kind 2/4 dispatcher
 0c0713e8	pl_wangtang_attack_kind24_phase2	high	k=2 of the kind 2/4 dispatcher
-0c07158a	pl_wangtang_wait_anim_end_f	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c07158a	pl_wangtang_wait_anim_end_f	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c0715ac	pl_wangtang_attack_kind24	high	attack kind 2/4 target of pl_wangtang_attack_state_update
-0c0715d6	pl_wangtang_state11_update	medium	entry 2 of table 0c3391d8 reached via thunk FUN_0c095452 (state 11 slot, indexed by char id); switch on byte 10
+0c0715d6	pl_wangtang_state11_update	medium	entry 2 of table 0c3391d8 reached via thunk pl_state21_update (state 11 slot, indexed by char id); switch on byte 10
 0c07164c	pl_wangtang_state12_phase0	high	k=0 of the dispatcher in pl_wangtang_state12_update
 0c071676	pl_wangtang_state12_phase1	high	k=1 of the dispatcher in pl_wangtang_state12_update
-0c0716b6	pl_wangtang_state12_update	medium	entry 2 of table 0c339204 reached via thunk FUN_0c095462 (state 12 slot); switch on byte 10
+0c0716b6	pl_wangtang_state12_update	medium	entry 2 of table 0c339204 reached via thunk pl_state22_update (state 12 slot); switch on byte 10
 0c0716d0	pl_wangtang_state31_phase0	high	k=0 of the dispatcher of pl_wangtang_state31_update
 0c0716f4	pl_wangtang_state31_phase1	high	k=1 of the dispatcher of pl_wangtang_state31_update
 0c071714	pl_wangtang_state31_update	high	entry 2 of per-char state-31 update table 0xC339230
-0c07172e	pl_wangtang_check_special_input	high	entry 2 of table 0c3393e0: three input patterns tested with FUN_0c0a28bc, returns 0,1,2 or 99 (none)
+0c07172e	pl_wangtang_check_special_input	high	entry 2 of table 0c3393e0: three input patterns tested with pl_detect_special_input, returns 0,1,2 or 99 (none)
 0c07179a	pl_wangtang_special_move_dispatch	medium	entry 2 of table 0c339310; jumps through a per-char table indexed by byte 0x7209
 0c0717ac	pl_wangtang_special0_start	medium	phase of special 0 of wangtang reached from its dispatcher (byte 10 / phase table)
 0c071818	pl_wangtang_special0_update	medium	phase of special 0 of wangtang reached from its dispatcher (byte 10 / phase table)
@@ -1061,58 +1061,58 @@
 0c071cda	pl_wangtang_special2_phase4	medium	phase of special 2 of wangtang reached from its dispatcher (byte 10 / phase table)
 0c071d20	pl_wangtang_victim_phase1	medium	target of the byte-11 switch of pl_wangtang_victim_dispatch (case 1)
 0c071d88	pl_wangtang_victim_phase2	medium	target of the byte-11 switch of pl_wangtang_victim_dispatch (case 2)
-0c071e28	pl_wangtang_victim_dispatch	medium	entry 2 of table 0c339338, indexed by the opponent char id (FUN_0c0989ea); switch on byte 11
+0c071e28	pl_wangtang_victim_dispatch	medium	entry 2 of table 0c339338, indexed by the opponent char id (pl_state29_run_thrower_handler); switch on byte 11
 0c071e60	pl_wangtang_cue_at_frame	medium	if motion frame (+0x719e) equals arg, selects one of 6 cue-byte writes (+0x710a/b/c, +0x71f1)
-0c071edc	pl_wangtang_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers FUN_0c0a37da/0c0a395c
-0c072818	pl_jack_frame_hook	high	entry 3 of the per-character table 0c339070 called each frame by the fighter step FUN_0c093254
+0c071edc	pl_wangtang_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers pl_play_side_se_at_frame/0c0a395c
+0c072818	pl_jack_frame_hook	high	entry 3 of the per-character table 0c339070 called each frame by the fighter step pl_update_frame
 0c07282c	pl_jack_state_enter	high	entry 3 of table 0c339468; switch on byte 0x721f calling the shared enter handlers
-0c072926	pl_jack_start_motion_16	high	tiny wrapper in action table 0x0c336fc8[0]: calls the set-motion helper (FUN_0c09a808) with motion 16
-0c07292e	pl_jack_start_motion_24	high	tiny wrapper in action table 0x0c336fc8[1]: calls the set-motion helper (FUN_0c09a808) with motion 24
-0c072936	pl_jack_start_motion_17	high	tiny wrapper in action table 0x0c336fc8[2]: calls the set-motion helper (FUN_0c09a808) with motion 17
-0c07293e	pl_jack_start_motion_25	high	tiny wrapper in action table 0x0c336fc8[3]: calls the set-motion helper (FUN_0c09a808) with motion 25
-0c072946	pl_jack_start_motion_18	high	tiny wrapper in action table 0x0c336fc8[4]: calls the set-motion helper (FUN_0c09a808) with motion 18
-0c07294e	pl_jack_start_motion_27	high	tiny wrapper in action table 0x0c336fc8[5]: calls the set-motion helper (FUN_0c09a808) with motion 27
-0c072956	pl_jack_start_motion_20	high	tiny wrapper in action table 0x0c336fc8[6]: calls the set-motion helper (FUN_0c09a808) with motion 20
-0c07295e	pl_jack_start_motion_26	high	tiny wrapper in action table 0x0c336fc8[7]: calls the set-motion helper (FUN_0c09a808) with motion 26
-0c072966	pl_jack_start_motion_19	high	tiny wrapper in action table 0x0c336fc8[8]: calls the set-motion helper (FUN_0c09a808) with motion 19
-0c0729b4	pl_jack_start_motion_26_b	high	tiny wrapper in action table 0x0c336fc8[9]: calls the set-motion helper (FUN_0c09a808) with motion 26
-0c0729bc	pl_jack_start_motion_2	high	tiny wrapper in action table 0x0c336fc8[10]: calls the set-motion helper (FUN_0c09a808) with motion 2
-0c0729c4	pl_jack_start_motion_28	high	tiny wrapper in action table 0x0c336fc8[11]: calls the set-motion helper (FUN_0c09a808) with motion 28
-0c0729cc	pl_jack_start_motion_0	high	tiny wrapper in action table 0x0c336fc8[12]: calls the set-motion helper (FUN_0c09a808) with motion 0
-0c0729d4	pl_jack_start_motion_3	high	tiny wrapper in action table 0x0c336fc8[13]: calls the set-motion helper (FUN_0c09a808) with motion 3
-0c0729dc	pl_jack_start_motion_0_b	high	tiny wrapper in action table 0x0c336fc8[14]: calls the set-motion helper (FUN_0c09a808) with motion 0
-0c0729e4	pl_jack_start_motion_1	high	tiny wrapper in action table 0x0c336fc8[15]: calls the set-motion helper (FUN_0c09a808) with motion 1
-0c0729ec	pl_jack_start_motion_2_b	high	tiny wrapper in action table 0x0c336fc8[16]: calls the set-motion helper (FUN_0c09a808) with motion 2
-0c0729f4	pl_jack_start_motion_3_b	high	tiny wrapper in action table 0x0c336fc8[17]: calls the set-motion helper (FUN_0c09a808) with motion 3
-0c0729fc	pl_jack_start_motion_4	high	tiny wrapper in action table 0x0c336fc8[18]: calls the set-motion helper (FUN_0c09a808) with motion 4
-0c072a18	pl_jack_start_motion_5	high	tiny wrapper in action table 0x0c336fc8[19]: calls the set-motion helper (FUN_0c09a808) with motion 5
-0c072a34	pl_jack_start_motion_14	high	tiny wrapper in action table 0x0c336fc8[20]: calls the set-motion helper (FUN_0c09a808) with motion 14
-0c072a3c	pl_jack_start_motion_48	high	tiny wrapper in action table 0x0c336fc8[21]: calls the set-motion helper (FUN_0c09a808) with motion 48
+0c072926	pl_jack_start_motion_16	high	tiny wrapper in action table 0x0c336fc8[0]: calls the set-motion helper (pl_start_motion) with motion 16
+0c07292e	pl_jack_start_motion_24	high	tiny wrapper in action table 0x0c336fc8[1]: calls the set-motion helper (pl_start_motion) with motion 24
+0c072936	pl_jack_start_motion_17	high	tiny wrapper in action table 0x0c336fc8[2]: calls the set-motion helper (pl_start_motion) with motion 17
+0c07293e	pl_jack_start_motion_25	high	tiny wrapper in action table 0x0c336fc8[3]: calls the set-motion helper (pl_start_motion) with motion 25
+0c072946	pl_jack_start_motion_18	high	tiny wrapper in action table 0x0c336fc8[4]: calls the set-motion helper (pl_start_motion) with motion 18
+0c07294e	pl_jack_start_motion_27	high	tiny wrapper in action table 0x0c336fc8[5]: calls the set-motion helper (pl_start_motion) with motion 27
+0c072956	pl_jack_start_motion_20	high	tiny wrapper in action table 0x0c336fc8[6]: calls the set-motion helper (pl_start_motion) with motion 20
+0c07295e	pl_jack_start_motion_26	high	tiny wrapper in action table 0x0c336fc8[7]: calls the set-motion helper (pl_start_motion) with motion 26
+0c072966	pl_jack_start_motion_19	high	tiny wrapper in action table 0x0c336fc8[8]: calls the set-motion helper (pl_start_motion) with motion 19
+0c0729b4	pl_jack_start_motion_26_b	high	tiny wrapper in action table 0x0c336fc8[9]: calls the set-motion helper (pl_start_motion) with motion 26
+0c0729bc	pl_jack_start_motion_2	high	tiny wrapper in action table 0x0c336fc8[10]: calls the set-motion helper (pl_start_motion) with motion 2
+0c0729c4	pl_jack_start_motion_28	high	tiny wrapper in action table 0x0c336fc8[11]: calls the set-motion helper (pl_start_motion) with motion 28
+0c0729cc	pl_jack_start_motion_0	high	tiny wrapper in action table 0x0c336fc8[12]: calls the set-motion helper (pl_start_motion) with motion 0
+0c0729d4	pl_jack_start_motion_3	high	tiny wrapper in action table 0x0c336fc8[13]: calls the set-motion helper (pl_start_motion) with motion 3
+0c0729dc	pl_jack_start_motion_0_b	high	tiny wrapper in action table 0x0c336fc8[14]: calls the set-motion helper (pl_start_motion) with motion 0
+0c0729e4	pl_jack_start_motion_1	high	tiny wrapper in action table 0x0c336fc8[15]: calls the set-motion helper (pl_start_motion) with motion 1
+0c0729ec	pl_jack_start_motion_2_b	high	tiny wrapper in action table 0x0c336fc8[16]: calls the set-motion helper (pl_start_motion) with motion 2
+0c0729f4	pl_jack_start_motion_3_b	high	tiny wrapper in action table 0x0c336fc8[17]: calls the set-motion helper (pl_start_motion) with motion 3
+0c0729fc	pl_jack_start_motion_4	high	tiny wrapper in action table 0x0c336fc8[18]: calls the set-motion helper (pl_start_motion) with motion 4
+0c072a18	pl_jack_start_motion_5	high	tiny wrapper in action table 0x0c336fc8[19]: calls the set-motion helper (pl_start_motion) with motion 5
+0c072a34	pl_jack_start_motion_14	high	tiny wrapper in action table 0x0c336fc8[20]: calls the set-motion helper (pl_start_motion) with motion 14
+0c072a3c	pl_jack_start_motion_48	high	tiny wrapper in action table 0x0c336fc8[21]: calls the set-motion helper (pl_start_motion) with motion 48
 0c072a44	pl_jack_start_motion_49	high	entry 22 of the Jack start-motion table: tail-calls pl_start_motion(o,1,49)
 0c072a4c	pl_jack_update_action_18	medium	entry 18 of per-action update table 0x0c337024
 0c072c34	pl_jack_update_action_19	medium	entry 19 of per-action update table 0x0c337024
 0c072e18	pl_jack_update_action_14	medium	entry 14 of per-action update table 0x0c337024
-0c072e5c	pl_jack_state_update	high	entry 3 of table 0c339180 called by the fighter step FUN_0c09468c; switch on byte 0x721f
+0c072e5c	pl_jack_state_update	high	entry 3 of table 0c339180 called by the fighter step pl_state_attack_update; switch on byte 0x721f
 0c072f1a	pl_jack_update_action_default	medium	most used entry (17 times) of per-action update table 0x0c337024
 0c072f42	pl_jack_mode01_03_enter	high	state 1/3 target of pl_jack_state_enter switch
 0c072f66	pl_jack_mode01_03_update	high	state 1/3 target of pl_jack_state_update switch
 0c073046	pl_jack_mode04_phase0	high	k=0 of the mode-4 dispatcher
 0c0730c4	pl_jack_mode04_phase1	high	k=1 of the mode-4 dispatcher
 0c073160	pl_jack_mode04_phase2	high	k=2 of the mode-4 dispatcher
-0c07319a	pl_jack_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c07319a	pl_jack_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c0731bc	pl_jack_mode04_update	high	state 4 target of pl_jack_state_update switch; phases 0..3
 0c073210	pl_jack_mode12_phase0	medium	phase 0 of the mode-12 dispatcher (called by 0c07350e)
 0c073374	pl_jack_mode12_phase1	high	k=1 of the mode-12 dispatcher
 0c0733f4	pl_jack_mode12_phase2	high	k=2 of the mode-12 dispatcher
-0c0734ec	pl_jack_wait_anim_end_b	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c0734ec	pl_jack_wait_anim_end_b	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c07350e	pl_jack_mode12_update	high	state 12 target of pl_jack_state_update switch; phases 0..3
 0c0742fc	pl_jack_mode11_update	high	state 11 target of pl_jack_state_update switch (jump table of 20)
 0c07438c	pl_jack_attack_state_update	medium	entry 3 of table 0c3391ac; dispatches on attack-kind byte 0x7223
-0c07660c	pl_jack_state11_update	medium	entry 3 of table 0c3391d8 reached via thunk FUN_0c095452 (state 11 slot, indexed by char id); switch on byte 10
-0c0766c4	pl_jack_state12_update	medium	entry 3 of table 0c339204 reached via thunk FUN_0c095462 (state 12 slot); switch on byte 10
+0c07660c	pl_jack_state11_update	medium	entry 3 of table 0c3391d8 reached via thunk pl_state21_update (state 11 slot, indexed by char id); switch on byte 10
+0c0766c4	pl_jack_state12_update	medium	entry 3 of table 0c339204 reached via thunk pl_state22_update (state 12 slot); switch on byte 10
 0c076714	pl_jack_state31_phase1	high	k=1 of the dispatcher of pl_jack_state31_update
 0c076734	pl_jack_state31_update	high	entry 3 of per-char state-31 update table 0xC339230
-0c07674e	pl_jack_check_special_input	high	entry 3 of table 0c3393e0: three input patterns tested with FUN_0c0a28bc, returns 0,1,2 or 99 (none)
+0c07674e	pl_jack_check_special_input	high	entry 3 of table 0c3393e0: three input patterns tested with pl_detect_special_input, returns 0,1,2 or 99 (none)
 0c07679a	pl_jack_special_move_dispatch	medium	entry 3 of table 0c339310; jumps through a per-char table indexed by byte 0x7209
 0c0767ac	pl_jack_special0_start	medium	phase of special 0 of jack reached from its dispatcher (byte 10 / phase table)
 0c076844	pl_jack_special0_update	medium	phase of special 0 of jack reached from its dispatcher (byte 10 / phase table)
@@ -1125,23 +1125,23 @@
 0c076c5c	pl_jack_special2_dispatch	medium	special-move table of jack (byte 0x7209 index 2); switch on byte 10 or jump through a phase table
 0c076c7e	pl_jack_victim_phase1	medium	target of the byte-11 switch of pl_jack_victim_dispatch (case 1)
 0c076caa	pl_jack_victim_phase2	medium	target of the byte-11 switch of pl_jack_victim_dispatch (case 2)
-0c076d76	pl_jack_victim_dispatch	medium	entry 3 of table 0c339338, indexed by the opponent char id (FUN_0c0989ea); switch on byte 11
-0c076d98	pl_jack_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers FUN_0c0a37da/0c0a395c
-0c077428	pl_gunrock_frame_hook	high	entry 4 of the per-character table 0c339070 called each frame by the fighter step FUN_0c093254
+0c076d76	pl_jack_victim_dispatch	medium	entry 3 of table 0c339338, indexed by the opponent char id (pl_state29_run_thrower_handler); switch on byte 11
+0c076d98	pl_jack_motion_sfx	high	switch on move code (bytes 0x71a4/0x71a5) calling the frame-triggered sound helpers pl_play_side_se_at_frame/0c0a395c
+0c077428	pl_gunrock_frame_hook	high	entry 4 of the per-character table 0c339070 called each frame by the fighter step pl_update_frame
 0c07746c	pl_gunrock_state_enter	high	entry 4 of table 0c339468; switch on byte 0x721f calling the shared enter handlers
-0c07754e	pl_gunrock_start_motion_16	high	tiny wrapper in action table 0x0c337110[0]: calls the set-motion helper (FUN_0c09a808) with motion 16
-0c077556	pl_gunrock_start_motion_24	high	tiny wrapper in action table 0x0c337110[1]: calls the set-motion helper (FUN_0c09a808) with motion 24
+0c07754e	pl_gunrock_start_motion_16	high	tiny wrapper in action table 0x0c337110[0]: calls the set-motion helper (pl_start_motion) with motion 16
+0c077556	pl_gunrock_start_motion_24	high	tiny wrapper in action table 0x0c337110[1]: calls the set-motion helper (pl_start_motion) with motion 24
 0c077598	pl_gunrock_start_motion_19	medium	entry 2 of the Gunrock start-motion table 0x0C337110: starts motion 19 via reset_slots, then sets timers and a velocity from sin/cos
-0c07761e	pl_gunrock_start_motion_25	high	tiny wrapper in action table 0x0c337110[3]: calls the set-motion helper (FUN_0c09a808) with motion 25
-0c077626	pl_gunrock_start_motion_20	high	tiny wrapper in action table 0x0c337110[4]: calls the set-motion helper (FUN_0c09a808) with motion 20
-0c07762e	pl_gunrock_start_motion_1	high	tiny wrapper in action table 0x0c337110[5]: calls the set-motion helper (FUN_0c09a808) with motion 1
-0c077636	pl_gunrock_start_motion_26	high	tiny wrapper in action table 0x0c337110[6]: calls the set-motion helper (FUN_0c09a808) with motion 26
-0c07763e	pl_gunrock_start_motion_17	high	tiny wrapper in action table 0x0c337110[7]: calls the set-motion helper (FUN_0c09a808) with motion 17
-0c077646	pl_gunrock_start_motion_15	high	tiny wrapper in action table 0x0c337110[8]: calls the set-motion helper (FUN_0c09a808) with motion 15
-0c07764e	pl_gunrock_start_motion_28	high	tiny wrapper in action table 0x0c337110[9]: calls the set-motion helper (FUN_0c09a808) with motion 28
-0c077656	pl_gunrock_start_motion_18	high	tiny wrapper in action table 0x0c337110[10]: calls the set-motion helper (FUN_0c09a808) with motion 18
-0c07765e	pl_gunrock_start_motion_14	high	tiny wrapper in action table 0x0c337110[11]: calls the set-motion helper (FUN_0c09a808) with motion 14
-0c077680	pl_gunrock_state_update	high	entry 4 of table 0c339180 called by the fighter step FUN_0c09468c; switch on byte 0x721f
+0c07761e	pl_gunrock_start_motion_25	high	tiny wrapper in action table 0x0c337110[3]: calls the set-motion helper (pl_start_motion) with motion 25
+0c077626	pl_gunrock_start_motion_20	high	tiny wrapper in action table 0x0c337110[4]: calls the set-motion helper (pl_start_motion) with motion 20
+0c07762e	pl_gunrock_start_motion_1	high	tiny wrapper in action table 0x0c337110[5]: calls the set-motion helper (pl_start_motion) with motion 1
+0c077636	pl_gunrock_start_motion_26	high	tiny wrapper in action table 0x0c337110[6]: calls the set-motion helper (pl_start_motion) with motion 26
+0c07763e	pl_gunrock_start_motion_17	high	tiny wrapper in action table 0x0c337110[7]: calls the set-motion helper (pl_start_motion) with motion 17
+0c077646	pl_gunrock_start_motion_15	high	tiny wrapper in action table 0x0c337110[8]: calls the set-motion helper (pl_start_motion) with motion 15
+0c07764e	pl_gunrock_start_motion_28	high	tiny wrapper in action table 0x0c337110[9]: calls the set-motion helper (pl_start_motion) with motion 28
+0c077656	pl_gunrock_start_motion_18	high	tiny wrapper in action table 0x0c337110[10]: calls the set-motion helper (pl_start_motion) with motion 18
+0c07765e	pl_gunrock_start_motion_14	high	tiny wrapper in action table 0x0c337110[11]: calls the set-motion helper (pl_start_motion) with motion 14
+0c077680	pl_gunrock_state_update	high	entry 4 of table 0c339180 called by the fighter step pl_state_attack_update; switch on byte 0x721f
 0c077728	pl_gunrock_update_action_default	medium	most used entry (11 times) of per-action update table 0x0c337140
 0c077750	pl_gunrock_update_action_2	medium	entry 2 of per-action update table 0x0c337140
 0c07779c	pl_gunrock_mode04_enter	high	state 4 target of pl_gunrock_state_enter switch
@@ -1153,25 +1153,25 @@
 0c077b88	pl_gunrock_mode08_09_update_v1	medium	k=1 of the variant dispatcher for states 8/9 of Gunrock; calls pl_mode08_09_update_v1
 0c077e14	pl_gunrock_mode11_phase0	high	k=0 of the dispatcher before pl_gunrock_wait_anim_end (state 11)
 0c077e62	pl_gunrock_mode11_phase1	high	k=1 of the dispatcher before pl_gunrock_wait_anim_end (state 11)
-0c077e98	pl_gunrock_wait_anim_end	high	calls the animation step FUN_0c09a910 and, when it reports the end, FUN_0c0a2080 (leave state)
+0c077e98	pl_gunrock_wait_anim_end	high	calls the animation step pl_step_motion and, when it reports the end, pl_end_action_choose_state (leave state)
 0c077edc	pl_gunrock_mode01_03_enter_v0	high	variant 0 of pl_gunrock_mode01_03_enter
 0c077ee4	pl_gunrock_mode01_03_update_v0	high	variant 0 of the state 1/3 update dispatcher of Gunrock
 0c077f6e	pl_gunrock_mode01_03_enter_v1	high	variant 1 of pl_gunrock_mode01_03_enter
 0c077f8c	pl_gunrock_mode01_03_update_v1	high	variant 1 of the state 1/3 update dispatcher of Gunrock
 0c078220	pl_gunrock_mode01_03_enter	high	state 1/3 target of pl_gunrock_state_enter switch; variant by byte 0x721e
 0c078258	pl_gunrock_attack_state_update	medium	entry 4 of table 0c3391ac; dispatches on attack-kind byte 0x7223
-0c079386	pl_gunrock_state11_update	medium	entry 4 of table 0c3391d8 reached via thunk FUN_0c095452 (state 11 slot, indexed by char id); switch on byte 10
-0c079450	pl_gunrock_state12_update	medium	entry 4 of table 0c339204 reached via thunk FUN_0c095462 (state 12 slot); switch on byte 10
+0c079386	pl_gunrock_state11_update	medium	entry 4 of table 0c3391d8 reached via thunk pl_state21_update (state 11 slot, indexed by char id); switch on byte 10
+0c079450	pl_gunrock_state12_update	medium	entry 4 of table 0c339204 reached via thunk pl_state22_update (state 12 slot); switch on byte 10
 0c07948c	pl_gunrock_state31_phase1	high	k=1 of the dispatcher of pl_gunrock_state31_update
 0c0794a8	pl_gunrock_state31_update	high	entry 4 of per-char state-31 update table 0xC339230
-0c0794c2	pl_gunrock_check_special_input	high	entry 4 of table 0c3393e0: three input patterns tested with FUN_0c0a28bc, returns 0,1,2 or 99 (none)
+0c0794c2	pl_gunrock_check_special_input	high	entry 4 of table 0c3393e0: three input patterns tested with pl_detect_special_input, returns 0,1,2 or 99 (none)
 0c07950e	pl_gunrock_special_move_dispatch	medium	entry 4 of table 0c339310; jumps through a per-char table indexed by byte 0x7209
 0c079856	pl_gunrock_special0_dispatch	medium	special-move table of gunrock (byte 0x7209 index 0); switch on byte 10 or jump through a phase table
 0c079ac2	pl_gunrock_special2_dispatch	medium	special-move table of gunrock (byte 0x7209 index 2); switch on byte 10 or jump through a phase table
 0c079cb2	pl_gunrock_ease_scale	medium	eases the body scale floats (+80/84/88, or part record scale) towards a target from a 2240-byte table
 0c079f68	pl_gunrock_step_scale_script	medium	steps five scale-script slots (+0x72bf/+0x72c4) calling pl_gunrock_ease_scale; called by Gunrock update functions
 0c07a188	pl_gunrock_start_motion_reset_slots	high	called by the Gunrock start-motion entries: clears the five scale-script slots at +0x72bc, pl_reset_scale, then pl_start_motion
-0c07a1e4	pl_gunrock_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c07a1e4	pl_gunrock_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c07ab86	pl_set_effect_at_frame	medium	if motion frame +719E == arg, writes effect flags +710A/+710B/+710C (owner) selected by kind 0..5; 67 callers
 0c07ac0c	pl_garuda_frame_hook	medium	entry of per-char table 0xC339070 (called through o+4) [char 5]
 0c07ac20	pl_garuda_attack_init	high	entry of per-char table 0xC339468 used by the attack state init (0xC0A1AC0) [char 5]
@@ -1228,7 +1228,7 @@
 0c07dbc4	pl_garuda_victim_phase8	high	k=8 of pl_garuda_victim_dispatch
 0c07dbf8	pl_garuda_victim_phase9	high	k=9 of pl_garuda_victim_dispatch
 0c07dcb2	pl_garuda_victim_dispatch	high	entry 5 of the per-char victim table (0xC339310 entries 10..19); 10 phases
-0c07dd0c	pl_garuda_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c07dd0c	pl_garuda_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c07e6f6	pl_garuda_cue_at_frame	medium	if motion frame (+0x719e) equals arg, selects one of 6 cue-byte writes (+0x710a/b/c, +0x71f1)
 0c07e774	pl_ayame_frame_hook	medium	entry of per-char table 0xC339070 (called through o+4) [char 6]
 0c07e782	pl_ayame_move00_init	medium	entry 0 of the char move-init table 0xC337374 (index = move slot +7238); starts the move motion
@@ -1258,7 +1258,7 @@
 0c07fcbe	pl_ayame_get_state28_action	medium	entry of per-char table 0xC3393E0 used by 0xC0A2C02 to choose the state 28 action (99 = none) [char 6]
 0c07fd0a	pl_ayame_special_move_dispatch	high	entry 6 of per-char table 0xC339310
 0c0805ce	pl_ayame_victim_dispatch	high	entry 6 of the per-char victim table (0xC339310 entries 10..19)
-0c080804	pl_ayame_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c080804	pl_ayame_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c080ff4	pl_rouge_frame_hook	medium	entry of per-char table 0xC339070 (called through o+4) [char 7]
 0c08105a	pl_rouge_attack_init	high	entry of per-char table 0xC339468 used by the attack state init (0xC0A1AC0) [char 7]
 0c0810a0	pl_rouge_move00_init	medium	entry 0 of the char move-init table 0xC337810 (index = move slot +7238); starts the move motion
@@ -1296,7 +1296,7 @@
 0c083792	pl_rouge_special_id2	high	entry 2 of the Rouge special-move table 0xC3378E4 (indexed by byte 0x7209)
 0c083b4a	pl_rouge_special_id3	high	entry 3 of the Rouge special-move table 0xC3378E4 (indexed by byte 0x7209)
 0c083c84	pl_rouge_victim_dispatch	high	entry 7 of the per-char victim table
-0c083ce0	pl_rouge_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c083ce0	pl_rouge_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c084168	pl_kraken_frame_hook	medium	entry of per-char table 0xC339070 (called through o+4) [char 8]
 0c08417c	pl_kraken_attack_init	high	entry of per-char table 0xC339468 used by the attack state init (0xC0A1AC0) [char 8]
 0c08425c	pl_kraken_move00_init	medium	entry 0 of the char move-init table 0xC337B18 (index = move slot +7238); starts the move motion
@@ -1335,7 +1335,7 @@
 0c0854e4	pl_kraken_attack_kind6_phase4	high	k=4 of the kind-6 dispatcher
 0c08552a	pl_kraken_attack_kind6_phase5	high	k=5 of the kind-6 dispatcher
 0c08556e	pl_kraken_attack_kind6_phase6	high	k=6 of the kind-6 dispatcher
-0c0856f8	pl_kraken_spawn_random_fx	medium	1/32 chance consumes a table entry else random 0..2, passed to fx_spawn_03d8b0; called from kind-3 handler
+0c0856f8	pl_kraken_spawn_random_fx	medium	1/32 chance consumes a table entry else random 0..2, passed to fx_spawn_kraken_splash; called from kind-3 handler
 0c085c22	pl_kraken_attack_kind5	high	jump target of attack kind 5 in pl_kraken_mode07_update; phases 0..4
 0c085d9c	pl_kraken_attack_kind3	high	jump target of attack kind 3 in pl_kraken_mode07_update; phases 0..3
 0c086636	pl_kraken_attack_kind78	high	jump target of attack kinds 7 and 8 in pl_kraken_mode07_update; phases 0..7
@@ -1358,7 +1358,7 @@
 0c08759a	pl_kraken_state31_phase0	high	k=0 of the dispatcher in pl_kraken_state31_update
 0c0875be	pl_kraken_state31_phase1	high	k=1 of the dispatcher in pl_kraken_state31_update
 0c0875de	pl_kraken_state31_update	high	entry of per-char table 0xC339230 used by state 31 update [char 8]
-0c087604	pl_kraken_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c087604	pl_kraken_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c087c34	pl_valgas_frame_hook	medium	entry of per-char table 0xC339070 (called through o+4) [char 9]
 0c087d60	pl_valgas_attack_init	high	entry of per-char table 0xC339468 used by the attack state init (0xC0A1AC0) [char 9]
 0c087e44	pl_valgas_move00_init	medium	entry 0 of the char move-init table 0xC337FF8 (index = move slot +7238); starts the move motion
@@ -1391,7 +1391,7 @@
 0c089de8	pl_valgas_special_id3	high	entry 3 of the Valgas special-move table 0xC33808C (indexed by byte 0x7209)
 0c089e96	pl_valgas_special_id4	high	entry 4 of the Valgas special-move table 0xC33808C (indexed by byte 0x7209)
 0c08a106	pl_valgas_victim_dispatch	high	entry 9 of the per-char victim table
-0c08a140	pl_valgas_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling FUN_0c0a37da(o,frame,sound) = play sound at frame
+0c08a140	pl_valgas_play_motion_sounds	high	switch on motion id (+71A4<<8|+71A5) calling pl_play_side_se_at_frame(o,frame,sound) = play sound at frame
 0c08a8aa	pl_rel_angle_to_linked	medium	angle of the linked object (+28) from this object (vec3_sub, atan of dx/dz, +0x8000 if dz<0) minus heading +48, as u16
 0c08c800	obj_run_phase_handler	medium	calls handler table 0xC3383B8 indexed by phase byte +0xA
 0c08caea	ai_reset_slot	high	memsets 36-byte AI slot of 0xC439E38 for player slot, marks idle (0x63)
@@ -1537,7 +1537,7 @@
 0c098884	pl_state28_sub2_update	medium	branch 2 of pl_state_dispatch_720a
 0c0989d0	pl_state28_sub3_update	medium	branch 3 and 4 of pl_state_dispatch_720a
 0c098b44	pl_state_dispatch_720a	medium	calls hitstop test then switch on +720A to sub-handlers
-0c098c82	sys_return_zero_098c82	medium	returns 0
+0c098c82	pl_setup_return_zero	medium	returns 0
 0c099372	pl_hitreact_12_update	high	entry 12 of the hit-reaction table 0xC338FF8 indexed by player byte +71DD
 0c0993e4	pl_init_player_record	high	initialises a player record (stride 0x72D0): links opponent, turn-order flags, clears state, then resets round
 0c099582	pl_reset_for_new_round	high	resets fighter for a new round: idle counters, partner link, state change
@@ -1549,7 +1549,7 @@
 0c09995e	obj_set_flag_40	medium	writes 1 to byte +0x40
 0c0999e8	pl_part_copy_pose_vectors	medium	callback of pl_for_each_part_slot (called from 099a1c): copies two bytes and two 12-byte vectors
 0c099a24	pl_reset_model_parts	medium	runs part reset steps (tint flag, part flags, scale) and copies side vector record
-0c099a84	sys_nop_099a84	medium	empty function
+0c099a84	pl_setup_noop	medium	empty function
 0c099a88	pl_clear_tint_flag	medium	clears bit 0x200 of +6
 0c099b60	pl_reset_pose	medium	clears rotation/offset fields and reloads +710A..C from the char/form table
 0c099c08	draw_set_euler_rotation	medium	rotates by 3 angles (nlRotateAZ/AY/AX) from a vec3
@@ -1574,7 +1574,7 @@
 0c09b68a	math_vec3_sub_scaled	medium	dst = (b-a)*f for 3 floats
 0c09b6ae	math_angle_delta16	high	signed difference of two 16-bit angles
 0c09b6d0	math_angle3_delta	high	math_angle_delta16 on 3 components
-0c09b700	sys_nop_09b700	medium	empty function (called three times by the following one)
+0c09b700	pl_motion_keys_noop	medium	empty function (called three times by the following one)
 0c09b7a4	pl_vib_start_preset	high	starts a controller vibration (pdVib*) for the player port from preset table
 0c09b8a8	pl_vib_start_custom	high	starts vibration with explicit parameters on port of player
 0c09b998	pl_vib_update	high	counts down +72B2/+72B3 timers and calls pdVibMxStop
@@ -1651,7 +1651,7 @@
 0c0a0aec	pl_enter_state_40	high	entry 40 of state-enter table 0xC339490 (called by pl_change_state)
 0c0a0b78	pl_enter_state_41	high	entry 41 of state-enter table 0xC339490 (called by pl_change_state)
 0c0a0c36	pl_enter_state_42	high	entry 42 of state-enter table 0xC339490 (called by pl_change_state)
-0c0a0c4c	pl_check_pickup_input	medium	nothing held, A pressed (2e4&4), d-pad held (2dc&0xf0), nearby-item test FUN_0c09cd32
+0c0a0c4c	pl_check_pickup_input	medium	nothing held, A pressed (2e4&4), d-pad held (2dc&0xf0), nearby-item test hit_find_contact_direction
 0c0a0ccc	pl_enter_state_09	high	entry 9 of state-enter table 0xC339490 (called by pl_change_state)
 0c0a0dd0	pl_enter_state_15	high	entry 15 of state-enter table 0xC339490 (called by pl_change_state)
 0c0a0eec	pl_enter_state_16_29	high	entry 16/29 of state-enter table 0xC339490 (called by pl_change_state)
@@ -1727,7 +1727,7 @@
 0c0a4544	menu_player_select_update_slots	medium	calls menu_player_select_slot_update for the players according to mode byte 0xC7F3071
 0c0a4724	menu_player_select_slot_update	medium	per-slot state machine on slot record 0xC7F2DF0+slot*0x78 using pad buttons
 0c0a4f28	menu_player_select_scene_update	medium	scene 2 of dispatch at 0c0d4dee; calls menu_player_select_init and res_switch_scene
-0c0a4f92	menu_check_start_button	medium	pad word & 8 (Start): sets flow phase 0x63 and calls FUN_0c0a43b8
+0c0a4f92	menu_check_start_button	medium	pad word & 8 (Start): sets flow phase 0x63 and calls menu_set_next_cpu_opponent
 0c0a4fc6	menu_check_start_any_pad	medium	Start (0x8) on pad 0 or pad at +0x24: sets flow phase 0x63
 0c0a5042	menu_find_cursor_task	medium	walks task list 0xC7E4084 for the task whose update fn is 0xC0A6CAE
 0c0a5056	menu_stage_select_spawn_ui	medium	spawns 4 UI tasks bound to the cursor task found by menu_find_cursor_task
@@ -1738,91 +1738,91 @@
 0c0a5b42	menu_vs_intro_step	medium	steps the VS screen: delay then bgm_play_vs after stopping bgm
 0c0a5bb6	menu_vs_announce_names	medium	at frames 0/40/80 calls snd_play_announcer for P1 name, VS, P2 name
 0c0a5d68	menu_stage_select_scene_update	medium	scene 3 of dispatch at 0c0d4dee; dispatches stage select steps
-0c0a5d96	ui_task_create	high	FUN_0c059132(5,1,1) layer-5 task, sets o[0]=1; used by all menu UI spawners
+0c0a5d96	ui_task_create	high	obj_create(5,1,1) layer-5 task, sets o[0]=1; used by all menu UI spawners
 0c0a5df8	menu_ui_spawn_00	medium	layer-5 task (obj_create 5,1,1,2) filled from constant records; precedes menu_ui_spawn_01
-0c0a5eba	menu_ui_spawn_01	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a5ef6
+0c0a5eba	menu_ui_spawn_01	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a5ef6
 0c0a5ef6	menu_ui_task_01	medium	update fn of menu_ui_spawn_01 (task state machine on o[8]/o[9])
-0c0a5f94	menu_ui_spawn_02	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a5fd0
+0c0a5f94	menu_ui_spawn_02	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a5fd0
 0c0a5fd0	menu_ui_task_02	medium	update fn of menu_ui_spawn_02 (task state machine on o[8]/o[9])
-0c0a60e4	menu_ui_spawn_03	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6120
+0c0a60e4	menu_ui_spawn_03	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6120
 0c0a6120	menu_ui_task_03	medium	update fn of menu_ui_spawn_03 (task state machine on o[8]/o[9])
-0c0a6244	menu_ui_spawn_04	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6280
+0c0a6244	menu_ui_spawn_04	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6280
 0c0a6280	menu_ui_task_04	medium	update fn of menu_ui_spawn_04 (task state machine on o[8]/o[9])
-0c0a6454	menu_ui_spawn_05	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6490
+0c0a6454	menu_ui_spawn_05	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6490
 0c0a6490	menu_ui_task_05	medium	update fn of menu_ui_spawn_05 (task state machine on o[8]/o[9])
-0c0a66b0	menu_ui_spawn_06	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a66ec
+0c0a66b0	menu_ui_spawn_06	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a66ec
 0c0a66ec	menu_ui_task_06	medium	update fn of menu_ui_spawn_06 (task state machine on o[8]/o[9])
 0c0a6980	menu_ui_task_07	medium	update fn of menu_ui_spawn_07 (task state machine on o[8]/o[9])
-0c0a6a7e	menu_ui_spawn_07	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6980
+0c0a6a7e	menu_ui_spawn_07	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6980
 0c0a6af8	menu_ui_task_07_spawner	medium	state machine timer; every fifth tick calls menu_ui_spawn_07, then destroys
-0c0a6c9a	menu_ui_spawn_08	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6cae
+0c0a6c9a	menu_ui_spawn_08	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6cae
 0c0a6cae	menu_ui_task_08	medium	update fn of menu_ui_spawn_08 (task state machine on o[8]/o[9])
-0c0a6f5e	menu_ui_spawn_09	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a6fa0
+0c0a6f5e	menu_ui_spawn_09	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a6fa0
 0c0a6fa0	menu_ui_task_09	medium	update fn of menu_ui_spawn_09 (task state machine on o[8]/o[9])
-0c0a7160	menu_ui_spawn_10	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a71c4
+0c0a7160	menu_ui_spawn_10	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a71c4
 0c0a71c4	menu_ui_task_10	medium	update fn of menu_ui_spawn_10 (task state machine on o[8]/o[9])
-0c0a73ca	menu_ui_spawn_11	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a73e2
+0c0a73ca	menu_ui_spawn_11	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a73e2
 0c0a73e2	menu_ui_task_11	medium	update fn of menu_ui_spawn_11 (task state machine on o[8]/o[9])
-0c0a7478	menu_ui_spawn_12	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a74b4
+0c0a7478	menu_ui_spawn_12	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a74b4
 0c0a74b4	menu_ui_task_12	medium	update fn of menu_ui_spawn_12 (task state machine on o[8]/o[9])
-0c0a751a	menu_ui_spawn_13	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a7546
+0c0a751a	menu_ui_spawn_13	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a7546
 0c0a7546	menu_ui_task_13	medium	update fn of menu_ui_spawn_13 (task state machine on o[8]/o[9])
-0c0a77aa	menu_ui_spawn_14	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a7a2e
+0c0a77aa	menu_ui_spawn_14	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a7a2e
 0c0a77ec	menu_ui_task_14_bind_models	medium	called from menu_ui_task_14; binds models with 0c06233a
 0c0a7a2e	menu_ui_task_14	medium	update fn of menu_ui_spawn_14 (task state machine on o[8]/o[9])
-0c0a7cec	menu_ui_spawn_15	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a7dfc
+0c0a7cec	menu_ui_spawn_15	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a7dfc
 0c0a7d28	menu_ui_task_15_bind_models	medium	called from menu_ui_task_15; binds models with 0c06233a
 0c0a7dfc	menu_ui_task_15	medium	update fn of menu_ui_spawn_15 (task state machine on o[8]/o[9])
-0c0a807c	menu_ui_spawn_16	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a80c4
+0c0a807c	menu_ui_spawn_16	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a80c4
 0c0a80c4	menu_ui_task_16	medium	update fn of menu_ui_spawn_16 (task state machine on o[8]/o[9])
-0c0a832a	menu_ui_spawn_17	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8388
+0c0a832a	menu_ui_spawn_17	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8388
 0c0a8388	menu_ui_task_17	medium	update fn of menu_ui_spawn_17 (task state machine on o[8]/o[9])
-0c0a84d4	menu_ui_spawn_18	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8510
+0c0a84d4	menu_ui_spawn_18	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8510
 0c0a8510	menu_ui_task_18	medium	update fn of menu_ui_spawn_18 (task state machine on o[8]/o[9])
-0c0a8600	menu_ui_spawn_19	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8660
+0c0a8600	menu_ui_spawn_19	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8660
 0c0a8660	menu_ui_task_19	medium	update fn of menu_ui_spawn_19 (task state machine on o[8]/o[9])
-0c0a889a	menu_ui_spawn_20	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a88d6
+0c0a889a	menu_ui_spawn_20	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a88d6
 0c0a88d6	menu_ui_task_20	medium	update fn of menu_ui_spawn_20 (task state machine on o[8]/o[9])
-0c0a8a66	menu_ui_spawn_21	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8a86
+0c0a8a66	menu_ui_spawn_21	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8a86
 0c0a8a86	menu_ui_task_21	medium	update fn of menu_ui_spawn_21 (task state machine on o[8]/o[9])
-0c0a8b78	menu_ui_spawn_22	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8bb4
+0c0a8b78	menu_ui_spawn_22	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8bb4
 0c0a8bb4	menu_ui_task_22	medium	update fn of menu_ui_spawn_22 (task state machine on o[8]/o[9])
-0c0a8d6c	menu_ui_spawn_23	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a8db2
+0c0a8d6c	menu_ui_spawn_23	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a8db2
 0c0a8db2	menu_ui_task_23	medium	update fn of menu_ui_spawn_23 (task state machine on o[8]/o[9])
 0c0a930c	menu_stage_select_spawn_marker	medium	allocates 5/1 object, copies template, sets callback; called by menu_stage_select_spawn_ui
 0c0a9352	menu_ui_setup_subobject	medium	binds model for n-th HUD sub-object and places it on screen
-0c0a9972	menu_ui_spawn_24	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a9aa4
+0c0a9972	menu_ui_spawn_24	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a9aa4
 0c0a99d0	menu_ui_task_24_bind_models	medium	called from menu_ui_task_24; binds models with 0c06233a
 0c0a9aa4	menu_ui_task_24	medium	update fn of menu_ui_spawn_24 (task state machine on o[8]/o[9])
-0c0a9d12	menu_ui_spawn_25	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0a9d9c
+0c0a9d12	menu_ui_spawn_25	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0a9d9c
 0c0a9d9c	menu_ui_task_25	medium	update fn of menu_ui_spawn_25 (task state machine on o[8]/o[9])
-0c0aa058	menu_ui_spawn_26	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa078
+0c0aa058	menu_ui_spawn_26	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa078
 0c0aa078	menu_ui_task_26	medium	update fn of menu_ui_spawn_26 (task state machine on o[8]/o[9])
-0c0aa266	menu_ui_spawn_27	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa286
+0c0aa266	menu_ui_spawn_27	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa286
 0c0aa286	menu_ui_task_27	medium	update fn of menu_ui_spawn_27 (task state machine on o[8]/o[9])
-0c0aa3aa	menu_ui_spawn_28	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa3c2
+0c0aa3aa	menu_ui_spawn_28	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa3c2
 0c0aa3c2	menu_ui_task_28	medium	update fn of menu_ui_spawn_28 (task state machine on o[8]/o[9])
-0c0aa464	menu_ui_spawn_29	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa484
+0c0aa464	menu_ui_spawn_29	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa484
 0c0aa484	menu_ui_task_29	medium	update fn of menu_ui_spawn_29 (task state machine on o[8]/o[9])
-0c0aa59c	menu_ui_spawn_30	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa5bc
+0c0aa59c	menu_ui_spawn_30	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa5bc
 0c0aa5bc	menu_ui_task_30	medium	update fn of menu_ui_spawn_30 (task state machine on o[8]/o[9])
-0c0aa69a	menu_ui_spawn_31	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aa6ba
+0c0aa69a	menu_ui_spawn_31	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aa6ba
 0c0aa6ba	menu_ui_task_31	medium	update fn of menu_ui_spawn_31 (task state machine on o[8]/o[9])
-0c0aa9f2	menu_ui_spawn_32	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0aac9c
+0c0aa9f2	menu_ui_spawn_32	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0aac9c
 0c0aaa38	menu_ui_task_32_layout	medium	lays out two sub-objects of menu_ui_task_32 on 640x480 screen
 0c0aac9c	menu_ui_task_32	medium	update fn of menu_ui_spawn_32 (task state machine on o[8]/o[9])
-0c0aade8	menu_ui_spawn_33	medium	creates a layer-6 UI task (FUN_0c059132) and installs update fn 0c0aae48
+0c0aade8	menu_ui_spawn_33	medium	creates a layer-6 UI task (obj_create) and installs update fn 0c0aae48
 0c0aae48	menu_ui_task_33	medium	update fn of menu_ui_spawn_33 (task state machine on o[8]/o[9])
-0c0ab130	menu_ui_spawn_34	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0ab25e
+0c0ab130	menu_ui_spawn_34	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0ab25e
 0c0ab176	menu_ui_task_34_bind_models	medium	called from menu_ui_task_34; binds models with 0c06233a
 0c0ab25e	menu_ui_task_34	medium	update fn of menu_ui_spawn_34 (task state machine on o[8]/o[9])
-0c0ab3c2	menu_ui_spawn_35	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0ab430
+0c0ab3c2	menu_ui_spawn_35	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0ab430
 0c0ab430	menu_ui_task_35	medium	update fn of menu_ui_spawn_35 (task state machine on o[8]/o[9])
-0c0ab5de	menu_ui_spawn_36	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0ab626
+0c0ab5de	menu_ui_spawn_36	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0ab626
 0c0ab626	menu_ui_task_36	medium	update fn of menu_ui_spawn_36 (task state machine on o[8]/o[9])
-0c0ab940	menu_ui_spawn_37	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0ab97c
+0c0ab940	menu_ui_spawn_37	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0ab97c
 0c0ab97c	menu_ui_task_37	medium	update fn of menu_ui_spawn_37 (task state machine on o[8]/o[9])
-0c0aba84	menu_ui_spawn_38	medium	creates a layer-5 UI task (FUN_0c059132) and installs update fn 0c0abaca
+0c0aba84	menu_ui_spawn_38	medium	creates a layer-5 UI task (obj_create) and installs update fn 0c0abaca
 0c0abaca	menu_ui_task_38	medium	update fn of menu_ui_spawn_38 (task state machine on o[8]/o[9])
 0c0abd20	stage_obj_load_layout_pos	medium	copies pos/rot from per-stage table tbl_350b60[stage*52].p24/p28[rec->k]
 0c0abe44	obj_set_mode_owner	medium	sets obj mode o[0x30D], resets step o[8]/o[9] and timers, sets owner o+0x1C from slot
@@ -1832,11 +1832,11 @@
 0c0ac6a2	obj_touched_by_slot	medium	returns obj[0x310+slot] != 0 (per-player contact flags)
 0c0ac780	obj_can_interact	medium	switch on interaction kind (0,1,2,5,6,7,9,10,11) returning whether obj accepts it for slot
 0c0ac7f0	stage_spawn_layout_objects	high	loops g_tab[stage] records (13 bytes) and calls the spawner of each record type (1,2,3,4,8,11,12,13,15)
-0c0aca24	stage_spawn_type03	high	case 3 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0acac8
+0c0aca24	stage_spawn_type03	high	case 3 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0acac8
 0c0acac8	stage_type03_update_nop	medium	empty update fn installed by stage_spawn_type03
 0c0acaf8	fx_spawn_burst_sprites	medium	creates a layer-5 object with 10 sprites (update fn 0c0acc54) mirrored by arg; called by stage_gimmick_27 update
 0c0acc54	fx_update_debris_10	medium	update fn of the 10-sprite burst spawned by 0c0acaf8 (sprite vel/gravity, 30 frames)
-0c0ace56	stage_obj_on_break	medium	called by stage object mode handlers when hit: flash (FUN_0c042eac), debris sprites, break sound
+0c0ace56	stage_obj_on_break	medium	called by stage object mode handlers when hit: flash (fx_spawn_with_params), debris sprites, break sound
 0c0aceac	fx_spawn_debris_sprites	medium	creates a layer-5 task with 5 sprites that fly outward (update fn 0c0acf90)
 0c0ad102	stage_obj_play_break_se	medium	calls snd_play_stage_obj_se with per-stage cue from table 0xC339DC0
 0c0ad15c	obj_update_distance_cull	medium	distance to point at 0xC7F2AB4 vs thresholds -> sets visible flag o[1] and blend o+0x5C
@@ -1851,7 +1851,7 @@
 0c0ade42	stage_type01_mode_03	medium	case 3 of the o[0x30D] switch in stage_type01_update
 0c0ade98	stage_type01_start_thrown_item	medium	starts thrown-item from owner: position, 180 degree turn, velocity from owner angle
 0c0ae034	stage_type01_update	medium	update fn installed by stage_spawn_type01 (entity o[4]=1)
-0c0ae09e	stage_spawn_type01	high	case 1 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0ae034
+0c0ae09e	stage_spawn_type01	high	case 1 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0ae034
 0c0ae1b4	obj_update_distance_cull_b	medium	same distance test as obj_update_distance_cull
 0c0ae288	stage_type02_mode_05_held	medium	case 5 of stage_type02_update; same holder logic as type 1
 0c0ae2fc	stage_type02_break_step	medium	step called from stage_type02_mode_18_held: counter, stage_obj_on_break, spawns effect above object
@@ -1859,12 +1859,12 @@
 0c0ae5a6	stage_type02_mode_03	medium	case 3 of stage_type02_update
 0c0ae5e2	stage_type02_start_thrown	medium	resets into thrown state: velocity from linked angle times 5, y raised by 200
 0c0ae72c	stage_type02_update	medium	update fn installed by stage_spawn_type02 (entity o[4]=2)
-0c0ae77c	stage_spawn_type02	high	case 2 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0ae72c
+0c0ae77c	stage_spawn_type02	high	case 2 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0ae72c
 0c0ae898	stage_type12_mode_02	medium	case 2 of stage_type12_update
 0c0ae8d4	stage_type12_update	medium	update fn installed by stage_spawn_type12 (entity o[4]=12)
-0c0ae8f0	stage_spawn_type12	high	case 12 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0ae8d4
+0c0ae8f0	stage_spawn_type12	high	case 12 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0ae8d4
 0c0ae9d4	stage_type08_update	medium	update fn installed by stage_spawn_type08 (entity o[4]=8)
-0c0ae9e4	stage_spawn_type08	high	case 8 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0ae9d4
+0c0ae9e4	stage_spawn_type08	high	case 8 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0ae9d4
 0c0aeab8	stage_gimmick_14_spawn	high	entry 14 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0aeb74	stage_gimmick_14_update	medium	update fn installed by stage_gimmick_14_spawn
 0c0aeca8	stage_spawn_gimmick_by_kind	high	tail-calls table 0xC33A09C[rec[7]] (spawner per gimmick kind)
@@ -1872,10 +1872,10 @@
 0c0aed66	stage_gimmick_03_04_update	medium	update fn installed by stage_gimmick_03_04_spawn
 0c0aed9c	stage_type11_scroll_uv	medium	iterates model vertices (mdl_vtx_*) shifting U/V by counter +EC / const; called from stage_type11_update
 0c0aee0c	stage_type11_update	medium	update fn installed by stage_spawn_type11 (entity o[4]=11)
-0c0aeee8	stage_spawn_type11	high	case 11 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0aee0c
+0c0aeee8	stage_spawn_type11	high	case 11 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0aee0c
 0c0af016	stage_type04_mode_19	medium	case 19 of stage_type04_update
 0c0af12c	stage_type04_update	medium	update fn installed by stage_spawn_type04 (entity o[4]=4)
-0c0af148	stage_spawn_type04	high	case 4 of stage_spawn_layout_objects; FUN_0c059132(layer 2) entity with update fn 0c0af12c
+0c0af148	stage_spawn_type04	high	case 4 of stage_spawn_layout_objects; obj_create(layer 2) entity with update fn 0c0af12c
 0c0af23c	stage_gimmick_05_spawn	high	entry 5 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0af2c4	stage_gimmick_05_update	medium	update fn installed by stage_gimmick_05_spawn
 0c0af2f4	stage_gimmick_06_spawn	high	entry 6 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
@@ -1887,7 +1887,7 @@
 0c0af89c	stage_gimmick_09_update	medium	update fn installed by stage_gimmick_09_spawn
 0c0b0150	stage_gimmick_11_spawn	high	entry 11 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b01ca	stage_gimmick_11_update	medium	update fn installed by stage_gimmick_11_spawn
-0c0b0324	stage_gimmick_11_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b03fe
+0c0b0324	stage_gimmick_11_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b03fe
 0c0b03fe	stage_gimmick_11_update_b	medium	update fn installed by stage_gimmick_11_spawn_b
 0c0b0710	stage_gimmick_15_spawn	high	entry 15 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b07f2	stage_gimmick_15_update	medium	update fn installed by stage_gimmick_15_spawn
@@ -1905,35 +1905,35 @@
 0c0b1a60	stage_gimmick_20_update	medium	update fn installed by stage_gimmick_20_spawn
 0c0b1b34	stage_gimmick_21_spawn	high	entry 21 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b1c24	stage_gimmick_21_update	medium	update fn installed by stage_gimmick_21_spawn
-0c0b1ca8	stage_gimmick_21_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b1d96
+0c0b1ca8	stage_gimmick_21_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b1d96
 0c0b1d96	stage_gimmick_21_update_b	medium	update fn installed by stage_gimmick_21_spawn_b
 0c0b1e50	stage_gimmick_22_spawn	high	entry 22 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b1efe	stage_gimmick_22_update	medium	update fn installed by stage_gimmick_22_spawn
-0c0b1f70	stage_gimmick_22_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b2044
+0c0b1f70	stage_gimmick_22_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b2044
 0c0b2044	stage_gimmick_22_update_b	medium	update fn installed by stage_gimmick_22_spawn_b
 0c0b217c	stage_gimmick_23_spawn	high	entry 23 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b2236	stage_gimmick_23_update	medium	update fn installed by stage_gimmick_23_spawn
-0c0b22ac	stage_gimmick_23_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b2374
+0c0b22ac	stage_gimmick_23_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b2374
 0c0b2374	stage_gimmick_23_update_b	medium	update fn installed by stage_gimmick_23_spawn_b
 0c0b2518	stage_gimmick_24_spawn	high	entry 24 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b25d2	stage_gimmick_24_update	medium	update fn installed by stage_gimmick_24_spawn
-0c0b2654	stage_gimmick_24_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b271c
+0c0b2654	stage_gimmick_24_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b271c
 0c0b271c	stage_gimmick_24_update_b	medium	update fn installed by stage_gimmick_24_spawn_b
 0c0b28a4	stage_gimmick_25_spawn	high	entry 25 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b295e	stage_gimmick_25_update	medium	update fn installed by stage_gimmick_25_spawn
-0c0b29dc	stage_gimmick_25_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b2ad4
+0c0b29dc	stage_gimmick_25_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b2ad4
 0c0b2ad4	stage_gimmick_25_update_b	medium	update fn installed by stage_gimmick_25_spawn_b
 0c0b2c50	stage_gimmick_26_spawn	high	entry 26 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b2cfe	stage_gimmick_26_update	medium	update fn installed by stage_gimmick_26_spawn
-0c0b2dc0	stage_gimmick_26_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b2f8e
+0c0b2dc0	stage_gimmick_26_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b2f8e
 0c0b2f8e	stage_gimmick_26_update_b	medium	update fn installed by stage_gimmick_26_spawn_b
 0c0b30c8	stage_gimmick_27_spawn	high	entry 27 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b32a2	stage_gimmick_27_update	medium	update fn installed by stage_gimmick_27_spawn
 0c0b33fc	stage_gimmick_28_spawn	high	entry 28 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b34ba	stage_gimmick_28_update	medium	update fn installed by stage_gimmick_28_spawn
-0c0b3524	stage_gimmick_28_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b36fc
+0c0b3524	stage_gimmick_28_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b36fc
 0c0b36fc	stage_gimmick_28_update_b	medium	update fn installed by stage_gimmick_28_spawn_b
-0c0b38cc	stage_gimmick_28_spawn_c	medium	creates a further entity (FUN_0c059132) with update fn 0c0b39be
+0c0b38cc	stage_gimmick_28_spawn_c	medium	creates a further entity (obj_create) with update fn 0c0b39be
 0c0b39be	stage_gimmick_28_update_c	medium	update fn installed by stage_gimmick_28_spawn_c
 0c0b3b36	mdl_scroll_uv_by_speed	medium	iterates model vertices with mdl_vtx iterators adding speed +56 to UV pair
 0c0b3d30	stage_gimmick_29_spawn	high	entry 29 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
@@ -1952,7 +1952,7 @@
 0c0b4dc4	stage_gimmick_36_spawn	high	entry 36 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b4e8e	stage_gimmick_36_update	medium	update fn installed by stage_gimmick_36_spawn
 0c0b5180	stage_gimmick_36_update_b	medium	update fn installed by stage_gimmick_36_spawn_b
-0c0b51cc	stage_gimmick_36_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b5180
+0c0b51cc	stage_gimmick_36_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b5180
 0c0b5308	stage_gimmick_37_spawn	high	entry 37 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b53ce	stage_gimmick_37_update	medium	update fn installed by stage_gimmick_37_spawn
 0c0b5464	stage_gimmick_38_spawn	high	entry 38 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
@@ -1964,47 +1964,47 @@
 0c0b59be	stage_gimmick_40_update	medium	update fn installed by stage_gimmick_40_spawn
 0c0b5a5c	stage_gimmick_41_spawn	high	entry 41 of spawner table 0xC33A09C (called by stage_spawn_gimmick_by_kind)
 0c0b5afa	stage_gimmick_41_update	medium	update fn installed by stage_gimmick_41_spawn
-0c0b5b74	stage_gimmick_41_spawn_b	medium	creates a further entity (FUN_0c059132) with update fn 0c0b5c42
+0c0b5b74	stage_gimmick_41_spawn_b	medium	creates a further entity (obj_create) with update fn 0c0b5c42
 0c0b5c42	stage_gimmick_41_update_b	medium	update fn installed by stage_gimmick_41_spawn_b
-0c0b5d60	fx_spawn_01	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b5e60
+0c0b5d60	fx_spawn_01	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b5e60
 0c0b5e60	fx_update_01	medium	update fn of fx_spawn_01 (state machine on o[8]); ends with the object destroy call
-0c0b5f78	fx_spawn_02	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b605c
+0c0b5f78	fx_spawn_02	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b605c
 0c0b605c	fx_update_02	medium	update fn of fx_spawn_02 (state machine on o[8]); ends with the object destroy call
-0c0b6368	fx_spawn_03	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b6438
+0c0b6368	fx_spawn_03	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b6438
 0c0b6438	fx_update_03	medium	update fn of fx_spawn_03 (state machine on o[8]); ends with the object destroy call
 0c0b6568	fx_spawn_heading_shot	medium	projectile with heading cos/sin speed 30, handler 0c0b6702
 0c0b6702	fx_update_heading_shot	medium	handler installed by fx_spawn_heading_shot
-0c0b68b4	fx_spawn_04	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b698e
+0c0b68b4	fx_spawn_04	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b698e
 0c0b698e	fx_update_04	medium	update fn of fx_spawn_04 (state machine on o[8]); ends with the object destroy call
 0c0b6a9c	fx_spawn_thrown_item_kind	medium	thrown item kind 0..3 with random phase child effect; called by stage gimmicks 14,41, type04
-0c0b6dcc	fx_spawn_05	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b6eae
+0c0b6dcc	fx_spawn_05	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b6eae
 0c0b6eae	fx_update_05	medium	update fn of fx_spawn_05 (state machine on o[8]); ends with the object destroy call
-0c0b6f5c	fx_spawn_06	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b6fd8
+0c0b6f5c	fx_spawn_06	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b6fd8
 0c0b6fd8	fx_update_06	medium	update fn of fx_spawn_06 (state machine on o[8]); ends with the object destroy call
 0c0b7094	fx_calc_orbit_position	medium	moves object to orbit point around p using cos/sin of p angle, radius scaled by step; called by fx_spawn_06/fx_update_06
-0c0b7150	fx_spawn_07	medium	creates a layer-2 object (FUN_0c059132) and installs update fn 0c0b7250
+0c0b7150	fx_spawn_07	medium	creates a layer-2 object (obj_create) and installs update fn 0c0b7250
 0c0b7250	fx_update_07	medium	update fn of fx_spawn_07 (state machine on o[8]); ends with the object destroy call
 0c0b7368	fx_spawn_falcon_shot	medium	spawns thrown projectile type 0..3 with update fn 0c0b7590; only caller is in Falcon's code range
 0c0b7590	fx_update_falcon_shot	medium	update fn installed by fx_spawn_falcon_shot
-0c0b7b88	fx_spawn_08	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b8430
+0c0b7b88	fx_spawn_08	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b8430
 0c0b8430	fx_update_08	medium	update fn of fx_spawn_08 (state machine on o[8]); ends with the object destroy call
-0c0b8460	fx_spawn_09	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b8604
+0c0b8460	fx_spawn_09	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b8604
 0c0b8604	fx_update_09	medium	update fn of fx_spawn_09 (state machine on o[8]); ends with the object destroy call
-0c0b87b0	fx_spawn_10	medium	creates a layer-5 object (FUN_0c059132) and installs update fn 0c0b888c
+0c0b87b0	fx_spawn_10	medium	creates a layer-5 object (obj_create) and installs update fn 0c0b888c
 0c0b888c	fx_update_10	medium	update fn of fx_spawn_10 (state machine on o[8]); ends with the object destroy call
-0c0b8968	fx_spawn_11	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b8b00
+0c0b8968	fx_spawn_11	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b8b00
 0c0b8b00	fx_update_11	medium	update fn of fx_spawn_11 (state machine on o[8]); ends with the object destroy call
 0c0b8ddc	fx_spawn_ryoma_spray	medium	spawns spray effect with sub-blocks; referenced from Ryoma's code range; update 0c0b8f9a
 0c0b8f9a	fx_update_ryoma_spray	medium	update fn installed by fx_spawn_ryoma_spray
-0c0b9288	fx_spawn_12	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b9430
+0c0b9288	fx_spawn_12	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b9430
 0c0b9430	fx_update_12	medium	update fn of fx_spawn_12 (state machine on o[8]); ends with the object destroy call
-0c0b9694	fx_spawn_13	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b9710
+0c0b9694	fx_spawn_13	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b9710
 0c0b9710	fx_update_13	medium	update fn of fx_spawn_13 (state machine on o[8]); ends with the object destroy call
-0c0b97c0	fx_spawn_14	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b989e
+0c0b97c0	fx_spawn_14	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b989e
 0c0b989e	fx_update_14	medium	update fn of fx_spawn_14 (state machine on o[8]); ends with the object destroy call
-0c0b9b0c	fx_spawn_15	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0b9c54
+0c0b9b0c	fx_spawn_15	medium	creates a layer-1 object (obj_create) and installs update fn 0c0b9c54
 0c0b9c54	fx_update_15	medium	update fn of fx_spawn_15 (state machine on o[8]); ends with the object destroy call
-0c0b9ee0	fx_spawn_16	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0ba090
+0c0b9ee0	fx_spawn_16	medium	creates a layer-1 object (obj_create) and installs update fn 0c0ba090
 0c0ba090	fx_update_16	medium	update fn of fx_spawn_16 (state machine on o[8]); ends with the object destroy call
 0c0bb2e8	fx_spawn_jack_projectile	medium	projectile with three trail particles, callback 0c0bb4f2; referenced from Jack's attack state
 0c0bb4f2	fx_update_jack_projectile	medium	update fn installed by fx_spawn_jack_projectile
@@ -2012,15 +2012,15 @@
 0c0bbd02	fx_update_jack_projectile_alt	medium	update fn installed by fx_spawn_jack_projectile_alt
 0c0bc1ec	fx_spawn_gunrock_spark	medium	spawns hit-spark slot aimed at other player; called from pl_gunrock_attack_state_update; update 0c0bc3da
 0c0bc3da	fx_update_gunrock_spark	medium	update fn of fx_spawn_gunrock_spark; spawns fx 17/20 and plays char voice
-0c0bc690	fx_spawn_17	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0bcb44
+0c0bc690	fx_spawn_17	medium	creates a layer-1 object (obj_create) and installs update fn 0c0bcb44
 0c0bcb44	fx_update_17	medium	update fn of fx_spawn_17 (state machine on o[8]); ends with the object destroy call
-0c0bcc64	fx_spawn_18	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0bcd5a
+0c0bcc64	fx_spawn_18	medium	creates a layer-1 object (obj_create) and installs update fn 0c0bcd5a
 0c0bcd5a	fx_update_18	medium	update fn of fx_spawn_18 (state machine on o[8]); ends with the object destroy call
-0c0bce68	fx_spawn_19	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0bcfbc
+0c0bce68	fx_spawn_19	medium	creates a layer-1 object (obj_create) and installs update fn 0c0bcfbc
 0c0bcfbc	fx_update_19	medium	update fn of fx_spawn_19 (state machine on o[8]); ends with the object destroy call
 0c0bd078	fx_spawn_random_burst_sprites	medium	burst task with ten random-velocity sub-objects, handler 0c0bd40c
 0c0bd40c	fx_update_burst_sprites	medium	handler installed by fx_spawn_burst_sprites
-0c0bd4fc	fx_spawn_20	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0bd5ae
+0c0bd4fc	fx_spawn_20	medium	creates a layer-1 object (obj_create) and installs update fn 0c0bd5ae
 0c0bd5ae	fx_update_20	medium	update fn of fx_spawn_20 (state machine on o[8]); ends with the object destroy call
 0c0bda68	fx_spawn_garuda_fan_shot	medium	three-way fan (angle +0,+30,-30 degrees) projectile referenced from Garuda range; update 0c0bdc20
 0c0bdc20	fx_update_garuda_fan_shot	medium	update fn installed by fx_spawn_garuda_fan_shot
@@ -2028,34 +2028,34 @@
 0c0be25c	fx_update_garuda_debris	medium	update fn installed by fx_spawn_garuda_debris
 0c0be448	fx_spawn_state11_aura	medium	layer-1 object bound to player; update fn 0c0be5a4
 0c0be5a4	fx_update_state11_aura	medium	dies (step=-1) unless owner o[0x71BA]==11; scales/rotates child sprite and fades it
-0c0be698	fx_spawn_21	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0be74a
+0c0be698	fx_spawn_21	medium	creates a layer-1 object (obj_create) and installs update fn 0c0be74a
 0c0be74a	fx_update_21	medium	update fn of fx_spawn_21 (state machine on o[8]); ends with the object destroy call
 0c0be7dc	fx_spawn_four_particle_trail	medium	four-particle trail effect at shooter; pool-referenced from 0c0bf046
 0c0c08a4	fx_spawn_state11_pulse	medium	called by pl_ayame_state11_update; creates layer-1 object with update fn 0c0c0a64
 0c0c0a64	fx_update_state11_pulse	medium	update fn of 0c0c08a4: waits for owner, breathes scale, spins two child objects
-0c0c0c70	fx_spawn_22	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c0e3c
+0c0c0c70	fx_spawn_22	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c0e3c
 0c0c0e3c	fx_update_22	medium	update fn of fx_spawn_22 (state machine on o[8]); ends with the object destroy call
-0c0c0f44	fx_spawn_23	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c1186
+0c0c0f44	fx_spawn_23	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c1186
 0c0c10f0	fx23_outside_arena_bounds	medium	only caller fx_update_23; compares x/y/z with +-950/1600 limits (stage 10 uses larger box)
 0c0c1186	fx_update_23	medium	update fn of fx_spawn_23 (state machine on o[8]); ends with the object destroy call
-0c0c18ec	fx_spawn_24	medium	creates a layer-5 object (FUN_0c059132) and installs update fn 0c0c19fa
+0c0c18ec	fx_spawn_24	medium	creates a layer-5 object (obj_create) and installs update fn 0c0c19fa
 0c0c19fa	fx_update_24	medium	update fn of fx_spawn_24 (state machine on o[8]); ends with the object destroy call
-0c0c1b64	fx_spawn_25	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c1d94
+0c0c1b64	fx_spawn_25	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c1d94
 0c0c1d0c	fx25_spawn_burst10	high	loops 10 times over fx_spawn_25 and staggers the age field by index*5
 0c0c1d94	fx_update_25	medium	update fn of fx_spawn_25 (state machine on o[8]); ends with the object destroy call
 0c0c2140	fx_update_26	medium	update fn of fx_spawn_26 (state machine on o[8]); ends with the object destroy call
-0c0c2342	fx_spawn_26	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c2140
-0c0c2432	fx_spawn_27	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c252e
+0c0c2342	fx_spawn_26	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c2140
+0c0c2432	fx_spawn_27	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c252e
 0c0c252e	fx_update_27	medium	update fn of fx_spawn_27 (state machine on o[8]); ends with the object destroy call
 0c0c269c	fx_update_28	medium	update fn of fx_spawn_28 (state machine on o[8]); ends with the object destroy call
-0c0c2934	fx_spawn_28	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c269c
-0c0c2a20	fx_spawn_29	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c2c6a
+0c0c2934	fx_spawn_28	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c269c
+0c0c2a20	fx_spawn_29	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c2c6a
 0c0c2bd8	fx29_spawn_burst8	high	loops 8 times over fx_spawn_29 with the same owner
 0c0c2c06	fx29_advance_kid_frame	medium	fx_update_29 helper; counts down and cycles a 6-frame kid sprite id
 0c0c2c6a	fx_update_29	medium	update fn of fx_spawn_29 (state machine on o[8]); ends with the object destroy call
-0c0c2e5c	fx_spawn_30	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c2f50
+0c0c2e5c	fx_spawn_30	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c2f50
 0c0c2f50	fx_update_30	medium	update fn of fx_spawn_30 (state machine on o[8]); ends with the object destroy call
-0c0c3268	fx_spawn_31	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c4c48
+0c0c3268	fx_spawn_31	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c4c48
 0c0c3500	fx31_spin_kid_angles	medium	adds 0x16C and 0x71C to two 16-bit angles of the kid at +0x2E0
 0c0c3544	fx31_orbit_idle	medium	fx_update_31 mode 0 helper: eases position to a rotating offset around the owner
 0c0c3668	fx31_orbit_attack	medium	same blend as orbit_idle, called from the mode 1 handler
@@ -2074,14 +2074,14 @@
 0c0c4afa	fx31_mode_two	medium	mode 2 handler called from fx_update_31 after fx31_spin_kid_angles
 0c0c4b82	fx31_mode_three	medium	mode 3 handler; selects follow_phase_a/circle/phase_b by byte +11
 0c0c4c48	fx_update_31	medium	update fn of fx_spawn_31 (state machine on o[8]); ends with the object destroy call
-0c0c4d14	fx_spawn_32	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c4e28
+0c0c4d14	fx_spawn_32	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c4e28
 0c0c4e28	fx_update_32	medium	update fn of fx_spawn_32 (state machine on o[8]); ends with the object destroy call
-0c0c4fbe	fx_spawn_33	medium	creates a layer-5 object (FUN_0c059132) and installs update fn 0c0c5140
+0c0c4fbe	fx_spawn_33	medium	creates a layer-5 object (obj_create) and installs update fn 0c0c5140
 0c0c5140	fx_update_33	medium	update fn of fx_spawn_33 (state machine on o[8]); ends with the object destroy call
-0c0c6658	fx_spawn_34	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c6a88
+0c0c6658	fx_spawn_34	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c6a88
 0c0c67c4	obj_integrate_motion	high	pos(+32) += vel(+56); vel += accel(+68)
 0c0c6a88	fx_update_34	medium	update fn of fx_spawn_34 (state machine on o[8]); ends with the object destroy call
-0c0c6e6c	fx_spawn_35	medium	creates a layer-1 object (FUN_0c059132) and installs update fn 0c0c719c
+0c0c6e6c	fx_spawn_35	medium	creates a layer-1 object (obj_create) and installs update fn 0c0c719c
 0c0c707e	fx35_calc_angles_to_point	medium	only caller fx_update_35; two angles from eye position to a point via atan and sqrt
 0c0c719c	fx_update_35	medium	update fn of fx_spawn_35 (state machine on o[8]); ends with the object destroy call
 0c0c74bc	fx_homing_shell_create	medium	alloc object, sets update callback fn at +16 to fx_homing_shell_update, two child sprites

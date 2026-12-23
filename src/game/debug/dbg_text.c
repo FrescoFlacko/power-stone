@@ -1,6 +1,6 @@
 /* debug text print entry dbg_print_at plus player part pointer helpers (0c0ccefc-0c0cdac0) */
 
-int FUN_0c0ccfba(int a4, int a5, int a6, int a7);
+int math_clamp_angle16(int a4, int a5, int a6, int a7);
 int dbg_set_cursor_cell(int, int);
 int dbg_print_string(int, int, int, int);
 int math_mat_get_translate(int, int);
@@ -18,7 +18,7 @@ int thunk_math_mat_get_translate(int a4, int a5)
     return math_mat_get_translate(a4, a5);
 }
 
-int FUN_0c0ccf38(int a4, int a5, int a6)
+int pl_get_part_by_type(int a4, int a5, int a6)
 {
     if ((short)a5 != 0) {
         if ((short)a5 != 1) {
@@ -27,14 +27,22 @@ int FUN_0c0ccf38(int a4, int a5, int a6)
                     if ((short)a5 != 4) {
                         return 0x0;
                     }
-                    return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) + (0x6340 + a4)) + (short)((short)a6 * (short)0xB0));
+                    return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) +
+                             (0x6340 + a4)) +
+                            (short)((short)a6 * (short)0xB0));
                 }
-                return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) + (0x5580 + a4)) + (short)((short)a6 * (short)0xB0));
+                return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) +
+                         (0x5580 + a4)) +
+                        (short)((short)a6 * (short)0xB0));
             }
-            return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) + (0x47C0 + a4)) + (short)((short)a6 * (short)0xB0));
+            return (
+                ((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x6E0) + (0x47C0 + a4)) +
+                (short)((short)a6 * (short)0xB0));
         }
-        return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x14A0) + (0x1E80 + a4)) + (short)((short)a6 * (short)0xB0));
+        return (
+            ((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0x14A0) + (0x1E80 + a4)) +
+            (short)((short)a6 * (short)0xB0));
     }
-    return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) + (short)((short)a6 * (short)0xB0));
+    return (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) +
+            (short)((short)a6 * (short)0xB0));
 }
-

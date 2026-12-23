@@ -1,0 +1,34 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 20 new instructions from 0C0C69FE",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB4001E": "b50c",
+    "0CB571A4": "01"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 1 new instructions from 0C0C6A7A",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB4001E": "b50c",
+    "0CB571A4": "0168"
+   }
+  }
+ ]
+}

@@ -3,18 +3,26 @@
 /* named globals (symbols.txt) */
 extern char g_fxslots[];
 int fxslot_start(int, int, int, int, int, int, float);
-struct o0_uchar { unsigned char v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o4_float { char p[0x4]; float v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
 int fxslot_clear_all(void);
-int FUN_0c05f136(void);
-int FUN_0c05f20e(int, float, float);
+int gfx_fog_disable(void);
+int gfx_fog_set_ramp(int, float, float);
 int _slow_mvn(int);
 
-int FUN_0c05ef8c(int player_idx);
-int FUN_0c05f0b8(int a4);
+int fxslot_start_player_light(int player_idx);
+int fxslot_start_stage_light(int a4);
 
-int FUN_0c05ef8c(int player_idx)
+int fxslot_start_player_light(int player_idx)
 {
     signed char idx;
     signed char slot_ids[2];
@@ -35,8 +43,10 @@ int FUN_0c05ef8c(int player_idx)
         return 1;
     }
     if (val == -2) {
-        fxslot_start(slot_ids[idx], 0x80, 3, 0, 0xC14D7D8,
-                     *(int *)(0xC336550 + 4 * *(signed char *)(0xC14D808 + *(signed char *)0xC7F3051)), 1.0f);
+        fxslot_start(
+            slot_ids[idx], 0x80, 3, 0, 0xC14D7D8,
+            *(int *)(0xC336550 + 4 * *(signed char *)(0xC14D808 + *(signed char *)0xC7F3051)),
+            1.0f);
     } else {
         fxslot_start(slot_ids[idx], 0x80, 3, 0, 0xC14D7D8, *(int *)(0xC336548 + 4 * val), 1.0f);
     }
@@ -44,7 +54,7 @@ int FUN_0c05ef8c(int player_idx)
     return 0;
 }
 
-int FUN_0c05f0b8(int a4)
+int fxslot_start_stage_light(int a4)
 {
     int stk[3];
     register int t0;
@@ -60,13 +70,15 @@ int FUN_0c05f0b8(int a4)
             t4 = (*(int *)0xC336510);
             *(int *)((int)stk + 4) = t4;
             *(int *)((int)stk + 0) = 0xC14D7D8;
-            fxslot_start(0x0, 0x80, (*(signed char *)((((t0 << 1) + 0xC14D837) + 0x1))), 0x0, 0xC14D7D8, t4, 1.0f);
+            fxslot_start(0x0, 0x80, (*(signed char *)((((t0 << 1) + 0xC14D837) + 0x1))), 0x0,
+                         0xC14D7D8, t4, 1.0f);
             (((struct o4_uchar *)g_fxslots)->v) = 0x1;
         } else {
             t8 = (*(int *)((0xC336510 + ((signed char)t2 << 2))));
             *(int *)((int)stk + 4) = t8;
             *(int *)((int)stk + 0) = 0xC14D7D8;
-            fxslot_start(0x0, 0x80, (*(signed char *)((((t0 << 1) + 0xC14D837) + 0x1))), 0x0, 0xC14D7D8, t8, 1.0f);
+            fxslot_start(0x0, 0x80, (*(signed char *)((((t0 << 1) + 0xC14D837) + 0x1))), 0x0,
+                         0xC14D7D8, t8, 1.0f);
         }
     } else {
         (((struct o0_uchar *)g_fxslots)->v) = 0x0;
@@ -75,7 +87,7 @@ int FUN_0c05f0b8(int a4)
     return 0x7C;
 }
 
-int FUN_0c05f2d4(int a4, int a5)
+int fxslot_setup_scene_lights(int a4, int a5)
 {
     int stk[8];
     register int t5;
@@ -106,9 +118,9 @@ int FUN_0c05f2d4(int a4, int a5)
                 *(int *)((int)stk + 8) = 0xC14D7D8;
                 fxslot_start(0x0, 0x80, 0x3, 0x0, 0xC14D7D8, t8, 1.0f);
                 *(unsigned char *)0xC7F323C = 0x1;
-                FUN_0c05ef8c(0x0);
+                fxslot_start_player_light(0x0);
                 (((struct o4_uchar *)0xC7F32C8)->v) = 0x1;
-                FUN_0c05ef8c(0x1);
+                fxslot_start_player_light(0x1);
                 (((struct o4_uchar *)0xC7F3358)->v) = 0x1;
                 *(unsigned char *)0xC7F33E8 = 0x0;
                 *(unsigned char *)0xC7F3478 = 0x0;
@@ -134,11 +146,11 @@ int FUN_0c05f2d4(int a4, int a5)
             *(int *)((int)stk + 0) = 0xC14D7D8;
             fxslot_start(0x5, 0x80, 0x3, 0x0, 0xC14D7D8, t22, 1.0f);
             *(unsigned char *)0xC7F350C = 0x1;
-            t58 = (FUN_0c05f136());
+            t58 = (gfx_fog_disable());
         } else {
-            FUN_0c05f0b8((*(signed char *)(((int)stk + 20))));
-            FUN_0c05ef8c(0x0);
-            FUN_0c05ef8c(0x1);
+            fxslot_start_stage_light((*(signed char *)(((int)stk + 20))));
+            fxslot_start_player_light(0x0);
+            fxslot_start_player_light(0x1);
             *(unsigned char *)0xC7F33E8 = 0x0;
             *(unsigned char *)0xC7F3478 = 0x0;
             *(unsigned char *)0xC7F3598 = 0x0;
@@ -149,10 +161,15 @@ int FUN_0c05f2d4(int a4, int a5)
             fxslot_start(0x5, 0x80, 0x3, 0x0, 0xC14D7D8, t33, 1.0f);
             *(unsigned char *)0xC7F350C = 0x1;
             t35 = *(signed char *)(((int)stk + 20));
-            if (!(0.0f > (*(float *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x0))))) {
-                t58 = (FUN_0c05f20e((*(int *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x8))), (*(float *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x0))), ((((struct o4_float *)(((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894)))->v))));
+            if (!(0.0f >
+                  (*(float *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x0))))) {
+                t58 = (gfx_fog_set_ramp(
+                    (*(int *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x8))),
+                    (*(float *)((((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894) + 0x0))),
+                    ((((struct o4_float *)(((unsigned char)(((t35 << 1) + t35) << 2) + 0xC14D894)))
+                          ->v))));
             } else {
-                t58 = (FUN_0c05f136());
+                t58 = (gfx_fog_disable());
             }
         }
     } else {
@@ -172,7 +189,7 @@ int FUN_0c05f2d4(int a4, int a5)
         *(int *)((int)stk + 0) = 0xC14D7D8;
         fxslot_start(0x5, 0x80, 0x3, 0x0, 0xC14D7D8, t55, 1.0f);
         *(unsigned char *)0xC7F350C = 0x1;
-        t58 = (FUN_0c05f136());
+        t58 = (gfx_fog_disable());
     }
     return t58;
 }

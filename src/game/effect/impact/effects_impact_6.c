@@ -2,7 +2,9 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct vec3f { float x, y, z; };
+struct vec3f {
+    float x, y, z;
+};
 char *obj_create(int, int, int, int);
 int math_rand_next(void);
 void obj_set_record(char *, int);

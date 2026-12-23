@@ -1,0 +1,32 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 25 new instructions from 0C0DD014",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7FCCA8": "cdcc4c3b"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "poke_arg": {
+      "r5": "cdcc4c3b0000803f0000803f"
+     }
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  }
+ ]
+}

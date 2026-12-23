@@ -3,6 +3,32 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 21 new instructions from 0C06126E",
+   "calls": [
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "FFFFFFFF"
+    },
+    {
+     "r0": "00000001"
+    },
+    {},
+    {
+     "poke_arg": {
+      "r6": "00000000"
+     }
+    }
+   ]
   }
  ],
  "holdout": [

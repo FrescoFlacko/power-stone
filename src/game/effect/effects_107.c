@@ -2,17 +2,32 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_capcom_logo[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o308_float { char p[0x308]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o308_float {
+    char p[0x308];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
 int memset(int, int, int);
 
-int fx_spawn_0457d0(void)
+int fx_spawn_capcom_logo_burst(void)
 {
     register int t0;
     register int t1;
@@ -35,14 +50,31 @@ int fx_spawn_0457d0(void)
         (((struct o54_float *)(t0))->v) = 1.0f;
         (((struct o50_float *)(t0))->v) = 1.0f;
         *(unsigned int *)((t0 + 0x1C)) = 0x0;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC14A678); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC14A678);
+        }
         t2 = 0x0;
         for (;;) {
             obj_part_set_model((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))), 0xC664A18, t2);
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x0)) = 0x0;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x2)) = 0xF;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x4)) = *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A69C)); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x10)) = *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A6D8)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x4)) =
+                    *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A69C));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x10)) =
+                    *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A6D8));
+            }
             t2 = (t2 + 0x1);
             if ((int)t2 >= (int)0x6) {
                 break;
@@ -53,8 +85,20 @@ int fx_spawn_0457d0(void)
             obj_part_set_model((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))), 0xC664A18, 0x3);
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x0)) = 0x0;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x2)) = 0xF;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x4)) = *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A69C)); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x10)) = *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A6D8)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x4)) =
+                    *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A69C));
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t2 << 2)) + 0x0))) + 0x10)) =
+                    *(struct mv3 *)(((signed char)(((t2 << 1) + t2) << 2) + 0xC14A6D8));
+            }
             t2 = (t2 + 0x1);
             if ((int)t2 >= (int)0x8) {
                 break;

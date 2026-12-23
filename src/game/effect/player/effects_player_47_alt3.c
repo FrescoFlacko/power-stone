@@ -15,9 +15,16 @@ void fx31_steer_toward_target(unsigned char *obj, int max_deg)
     int step;
     int diff;
 
-    thunk_math_mat_get_translate(other + 768 + (short)((signed char)other[0x71F1] * 3520) + 704, vec);
-    vec[0] = vec[0] + 50.0f * math_sin_angle16(*(int *)(players + (unsigned short)((1 - (signed char)obj[3]) * 0x72D0) + 48));
-    vec[2] = vec[2] + 50.0f * math_cos_angle16(*(int *)(players + (unsigned short)((1 - (signed char)obj[3]) * 0x72D0) + 48));
+    thunk_math_mat_get_translate(other + 768 + (short)((signed char)other[0x71F1] * 3520) + 704,
+                                 vec);
+    vec[0] =
+        vec[0] +
+        50.0f * math_sin_angle16(
+                    *(int *)(players + (unsigned short)((1 - (signed char)obj[3]) * 0x72D0) + 48));
+    vec[2] =
+        vec[2] +
+        50.0f * math_cos_angle16(
+                    *(int *)(players + (unsigned short)((1 - (signed char)obj[3]) * 0x72D0) + 48));
     vec[0] = vec[0] - *(float *)(obj + 32);
     vec[1] = vec[1] - *(float *)(obj + 36);
     vec[2] = vec[2] - *(float *)(obj + 40);

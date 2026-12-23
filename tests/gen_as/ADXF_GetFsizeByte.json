@@ -179,6 +179,12 @@
    "regs": {
     "r4": "0C800000"
    }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0F5822",
+   "regs": {
+    "r4": "00000000"
+   }
   }
  ],
  "holdout": [

@@ -1,52 +1,163 @@
 /* Straight-line functions with calls and guards (batch gen_cj): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_short { short v; };
-struct o0_uchar { unsigned char v; };
-struct o0_uint { unsigned int v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o23_uchar { char p[0x23]; unsigned char v; };
-struct o24_uchar { char p[0x24]; unsigned char v; };
-struct o25_uchar { char p[0x25]; unsigned char v; };
-struct o26_uchar { char p[0x26]; unsigned char v; };
-struct o27_uchar { char p[0x27]; unsigned char v; };
-struct o28_uchar { char p[0x28]; unsigned char v; };
-struct o29_uchar { char p[0x29]; unsigned char v; };
-struct o2A_uchar { char p[0x2A]; unsigned char v; };
-struct o2B_uchar { char p[0x2B]; unsigned char v; };
-struct o2C_uchar { char p[0x2C]; unsigned char v; };
-struct o2D_uchar { char p[0x2D]; unsigned char v; };
-struct o2E_uchar { char p[0x2E]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2F_uchar { char p[0x2F]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o30_uchar { char p[0x30]; unsigned char v; };
-struct o31_uchar { char p[0x31]; unsigned char v; };
-struct o32_uchar { char p[0x32]; unsigned char v; };
-struct o4_short { char p[0x4]; short v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o5_uchar { char p[0x5]; unsigned char v; };
-struct o6C_float { char p[0x6C]; float v; };
-struct o70_float { char p[0x70]; float v; };
-struct o74_float { char p[0x74]; float v; };
-struct o8_uint { char p[0x8]; unsigned int v; };
-struct o9C_int { char p[0x9C]; int v; };
-struct oE_uchar { char p[0xE]; unsigned char v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF4_int { char p[0xF4]; int v; };
-int FUN_0c04a8ec(int, int);
-int FUN_0c0ac5c4(int);
-int FUN_0c0ac672(int);
-int FUN_0c0ce404(int, int, int, int);
-int FUN_0c0ce530(int, int, int, int);
-int FUN_0c0ce634(int, int, int);
-int FUN_0c0ce6b0(int, int, int);
-int FUN_0c0ce72c(int, int, int);
+struct o0_short {
+    short v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o0_uint {
+    unsigned int v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o23_uchar {
+    char p[0x23];
+    unsigned char v;
+};
+struct o24_uchar {
+    char p[0x24];
+    unsigned char v;
+};
+struct o25_uchar {
+    char p[0x25];
+    unsigned char v;
+};
+struct o26_uchar {
+    char p[0x26];
+    unsigned char v;
+};
+struct o27_uchar {
+    char p[0x27];
+    unsigned char v;
+};
+struct o28_uchar {
+    char p[0x28];
+    unsigned char v;
+};
+struct o29_uchar {
+    char p[0x29];
+    unsigned char v;
+};
+struct o2A_uchar {
+    char p[0x2A];
+    unsigned char v;
+};
+struct o2B_uchar {
+    char p[0x2B];
+    unsigned char v;
+};
+struct o2C_uchar {
+    char p[0x2C];
+    unsigned char v;
+};
+struct o2D_uchar {
+    char p[0x2D];
+    unsigned char v;
+};
+struct o2E_uchar {
+    char p[0x2E];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2F_uchar {
+    char p[0x2F];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o30_uchar {
+    char p[0x30];
+    unsigned char v;
+};
+struct o31_uchar {
+    char p[0x31];
+    unsigned char v;
+};
+struct o32_uchar {
+    char p[0x32];
+    unsigned char v;
+};
+struct o4_short {
+    char p[0x4];
+    short v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
+struct o5_uchar {
+    char p[0x5];
+    unsigned char v;
+};
+struct o6C_float {
+    char p[0x6C];
+    float v;
+};
+struct o70_float {
+    char p[0x70];
+    float v;
+};
+struct o74_float {
+    char p[0x74];
+    float v;
+};
+struct o8_uint {
+    char p[0x8];
+    unsigned int v;
+};
+struct o9C_int {
+    char p[0x9C];
+    int v;
+};
+struct oE_uchar {
+    char p[0xE];
+    unsigned char v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF4_int {
+    char p[0xF4];
+    int v;
+};
+int fx_spawn_stage_model_fade(int, int);
+int obj_find_contact_player(int);
+int obj_is_touching_kind2(int);
+int testmode_draw_string_list(int, int, int, int);
+int testmode_move_config_cursor(int, int, int, int);
+int testmode_draw_config_values_a(int, int, int);
+int testmode_draw_config_values_b(int, int, int);
+int testmode_draw_game_config_values(int, int, int);
 int math_vec3_accumulate(int, int);
 int cam_update_view_matrices(void);
 int dbg_print_at(int, float, float);
@@ -66,14 +177,14 @@ int testmode_check_exit_combo(void);
 int testmode_draw_text_table(int, int);
 int testmode_draw_title_and_footer(int);
 int testmode_move_cursor(int, int, int, int);
-int FUN_0c0cdd60(int a4, int a5, int a6, int a7);
-int FUN_0c0cdb70(float f4);
-int FUN_0c01565e(int a4, int a5, int a6);
-int FUN_0c077cc8(int a4, float f4);
-int FUN_0c0ad670(int a4);
-int FUN_0c0cdb34(float f4);
+int testmode_configuration_screen(int a4, int a5, int a6, int a7);
+int testmode_game_data_counters_screen(float f4);
+int testmode_ending_viewer_update(int a4, int a5, int a6);
+int pl_gunrock_mode08_09_shrink_arms(int a4, float f4);
+int stage_type01_thrown_flight(int a4);
+int testmode_dot_screen(float f4);
 
-int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
+int testmode_configuration_screen(int a4, int a5, int a6, int a7)
 {
     int stk[6];
     register int t0;
@@ -129,15 +240,19 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                             if ((unsigned char)t1 != 3) {
                             } else {
                                 t6 = *(signed char *)0xC4948A0;
-                                if (((int)(unsigned char)t6 >= 0) && ((int)(unsigned char)t6 <= (int)0x8)) {
+                                if (((int)(unsigned char)t6 >= 0) &&
+                                    ((int)(unsigned char)t6 <= (int)0x8)) {
                                     (((struct o2_uchar *)0xC7F31B4)->v) = 0x1;
-                                    (((struct o3_uchar *)0xC7F31B4)->v) = ((*(signed char *)0xC4948A0) + 0x1);
+                                    (((struct o3_uchar *)0xC7F31B4)->v) =
+                                        ((*(signed char *)0xC4948A0) + 0x1);
                                     (((struct o1_uchar *)0xC7F31B4)->v) = 0x0;
                                     (((struct o26_uchar *)0xC7F2EE5)->v) = 0x0;
                                 }
                                 t10 = *(signed char *)0xC4948A0;
-                                if (((int)(unsigned char)t10 >= (int)0x9) && ((int)(unsigned char)t10 <= (int)0x10)) {
-                                    (((struct o2_uchar *)0xC7F31B4)->v) = ((*(signed char *)0xC4948A0) + 0xF9);
+                                if (((int)(unsigned char)t10 >= (int)0x9) &&
+                                    ((int)(unsigned char)t10 <= (int)0x10)) {
+                                    (((struct o2_uchar *)0xC7F31B4)->v) =
+                                        ((*(signed char *)0xC4948A0) + 0xF9);
                                     (((struct o3_uchar *)0xC7F31B4)->v) = 0x1;
                                     (((struct o1_uchar *)0xC7F31B4)->v) = 0x0;
                                     (((struct o26_uchar *)0xC7F2EE5)->v) = 0x0;
@@ -171,7 +286,8 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                                 (((struct o30_uchar *)0xC7F2EE5)->v) = (*(signed char *)0xC4948AE);
                                 (((struct o31_uchar *)0xC7F2EE5)->v) = (*(signed char *)0xC4948AF);
                                 (((struct o32_uchar *)0xC7F2EE5)->v) = (*(signed char *)0xC4948B0);
-                                (((struct o2_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE7) + 0x1);
+                                (((struct o2_uchar *)0xC7F2EE5)->v) =
+                                    ((*(signed char *)0xC7F2EE7) + 0x1);
                                 (((struct o3_uchar *)0xC7F2EE5)->v) = 0x0;
                                 t38 = 0x0;
                             }
@@ -181,7 +297,8 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                         (((struct o3_uchar *)0xC7F2EE5)->v) = 0x0;
                         *(unsigned int *)(((int)stk + 0)) = 0xC4948A0;
                         t47 = *(signed char *)0xC4948A5;
-                        return memcpy((*(int *)(((int)stk + 0))), ((unsigned char)(((t47 << 2) + t47) << 2) + 0xC33F0EC), 0x14);
+                        return memcpy((*(int *)(((int)stk + 0))),
+                                      ((unsigned char)(((t47 << 2) + t47) << 2) + 0xC33F0EC), 0x14);
                     }
                     *(int *)((int)stk + 20) = 0xC7F2EE0;
                     *(int *)((int)stk + 16) = 0x0;
@@ -204,19 +321,22 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                             return t57;
                         }
                         testmode_draw_text_table(0xC33ED2C, 0x1);
-                        FUN_0c0ce404(0x4, 0x7, 0x8, 0xC33ECCC);
+                        testmode_draw_string_list(0x4, 0x7, 0x8, 0xC33ECCC);
                         testmode_move_cursor(0x2, 0x7, 0x8, 0x6);
-                        FUN_0c0ce72c(0x8, 0x8, 0x8);
+                        testmode_draw_game_config_values(0x8, 0x8, 0x8);
                         if ((unsigned char)(*(signed char *)0xC7F2EEA) != 7) {
                             t67 = *(signed char *)0xC7F2EEA;
                             *(unsigned char *)(((int)stk + 8)) = t67;
-                            testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 8))), 0xC33EF9A, (((unsigned char)t67 + 0xC4948A0) + 0xA));
+                            testmode_adjust_option_value(
+                                (unsigned char)(*(signed char *)(((int)stk + 8))), 0xC33EF9A,
+                                (((unsigned char)t67 + 0xC4948A0) + 0xA));
                         }
                         t72 = *(signed char *)0xC7F2EEA;
                         t80 = 0xC33ED34;
                         if (((unsigned char)t72 != 5) && ((unsigned char)t72 == 7)) {
                             if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                                (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                                (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                    ((*(signed char *)0xC7F2EE9) + 0x1);
                             }
                             t80 = 0xC33ED44;
                         }
@@ -224,19 +344,22 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                     }
                     (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
                     testmode_draw_text_table(0xC33ED2C, 0x1);
-                    FUN_0c0ce404(0x4, 0x7, 0x8, 0xC33ECCC);
+                    testmode_draw_string_list(0x4, 0x7, 0x8, 0xC33ECCC);
                     testmode_move_cursor(0x2, 0x7, 0x8, 0x6);
-                    FUN_0c0ce72c(0x8, 0x8, 0x8);
+                    testmode_draw_game_config_values(0x8, 0x8, 0x8);
                     if ((unsigned char)(*(signed char *)0xC7F2EEA) != 7) {
                         t87 = *(signed char *)0xC7F2EEA;
                         *(unsigned char *)(((int)stk + 8)) = t87;
-                        testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 8))), 0xC33EF9A, (((unsigned char)t87 + 0xC4948A0) + 0xA));
+                        testmode_adjust_option_value(
+                            (unsigned char)(*(signed char *)(((int)stk + 8))), 0xC33EF9A,
+                            (((unsigned char)t87 + 0xC4948A0) + 0xA));
                     }
                     t92 = *(signed char *)0xC7F2EEA;
                     t100 = 0xC33ED34;
                     if (((unsigned char)t92 != 5) && ((unsigned char)t92 == 7)) {
                         if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                            (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                            (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                ((*(signed char *)0xC7F2EE9) + 0x1);
                         }
                         t100 = 0xC33ED44;
                     }
@@ -259,13 +382,15 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                     }
                     if ((unsigned char)(*(signed char *)0xC4948A5) == 1) {
                         testmode_draw_text_table(0xC33ED24, 0x1);
-                        FUN_0c0ce404(0x4, 0x7, 0x9, 0xC33ECA8);
-                        FUN_0c0ce530(0x2, 0x7, 0x9, 0x6);
-                        FUN_0c0ce6b0(0x8, 0x8, 0x9);
+                        testmode_draw_string_list(0x4, 0x7, 0x9, 0xC33ECA8);
+                        testmode_move_config_cursor(0x2, 0x7, 0x9, 0x6);
+                        testmode_draw_config_values_b(0x8, 0x8, 0x9);
                         if ((unsigned char)(*(signed char *)0xC7F2EEA) != 8) {
                             t111 = *(signed char *)0xC7F2EEA;
                             *(unsigned char *)(((int)stk + 0)) = t111;
-                            testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF8A, ((unsigned char)t111 + 0xC4948A0));
+                            testmode_adjust_option_value(
+                                (unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF8A,
+                                ((unsigned char)t111 + 0xC4948A0));
                         }
                         t116 = *(signed char *)0xC7F2EEA;
                         if ((unsigned char)t116 != 0) {
@@ -273,8 +398,10 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                                 (((struct o28_uchar *)0xC4948A0)->v) = (*(signed char *)0xC4948A2);
                                 t159 = 0xC33ED34;
                             } else {
-                                if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                                    (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                                if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) !=
+                                    0) {
+                                    (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                        ((*(signed char *)0xC7F2EE9) + 0x1);
                                 }
                                 t159 = 0xC33ED44;
                             }
@@ -289,13 +416,15 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                         }
                     } else {
                         testmode_draw_text_table(0xC33ED24, 0x1);
-                        FUN_0c0ce404(0x4, 0x7, 0x8, 0xC33EC88);
-                        FUN_0c0ce530(0x2, 0x7, 0x8, 0x6);
-                        FUN_0c0ce634(0x8, 0x8, 0x8);
+                        testmode_draw_string_list(0x4, 0x7, 0x8, 0xC33EC88);
+                        testmode_move_config_cursor(0x2, 0x7, 0x8, 0x6);
+                        testmode_draw_config_values_a(0x8, 0x8, 0x8);
                         if ((unsigned char)(*(signed char *)0xC7F2EEA) != 7) {
                             t137 = *(signed char *)0xC7F2EEA;
                             *(unsigned char *)(((int)stk + 0)) = t137;
-                            testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF7C, ((unsigned char)t137 + 0xC4948A0));
+                            testmode_adjust_option_value(
+                                (unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF7C,
+                                ((unsigned char)t137 + 0xC4948A0));
                         }
                         t142 = *(signed char *)0xC7F2EEA;
                         if ((unsigned char)t142 != 0) {
@@ -303,8 +432,10 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                                 (((struct o28_uchar *)0xC4948A0)->v) = (*(signed char *)0xC4948A2);
                                 t159 = 0xC33ED34;
                             } else {
-                                if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                                    (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                                if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) !=
+                                    0) {
+                                    (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                        ((*(signed char *)0xC7F2EE9) + 0x1);
                                 }
                                 t159 = 0xC33ED44;
                             }
@@ -324,13 +455,15 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                 (((struct o28_uchar *)0xC4948A0)->v) = (*(signed char *)0xC4948A2);
                 if ((unsigned char)(*(signed char *)0xC4948A5) == 1) {
                     testmode_draw_text_table(0xC33ED24, 0x1);
-                    FUN_0c0ce404(0x4, 0x7, 0x9, 0xC33ECA8);
-                    FUN_0c0ce530(0x2, 0x7, 0x9, 0x6);
-                    FUN_0c0ce6b0(0x8, 0x8, 0x9);
+                    testmode_draw_string_list(0x4, 0x7, 0x9, 0xC33ECA8);
+                    testmode_move_config_cursor(0x2, 0x7, 0x9, 0x6);
+                    testmode_draw_config_values_b(0x8, 0x8, 0x9);
                     if ((unsigned char)(*(signed char *)0xC7F2EEA) != 8) {
                         t169 = *(signed char *)0xC7F2EEA;
                         *(unsigned char *)(((int)stk + 0)) = t169;
-                        testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF8A, ((unsigned char)t169 + 0xC4948A0));
+                        testmode_adjust_option_value(
+                            (unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF8A,
+                            ((unsigned char)t169 + 0xC4948A0));
                     }
                     t174 = *(signed char *)0xC7F2EEA;
                     if ((unsigned char)t174 != 0) {
@@ -339,7 +472,8 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                             t217 = 0xC33ED34;
                         } else {
                             if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                                (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                                (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                    ((*(signed char *)0xC7F2EE9) + 0x1);
                             }
                             t217 = 0xC33ED44;
                         }
@@ -354,13 +488,15 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                     }
                 } else {
                     testmode_draw_text_table(0xC33ED24, 0x1);
-                    FUN_0c0ce404(0x4, 0x7, 0x8, 0xC33EC88);
-                    FUN_0c0ce530(0x2, 0x7, 0x8, 0x6);
-                    FUN_0c0ce634(0x8, 0x8, 0x8);
+                    testmode_draw_string_list(0x4, 0x7, 0x8, 0xC33EC88);
+                    testmode_move_config_cursor(0x2, 0x7, 0x8, 0x6);
+                    testmode_draw_config_values_a(0x8, 0x8, 0x8);
                     if ((unsigned char)(*(signed char *)0xC7F2EEA) != 7) {
                         t195 = *(signed char *)0xC7F2EEA;
                         *(unsigned char *)(((int)stk + 0)) = t195;
-                        testmode_adjust_option_value((unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF7C, ((unsigned char)t195 + 0xC4948A0));
+                        testmode_adjust_option_value(
+                            (unsigned char)(*(signed char *)(((int)stk + 0))), 0xC33EF7C,
+                            ((unsigned char)t195 + 0xC4948A0));
                     }
                     t200 = *(signed char *)0xC7F2EEA;
                     if ((unsigned char)t200 != 0) {
@@ -369,7 +505,8 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                             t217 = 0xC33ED34;
                         } else {
                             if (((unsigned short)((((struct o4_short *)0xC361BF8)->v)) & 4) != 0) {
-                                (((struct o4_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE9) + 0x1);
+                                (((struct o4_uchar *)0xC7F2EE5)->v) =
+                                    ((*(signed char *)0xC7F2EE9) + 0x1);
                             }
                             t217 = 0xC33ED44;
                         }
@@ -397,7 +534,7 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
         }
         testmode_draw_text_table(0xC33ED14, 0x1);
         testmode_draw_text_table(0xC33ECF4, 0x1);
-        FUN_0c0ce404(0xA, 0x7, 0x4, 0xC33EC78);
+        testmode_draw_string_list(0xA, 0x7, 0x4, 0xC33EC78);
         testmode_move_cursor(0x8, 0x7, 0x4, 0x4);
         t225 = *(signed char *)0xC7F2EE8;
         if (((unsigned char)t225 != 0) && ((unsigned char)t225 != 1)) {
@@ -411,7 +548,10 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                 return testmode_draw_text_table(0xC33ECFC, 0x1);
             }
             t239 = (((struct o4_short *)0xC361BF8)->v);
-            if (((((unsigned short)t239 & 0x4) != 0) && (t240 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t240 & 2) != 0)) || (((0x2 & (unsigned short)t239) != 0) && (t241 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t241 & 0x4) != 0))) {
+            if (((((unsigned short)t239 & 0x4) != 0) &&
+                 (t240 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t240 & 2) != 0)) ||
+                (((0x2 & (unsigned short)t239) != 0) &&
+                 (t241 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t241 & 0x4) != 0))) {
                 (((struct o2_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE7) + 0x1);
                 (((struct o4_uchar *)0xC7F2EE5)->v) = 0x0;
             }
@@ -422,7 +562,7 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
         (((struct o2_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE7) + 0x1);
         testmode_draw_text_table(0xC33ED14, 0x1);
         testmode_draw_text_table(0xC33ECF4, 0x1);
-        FUN_0c0ce404(0xA, 0x7, 0x4, 0xC33EC78);
+        testmode_draw_string_list(0xA, 0x7, 0x4, 0xC33EC78);
         testmode_move_cursor(0x8, 0x7, 0x4, 0x4);
         t256 = *(signed char *)0xC7F2EE8;
         if (((unsigned char)t256 != 0) && ((unsigned char)t256 != 1)) {
@@ -436,7 +576,10 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
                 return testmode_draw_text_table(0xC33ECFC, 0x1);
             }
             t270 = (((struct o4_short *)0xC361BF8)->v);
-            if (((((unsigned short)t270 & 0x4) != 0) && (t271 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t271 & 2) != 0)) || (((0x2 & (unsigned short)t270) != 0) && (t272 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t272 & 0x4) != 0))) {
+            if (((((unsigned short)t270 & 0x4) != 0) &&
+                 (t271 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t271 & 2) != 0)) ||
+                (((0x2 & (unsigned short)t270) != 0) &&
+                 (t272 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t272 & 0x4) != 0))) {
                 (((struct o2_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE7) + 0x1);
                 (((struct o4_uchar *)0xC7F2EE5)->v) = 0x0;
             }
@@ -450,7 +593,7 @@ int FUN_0c0cdd60(int a4, int a5, int a6, int a7)
     return testmode_draw_text_table(0xC33ECFC, 0x1);
 }
 
-int FUN_0c0cdb70(float f4)
+int testmode_game_data_counters_screen(float f4)
 {
     register int t0;
     register int t1;
@@ -482,7 +625,8 @@ int FUN_0c0cdb70(float f4)
         }
     }
     t0 = *(short *)0xC361BFC;
-    if (((0x8 & (unsigned short)t0) != 0) && (((0x2 & (unsigned short)t0) != 0) && ((0x1 & (unsigned short)t0) != 0))) {
+    if (((0x8 & (unsigned short)t0) != 0) &&
+        (((0x2 & (unsigned short)t0) != 0) && ((0x1 & (unsigned short)t0) != 0))) {
         t0 = 0x0;
         t1 = 0x0;
         for (;;) {
@@ -537,7 +681,7 @@ int FUN_0c0cdb70(float f4)
     return testmode_check_exit_combo();
 }
 
-int FUN_0c01565e(int a4, int a5, int a6)
+int testmode_ending_viewer_update(int a4, int a5, int a6)
 {
     int stk[6];
     register int t0;
@@ -589,12 +733,14 @@ int FUN_0c01565e(int a4, int a5, int a6)
             dbg_set_cursor_cell(0x14, 0xC);
             if ((*(signed char *)0xC7F3081) == 10) {
                 *(int *)((int)stk + 4) = 0xC1169A0;
-                t21 = ((int (*)(int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0, 0xC1169A0);
+                t21 =
+                    ((int (*)(int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0, 0xC1169A0);
             } else {
                 t23 = (*(signed char *)0xC7F3081);
                 *(int *)((int)stk + 4) = t23;
                 *(int *)((int)stk + 0) = 0xC1169A8;
-                t24 = ((int (*)(int, int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0, 0xC1169A8, t23);
+                t24 = ((int (*)(int, int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0,
+                                                                            0xC1169A8, t23);
             }
             if (((unsigned short)(*(short *)0xC361BFC) & 4) != 0) {
                 *(unsigned char *)0xC7F2EE9 = ((*(signed char *)0xC7F2EE9) + 0x1);
@@ -638,7 +784,8 @@ int FUN_0c01565e(int a4, int a5, int a6)
             t57 = (*(signed char *)0xC7F3081);
             *(int *)((int)stk + 4) = t57;
             *(int *)((int)stk + 0) = 0xC1169A8;
-            t58 = ((int (*)(int, int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0, 0xC1169A8, t57);
+            t58 = ((int (*)(int, int, int, int, int, int))(dbg_printf))(0x0, 0x0, 0x0, 0x0,
+                                                                        0xC1169A8, t57);
         }
         if (((unsigned short)(*(short *)0xC361BFC) & 4) != 0) {
             *(unsigned char *)0xC7F2EE9 = ((*(signed char *)0xC7F2EE9) + 0x1);
@@ -650,7 +797,7 @@ int FUN_0c01565e(int a4, int a5, int a6)
     return ((int (*)(void))(0xC015884))();
 }
 
-int FUN_0c077cc8(int a4, float f4)
+int pl_gunrock_mode08_09_shrink_arms(int a4, float f4)
 {
     int t0;
     register int t1;
@@ -659,26 +806,39 @@ int FUN_0c077cc8(int a4, float f4)
 
     t1 = (((struct oEE_short *)(a4))->v);
     (((struct oEE_ushort *)(a4))->v) = (t1 + 0x1);
-    if (((int)(short)(t1 + 0x1) > (int)0x13) && (t0 = (((struct oEE_short *)(a4))->v), (int)t0 < (int)0x19)) {
+    if (((int)(short)(t1 + 0x1) > (int)0x13) &&
+        (t0 = (((struct oEE_short *)(a4))->v), (int)t0 < (int)0x19)) {
         u0 = *(float *)0xC077E00;
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v);
-        (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) = (u1 - u0);
+        u1 = (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))
+                  ->v);
+        (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) =
+            (u1 - u0);
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v);
-        (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) = (u1 - u0);
+        u1 = (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))
+                  ->v);
+        (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) =
+            (u1 - u0);
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v);
-        (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) = (u1 - u0);
+        u1 = (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))
+                  ->v);
+        (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x420)))->v) =
+            (u1 - u0);
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v);
-        (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) = (u1 - u0);
+        u1 = (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))
+                  ->v);
+        (((struct o6C_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) =
+            (u1 - u0);
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v);
-        (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) = (u1 - u0);
+        u1 = (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))
+                  ->v);
+        (((struct o70_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) =
+            (u1 - u0);
         t0 = *(signed char *)((a4 + 0x71F1));
-        u1 = (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v);
-        (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) = (u1 - u0);
+        u1 = (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))
+                  ->v);
+        (((struct o74_float *)((((short)((short)t0 * (short)0xDC0) + (0x300 + a4)) + 0x6E0)))->v) =
+            (u1 - u0);
     }
     t0 = pl_step_motion(a4);
     if ((signed char)t0 != 0) {
@@ -687,7 +847,7 @@ int FUN_0c077cc8(int a4, float f4)
     return pl_apply_motion_translation(a4);
 }
 
-int FUN_0c0ad670(int a4)
+int stage_type01_thrown_flight(int a4)
 {
     int t0;
     register int t1;
@@ -696,7 +856,9 @@ int FUN_0c0ad670(int a4)
     if ((*(signed char *)((a4 + 0x108))) != 0) {
         if ((unsigned char)(*(signed char *)((((((struct oF4_int *)(a4))->v)) + 0x0))) == 10) {
             t2 = pl_find_opponent_in_hit_list(a4);
-            if ((t2 != 0) && (t0 = *(signed char *)((t2 + 0x71A4)), t1 = *(signed char *)((t2 + 0x71A5)), ((t0 << 8) + (unsigned char)t1) == 0x2AE)) {
+            if ((t2 != 0) &&
+                (t0 = *(signed char *)((t2 + 0x71A4)), t1 = *(signed char *)((t2 + 0x71A5)),
+                 ((t0 << 8) + (unsigned char)t1) == 0x2AE)) {
                 t0 = 0x3;
                 t1 = (*(signed char *)((a4 + 0x3)));
             } else {
@@ -715,9 +877,9 @@ int FUN_0c0ad670(int a4)
         obj_set_mode_owner(a4, 0x2, (*(signed char *)((a4 + 0x3))));
     }
     if ((*(signed char *)((a4 + 0x2A8))) != 0) {
-        t0 = FUN_0c0ac5c4(a4);
+        t0 = obj_find_contact_player(a4);
         if (t0 == 0) {
-            t0 = FUN_0c0ac672(a4);
+            t0 = obj_is_touching_kind2(a4);
             if ((signed char)t0 == 0) {
                 return (obj_set_mode_owner(a4, 0x2, (*(signed char *)((a4 + 0x3)))));
             }
@@ -727,13 +889,13 @@ int FUN_0c0ad670(int a4)
     t0 = (((struct oEC_short *)(a4))->v);
     (((struct oEC_ushort *)(a4))->v) = (t0 + 0x1);
     if (((int)((int)(short)(t0 + 0x1) % (int)0x2)) != 0) {
-        FUN_0c04a8ec(a4, ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
+        fx_spawn_stage_model_fade(a4, ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
     }
     math_vec3_accumulate((a4 + 0x20), (a4 + 0x38));
     return math_vec3_accumulate((a4 + 0x38), (a4 + 0x44));
 }
 
-int FUN_0c0cdb34(float f4)
+int testmode_dot_screen(float f4)
 {
     testmode_draw_title_and_footer((*(int *)0xC33EC60));
     return testmode_check_exit_combo();

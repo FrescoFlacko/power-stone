@@ -3,18 +3,18 @@
    says it. */
 #include "game/ui/ui.h"
 
-#define FACE_LAYOUT ((float *)0x0C030048)         /* [0] z, [2] y, [3] left x, [8] right x */
-#define HIT_ZOOM ((float *)0x0C149414)            /* zoom of the count by pop-in step */
-#define HIT_MESSAGES ((char *)0x0C149290)         /* 12 bytes each: +4 width, +8 text */
+#define FACE_LAYOUT ((float *)0x0C030048) /* [0] z, [2] y, [3] left x, [8] right x */
+#define HIT_ZOOM ((float *)0x0C149414) /* zoom of the count by pop-in step */
+#define HIT_MESSAGES ((char *)0x0C149290) /* 12 bytes each: +4 width, +8 text */
 #define HIT_MESSAGES_B ((char *)0x0C1492F0)
-#define MSG_POS ((float *)0x0C030340)             /* [0] y, [6] x */
+#define MSG_POS ((float *)0x0C030340) /* [0] y, [6] x */
 #define FACE_ALT_FLAG (*(signed char *)0x0C7F2F08)
 
-typedef struct HudMessage {     /* a sliding text, built on the stack */
-    signed char side;           /* 0 slides in from the left, 1 from the right */
+typedef struct HudMessage { /* a sliding text, built on the stack */
+    signed char side; /* 0 slides in from the left, 1 from the right */
     signed char frames;
-    signed char t;              /* frames done */
-    signed char kind;           /* text style; 2 = wide */
+    signed char t; /* frames done */
+    signed char kind; /* text style; 2 = wide */
     float x, y;
     char *text;
     float width;
@@ -23,14 +23,17 @@ typedef struct HudMessage {     /* a sliding text, built on the stack */
 
 int sprintf(char *buf, const char *fmt, ...);
 extern char g_dbg_text_buf[];
-extern char g_hit_fmt_2d[], g_hit_text[], g_hit_fmt_d[];     /* "%2d", "HIT", "%d" */
-int FUN_0c0555c4(void);
+extern char g_hit_fmt_2d[], g_hit_text[], g_hit_fmt_d[]; /* "%2d", "HIT", "%d" */
+int game_is_battle_active(void);
 int snd_play_se_indexed(int voice);
 
 /* the two faces; Falcon (character 0) shows his other face while FACE_ALT_FLAG is set */
 void ui_draw_hud_faces(void)
 {
-    struct { int a, b; UiSprite s; } f;
+    struct {
+        int a, b;
+        UiSprite s;
+    } f;
     int alt;
 
     f.s.rot = 0;
@@ -46,7 +49,9 @@ void ui_draw_hud_faces(void)
         alt = 1;
     f.b = 0;
     f.a = 0;
-    ui_sprite_queue_add(&f.s, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[0].chara * 12)), 0, alt + 1, 0, 0);
+    ui_sprite_queue_add(
+        &f.s, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[0].chara * 12)), 0,
+        alt + 1, 0, 0);
     f.s.x = FACE_LAYOUT[8];
     f.s.alpha = g_hud_state.layout[4] * 1.0f;
     alt = 0;
@@ -54,7 +59,9 @@ void ui_draw_hud_faces(void)
         alt = 1;
     f.b = 0;
     f.a = 0;
-    ui_sprite_queue_add(&f.s, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[1].chara * 12)), 0, alt + 1, 0, 0);
+    ui_sprite_queue_add(
+        &f.s, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[1].chara * 12)), 0,
+        alt + 1, 0, 0);
 }
 
 /* draws a message sliding in: at t = 0 it is off the screen on its side, at t = frames at x */
@@ -127,7 +134,7 @@ void ui_hud_combo_message(int slot, int frames)
 }
 
 /* the rating of a finished combo: its hits minus 4, at most 12; 99 under 4 hits (no message) */
-int FUN_0c03027e(int slot)
+int ui_hit_counter_calc_rating(int slot)
 {
     HudHitCounter *h = (HudHitCounter *)((char *)g_hud_state.hit + (signed char)(slot * 24));
 
@@ -144,7 +151,7 @@ int FUN_0c03027e(int slot)
 }
 
 /* the voice of the rating, one set per side */
-void FUN_0c0302b6(int slot)
+void ui_hit_counter_play_voice(int slot)
 {
     HudHitCounter *h = (HudHitCounter *)((char *)g_hud_state.hit + (signed char)(slot * 24));
 
@@ -156,7 +163,7 @@ void FUN_0c0302b6(int slot)
         snd_play_se_indexed(h->rating / 2 + 33);
 }
 
-void FUN_0c0302fe(int slot, int frames)
+void ui_hit_counter_show_message(int slot, int frames)
 {
     HudHitCounter *h = (HudHitCounter *)((char *)g_hud_state.hit + (signed char)(slot * 24));
 
@@ -172,18 +179,18 @@ void ui_update_hit_counter(void)
     Fighter *pl;
     float zoom;
 
-    if (FUN_0c0555c4() == 0)
+    if (game_is_battle_active() == 0)
         return;
     for (i = 0; (signed char)i < 2; i++) {
         h = &g_hud_state.hit[i];
         pl = FIGHTER(i);
         switch (h->mode) {
         case 0:
-            if (pl->combo_count >= 2) {
+            if ((unsigned char)pl->combo_count >= 2) {
                 h->mode = 2;
                 h->step = 0;
                 h->shown = 0;
-                h->count = pl->combo_count;
+                h->count = (unsigned char)pl->combo_count;
                 h->restart = 0;
             } else if (pl->combo_flag != 0) {
                 h->mode = 3;
@@ -191,15 +198,15 @@ void ui_update_hit_counter(void)
             }
             break;
         case 2:
-            if (pl->combo_count < 2)
+            if ((unsigned char)pl->combo_count < 2)
                 h->restart = 1;
-            if (pl->combo_count != 0 && h->restart != 0) {
-                if (!(pl->combo_count > 1)) {
+            if ((unsigned char)pl->combo_count != 0 && h->restart != 0) {
+                if (!((unsigned char)pl->combo_count > 1)) {
                     h->mode = 0;
                     return;
                 }
                 h->step = 0;
-                h->count = pl->combo_count;
+                h->count = (unsigned char)pl->combo_count;
                 h->restart = 0;
             }
             switch (h->step) {
@@ -223,13 +230,13 @@ void ui_update_hit_counter(void)
                     h->timer = 30;
                 }
             count:
-                if (pl->combo_count == 0) {
+                if ((unsigned char)pl->combo_count == 0) {
                     if (GAME_PAUSED)
                         h->timer = h->timer + 1;
                     h->timer = h->timer - 1;
                     if (h->timer != 0)
                         goto flat;
-                    FUN_0c03027e(i);
+                    ui_hit_counter_calc_rating(i);
                     if (h->rating == 99) {
                         h->step = 9;
                     } else {
@@ -237,17 +244,17 @@ void ui_update_hit_counter(void)
                         h->fade = 0;
                     }
                 } else {
-                    h->count = pl->combo_count;
+                    h->count = (unsigned char)pl->combo_count;
                 }
                 goto flat;
             case 3:
-                if (pl->combo_count == 0) {
+                if ((unsigned char)pl->combo_count == 0) {
                     if (GAME_PAUSED)
                         h->timer = h->timer + 1;
                     h->timer = h->timer - 1;
                     if (h->timer != 0)
                         goto flat;
-                    FUN_0c03027e(i);
+                    ui_hit_counter_calc_rating(i);
                     if (h->rating != 99) {
                         h->step = 5;
                         h->fade = 0;
@@ -255,8 +262,8 @@ void ui_update_hit_counter(void)
                     }
                     h->step = 9;
                     h->zoom = 8;
-                } else if (h->count != pl->combo_count) {
-                    h->count = pl->combo_count;
+                } else if (h->count != (unsigned char)pl->combo_count) {
+                    h->count = (unsigned char)pl->combo_count;
                     h->rating = 11;
                     h->step = 4;
                 }
@@ -276,7 +283,7 @@ void ui_update_hit_counter(void)
                     h->fade = h->fade + 1;
                 if (h->fade >= 10) {
                     h->step = h->step + 1;
-                    FUN_0c0302b6(i);
+                    ui_hit_counter_play_voice(i);
                 }
                 ui_hud_combo_message(i, 8);
                 break;
@@ -321,7 +328,7 @@ void ui_update_hit_counter(void)
             }
             break;
         case 3:
-            if (pl->combo_count != 0) {
+            if ((unsigned char)pl->combo_count != 0) {
                 h->mode = 0;
                 pl->combo_flag = 0;
                 return;
@@ -336,7 +343,7 @@ void ui_update_hit_counter(void)
                     h->fade = h->fade + 1;
                 if (h->fade >= 10)
                     h->step = h->step + 1;
-                FUN_0c0302fe(i, 8);
+                ui_hit_counter_show_message(i, 8);
                 break;
             case 2:
                 if (!GAME_PAUSED)
@@ -345,7 +352,7 @@ void ui_update_hit_counter(void)
                     h->step = h->step + 1;
                     h->timer = 30;
                 }
-                FUN_0c0302fe(i, 8);
+                ui_hit_counter_show_message(i, 8);
                 break;
             case 3:
                 if (!GAME_PAUSED)
@@ -354,7 +361,7 @@ void ui_update_hit_counter(void)
                     h->step = h->step + 1;
                     h->fade = 8;
                 }
-                FUN_0c0302fe(i, 8);
+                ui_hit_counter_show_message(i, 8);
                 break;
             case 4:
                 if (!GAME_PAUSED)
@@ -364,7 +371,7 @@ void ui_update_hit_counter(void)
                     h->step = 0;
                     pl->combo_flag = 0;
                 }
-                FUN_0c0302fe(i, 8);
+                ui_hit_counter_show_message(i, 8);
                 break;
             }
             break;

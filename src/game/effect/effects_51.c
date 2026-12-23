@@ -1,12 +1,33 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03a58c-0c03a918) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2F4_int { char p[0x2F4]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2F4_int {
+    char p[0x2F4];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_sin_angle16(int);
 extern int _modls();
@@ -77,9 +98,14 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
                         t17 = (((struct oEC_short *)(a4))->v);
                         t6 = t17;
                         u11 = ((*(float *)((t5 + 0x0))) - (*(float *)((t7 + 0x0))));
-                        u10 = (math_sin_angle16(((int)(((((float)(((t17 << 1) + t6) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u10 = (math_sin_angle16(
+                            ((int)(((((float)(((t17 << 1) + t6) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u11 = (u11 * u10);
-                        t5 = (*(int *)((int)stk + 0));   /* the part field the loop set up (stk[0] = part + 0x10): not the timer */
+                        t5 = (*(
+                            int *)((int)stk +
+                                   0)); /* the part field the loop set up (stk[0] = part + 0x10): not the timer */
                         u11 = (u11 * 65536.0f);
                         u11 = (u11 / 360.0f);
                         u11 = (u11 + 0.5f);
@@ -92,9 +118,14 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
                         t25 = (((struct oEC_short *)(a4))->v);
                         t6 = t25;
                         u11 = (((((struct o4_float *)(t5))->v)) - ((((struct o4_float *)(t7))->v)));
-                        u10 = (math_sin_angle16(((int)(((((float)(((t25 << 1) + t6) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u10 = (math_sin_angle16(
+                            ((int)(((((float)(((t25 << 1) + t6) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u11 = (u11 * u10);
-                        t5 = (*(int *)((int)stk + 0));   /* the part field the loop set up (stk[0] = part + 0x14): not the timer */
+                        t5 = (*(
+                            int *)((int)stk +
+                                   0)); /* the part field the loop set up (stk[0] = part + 0x14): not the timer */
                         t8 = (t8 + (0x2E0 + a4));
                         u11 = (u11 * 65536.0f);
                         u11 = (u11 / 360.0f);
@@ -106,10 +137,16 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
                         *(int *)((int)stk + 0) = (0x18 + t6);
                         t35 = (((struct oEC_short *)(a4))->v);
                         t6 = t35;
-                        u11 = (((((struct o8_float *)((*(int *)(((int)stk + 4)))))->v)) - ((((struct o8_float *)(t7))->v)));
-                        u10 = (math_sin_angle16(((int)(((((float)(((t35 << 1) + t6) << 2) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF)));
+                        u11 = (((((struct o8_float *)((*(int *)(((int)stk + 4)))))->v)) -
+                               ((((struct o8_float *)(t7))->v)));
+                        u10 = (math_sin_angle16(
+                            ((int)(((((float)(((t35 << 1) + t6) << 2) * 65536.0f) / 360.0f)) +
+                                   0.5f) &
+                             0xFFFF)));
                         u11 = (u11 * u10);
-                        t5 = (*(int *)((int)stk + 0));   /* the part field the loop set up (stk[0] = part + 0x18): not the timer */
+                        t5 = (*(
+                            int *)((int)stk +
+                                   0)); /* the part field the loop set up (stk[0] = part + 0x18): not the timer */
                         t9 = (t9 + 0x1);
                         u11 = (u11 * 65536.0f);
                         u11 = (u11 / 360.0f);
@@ -135,12 +172,23 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
         }
         t44 = (((struct o2E0_int *)(a4))->v);
         (((struct o4_float *)(t44))->v) = (((((struct o4_float *)(t44))->v)) + -1.15909088f);
-        t49 = math_sin_angle16(((int)(((((float)((int)((int)((((((struct oEC_short *)(a4))->v)) << 2) << 2) % (int)0x168)) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
+        t49 = math_sin_angle16(
+            ((int)(((((float)((int)((int)((((((struct oEC_short *)(a4))->v)) << 2) << 2) %
+                                    (int)0x168)) *
+                      65536.0f) /
+                     360.0f)) +
+                   0.5f) &
+             0xFFFF));
         (((struct o8_float *)(t44))->v) = (_builtin_fabsf(t49) * 20.0f);
         (((struct oC_float *)(t44))->v) = (((((struct oC_float *)(t44))->v)) + -1.2954545f);
         t51 = (((struct oEC_short *)(a4))->v);
-        t54 = math_sin_angle16(((int)(((((float)((int)((int)(((t51 << 2) + t51) << 2) % (int)0x168)) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
-        *(unsigned int *)((t44 + 0x10)) = ((int)((((_builtin_fabsf(t54) * 3932160.0f) / 360.0f)) + 0.5f) & 0xFFFF);
+        t54 = math_sin_angle16(
+            ((int)(((((float)((int)((int)(((t51 << 2) + t51) << 2) % (int)0x168)) * 65536.0f) /
+                     360.0f)) +
+                   0.5f) &
+             0xFFFF));
+        *(unsigned int *)((t44 + 0x10)) =
+            ((int)((((_builtin_fabsf(t54) * 3932160.0f) / 360.0f)) + 0.5f) & 0xFFFF);
         t56 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t56 + 0x1);
         t59 = 0xEC;
@@ -183,7 +231,12 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
         t66 = t69;
         t65 = (t65 + 0x4);
         t66 = (t66 + 0xC3215B4);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t65) = *(struct mv3 *)(t66); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t65) = *(struct mv3 *)(t66);
+        }
         t65 = 0x2E0;
         t66 = t69;
         t66 = (t66 + 0xC3215FC);
@@ -191,7 +244,12 @@ int fx_ayame_state22_phase1(int a4, int a5, int a6)
         t65 = (t65 + t70);
         t65 = (*(int *)((t65 + 0x0)));
         t65 = (t65 + 0x10);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t65) = *(struct mv3 *)(t66); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t65) = *(struct mv3 *)(t66);
+        }
         t68 = (t68 + 0x1);
     }
     t74 = *(signed char *)((a4 + 0x8));

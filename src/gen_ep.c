@@ -35,31 +35,31 @@ struct o8_int { char p[0x8]; int v; };
 struct o8_uint { char p[0x8]; unsigned int v; };
 struct oC_int { char p[0xC]; int v; };
 struct oC_uint { char p[0xC]; unsigned int v; };
-int FUN_0c0e6364(int);
-int FUN_0c0e6478(int);
-int FUN_0c0e6620(int);
-int FUN_0c0e6726(int, int, int);
-int FUN_0c0e6a84(int, int, int);
-int FUN_0c0f9c20(int, int);
-int FUN_0c0fa42e(int, int, int, int, int);
-int FUN_0c0fa540(int, int, int, int, int, int);
-int FUN_0c0fa6c0(int);
-int FUN_0c0fa8c0(int);
-int FUN_0c0fa966(int, int, int, int, int, int, int);
-int FUN_0c0fac00(int);
-int FUN_0c0fae0e(void);
-int FUN_0c103f6c(int, int);
-int FUN_0c10489c(int, int);
-int FUN_0c1048e6(int, int);
-int FUN_0c1070a0(int);
-int FUN_0c1070b8(int);
-int FUN_0c107482(int);
-int FUN_0c109440(int, int, int);
-int FUN_0c10bc80(int, int, int);
-int FUN_0c114b10(int);
-int FUN_0c114b78(void);
-int FUN_0c114c70(int);
-int FUN_0c114ef4(int, int);
+int snd_stream_alloc(int);
+int snd_stream_free(int);
+int snd_stream_header_init(int);
+int snd_stream_header_set_pan(int, int, int);
+int snd_stream_cmd_pan(int, int, int);
+int kmChangeLatencyModel(int, int);
+int kmiChkActiveListType(int, int, int, int, int);
+int kmiGetPackOBPParam(int, int, int, int, int, int);
+int kmiCopyDummyGlobalData(int);
+int kmiGetNativeRegOBPSize(int);
+int kmiGetVertexBasePointer(int, int, int, int, int, int, int);
+int kmiAllocSysConfig(int);
+int kmiDiscardRenderPipeline(void);
+int vmsfs_fgetsize(int, int);
+int vmsfs_name_equal(int, int);
+int vmsfs_unpack_entry(int, int);
+int mwRnaLockCs(int);
+int mwRnaUnlockCs(int);
+int mwRnaStop(int);
+int kmiTAallocEx(int, int, int);
+int kmiGetProfileInt(int, int, int);
+int mw_rna_snd_header_alloc(int);
+int mw_rna_snd_port_find_free(void);
+int mw_rna_snd_destroy(int);
+int mw_rna_snd_set_volume(int, int);
 int gfx_set_frame_buffer_size(int, int, int);
 int kmi_init_vram_layout(void);
 int kmi_set_system_config(int, int, int, int, int);
@@ -71,19 +71,19 @@ int vmsfs_fopen(int, int, int);
 int vmsfs_fread1(int, int);
 int vmsfs_fwrite1(int, int);
 int vmsfs_xwrite1(int, int);
-int FUN_0c0f9d00(int a4);
-int FUN_0c114bae(int a4, int a5, int a6, int a7);
+int kmSetSystemConfiguration(int a4);
+int mw_rna_snd_create(int a4, int a5, int a6, int a7);
 int vmsfs_fwrite(int a4, int a5, int a6);
 int vmsfs_load_file(int a4, int a5, int a6, int a7);
 int nl_sprite_record_build(int a4, int a5);
 int nl_sprite_record_alloc(void);
-int FUN_0c10735c(int a4, int a5, int a6, int a7);
-int FUN_0c108010(int a4, int a5, int a6, int a7);
-int FUN_0c104962(int a4, int a5, int a6);
-int FUN_0c10435a(int a4, int a5, int a6, int a7);
-int FUN_0c114fcc(int a4, int a5, int a6);
+int mwRnaDestroy(int a4, int a5, int a6, int a7);
+int mwRnaSetOutVol(int a4, int a5, int a6, int a7);
+int vmsfs_find_file(int a4, int a5, int a6);
+int vmsfs_entry_starting_at(int a4, int a5, int a6, int a7);
+int mw_rna_snd_set_pan(int a4, int a5, int a6);
 
-int FUN_0c0f9d00(int a4)
+int kmSetSystemConfiguration(int a4)
 {
     int stk[29];
     register int t27;
@@ -175,7 +175,7 @@ int FUN_0c0f9d00(int a4)
 
     *(unsigned int *)(((int)stk + 20)) = 0x2;
     kmi_init_vram_layout();
-    FUN_0c0fae0e();
+    kmiDiscardRenderPipeline();
     (((struct o14_uint *)0xC803DB8)->v) = 0x0;
     if (((*(int *)((a4 + 0x4))) & 0x1) != 0) {
         *(unsigned int *)(((int)stk + 28)) = 0x1;
@@ -215,13 +215,13 @@ int FUN_0c0f9d00(int a4)
         t27 = *(int *)(((*(int *)((a4 + 0x20))) + 0x10));
         *(unsigned int *)((((((int)stk + 12) + 0x24) + 0x10) + 0x0)) = (t27 & 0x10);
         *(int *)((int)stk + 8) = (t27 & 0x10);
-        FUN_0c0fa42e((*(int *)(((*(int *)(((int)stk + 20))) + 0x0))), (*(int *)((((((int)stk + 12) + 0x24) + 0x4) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), (t27 & 0x10));
+        kmiChkActiveListType((*(int *)(((*(int *)(((int)stk + 20))) + 0x0))), (*(int *)((((((int)stk + 12) + 0x24) + 0x4) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), (t27 & 0x10));
         *(int *)((int)stk + 4) = 0x1;
         t37 = (*(int *)((((((int)stk + 12) + 0x24) + 0x10) + 0x0)));
         *(int *)((int)stk + 0) = t37;
-        t45 = FUN_0c0fa540((*(int *)(((*(int *)(((int)stk + 20))) + 0x0))), (*(int *)((((((int)stk + 12) + 0x24) + 0x4) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), t37, 0x1);
+        t45 = kmiGetPackOBPParam((*(int *)(((*(int *)(((int)stk + 20))) + 0x0))), (*(int *)((((((int)stk + 12) + 0x24) + 0x4) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), t37, 0x1);
         *(unsigned int *)(((int)stk + 16)) = t45;
-        FUN_0c0fa8c0(t45);
+        kmiGetNativeRegOBPSize(t45);
     } else {
         (((struct o4_uint *)0xC3471D0)->v) = 0x0;
         if (((*(int *)((a4 + 0x4))) & 16) != 0) {
@@ -230,7 +230,7 @@ int FUN_0c0f9d00(int a4)
         } else {
             (((struct o0_uint *)0xC8172FC)->v) = 0x0;
         }
-        FUN_0c0f9c20(((((struct o0_int *)0xC8172FC)->v)), ((((struct o5C_int *)(a4))->v)));
+        kmChangeLatencyModel(((((struct o0_int *)0xC8172FC)->v)), ((((struct o5C_int *)(a4))->v)));
         *(unsigned int *)(((int)stk + 16)) = (*(int *)((a4 + 0x28)));
         (((struct o10_uint *)0xC8173E8)->v) = (*(int *)((a4 + 0x24)));
         t55 = (((struct o10_int *)0xC8173E8)->v);
@@ -495,7 +495,7 @@ int FUN_0c0f9d00(int a4)
         (((struct o14_uint *)0xC803D78)->v) = (*(int *)((((((int)stk + 12) + 0x40) + 0x10) + 0x0)));
         t192 = (*(int *)(((*(int *)(((int)stk + 40))) + 0x0)));
         *(int *)((int)stk + 8) = t192;
-        FUN_0c0fa42e((*(int *)(((*(int *)(((int)stk + 36))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 32))) + 0x0))), t192);
+        kmiChkActiveListType((*(int *)(((*(int *)(((int)stk + 36))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 16))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 12))) + 0x0))), (*(int *)(((*(int *)(((int)stk + 32))) + 0x0))), t192);
         *(unsigned int *)(((*(int *)((a4 + 0x20))) + 0x10)) = ((((struct o38_int *)0xC8173E8)->v));
         t204 = 0xC803E60;
         t205 = 0x0;
@@ -510,9 +510,9 @@ int FUN_0c0f9d00(int a4)
         *(int *)((int)stk + 8) = 0x0;
         t207 = (*(int *)(((((int)stk + 12) + 0x40) + 0x10)));
         *(int *)((int)stk + 4) = t207;
-        t212 = FUN_0c0fa540(((((struct o40_int *)(((int)stk + 12)))->v)), (*(int *)(((((int)stk + 12) + 0x40) + 0x4))), (*(int *)(((((int)stk + 12) + 0x40) + 0x8))), (*(int *)(((((int)stk + 12) + 0x40) + 0xC))), t207, 0x0);
+        t212 = kmiGetPackOBPParam(((((struct o40_int *)(((int)stk + 12)))->v)), (*(int *)(((((int)stk + 12) + 0x40) + 0x4))), (*(int *)(((((int)stk + 12) + 0x40) + 0x8))), (*(int *)(((((int)stk + 12) + 0x40) + 0xC))), t207, 0x0);
         *(unsigned int *)(((int)stk + 16)) = t212;
-        FUN_0c0fa8c0(t212);
+        kmiGetNativeRegOBPSize(t212);
         if (((((struct o0_int *)0xC8172FC)->v)) == 1) {
             *(unsigned int *)(((int)stk + 20)) = 0x1;
         }
@@ -521,7 +521,7 @@ int FUN_0c0f9d00(int a4)
         *(int *)((int)stk + 4) = 0x0;
         t219 = (*(int *)(((((int)stk + 12) + 0x40) + 0x10)));
         *(int *)((int)stk + 0) = t219;
-        t230 = FUN_0c0fa966(((((struct o40_int *)(((int)stk + 12)))->v)), (*(int *)(((((int)stk + 12) + 0x40) + 0x4))), (*(int *)(((((int)stk + 12) + 0x40) + 0x8))), (*(int *)(((((int)stk + 12) + 0x40) + 0xC))), t219, 0x0, t217);
+        t230 = kmiGetVertexBasePointer(((((struct o40_int *)(((int)stk + 12)))->v)), (*(int *)(((((int)stk + 12) + 0x40) + 0x4))), (*(int *)(((((int)stk + 12) + 0x40) + 0x8))), (*(int *)(((((int)stk + 12) + 0x40) + 0xC))), t219, 0x0, t217);
         (((struct o28_uint *)0xC803E04)->v) = ((((struct o0_int *)0xC803E04)->v));
         (((struct o2C_uint *)0xC803E04)->v) = ((((struct o4_int *)0xC803E04)->v));
         (((struct o30_uint *)0xC803E04)->v) = ((((struct o8_int *)0xC803E04)->v));
@@ -556,7 +556,7 @@ int FUN_0c0f9d00(int a4)
                 }
             }
         }
-        t248 = (FUN_0c0fa6c0((*(int *)(((int)stk + 20)))));
+        t248 = (kmiCopyDummyGlobalData((*(int *)(((int)stk + 20)))));
         t252 = 0x0;
         t253 = 0x0;
         for (;;) {
@@ -581,7 +581,7 @@ int FUN_0c0f9d00(int a4)
         (((struct o1C_uint *)0xC803DB8)->v) = ((((((struct o1C_int *)0xC803DB8)->v)) + 0x7) & 0xFFFFFFF8);
     }
     (((struct o18_uint *)0xC803DB8)->v) = ((unsigned int)((((((struct o10_int *)0xC816FC8)->v)) - (((((struct o1C_int *)0xC803DB8)->v)) << 2)) - (((((struct o20_int *)0xC803DB8)->v)) << 1)) >> 1);
-    t277 = FUN_0c10bc80(0xC15AA40, 0xC15AA4C, 0x0);
+    t277 = kmiGetProfileInt(0xC15AA40, 0xC15AA4C, 0x0);
     if (t277 == 1) {
         if ((unsigned int)((((struct o18_int *)0xC803DB8)->v)) > (unsigned int)0x400000) {
             (((struct o18_uint *)0xC803DB8)->v) = 0x400000;
@@ -595,7 +595,7 @@ int FUN_0c0f9d00(int a4)
     t328 = 0x3;
     if ((unsigned int)t288 < (unsigned int)((((struct o24_int *)0xC803DB8)->v))) {
     } else {
-        t290 = FUN_0c109440(t288, (((int)stk + 12) + 0x38), (((int)stk + 12) + 0x3C));
+        t290 = kmiTAallocEx(t288, (((int)stk + 12) + 0x38), (((int)stk + 12) + 0x3C));
         t328 = t290;
         if (t290 == 0) {
             (((struct o28_uint *)0xC8173E8)->v) = ((((struct o18_int *)0xC803DB8)->v));
@@ -625,36 +625,36 @@ int FUN_0c0f9d00(int a4)
             (((struct o0_uint *)0xC803DB8)->v) = (*(int *)(((*(int *)((a4 + 0x8))) + 0x4)));
             (((struct o4_uint *)0xC803DB8)->v) = (*(int *)(((int)stk + 44)));
             (((struct o0_uint *)0xC3471D0)->v) = 0x80000000;
-            t328 = (FUN_0c0fac00(((((struct o14_int *)0xC803DB8)->v))));
+            t328 = (kmiAllocSysConfig(((((struct o14_int *)0xC803DB8)->v))));
         }
     }
     return t328;
 }
 
-int FUN_0c114bae(int a4, int a5, int a6, int a7)
+int mw_rna_snd_create(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
     register int t2;
 
     if (((int)a4 >= (int)0x1) && ((int)a4 <= (int)0x2)) {
-        t0 = FUN_0c114b78();
+        t0 = mw_rna_snd_port_find_free();
         if (t0 == 0) {
             t1 = ((int (*)(int))(mwRnaErrCallFunc))(0xC15B8A4);
             t1 = 0x0;
         } else {
-            *(unsigned short *)((t0 + 0x2)) = (FUN_0c0e6364(a4));
+            *(unsigned short *)((t0 + 0x2)) = (snd_stream_alloc(a4));
             t2 = *(short *)((t0 + 0x2));
             if (((int)t2 >= 0) && ((int)t2 <= (int)0x7)) {
-                t2 = FUN_0c114b10((*(short *)((t0 + 0x2))));
+                t2 = mw_rna_snd_header_alloc((*(short *)((t0 + 0x2))));
                 *(unsigned int *)((t0 + 0x10)) = t2;
                 if (t2 == 0) {
                     t2 = ((int (*)(int))(mwRnaErrCallFunc))(0xC15B914);
-                    FUN_0c0e6478((*(short *)((t0 + 0x2))));
+                    snd_stream_free((*(short *)((t0 + 0x2))));
                     t2 = 0x0;
                 } else {
-                    FUN_0c0e6620((*(int *)(((*(int *)((t0 + 0x10))) + 0x4))));
-                    FUN_0c114ef4(t0, 0x0);
+                    snd_stream_header_init((*(int *)(((*(int *)((t0 + 0x10))) + 0x4))));
+                    mw_rna_snd_set_volume(t0, 0x0);
                     *(unsigned char *)((t0 + 0x1)) = 0x0;
                     *(unsigned int *)((t0 + 0xC)) = 0x0;
                     *(unsigned int *)((t0 + 0x8)) = a4;
@@ -775,7 +775,7 @@ int vmsfs_load_file(int a4, int a5, int a6, int a7)
     v0_2 = (v0_5);
     v0_3 = (v0_1);
     if ((v0_1 != 0)) goto L_C1052CA;
-    v0_3 = FUN_0c103f6c(v0_2, (*(int *)(((int)stk + 4))));
+    v0_3 = vmsfs_fgetsize(v0_2, (*(int *)(((int)stk + 4))));
     v0_5 = (v0_3);
     if (((int)v0_3 >= 0)) goto L_C1052C8;
     v0_0 = (v0_5);
@@ -866,7 +866,7 @@ int nl_sprite_record_alloc(void)
     return (((((*(int *)(((int)stk + 12))) << 2) << 2) << 1) + (*(int *)(((int)stk + 8))));
 }
 
-int FUN_0c10735c(int a4, int a5, int a6, int a7)
+int mwRnaDestroy(int a4, int a5, int a6, int a7)
 {
     int stk[2];
     register int t8;
@@ -878,9 +878,9 @@ int FUN_0c10735c(int a4, int a5, int a6, int a7)
     if (a4 == 0) {
         return (((int (*)(int, int, int, int))(mwRnaErrCallFunc))(0xC15B31C, a5, a6, a7));
     }
-    FUN_0c1070a0(((int)stk + 0));
+    mwRnaLockCs(((int)stk + 0));
     if ((*(signed char *)((a4 + 0x1))) != 0) {
-        FUN_0c107482(a4);
+        mwRnaStop(a4);
     }
     *(unsigned char *)((a4 + 0x0)) = 0x0;
     t8 = 0x0;
@@ -896,15 +896,15 @@ int FUN_0c10735c(int a4, int a5, int a6, int a7)
         t8 = (t8 + 0x1);
         *(unsigned int *)((t6 + 0x0)) = 0x0;
     }
-    t11 = FUN_0c114c70(((((struct o40_int *)(a4))->v)));
+    t11 = mw_rna_snd_destroy(((((struct o40_int *)(a4))->v)));
     if (t11 != 0) {
         t12 = ((int (*)(int))(mwRnaErrCallFunc))(0xC15B344);
     }
     memset(a4, 0x0, 0x8C);
-    return (FUN_0c1070b8(((int)stk + 0)));
+    return (mwRnaUnlockCs(((int)stk + 0)));
 }
 
-int FUN_0c108010(int a4, int a5, int a6, int a7)
+int mwRnaSetOutVol(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -925,14 +925,14 @@ int FUN_0c108010(int a4, int a5, int a6, int a7)
         }
         t0 = t1;
     }
-    t1 = FUN_0c114ef4(((((struct o40_int *)(a4))->v)), t0);
+    t1 = mw_rna_snd_set_volume(((((struct o40_int *)(a4))->v)), t0);
     if (t1 != 0) {
         return ((int (*)(int))(mwRnaErrCallFunc))(0xC15B45C);
     }
     return t1;
 }
 
-int FUN_0c104962(int a4, int a5, int a6)
+int vmsfs_find_file(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -951,18 +951,18 @@ int FUN_0c104962(int a4, int a5, int a6)
             t0 = (t0 + 0x1);
             continue;
         }
-        t2 = FUN_0c10489c(a5, (t1 + 0x4));
+        t2 = vmsfs_name_equal(a5, (t1 + 0x4));
         if (t2 != 0) {
             break;
         }
         t1 = (t1 + 0x20);
         t0 = (t0 + 0x1);
     }
-    FUN_0c1048e6(t1, a6);
+    vmsfs_unpack_entry(t1, a6);
     return t0;
 }
 
-int FUN_0c10435a(int a4, int a5, int a6, int a7)
+int vmsfs_entry_starting_at(int a4, int a5, int a6, int a7)
 {
     register int t2;
     register int t3;
@@ -991,7 +991,7 @@ int FUN_0c10435a(int a4, int a5, int a6, int a7)
     return t3;
 }
 
-int FUN_0c114fcc(int a4, int a5, int a6)
+int mw_rna_snd_set_pan(int a4, int a5, int a6)
 {
     register int t1;
 
@@ -1000,9 +1000,9 @@ int FUN_0c114fcc(int a4, int a5, int a6)
         t1 = (0x10 | (-a6));
     }
     if ((*(int *)((a4 + 0xC))) == 0) {
-        FUN_0c0e6726((*(int *)(((*(int *)((a4 + 0x10))) + 0x4))), (signed char)a5, t1);
+        snd_stream_header_set_pan((*(int *)(((*(int *)((a4 + 0x10))) + 0x4))), (signed char)a5, t1);
     } else {
-        FUN_0c0e6a84((*(short *)((a4 + 0x2))), (signed char)a5, t1);
+        snd_stream_cmd_pan((*(short *)((a4 + 0x2))), (signed char)a5, t1);
     }
     return 0x0;
 }

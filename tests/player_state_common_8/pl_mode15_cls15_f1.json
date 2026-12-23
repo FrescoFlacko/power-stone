@@ -461,6 +461,53 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 46 new instructions from 0C06691A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA0000C": "01",
+    "0CA002DC": "f0"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00008000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C066984",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C066960",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA0000C": "01",
+    "0CA002DC": "f0"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0000016D"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -1519,6 +1566,32 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0668F2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0669CC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA0000C": "02"
+   }
   }
  ]
 }

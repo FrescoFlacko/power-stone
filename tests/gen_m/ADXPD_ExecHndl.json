@@ -719,6 +719,16 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 26 new instructions from 0C115BAA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000C": "01",
+    "0CA00014": "01"
+   }
   }
  ],
  "holdout": [

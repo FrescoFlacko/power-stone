@@ -1,26 +1,83 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03d8b0-0c03dca8) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_cos_angle16(int);
 float math_rand_float(void);
@@ -28,7 +85,7 @@ float math_sin_angle16(int);
 int _modlu(void);
 int thunk_math_mat_get_translate(int, int);
 
-int fx_spawn_03d8b0(int a4, int a5)
+int fx_spawn_kraken_splash(int a4, int a5)
 {
     int stk[1];
     register int t0;
@@ -55,12 +112,14 @@ int fx_spawn_03d8b0(int a4, int a5)
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;
         t9 = *(signed char *)((a4 + 0x3));
-        t14 = (obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t9 << 1) + t9) << 2) << 1) + 0xC6002D0), ((*(signed char *)((t0 + 0x4))) + 0x8)));
+        t14 = (obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                                  ((signed char)((((t9 << 1) + t9) << 2) << 1) + 0xC6002D0),
+                                  ((*(signed char *)((t0 + 0x4))) + 0x8)));
     }
     return t14;
 }
 
-int fx_tick_03d8b0(int a4)
+int fx_tick_kraken_splash(int a4)
 {
     int stk[5];
     register int t0;
@@ -98,16 +157,22 @@ int fx_tick_03d8b0(int a4)
     t1 = *(int *)((a4 + 0x1C));
     if (t0 != 0) {
         if (t0 == 1) {
-            (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
-            (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
-            (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
+            (((struct o20_float *)(a4))->v) =
+                (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
+            (((struct o24_float *)(a4))->v) =
+                (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+            (((struct o28_float *)(a4))->v) =
+                (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
             (((struct o50_float *)(a4))->v) = (((((struct o50_float *)(a4))->v)) + -0.0249999985f);
             (((struct o54_float *)(a4))->v) = (((((struct o54_float *)(a4))->v)) + -0.0249999985f);
             (((struct o58_float *)(a4))->v) = (((((struct o58_float *)(a4))->v)) + -0.0249999985f);
             if (((((struct oEE_short *)(a4))->v)) == 0) {
-                (((struct o60_float *)(a4))->v) = (((((struct o60_float *)(a4))->v)) + 0.049999997f);
-                (((struct o64_float *)(a4))->v) = (((((struct o64_float *)(a4))->v)) + 0.049999997f);
-                (((struct o68_float *)(a4))->v) = (((((struct o68_float *)(a4))->v)) + 0.049999997f);
+                (((struct o60_float *)(a4))->v) =
+                    (((((struct o60_float *)(a4))->v)) + 0.049999997f);
+                (((struct o64_float *)(a4))->v) =
+                    (((((struct o64_float *)(a4))->v)) + 0.049999997f);
+                (((struct o68_float *)(a4))->v) =
+                    (((((struct o68_float *)(a4))->v)) + 0.049999997f);
                 if (!(1.0f > ((((struct o60_float *)(a4))->v)))) {
                     (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1);
                     (((struct o60_float *)(a4))->v) = 1.0f;
@@ -117,7 +182,9 @@ int fx_tick_03d8b0(int a4)
             }
             t26 = (((struct oEC_short *)(a4))->v);
             (((struct oEC_ushort *)(a4))->v) = (t26 - 1);
-            if (((short)(t26 - 1) != 0) && ((t27 = *(signed char *)((t1 + 0x71A4)), t27 == 1) && (t28 = *(signed char *)((t1 + 0x71A5)), (unsigned char)t28 == 108))) {
+            if (((short)(t26 - 1) != 0) &&
+                ((t27 = *(signed char *)((t1 + 0x71A4)), t27 == 1) &&
+                 (t28 = *(signed char *)((t1 + 0x71A5)), (unsigned char)t28 == 108))) {
                 t141 = (unsigned char)t28;
             } else {
                 t29 = *(signed char *)((a4 + 0x8));
@@ -138,11 +205,22 @@ int fx_tick_03d8b0(int a4)
             if (!(2.14748365e+09f > (t45 * 255.0f))) {
                 u48 = (((t45 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
             }
-            *(unsigned int *)((a4 + 0x30)) = (((((int)((unsigned int)(int)u48 % (unsigned int)0xF)) << 8) << 2) << 2);
+            *(unsigned int *)((a4 + 0x30)) =
+                (((((int)((unsigned int)(int)u48 % (unsigned int)0xF)) << 8) << 2) << 2);
         }
         t59 = *(signed char *)((t1 + 0x3));
-        *(unsigned int *)(((int)stk + 4)) = ((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) + 0xC7E40C4);
-        thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + 0x2C0), (a4 + 0x20));
+        *(unsigned int *)(((int)stk + 4)) =
+            ((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) + 0xC7E40C4);
+        thunk_math_mat_get_translate(
+            (((((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) + 0xC7E40C4) +
+               0x300) +
+              (short)((short)(*(signed char *)((
+                          ((unsigned short)((unsigned short)t59 * (unsigned short)0x72D0) +
+                           0xC7E40C4) +
+                          0x71F1))) *
+                      (short)0xDC0)) +
+             0x2C0),
+            (a4 + 0x20));
         (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + -15.0f);
         *(int *)((int)stk + 0) = (a4 + 0x20);
         u66 = ((((struct o20_float *)(a4))->v));
@@ -179,17 +257,24 @@ int fx_tick_03d8b0(int a4)
         t96 = *(int *)((t1 + 0x30));
         t97 = math_sin_angle16(((int)((u79 * 65536.0f) / 360.0f) + 0x2AAB));
         u99 = (t97 * 400.0f);
-        (((struct o4_float *)(((int)stk + 4)))->v) = ((math_sin_angle16((unsigned short)(t94 + t96))) * u99);
+        (((struct o4_float *)(((int)stk + 4)))->v) =
+            ((math_sin_angle16((unsigned short)(t94 + t96))) * u99);
         t100 = math_cos_angle16(((int)((u79 * 65536.0f) / 360.0f) + 0x2AAB));
         (((struct o4_float *)((((int)stk + 4) + 0x4)))->v) = (t100 * 400.0f);
         u102 = (t97 * 400.0f);
-        (((struct o8_float *)((((int)stk + 4) + 0x4)))->v) = ((math_cos_angle16((unsigned short)(t94 + t96))) * u102);
-        (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + ((((struct o4_float *)(((int)stk + 4)))->v)));
-        (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)));
-        (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)));
+        (((struct o8_float *)((((int)stk + 4) + 0x4)))->v) =
+            ((math_cos_angle16((unsigned short)(t94 + t96))) * u102);
+        (((struct o20_float *)(a4))->v) =
+            (((((struct o20_float *)(a4))->v)) + ((((struct o4_float *)(((int)stk + 4)))->v)));
+        (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) +
+                                           ((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)));
+        (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) +
+                                           ((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)));
         (((struct o38_float *)(a4))->v) = (-(((((struct o4_float *)(((int)stk + 4)))->v)) / 40.0f));
-        (((struct o3C_float *)(a4))->v) = (-(((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)) / 40.0f));
-        (((struct o40_float *)(a4))->v) = (-(((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)) / 40.0f));
+        (((struct o3C_float *)(a4))->v) =
+            (-(((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)) / 40.0f));
+        (((struct o40_float *)(a4))->v) =
+            (-(((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)) / 40.0f));
         (((struct oEC_ushort *)(a4))->v) = 0x28;
         (((struct oEE_ushort *)(a4))->v) = 0x0;
         (((struct o50_float *)(a4))->v) = 1.0f;
@@ -198,9 +283,12 @@ int fx_tick_03d8b0(int a4)
         (((struct o60_float *)(a4))->v) = 0.0f;
         (((struct o64_float *)(a4))->v) = 0.0f;
         (((struct o68_float *)(a4))->v) = 0.0f;
-        (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
-        (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
-        (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
+        (((struct o20_float *)(a4))->v) =
+            (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
+        (((struct o24_float *)(a4))->v) =
+            (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+        (((struct o28_float *)(a4))->v) =
+            (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
         (((struct o50_float *)(a4))->v) = (((((struct o50_float *)(a4))->v)) + -0.0249999985f);
         (((struct o54_float *)(a4))->v) = (((((struct o54_float *)(a4))->v)) + -0.0249999985f);
         (((struct o58_float *)(a4))->v) = (((((struct o58_float *)(a4))->v)) + -0.0249999985f);
@@ -217,7 +305,9 @@ int fx_tick_03d8b0(int a4)
         }
         t136 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t136 - 1);
-        if (((short)(t136 - 1) != 0) && ((t137 = *(signed char *)((t1 + 0x71A4)), t137 == 1) && (t138 = *(signed char *)((t1 + 0x71A5)), (unsigned char)t138 == 108))) {
+        if (((short)(t136 - 1) != 0) &&
+            ((t137 = *(signed char *)((t1 + 0x71A4)), t137 == 1) &&
+             (t138 = *(signed char *)((t1 + 0x71A5)), (unsigned char)t138 == 108))) {
             t141 = (unsigned char)t138;
         } else {
             t139 = *(signed char *)((a4 + 0x8));

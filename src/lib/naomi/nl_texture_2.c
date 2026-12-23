@@ -1,12 +1,12 @@
 /* same module (0c0dd600-0c0dd880) */
 
 int nl_mesh_set_texture(int, int);
-int FUN_0c0ddee0(int);
+int nl_mesh_bind_default_texture(int);
 int nl_texture_slot_free(int);
 int res_texture_slot_tick_release(int);
 int kmFreeTexture(int);
 
-int FUN_0c0dd600(int a4)
+int nl_model_rebind_textures(int a4)
 {
     int t0;
     register int t1;
@@ -56,7 +56,7 @@ int FUN_0c0dd600(int a4)
             } else {
                 t0 = 0xC0DDEE0;
                 t1 = t6;
-                t9 = (FUN_0c0ddee0(t1));
+                t9 = (nl_mesh_bind_default_texture(t1));
             }
             t9 = 0x4C;
             t8 = (*(int *)((t6 + 0xC)));
@@ -74,7 +74,7 @@ int FUN_0c0dd600(int a4)
     return t2;
 }
 
-int FUN_0c0dd6c0(int a4)
+int nl_model_release_textures(int a4)
 {
     int stk[2];
     register int t64;
@@ -203,7 +203,7 @@ int FUN_0c0dd6c0(int a4)
     return t64;
 }
 
-void FUN_0c0dd7d0(int a4)
+void nl_set_palette_source(int a4)
 {
     *(unsigned int *)0xC7F87C0 = a4;
 }

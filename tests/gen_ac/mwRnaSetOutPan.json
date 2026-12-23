@@ -1,0 +1,46 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 26 new instructions from 0C1080AE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000001",
+    "r6": "00000001",
+    "r7": "00000001"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C1080BE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000001",
+    "r6": "00000010",
+    "r7": "00000001"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 6 new instructions from 0C1080B4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "00000001",
+    "r6": "FFFFFFF0",
+    "r7": "00000001"
+   }
+  }
+ ]
+}

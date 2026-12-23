@@ -1,17 +1,38 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b4010-0c0b4494) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o9C_int { char p[0x9C]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o9C_int {
+    char p[0x9C];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_pos(int);
 int mdl_vtx_set_pos(int);
 float math_sin_angle16(int);
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int, int, int);
@@ -79,13 +100,21 @@ int stage_gimmick_31_update(int a4)
                                 break;
                             }
                             mdl_vtx_get_pos((((int)stk + 0) + 0x4));
-                            t13 = math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) + ((((struct oEE_short *)(a4))->v))) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
+                            t13 = math_sin_angle16(
+                                ((int)(((((float)(((((struct oEC_short *)(a4))->v)) +
+                                                  ((((struct oEE_short *)(a4))->v))) *
+                                          65536.0f) /
+                                         360.0f)) +
+                                       0.5f) &
+                                 0xFFFF));
                             u15 = ((*(float *)(((int)stk + 8))) * (t13 + 1.0f));
                             *(float *)(((int)stk + 4)) = (u15 * 0.00999999978f);
                             mdl_vtx_set_pos((((int)stk + 0) + 0x4));
-                            (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1E);
+                            (((struct oEE_ushort *)(a4))->v) =
+                                (((((struct oEE_short *)(a4))->v)) + 0x1E);
                         }
-                        (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x2);
+                        (((struct oEC_ushort *)(a4))->v) =
+                            (((((struct oEC_short *)(a4))->v)) + 0x2);
                         if ((int)((((struct oEC_short *)(a4))->v)) >= (int)0x168) {
                             (((struct oEC_ushort *)(a4))->v) = 0x0;
                         }
@@ -128,13 +157,21 @@ int stage_gimmick_31_update(int a4)
                                     break;
                                 }
                                 mdl_vtx_get_pos((((int)stk + 0) + 0x4));
-                                t48 = math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) + ((((struct oEE_short *)(a4))->v))) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
+                                t48 = math_sin_angle16(
+                                    ((int)(((((float)(((((struct oEC_short *)(a4))->v)) +
+                                                      ((((struct oEE_short *)(a4))->v))) *
+                                              65536.0f) /
+                                             360.0f)) +
+                                           0.5f) &
+                                     0xFFFF));
                                 u50 = ((*(float *)(((int)stk + 4))) * t48);
                                 *(float *)(((int)stk + 12)) = (u50 * 0.0299999993f);
                                 mdl_vtx_set_pos((((int)stk + 0) + 0x4));
-                                (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1E);
+                                (((struct oEE_ushort *)(a4))->v) =
+                                    (((((struct oEE_short *)(a4))->v)) + 0x1E);
                             }
-                            (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x5);
+                            (((struct oEC_ushort *)(a4))->v) =
+                                (((((struct oEC_short *)(a4))->v)) + 0x5);
                             if ((int)((((struct oEC_short *)(a4))->v)) >= (int)0x168) {
                                 (((struct oEC_ushort *)(a4))->v) = 0x0;
                             }
@@ -179,11 +216,18 @@ int stage_gimmick_31_update(int a4)
                             break;
                         }
                         mdl_vtx_get_pos((((int)stk + 0) + 0x4));
-                        t93 = math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) + ((((struct oEE_short *)(a4))->v))) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
+                        t93 =
+                            math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) +
+                                                               ((((struct oEE_short *)(a4))->v))) *
+                                                       65536.0f) /
+                                                      360.0f)) +
+                                                    0.5f) &
+                                              0xFFFF));
                         u95 = ((*(float *)(((int)stk + 4))) * t93);
                         *(float *)(((int)stk + 12)) = (u95 * 0.049999997f);
                         mdl_vtx_set_pos((((int)stk + 0) + 0x4));
-                        (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1E);
+                        (((struct oEE_ushort *)(a4))->v) =
+                            (((((struct oEE_short *)(a4))->v)) + 0x1E);
                     }
                     (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x1E);
                     if ((int)((((struct oEC_short *)(a4))->v)) >= (int)0x168) {
@@ -228,7 +272,12 @@ int stage_gimmick_31_update(int a4)
                         break;
                     }
                     mdl_vtx_get_pos((((int)stk + 0) + 0x4));
-                    t133 = math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) + ((((struct oEE_short *)(a4))->v))) * 65536.0f) / 360.0f)) + 0.5f) & 0xFFFF));
+                    t133 = math_sin_angle16(((int)(((((float)(((((struct oEC_short *)(a4))->v)) +
+                                                              ((((struct oEE_short *)(a4))->v))) *
+                                                      65536.0f) /
+                                                     360.0f)) +
+                                                   0.5f) &
+                                             0xFFFF));
                     *(float *)(((int)stk + 8)) = (t133 * 25.0f);
                     mdl_vtx_set_pos((((int)stk + 0) + 0x4));
                     (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1E);
@@ -285,9 +334,25 @@ int stage_gimmick_31_spawn(int a4)
         *(unsigned int *)((t0 + 0x10)) = 0xC0B4010;
         *(unsigned char *)((t0 + 0x4)) = 0xD;
         t2 = *(signed char *)((a4 + 0x2));
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(((*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) + 0x18))) + (((t2 << 1) + t2) << 2))); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((
+                (*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) +
+                           0x18))) +
+                (((t2 << 1) + t2) << 2)));
+        }
         t2 = *(signed char *)((a4 + 0x2));
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(((*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) + 0x1C))) + (((t2 << 1) + t2) << 2))); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((
+                (*(int *)((((short)((short)(*(signed char *)0xC7F3051) * (short)0x34) + 0xC350B60) +
+                           0x1C))) +
+                (((t2 << 1) + t2) << 2)));
+        }
         t2 = (((struct o2E0_int *)(t0))->v);
         obj_part_set_model(t2, 0xC664958, (*(signed char *)((a4 + 0x2))));
         *(unsigned char *)((t2 + 0x0)) = 0x1;

@@ -1,24 +1,65 @@
 /* same module (continues) (0c0cb00c-0c0cb50c) */
 
-typedef struct { int x, y, z; } vec3_int;
+typedef struct {
+    int x, y, z;
+} vec3_int;
 extern char *obj_create(int, int, int, int);
 extern void obj_part_set_model(int shooter, char *b, int c);
 extern float math_rand_float(void);
-extern void FUN_0c0cb3b8(char *effect);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o24_float { char p[0x24]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+extern void fx_spawn_spark_pair_hit(char *effect);
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int obj_set_record_char(int, int);
 
@@ -78,17 +119,19 @@ void fx_spawn_spark_pair(char *shooter)
     *(int *)(particle + 52) = rnd_u % 4 + 1;
     *(float *)(particle + 44) = 50.0f;
     *(float *)(particle + 48) = 8.0f;
-    FUN_0c0cb3b8(effect);
+    fx_spawn_spark_pair_hit(effect);
 }
 
-int FUN_0c0cb252(int a4, float f4)
+int fx_spark_pair_update_flash(int a4, float f4)
 {
     register int t0;
     register float u9;
 
     t0 = (((struct o2E0_int *)(a4))->v);
-    (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + ((((struct o28_float *)(t0))->v)));
-    (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
+    (((struct o1C_float *)(t0))->v) =
+        (((((struct o1C_float *)(t0))->v)) + ((((struct o28_float *)(t0))->v)));
+    (((struct o20_float *)(t0))->v) =
+        (((((struct o20_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
     if ((*(int *)((t0 + 0x34))) != 0) {
         *(unsigned int *)((t0 + 0x34)) = ((*(int *)((t0 + 0x34))) - 1);
     } else {
@@ -103,13 +146,13 @@ int FUN_0c0cb252(int a4, float f4)
     return (*(signed char *)((t0 + 0x0)));
 }
 
-int FUN_0c0cb456(int a4)
+int fx_update_spark_pair_hit(int a4)
 {
     register int t0;
     register int t1;
     register float u0;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x2;
     }

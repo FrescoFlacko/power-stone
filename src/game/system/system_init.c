@@ -10,15 +10,15 @@ extern int ADXF_Open(int, int);
 extern int ADXF_GetFsizeSct(int);
 extern int ADXF_GetFsizeByte(int);
 extern void ADXF_ReadNw(int, int, int);
-extern int FUN_0c06148a(void);
+extern int sys_poll_disc_tray(void);
 extern void ADXF_Stop(int);
 extern void ADXF_Close(int);
-extern void FUN_0c06144e(void);
+extern void sys_blank_screen_black(void);
 extern void sys_shutdown_all(void);
-extern void FUN_0c0a3274(void);
+extern void snd_check_adx_errors(void);
 extern int ADXF_GetStat(int);
 
-int FUN_0c061094(int a4, int a5, int a6)
+int sys_debug_print_load_error(int a4, int a5, int a6)
 {
     dbg_set_cursor_cell();
     dbg_printf(0x0, 0x0, 0x0, 0x0, 0xC14E130, ((*(int *)(((a6 << 2) + 0xC3365C8)))));
@@ -59,16 +59,16 @@ int sys_load_file_adx(int file_id, int dest, int *out_len)
             }
         }
         last_frame = *frame;
-        if (*(int *)g_vmu_ctl == 0 && FUN_0c06148a() != 0) {
+        if (*(int *)g_vmu_ctl == 0 && sys_poll_disc_tray() != 0) {
             ADXF_Stop(handle);
             ADXF_Close(handle);
-            FUN_0c06144e();
+            sys_blank_screen_black();
             *(int *)0x0C38682C = 1;
             sys_shutdown_all();
             for (;;)
                 ;
         }
-        FUN_0c0a3274();
+        snd_check_adx_errors();
         load_status = ADXF_GetStat(handle);
         if (load_status == 4) {
             ADXF_Stop(handle);

@@ -1475,6 +1475,73 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 47 new instructions from 0C0D311A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "05"
+   }
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0D3166",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2F0B": "01"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C0D3142",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "02"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D313A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "01"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D3136",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "06"
+   }
   }
  ],
  "holdout": [
@@ -2953,6 +3020,54 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 19 new instructions from 0C0D31C4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE4": "01"
+   }
+  },
+  {
+   "about": "directed: 5 new instructions from 0C0D3154",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "04"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D31CC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE4": "0102"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D314C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE5": "03"
+   }
   }
  ]
 }

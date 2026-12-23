@@ -1,18 +1,32 @@
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05ae26-0c05b6dc) */
 
-int FUN_0c05b18c(int a4, int a5, int a6, int a7);
+int item_tick_mode15_action(int a4, int a5, int a6, int a7);
 int item_tick_falling(int a4, int a5, int a6, int a7);
-struct o274_float { char p[0x274]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o274_float {
+    char p[0x274];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_set_mode_owner(int, int, int);
 int _quick_odd_mvn(int);
 int item_free_init(int);
 int item_free_update(int);
-struct o71CC_uint { char p[0x71CC]; unsigned int v; };
+struct o71CC_uint {
+    char p[0x71CC];
+    unsigned int v;
+};
 int item_attach_to_hand(int);
-int FUN_0c05b188(void);
-struct vec3f { float x, y, z; };
+int item_held_noop(void);
+struct vec3f {
+    float x, y, z;
+};
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern int math_rand_next(void);
@@ -49,7 +63,7 @@ int item_tick_held(int a4)
     if (t4 != 0) {
         if (t4 != 1) {
         } else {
-            FUN_0c05b188();
+            item_held_noop();
         }
     } else {
         item_attach_to_hand(a4);

@@ -2,7 +2,9 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-typedef struct { int rand_angle, y, z; } vec3i;
+typedef struct {
+    int rand_angle, y, z;
+} vec3i;
 extern char *obj_create(int, int, int, int);
 extern float math_cos_angle16(int);
 extern float math_sin_angle16(int);

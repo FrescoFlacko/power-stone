@@ -1367,6 +1367,56 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 40 new instructions from 0C0A7AE6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00004": "01",
+    "0CA00008": "0102"
+   }
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0A7BD6",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00008": "0102"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0A7B90",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2EE4": "03",
+    "0CA00008": "0101"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0A7AEE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00008": "01ff"
+   }
   }
  ],
  "holdout": [
@@ -2737,6 +2787,57 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 27 new instructions from 0C0A7B5A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00004": "01",
+    "0CA00008": "0101"
+   }
+  },
+  {
+   "about": "directed: 14 new instructions from 0C0A7BF8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00003": "01",
+    "0CA00008": "0102"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0A7C56",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00008": "02"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0A7B18",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA00039": "809bc3"
+   }
   }
  ]
 }

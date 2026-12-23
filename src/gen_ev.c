@@ -9,9 +9,9 @@ struct oC_int { char p[0xC]; int v; };
 struct oC_uint { char p[0xC]; unsigned int v; };
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
-int FUN_0c10b7b0(int a4, int a5, int a6, int a7, int a8);
+int kmiDMAtoTARequest(int a4, int a5, int a6, int a7, int a8);
 
-int FUN_0c10b7b0(int a4, int a5, int a6, int a7, int a8)
+int kmiDMAtoTARequest(int a4, int a5, int a6, int a7, int a8)
 {
     int t0;
     register int t1;

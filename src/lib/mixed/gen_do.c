@@ -109,10 +109,10 @@ int ai_clear_op_state(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
 int pl_start_motion(int, int, int);
@@ -126,14 +126,14 @@ int pl_apply_velocity(int);
 int pl_apply_acceleration(int);
 int pl_apply_motion_translation(int);
 int pl_landed(int);
-int FUN_0c0a18f8(int, int, int);
+int pl_can_start_throw(int, int, int);
 int pl_try_start_pickup_touched(int);
 int obj_set_record(int, int);
 int pl_try_grab_target_object(int);
 int pl_change_state(int, int, int, int);
-int FUN_0c0a3062(int);
+int snd_set_output_mode(int);
 int snd_play_char_voice(int, int);
-int FUN_0c0a3d5c(int, int);
+int snd_play_floor_impact_se(int, int);
 int stage_obj_on_break(int);
 float math_signed_sqrt(float);
 float math_cos_angle16(int);
@@ -144,8 +144,8 @@ int snd_driver_memmove_busy(void);
 int snd_send_command(int);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0ff8aa(void);
-int FUN_0c0ff8b4(int, int);
+int syTmrGetCount(void);
+int syTmrDiffCount(int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int gdFsGetLE4(int);
@@ -159,26 +159,26 @@ int memset(int, int, int);
 int syCfgSetSoundMode(int, int, int);
 int thunk_math_mat_get_translate(int, int);
 int gdFsSearchPath_dds(int a4, int a5, int a6, int a7, int a8);
-int FUN_0c0265de(int a4);
+int hit_get_wall_contact_side(int a4);
 int snd_bank_unload(int a4);
-int fx_spawn_03f2c8(int a4);
+int fx_spawn_valgas_sp(int a4);
 int pl_mode08_09_phase1(int a4);
 int pl_try_dual_button_action(int a4, int a5, int a6);
 int pl_valgas_special_id4(int a4);
 int menu_ui_task_10(int a4, int a5, int a6, int a7);
 int fx_spawn_34(int a4, int a5);
 int menu_option_item_sound_mode(int a4, int a5, int a6);
-int FUN_0c024ea6(int a4, int a5, int a6);
+int hit_cylinder_vs_cylinder_push(int a4, int a5, int a6);
 int stage_gimmick_20_spawn(void);
 int fx_spawn_19(int a4, int a5);
 int cam_apply_shake(int a4, int a5, int a6, int a7);
-int FUN_0c101b58(int a4, int a5, int a6);
-int FUN_0c1128ee(int a4, int a5, int a6);
+int vmsfs_init_work_normal(int a4, int a5, int a6);
+int mpdrv_read_device_info(int a4, int a5, int a6);
 int ai_op11_return(void);
-int fx_tick_03c3ca(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_spin_burst(int a4, int a5, int a6, int a7);
 int stage_gimmick_26_update_b(int a4, int a5, int a6, int a7);
-int FUN_0c0f1c72(int a4, int a5, int a6, int a7);
-int FUN_0c04c0ea(void);
+int gdFsStopRd(int a4, int a5, int a6, int a7);
+int ai_init_slots(void);
 
 int gdFsSearchPath_dds(int a4, int a5, int a6, int a7, int a8)
 {
@@ -383,7 +383,7 @@ int snd_bank_unload(int a4)
     return t0;
 }
 
-int FUN_0c101b58(int a4, int a5, int a6)
+int vmsfs_init_work_normal(int a4, int a5, int a6)
 {
     int stk[5];
 
@@ -482,7 +482,7 @@ int FUN_0c101b58(int a4, int a5, int a6)
     goto L_C101B9E;
 }
 
-int FUN_0c1128ee(int a4, int a5, int a6)
+int mpdrv_read_device_info(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -586,7 +586,7 @@ int FUN_0c1128ee(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c0f1c72(int a4, int a5, int a6, int a7)
+int gdFsStopRd(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -606,13 +606,13 @@ int FUN_0c0f1c72(int a4, int a5, int a6, int a7)
             t2 = 0xFFFFFFF3;
             if ((*(int *)(((*(int *)((a4 + 0x0))) + 0x1C))) != a4) {
             } else {
-                t3 = FUN_0c0ff8aa();
+                t3 = syTmrGetCount();
                 for (;;) {
                     if (((((struct o40_int *)(a4))->v)) == 1) {
-                        t4 = FUN_0c0ff8aa();
+                        t4 = syTmrGetCount();
                         for (;;) {
-                            t5 = FUN_0c0ff8aa();
-                            t6 = FUN_0c0ff8b4(t4, t5);
+                            t5 = syTmrGetCount();
+                            t6 = syTmrDiffCount(t4, t5);
                             if ((unsigned int)t6 >= (unsigned int)0x61B) {
                                 break;
                             }
@@ -638,8 +638,8 @@ int FUN_0c0f1c72(int a4, int a5, int a6, int a7)
                     if ((t4 != 2) && (t4 != 4)) {
                         break;
                     }
-                    t4 = FUN_0c0ff8aa();
-                    t5 = FUN_0c0ff8b4(t3, t4);
+                    t4 = syTmrGetCount();
+                    t5 = syTmrDiffCount(t3, t4);
                     if ((unsigned int)t5 > (unsigned int)0xEE6B28) {
                         return 0xFFFFFFEB;
                     }

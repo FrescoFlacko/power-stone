@@ -82,44 +82,44 @@ struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_short { char p[0xF0]; short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c0158d8(void);
-int FUN_0c022a5a(int, int, int);
-int FUN_0c022b08(int, int, int, int);
-int FUN_0c0555c4(void);
+int eyecatch_finish(void);
+int hit_get_capsule_entry(int, int, int);
+int hit_get_corner_box_entry(int, int, int, int);
+int game_is_battle_active(void);
 int obj_part_set_model(int, int, int);
-int FUN_0c0641a0(int, float, float);
-int FUN_0c087cc4(int);
+int pl_set_jump_to_opponent(int, float, float);
+int pl_valgas_steer_by_stick(int);
 int pl_valgas_attack_type1(int);
 int pl_valgas_attack_type2(int);
 int pl_valgas_attack_type3(int);
 int pl_valgas_attack_type4(int);
-int FUN_0c088fb2(int);
-int FUN_0c089158(int);
+int pl_valgas_attack_type5_phase0(int);
+int pl_valgas_attack_type5_phase4(int);
 int pl_valgas_attack_type6(int);
 int pl_valgas_attack_type7(int, int, int, int);
 int pl_valgas_attack_type8(int);
-int FUN_0c09f8e0(int);
-int FUN_0c0a2cc4(int);
-int FUN_0c0cf202(void);
-int FUN_0c0f414e(int, int, int, int);
-int FUN_0c0f4202(int, int, int);
-int FUN_0c0f6128(int);
-int FUN_0c0f9872(int);
-int FUN_0c0fae0e(void);
-int FUN_0c0fb53c(void);
-int FUN_0c0fb820(int, int, int, int);
-int FUN_0c0fbfa2(int, int, int, int);
-int FUN_0c0fcbc0(int, int, int, int);
-int FUN_0c0fddbe(int, int, int);
-int FUN_0c108fe8(int, int, int, int);
-int FUN_0c1094a0(int, int);
-int FUN_0c1096a2(int);
-int FUN_0c109800(int);
-int FUN_0c1098e0(int);
-int FUN_0c109f4c(int, int, int);
-int FUN_0c10bb58(int);
-int FUN_0c10bce0(void);
-int FUN_0c10e146(int);
+int pl_set_run_velocity(int);
+int pl_run_attack_steer(int);
+int testmode_start_noop_stub(void);
+int pdVibSetStopTime(int, int, int, int);
+int pdVibStart(int, int, int);
+int kmi_set_texture_render_format(int);
+int kmiFlipVertexBuffer(int);
+int kmiDiscardRenderPipeline(void);
+int kmiWaitVlank(void);
+int kmChangeDisplayFilterMode(int, int, int, int);
+int kmSetPixelClipping(int, int, int, int);
+int kmtex_CheckTextureFormat(int, int, int, int);
+int kmiMemCopy4(int, int, int);
+int kmiFatalErrorEntry(int, int, int, int);
+int kmiTXalloc(int, int);
+int kmiVQalloc(int);
+int kmiFBfree(int);
+int kmiVQFBfree(int);
+int kmi_fb_check_range_free(int, int, int);
+int kmiQueryFinishDMA(int);
+int kmiResetBoard(void);
+int kmi_dispatch_callback(int);
 extern int _builtin_get_imask(void);
 extern void _builtin_prefetch(void *);
 extern void _builtin_set_imask(int);
@@ -127,9 +127,9 @@ int bgm_stop_all(void);
 int cam_set_shake_ramp(int, int);
 int dbg_printf(int, int, int, int, int);
 int dbg_set_cursor_cell(int, int);
-int fx_spawn_03b4d0(int, int, int, int, float);
-int fx_spawn_03e918(int, int);
-int fx_spawn_048aa0(int);
+int fx_spawn_rouge_sparks(int, int, int, int, float);
+int fx_spawn_valgas_spark_sequence(int, int);
+int fx_spawn_joint_marker(int);
 int fx_spawn_15(int, int);
 int fx_spawn_on_player_part(int, int, int, int, int, int, int, int);
 int fx_spawn_trail_chain(int, int);
@@ -167,59 +167,59 @@ int pl_step_motion(int);
 int snd_send_command(int);
 extern int testmode_main();
 int thunk_math_mat_get_translate(int, int);
-int FUN_0c0f6e4c(int a4);
-int FUN_0c09303c(void);
-int FUN_0c081284(int a4, int a5);
-int FUN_0c081488(int a4);
-int FUN_0c070bf4(int a4);
-int FUN_0c070d3c(int a4);
-int FUN_0c0fdc60(int a4);
-int FUN_0c0b04d4(int a4);
-int FUN_0c023148(int a4, int a5, int a6, int a7);
-int FUN_0c036180(int a4, int a5);
-int FUN_0c07399e(int a4);
-int FUN_0c073814(int a4);
-int FUN_0c0816d2(int a4);
-int FUN_0c0fc400(int a4, int a5, int a6, int a7, int a8);
-int FUN_0c0817cc(int a4);
-int FUN_0c0e5c28(int a4, int a5, int a6);
-int FUN_0c023230(int a4, int a5, int a6, int a7);
-void FUN_0c0f1bb2(int a4, int a5, int a6, int a7);
-int FUN_0c06f440(int a4, float f4);
-int FUN_0c0f7a60(void);
-int FUN_0c073920(int a4);
-int FUN_0c073778(int a4);
-int FUN_0c083414(int a4);
-int FUN_0c0890b4(int a4);
-int FUN_0c073ab8(int a4);
-int FUN_0c10b580(int a4);
-int FUN_0c0834c0(int a4);
-int FUN_0c081670(int a4);
-int FUN_0c0d3f00(void);
-int FUN_0c0fba00(void);
-int FUN_0c052630(int a4);
-int FUN_0c089024(int a4);
-int FUN_0c0de6d2(int a4, int a5, int a6, int a7);
-int FUN_0c070b98(int a4);
+int kmRenderTexture(int a4);
+int dbg_vibration_test_screen(void);
+int pl_rouge_move_update_trail_fx(int a4, int a5);
+int pl_rouge_move_update_part_fx(int a4);
+int pl_wangtang_aimed_shot_first(int a4);
+int pl_wangtang_aimed_shot_second(int a4);
+int kmfSetVirticalFilterMode(int a4);
+int stage_gimmick_spawn_hazard_sprite(int a4);
+int hit_test_corner_boxes_unused(int a4, int a5, int a6, int a7);
+int fx_spawn_player_fan_piece(int a4, int a5);
+int pl_jack_stretch_combo_switch_to_a(int a4);
+int pl_jack_stretch_combo_switch_to_b(int a4);
+int pl_rouge_mode07_phase1(int a4);
+int kmCreateCombinedTextureSurface(int a4, int a5, int a6, int a7, int a8);
+int pl_rouge_mode07_phase2(int a4);
+int snd_midi_set_port_param(int a4, int a5, int a6);
+int hit_test_corner_box_capsule_unused(int a4, int a5, int a6, int a7);
+void gdFsMovePickup(int a4, int a5, int a6, int a7);
+int pl_wangtang_dash_punch_run(int a4, float f4);
+int kmResetPointer(void);
+int pl_jack_stretch_combo_retract_b(int a4);
+int pl_jack_stretch_combo_retract_a(int a4);
+int pl_rouge_special_id1_phase0(int a4);
+int pl_valgas_attack_type5_phase2(int a4);
+int pl_jack_stretch_combo_retract_last(int a4);
+int kmi_fb_find_common_free_offset(int a4);
+int pl_rouge_special_id1_phase1(int a4);
+int pl_rouge_mode07_phase0(int a4);
+int attract_unused_screen_wait(void);
+int kmStopDisplayFrameBuffer(void);
+int ai_calc_relative_angle_to_opponent(int a4);
+int pl_valgas_attack_type5_phase1(int a4);
+int gfx_update_display_flags(int a4, int a5, int a6, int a7);
+int pl_wangtang_aimed_shot_start(int a4);
 int pl_valgas_attack_dispatch(int a4, int a5, int a6, int a7);
-int FUN_0c0d3eb0(void);
-int FUN_0c0f8eb0(int a4);
-int FUN_0c10084c(int a4, int a5);
-int FUN_0c0909e4(int a4);
-int FUN_0c073b30(int a4);
-int FUN_0c0909a6(int a4);
-int FUN_0c0f93a2(int a4, int a5, int a6);
-int FUN_0c073744(int a4);
-int FUN_0c073a84(int a4);
-int FUN_0c0738cc(int a4);
+int attract_unused_screen_start(void);
+int kmSetCheapShadowMode(int a4);
+int kdDevGetSIPInfo(int a4, int a5);
+int pl_hitreact_10_phase1(int a4);
+int pl_jack_stretch_combo_land(int a4);
+int pl_hitreact_10_phase0(int a4);
+int kmChangeContextPaletteBank(int a4, int a5, int a6);
+int pl_jack_stretch_combo_hold_a(int a4);
+int pl_jack_stretch_combo_hold_last(int a4);
+int pl_jack_stretch_combo_hold_b(int a4);
 int pl_valgas_attack_type5(int a4);
-int FUN_0c09e8e4(int a4, int a5, int a6);
-int FUN_0c08912e(int a4);
-int FUN_0c0cf3d2(int a4, int a5, int a6, int a7);
-int FUN_0c0fc300(void);
-int FUN_0c081870(int a4);
+int pl_has_item_action_copy(int a4, int a5, int a6);
+int pl_valgas_attack_type5_phase3(int a4);
+int testmode_scene_update(int a4, int a5, int a6, int a7);
+int kmQueryFinishLastTextureDMA(void);
+int pl_rouge_mode07_update(int a4);
 
-int FUN_0c0f6e4c(int a4)
+int kmRenderTexture(int a4)
 {
     int stk[14];
 
@@ -238,13 +238,13 @@ int FUN_0c0f6e4c(int a4)
     register int v0_8;
     register int v0_9;
     v0_6 = a4;
-    v0_0 = FUN_0c0f6128(v0_6);
+    v0_0 = kmi_set_texture_render_format(v0_6);
     v0_1 = (0xC0F9872);
     v0_1 = (v0_6);
     v0_4 = (v0_0);
     v0_2 = (0xC346FF4);
     if ((v0_0 == 0)) goto L_C0F6E74;
-    FUN_0c0f9872((*(int *)((v0_2 + 0x0))));
+    kmiFlipVertexBuffer((*(int *)((v0_2 + 0x0))));
     v0_0 = (v0_4);
     L_C0F7684:;
     return v0_0;
@@ -291,12 +291,12 @@ int FUN_0c0f6e4c(int a4)
     if (((((int)v0_3 << (int)(*(int *)(((int)stk + 0)))) & (*(int *)0xC817420)) == 0)) goto L_C0F7024;
     v0_6 = *(int *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (v0_6 << 2);
-    FUN_0c0fddbe((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
+    kmiMemCopy4((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
     v0_6 = *(int *)(((int)stk + 8));
     v0_7 = (((struct o4_int *)0xC803DF0)->v);
     *(unsigned int *)((v0_7 + v0_6)) = ((*(int *)((v0_7 + v0_6))) + 0x20);
     if (((unsigned int)(*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) <= (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F7024;
-    FUN_0c108fe8(0x2, R5, R6, R7);
+    kmiFatalErrorEntry(0x2, R5, R6, R7);
     L_C0F7024:;
     *(unsigned int *)(((int)stk + 4)) = ((*(int *)(((int)stk + 4))) + 0x10);
     *(unsigned int *)(((int)stk + 12)) = ((*(int *)(((int)stk + 12))) + 0x10);
@@ -316,12 +316,12 @@ int FUN_0c0f6e4c(int a4)
     if (((((int)v0_3 << (int)(*(int *)(((int)stk + 0)))) & (*(int *)0xC817420)) == 0)) goto L_C0F70A8;
     v0_6 = *(int *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (v0_6 << 2);
-    FUN_0c0fddbe((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
+    kmiMemCopy4((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
     v0_6 = *(int *)(((int)stk + 8));
     v0_7 = (((struct o4_int *)0xC803DF0)->v);
     *(unsigned int *)((v0_7 + v0_6)) = ((*(int *)((v0_7 + v0_6))) + 0x20);
     if (((unsigned int)(*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) <= (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F70A8;
-    FUN_0c108fe8(0x2, R5, R6, R7);
+    kmiFatalErrorEntry(0x2, R5, R6, R7);
     L_C0F70A8:;
     *(unsigned int *)(((int)stk + 4)) = ((*(int *)(((int)stk + 4))) + 0x10);
     *(unsigned int *)(((int)stk + 12)) = ((*(int *)(((int)stk + 12))) + 0x10);
@@ -341,12 +341,12 @@ int FUN_0c0f6e4c(int a4)
     if (((((int)v0_3 << (int)(*(int *)(((int)stk + 0)))) & (*(int *)0xC817420)) == 0)) goto L_C0F712C;
     v0_6 = *(int *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (v0_6 << 2);
-    FUN_0c0fddbe((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
+    kmiMemCopy4((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
     v0_6 = *(int *)(((int)stk + 8));
     v0_7 = (((struct o4_int *)0xC803DF0)->v);
     *(unsigned int *)((v0_7 + v0_6)) = ((*(int *)((v0_7 + v0_6))) + 0x20);
     if (((unsigned int)(*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) <= (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F712C;
-    FUN_0c108fe8(0x2, R5, R6, R7);
+    kmiFatalErrorEntry(0x2, R5, R6, R7);
     L_C0F712C:;
     *(unsigned int *)(((int)stk + 4)) = ((*(int *)(((int)stk + 4))) + 0x10);
     *(unsigned int *)(((int)stk + 12)) = ((*(int *)(((int)stk + 12))) + 0x10);
@@ -366,12 +366,12 @@ int FUN_0c0f6e4c(int a4)
     if (((((int)v0_3 << (int)(*(int *)(((int)stk + 0)))) & (*(int *)0xC817420)) == 0)) goto L_C0F71B0;
     v0_6 = *(int *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (v0_6 << 2);
-    FUN_0c0fddbe((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
+    kmiMemCopy4((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
     v0_6 = *(int *)(((int)stk + 8));
     v0_7 = (((struct o4_int *)0xC803DF0)->v);
     *(unsigned int *)((v0_7 + v0_6)) = ((*(int *)((v0_7 + v0_6))) + 0x20);
     if (((unsigned int)(*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) <= (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F71B0;
-    FUN_0c108fe8(0x2, R5, R6, R7);
+    kmiFatalErrorEntry(0x2, R5, R6, R7);
     L_C0F71B0:;
     *(unsigned int *)(((int)stk + 4)) = ((*(int *)(((int)stk + 4))) + 0x10);
     *(unsigned int *)(((int)stk + 12)) = ((*(int *)(((int)stk + 12))) + 0x10);
@@ -394,7 +394,7 @@ int FUN_0c0f6e4c(int a4)
     if (((*(int *)(((int)stk + 4))) == 0)) goto L_C0F7340;
     (((struct o4_uint *)0xC8171C8)->v) = v0_0;
     L_C0F72EA:;
-    FUN_0c0f9872((*(int *)((v0_2 + 0x0))));
+    kmiFlipVertexBuffer((*(int *)((v0_2 + 0x0))));
     v0_0 = (0xFFFFFFFF);
     goto L_C0F7684;
     L_C0F7340:;
@@ -422,7 +422,7 @@ int FUN_0c0f6e4c(int a4)
     L_C0F73F0:;
     if (((*(int *)(((int)stk + 16))) == 0)) goto L_C0F7460;
     (((struct o34_uint *)0xC8172FC)->v) = v0_0;
-    FUN_0c0f9872((*(int *)((v0_2 + 0x0))));
+    kmiFlipVertexBuffer((*(int *)((v0_2 + 0x0))));
     v0_0 = (0xFFFFFFFE);
     goto L_C0F7684;
     L_C0F7460:;
@@ -446,14 +446,14 @@ int FUN_0c0f6e4c(int a4)
     if (((unsigned int)R6 <= (unsigned int)((((struct o0_int *)0xC817008)->v)))) goto L_C0F7560;
     R6 = (((((struct o0_int *)0xC817008)->v)));
     L_C0F7562:;
-    FUN_0c0fbfa2(R5, R5, R6, R7);
+    kmSetPixelClipping(R5, R5, R6, R7);
     *(unsigned int *)((v0_5 + 0xC)) = ((((struct o0_int *)0xC81726C)->v));
     *(unsigned int *)((v0_5 + 0x10)) = ((((struct o4_int *)0xC81726C)->v));
     (((struct o0_uint *)0xC81726C)->v) = (*(int *)(((int)stk + 0)));
     (((struct o4_uint *)0xC81726C)->v) = (*(int *)(((int)stk + 12)));
     kmiStartRenderTextureEntry(0xC803CE8);
     *(unsigned int *)0xC817174 = (*(int *)(((int)stk + 20)));
-    FUN_0c0f9872((*(int *)((v0_2 + 0x0))));
+    kmiFlipVertexBuffer((*(int *)((v0_2 + 0x0))));
     if (!((((((struct o0_int *)0xC8172FC)->v)) == 1))) goto L_C0F767A;
     (((struct o2C_uint *)0xC8172FC)->v) = v0_0;
     v0_4 = (v0_0);
@@ -499,7 +499,7 @@ int FUN_0c0f6e4c(int a4)
     (((struct o0_uint *)0xFF000038)->v) = 0x10;
     (((struct o4_uint *)0xFF000038)->v) = 0x10;
     v0_4 = *(int *)((((*(int *)0xC8173DC) << 2) + ((((struct o4_int *)0xC803DF0)->v))));
-    FUN_0c0fddbe(((v0_4 & 0x3FFFFFF) | 0xE0000000), 0xC15A9D8, 0x4);
+    kmiMemCopy4(((v0_4 & 0x3FFFFFF) | 0xE0000000), 0xC15A9D8, 0x4);
     _builtin_prefetch((void *)((v0_4 & 0x3FFFFFF) | 0xE0000000));
     v0_4 = (((v0_4 & 0x3FFFFFF) | 0xE0000000));
     v0_6 = ((*(int *)0xC8173DC));
@@ -525,12 +525,12 @@ int FUN_0c0f6e4c(int a4)
     if (((((int)v0_3 << (int)(*(int *)(((int)stk + 0)))) & (*(int *)0xC817420)) == 0)) goto L_C0F7294;
     v0_6 = *(int *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (v0_6 << 2);
-    FUN_0c0fddbe((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
+    kmiMemCopy4((*(int *)(((v0_6 << 2) + ((((struct o4_int *)0xC803DF0)->v))))), 0xC15A9D8, 0x4);
     v0_6 = *(int *)(((int)stk + 8));
     v0_7 = (((struct o4_int *)0xC803DF0)->v);
     *(unsigned int *)((v0_7 + v0_6)) = ((*(int *)((v0_7 + v0_6))) + 0x20);
     if (((unsigned int)(*(int *)(((*(int *)(((int)stk + 4))) + 0x0))) <= (unsigned int)(*(int *)(((*(int *)(((int)stk + 8))) + 0xC81747C))))) goto L_C0F7294;
-    FUN_0c108fe8(0x2, R5, R6, R7);
+    kmiFatalErrorEntry(0x2, R5, R6, R7);
     L_C0F7294:;
     *(unsigned int *)(((int)stk + 4)) = ((*(int *)(((int)stk + 4))) + 0x10);
     *(unsigned int *)(((int)stk + 12)) = ((*(int *)(((int)stk + 12))) + 0x10);
@@ -552,7 +552,7 @@ int FUN_0c0f6e4c(int a4)
     goto L_C0F6F48;
 }
 
-int FUN_0c09303c(void)
+int dbg_vibration_test_screen(void)
 {
     int stk[12];
     register int t3;
@@ -661,11 +661,11 @@ int FUN_0c09303c(void)
         *(unsigned char *)(((int)stk + 43)) = (*(signed char *)0xC439E91);
         *(unsigned char *)(((int)stk + 44)) = (*(signed char *)0xC439E94);
         *(unsigned char *)((((int)stk + 32) + 0x0)) = (*(signed char *)0xC439E92);
-        FUN_0c0f4202(0x2, (((int)stk + 32) + 0x8), 0x1);
+        pdVibStart(0x2, (((int)stk + 32) + 0x8), 0x1);
     }
     if ((((((struct o24_int *)0xC7F31F8)->v)) & 0x200) != 0) {
         *(unsigned char *)((((int)stk + 32) + 0x0)) = (*(signed char *)0xC439E92);
-        FUN_0c0f414e(0x2, (((int)stk + 32) + 0x4), ((int)stk + 32), 0x1);
+        pdVibSetStopTime(0x2, (((int)stk + 32) + 0x4), ((int)stk + 32), 0x1);
     }
     t99 = (((struct o24_int *)0xC7F31F8)->v);
     t101 = t99;
@@ -675,7 +675,7 @@ int FUN_0c09303c(void)
     return t101;
 }
 
-int FUN_0c081284(int a4, int a5)
+int pl_rouge_move_update_trail_fx(int a4, int a5)
 {
     int stk[9];
     register int t3;
@@ -707,7 +707,7 @@ int FUN_0c081284(int a4, int a5)
                 u19 = (((struct o18_float *)((0xC150230 + (short)((short)t16 * (short)0x38))))->v);
                 u21 = ((((struct o14_float *)((0xC150230 + (short)((short)t16 * (short)0x38))))->v));
                 u21 = u21 + u19 * (float)((((struct oF0_short *)(a4))->v));
-                fx_spawn_03b4d0(a4, (((int)stk + 0) + 0x4), (*(int *)(((0xC150230 + (short)((short)t16 * (short)0x38)) + 0x10))), 0x2, u21);
+                fx_spawn_rouge_sparks(a4, (((int)stk + 0) + 0x4), (*(int *)(((0xC150230 + (short)((short)t16 * (short)0x38)) + 0x10))), 0x2, u21);
                 (((struct oF0_ushort *)(a4))->v) = (((((struct oF0_short *)(a4))->v)) + 0x1);
             }
         }
@@ -724,7 +724,7 @@ int FUN_0c081284(int a4, int a5)
                 u62 = (((struct o18_float *)(((0xC150230 + (short)((short)t60 * (short)0x38)) + 0x1C)))->v);
                 u65 = ((((struct o14_float *)(((0xC150230 + (short)((short)t60 * (short)0x38)) + 0x1C)))->v));
                 u65 = u65 + u62 * (float)((((struct oF0_short *)(a4))->v));
-                fx_spawn_03b4d0(a4, (((int)stk + 0) + 0x4), (*(int *)((((0xC150230 + (short)((short)t60 * (short)0x38)) + 0x1C) + 0x10))), 0x2, u65);
+                fx_spawn_rouge_sparks(a4, (((int)stk + 0) + 0x4), (*(int *)((((0xC150230 + (short)((short)t60 * (short)0x38)) + 0x1C) + 0x10))), 0x2, u65);
                 (((struct oF0_ushort *)(a4))->v) = (((((struct oF0_short *)(a4))->v)) + 0x1);
             }
         }
@@ -738,7 +738,7 @@ int FUN_0c081284(int a4, int a5)
     return t93;
 }
 
-int FUN_0c081488(int a4)
+int pl_rouge_move_update_part_fx(int a4)
 {
     int stk[19];
     register int t2;
@@ -834,7 +834,7 @@ int FUN_0c081488(int a4)
     return t112;
 }
 
-int FUN_0c070bf4(int a4)
+int pl_wangtang_aimed_shot_first(int a4)
 {
     int stk[5];
     register int t0;
@@ -922,7 +922,7 @@ int FUN_0c070bf4(int a4)
     return t53;
 }
 
-int FUN_0c070d3c(int a4)
+int pl_wangtang_aimed_shot_second(int a4)
 {
     int stk[5];
     register int t0;
@@ -1010,7 +1010,7 @@ int FUN_0c070d3c(int a4)
     return t53;
 }
 
-int FUN_0c0fdc60(int a4)
+int kmfSetVirticalFilterMode(int a4)
 {
     register int t0;
     register int t1;
@@ -1061,7 +1061,7 @@ int FUN_0c0fdc60(int a4)
     }
     t0 = (((struct o30_int *)0xC816FE4)->v);
     t1 = (((struct o30_int *)0xC816FE4)->v);
-    FUN_0c0fb53c();
+    kmiWaitVlank();
     kmiWriteRegister(0x44, (((((struct o20_int *)0xC817260)->v)) & 0xFFFFFFFE));
     kmiWriteRegister(0xE8, (((((struct o4_int *)0xC8172B8)->v)) | 0x8));
     kmiWriteRegister(0xF0, ((t11 + t0) | ((t10 + t1) << 16)));
@@ -1071,7 +1071,7 @@ int FUN_0c0fdc60(int a4)
     return 0x0;
 }
 
-int FUN_0c0b04d4(int a4)
+int stage_gimmick_spawn_hazard_sprite(int a4)
 {
     register int t0;
     register int t1;
@@ -1127,14 +1127,14 @@ int FUN_0c0b04d4(int a4)
     return t1;
 }
 
-int FUN_0c023148(int a4, int a5, int a6, int a7)
+int hit_test_corner_boxes_unused(int a4, int a5, int a6, int a7)
 {
     int stk[48];
     register int t1;
     register int t3;
 
-    t1 = ((int (*)(int, int, int, int))(FUN_0c022b08))(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x60), a7);
-    t3 = ((int (*)(int, int, int))(FUN_0c022b08))(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
+    t1 = ((int (*)(int, int, int, int))(hit_get_corner_box_entry))(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x60), a7);
+    t3 = ((int (*)(int, int, int))(hit_get_corner_box_entry))(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x60), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x6C), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x78), (*(signed char *)((a6 + 0x0))));
@@ -1154,7 +1154,7 @@ int FUN_0c023148(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c036180(int a4, int a5)
+int fx_spawn_player_fan_piece(int a4, int a5)
 {
     int stk[1];
     register int t0;
@@ -1194,7 +1194,7 @@ int FUN_0c036180(int a4, int a5)
     return t19;
 }
 
-int FUN_0c07399e(int a4)
+int pl_jack_stretch_combo_switch_to_a(int a4)
 {
     register int t0;
     register int t1;
@@ -1228,7 +1228,7 @@ int FUN_0c07399e(int a4)
     return t1;
 }
 
-int FUN_0c073814(int a4)
+int pl_jack_stretch_combo_switch_to_b(int a4)
 {
     register int t0;
     register int t1;
@@ -1261,7 +1261,7 @@ int FUN_0c073814(int a4)
     return t1;
 }
 
-int FUN_0c0816d2(int a4)
+int pl_rouge_mode07_phase1(int a4)
 {
     register int t0;
 
@@ -1299,14 +1299,14 @@ int FUN_0c0816d2(int a4)
     return pl_apply_acceleration(a4);
 }
 
-int FUN_0c0fc400(int a4, int a5, int a6, int a7, int a8)
+int kmCreateCombinedTextureSurface(int a4, int a5, int a6, int a7, int a8)
 {
     register int t0;
     register int t1;
     register int t2;
     register int t3;
 
-    t0 = FUN_0c0fcbc0(a4, a6, a7, a8);
+    t0 = kmtex_CheckTextureFormat(a4, a6, a7, a8);
     t1 = t0;
     if (t0 != 0) {
     } else {
@@ -1318,29 +1318,29 @@ int FUN_0c0fc400(int a4, int a5, int a6, int a7, int a8)
         *(unsigned int *)((a5 + 0x14)) = (*(int *)((a4 + 0x14)));
         *(unsigned int *)((a5 + 0x18)) = (*(int *)((a4 + 0x18)));
         if ((unsigned short)(*(int *)((a4 + 0x0))) == 3) {
-            t0 = FUN_0c1096a2(a4);
+            t0 = kmiVQalloc(a4);
             if (t0 != 3) {
-                t2 = FUN_0c1096a2(a5);
+                t2 = kmiVQalloc(a5);
                 if (t2 == 3) {
-                    FUN_0c1098e0(a4);
-                    FUN_0c10e146(0x3);
+                    kmiVQFBfree(a4);
+                    kmi_dispatch_callback(0x3);
                 }
                 t3 = t2;
             } else {
-                FUN_0c10e146(0x3);
+                kmi_dispatch_callback(0x3);
                 t3 = t0;
             }
             t0 = t3;
         } else {
-            t2 = FUN_0c1094a0((*(int *)((a4 + 0x14))), a4);
+            t2 = kmiTXalloc((*(int *)((a4 + 0x14))), a4);
             if (t2 == 3) {
-                FUN_0c10e146(0x3);
+                kmi_dispatch_callback(0x3);
                 t3 = t2;
             } else {
-                t2 = FUN_0c1094a0((*(int *)((a5 + 0x14))), a5);
+                t2 = kmiTXalloc((*(int *)((a5 + 0x14))), a5);
                 if (t2 == 3) {
-                    FUN_0c109800((*(int *)((a4 + 0x1C))));
-                    FUN_0c10e146(0x3);
+                    kmiFBfree((*(int *)((a4 + 0x1C))));
+                    kmi_dispatch_callback(0x3);
                 }
                 t3 = t2;
             }
@@ -1351,7 +1351,7 @@ int FUN_0c0fc400(int a4, int a5, int a6, int a7, int a8)
     return t1;
 }
 
-int FUN_0c0817cc(int a4)
+int pl_rouge_mode07_phase2(int a4)
 {
     int stk[7];
     register int t2;
@@ -1367,7 +1367,7 @@ int FUN_0c0817cc(int a4)
         if (((int)((int)((((struct oEC_short *)(a4))->v)) % (int)0x3)) == 0) {
             u10 = ((((struct o0_float *)0xC0818AC)->v));
             u10 = u10 + ((((struct o4_float *)0xC0818AC)->v)) * (float)((((struct oEE_short *)(a4))->v));
-            fx_spawn_03b4d0(a4, (((int)stk + 0) + 0x4), 0xF, 0x0, u10);
+            fx_spawn_rouge_sparks(a4, (((int)stk + 0) + 0x4), 0xF, 0x0, u10);
             (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) + 0x1);
         }
     }
@@ -1380,7 +1380,7 @@ int FUN_0c0817cc(int a4)
     return t25;
 }
 
-int FUN_0c0e5c28(int a4, int a5, int a6)
+int snd_midi_set_port_param(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -1408,12 +1408,12 @@ int FUN_0c0e5c28(int a4, int a5, int a6)
     return t0;
 }
 
-int FUN_0c023230(int a4, int a5, int a6, int a7)
+int hit_test_corner_box_capsule_unused(int a4, int a5, int a6, int a7)
 {
     int stk[31];
 
-    FUN_0c022b08(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x1C), a7);
-    FUN_0c022a5a(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
+    hit_get_corner_box_entry(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x1C), a7);
+    hit_get_capsule_entry(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x1C), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x28), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x34), (*(signed char *)((a6 + 0x0))));
@@ -1427,7 +1427,7 @@ int FUN_0c023230(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-void FUN_0c0f1bb2(int a4, int a5, int a6, int a7)
+void gdFsMovePickup(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -1453,13 +1453,13 @@ void FUN_0c0f1bb2(int a4, int a5, int a6, int a7)
     }
 }
 
-int FUN_0c06f440(int a4, float f4)
+int pl_wangtang_dash_punch_run(int a4, float f4)
 {
     register int t0;
     register int t1;
 
-    FUN_0c0a2cc4(a4);
-    FUN_0c09f8e0(a4);
+    pl_run_attack_steer(a4);
+    pl_set_run_velocity(a4);
     (((struct o38_float *)(a4))->v) = (((((struct o38_float *)(a4))->v)) * 1.5f);
     (((struct o3C_float *)(a4))->v) = (((((struct o3C_float *)(a4))->v)) * 1.5f);
     (((struct o40_float *)(a4))->v) = (((((struct o40_float *)(a4))->v)) * 1.5f);
@@ -1489,7 +1489,7 @@ int FUN_0c06f440(int a4, float f4)
     return t1;
 }
 
-int FUN_0c0f7a60(void)
+int kmResetPointer(void)
 {
     register int t1;
 
@@ -1507,10 +1507,10 @@ int FUN_0c0f7a60(void)
         (((struct o28_uint *)0xC8172FC)->v) = 0x0;
         (((struct o24_uint *)0xC8172FC)->v) = (*(int *)0xC817420);
     }
-    return FUN_0c0f9872((*(int *)0xC346FF4));
+    return kmiFlipVertexBuffer((*(int *)0xC346FF4));
 }
 
-int FUN_0c073920(int a4)
+int pl_jack_stretch_combo_retract_b(int a4)
 {
     register int t0;
     register int t1;
@@ -1537,7 +1537,7 @@ int FUN_0c073920(int a4)
     return t1;
 }
 
-int FUN_0c073778(int a4)
+int pl_jack_stretch_combo_retract_a(int a4)
 {
     register int t0;
     register int t1;
@@ -1564,7 +1564,7 @@ int FUN_0c073778(int a4)
     return t1;
 }
 
-int FUN_0c083414(int a4)
+int pl_rouge_special_id1_phase0(int a4)
 {
     register int t0;
 
@@ -1590,7 +1590,7 @@ int FUN_0c083414(int a4)
     return (t0 + 0x1);
 }
 
-int FUN_0c0890b4(int a4)
+int pl_valgas_attack_type5_phase2(int a4)
 {
     register int t0;
 
@@ -1601,7 +1601,7 @@ int FUN_0c0890b4(int a4)
     t0 = (((struct oEC_short *)(a4))->v);
     (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
     if ((short)(t0 - 1) != 0) {
-        t0 = FUN_0c0555c4();
+        t0 = game_is_battle_active();
         if (t0 == 0) {
             *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
             (((struct oEE_ushort *)(a4))->v) = 0x1;
@@ -1622,12 +1622,12 @@ int FUN_0c0890b4(int a4)
         (((struct o710B_uchar *)(a4))->v) = 0x0;
         (((struct o710C_uchar *)(a4))->v) = 0x0;
     }
-    FUN_0c087cc4(a4);
+    pl_valgas_steer_by_stick(a4);
     pl_step_motion(a4);
     return pl_apply_motion_translation(a4);
 }
 
-int FUN_0c073ab8(int a4)
+int pl_jack_stretch_combo_retract_last(int a4)
 {
     register int t0;
     register int t1;
@@ -1654,7 +1654,7 @@ int FUN_0c073ab8(int a4)
     return t1;
 }
 
-int FUN_0c10b580(int a4)
+int kmi_fb_find_common_free_offset(int a4)
 {
 
     register int R1;
@@ -1698,7 +1698,7 @@ int FUN_0c10b580(int a4)
     v0_0 = (v0_3);
     if (((int)v0_3 > (int)((v0_2 + v0_3) - R12))) goto L_C10B5DC;
     L_C10B5C0:;
-    v0_2 = FUN_0c109f4c(0x1, ((*(int *)((R10 + 0x0))) + v0_1), R12);
+    v0_2 = kmi_fb_check_range_free(0x1, ((*(int *)((R10 + 0x0))) + v0_1), R12);
     v0_0 = (v0_2);
     if ((v0_2 != 0)) goto L_C10B5D6;
     v0_0 = (v0_1);
@@ -1717,7 +1717,7 @@ int FUN_0c10b580(int a4)
     goto L_C10B5E4;
 }
 
-int FUN_0c0834c0(int a4)
+int pl_rouge_special_id1_phase1(int a4)
 {
     int stk[2];
     register int t2;
@@ -1749,7 +1749,7 @@ int FUN_0c0834c0(int a4)
     return t20;
 }
 
-int FUN_0c081670(int a4)
+int pl_rouge_mode07_phase0(int a4)
 {
     register int t0;
     register int t1;
@@ -1762,7 +1762,7 @@ int FUN_0c081670(int a4)
     if ((int)(short)(t0 - 1) <= 0) {
         (((struct o71BC_uchar *)(a4))->v) = 0x2;
         *(unsigned int *)((a4 + 0x30)) = (pl_angle_to_opponent(a4));
-        FUN_0c0641a0(a4, ((((struct o4_float *)0xC0817A4)->v)), ((((struct o0_float *)0xC0817A4)->v)));
+        pl_set_jump_to_opponent(a4, ((((struct o4_float *)0xC0817A4)->v)), ((((struct o0_float *)0xC0817A4)->v)));
         pl_start_motion(a4, 0x1, 0xFFFFFF97);
         (((struct o71A9_uchar *)(a4))->v) = 0x1;
         (((struct o71A8_uchar *)(a4))->v) = 0x1;
@@ -1774,7 +1774,7 @@ int FUN_0c081670(int a4)
     return t1;
 }
 
-int FUN_0c0d3f00(void)
+int attract_unused_screen_wait(void)
 {
     register int t0;
     register int t1;
@@ -1819,14 +1819,14 @@ int FUN_0c0d3f00(void)
     return t1;
 }
 
-int FUN_0c0fba00(void)
+int kmStopDisplayFrameBuffer(void)
 {
     register int t10;
 
     kmiWriteRegister(0x44, (((((struct o20_int *)0xC817260)->v)) & 0xFFFFFFFE));
     kmiWriteRegister(0xE8, ((*(int *)0xC8172BC) | 0x8));
-    FUN_0c0fae0e();
-    FUN_0c10bce0();
+    kmiDiscardRenderPipeline();
+    kmiResetBoard();
     kmiWriteRegister(0x44, (((((struct o20_int *)0xC817260)->v)) & 0xFFFFFFFE));
     kmiWriteRegister(0xE8, ((*(int *)0xC8172BC) | 0x8));
     t10 = *(int *)0xC817328;
@@ -1839,7 +1839,7 @@ int FUN_0c0fba00(void)
     return 0x0;
 }
 
-int FUN_0c052630(int a4)
+int ai_calc_relative_angle_to_opponent(int a4)
 {
     register int t0;
     register int t1;
@@ -1868,7 +1868,7 @@ int FUN_0c052630(int a4)
     return (unsigned short)(((t1 + 0x5000) - (*(int *)((a4 + 0x30)))) + 0x1000);
 }
 
-int FUN_0c089024(int a4)
+int pl_valgas_attack_type5_phase1(int a4)
 {
     register int t5;
 
@@ -1879,7 +1879,7 @@ int FUN_0c089024(int a4)
     (((struct oEC_ushort *)(a4))->v) = (t5 - 1);
     if ((short)(t5 - 1) == 0) {
         fx_spawn_trail_chain(a4, 0x3);
-        fx_spawn_03e918(a4, 0x3);
+        fx_spawn_valgas_spark_sequence(a4, 0x3);
         *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
         (((struct oEC_ushort *)(a4))->v) = 0x3C;
         (((struct oEE_ushort *)(a4))->v) = 0x0;
@@ -1888,7 +1888,7 @@ int FUN_0c089024(int a4)
     return pl_apply_motion_translation(a4);
 }
 
-int FUN_0c0de6d2(int a4, int a5, int a6, int a7)
+int gfx_update_display_flags(int a4, int a5, int a6, int a7)
 {
     (((struct o0_ushort *)0xC7FD4A0)->v) = 0x0;
     if (((a5 + 0x7F) & a4) != 0) {
@@ -1898,12 +1898,12 @@ int FUN_0c0de6d2(int a4, int a5, int a6, int a7)
     if ((a4 & 0x8000) != 0) {
         (((struct o2_ushort *)0xC7FD4A0)->v) = a5;
     }
-    FUN_0c0fb820(((((struct o0_short *)0xC7FD4A0)->v)), ((((struct o2_short *)0xC7FD4A0)->v)), 0x0, a7);
+    kmChangeDisplayFilterMode(((((struct o0_short *)0xC7FD4A0)->v)), ((((struct o2_short *)0xC7FD4A0)->v)), 0x0, a7);
     gfx_set_background_color(((((struct o0_int *)0xC3468F0)->v)), ((((struct o4_int *)0xC3468F0)->v)), ((((struct o8_int *)0xC3468F0)->v)));
     return nlSetViewport(((((struct o8_float *)0xC7FCF70)->v)), ((((struct oC_float *)0xC7FCF70)->v)), ((((struct o0_float *)0xC7FCF70)->v)), ((((struct o4_float *)0xC7FCF70)->v)));
 }
 
-int FUN_0c070b98(int a4)
+int pl_wangtang_aimed_shot_start(int a4)
 {
     register int t1;
 
@@ -1956,7 +1956,7 @@ int pl_valgas_attack_dispatch(int a4, int a5, int a6, int a7)
     return pl_valgas_attack_type1(a4);
 }
 
-int FUN_0c0d3eb0(void)
+int attract_unused_screen_start(void)
 {
     if ((unsigned char)(*(signed char *)0xC7F2EE7) == 0) {
         (((struct o1_uchar *)0xC7F2EE6)->v) = ((*(signed char *)0xC7F2EE7) + 0x1);
@@ -1966,7 +1966,7 @@ int FUN_0c0d3eb0(void)
         (((struct o8_uint *)0xC7F31BC)->v) = 0xFFFFFFFF;
         (((struct o4_uint *)0xC7F31BC)->v) = 0xFFFFFFFF;
         (((struct o0_uint *)0xC7F31BC)->v) = 0xFFFFFFFF;
-        FUN_0c0158d8();
+        eyecatch_finish();
     }
     (((struct o0_uchar *)0xC7F2EE6)->v) = ((*(signed char *)0xC7F2EE6) + 0x1);
     (((struct o1_uchar *)0xC7F2EE6)->v) = 0x0;
@@ -1974,7 +1974,7 @@ int FUN_0c0d3eb0(void)
     return 0x0;
 }
 
-int FUN_0c0f8eb0(int a4)
+int kmSetCheapShadowMode(int a4)
 {
     if ((int)a4 < 0) {
         *(unsigned int *)0xC347088 = 0x1;
@@ -1985,7 +1985,7 @@ int FUN_0c0f8eb0(int a4)
     return 0x0;
 }
 
-int FUN_0c10084c(int a4, int a5)
+int kdDevGetSIPInfo(int a4, int a5)
 {
     register int t0;
 
@@ -1997,7 +1997,7 @@ int FUN_0c10084c(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c0909e4(int a4)
+int pl_hitreact_10_phase1(int a4)
 {
     register int t2;
     int t3;
@@ -2013,7 +2013,7 @@ int FUN_0c0909e4(int a4)
     return pl_change_state(a4, 0x18, 0x3);
 }
 
-int FUN_0c073b30(int a4)
+int pl_jack_stretch_combo_land(int a4)
 {
     register int t0;
     register int t1;
@@ -2040,7 +2040,7 @@ int FUN_0c073b30(int a4)
     return t0;
 }
 
-int FUN_0c0909a6(int a4)
+int pl_hitreact_10_phase0(int a4)
 {
     pl_start_motion(a4, 0x2, 0xAE);
     (((struct o71A9_uchar *)(a4))->v) = 0x1;
@@ -2049,10 +2049,10 @@ int FUN_0c0909a6(int a4)
     (((struct oEC_ushort *)(a4))->v) = 0xB4;
     (((struct o723E_uchar *)(a4))->v) = 0x1E;
     *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
-    return fx_spawn_048aa0(a4);
+    return fx_spawn_joint_marker(a4);
 }
 
-int FUN_0c0f93a2(int a4, int a5, int a6)
+int kmChangeContextPaletteBank(int a4, int a5, int a6)
 {
     register int t0;
 
@@ -2064,7 +2064,7 @@ int FUN_0c0f93a2(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c073744(int a4)
+int pl_jack_stretch_combo_hold_a(int a4)
 {
     register int t0;
     register int t1;
@@ -2084,7 +2084,7 @@ int FUN_0c073744(int a4)
     return t1;
 }
 
-int FUN_0c073a84(int a4)
+int pl_jack_stretch_combo_hold_last(int a4)
 {
     register int t0;
     register int t1;
@@ -2104,7 +2104,7 @@ int FUN_0c073a84(int a4)
     return t1;
 }
 
-int FUN_0c0738cc(int a4)
+int pl_jack_stretch_combo_hold_b(int a4)
 {
     register int t0;
     register int t1;
@@ -2136,18 +2136,18 @@ int pl_valgas_attack_type5(int a4)
                     if (t0 != 4) {
                         return t0;
                     }
-                    return FUN_0c089158(a4);
+                    return pl_valgas_attack_type5_phase4(a4);
                 }
-                return FUN_0c08912e(a4);
+                return pl_valgas_attack_type5_phase3(a4);
             }
-            return FUN_0c0890b4(a4);
+            return pl_valgas_attack_type5_phase2(a4);
         }
-        return FUN_0c089024(a4);
+        return pl_valgas_attack_type5_phase1(a4);
     }
-    return FUN_0c088fb2(a4);
+    return pl_valgas_attack_type5_phase0(a4);
 }
 
-int FUN_0c09e8e4(int a4, int a5, int a6)
+int pl_has_item_action_copy(int a4, int a5, int a6)
 {
     register int t0;
     int t1;
@@ -2159,7 +2159,7 @@ int FUN_0c09e8e4(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c08912e(int a4)
+int pl_valgas_attack_type5_phase3(int a4)
 {
     register int t0;
     register int t1;
@@ -2177,7 +2177,7 @@ int FUN_0c08912e(int a4)
     return t1;
 }
 
-int FUN_0c0cf3d2(int a4, int a5, int a6, int a7)
+int testmode_scene_update(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -2189,16 +2189,16 @@ int FUN_0c0cf3d2(int a4, int a5, int a6, int a7)
         return ((int (*)(int, int, int, int))(testmode_main))(a4, a5, a6, a7);
     }
     *(unsigned char *)((a4 + 0x0)) = ((*(signed char *)((a4 + 0x0))) + 0x1);
-    FUN_0c0cf202();
+    testmode_start_noop_stub();
     return ((int (*)(void))(testmode_main))();
 }
 
-int FUN_0c0fc300(void)
+int kmQueryFinishLastTextureDMA(void)
 {
     register int t2;
 
     if (((((struct o4_int *)0xC8173E4)->v)) != 1) {
-        t2 = FUN_0c10bb58(((((struct o0_int *)0xC8173E4)->v)));
+        t2 = kmiQueryFinishDMA(((((struct o0_int *)0xC8173E4)->v)));
         if (t2 == 1) {
             return 0x0;
         }
@@ -2207,7 +2207,7 @@ int FUN_0c0fc300(void)
     return 0x0;
 }
 
-int FUN_0c081870(int a4)
+int pl_rouge_mode07_update(int a4)
 {
     register int t0;
 
@@ -2217,9 +2217,9 @@ int FUN_0c081870(int a4)
             if (t0 != 2) {
                 return t0;
             }
-            return FUN_0c0817cc(a4);
+            return pl_rouge_mode07_phase2(a4);
         }
-        return FUN_0c0816d2(a4);
+        return pl_rouge_mode07_phase1(a4);
     }
-    return FUN_0c081670(a4);
+    return pl_rouge_mode07_phase0(a4);
 }

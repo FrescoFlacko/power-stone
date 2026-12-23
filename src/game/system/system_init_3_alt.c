@@ -3,7 +3,7 @@
 int gfx_set_background_color(int, int, int, float);
 int gfx_flip_frame_buffer(void);
 
-int FUN_0c061472(float f4)
+int sys_blank_screen_white(float f4)
 {
     gfx_set_background_color(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, f4);
     gfx_flip_frame_buffer();

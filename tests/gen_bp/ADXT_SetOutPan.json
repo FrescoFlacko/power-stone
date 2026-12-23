@@ -629,6 +629,15 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C0F4D8C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "FFFFFFFF",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
   }
  ],
  "holdout": [

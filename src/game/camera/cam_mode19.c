@@ -8,5 +8,5 @@ void cam_mode_19(CamRecord *c)
         cam_compute_follow(c, &g_cam_keys_mode19[c->arg]);
     else
         cam_step_keyframe_script(c, g_cam_scripts_mode19[c->arg - 32]);
-    FUN_0c0d91d6(c);
+    cam_update_throw_camera(c);
 }

@@ -1,31 +1,82 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b2c50-0c0b30c8) */
 
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o308_uint { char p[0x308]; unsigned int v; };
-struct o30E_uchar { char p[0x30E]; unsigned char v; };
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o308_uint {
+    char p[0x308];
+    unsigned int v;
+};
+struct o30E_uchar {
+    char p[0x30E];
+    unsigned char v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int stage_obj_load_layout_pos(int);
 int _quick_odd_mvn(void);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
 int obj_find_hitting_player(int);
 int cam_set_shake_ramp(int, int);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o308_int { char p[0x308]; int v; };
-struct o3C_float { char p[0x3C]; float v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o308_int {
+    char p[0x308];
+    int v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
 float math_rand_float(void);
 int _modlu(void);
-struct o274_float { char p[0x274]; float v; };
-struct o40_float { char p[0x40]; float v; };
+struct o274_float {
+    char p[0x274];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
 int fx_spawn_spark_rings(int, int, float, float);
 int obj_set_record(int, int);
 int stage_obj_on_break(int);
@@ -57,9 +108,20 @@ int stage_gimmick_26_spawn(int a4)
         (((struct o106_uchar *)(t0))->v) = 0x1;
         (((struct o107_uchar *)(t0))->v) = 0x0;
         stage_obj_load_layout_pos(t0);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A6FC); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x38)) = *(struct mv3 *)(0xC33A6F0); }
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958, (*(signed char *)((a4 + 0x2))));
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A6FC);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x38)) = *(struct mv3 *)(0xC33A6F0);
+        }
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958,
+                           (*(signed char *)((a4 + 0x2))));
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;
         t10 = 0xF;
@@ -80,7 +142,9 @@ int stage_gimmick_26_update(int a4, int a5, int a6, int a7)
             }
             return obj_destroy(a4, a5, a6, a7);
         }
-        *(unsigned int *)((a4 + 0x2C)) = ((*(int *)((a4 + 0x2C))) - (*(int *)((((((((struct oEC_short *)(a4))->v)) & 0x3) << 2) + 0xC33A714))));
+        *(unsigned int *)((a4 + 0x2C)) =
+            ((*(int *)((a4 + 0x2C))) -
+             (*(int *)((((((((struct oEC_short *)(a4))->v)) & 0x3) << 2) + 0xC33A714))));
         t0 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
         t1 = 0xEC;
@@ -149,9 +213,24 @@ int stage_gimmick_26_spawn_b(int a4, int a5)
         (((struct o105_uchar *)(t0))->v) = 0x1;
         (((struct o106_uchar *)(t0))->v) = 0x1;
         (((struct o107_uchar *)(t0))->v) = 0x1;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A6FC); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A6FC);
+        }
         (((struct o3C_float *)(t0))->v) = -2.0f;
         (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 200.0f);
         t5 = math_rand_float();
@@ -183,7 +262,8 @@ int stage_gimmick_26_spawn_b(int a4, int a5)
         if (!(2.14748365e+09f > (t31 * 255.0f))) {
             u34 = (((t31 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
         }
-        (((struct oEC_ushort *)(t0))->v) = (((int)((unsigned int)(int)u34 % (unsigned int)0x3C)) + 0x3C);
+        (((struct oEC_ushort *)(t0))->v) =
+            (((int)((unsigned int)(int)u34 % (unsigned int)0x3C)) + 0x3C);
         obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958, 0xF);
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x0;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x40F;
@@ -227,7 +307,8 @@ int stage_gimmick_26_update_b(int a4, int a5, int a6, int a7)
             return t1;
         }
         (((struct o3C_float *)(a4))->v) = (((((struct o3C_float *)(a4))->v)) - 1.0f);
-        (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+        (((struct o24_float *)(a4))->v) =
+            (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
         t0 = 0x274;
         if (((((struct o274_float *)(a4))->v)) > 0.0f) {
             (((struct o105_uchar *)(a4))->v) = 0x1;

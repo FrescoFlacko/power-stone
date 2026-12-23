@@ -1,10 +1,25 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0b9b0c-0c0b9c54) */
 
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 int obj_set_record_char(int, int);
@@ -38,15 +53,29 @@ int fx_spawn_15(int a4, int a5)
         (((struct o54_float *)(t0))->v) = 1.5f;
         (((struct o58_float *)(t0))->v) = 1.5f;
         t5 = *(signed char *)((a4 + 0x3));
-        *(unsigned int *)(((int)stk + 4)) = ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4);
-        thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + (short)((short)(*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + 0xC33C338))) * (short)0xB0)), t0 + 0x20);
+        *(unsigned int *)(((int)stk + 4)) =
+            ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4);
+        thunk_math_mat_get_translate(
+            (((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) +
+               0x300) +
+              (short)((short)(*(signed char *)((
+                          ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) +
+                           0xC7E40C4) +
+                          0x71F1))) *
+                      (short)0xDC0)) +
+             (short)((short)(*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) +
+                                       0xC33C338))) *
+                     (short)0xB0)),
+            t0 + 0x20);
         obj_set_record_char(t0, 0x71);
         (((struct o101_uchar *)(t0))->v) = 0x1;
         (((struct o102_uchar *)(t0))->v) = 0x1;
         t11 = 0x0;
         for (;;) {
             t12 = *(signed char *)((a4 + 0x3));
-            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t11 << 2)) + 0x0))), ((signed char)((((t12 << 1) + t12) << 2) << 1) + 0xC6002D0), ((t11 << 2) + t11));
+            obj_part_set_model((*(int *)((((0x2E0 + t0) + (t11 << 2)) + 0x0))),
+                               ((signed char)((((t12 << 1) + t12) << 2) << 1) + 0xC6002D0),
+                               ((t11 << 2) + t11));
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t11 << 2)) + 0x0))) + 0x0)) = 0x1;
             t18 = *(int *)((((t11 << 2) + (0x2E0 + t0)) + 0x0));
             t11 = (t11 + 0x1);

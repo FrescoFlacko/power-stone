@@ -4065,6 +4065,39 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 120 new instructions from 0C02A248",
+   "regs": {
+    "r4": "00000002",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA402DC": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0CA40000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 17 new instructions from 0C02A37E",
+   "regs": {
+    "r4": "00000001",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA402DC": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {
+     "r0": "0CA40000"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -8131,6 +8164,38 @@
     {
      "r0": "00000040",
      "fr0": "3F000000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 26 new instructions from 0C02A2AE",
+   "regs": {
+    "r4": "00000000",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA402DC": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {
+     "r0": "0CA40000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C02A4A8",
+   "regs": {
+    "r4": "00000002",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA402DC": "01",
+    "0CA402E2": "a60c"
+   },
+   "calls": [
+    {
+     "r0": "0CA40000"
     }
    ]
   }

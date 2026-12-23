@@ -90,13 +90,13 @@ int vmu_menu_step_notice_by_kind(int);
 int vmu_menu_step_choose_yes_no(int);
 int vmu_menu_state_save(int, int, int, int);
 int vmu_menu_step_notice_wait_ok(int, int, int, int);
-int FUN_0c01fb0c(void);
+int vmu_menu_check_vmgame_save_card(void);
 int ui_sprite_queue_add(int, int, int);
 int logo_spawn_overlay(float);
-int FUN_0c02c2d0(int);
-int FUN_0c02c830(int);
-int FUN_0c02c91a(int);
-int FUN_0c02cb4a(int);
+int title_spawn_logo(int);
+int title_spawn_menu_reel(int);
+int title_set_background_grey(int);
+int mdl_set_mesh_clip_side(int);
 int ui_draw_text_stub(void);
 int ui_fade_start(int, int, int, int);
 int fx_spawn_effect_at_point(int, int);
@@ -104,7 +104,7 @@ int obj_create(int, int, int);
 int fxslot_start(int, int, int, int, int, int);
 int draw_set_layer_lighting(int, float);
 int obj_part_set_model(int, int, int);
-int FUN_0c096a64(int);
+int pl_state26_climb_by_stick(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_get_held_item_class(int, int, int);
@@ -124,71 +124,71 @@ int nlSelectMatrixStack(int);
 int nlRotateXSC(float, float);
 int nlRotateYSC(float, float);
 int nlRotateAZ(int, float, float);
-int FUN_0c0e2120(int);
+int nl_matrix_translate_negated_vector(int);
 int nlUnitMatrix(void);
 int _modls(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0fcea0(int, int);
-int FUN_0c0fddce(int);
-int FUN_0c0ff1ac(int, int, int, int);
+int kmtex_GetTextureLevel(int, int);
+int kmiPurgeCache(int);
+int syChainAddHandler(int, int, int, int);
 int write_sys(int);
 int write_fat_1(int);
 int search_subst_fat_top(int);
 int set_fat(int, int, int);
-int FUN_0c10a8a0(int, int);
-int FUN_0c10aa80(int);
-int FUN_0c10b3e0(int);
+int kmi_fb_find_used_block(int, int);
+int kmytex_FBFreeEntry(int);
+int kmytex_VQFreeEntry(int);
 int kmiCopyToFrameBuffer(int, int, int);
 int kmiCopyFromFrameBuffer(int, int, int);
 int memset(int, int, int);
-int FUN_0c029ec4(void);
+int demo_spawn_falling_debris(void);
 int pl_state26_phase2(int a4, int a5, int a6, int a7);
 int stage_spawn_type08(int a4);
-int FUN_0c02cc18(float f4);
+int draw_stage_models(float f4);
 float pl_update_camera_side_flag(int a4);
 int stage_spawn_type03(int a4);
-int FUN_0c0ac900(int a4, int a5);
-int FUN_0c0ffdfc(void);
-int FUN_0c109020(void);
+int pl_boss_spawn_hit_body(int a4, int a5);
+int kd_setup_interrupt_state(void);
+int kmiFBreset(void);
 int ending_spawn_obj_t05(int a4);
 int ui_draw_object_sprite(int a4);
-int FUN_0c019d1c(int a4, int a5, int a6, int a7);
-int FUN_0c02a9bc(float f4);
-int FUN_0c02bcba(void);
+int opt_page1_submenu_main(int a4, int a5, int a6, int a7);
+int demo_spawn_falling_petal(float f4);
+int title_draw_copyright_text(void);
 int ui_draw_hud_cell_pair(void);
-int FUN_0c05f4cc(int a4, int a5, int a6, int a7, int a8);
+int fxslot_start_keyed_light(int a4, int a5, int a6, int a7, int a8);
 int stage_gimmick_36_spawn_b(int a4);
-int FUN_0c0fd496(int a4, int a5, int a6, Stk2 s);
-int FUN_0c01ee40(int a4, int a5, int a6, int a7);
-int FUN_0c026f78(int a4, int a5);
-int FUN_0c02a6c4(void);
-int fx_spawn_03c5c0(int a4, int a5);
+int kmtex_reload_mipmap_8bpp(int a4, int a5, int a6, Stk2 s);
+int vmu_menu_vmgame_save_flow_dispatch(int a4, int a5, int a6, int a7);
+int cmd_input_step_multi_press(int a4, int a5);
+int demo_spawn_flash_sprite(void);
+int fx_spawn_rouge_shot_marker(int a4, int a5);
 int game_tick_play_time(void);
-int FUN_0c0c69e8(int a4);
+int fx34_try_launch(int a4);
 int nlLookAt(int a4, int a5, int a6, float f4, float f5);
 int check_caps(int a4);
 int write_fat(int a4, int a5, int a6, int a7);
-int FUN_0c01b898(void);
-int FUN_0c027028(int a4, int a5);
+int opt_page4_spawn_pulsing_icon(void);
+int cmd_input_step_press_exact(int a4, int a5);
 int pl_falcon_attack_kind24_phase0(int a4);
-int FUN_0c09e7fc(int a4, int a5, int a6);
-int FUN_0c10a7e0(int a4, int a5, int a6);
-int FUN_0c01fa70(int a4);
-int FUN_0c0239b6(int a4, int a5);
-int FUN_0c02565a(int a4, int a5, int a6, int a7);
-int FUN_0c0255ae(int a4, int a5, int a6, int a7);
-int FUN_0c053720(int a4);
+int pl_should_walk(int a4, int a5, int a6);
+int kmi_fb_find_released_pair(int a4, int a5, int a6);
+int vmu_menu_check_save_card(int a4);
+int hit_side_box_sphere(int a4, int a5);
+int hit_stage_sphere_vs_list(int a4, int a5, int a6, int a7);
+int hit_stage_cylinder_vs_list(int a4, int a5, int a6, int a7);
+int game_add_round_time_to_total(int a4);
 int keycfg_load_settings_to_screen(void);
 int hit_list_save_positions(int a4, int a5, int a6, int a7);
-int FUN_0c02c95c(int a4, int a5);
+int title_screen_update_intro(int a4, int a5);
 
-int FUN_0c0ffdfc(void)
+int kd_setup_interrupt_state(void)
 {
-    (((struct o0_uint *)0xC8051B8)->v) = (FUN_0c0ff1ac(0x900, 0xC0FFC30, ((((struct o0_int *)0xC15B03C)->v)), 0x0));
-    (((struct o4_uint *)0xC8051B8)->v) = (FUN_0c0ff1ac(0xA00, 0xC0FFC72, ((((struct o4_int *)0xC15B03C)->v)), 0x0));
-    (((struct o8_uint *)0xC8051B8)->v) = (FUN_0c0ff1ac(0xA00, 0xC0FFD90, ((((struct o8_int *)0xC15B03C)->v)), 0x0));
-    (((struct oC_uint *)0xC8051B8)->v) = (FUN_0c0ff1ac(0xA20, 0xC0FFD98, ((((struct oC_int *)0xC15B03C)->v)), 0x0));
+    (((struct o0_uint *)0xC8051B8)->v) = (syChainAddHandler(0x900, 0xC0FFC30, ((((struct o0_int *)0xC15B03C)->v)), 0x0));
+    (((struct o4_uint *)0xC8051B8)->v) = (syChainAddHandler(0xA00, 0xC0FFC72, ((((struct o4_int *)0xC15B03C)->v)), 0x0));
+    (((struct o8_uint *)0xC8051B8)->v) = (syChainAddHandler(0xA00, 0xC0FFD90, ((((struct o8_int *)0xC15B03C)->v)), 0x0));
+    (((struct oC_uint *)0xC8051B8)->v) = (syChainAddHandler(0xA20, 0xC0FFD98, ((((struct oC_int *)0xC15B03C)->v)), 0x0));
     *(unsigned int *)0xC8054C0 = 0x0;
     (((struct o0_uint *)0xC80570C)->v) = 0x0;
     (((struct o8_uint *)0xC80570C)->v) = 0x0;
@@ -205,7 +205,7 @@ int FUN_0c0ffdfc(void)
     return (memset(0xC8051C8, 0x0, 0x80));
 }
 
-int FUN_0c109020(void)
+int kmiFBreset(void)
 {
     register int t0;
     register int t1;
@@ -215,7 +215,7 @@ int FUN_0c109020(void)
         t1 = t0;
         for (;;) {
             t0 = *(int *)((t1 + 0x8));
-            FUN_0c10aa80(t1);
+            kmytex_FBFreeEntry(t1);
             t1 = t0;
             if (t1 == 0) {
                 break;
@@ -227,7 +227,7 @@ int FUN_0c109020(void)
         t1 = t0;
         for (;;) {
             t0 = *(int *)((t1 + 0x8));
-            FUN_0c10aa80(t1);
+            kmytex_FBFreeEntry(t1);
             t1 = t0;
             if (t1 == 0) {
                 break;
@@ -239,7 +239,7 @@ int FUN_0c109020(void)
         t1 = t0;
         for (;;) {
             t0 = *(int *)((t1 + 0x8));
-            FUN_0c10aa80(t1);
+            kmytex_FBFreeEntry(t1);
             t1 = t0;
             if (t1 == 0) {
                 break;
@@ -251,7 +251,7 @@ int FUN_0c109020(void)
         t1 = t0;
         for (;;) {
             t0 = *(int *)((t1 + 0x8));
-            FUN_0c10aa80(t1);
+            kmytex_FBFreeEntry(t1);
             t1 = t0;
             if (t1 == 0) {
                 break;
@@ -285,7 +285,7 @@ int FUN_0c109020(void)
         t1 = t0;
         for (;;) {
             t0 = *(int *)((t1 + 0x4));
-            FUN_0c10b3e0(t1);
+            kmytex_VQFreeEntry(t1);
             t1 = t0;
             if (t1 == 0) {
                 break;
@@ -296,7 +296,7 @@ int FUN_0c109020(void)
     return 0x0;
 }
 
-int FUN_0c0fd496(int a4, int a5, int a6, Stk2 s)
+int kmtex_reload_mipmap_8bpp(int a4, int a5, int a6, Stk2 s)
 {
     int stk[14];
     register int t0;
@@ -311,7 +311,7 @@ int FUN_0c0fd496(int a4, int a5, int a6, Stk2 s)
 
     stk[4] = s.w[0];
     stk[5] = s.w[1];
-    t0 = FUN_0c0fcea0(a6, a6);
+    t0 = kmtex_GetTextureLevel(a6, a6);
     if ((int)a6 <= (int)0x2) {
         *(unsigned int *)(((int)stk + 4)) = (((int)stk + 4) + 0x4);
         kmiCopyFromFrameBuffer((((int)stk + 4) + 0x4), (*(int *)((a4 + 0x1C))), 0x8);
@@ -337,8 +337,8 @@ int FUN_0c0fd496(int a4, int a5, int a6, Stk2 s)
             }
         }
         *(unsigned int *)(((int)stk + 4)) = (*(int *)((a4 + 0x1C)));
-        FUN_0c0fddce((((int)stk + 4) + 0x4));
-        FUN_0c0fddce(((((int)stk + 4) + 0x4) + 0x20));
+        kmiPurgeCache((((int)stk + 4) + 0x4));
+        kmiPurgeCache(((((int)stk + 4) + 0x4) + 0x20));
         t27 = (*(int *)(((int)stk + 4)));
         t28 = (((int)stk + 4) + 0x4);
         t29 = 0x8;
@@ -382,7 +382,7 @@ int nlLookAt(int a4, int a5, int a6, float f4, float f5)
     t17 = math_rsqrt_float(u16);
     nlRotateXSC((-(((((struct o4_float *)(((int)stk + 0)))->v)) * t17)), (t17 / t14));
     nlRotateYSC(((*(float *)((((int)stk + 0) + 0x0))) * t14), (-(((((struct o8_float *)(((int)stk + 0)))->v)) * t14)));
-    return (FUN_0c0e2120(a4));
+    return (nl_matrix_translate_negated_vector(a4));
 }
 
 int check_caps(int a4)
@@ -489,7 +489,7 @@ int write_fat(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c10a7e0(int a4, int a5, int a6)
+int kmi_fb_find_released_pair(int a4, int a5, int a6)
 {
     int stk[3];
     register int t43;
@@ -536,7 +536,7 @@ int FUN_0c10a7e0(int a4, int a5, int a6)
                     t22 = ((*(int *)((t9 + 0xC))) - t5);
                 }
                 t5 = ((int)stk + 0);
-                t2 = (FUN_0c10a8a0(t22, t5));
+                t2 = (kmi_fb_find_used_block(t22, t5));
                 if ((t2 != 0) && (t25 = *(int *)(((int)stk + 8)), t26 = *(int *)((t2 + 0x14)), t4 = t26, t27 = *(int *)((t25 + 0x18)), t3 = t27, t28 = *(int *)((t4 + 0x18)), t4 = t28, t4 == t3)) {
                     t8 = (*(int *)((t9 + 0x10)));
                     t7 = t9;

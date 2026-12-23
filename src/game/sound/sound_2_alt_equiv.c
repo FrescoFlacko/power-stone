@@ -13,7 +13,8 @@ int bgm_set_volume(int a4, int a5, int a6, int a7)
     if ((signed char)a5 != 0) {
         t3 = ((*(int *)0xC494058) + ((signed char)a5 - 127));
     }
-    return ADXT_SetOutVol((*(int *)(((((signed char)a4 << 2) + 0xC494048) + 0x0))), t3, (signed char)a5, a7);
+    return ADXT_SetOutVol((*(int *)(((((signed char)a4 << 2) + 0xC494048) + 0x0))), t3,
+                          (signed char)a5, a7);
 }
 
 int bgm_play_demo_00(void)
@@ -82,6 +83,6 @@ void bgm_play_stage_theme(int a4)
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0xB) {
         bgm_start_file(0x0, (*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC151C2C))));
         ADXT_SetLpFlg((*(int *)0xC494048), 0x1);
-    return;
+        return;
     }
 }

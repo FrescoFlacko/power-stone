@@ -1,7 +1,7 @@
 /* ui_hud_init.c: setting up the fight HUD (original file 0c02d774-0c02d9e0). */
 #include "game/ui/ui.h"
 
-#define HUD_WIDE_LAYOUT (*(int *)0x0C7F3020)            /* nonzero: the HUD sits 16 pixels further in */
+#define HUD_WIDE_LAYOUT (*(int *)0x0C7F3020) /* nonzero: the HUD sits 16 pixels further in */
 #define HUD_NO_INTRO (*(signed char *)0x0C7F4769)
 
 void ui_init_hud(void)
@@ -36,7 +36,7 @@ void ui_enable_hud(void)
 {
     g_hud_state.enabled = 1;
     if (HUD_NO_INTRO == 0)
-        fx_spawn_049b7c();
+        fx_spawn_hud_enable_mover();
 }
 
 void ui_disable_hud(void)
@@ -44,12 +44,12 @@ void ui_disable_hud(void)
     g_hud_state.enabled = 0;
 }
 
-void FUN_0c02d834(void)
+void ui_hud_show_wins(void)
 {
     g_hud_state._01 = 1;
 }
 
-void FUN_0c02d83c(void)
+void ui_hud_hide_wins(void)
 {
     g_hud_state._01 = 0;
 }

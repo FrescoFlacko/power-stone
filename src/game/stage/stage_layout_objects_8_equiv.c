@@ -2,16 +2,41 @@
 
 /* named globals (symbols.txt) */
 extern char g_camera_pos[];
-struct o0_float { float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o8_float { char p[0x8]; float v; };
+struct o0_float {
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 float math_signed_sqrt(float);
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct Vec3f { float x, y, z; };
-struct OwnerObj { char pad_00[0x71F1]; signed char slot; };
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct Vec3f {
+    float x, y, z;
+};
+struct OwnerObj {
+    char pad_00[0x71F1];
+    signed char slot;
+};
 struct EffectObj {
     char pad_00[8];
     char counter;
@@ -29,17 +54,25 @@ struct EffectObj {
 void stage_obj_on_break(struct EffectObj *obj);
 void fx_spawn_with_params(struct Vec3f *p, float a, float b, float c, float d);
 void obj_part_set_model(int model, int tbl, int idx);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_set_mode_owner(int, int, int);
 int _modls(int);
-int FUN_0c0555dc(void);
-int FUN_0c0ae4f0(int);
-struct vec3i { int x, y, z; };
+int game_should_end_effects(void);
+int stage_type02_respawn_init(int);
+struct vec3i {
+    int x, y, z;
+};
 extern float math_cos_angle16(int);
 extern float math_sin_angle16(int);
 
-int FUN_0c0ae520(int);
+int stage_type02_respawn_wait(int);
 
 float obj_update_distance_cull_b(int a4)
 {
@@ -74,16 +107,15 @@ float obj_update_distance_cull_b(int a4)
     return u0;
 }
 
-int FUN_0c0ae276(int a4)
+int stage_type02_held_init(int a4)
 {
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
     (((struct o107_uchar *)(a4))->v) = 0x1;
     return 0x107;
 }
 
-void FUN_0c0ae284(void)
+void stage_type02_held_noop(void)
 {
-    
 }
 
 void stage_type02_break_step(struct EffectObj *obj)
@@ -101,12 +133,11 @@ void stage_type02_break_step(struct EffectObj *obj)
     obj->vel = *(struct Vec3f *)0xC339FF0;
 }
 
-void FUN_0c0ae396(void)
+void stage_type02_mode_18_noop(void)
 {
-    
 }
 
-int FUN_0c0ae520(int a4)
+int stage_type02_respawn_wait(int a4)
 {
     register int t0;
 
@@ -138,7 +169,7 @@ int stage_type02_mode_03(int a4)
 {
     register int t0;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x1)) = 0x0;
         return 0x0;
@@ -148,9 +179,9 @@ int stage_type02_mode_03(int a4)
         if (t0 != 1) {
             return t0;
         }
-        return FUN_0c0ae520(a4);
+        return stage_type02_respawn_wait(a4);
     }
-    return FUN_0c0ae4f0(a4);
+    return stage_type02_respawn_init(a4);
 }
 
 void stage_type02_start_thrown(unsigned char *obj)

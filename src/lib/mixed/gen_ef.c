@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int direntry_dirty(int, int);
-int FUN_0c104742(int);
+int vmsfs_flush_dir(int);
 struct o0_float { float v; };
 struct o0_int { int v; };
 struct o0_uchar { unsigned char v; };
@@ -140,8 +140,8 @@ int ADXPD_GetStat(int);
 int opt_game_settings_init(void);
 int opt_game_settings_changed(void);
 extern int opt_game_settings_main();
-extern int FUN_0c01b4f2();
-float FUN_0c02651e(int);
+extern int opt_page3_pad_pressed();
+float hit_get_body_height(int);
 int draw_project_point_sprite(int);
 int draw_project_point_sprite_z01(int);
 int logo_spawn_overlay(float);
@@ -149,7 +149,7 @@ int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_create_beside(int, int, int, int, int);
 int obj_destroy(int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int);
 int obj_part_set_model(int, int, int);
 int pl_timer_disable(int);
@@ -171,9 +171,9 @@ int snd_play_side_se(int, int);
 int snd_play_char_voice(int, int);
 int obj_touched_by_slot(int, int);
 int obj_can_interact(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0c9962(int);
-int FUN_0c0c9982(int);
-int FUN_0c0d6630(int);
+int fx_follow_owner_boss_segment_flash(int);
+int fx_is_owner_ending_boss_segment_flash(int);
+int rank_find_score_rank(int);
 float math_signed_sqrt(float);
 float math_cos_angle16(int);
 int math_rand_next(void);
@@ -184,13 +184,13 @@ int _modls(void);
 int _quick_evn_mvn(int);
 extern int _quick_odd_mvn();
 int _quick_mvn(int, int, int, int);
-int FUN_0c0ed9ac(int, int, int);
-int FUN_0c0ed9c0(int, int, int);
+int syBtFlGetInfo(int, int, int);
+int syBtFlRead(int, int, int);
 int vib_port_has_vibration(int);
-int FUN_0c0f4202(int, int);
-int FUN_0c104962(int, int, int);
-int FUN_0c10c760(void);
-int FUN_0c111cb8(void);
+int pdVibStart(int, int);
+int vmsfs_find_file(int, int, int);
+int kmiDACControl(void);
+int mpdrv_init_globals(void);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int buIsFormat(int);
@@ -206,35 +206,35 @@ int thunk_math_mat_get_translate(int, int);
 int vmsfs_unmount(int);
 int vmsio_ismount(int);
 int vmsio_isready(int);
-int FUN_0c111310(int a4, int a5, int a6);
+int mpdrv_init(int a4, int a5, int a6);
 int opt_page1_spawn_cursor_pulse(int a4);
-int fx_spawn_03b1ec(int a4, int a5);
-int fx_tick_041820(int a4);
-float FUN_0c0641a0(int a4, float f4, float f5);
-int FUN_0c063a12(int a4, float f4);
+int fx_spawn_ayame_state11_ring(int a4, int a5);
+int fx_tick_boss_segment_flash(int a4);
+float pl_set_jump_to_opponent(int a4, float f4, float f5);
+int pl_mode04_phase2(int a4, float f4);
 int pl_wangtang_mode11_phase0(int a4);
-float FUN_0c09f8e0(int a4, int a5, float f4, float f5);
+float pl_set_run_velocity(int a4, int a5, float f4, float f5);
 int fx_trail_spawn_segment(int a4);
-int FUN_0c01b570(int a4, int a5, int a6, int a7);
-int fx_spawn_03d60c(int a4, int a5);
-int fx_spawn_04bc94(int a4, int a5, int a6, int a7, float f4);
+int opt_page3_move_cursor(int a4, int a5, int a6, int a7);
+int fx_spawn_kraken_spinners(int a4, int a5);
+int fx_spawn_hit_flash(int a4, int a5, int a6, int a7, float f4);
 int pl_mode06_enter(int a4, int a5, int a6, int a7);
 int pl_start_motion_owner(int a4, int a5, int a6);
 int pl_enter_state_36(int a4, int a5);
 int menu_ui_task_34_bind_models(int a4, int a5);
-int FUN_0c0d665c(int a4);
-int FUN_0c0d7bf0(void);
+int rank_insert_score(int a4);
+int menu_option_item_game_settings(void);
 void gdFsReqRd32(int a4, int a5, int a6);
 int vmsfs_frename(int a4, int a5, int a6);
-int FUN_0c10cf60(int a4, int a5, int a6, int a7);
+int kmiInitVGA(int a4, int a5, int a6, int a7);
 int ADXB_ExecOneWav16(int a4, int a5, int a6, int a7);
 int fmMngInit(int a4, int a5, int a6);
-int FUN_0c02842a(int a4, int a5);
+int ui_draw_cell_object(int a4, int a5);
 int gdFsDaPlayG(int a4, int a5, int a6, int a7);
 int ui_reset_hud_gauges(void);
 int pl_vib_update(int a4);
 
-int FUN_0c111310(int a4, int a5, int a6)
+int mpdrv_init(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -262,7 +262,7 @@ int FUN_0c111310(int a4, int a5, int a6)
     (((struct oFC4_uint *)(t0))->v) = (((((struct oFC4_int *)(t0))->v)) | 0xA0000000);
     t0 = *(int *)0xC843924;
     (((struct oFC8_uint *)(t0))->v) = (((((struct oFC8_int *)(t0))->v)) | 0xA0000000);
-    FUN_0c111cb8();
+    mpdrv_init_globals();
     t0 = 0xC15B6AC;
     t1 = 0xC15B6AC;
     t2 = 0xC15B6AC;
@@ -391,10 +391,10 @@ int vmsfs_frename(int a4, int a5, int a6)
                     t10 = check_isopen();
                     t25 = 0xFFFFFF0B;
                     if ((int)t10 >= 0) {
-                        t12 = FUN_0c104962(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0xC));
+                        t12 = vmsfs_find_file(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0xC));
                         t24 = 0xFFFFFF05;
                         if ((int)t12 >= 0) {
-                            t14 = FUN_0c104962(a4, (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC));
+                            t14 = vmsfs_find_file(a4, (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC));
                             t23 = 0xFFFFFF06;
                             if ((int)t14 < 0) {
                                 t15 = direntry(a4, t12);
@@ -410,7 +410,7 @@ int vmsfs_frename(int a4, int a5, int a6)
                                     t18 = (t18 + 0x1);
                                 }
                                 direntry_dirty(a4, t12);
-                                t23 = (FUN_0c104742(a4));
+                                t23 = (vmsfs_flush_dir(a4));
                             }
                             t24 = t23;
                         }
@@ -528,7 +528,7 @@ int fmMngInit(int a4, int a5, int a6)
     t46 = 0xFFFFFFF9;
     if (((int)a4 >= (int)0x1) && ((int)a4 < (int)0x5)) {
         *(unsigned int *)0xC347704 = 0xC84392C;
-        FUN_0c0ed9ac(a4, (((int)stk + 0) + 0x4), a6);
+        syBtFlGetInfo(a4, (((int)stk + 0) + 0x4), a6);
         *(unsigned short *)(((*(int *)0xC347704) + 0x0)) = a4;
         *(unsigned int *)(((*(int *)0xC347704) + 0x4)) = (*(int *)(((int)stk + 4)));
         *(unsigned int *)(((*(int *)0xC347704) + 0x8)) = (*(int *)(((int)stk + 8)));
@@ -540,7 +540,7 @@ int fmMngInit(int a4, int a5, int a6)
         *(unsigned int *)(((*(int *)0xC347704) + 0x1C)) = 0x0;
         *(unsigned int *)(((*(int *)0xC347704) + 0x20)) = 0x0;
         *(unsigned int *)(((*(int *)0xC347704) + 0x2C)) = 0x0;
-        t19 = FUN_0c0ed9c0((*(int *)(((*(int *)0xC347704) + 0x4))), ((*(int *)0xC347704) + 0x34), 0x40);
+        t19 = syBtFlRead((*(int *)(((*(int *)0xC347704) + 0x4))), ((*(int *)0xC347704) + 0x34), 0x40);
         t46 = 0xFFFFFFFF;
         if (t19 != -1) {
             t20 = *(int *)0xC347704;

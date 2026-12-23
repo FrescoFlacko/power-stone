@@ -2,11 +2,21 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_csel_csel[];
-struct Vec3i { int x, y, z; };
-extern void FUN_0c0623a6(char *part, int q, int n);
+struct Vec3i {
+    int x, y, z;
+};
+extern void obj_part_set_model_with_pose(char *part, int q, int n);
 extern void obj_destroy(char *obj);
-typedef struct { int x, y, z; } Vec3i_r2;
-typedef struct { char used; char pad[15]; void (*fn)(void); char pad2[0x50 - 20]; Vec3i_r2 rec; } Slot;
+typedef struct {
+    int x, y, z;
+} Vec3i_r2;
+typedef struct {
+    char used;
+    char pad[15];
+    void (*fn)(void);
+    char pad2[0x50 - 20];
+    Vec3i_r2 rec;
+} Slot;
 extern Slot *obj_create(int, int, int, int);
 extern void menu_ui_task_20(void);
 
@@ -21,7 +31,7 @@ void menu_ui_task_19(char *obj)
         obj[1] = 1;
         *(short *)(obj + 6) = 31;
         obj[5] = 25;
-        FUN_0c0623a6(*(char **)(obj + 736), ((int)g_res_csel_csel), obj[3] + 16);
+        obj_part_set_model_with_pose(*(char **)(obj + 736), ((int)g_res_csel_csel), obj[3] + 16);
         **(char **)(obj + 736) = 1;
         *(short *)(*(char **)(obj + 736) + 2) = 31;
         *(struct Vec3i *)(obj + 44) = *(struct Vec3i *)(*(char **)(obj + 736) + 16);
@@ -51,28 +61,36 @@ void menu_ui_task_19(char *obj)
         case 1:
             if (obj[3] == 0) {
                 limit = 0x7000;
-                if (*(int *)(*(char **)(obj + 736) + 24) >= limit) goto write_back;
+                if (*(int *)(*(char **)(obj + 736) + 24) >= limit)
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) += 4096;
-                if (*(int *)(*(char **)(obj + 736) + 24) < limit) goto write_back;
+                if (*(int *)(*(char **)(obj + 736) + 24) < limit)
+                    goto write_back;
             } else {
                 limit = 0x9000;
-                if (!(*(int *)(*(char **)(obj + 736) + 24) > limit)) goto write_back;
+                if (!(*(int *)(*(char **)(obj + 736) + 24) > limit))
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) -= 4096;
-                if (*(int *)(*(char **)(obj + 736) + 24) > limit) goto write_back;
+                if (*(int *)(*(char **)(obj + 736) + 24) > limit)
+                    goto write_back;
             }
             *(int *)(*(char **)(obj + 736) + 24) = limit;
             obj[9]++;
             goto write_back;
         case 2:
             if (obj[3] == 0) {
-                if (!(*(int *)(*(char **)(obj + 736) + 24) > 4096)) goto write_back;
+                if (!(*(int *)(*(char **)(obj + 736) + 24) > 4096))
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) -= 4096;
-                if (*(int *)(*(char **)(obj + 736) + 24) > 4096) goto write_back;
+                if (*(int *)(*(char **)(obj + 736) + 24) > 4096)
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) = 4096;
             } else {
-                if (*(int *)(*(char **)(obj + 736) + 24) >= 0xF000) goto write_back;
+                if (*(int *)(*(char **)(obj + 736) + 24) >= 0xF000)
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) += 4096;
-                if (!(*(int *)(*(char **)(obj + 736) + 24) >= 0xF000)) goto write_back;
+                if (!(*(int *)(*(char **)(obj + 736) + 24) >= 0xF000))
+                    goto write_back;
                 *(int *)(*(char **)(obj + 736) + 24) = 0xF000;
             }
             obj[9] = 0;

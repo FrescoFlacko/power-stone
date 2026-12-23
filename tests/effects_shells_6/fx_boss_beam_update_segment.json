@@ -1,0 +1,76 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 16 new instructions from 0C0CA1D2",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0CA224",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "02",
+    "0CB4001E": "b50c",
+    "0CB4030A": "b60c",
+    "0CB571BA": "0b",
+    "0CB60010": "089b0c0c"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "00008000"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0CA21C",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB4001E": "b50c",
+    "0CB4030A": "b60c",
+    "0CB571BA": "0b",
+    "0CB6000C": "01",
+    "0CB60010": "089b0c0c"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0CA1EA",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "79",
+    "0CB4001E": "b50c",
+    "0CB4030A": "b60c",
+    "0CB571BA": "0b",
+    "0CB60010": "089b0c0c"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "00008000"
+    }
+   ]
+  }
+ ]
+}

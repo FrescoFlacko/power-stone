@@ -1,14 +1,41 @@
 /* stage placement records: spawners and update/mode handlers for record types 1 2 3 4 8 11 12 and debris (0c0acc54-0c0ace1c) */
 
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
 int math_vec3_normalize_fast(int, int, int, int);
 
@@ -49,8 +76,11 @@ int fx_update_debris_10(int a4, int a5, int a6, int a7, float f4, float f5, floa
                     t2 = (t2 + 0x4);
                     t1 = (t1 + 0x1);
                     (((struct o2C_float *)(t3))->v) = (((((struct o2C_float *)(t3))->v)) + -1.0f);
-                    (((struct o8_float *)(t3))->v) = (((((struct o8_float *)(t3))->v)) + ((((struct o2C_float *)(t3))->v)));
-                    (((struct o40_float *)(t3))->v) = (((((struct o40_float *)(t3))->v)) - ((((((struct o40_float *)(t3))->v)) * 0.049999997f)));
+                    (((struct o8_float *)(t3))->v) =
+                        (((((struct o8_float *)(t3))->v)) + ((((struct o2C_float *)(t3))->v)));
+                    (((struct o40_float *)(t3))->v) =
+                        (((((struct o40_float *)(t3))->v)) -
+                         ((((((struct o40_float *)(t3))->v)) * 0.049999997f)));
                     if ((int)t1 >= (int)0xA) {
                         break;
                     }
@@ -73,9 +103,12 @@ int fx_update_debris_10(int a4, int a5, int a6, int a7, float f4, float f5, floa
                 t29 = *(int *)((t28 + 0x0));
                 t28 = (t28 + 0x4);
                 t27 = (t27 + 0x1);
-                (((struct o4_float *)(t29))->v) = (((((struct o4_float *)(t29))->v)) + ((((struct o28_float *)(t29))->v)));
-                (((struct o8_float *)(t29))->v) = (((((struct o8_float *)(t29))->v)) + ((((struct o2C_float *)(t29))->v)));
-                (((struct oC_float *)(t29))->v) = (((((struct oC_float *)(t29))->v)) + ((((struct o30_float *)(t29))->v)));
+                (((struct o4_float *)(t29))->v) =
+                    (((((struct o4_float *)(t29))->v)) + ((((struct o28_float *)(t29))->v)));
+                (((struct o8_float *)(t29))->v) =
+                    (((((struct o8_float *)(t29))->v)) + ((((struct o2C_float *)(t29))->v)));
+                (((struct oC_float *)(t29))->v) =
+                    (((((struct oC_float *)(t29))->v)) + ((((struct o30_float *)(t29))->v)));
                 if ((int)t27 >= (int)0xA) {
                     break;
                 }
@@ -112,11 +145,19 @@ int fx_update_debris_10(int a4, int a5, int a6, int a7, float f4, float f5, floa
             t61 = *(int *)((t59 + 0x0));
             t59 = (t59 + 0x4);
             t62 = *(signed char *)((a4 + 0xEE));
-            *(float *)(((int)stk + 0)) = (((((struct o4_float *)(t61))->v)) - (*(float *)((((signed char)(((t62 << 1) + t62) << 2) + 0xC339DA4) + 0x0))));
+            *(float *)(((int)stk + 0)) =
+                (((((struct o4_float *)(t61))->v)) -
+                 (*(float *)((((signed char)(((t62 << 1) + t62) << 2) + 0xC339DA4) + 0x0))));
             t66 = *(signed char *)((a4 + 0xEE));
-            *(float *)(((int)stk + 4)) = (((((struct o8_float *)(t61))->v)) - ((((struct o4_float *)(((signed char)(((t66 << 1) + t66) << 2) + 0xC339DA4)))->v)));
+            *(float *)(((int)stk + 4)) =
+                (((((struct o8_float *)(t61))->v)) -
+                 ((((struct o4_float *)(((signed char)(((t66 << 1) + t66) << 2) + 0xC339DA4)))
+                       ->v)));
             t70 = *(signed char *)((a4 + 0xEE));
-            *(float *)(((int)stk + 8)) = (((((struct oC_float *)(t61))->v)) - ((((struct o8_float *)(((signed char)(((t70 << 1) + t70) << 2) + 0xC339DA4)))->v)));
+            *(float *)(((int)stk + 8)) =
+                (((((struct oC_float *)(t61))->v)) -
+                 ((((struct o8_float *)(((signed char)(((t70 << 1) + t70) << 2) + 0xC339DA4)))
+                       ->v)));
             math_vec3_normalize_fast(((int)stk + 0), 0x0, a6, a7);
             t60 = (t60 + 0x1);
             (((struct o28_float *)(t61))->v) = ((*(float *)(((int)stk + 0))) * 10.0f);

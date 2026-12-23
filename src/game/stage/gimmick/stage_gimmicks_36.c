@@ -1,22 +1,63 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b476c-0c0b4a18) */
 
-struct o0_float { float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o8_float { char p[0x8]; float v; };
+struct o0_float {
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int snd_play_stage_obj_se(int, int, int);
 int math_rand_next(void);
 float math_rand_float(void);
@@ -73,7 +114,7 @@ int stage_gimmick_33_update(int a4)
     register int t2;
     register float u0;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x1)) = 0x0;
         return 0x0;
@@ -96,12 +137,21 @@ int stage_gimmick_33_update(int a4)
                 t0 = t1;
             } else {
                 t1 = (((struct o2E0_int *)(a4))->v);
-                (((struct o44_float *)(t1))->v) = (((((struct o44_float *)(t1))->v)) - ((((((struct o44_float *)(t1))->v)) * 0.0399999991f)));
-                (((struct o48_float *)(t1))->v) = (((((struct o48_float *)(t1))->v)) - ((((((struct o48_float *)(t1))->v)) * 0.0399999991f)));
-                (((struct o4C_float *)(t1))->v) = (((((struct o4C_float *)(t1))->v)) - ((((((struct o4C_float *)(t1))->v)) * 0.0199999996f)));
-                (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((((struct o44_float *)(t1))->v));
-                (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((((struct o48_float *)(t1))->v));
-                (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) = ((((struct o4C_float *)(t1))->v));
+                (((struct o44_float *)(t1))->v) =
+                    (((((struct o44_float *)(t1))->v)) -
+                     ((((((struct o44_float *)(t1))->v)) * 0.0399999991f)));
+                (((struct o48_float *)(t1))->v) =
+                    (((((struct o48_float *)(t1))->v)) -
+                     ((((((struct o48_float *)(t1))->v)) * 0.0399999991f)));
+                (((struct o4C_float *)(t1))->v) =
+                    (((((struct o4C_float *)(t1))->v)) -
+                     ((((((struct o4C_float *)(t1))->v)) * 0.0199999996f)));
+                (((struct o44_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                    ((((struct o44_float *)(t1))->v));
+                (((struct o48_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                    ((((struct o48_float *)(t1))->v));
+                (((struct o4C_float *)(((((struct o2E4_int *)(a4))->v))))->v) =
+                    ((((struct o4C_float *)(t1))->v));
                 t1 = (((struct oEC_short *)(a4))->v);
                 (((struct oEC_ushort *)(a4))->v) = (t1 + 0x1);
                 t2 = 0xEC;

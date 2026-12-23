@@ -1,0 +1,1315 @@
+{
+ "schema": 1,
+ "description": "Power Stone 1 routines with no C form, outside every C unit. Bucket A (120): hand-written SH-4 assembly bodies. Bucket B (11): compiled frames around embedded assembly (cache, SR, P2 jumps) that rule M5 does not admit. tools/matching/registry.py checks address, size and SHA-256 of each entry against 1ST_READ.BIN and files it as retained_no_C_form. compiled_C_unmatched (8) lists the opposite: functions that are compiled C, are not matched yet and stay in the can-be-C denominator.",
+ "functions": [
+  {
+   "address": "0c010094",
+   "size": 28,
+   "name": "cache_invalidate_lines",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "sh4_cache_line_asm",
+   "sha256": "10da909719b9053c476939579e930d9cb33c6e0383284476dfdecd99b4a78c60",
+   "proof": "`ocbi @r0` loop over 32-byte lines; the mask is built as `mov #31,r0; not r0,r0`. SHC has no C form or intrinsic here for `ocbi`."
+  },
+  {
+   "address": "0c0100b0",
+   "size": 28,
+   "name": "cache_purge_lines",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "sh4_cache_line_asm",
+   "sha256": "2ada0f1298dbe1251cccd6a3fc7e3b7e8d8767769cdaebfacb9685fcf7634811",
+   "proof": "`ocbp @r0` loop over 32-byte lines, the same routine as cache_invalidate_lines with `ocbp`. SHC has no C form for `ocbp`."
+  },
+  {
+   "address": "0c0dce00",
+   "size": 76,
+   "name": "nl_objput_set_ofst_range",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_dispatch_asm",
+   "sha256": "96d44f14a1f177146227ce74b70853935390b842f613f6be6f03c700502fc539",
+   "proof": "Loads 0c0e7240 from two separate pool words into r1 and r2 (SHC shares equal constants), and rewrites the function-pointer words that lie in the code of nlobjput_sub (0c0dd248) and nlobjput_sub_trnsl (0c0dd2b8)."
+  },
+  {
+   "address": "0c0dd1f0",
+   "size": 64,
+   "name": "nlobjput_sub",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_dispatch_asm",
+   "sha256": "0f46275745c91d8f386bfb474eefcf75990f5d1ca2344b2ead181caa8ebf3bce",
+   "proof": "First instruction is `mova` of a pointer table that follows the code; the table base stays in r14 and every call goes through it. nl_objput_set_ofst_range rewrites that in-code table at run time. SHC has no writable table in the code section."
+  },
+  {
+   "address": "0c0dd260",
+   "size": 64,
+   "name": "nlobjput_sub_trnsl",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_dispatch_asm",
+   "sha256": "5e7979b68fa9de00f4d93e57280018ea889fa26210cb9d0022347471e03ab2ba",
+   "proof": "First instruction is `mova` of a pointer table that follows the code; the table base stays in r14 and every call goes through it. nl_objput_set_ofst_range rewrites that in-code table at run time. SHC has no writable table in the code section."
+  },
+  {
+   "address": "0c0e0ae0",
+   "size": 52,
+   "name": "nlStoreMatrix",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_matrix_bank_asm",
+   "sha256": "49d92bc32d781c5e3ed36c85e71e7058d8f4f5c270525c7634d0c012d20c1eaa",
+   "proof": "Body stores XMTRX with `frchg` and `fmov.s frN,@-r4`. The null test and its pool load run straight into the `frchg` body, with the literal after the final `rts`; SHC emits `bra` and the pool before an inline_asm helper, so the best C wrapper misses at cost 7."
+  },
+  {
+   "address": "0c0e1960",
+   "size": 64,
+   "name": "nlPopMatrix",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_matrix_stack_asm",
+   "sha256": "e55acf33d2104d651dba4b5a9bf4bc40ad4b434befbdfe8a143053079074363a",
+   "proof": "Ends in `rts; fschg` (FPU transfer size switched back in the delay slot) and interleaves `fschg`/`frchg` with the integer stack arithmetic."
+  },
+  {
+   "address": "0c0e19b0",
+   "size": 144,
+   "name": "nlPushMatrix",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_matrix_stack_asm",
+   "sha256": "494d3f5add97d1a58a0319343d871fed9cb566fa67fbed4d32f263fa5648eb9e",
+   "proof": "Three exits of the form `rts; frchg`, the FPU bank switched back in the delay slot, with the XMTRX stores interleaved with the integer stack arithmetic."
+  },
+  {
+   "address": "0c0e21b0",
+   "size": 32,
+   "name": "math_vec3_accumulate",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_vector_asm",
+   "sha256": "843e91b26fb4944f86c909ead20655ad469496e87114f92208405f000925e36c",
+   "proof": "Post-increment loads of both vectors, then stores through a negative index (`mov #-8,r0; fmov.s fr0,@(r0,r4)`), no frame. Nine C attempts (three spellings; default, -speed, SHC 5.1r13) stay at body cost 13 or more."
+  },
+  {
+   "address": "0c0e2260",
+   "size": 52,
+   "name": "math_vec3_cross",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_vector_asm",
+   "sha256": "ad58b7753d7a125b4da7258a4dc80c8629fcec1cd06db28138822072a0bb24bf",
+   "proof": "Cross product: post-increment loads into fr0/fr5/fr6/fr8-fr10, `fmac` with a negated product and pre-decrement stores through r6. Nine C attempts (three spellings; default, -speed, SHC 5.1r13) agree in none of the 26 instructions by position."
+  },
+  {
+   "address": "0c0e2320",
+   "size": 28,
+   "name": "math_vec3_scale",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_vector_asm",
+   "sha256": "a9a75ba6153125bc2506b117e3152f00de7c00fad37670e92671e2f1c9b927b9",
+   "proof": "Vector scale: post-increment load, `mov #-4,r0`, store through a negative index, no frame. Best C attempt stays at body cost 9."
+  },
+  {
+   "address": "0c0e2370",
+   "size": 32,
+   "name": "math_vec3_subtract_in_place",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_vector_asm",
+   "sha256": "8cd9d58dbcea2c3d4f1675b12f4fd97f94208b361ffcc698ce159f38d5ac4165",
+   "proof": "In-place vector subtract: the instruction schedule of math_vec3_accumulate with `fsub` for `fadd` (`mov #-8,r0; fmov.s fr0,@(r0,r4)`). Best C attempt stays at body cost 15."
+  },
+  {
+   "address": "0c0e2390",
+   "size": 32,
+   "name": "math_vec3_subtract",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_vector_asm",
+   "sha256": "5907472d91bf11c084eb5c6a9dc5c5683a908647980023520138129cbbfcf3ba",
+   "proof": "Vector subtract with post-increment loads and a separate `add #4,r4` after each store, no frame. Best C attempt stays at body cost 12."
+  },
+  {
+   "address": "0c0e7038",
+   "size": 4,
+   "name": "_quick_mvn_return",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shc_runtime_block_copy_asm",
+   "sha256": "f0bf9419d36fad3a538217fe668b430d6b291e0290cd488e99236627e533573a",
+   "proof": "Four-byte shared tail `rts; mov.l @r15+,r3` of the SHC runtime block copy (`_quick_odd_mvn` family). It pops a register that the entry point, another symbol, pushed."
+  },
+  {
+   "address": "0c0e70d6",
+   "size": 4,
+   "name": "_slow_mvn_return",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shc_runtime_block_copy_asm",
+   "sha256": "f0bf9419d36fad3a538217fe668b430d6b291e0290cd488e99236627e533573a",
+   "proof": "Four-byte shared tail `rts; mov.l @r15+,r3` of the SHC runtime block copy (`_quick_odd_mvn` family). It pops a register that the entry point, another symbol, pushed."
+  },
+  {
+   "address": "0c0e7240",
+   "size": 2,
+   "name": "nl_objasm_draw_obj_opaque",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "8841a82695c6b16296028b83dd1e3926b092030c27918b5ee3fa29d1064ee7df",
+   "proof": "Two bytes: `fldi1 fr4`, then it falls through into nl_objasm_draw_obj. No return instruction."
+  },
+  {
+   "address": "0c0e7242",
+   "size": 942,
+   "name": "nl_objasm_draw_obj",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "02800c8afcda3ca29509841de667073ba7918559f989c126ed86ba2fb73fc661",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; reads T right after the call at 0C0E7494: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0e7600",
+   "size": 846,
+   "name": "nl_display_strip",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "06399128e4e646e801a151372cc1122091edd85eae8285af22f2b63c682997ae",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0e7960",
+   "size": 614,
+   "name": "nl_display_strip_nc",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "0f3868fb163cfb4780928ec68df04ffbeb83ad3cca7d91c49599ec48141c0c45",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r3 after a call without writing it: it relies on the callee keeping it; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r9, r12, r14 and never pushes it: SHC saves every callee-saved register it uses; reads T right after the call at 0C0E796A: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0e7be0",
+   "size": 144,
+   "name": "nl_objasm_transform_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "813852286b4c6e2b2efcce799412ddf9c0e1fd23dc2f91036445089e5939b663",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left; returns a result in the T flag: nl_display_strip_nc reads T right after calling it."
+  },
+  {
+   "address": "0c0e7c80",
+   "size": 46,
+   "name": "nl_objasm_send_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "7fe077f6155e40ac457bb05771a8896af36da203e3d098fef2f68a33ded9e536",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; returns a result in the T flag: nl_display_strip_nc reads T right after calling it."
+  },
+  {
+   "address": "0c0e7cc0",
+   "size": 28,
+   "name": "nl_objasm_save_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "596331aceb0c915875e556ea1b8f58c46b99087c8ac420c306513a707e12aee5",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e7ce0",
+   "size": 50,
+   "name": "nl_objasm_shift_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "30d7dd3c1565560ff748de19dea4f13fccf24b29f5ed48a1790f01c2927702ab",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e7d20",
+   "size": 52,
+   "name": "nl_objasm_send_saved_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "9f946546d19d6a57f99b849c60fddd45eff7fada5442169976d2eed634cfd818",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e7d60",
+   "size": 140,
+   "name": "nl_objasm_clip_send_vtx",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "ef3bf460058d686dbb7df78b64c9eecbb8e97aa68d7041d3c01c2ad56a9abc33",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e7e00",
+   "size": 344,
+   "name": "nl_display_triangle_nc",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "1ecde14cba4ceaf3e1434329bcd0905548130c2dddfe933faba9c123e082408b",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e7f60",
+   "size": 138,
+   "name": "nl_objasm_transform_tri",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bdfca7d7b3ed541847438fb1794071501406bae943e1861678478723960dcaec",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e8000",
+   "size": 810,
+   "name": "nl_display_triangle",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "39a1c698d4521fa125a990e5cd3ca7e0ccdad0410ddaca905dd779799d7e8984",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0e8340",
+   "size": 960,
+   "name": "nl_objasm_draw_obj_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "2575a2211622b815bebd9886e6e4b2f502e9e191a3ab48dbabb54a7638415bcd",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; reads T right after the call at 0C0E8594: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0e8700",
+   "size": 898,
+   "name": "nl_display_strip_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "869815b1724190ef3a9552fbdac98b8c4072f1b829f3881c5b9e450a74707f86",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0e8aa0",
+   "size": 614,
+   "name": "nl_display_strip_nc_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "ac3cacfe8b90021e44be49e912ae9f8c67f1cb890927061b4b5b3d2e59d34d3b",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r3 after a call without writing it: it relies on the callee keeping it; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r9, r12, r14 and never pushes it: SHC saves every callee-saved register it uses; reads T right after the call at 0C0E8AAA: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0e8d20",
+   "size": 184,
+   "name": "nl_objasm_transform_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "d86394d0003a1f1e3284ce969d3931f8cf942debfc857426158512b43e35ed84",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left; returns a result in the T flag: nl_display_strip_nc_ofst reads T right after calling it."
+  },
+  {
+   "address": "0c0e8de0",
+   "size": 46,
+   "name": "nl_objasm_send_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "7fe077f6155e40ac457bb05771a8896af36da203e3d098fef2f68a33ded9e536",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; returns a result in the T flag: nl_display_strip_nc_ofst reads T right after calling it."
+  },
+  {
+   "address": "0c0e8e20",
+   "size": 28,
+   "name": "nl_objasm_save_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "596331aceb0c915875e556ea1b8f58c46b99087c8ac420c306513a707e12aee5",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e8e40",
+   "size": 50,
+   "name": "nl_objasm_shift_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "30d7dd3c1565560ff748de19dea4f13fccf24b29f5ed48a1790f01c2927702ab",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e8e80",
+   "size": 52,
+   "name": "nl_objasm_send_saved_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "9f946546d19d6a57f99b849c60fddd45eff7fada5442169976d2eed634cfd818",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e8ec0",
+   "size": 140,
+   "name": "nl_objasm_clip_send_vtx_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "ef3bf460058d686dbb7df78b64c9eecbb8e97aa68d7041d3c01c2ad56a9abc33",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e8f60",
+   "size": 344,
+   "name": "nl_display_triangle_nc_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "42d26b4d7702f717cee1ba69b219c89309b7ab839426edb129b8a14488a5a730",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e90c0",
+   "size": 138,
+   "name": "nl_objasm_transform_tri_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bdfca7d7b3ed541847438fb1794071501406bae943e1861678478723960dcaec",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9160",
+   "size": 858,
+   "name": "nl_display_triangle_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "785f307af6cb431a480633fe95e84ebd25053977a25a428d6c7a1b0f185bfad1",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0e94c0",
+   "size": 212,
+   "name": "nl_objasm_draw_obj_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bfc35b0555ca654ae09b0e7068c6346f16129642cad9e27282eeb39d67b51093",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r8, r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e96c0",
+   "size": 266,
+   "name": "nl_display_strip_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "cc90ca409283217c441b1fe6d0be3becd1387f718e75a3d5d21d84927fbd24ff",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e97e0",
+   "size": 248,
+   "name": "nl_display_triangle_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "94e76dfc454688a372a6422664832af7c13cf1496ad96ad0ef56c3710a63b313",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9, r14 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9c60",
+   "size": 54,
+   "name": "nl_objasm_transform_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "d86467d8f12d55a7a9022845f371602f5d61156c2d92e63a3245b8e51f5d1a39",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses; returns a result in the T flag: nl_display_strip_nc_spd reads T right after calling it."
+  },
+  {
+   "address": "0c0e9ca0",
+   "size": 46,
+   "name": "nl_objasm_send_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "7fe077f6155e40ac457bb05771a8896af36da203e3d098fef2f68a33ded9e536",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left."
+  },
+  {
+   "address": "0c0e9ce0",
+   "size": 28,
+   "name": "nl_objasm_save_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "facf815f463e42f92a1bd8c3188a813149b618abb402b55ddb742ebdbefec189",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9d00",
+   "size": 50,
+   "name": "nl_objasm_shift_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "67a52d7b39fc71af7490706838f6adac589f8e586bb86cb2e7398525c01d9a67",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9d40",
+   "size": 52,
+   "name": "nl_objasm_send_saved_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "c8b4b910c1967d418d1a48d0585339c34224572d9e364c71f5f32859b132c43f",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9d80",
+   "size": 288,
+   "name": "nl_objasm_clip_send_vtx_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "b3f6548191420accb5db918e6409451e50398737ad639b14a74bde1979d786d7",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r8, r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0e9ea0",
+   "size": 344,
+   "name": "nl_display_triangle_nc_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "4564be2f1c29bfe28664f3d66e5305c5e8e1bb64ff87b06bb502ae2d3a454a7a",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea000",
+   "size": 138,
+   "name": "nl_objasm_transform_tri_spd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bed47b8f19b717205de17d029dcb862093174cd072fcec36836b820b96a22af3",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea0aa",
+   "size": 202,
+   "name": "nl_objasm_draw_obj_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "f33e1458c67e87a9c7ebaf6c5e39a58b78090b26eb322dea1a9b055533b2803a",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r8, r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea2a0",
+   "size": 262,
+   "name": "nl_display_strip_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "e9cc9fcc0ac2e8bda7881a3f0a9ecac0a706edc2d1e6eed69ee511774940a51f",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea3c0",
+   "size": 244,
+   "name": "nl_display_triangle_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "5647efcead70d2fa21443698d5a9bf5950ca5a0aa33f1ae0f50557b7f27ef3a3",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9, r14 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea4c0",
+   "size": 878,
+   "name": "nl_display_strip_nc_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "903a3a93ef28204de8f7aa8fb13191504c18d12871262775279f86b9a7495ba0",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r3 after a call without writing it: it relies on the callee keeping it; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r9, r12, r14 and never pushes it: SHC saves every callee-saved register it uses; reads T right after the call at 0C0EA4DA: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0ea840",
+   "size": 52,
+   "name": "nl_objasm_transform_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bbd900763d6caa05d18f2ffab41a559e7221311100e27730c5a5e5bf2fe5ee41",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r14 and never pushes it: SHC saves every callee-saved register it uses; returns a result in the T flag: nl_display_strip_nc_spd_ofst reads T right after calling it."
+  },
+  {
+   "address": "0c0ea880",
+   "size": 46,
+   "name": "nl_objasm_send_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "7fe077f6155e40ac457bb05771a8896af36da203e3d098fef2f68a33ded9e536",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left."
+  },
+  {
+   "address": "0c0ea8c0",
+   "size": 28,
+   "name": "nl_objasm_save_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bc70bdcb026c76cc02076c0fa3c7e6a23daca8f8d1f7e13e6b6e8210ab2dfdfe",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea8e0",
+   "size": 50,
+   "name": "nl_objasm_shift_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "b23bc343bbde4be7463b5819b98de003ade2deb4609059c15e9166dc749e4944",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea920",
+   "size": 52,
+   "name": "nl_objasm_send_saved_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "10f94b63b0c782a072b08e9aec6197700f09cdfb644abbf147755c0991d249c5",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ea960",
+   "size": 384,
+   "name": "nl_objasm_clip_send_vtx_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "29fdd117b8d91765fafec1a8accd4ec044288bb10be0a027513771d0b14c7479",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r8, r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0eab00",
+   "size": 352,
+   "name": "nl_display_triangle_nc_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "fe250517e4846867a10f6c2e0661ad1122d398c7613036cc8ac0f3bdb914bf61",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0eac60",
+   "size": 138,
+   "name": "nl_objasm_transform_tri_spd_ofst",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "bed47b8f19b717205de17d029dcb862093174cd072fcec36836b820b96a22af3",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0eb0c0",
+   "size": 44,
+   "name": "nl_palette_store_entries",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_gbr_asm",
+   "sha256": "1647f7387bfe75723616282d9139b5b89b1550b01f1e1bde3be82c4c9b61cfe9",
+   "proof": "Reads and writes a byte relative to GBR (`mov.b @(1,gbr),r0`; `rts; mov.b r0,@(0,gbr)`) that no code of this function sets up."
+  },
+  {
+   "address": "0c0eb5c8",
+   "size": 12,
+   "name": "gdGdcReqCmd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb5dc",
+   "size": 12,
+   "name": "gdGdcGetCmdStat",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb5f0",
+   "size": 12,
+   "name": "gdGdcExecServer",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb604",
+   "size": 12,
+   "name": "gdGdcInitSystem",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb618",
+   "size": 12,
+   "name": "gdGdcGetDrvStat",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb62c",
+   "size": 12,
+   "name": "gdGdcG1DmaEnd",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb640",
+   "size": 12,
+   "name": "gdGdcReqDmaTrans",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb654",
+   "size": 12,
+   "name": "gdGdcCheckDmaTrans",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb668",
+   "size": 12,
+   "name": "gdGdcReadAbort",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb67c",
+   "size": 12,
+   "name": "gdGdcReset",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_gdrom_veneer_asm",
+   "sha256": "879d5343b960f124382b424717bb4fb78935bc4a881c7f4e648aff7cb645b399",
+   "proof": "BIOS call through vector 8c0000bc: `mov #0,r6`, the small function number loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4 and r5 passed through."
+  },
+  {
+   "address": "0c0eb6cc",
+   "size": 10,
+   "name": "sysinfo_bios_init",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_sysinfo_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b0: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0eb6f4",
+   "size": 10,
+   "name": "sysinfo_bios_get_id",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_sysinfo_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b0: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0ec180",
+   "size": 264,
+   "name": "nl_objasm_draw_obj_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "44833e3ae706dc8e1770a1d619beb973f3ed76dfab110c7e65df6677f4be24c0",
+   "proof": "Takes a constant through `mova`, leaves by `jmp @r0` in mid-prologue with fr13-fr15 already pushed, and shares r8-r12 with its `bsr` helpers without saving them."
+  },
+  {
+   "address": "0c0ec3c0",
+   "size": 266,
+   "name": "displayStrip_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "9716208c4b242dfebac0d3641dd87060aaba28248c1b36c00eddf67246a5bafe",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r8, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0ec4e0",
+   "size": 262,
+   "name": "displayTriangle_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "b5951585f8aad0502d453fb67655760d983fc7d8348f373e430b263761769c3d",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r8, r9, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0ec600",
+   "size": 586,
+   "name": "displayStrip_nc_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "533f5d6ab12542083095b6515659c466ee7c0d5a7e8113b4ad7be4f67c1b7ce5",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r9, r12, r14 and never pushes it: SHC saves every callee-saved register it uses; reads T right after the call at 0C0EC60A: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0ec860",
+   "size": 170,
+   "name": "nl_objasm_transform_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "81a0aa3f8f16cfa22f77a9ff1d580c2a726908c49bd4e08ff919dd092c12189a",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r8, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, fr15, which it never writes: a callee-saved float register its caller left; returns a result in the T flag: displayStrip_nc_vtxcol reads T right after calling it."
+  },
+  {
+   "address": "0c0ec920",
+   "size": 54,
+   "name": "nl_objasm_send_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "9af12b91745d7ca9773eb55650ac37ee333f14ac97bd005254c01cdc3493a4b0",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; returns a result in the T flag: displayStrip_nc_vtxcol reads T right after calling it."
+  },
+  {
+   "address": "0c0ec960",
+   "size": 30,
+   "name": "nl_objasm_save_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "596724ba39633cbf267803e387d887308a94e75216c43011f9ff465b6bad2f1f",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ec980",
+   "size": 42,
+   "name": "nl_objasm_shift_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "5308f0dee96bde90e97ca18621fc4ba0a49b073054ffa2fd91a1a6c3318dd611",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ec9c0",
+   "size": 74,
+   "name": "nl_objasm_send_saved_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "aaca548d2e9b582a92ba19c57a9b3c7f6a51398c5d4f7a0be9db8747f83ef27a",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0eca20",
+   "size": 168,
+   "name": "nl_objasm_clip_send_vtx_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "dd86d8e66f5dcdf5d7f19aa6e8b3fd619e3685956b5077721c90eee78a23128d",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ecae0",
+   "size": 352,
+   "name": "displayTriangle_nc_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "43e42a783b1bba29994b124d6dca80ebf11b1a972245056ee3bebfe027074c42",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ecc40",
+   "size": 140,
+   "name": "nl_objasm_transform_tri_vtxcol",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "0f502f6477a118da4fc925c076a2d8caedd4cb384be8bd48e8a1d2ade9d94173",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ecce0",
+   "size": 284,
+   "name": "nl_objasm_draw_obj_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "5f1624df04e4a55d333b9e973516d0e62b5ad652601918b158e64168bd79e9f2",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; reads a register on entry before anything writes it: a value its caller left; changes r8, r9, r12 and never pushes it: SHC saves every callee-saved register it uses; returns a result in the T flag: nl_objasm_draw_obj, nl_objasm_draw_obj_ofst read T right after calling it."
+  },
+  {
+   "address": "0c0ecf20",
+   "size": 258,
+   "name": "displayStrip_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "7cf7ce455efa82cd1f96449c07381ebee62f2d472f23761353756508c0d322b3",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0ed080",
+   "size": 250,
+   "name": "displayTriangle_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "6d7169ffced4acc3fb7d8a3972099d2756fcd34d203ef12414be86963d245b11",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r9, r14 and never pushes it: SHC saves every callee-saved register it uses; reads fr12, fr13, fr14, which it never writes: a callee-saved float register its caller left."
+  },
+  {
+   "address": "0c0ed1e0",
+   "size": 398,
+   "name": "displayStrip_nc_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "08b6d3a86c1cc31d027eb239f83928ccb2995f6bcb9eeb35fa8772ed2606eb26",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses; reads T right after the call at 0C0ED1EA: it takes a result in the T flag."
+  },
+  {
+   "address": "0c0ed380",
+   "size": 200,
+   "name": "nl_objasm_transform_vtx_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "f021a92a50c70a46b06cb58ac68123d87f426bd4ca81267df4369e44c0031310",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes fr15 without saving it; reads a register on entry before anything writes it: a value its caller left; reads fr12, fr13, fr14, which it never writes: a callee-saved float register its caller left; returns a result in the T flag: displayStrip_nc_bump reads T right after calling it."
+  },
+  {
+   "address": "0c0ed480",
+   "size": 40,
+   "name": "nl_objasm_send_vtx_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "541308d556f08bc5276798484d2f1df4382bb775e6eaa869b35dc655abf3f982",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; returns a result in the T flag: displayStrip_nc_bump reads T right after calling it."
+  },
+  {
+   "address": "0c0ed4c0",
+   "size": 28,
+   "name": "nl_objasm_save_vtx_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "b9d04d3db644beea54e0b1389e29b17d2aeb7a285cb7cfb25d179ada90def255",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ed4e0",
+   "size": 56,
+   "name": "nl_objasm_send_saved_vtx_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "687bfc7baa709dd47e7499ef1bbb371e190357dde6e1e7bbaf7ebbe5ca928538",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ed520",
+   "size": 122,
+   "name": "nl_objasm_clip_send_vtx_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "1ef49f5a8926e6db9d899d64de7962ddd1689630c9453e251ada4e8f6d353ed3",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads a register on entry before anything writes it: a value its caller left; reads the T flag before anything sets it: a flag its caller or a helper it calls left; changes r10 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ed5c0",
+   "size": 320,
+   "name": "displayTriangle_nc_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "d6aa3684280d3b6e25dc4997bfabd476f93fc48ab65a12cc3a11040b0b94ecab",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: reads r4 after a call without writing it: it relies on the callee keeping it; changes r9, r12 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ed700",
+   "size": 78,
+   "name": "nl_objasm_transform_tri_bump",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_draw_asm",
+   "sha256": "5c1785c9e4e3419d7ac32cedb44738308278a10767962b900a3485abbc6b10a9",
+   "proof": "Ninja vertex/strip drawing assembly with a register convention C cannot express: changes r9 and never pushes it: SHC saves every callee-saved register it uses."
+  },
+  {
+   "address": "0c0ed9ac",
+   "size": 10,
+   "name": "syBtFlGetInfo",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_flashrom_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b8: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0ed9c0",
+   "size": 10,
+   "name": "syBtFlRead",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_flashrom_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b8: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0ed9d4",
+   "size": 10,
+   "name": "syBtFlWrite",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_flashrom_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b8: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0ed9e8",
+   "size": 10,
+   "name": "syBtFlDeleteSct",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "bios_flashrom_veneer_asm",
+   "sha256": "5606060f29c5ea50276eab837905aebb5117fbd14010296e30d674e908504a4e",
+   "proof": "BIOS call through vector 8c0000b8: the small function number is loaded from a 32-bit pool word (SHC emits `mov #imm`), then `mov.l @r0,r0; jmp @r0; nop` with r4-r6 passed through."
+  },
+  {
+   "address": "0c0eeecc",
+   "size": 168,
+   "name": "_slow_strcmp1",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shc_runtime_strcmp_asm",
+   "sha256": "7db8a294558db60bb51783407324e4f8c4ee4d3ec973d8b8d8629917c2a23b60",
+   "proof": "String compare of the SHC runtime: word loop with `cmp/str r2,r3` against zero, which SHC does not generate, unrolled over r0/r1/r3."
+  },
+  {
+   "address": "0c0eef74",
+   "size": 72,
+   "name": "libc_divws",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shc_runtime_divide_asm",
+   "sha256": "516f635056d82e00453f801d791140b1bd5820042f3086d2fb3a2b39dc8f343e",
+   "proof": "16-bit signed divide of the SHC runtime: operands in r0 and r1 instead of r4 and r5, sixteen `div1` steps, r2 saved on the stack, result in r0."
+  },
+  {
+   "address": "0c0ef980",
+   "size": 294,
+   "name": "nl_model_compute_env_map_uvs",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "ninja_float_table_asm",
+   "sha256": "19d762d47884fac43c893861d457d318d13ece2a9dac6a88d80f6eb28256f92e",
+   "proof": "Reads its float constants through a `mova` table base with `fmov.s @r0+` and changes r0 as it goes; SHC loads each float constant with its own `mova`/`fmov.s @r0` pair."
+  },
+  {
+   "address": "0c0fdda0",
+   "size": 30,
+   "name": "kmiMemCopy8",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "kamui_copy_asm",
+   "sha256": "234640d885fe1bae525ddb678bc8ed9090f9764e7605d43cc8c912afee0c300b",
+   "proof": "64-bit copy: `fschg` pair around `fmov.s` loops with `rts; fschg` as exit; its slow path branches into the next symbol, kmiMemCopy4."
+  },
+  {
+   "address": "0c0fddbe",
+   "size": 16,
+   "name": "kmiMemCopy4",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "kamui_copy_asm",
+   "sha256": "2abd71d9bc72b4f74660ebb28aa0cd470ce6fc276c953e5ff31c728ea8d9a7ff",
+   "proof": "Word loop that is the slow path of kmiMemCopy8: that function branches here with r4-r6 live, and the two form one routine."
+  },
+  {
+   "address": "0c0fddce",
+   "size": 6,
+   "name": "kmiPurgeCache",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "kamui_copy_asm",
+   "sha256": "c3d7f963ddd7d081b19c4604688097a2eac249be9a4eb6fbc1cdf219caaeb125",
+   "proof": "`ocbwb @r4` and return. SHC has no C form for `ocbwb`."
+  },
+  {
+   "address": "0c0fddd4",
+   "size": 98,
+   "name": "kmiExCallBackFunc",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "kamui_context_asm",
+   "sha256": "a3a1d6f0e658c920b8f3f4b35e7308ea7caec4be482a349419aaef762b80a2e7",
+   "proof": "Saves FPSCR and all sixteen FP registers around a callback, then restores them and FPSCR. The FPSCR rewrite and the save of caller-saved fr0-fr11 have no C form."
+  },
+  {
+   "address": "0c0fe978",
+   "size": 316,
+   "name": "syCacheOCBI",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "bc2848c0a792a5b99aceb26b68e228e8650e1ed2e16bf3d02f844d5463f04a26",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. The body runs an `ocbi @r4` loop, changes SR and jumps to addresses taken from its own code, which C cannot express and rule M5 does not admit."
+  },
+  {
+   "address": "0c0feb9c",
+   "size": 10,
+   "name": "cache_scan_pop_frame_invalidate",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "ee59be737c0da2493560bd02f772ddba2cd2938cb15b4cb837b20c56c23a6c34",
+   "proof": "Epilogue fragment: `add #8,r15` and pops of r12-r14 that it never pushed. It ends the cache routine in front of it and is reached by `jmp`."
+  },
+  {
+   "address": "0c0feba6",
+   "size": 116,
+   "name": "cache_purge_range",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "92d90ed29fad80ccb69833a3afd8dbed5eb9fa3400aabba537cff32fbe80a844",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. The body runs an `ocbp @r4` loop, changes SR and leaves through `jmp @r2` into cache_scan_pop_frame_purge, which pops this frame."
+  },
+  {
+   "address": "0c0fec20",
+   "size": 10,
+   "name": "cache_run_uncached_purge",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "6ccbe69522367daf6e5ea85ec0360701bdc25b479d3295cc68f7821f09b0eb75",
+   "proof": "`mova` of the following code, `or` with a0000000 and `jmp @r1`: continues the same routine at its uncached P2 address. No C form; it has no return of its own."
+  },
+  {
+   "address": "0c0fedc0",
+   "size": 10,
+   "name": "cache_scan_pop_frame_purge",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "ee59be737c0da2493560bd02f772ddba2cd2938cb15b4cb837b20c56c23a6c34",
+   "proof": "Epilogue fragment: `add #8,r15` and pops of r12-r14 that it never pushed. It ends the cache routine in front of it and is reached by `jmp`."
+  },
+  {
+   "address": "0c0fedca",
+   "size": 116,
+   "name": "cache_writeback_range",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "16020944085d68fc2f883e697161bcd6ea5d3387122bbc35f579ccf2a7ecaea0",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. The body runs an `ocbwb @r4` loop, changes SR and leaves through a jump into cache_scan_pop_frame_writeback, which pops this frame."
+  },
+  {
+   "address": "0c0fee44",
+   "size": 10,
+   "name": "cache_run_uncached_writeback",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "6ccbe69522367daf6e5ea85ec0360701bdc25b479d3295cc68f7821f09b0eb75",
+   "proof": "`mova` of the following code, `or` with a0000000 and `jmp @r1`: continues the same routine at its uncached P2 address. No C form; it has no return of its own."
+  },
+  {
+   "address": "0c0fefe4",
+   "size": 10,
+   "name": "cache_scan_pop_frame_writeback",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "ee59be737c0da2493560bd02f772ddba2cd2938cb15b4cb837b20c56c23a6c34",
+   "proof": "Epilogue fragment: `add #8,r15` and pops of r12-r14 that it never pushed. It ends the cache routine in front of it and is reached by `jmp`."
+  },
+  {
+   "address": "0c0fefee",
+   "size": 50,
+   "name": "syCachePREF",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "a4e78106fefe912159c01a2be1057d065d3ed099878664cee6d24f88d99e9ee0",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. The body is a `pref @r4` loop over cache lines and it is followed in the same routine group by `movca.l r0,@r4`."
+  },
+  {
+   "address": "0c0ff02c",
+   "size": 38,
+   "name": "syCachePurgeAll",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_cache_p2_asm",
+   "sha256": "9213094e64ac6f4f80c3ad6aa85acc94df60f204bd372f3f87ce2e0e37b1cebc",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. It changes SR, then takes the address of its own code with `mova`, sets a0000000 and jumps there to rewrite the cache arrays from P2."
+  },
+  {
+   "address": "0c0ff620",
+   "size": 28,
+   "name": "syIntEnableInt",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_status_register_asm",
+   "sha256": "21b9784377e64fde342abd54ca375d4176236dc26ca2e07f7bca50f19dec5790",
+   "proof": "Writes the interrupt mask in SR (`stc sr`/`ldc r0,sr`) with its own `rts` and literal pool, followed by the dead `rts; nop` that SHC adds after an inline_asm body."
+  },
+  {
+   "address": "0c0ff640",
+   "size": 414,
+   "name": "syIntInit",
+   "scope": "SDK",
+   "bucket": "B",
+   "kind": "shinobi_vbr_install_asm",
+   "sha256": "0e12adbfe76a82270d256508773d08c59ca5c1bc8f116feaf4a3d1c6f1062c0d",
+   "proof": "SHC prologue around embedded assembly, not a hand-written function as a whole. It reads VBR and SR with `stc`, copies the exception vectors behind VBR and purges them with `ocbp` loops."
+  },
+  {
+   "address": "0c101090",
+   "size": 46,
+   "name": "pdVmsLcdBltAsmFlipV",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vmu_lcd_asm",
+   "sha256": "45ba898d283e50a0282fb1522e9ff13a9c2b13ff13a20f161718b972c739bdfb",
+   "proof": "VMU LCD bit packer. Each of the four has its own word pool right behind its `rts`, although they are adjacent (SHC would share one), and the shift mask is reloaded inside the loop."
+  },
+  {
+   "address": "0c1010c2",
+   "size": 44,
+   "name": "pdVmsLcdBltAsmFlipH",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vmu_lcd_asm",
+   "sha256": "ad4da38a652a70e9ef4b7eb88bfbb207cbfc1955f5a739c35fd390a6219c3412",
+   "proof": "VMU LCD bit packer. Each of the four has its own word pool right behind its `rts`, although they are adjacent (SHC would share one), and the shift mask is reloaded inside the loop."
+  },
+  {
+   "address": "0c1010ee",
+   "size": 42,
+   "name": "pdVmsLcdBltAsmFlipHV",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vmu_lcd_asm",
+   "sha256": "8c0fbd10eebda05526e92c243c7beea74b74372af0ba4241bb0783af585703af",
+   "proof": "VMU LCD bit packer. Each of the four has its own word pool right behind its `rts`, although they are adjacent (SHC would share one), and the shift mask is reloaded inside the loop."
+  },
+  {
+   "address": "0c10111a",
+   "size": 34,
+   "name": "pdVmsLcdBltAsm",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vmu_lcd_asm",
+   "sha256": "4ccecf0aedff1c75cb0acc3e1f385c0a387d528996eb4ee119eea49c99f1ae0e",
+   "proof": "VMU LCD bit packer. Each of the four has its own word pool right behind its `rts`, although they are adjacent (SHC would share one), and the shift mask is reloaded inside the loop."
+  },
+  {
+   "address": "0c112f6c",
+   "size": 10,
+   "name": "vmsfs_getword_big",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vms_swap_asm",
+   "sha256": "ad757ef690517997109783fcba55ddf2b2ebb5453265bf19e0b3ad629aedeaac",
+   "proof": "`swap.b r1,r1; rts; extu.w r1,r0`. This SHC has no byte-swap intrinsic; shifts in C cost 8 more."
+  },
+  {
+   "address": "0c112f76",
+   "size": 8,
+   "name": "vmsfs_getword_little",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vms_swap_asm",
+   "sha256": "0058208e32d2275a0f502fa4029939fc738eec4bcd7409e15168bbd4cef60232",
+   "proof": "vmsfs_getword_big without its `swap.b`: `add r5,r4; mov.w @r4,r1; rts; extu.w r1,r0`, placed between the two `swap.b` routines. The evidence is indirect: plain C gives the same instructions but loads into r0, not r1 (cost 2), and SHC has no reason to use r1 here."
+  },
+  {
+   "address": "0c112f7e",
+   "size": 8,
+   "name": "vmsfs_setword_big",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "shinobi_vms_swap_asm",
+   "sha256": "5ced93051252259a628fab1c2d5da4d780fbd9026ba4edbd00a9eb0b3e174e66",
+   "proof": "`swap.b r6,r6; add r5,r4; rts; mov.w r6,@r4`. This SHC has no byte-swap intrinsic; shifts in C cost 8 more."
+  },
+  {
+   "address": "0c115270",
+   "size": 20,
+   "name": "mpdrv_swaplong",
+   "scope": "SDK",
+   "bucket": "A",
+   "kind": "sh4_endian_swap_asm",
+   "sha256": "fa6a805acfbe0c7fa1749e95756a85df47740416af14fc43c5a3e544c2886077",
+   "proof": "Endian swap loop on `swap.b; swap.w; swap.b`. This SHC has no byte-swap intrinsic; the best C attempt costs 19."
+  }
+ ],
+ "compiled_C_unmatched": [
+  {
+   "address": "0c0fe938",
+   "size": 42,
+   "name": "syCacheInit_P2_",
+   "blocker": "M5 rule",
+   "evidence": "Compiled C, solved; it holds no embedded assembly itself, so it is not a Bucket B routine. Its literals are in the pool at 0c0fe9aa inside syCacheOCBI, and that function's file runs to 0c0ff15c. A C file for the whole span 0c0fe924-0c0ff15c (SHC 5.1r13) is byte-identical when compiled with the source audit off, but it needs inline_asm helpers with `ocbi`, `ocbp`, `ocbwb` and P2 jumps, some over 24 instructions, which rule M5 does not admit."
+  }
+ ]
+}

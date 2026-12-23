@@ -63,15 +63,16 @@ def nameless(n):
 
 def stats(sel):
     fs = [x for x in funcs if sel(x[0])]
+    done = [x for x in fs if x[2] not in nocform]                 # done counts only what can be C
     code = sum(sz for a, sz, n in fs)
     cb = sum(sz for a, sz, n in fs if in_c(a))
     cf = sum(1 for a, sz, n in fs if in_c(a))
     nm = [x for x in fs if not nameless(x[2])]
     nb = sum(sz for a, sz, n in nm)
     dc = sum(1 for a, sz, n in nm if n in words)
-    eq = [x for x in fs if in_c(x[0]) or x[2] in equivalent or x[2] in verified]
-    vs = [x for x in fs if x[2] in verified_src and not (in_c(x[0]) or x[2] in equivalent)]
-    vi = [x for x in fs if x[2] in identical and x[2] not in verified_src and not (in_c(x[0]) or x[2] in equivalent)]
+    eq = [x for x in done if in_c(x[0]) or x[2] in equivalent or x[2] in verified]
+    vs = [x for x in done if x[2] in verified_src and not (in_c(x[0]) or x[2] in equivalent)]
+    vi = [x for x in done if x[2] in identical and x[2] not in verified_src and not (in_c(x[0]) or x[2] in equivalent)]
     return len(fs), code, cb, cf, len(nm), nb, dc, len(eq), sum(sz for a, sz, n in eq), len(vs), sum(sz for a, sz, n in vs), len(vi), sum(sz for a, sz, n in vi)
 
 globals_named = sum(1 for l in open('globals.txt') if l.strip() and not l.startswith('#')) if os.path.exists('globals.txt') else 0
@@ -82,26 +83,31 @@ words = set(re.findall(r'[A-Za-z_][A-Za-z0-9_]*', doc))
 def pct(a, b):
     return '%5.1f%%' % (100.0 * a / b) if b else '  -  '
 
-g = stats(lambda a: True)
-k = stats(is_lib)
-is_done = lambda x: in_c(x[0]) or x[2] in equivalent or x[2] in verified
-named_only = sum(1 for x in funcs if not is_done(x) and not nameless(x[2]))
-unnamed = sum(1 for x in funcs if not is_done(x) and nameless(x[2]))
 # partial C: functions with C written in partial/*.c that is not proven equivalent yet. Its own row (the total with them),
 # done stays apart; the row exists only when partial/ holds some C
 partial = set()
 for pf in glob.glob('partial/*.c'):
     text = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', open(pf, errors='replace').read(), flags=re.S)
     partial |= set(re.findall(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\s*\([^;{]*\)\s*\{', text, flags=re.M))
-partial = set(x[2] for x in funcs if x[2] in partial and not is_done(x))
-# no C form: functions with an instruction this compiler has no C for (tools/5-generated/classify.py); done by the proof that the instruction
-# exists, not by C. Its own row; the main number stays equivalent C
+# no C form: functions with an instruction this compiler has no C for (tools/5-generated/classify.py), and the byte-pinned hand-written
+# assembly (docs/matching/hand-written-asm.json), outside every C unit. The same set the Matching registry files as retained_no_C_form, so
+# every measure here uses the one can-be-C denominator. Its own row; the main number stays equivalent C. Equivalent reference C written for
+# one of them is reported apart and never counted as done. The ledger's compiled_C_unmatched functions always can be C.
 sys.path.insert(0, here)
 import classify
 _exe = open('1ST_READ.BIN', 'rb').read()
 _base = int(open('BASE').read().strip(), 16)
-nocform = set(x[2] for x in funcs if not (in_c(x[0]) or x[2] in equivalent or x[2] in verified)
-              and classify.no_c_form(_exe, _base, x[0], x[1]))
+hwasm = classify.hand_written_asm()
+unmatched_c = classify.hand_written_asm(key='compiled_C_unmatched')
+nocform_classify = set(x[2] for x in funcs if not (in_c(x[0]) or x[2] in equivalent or x[2] in verified or x[2] in unmatched_c)
+                       and classify.no_c_form(_exe, _base, x[0], x[1]))
+nocform_hwasm = set(x[2] for x in funcs if not in_c(x[0]) and x[2] in hwasm)
+nocform = nocform_classify | nocform_hwasm
+nocform_with_c = set(x[2] for x in funcs if x[2] in nocform and (x[2] in equivalent or x[2] in verified))
+g = stats(lambda a: True)
+k = stats(is_lib)
+is_done = lambda x: (in_c(x[0]) or x[2] in equivalent or x[2] in verified) and x[2] not in nocform
+partial = set(x[2] for x in funcs if x[2] in partial and not is_done(x))
 named_only = sum(1 for x in funcs if not is_done(x) and x[2] not in nocform and not nameless(x[2]))   # each function in one bucket
 unnamed = sum(1 for x in funcs if not is_done(x) and x[2] not in nocform and nameless(x[2]))
 doable = g[0] - len(nocform)                       # what can be C: the functions with no C form are not part of the equivalent C measure
@@ -127,7 +133,7 @@ if os.path.exists('docs/equivalent.md'):
     for _b in open('docs/equivalent.md').read().split('\n### ')[1:]:
         _fn = _b.split(' ', 1)[0]
         _m = re.search(r'the cases run (\d+) of (\d+) instructions', _b)
-        if _fn in equivalent and _m and int(_m.group(2)):
+        if _fn in equivalent and _fn not in nocform and _m and int(_m.group(2)):
             _run += int(_m.group(1)); _all += int(_m.group(2)); _nfn += 1; _proven.append((int(_m.group(1)), int(_m.group(2))))
 _unproven = [x[1] for x in funcs if not is_done(x) and x[2] not in nocform]
 wavg = coverage_all(_proven, _unproven)
@@ -157,11 +163,12 @@ rows = [
      % (g[9], g[10])),
     ('    of which SDK object code', pct(g[11], doable), '%d functions, %d bytes: byte-identical to the SDK library\'s own compiled code (sdk-identical.txt)'
      % (g[11], g[12])),
-    ] + ([('  done: no C form', pct(len(nocform), g[0]), '%d functions of the %d: an instruction or a register convention with no C form (tools/5-generated/classify.py names it); the rows above are of the %d that can be C' % (len(nocform), g[0], doable))] if nocform else []) + [
+    ] + ([('  done: no C form', pct(len(nocform), g[0]), '%d functions of the %d: kept as assembly, %d with an instruction or a register convention with no C form (tools/5-generated/classify.py names it) and %d more in the hand-written assembly ledger (docs/matching/hand-written-asm.json); %d of them have Equivalent C, not counted; the rows above are of the %d that can be C'
+           % (len(nocform), g[0], len(nocform_classify), len(nocform - nocform_classify), len(nocform_with_c), doable))] if nocform else []) + [
     ('  size of what is done', '', 'median %d bytes; what is left: median %d bytes, %d functions of 1000 bytes or more holding %d bytes (%s of all code)'
-     % (med([x[1] for x in funcs if is_done(x)]), med([x[1] for x in funcs if not is_done(x)]),
-        sum(1 for x in funcs if not is_done(x) and x[1] >= 1000), sum(x[1] for x in funcs if not is_done(x) and x[1] >= 1000),
-        pct(sum(x[1] for x in funcs if not is_done(x) and x[1] >= 1000), g[1]).strip())),
+     % (med([x[1] for x in funcs if is_done(x)]), med([x[1] for x in funcs if not is_done(x) and x[2] not in nocform]),
+        sum(1 for x in funcs if not is_done(x) and x[2] not in nocform and x[1] >= 1000), sum(x[1] for x in funcs if not is_done(x) and x[2] not in nocform and x[1] >= 1000),
+        pct(sum(x[1] for x in funcs if not is_done(x) and x[2] not in nocform and x[1] >= 1000), g[1]).strip())),
     ('  named only', pct(named_only, doable), '%d functions: a name, no C yet (not done work)' % named_only),
     ('  unnamed', pct(unnamed, doable), '%d functions (FUN_...), no C yet' % unnamed),
     ] + ([('  with partial C', pct(g[7] + len(partial), doable), '%d functions: %d done + %d partial (C written in partial/, not yet proven equivalent)'
@@ -209,6 +216,52 @@ if os.path.exists('model-map/game.dcgs'):
     if re_rows:
         rows += [('GAME ASSETS (EXTRA)', '', 'reverse engineering: what the model map identifies; it does not affect the measures above and is not done work')]
         rows += [row for n, row in re_rows]
+# Only source-bound registry witnesses contribute to C-generated Matching.
+from progress_history import current_registry, registry_metrics
+matching_registry = current_registry()
+_matching = registry_metrics(matching_registry)
+rows += [('MATCHING C (CURRENT REGISTRY)', '', 'original function bytes include literal pools; can-be-C denominators (excl. no-C-form)')]
+for _scope, _label in (('all', 'all'), ('game', 'game'), ('SDK', 'SDK')):
+    _r = matching_registry['scopes'][_scope]
+    _c, _t, _nc = _r['matching_C'], _r['total'], _r['no_C_form']
+    _df = _t['functions'] - _nc['functions']
+    _db = _t['original_function_bytes'] - _nc['original_function_bytes']
+    rows.append(('  C-generated Matching '+_label, pct(_c['functions'], _df),
+                 '%d / %d functions; %d / %d bytes (%s)' % (
+                     _c['functions'], _df, _c['original_function_bytes'],
+                     _db, pct(_c['original_function_bytes'], _db).strip())))
+_ia = matching_registry['scopes']['all'].get('matching_C_inline_asm')
+if _ia and _ia['functions']:
+    rows.append(('    of which use inline asm', '', '%d functions; %d bytes (#pragma inline_asm for FPU bank/matrix '
+                 'instructions SHC cannot emit)' % (_ia['functions'], _ia['original_function_bytes'])))
+_pa = matching_registry['scopes']['all'].get('matching_C_patched_asm')
+if _pa and _pa['functions']:
+    rows.append(('    of which use audited patch', '', '%d functions; %d bytes (SA2-style @patch for binary-proven '
+                 'SHC codegen gap)' % (_pa['functions'], _pa['original_function_bytes'])))
+for _prefix, _label in (
+        ('retained_game_asm_c_reference', 'Retained game asm with C reference'),
+        ('retained_sdk_asm_c_reference', 'Retained SDK asm with C reference'),
+        ('no_c_form', 'Retained no-C-form'), ('retained_asm_no_c', 'Retained asm without C'),
+        ('unverified_c_unit', 'Unverified C unit'), ('excluded_source', 'Excluded source')):
+    rows.append(('  '+_label, _matching[_prefix+'_functions'], '%s original function bytes' % _matching[_prefix+'_bytes']))
+rows += [('MATCHING UNIT / FULL / REPLAY', '', ' / '.join(_matching['matching_'+stage+'_gate'] for stage in ('unit', 'full', 'replay')))]
+# Runtime is data bound to the built binaries' SHA-256 (tools/runtime_status.py), never inherited by a rebuild.
+import runtime_status
+_runtime = runtime_status.resolve()
+if _runtime['status'] == 'verified':
+    _rt = _runtime['record']
+    rows += [('RUNTIME', 'VERIFIED', '%s: build/out.bin %s... + shifted_boot.bin %s..., %s, %s (%s); '
+              'not real hardware' % (
+                  _runtime['label'], _rt['image_sha256'][:12], _rt['shifted_boot_sha256'][:12],
+                  _rt['emulator'], _rt['date'], _rt['evidence']))]
+else:
+    _note = 'Mixed C/asm MATCH is not C-generated coverage or playability proof.'
+    rows += [('RUNTIME', 'UNTESTED', _note if _runtime['status'] == 'untested' else
+              '%s: %s. %s' % (_runtime['label'], _runtime['reason'], _note))]
+# What is proven and what is not about relocation: static text, worded once in tools/relocation_claim.py.
+import relocation_claim
+rows += [('RELOCATION', relocation_claim.STATUS, relocation_claim.DETAIL)]
+
 def write_badge(rows, label, path='badges/progress.svg', extra=()):
     """badge.svg beside the README, two rows in Pluto's colours: functions (a bar filled to the main metric, "done: ...", and its
     percentage) and bytes (the game's code laid out by bytes, data left out, one column per slice, dark where most of the slice is

@@ -67,21 +67,21 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 int ADXCRS_Lock(void);
 int ADXCRS_Unlock(void);
 int ADXERR_CallErrFunc(int, ...);
-float FUN_0c0262f8(int);
-int FUN_0c02656e(int, int);
+float hit_get_raw_cylinder_radius(int);
+int hit_get_body_entry_and_shape(int, int);
 int ui_fade_reset(void);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
 int ai_calc_angle_to_target(void);
 int ai_clear_op_state(void);
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
-int FUN_0c059b48(int);
-int FUN_0c059b5a(int);
-int FUN_0c05f2d4(int, int);
+int pl_gauge_on_cpu_state11_12_a(int);
+int pl_gauge_on_cpu_state11_12_b(int);
+int fxslot_setup_scene_lights(int, int);
 int res_switch_scene(int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_mode01_03_update(int);
 int pl_mode05_update(int);
 int pl_mode06_update(int);
@@ -97,17 +97,17 @@ int pl_jack_mode12_update(int);
 int pl_jack_mode11_update(int, int, int, int);
 int ai_dist_class(int);
 int ai_lookup_dir_sector(int, int);
-int FUN_0c0972b2(int);
+int pl_is_wall_along_z(int);
 int pl_timer_arm_forever(int);
 int pl_start_motion_owner(int, int, int);
 int pl_step_motion(int);
 int pl_step_motion_owner(int);
-int FUN_0c09ca88(int, int, int, int);
+int hit_find_contact_obj_of_type(int, int, int, int);
 int pl_apply_motion_translation(int);
 int pl_stick_dir_angle(int);
 int pl_change_state(int, int, int, int);
 int bgm_play_stage_select(void);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 extern int menu_player_select_slot_update();
 int menu_stage_select_spawn_ui(void);
 int menu_ui_spawn_24(void);
@@ -122,8 +122,8 @@ int stage_spawn_gimmick_by_kind(int, int, int, int);
 int stage_spawn_type11(int);
 int stage_spawn_type04(int);
 int stage_gimmick_20_run(int, int);
-int FUN_0c0b5420(int);
-int FUN_0c0c3408(int, int);
+int stage_gimmick_38_random_pos(int);
+int fx31_set_kind(int, int);
 int fx31_follow_phase_a(int);
 int fx31_follow_circle(int);
 int fx31_follow_phase_b(int);
@@ -132,30 +132,30 @@ int testmode_draw_text_table(int, int);
 int testmode_game_config_screen(int, int, int, int);
 int testmode_input_test_screen(void);
 int testmode_game_data_screen(void);
-int FUN_0c0cf240(int, int, int);
+int testmode_draw_select_menu(int, int, int);
 int cam_force_mode_23(int);
 int nl_mesh_set_texture(int, int);
-int FUN_0c0ddee0(int);
+int nl_mesh_bind_default_texture(int);
 int gfx_set_background_color(int, int, int);
 float math_cos_angle16(int);
 int math_rand_next(void);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int nlMultiMatrix(int);
-int FUN_0c0e2120(int);
-int FUN_0c0e2260(int, int, int);
-int FUN_0c0e2390(int, int, int);
+int nl_matrix_translate_negated_vector(int);
+int math_vec3_cross(int, int, int);
+int math_vec3_subtract(int, int, int);
 int math_vec3_normalize_fast(int);
 int _modlu(void);
 int _quick_odd_mvn(int);
-int FUN_0c0f4938(int, int);
+int adxt_start_sj(int, int);
 int ADXT_Stop(int, int, int, int);
 int vmsfs_unmount(int);
-int FUN_0c104962(int, int, int);
+int vmsfs_find_file(int, int, int);
 int direntry(int, int);
 int check_isopen(void);
 int get_vmstime(int, int);
-int FUN_0c1084b6(int, int);
+int SJMEM_Create(int, int);
 int vmsio_isready(int);
 int vmsio_ismount(int);
 int buIsFormat(int);
@@ -163,14 +163,14 @@ int memset(int, int, int);
 int thunk_math_mat_get_translate(int, int);
 float stage_type01_start_thrown_item(int a4);
 int ADXT_StartMemIdx(int a4, int a5, int a6, int a7);
-int fx_spawn_03d0d4(int a4, int a5, int a6, int a7);
+int fx_spawn_rouge_part_flash(int a4, int a5, int a6, int a7);
 int pl_rouge_special_id5(int a4);
 int ai_reaction_mode1(int a4, int a5);
-int FUN_0c0967a0(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
+int pl_state34_shift_off_object(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
 int menu_ui_task_18(int a4);
 int stage_gimmick_37_spawn(int a4);
 int fx31_mode_three(int a4);
-int FUN_0c103d56(int a4, int a5, int a6);
+int vmsfs_fgettime(int a4, int a5, int a6);
 int stage_gimmick_20_update(int a4);
 int stage_gimmick_38_spawn(int a4);
 int testmode_main(int a4, int a5, int a6, int a7);
@@ -178,19 +178,19 @@ int nlLookAtUp_L(int a4, int a5, int a6);
 int menu_ui_spawn_00(void);
 int stage_spawn_layout_objects(int a4, int a5, int a6, int a7);
 int stage_gimmick_33_spawn(int a4);
-int fx_spawn_04b054(int a4);
+int fx_spawn_hitreact_flash(int a4);
 int ai_op68(void);
 int menu_player_select_update_slots(void);
-int fx_spawn_03c724(int a4, int a5);
+int fx_spawn_rouge_growing_flash(int a4, int a5);
 int pl_jack_state_update(int a4, int a5, int a6, int a7);
 int pl_enter_state_11_12(int a4);
-int FUN_0c0d7108(float f4);
-int fx_tick_038640(int a4);
+int testmode_scene_run(float f4);
+int fx_tick_jack_owner_marker(int a4);
 int menu_stage_select_init(int a4);
-int FUN_0c0dd600(int a4);
+int nl_model_rebind_textures(int a4);
 int ai_op60(void);
 int pl_garuda_victim_phase9(int a4, int a5, int a6, int a7);
-int FUN_0c0fdaca(int a4, int a5);
+int kmfSetTimeOutCount(int a4, int a5);
 
 int ADXT_StartMemIdx(int a4, int a5, int a6, int a7)
 {
@@ -202,12 +202,12 @@ int ADXT_StartMemIdx(int a4, int a5, int a6, int a7)
     if (((int)a6 < (int)((((unsigned char)(signed char)((unsigned int)((unsigned int)t0 >> 16) >> 8) | (((int)t0 >> 8) & 0xFF00)) | ((t0 << 8) & 0xFF0000)) | ((t0 << 16) << 8))) && ((int)a6 >= 0)) {
         ADXCRS_Lock();
         t0 = *(int *)((a5 + (((a6 + 0x1) << 1) << 2)));
-        t1 = FUN_0c1084b6((((((unsigned char)(signed char)((unsigned int)((unsigned int)t0 >> 16) >> 8) | (((int)t0 >> 8) & 0xFF00)) | ((t0 << 8) & 0xFF0000)) | ((t0 << 16) << 8)) + a5), 0x40000000);
+        t1 = SJMEM_Create((((((unsigned char)(signed char)((unsigned int)((unsigned int)t0 >> 16) >> 8) | (((int)t0 >> 8) & 0xFF00)) | ((t0 << 8) & 0xFF0000)) | ((t0 << 16) << 8)) + a5), 0x40000000);
         if (t1 == 0) {
             ADXCRS_Unlock();
             ADXERR_CallErrFunc(0xC15A8B8);
         } else {
-            FUN_0c0f4938(a4, t1);
+            adxt_start_sj(a4, t1);
             *(unsigned char *)((a4 + 0x2)) = 0x2;
         }
         return ADXCRS_Unlock();
@@ -215,7 +215,7 @@ int ADXT_StartMemIdx(int a4, int a5, int a6, int a7)
     return 0xFF00;
 }
 
-int FUN_0c103d56(int a4, int a5, int a6)
+int vmsfs_fgettime(int a4, int a5, int a6)
 {
     int stk[15];
     register int t1;
@@ -249,7 +249,7 @@ int FUN_0c103d56(int a4, int a5, int a6)
             if ((int)t7 < 0) {
                 return 0xFFFFFF0B;
             }
-            t9 = FUN_0c104962(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x10));
+            t9 = vmsfs_find_file(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x10));
             if ((int)t9 < 0) {
                 return 0xFFFFFF05;
             }
@@ -278,9 +278,9 @@ int nlLookAtUp_L(int a4, int a5, int a6)
 
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned int *)(((int)stk + 4)) = a6;
-    FUN_0c0e2390((((int)stk + 0) + 0x8), a5, (*(int *)(((int)stk + 0))));
-    FUN_0c0e2260((*(int *)(((int)stk + 4))), (((int)stk + 0) + 0x8), (((int)stk + 0) + 0x20));
-    FUN_0c0e2260((((int)stk + 0) + 0x8), (((int)stk + 0) + 0x20), (((int)stk + 0) + 0x14));
+    math_vec3_subtract((((int)stk + 0) + 0x8), a5, (*(int *)(((int)stk + 0))));
+    math_vec3_cross((*(int *)(((int)stk + 4))), (((int)stk + 0) + 0x8), (((int)stk + 0) + 0x20));
+    math_vec3_cross((((int)stk + 0) + 0x8), (((int)stk + 0) + 0x20), (((int)stk + 0) + 0x14));
     math_vec3_normalize_fast((((int)stk + 0) + 0x20));
     math_vec3_normalize_fast((((int)stk + 0) + 0x14));
     math_vec3_normalize_fast((((int)stk + 0) + 0x8));
@@ -301,10 +301,10 @@ int nlLookAtUp_L(int a4, int a5, int a6)
     *(float *)(((int)stk + 88)) = 0.0f;
     *(float *)(((int)stk + 104)) = 1.0f;
     nlMultiMatrix((((int)stk + 0) + 0x2C));
-    return (FUN_0c0e2120((*(int *)(((int)stk + 0)))));
+    return (nl_matrix_translate_negated_vector((*(int *)(((int)stk + 0)))));
 }
 
-int FUN_0c0fdaca(int a4, int a5)
+int kmfSetTimeOutCount(int a4, int a5)
 {
     int t2;
 

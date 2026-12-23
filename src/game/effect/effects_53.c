@@ -1,22 +1,54 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03adf8-0c03af38) */
 
-struct o0_float { float v; };
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o0_float {
+    float v;
+};
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int, int);
-struct oEC_short { char p[0xEC]; short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int obj_destroy(int, int, int, int);
 
-int fx_spawn_03adf8(int a4)
+int fx_spawn_ayame_atk_flash(int a4)
 {
     register int t0;
     register int t1;
@@ -40,9 +72,16 @@ int fx_spawn_03adf8(int a4)
         *(unsigned int *)((t0 + 0x2C)) = 0xC17;
         *(unsigned int *)((t0 + 0x30)) = 0xF99B;
         *(unsigned int *)((t0 + 0x34)) = 0x1555;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC321714); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC321714);
+        }
         *(unsigned int *)((t0 + 0x1C)) = a4;
-        (((struct o118_uint *)(t0))->v) = (0x580 + ((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)));
+        (((struct o118_uint *)(t0))->v) =
+            (0x580 +
+             ((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)));
         *(unsigned int *)((t0 + 0x10)) = 0xC03AEC0;
         t2 = (((struct o2E0_int *)(t0))->v);
         t0 = *(signed char *)((a4 + 0x3));
@@ -54,7 +93,7 @@ int fx_spawn_03adf8(int a4)
     return t1;
 }
 
-int fx_tick_03adf8(int a4, int a5, int a6, int a7)
+int fx_tick_ayame_atk_flash(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;

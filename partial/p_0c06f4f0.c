@@ -21,7 +21,7 @@ extern void pl_apply_velocity(O *);
 extern void pl_apply_acceleration(O *);
 extern void obj_set_record_char(O *, int);
 extern char pl_landed(O *, float);
-void FUN_0c06f4f0(O *p)
+void pl_wangtang_dash_punch_hit(O *p)
 {
     pl_step_motion(p);
     pl_apply_motion_translation(p);
@@ -32,7 +32,7 @@ void FUN_0c06f4f0(O *p)
         p->b11++;
     }
 }
-void FUN_0c06f52e(O *p)
+void pl_wangtang_dash_punch_recover(O *p)
 {
     pl_step_motion(p);
     if (p->b29098) {
@@ -41,12 +41,12 @@ void FUN_0c06f52e(O *p)
         p->b11++;
     }
 }
-void FUN_0c06f560(O *p)
+void pl_wangtang_dash_punch_end(O *p)
 {
     p->b29219 = 0;
     pl_end_action_choose_state(p);
 }
-void FUN_0c06f56c(O *p)
+void pl_wangtang_rapid_kick_start(O *p)
 {
     char *t = &p->b29372;
     p->b29116 = 0;
@@ -61,7 +61,7 @@ void FUN_0c06f56c(O *p)
     p->b29096 = p->b29097 = 1;
     p->b11++;
 }
-void FUN_0c06f600(O *p)
+void pl_wangtang_rapid_kick_lift(O *p)
 {
     char *t = &p->b29372;
     pl_apply_velocity(p);
@@ -84,7 +84,7 @@ void FUN_0c06f600(O *p)
         p->b11++;
     }
 }
-void FUN_0c06f6ca(O *p)
+void pl_wangtang_rapid_kick_loop(O *p)
 {
     char *t = &p->b29372;
     pl_apply_velocity(p);
@@ -117,7 +117,7 @@ void FUN_0c06f6ca(O *p)
         p->s240 = 6;
     }
 }
-void FUN_0c06f7dc(O *p)
+void pl_wangtang_rapid_kick_fall(O *p)
 {
     if (p->s236 == 0) {
         pl_apply_velocity(p);
@@ -127,7 +127,7 @@ void FUN_0c06f7dc(O *p)
     }
     if (pl_step_motion(p)) p->b11++;
 }
-void FUN_0c06f818(O *p)
+void pl_wangtang_rapid_kick_land(O *p)
 {
     pl_apply_velocity(p);
     pl_apply_acceleration(p);

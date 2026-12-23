@@ -4,11 +4,11 @@
 int write_sys(int);
 int write_fat(int);
 int check_cache(int);
-int FUN_0c1104c8(int, int, int, int, int, int);
-int FUN_0c10d4ea(int, int, int, int);
-int FUN_0c10d240(void);
-int FUN_0c10d114(void);
-int FUN_0c10b740(void);
+int kmiCreateRegionArray(int, int, int, int, int, int);
+int kmi_start_render(int, int, int, int);
+int kmi_start_ta_transfer(void);
+int kmi_show_rendered_frame(void);
+int kmiDMAHazardReset(void);
 struct o0_int { int v; };
 struct o0_uint { unsigned int v; };
 struct o10_uint { char p[0x10]; unsigned int v; };
@@ -58,12 +58,12 @@ struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct o18_int { char p[0x18]; int v; };
 struct o28_int { char p[0x28]; int v; };
 struct o2C_uint { char p[0x2C]; unsigned int v; };
-int FUN_0c042980(int, int);
-int FUN_0c0555dc(void);
+int fx_spawn_dark_smoke_puff(int, int);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
 int math_vec3_sub(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
 int fx_swirl_create(int, int);
 float math_cos_angle16(int);
@@ -72,9 +72,9 @@ int math_vec3_normalize_fast(int);
 int _divls(void);
 extern int _modls();
 extern int _quick_odd_mvn();
-int FUN_0c101148(int, int);
-int FUN_0c1012f4(int, int, int);
-int FUN_0c104622(int);
+int vmsfs_mediainfo_retry(int, int);
+int vmsfs_write_retry(int, int, int);
+int vmsfs_rechain_dir(int);
 int check_caps(int);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlanePutColor2(int, int, int, int);
@@ -85,11 +85,11 @@ int set_fat(int, int, int);
 int set_vmstime(int, int);
 int thunk_math_mat_get_translate(int, int);
 int vmsio_ismount(int);
-int FUN_0c0cba6e(int a4, float f4);
+int fx_update_boss_slant_beam(int a4, float f4);
 int vmsfs_format(int a4, int a5, int a6, int a7, int a8);
 int kmiProcessVertex_05(int a4);
-int FUN_0c10d760(void);
-int fx_tick_043bdc(int a4);
+int kmi_vsync_interrupt(void);
+int fx_tick_joint_rubble_ring(int a4);
 
 int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
 {
@@ -161,14 +161,14 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
             if ((*(signed char *)((((*(int *)(((int)stk + 4))) + 0xC80DBC8) + 0x8))) == 0) {
             } else {
                 memset((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x20))), 0x0, 0x200);
-                t22 = FUN_0c1012f4(a4, (*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x8))), (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x20))));
+                t22 = vmsfs_write_retry(a4, (*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x8))), (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x20))));
                 if ((int)t22 < 0) {
                     t182 = 0xFFFFFF81;
                     if (t22 != 0xFFFFFF40) {
                         t182 = 0xFFFFFF01;
                     }
                 } else {
-                    t26 = FUN_0c101148(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
+                    t26 = vmsfs_mediainfo_retry(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
                     t174 = 0xFFFFFF01;
                     if ((int)t26 < 0) {
                     } else {
@@ -233,7 +233,7 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
                                     *(volatile int *)(((0x30 + t126) + 0x0));
                                     *(unsigned int *)(((int)stk + 0)) = t127;
                                     t122 = (memset((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x28))), 0x0, ((t127 << 8) << 1)));
-                                    t122 = (FUN_0c104622(a4));
+                                    t122 = (vmsfs_rechain_dir(a4));
                                     t123 = 0xFFFA;
                                     t122 = (set_fat(a4, (*(int *)(((*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))) + 0x8))), t123));
                                     t136 = 0x0;
@@ -266,7 +266,7 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
                                 }
                                 t161 = 0x0;
                                 if (a8 != 0) {
-                                    t122 = (FUN_0c1012f4(a4, t123, (((a4 << 8) << 1) + 0xC812AD4)));
+                                    t122 = (vmsfs_write_retry(a4, t123, (((a4 << 8) << 1) + 0xC812AD4)));
                                     t161 = t122;
                                 }
                                 t122 = t161;
@@ -363,7 +363,7 @@ int kmiProcessVertex_05(int a4)
     return 0x0;
 }
 
-int FUN_0c10d760(void)
+int kmi_vsync_interrupt(void)
 {
     int stk[9];
 
@@ -409,13 +409,13 @@ int FUN_0c10d760(void)
     return v0_6;
     L_C10DA8C:;
     if ((v0_3 != 0)) goto L_C10DAA8;
-    FUN_0c10d114();
-    v0_2 = (FUN_0c10d240()) != 0;
+    kmi_show_rendered_frame();
+    v0_2 = (kmi_start_ta_transfer()) != 0;
     if (v0_2) goto L_C10DAA0;
     v0_6 = (0x1);
     goto L_C10DAAA;
     L_C10DAA0:;
-    FUN_0c10d4ea(v0_3, v0_0, R6, R7);
+    kmi_start_render(v0_3, v0_0, R6, R7);
     (((struct o4_uint *)0xC817328)->v) = v0_1;
     goto L_C10DAA8;
     L_C10D866:;
@@ -476,7 +476,7 @@ int FUN_0c10d760(void)
     goto L_C10DA5C;
     L_C10D926:;
     *(unsigned int *)((v0_3 + 0xC)) = ((*(int *)((v0_3 + 0xC))) + 0x1);
-    FUN_0c10b740();
+    kmiDMAHazardReset();
     *(unsigned int *)((v0_8 + 0xC817304)) = 0xFFFFFFFF;
     (((struct o2C_uint *)0xC8171A0)->v) = v0_1;
     *(unsigned int *)((v0_3 + 0x4)) = v0_1;
@@ -496,11 +496,11 @@ int FUN_0c10d760(void)
     *(int *)((int)stk + 12) = ((~v0_6) & R12);
     v0_7 = v0_1;
     *(int *)((int)stk + 8) = v0_7;
-    FUN_0c1104c8(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, v0_7, ((~v0_6) & R12));
+    kmiCreateRegionArray(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, v0_7, ((~v0_6) & R12));
     v0_6 = *(int *)0xC817028;
     *(int *)((int)stk + 4) = ((~v0_6) & R12);
     *(int *)((int)stk + 0) = 0x1;
-    FUN_0c1104c8(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, 0x1, ((~v0_6) & R12));
+    kmiCreateRegionArray(((((struct o0_int *)0xC817414)->v)), ((((struct o4_int *)0xC817414)->v)), 0x0, 0x1, 0x1, ((~v0_6) & R12));
     *(unsigned int *)(((*(int *)(((int)stk + 24))) + 0xC817304)) = 0x5;
     (((struct o28_uint *)0xC8171A0)->v) = v0_1;
     *(unsigned int *)0xC84271C = ((*(int *)0xC84271C) + 0x1);
@@ -511,7 +511,7 @@ int FUN_0c10d760(void)
     *(unsigned int *)((v0_3 + 0x4)) = (v0_6 + 0x1);
     if (((unsigned int)(v0_6 + 0x1) <= (unsigned int)((((struct o4_int *)0xC8171E4)->v)))) goto L_C10DA5C;
     *(unsigned int *)((v0_3 + 0xC)) = ((*(int *)((v0_3 + 0xC))) + 0x1);
-    FUN_0c10b740();
+    kmiDMAHazardReset();
     *(unsigned int *)(((*(int *)(((int)stk + 28))) + 0xC817304)) = 0xFFFFFFFF;
     (((struct o2C_uint *)0xC8171A0)->v) = v0_1;
     *(unsigned int *)((v0_3 + 0x4)) = v0_1;

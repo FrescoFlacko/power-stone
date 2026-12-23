@@ -61,9 +61,9 @@ struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int opt_page1_obj_in_mask(int);
-int FUN_0c01b788(int);
-int FUN_0c01b898(void);
-int FUN_0c01b936(int, int);
+int opt_page4_spawn_static_icon(int);
+int opt_page4_spawn_pulsing_icon(void);
+int opt_page4_pad_pressed(int, int);
 int pad_get_start_mask(void);
 int opt_page_leave_reset(void);
 int fx_spawn_on_player_part(int, int, int, int, int, int, int, int);
@@ -73,29 +73,29 @@ int ai_angle_to_pad_dir(int);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int);
-int FUN_0c05f2d4(int, int);
+int fxslot_setup_scene_lights(int, int);
 int res_switch_scene(int);
-int FUN_0c0613c4(int);
-int FUN_0c061400(int);
-int FUN_0c06231c(int, int, int);
+int res_unpack_rle_literal(int);
+int res_unpack_rle_repeat(int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0634b4(int);
-int FUN_0c0989ea(int);
-int FUN_0c0989fc(int);
-int FUN_0c098a0e(int);
-int FUN_0c098a3c(int);
-int FUN_0c098a64(int);
-int FUN_0c098ac8(int);
-int FUN_0c098b2a(int);
-int FUN_0c098b96(void);
+int pl_held_item_release(int);
+int pl_state29_run_thrower_handler(int);
+int pl_state29_wait_release(int);
+int pl_state29_motion_then_down(int);
+int pl_state29_motion_then_end(int);
+int pl_state29_motion_then_hit(int);
+int pl_state29_run_own_handler(int);
+int pl_state29_escape_update(int);
+int pl_state29_run_boss_handler(void);
 int pl_start_motion(int, int, int);
 int pl_start_motion_owner(int, int, int);
 int pl_step_motion(int);
 int pl_step_motion_owner(int);
 int pl_spawn_hit_effect_with_se(int);
-int FUN_0c09c782(int);
+int pl_can_release_held_item(int);
 int pl_get_hit_count_of_opponent(int);
 int pl_tick_hitstop(int);
 int pl_apply_velocity(int);
@@ -105,16 +105,16 @@ int pl_landed(int);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int);
 int pl_change_state(int, int, int);
-int FUN_0c0a2f66(int);
+int snd_stop_port(int);
 int bgm_stop_streams(void);
 int snd_play_side_se(int, int);
 int obj_set_mode_owner(int, int, int);
 int dbg_print_at(int, float, float);
-int FUN_0c0ce910(int, int);
+int testmode_draw_text_table_8px(int, int);
 int testmode_check_start_shot1(void);
-int FUN_0c0d4136(int, int, int, int);
+int attract_title_draw(int, int, int, int);
 int attract_fade_step_timer(void);
-int FUN_0c0d71f4(int);
+int menu_option_set_player_side(int);
 int cam_request_mode(int, int, int);
 float math_signed_sqrt(float);
 int math_atan2_angle16(int, int, int, int, float, float);
@@ -122,9 +122,9 @@ float math_cos_angle16(int);
 float math_sin_angle16(int);
 int _modls(int);
 int _quick_odd_mvn(void);
-int FUN_0c1012f4(int, int, int);
-int FUN_0c108734(void);
-int FUN_0c10874c(int, int);
+int vmsfs_write_retry(int, int, int);
+int SJRBF_Lock(void);
+int SJRBF_Unlock(int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 extern float _builtin_sqrtf(float);
@@ -141,34 +141,34 @@ int stage_gimmick_16_spawn(void);
 int stage_gimmick_22_spawn_b(int a4, int a5);
 int testmode_game_data_screen(void);
 int vmsfs_xwrite1(int a4, int a5);
-int fx_spawn_039828(int a4, int a5);
-int fx_spawn_039c78(int a4, int a5, int a6, int a7);
-int fx_spawn_03af38(int a4, int a5);
+int fx_spawn_ayame_state11_petals(int a4, int a5);
+int fx_spawn_ayame_throw3_sparks(int a4, int a5, int a6, int a7);
+int fx_spawn_ayame_move2_petal_spin(int a4, int a5);
 int ai_op83(int a4, float f4);
-int FUN_0c0638fe(int a4);
+int pl_mode04_phase1(int a4);
 int pl_kraken_mode04_phase1(int a4);
 int attract_title_screen(int a4, int a5, int a6, int a7);
 int gdFsDaPlaySctG(int a4, int a5, int a6, int a7);
-int FUN_0c0fa42e(int a4, int a5, int a6, int a7, int a8);
+int kmiChkActiveListType(int a4, int a5, int a6, int a7, int a8);
 int vmsfs_findfirst(int a4, int a5, int a6, int a7);
 int SJRBF_GetChunk(int a4, int a5, int a6, int a7);
-int FUN_0c10b260(int a4, int a5);
+int kmytex_GetSmallVQprofile(int a4, int a5);
 int opt_game_settings_move_cursor(int a4, int a5);
-int fx_spawn_036a6c(int a4, int a5);
-int FUN_0c0612f4(int a4, int a5, int a6, int a7);
+int fx_spawn_wangtang_scatter(int a4, int a5);
+int res_unpack_rle(int a4, int a5, int a6, int a7);
 int pl_mode15_cls05_07_f0(int a4);
-int FUN_0c098b9c(int a4);
+int pl_state29_update(int a4);
 int fx_spawn_03(int a4, int a5, int a6, float f4);
-float FUN_0c0c07bc(int a4, int a5, int a6, int a7, float f4);
+float math_calc_velocity_to_point(int a4, int a5, int a6, int a7, float f4);
 float cam_calc_fighter_dir(int a4);
 int opt_page1_tick_cursor_pulse(int a4);
-int FUN_0c023680(int a4, int a5);
+int hit_side_sphere_box(int a4, int a5);
 int opt_page4_main(int a4);
 int game_check_player_join(int a4, int a5, int a6, int a7);
-int FUN_0c023b22(int a4, int a5);
+int hit_side_box_box(int a4, int a5);
 int pl_jack_victim_phase2(int a4);
 int stage_gimmick_11_update_b(int a4);
-int FUN_0c01e156(int a4, int a5, int a6);
+int keycfg_menu_init_elements(int a4, int a5, int a6);
 
 int vmsfs_xwrite1(int a4, int a5)
 {
@@ -204,7 +204,7 @@ int vmsfs_xwrite1(int a4, int a5)
                     t5 = 0xFFFFFF04;
                     if (((unsigned short)t10 == 0xFFFC) && (t0 = *(int *)((a4 + 0x30)), t1 = *(int *)((((t3 * 0x148) + 0xC80DBC8) + 0x1C)), t2 = *(int *)((t1 + 0x38)), (int)t0 < (int)t2)) {
                         
-                        t5 = (FUN_0c1012f4(t9, t7, a5));
+                        t5 = (vmsfs_write_retry(t9, t7, a5));
                     }
                 }
             }
@@ -257,7 +257,7 @@ int gdFsDaPlaySctG(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c0fa42e(int a4, int a5, int a6, int a7, int a8)
+int kmiChkActiveListType(int a4, int a5, int a6, int a7, int a8)
 {
     int stk[15];
     register int t0;
@@ -435,7 +435,7 @@ int SJRBF_GetChunk(int a4, int a5, int a6, int a7)
     register int t4;
     register int t5;
 
-    t0 = FUN_0c108734();
+    t0 = SJRBF_Lock();
     if (a5 == 0) {
         t1 = *(int *)((a4 + 0x10));
         t2 = *(int *)((a4 + 0x14));
@@ -481,10 +481,10 @@ int SJRBF_GetChunk(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c10874c(a4, t0);
+    return SJRBF_Unlock(a4, t0);
 }
 
-int FUN_0c10b260(int a4, int a5)
+int kmytex_GetSmallVQprofile(int a4, int a5)
 {
     register int t0;
 

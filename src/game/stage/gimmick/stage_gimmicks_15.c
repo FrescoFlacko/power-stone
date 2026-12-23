@@ -1,14 +1,26 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b08a8-0c0b0a30) */
 
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct oEC_short { char p[0xEC]; short v; };
-int FUN_0c06231c(int, int, int);
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+int obj_part_change_model(int, int, int);
 int _modls(int);
-struct oEE_short { char p[0xEE]; short v; };
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
 
 
 void stage_gimmick_16_spawn(void)
@@ -28,14 +40,30 @@ void stage_gimmick_16_spawn(void)
         (((struct oEE_ushort *)(t0))->v) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC0B097C;
         *(unsigned char *)((t0 + 0x4)) = 0xD;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC33A448); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A43C); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC33A448);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A43C);
+        }
         t1 = 0x0;
         for (;;) {
             obj_part_set_model((*(int *)((((0x2E0 + t0) + (t1 << 2)) + 0x0))), 0xC664958, 0x25);
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + (t1 << 2)) + 0x0))) + 0x0)) = 0x1;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + (t1 << 2)) + 0x0))) + 0x2)) = 0xF;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t1 << 2)) + 0x0))) + 0x4)) = *(struct mv3 *)(((signed char)(((t1 << 1) + t1) << 2) + 0xC33A454)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + (t1 << 2)) + 0x0))) + 0x4)) =
+                    *(struct mv3 *)(((signed char)(((t1 << 1) + t1) << 2) + 0xC33A454));
+            }
             t1 = (t1 + 0x1);
             if ((int)t1 >= (int)0x4) {
                 break;
@@ -62,13 +90,14 @@ int stage_gimmick_16_update(int a4)
             t2 = 0xEC;
             if ((short)(t0 - 1) == 0) {
                 (((struct oEC_ushort *)(a4))->v) = 0x6;
-                (((struct oEE_ushort *)(a4))->v) = ((int)((int)(((((struct oEE_short *)(a4))->v)) + 0x1) % (int)0x4));
+                (((struct oEE_ushort *)(a4))->v) =
+                    ((int)((int)(((((struct oEE_short *)(a4))->v)) + 0x1) % (int)0x4));
                 t0 = (0x2E0 + a4);
                 t3 = 0x0;
                 for (;;) {
                     t5 = *(int *)((t0 + 0x0));
                     t0 = (t0 + 0x4);
-                    t4 = FUN_0c06231c(t5, 0xC664958, ((*(signed char *)((a4 + 0xEE))) + 0x25));
+                    t4 = obj_part_change_model(t5, 0xC664958, ((*(signed char *)((a4 + 0xEE))) + 0x25));
                     t3 = (t3 + 0x1);
                     if ((int)t3 >= (int)0x4) {
                         break;
@@ -88,13 +117,14 @@ int stage_gimmick_16_update(int a4)
         t2 = 0xEC;
         if ((short)(t1 - 1) == 0) {
             (((struct oEC_ushort *)(a4))->v) = 0x6;
-            (((struct oEE_ushort *)(a4))->v) = ((int)((int)(((((struct oEE_short *)(a4))->v)) + 0x1) % (int)0x4));
+            (((struct oEE_ushort *)(a4))->v) =
+                ((int)((int)(((((struct oEE_short *)(a4))->v)) + 0x1) % (int)0x4));
             t1 = (0x2E0 + a4);
             t3 = 0x0;
             for (;;) {
                 t5 = *(int *)((t1 + 0x0));
                 t1 = (t1 + 0x4);
-                t4 = FUN_0c06231c(t5, 0xC664958, ((*(signed char *)((a4 + 0xEE))) + 0x25));
+                t4 = obj_part_change_model(t5, 0xC664958, ((*(signed char *)((a4 + 0xEE))) + 0x25));
                 t3 = (t3 + 0x1);
                 if ((int)t3 >= (int)0x4) {
                     break;

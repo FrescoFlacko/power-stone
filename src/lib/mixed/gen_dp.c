@@ -76,12 +76,12 @@ int ADXB_GetDecNumSmpl(int);
 int ADXB_GetTotalNumSmpl(int);
 int ADXB_Reset(int);
 int ADXPD_GetStat(int);
-int FUN_0c0158e4(void);
-int fx_spawn_041820(int);
-int fx_spawn_0488b8(int, int, int, int);
+int eyecatch_reset(void);
+int fx_spawn_boss_segment_flash(int);
+int fx_spawn_bgm_volume_fader(int, int, int, int);
 int fx_spawn_hit_effect(int, int, int, int);
-int FUN_0c0555dc(void);
-int FUN_0c05566a(void);
+int game_should_end_effects(void);
+int game_is_any_player_down(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
 int obj_part_set_model(int, int, int);
@@ -95,16 +95,16 @@ int pl_state36_phase1(int);
 int pl_is_airborne(int);
 int pl_try_start_move(int);
 int pl_button_jump_pressed(int);
-extern int FUN_0c09ff0c();
+extern int pl_can_enter_state36_hang();
 int obj_set_record_char(int, int);
 int pl_check_dual_button_input(int);
 int pl_change_state(int, int, int, int);
 int snd_play_stage_obj_se(int, int, int);
-int FUN_0c0a43b8(int);
+int menu_set_next_cpu_opponent(int);
 int fx_spawn_burst_sprites(int, int, int, int, int);
 int stage_spawn_type01(int);
 int stage_spawn_type02(int);
-int FUN_0c0d5292(void);
+int game_clear_step_counters(void);
 float math_cos_angle16(int);
 int math_rand_next(void);
 float math_rand_float(void);
@@ -112,40 +112,40 @@ float math_sin_angle16(int);
 int _modlu(void);
 int _quick_evn_mvn(void);
 int _quick_odd_mvn(int);
-int FUN_0c0fcbc0(int, int, int, int);
-int FUN_0c1094a0(int, int);
-int FUN_0c109584(int, int);
-int FUN_0c109800(int);
-int FUN_0c10e146(int);
-int FUN_0c1126ba(int, int);
-int FUN_0c1128ee(int, int, int);
-int FUN_0c114342(int);
-int FUN_0c115270(int, int);
+int kmtex_CheckTextureFormat(int, int, int, int);
+int kmiTXalloc(int, int);
+int kmiABSalloc(int, int);
+int kmiFBfree(int);
+int kmi_dispatch_callback(int);
+int mpdrv_read_response(int, int);
+int mpdrv_read_device_info(int, int, int);
+int ADXB_GetNumChan(int);
+int mpdrv_swaplong(int, int);
 int SJ_SplitChunk(int, int, int, int);
 int memset(int, int, int);
 int mpdrv_clear_deviceinfo(int);
 int thunk_math_mat_get_translate(int, int);
 int fx_spawn_31(int a4);
-int fx_spawn_0492a4(int a4);
+int fx_spawn_perturbed_rows(int a4);
 int pl_state36_update(int a4, int a5, int a6, int a7);
-int fx_spawn_033670(int a4);
-int fx_spawn_034884(int a4);
-int fx_tick_0387ec(int a4);
+int fx_spawn_ryoma_mode21(int a4);
+int fx_spawn_ryoma_atk2_flash(int a4);
+int fx_tick_jack_row_pulse(int a4);
 int stage_gimmick_27_update(int a4);
 int fx_spawn_state11_aura(int a4);
-int FUN_0c0c9834(int a4, int a5);
-int FUN_0c05bcde(int a4, int a5, int a6, int a7);
-int FUN_0c106120(int a4, int a5, int a6, int a7);
+int fx_spawn_boss_beam(int a4, int a5);
+int item_bomb_tick_thrown(int a4, int a5, int a6, int a7);
+int adxsjd_decexec_end(int a4, int a5, int a6, int a7);
 int pl_ryoma_attack_kind68(int a4, int a5, int a6, int a7);
-int FUN_0c1127bc(int a4, int a5, int a6, int a7, int a8);
-int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8);
-int FUN_0c0fa540(int a4, int a5, int a6, int a7, int a8, int a9);
+int mpdrv_update_expansion(int a4, int a5, int a6, int a7, int a8);
+int kmCreateContiguousTextureSurface(int a4, int a5, int a6, int a7, int a8);
+int kmiGetPackOBPParam(int a4, int a5, int a6, int a7, int a8, int a9);
 int pl_wangtang_mode07_update(int a4, int a5, int a6, int a7);
 int obj_can_interact(int a4, int a5, int a6, int a7);
 int ADXB_ExecOneWav4(int a4, int a5, int a6, int a7);
-int FUN_0c0a4604(void);
+int menu_player_select_finish_step(void);
 
-int FUN_0c106120(int a4, int a5, int a6, int a7)
+int adxsjd_decexec_end(int a4, int a5, int a6, int a7)
 {
     int stk[13];
     register int t0;
@@ -184,7 +184,7 @@ int FUN_0c106120(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 4)) = (t7 << 1);
     t18 = 0x0;
     for (;;) {
-        t20 = FUN_0c114342((*(int *)((a4 + 0x4))));
+        t20 = ADXB_GetNumChan((*(int *)((a4 + 0x4))));
         if ((int)t18 >= (int)t20) {
             break;
         }
@@ -213,7 +213,7 @@ int FUN_0c106120(int a4, int a5, int a6, int a7)
     return (ADXB_Reset(t0));
 }
 
-int FUN_0c1127bc(int a4, int a5, int a6, int a7, int a8)
+int mpdrv_update_expansion(int a4, int a5, int a6, int a7, int a8)
 {
     int stk[1];
     register int t2;
@@ -224,7 +224,7 @@ int FUN_0c1127bc(int a4, int a5, int a6, int a7, int a8)
     register int t64;
 
     *(unsigned char *)(((int)stk + 0)) = a4;
-    FUN_0c1126ba(a7, a8);
+    mpdrv_read_response(a7, a8);
     *(unsigned char *)((a7 + 0x2)) = 0x0;
     *(unsigned char *)((a7 + 0x3)) = 0x0;
     t2 = *(signed char *)(((int)stk + 0));
@@ -282,12 +282,12 @@ int FUN_0c1127bc(int a4, int a5, int a6, int a7, int a8)
     if (((*(signed char *)((a7 + 0x0))) != 0) && ((t62 = *(signed char *)((a7 + 0x7)), t62 != 0) && (t63 = *(int *)0xC843924, t64 = (((struct o10C4_int *)(t63))->v), t64 == 1))) {
         t68 = *(int *)((a8 + 0x0));
         if ((t68 != -1) && (t68 != 0xFFFFFF00)) {
-            FUN_0c115270(a8, ((unsigned char)(*(int *)((a8 + 0x0))) + 0x1));
+            mpdrv_swaplong(a8, ((unsigned char)(*(int *)((a8 + 0x0))) + 0x1));
         }
     }
     if ((*(signed char *)((a7 + 0x2))) != 0) {
         (((struct o10_uchar *)(a6))->v) = 0x0;
-        FUN_0c1128ee(a6, a7, a8);
+        mpdrv_read_device_info(a6, a7, a8);
     }
     if ((*(signed char *)((a7 + 0x3))) != 0) {
         (((struct o10_uchar *)(a6))->v) = 0x0;
@@ -296,7 +296,7 @@ int FUN_0c1127bc(int a4, int a5, int a6, int a7, int a8)
     return 0x0;
 }
 
-int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8)
+int kmCreateContiguousTextureSurface(int a4, int a5, int a6, int a7, int a8)
 {
     register int t0;
     register int t1;
@@ -306,7 +306,7 @@ int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8)
     register int t5;
     register int t6;
 
-    t0 = FUN_0c0fcbc0(a4, a6, a7, a8);
+    t0 = kmtex_CheckTextureFormat(a4, a6, a7, a8);
     t1 = t0;
     if (t0 == 0) {
         t0 = 0x4;
@@ -332,20 +332,20 @@ int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8)
                     }
                 }
             }
-            t2 = FUN_0c1094a0(((*(int *)((a4 + 0x14))) * a5), a4);
+            t2 = kmiTXalloc(((*(int *)((a4 + 0x14))) * a5), a4);
             if (t2 == 3) {
-                FUN_0c10e146(0x3);
+                kmi_dispatch_callback(0x3);
                 t3 = t2;
             } else {
                 t4 = *(int *)((a4 + 0x1C));
-                FUN_0c109800(t4);
+                kmiFBfree(t4);
                 t5 = t2;
                 if ((int)a5 > 0) {
                     t2 = t4;
                     t4 = 0x0;
                     for (;;) {
                         *(unsigned int *)(((((((t4 << 2) + t4) << 2) << 1) + a4) + 0x1C)) = t2;
-                        t6 = FUN_0c109584((*(int *)(((((((t4 << 2) + t4) << 2) << 1) + a4) + 0x14))), (((((t4 << 2) + t4) << 2) << 1) + a4));
+                        t6 = kmiABSalloc((*(int *)(((((((t4 << 2) + t4) << 2) << 1) + a4) + 0x14))), (((((t4 << 2) + t4) << 2) << 1) + a4));
                         t2 = (t2 + (((unsigned int)(*(int *)(((((((t4 << 2) + t4) << 2) << 1) + a4) + 0x14))) >> 2) << 2));
                         if (t6 == 3) {
                             break;
@@ -358,14 +358,14 @@ int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8)
                     if ((int)t4 > 0) {
                         t2 = 0x0;
                         for (;;) {
-                            FUN_0c109800((*(int *)(((a4 + ((((t4 << 2) + t4) << 2) << 1)) + 0x1C))));
+                            kmiFBfree((*(int *)(((a4 + ((((t4 << 2) + t4) << 2) << 1)) + 0x1C))));
                             t2 = (t2 + 0x1);
                             if ((int)t2 >= (int)t4) {
                                 break;
                             }
                         }
                     }
-                    FUN_0c10e146(0x3);
+                    kmi_dispatch_callback(0x3);
                     t5 = t6;
                 }
                 t3 = t5;
@@ -377,7 +377,7 @@ int FUN_0c0fc4b2(int a4, int a5, int a6, int a7, int a8)
     return t1;
 }
 
-int FUN_0c0fa540(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmiGetPackOBPParam(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[4];
     register int t4;

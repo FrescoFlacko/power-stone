@@ -801,6 +801,25 @@
     "0C7F2F15": "010300",
     "0C7F2F18": "5500"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0A90FA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F4751": "ff",
+    "0CA00008": "01",
+    "0CA0001E": "ad0c",
+    "0CA002E2": "a20c",
+    "0CA002E6": "a30c",
+    "0CA002EA": "a40c",
+    "0CA002EE": "a50c",
+    "0CA002F2": "a60c",
+    "0CA002F6": "a70c",
+    "0CA002FA": "a80c",
+    "0CA002FE": "a90c"
+   }
   }
  ]
 }

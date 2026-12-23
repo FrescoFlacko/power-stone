@@ -4,28 +4,29 @@
    back when the power runs out. */
 #include "game/ui/ui.h"
 
-#define GLYPHS_MODE0 ((signed char *)0x0C14935C)       /* 4 characters drawn with glyphs 124-127 */
-#define GLYPHS_MODE1 ((signed char *)0x0C149360)       /* 18 punctuation characters, glyphs 62-79 */
-#define GLYPHS_MODE2 ((signed char *)0x0C149372)       /* 21 punctuation characters, glyphs 36-56 */
-#define ROUND_TIME (g_game_state[33])                   /* seconds left */
+#define GLYPHS_MODE0 ((signed char *)0x0C14935C) /* 4 characters drawn with glyphs 124-127 */
+#define GLYPHS_MODE1 ((signed char *)0x0C149360) /* 18 punctuation characters, glyphs 62-79 */
+#define GLYPHS_MODE2 ((signed char *)0x0C149372) /* 21 punctuation characters, glyphs 36-56 */
+#define ROUND_TIME (g_game_state[33]) /* seconds left */
 #define CLOCK_STOPPED (g_game_state[34] > 20)
-#define MATCH_KIND (g_game_work[56])                    /* 4: no time limit */
-#define PANEL_IN_X ((float *)0x0C149388)                /* per side: where the plate rests */
+#define MATCH_KIND (g_game_work[56]) /* 4: no time limit */
+#define PANEL_IN_X ((float *)0x0C149388) /* per side: where the plate rests */
 #define PANEL_IN_X_POWER ((float *)0x0C149390)
 #define PANEL_STONES_X ((float *)0x0C149398)
 #define PANEL_POWER_X ((float *)0x0C1493A0)
-#define POWER_PULSE_SPEED ((int *)0x0C1493A8)           /* by power_time / 600 */
+#define POWER_PULSE_SPEED ((int *)0x0C1493A8) /* by power_time / 600 */
 #define POWER_PULSE_PAUSE ((signed char *)0x0C1493BC)
 #define FIGHTER_STATE_INTRO 23
 
-typedef struct PlateFrames {    /* 20 bytes, by (plate_kind * 2 + side) */
+typedef struct PlateFrames { /* 20 bytes, by (plate_kind * 2 + side) */
     int frame[2];
-    float dx, dy;               /* from the first sprite to the second (32 / -160 and 32 for the left and right plate) */
+    float dx,
+        dy; /* from the first sprite to the second (32 / -160 and 32 for the left and right plate) */
     float z;
 } PlateFrames;
 #define PLATE_FRAMES ((char *)0x0C321198)
 
-int fx_spawn_048074(int side);
+int fx_spawn_hud_popup_marker(int side);
 float math_sin_angle16(int angle);
 
 void ui_draw_text_stub(char *str, int mode, float x, float y, float scale_x, float scale_y)
@@ -35,7 +36,8 @@ void ui_draw_text_stub(char *str, int mode, float x, float y, float scale_x, flo
 
 /* `str` in font `mode`: 0 the 16-pixel font (all of ASCII), 1 the 16-pixel and 2 the 32-pixel letters and digits, 4 the HUD
    digits; spaces and 0xFF are skipped */
-void ui_draw_sprite_string(char *str, int mode, float x, float y, float scale_x, float scale_y, float z)
+void ui_draw_sprite_string(char *str, int mode, float x, float y, float scale_x, float scale_y,
+                           float z)
 {
     UiSprite s;
     signed char *text = (signed char *)str;
@@ -88,7 +90,8 @@ void ui_draw_sprite_string(char *str, int mode, float x, float y, float scale_x,
                                 glyph = j + 36;
                     }
                 }
-                if ((signed char)glyph != 0 || (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+                if ((signed char)glyph != 0 || (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
+                    (c >= 'a' && c <= 'z')) {
                     if ((signed char)mode == 1) {
                         s.x = x + 16.0f * ((float)i * scale_x);
                         ui_sprite_queue_add(&s, g_res_font_model, 1, (signed char)glyph, 0, 0);
@@ -169,7 +172,7 @@ void ui_draw_round_clock(void)
             s.y = g_hud_state.layout[0] + 68.0f;
             s.x = s.x + 4.0f;
             s.layer = 15;
-            if (lo == 9) {          /* the tens roll too */
+            if (lo == 9) { /* the tens roll too */
                 hi = ROUND_TIME / 10;
                 s.scale_y = k->roll;
                 ui_sprite_queue_add(&s, g_res_cockpit, 1, hi, 0, 0);
@@ -194,7 +197,7 @@ void ui_draw_round_clock(void)
 
 /* slides the plate 10 a frame, outward (dir 1: done once outside lo..hi) or inward (done once inside); done: it rests at
    lo (left) or hi (right). Returns done. */
-int FUN_0c02df98(HudPanel *p, int dir, float lo, float hi)
+int ui_hud_slide_panel(HudPanel *p, int dir, float lo, float hi)
 {
     float speed;
     int done = 0;
@@ -224,7 +227,7 @@ int FUN_0c02df98(HudPanel *p, int dir, float lo, float hi)
 }
 
 /* the stones' glints restart, staggered */
-void FUN_0c02e00a(HudPanel *p)
+void ui_hud_reset_stone_glint(HudPanel *p)
 {
     p->glint_frame[2] = 0;
     p->glint_frame[1] = 0;
@@ -235,7 +238,7 @@ void FUN_0c02e00a(HudPanel *p)
 }
 
 /* the stones close in, one pixel a frame, until their spacing crosses 0 */
-void FUN_0c02e050(HudPanel *p)
+void ui_hud_close_stone_gap(HudPanel *p)
 {
     float d, old;
 
@@ -252,7 +255,7 @@ void FUN_0c02e050(HudPanel *p)
 }
 
 /* state 1: in place; on to the power change once the fighter is out of its intro pose */
-void FUN_0c02e092(HudPanel *p)
+void ui_hud_panel_state_stones(HudPanel *p)
 {
     switch (p->step) {
     case 0:
@@ -264,10 +267,10 @@ void FUN_0c02e092(HudPanel *p)
         p->show_plate = 1;
         p->show_stones = 1;
         p->show_power = 0;
-        FUN_0c02e00a(p);
+        ui_hud_reset_stone_glint(p);
         /* fall through */
     case 1:
-        if (FIGHTER(p->side)->state_id == FIGHTER_STATE_INTRO && FIGHTER(p->side)->_00A == 0) {
+        if (FIGHTER(p->side)->state_id == FIGHTER_STATE_INTRO && FIGHTER(p->side)->step == 0) {
             p->state++;
             p->step = 0;
         }
@@ -277,7 +280,7 @@ void FUN_0c02e092(HudPanel *p)
 
 /* state 2: the power change. The stones close in and flash, the plate goes out, the stones go, the plate comes back with
    the power meter. */
-void FUN_0c02e144(HudPanel *p)
+void ui_hud_panel_state_to_power(HudPanel *p)
 {
     switch (p->step) {
     case 0:
@@ -287,17 +290,17 @@ void FUN_0c02e144(HudPanel *p)
         *(short *)&p->fx.step = 0;
         break;
     case 1:
-        FUN_0c02e050(p);
+        ui_hud_close_stone_gap(p);
         if (GAME_PAUSED != 0)
             p->timer++;
         if (--p->timer == 0) {
-            fx_spawn_048074(p->side);
+            fx_spawn_hud_popup_marker(p->side);
             p->step++;
         }
         break;
     case 2:
-        FUN_0c02e050(p);
-        if (p->show_plate != 0 && FUN_0c02df98(p, 1, -200.0f, 808.0f)) {
+        ui_hud_close_stone_gap(p);
+        if (p->show_plate != 0 && ui_hud_slide_panel(p, 1, -200.0f, 808.0f)) {
             p->show_plate = 0;
             p->plate_kind = 1;
             p->y = 416.0f;
@@ -329,7 +332,7 @@ void FUN_0c02e144(HudPanel *p)
         }
         break;
     case 5:
-        if (FUN_0c02df98(p, 0, 0.0f, 608.0f)) {
+        if (ui_hud_slide_panel(p, 0, 0.0f, 608.0f)) {
             p->state = 3;
             p->step = 0;
         }
@@ -338,18 +341,18 @@ void FUN_0c02e144(HudPanel *p)
 }
 
 /* state 3: powered up, until the fighter's flag drops */
-void FUN_0c02e2bc(HudPanel *p)
+void ui_hud_panel_state_power(HudPanel *p)
 {
-    if (FIGHTER(p->side)->_71F3 == 0)
+    if (FIGHTER(p->side)->f71f3 == 0)
         p->state++;
 }
 
 /* state 4: the power is over. The plate goes out, comes back with the stones, and the panel is in state 1 again. */
-void FUN_0c02e2da(HudPanel *p)
+void ui_hud_panel_state_to_stones(HudPanel *p)
 {
     switch (p->step) {
     case 0:
-        if (FUN_0c02df98(p, 1, -200.0f, 808.0f)) {
+        if (ui_hud_slide_panel(p, 1, -200.0f, 808.0f)) {
             p->step++;
             p->timer = 20;
             p->show_plate = 0;
@@ -373,7 +376,7 @@ void FUN_0c02e2da(HudPanel *p)
         }
         break;
     case 2:
-        if (FUN_0c02df98(p, 0, 0.0f, 608.0f)) {
+        if (ui_hud_slide_panel(p, 0, 0.0f, 608.0f)) {
             p->state = 1;
             p->step = 0;
             p->timer = 20;
@@ -384,7 +387,7 @@ void FUN_0c02e2da(HudPanel *p)
 }
 
 /* one panel's state machine */
-void FUN_0c02e438(HudPanel *p, char side)
+void ui_hud_panel_update(HudPanel *p, char side)
 {
     switch (p->state) {
     case 0:
@@ -393,23 +396,23 @@ void FUN_0c02e438(HudPanel *p, char side)
         p->_06 = 0;
         p->side = side;
         p->plate_kind = 0;
-        FUN_0c02e00a(p);
+        ui_hud_reset_stone_glint(p);
         p->fx.side = side;
         p->fx.mode = 0;
         *(short *)&p->fx.step = 0;
-        FUN_0c02e092(p);
+        ui_hud_panel_state_stones(p);
         break;
     case 1:
-        FUN_0c02e092(p);
+        ui_hud_panel_state_stones(p);
         break;
     case 2:
-        FUN_0c02e144(p);
+        ui_hud_panel_state_to_power(p);
         break;
     case 3:
-        FUN_0c02e2bc(p);
+        ui_hud_panel_state_power(p);
         break;
     case 4:
-        FUN_0c02e2da(p);
+        ui_hud_panel_state_to_stones(p);
         break;
     }
 }
@@ -546,7 +549,7 @@ void ui_update_stone_effects(HudPanel *p)
             s.x = p->power_x + g_hud_state.layout[2 + p->side] + -16.0f;
             s.y = g_hud_state.layout[1] + 424.0f;
             s.z = 8.19999886f;
-            step = FIGHTER(p->side)->power_time / 600;
+            step = FIGHTER(p->side)->power_gauge / 600;
             if (GAME_PAUSED == 0)
                 e->angle += POWER_PULSE_SPEED[step];
             s.alpha = sn = math_sin_angle16(e->angle);
@@ -586,8 +589,8 @@ void ui_draw_hud_panels(void)
     signed char side;
     int i, j;
 
-    FUN_0c02e438(&g_hud_state.panel[0], 0);
-    FUN_0c02e438(&g_hud_state.panel[1], 1);
+    ui_hud_panel_update(&g_hud_state.panel[0], 0);
+    ui_hud_panel_update(&g_hud_state.panel[1], 1);
     for (i = 0; i < 2; i++) {
         if (FIGHTER(i)->chara == 10)
             continue;
@@ -631,7 +634,8 @@ void ui_draw_hud_panels(void)
                         ui_sprite_queue_add(&s, g_res_cockpit, 2, 13, p->side, 0);
                         if (p->glint_frame[j] != 0) {
                             s.z = s.z - 0.0999999940f;
-                            ui_sprite_queue_add(&s, g_res_cockpit, 2, p->glint_frame[j] + 7, p->side, 0);
+                            ui_sprite_queue_add(&s, g_res_cockpit, 2, p->glint_frame[j] + 7,
+                                                p->side, 0);
                         }
                     } else {
                         ui_sprite_queue_add(&s, g_res_cockpit, 2, 12, p->side, 0);
@@ -640,7 +644,8 @@ void ui_draw_hud_panels(void)
                     ui_sprite_queue_add(&s, g_res_cockpit, 2, j + 13, p->side, 0);
                     if (p->glint_frame[j] != 0) {
                         s.z = s.z - 0.0999999940f;
-                        ui_sprite_queue_add(&s, g_res_cockpit, 2, p->glint_frame[j] + 7, p->side, 0);
+                        ui_sprite_queue_add(&s, g_res_cockpit, 2, p->glint_frame[j] + 7, p->side,
+                                            0);
                     }
                 } else {
                     ui_sprite_queue_add(&s, g_res_cockpit, 2, 12, p->side, 0);
@@ -670,10 +675,10 @@ void ui_draw_hud_panels(void)
             s.x = s.x + g_hud_state.layout[2 + p->side];
             s.y = g_hud_state.layout[1] + 441.0f;
             s.z = 8.39999962f;
-            s.scale_x = (float)FIGHTER(p->side)->power_time * 0.0533333309f / 8.0f;
+            s.scale_x = (float)FIGHTER(p->side)->power_gauge * 0.0533333309f / 8.0f;
             s.scale_y = 14.0f;
             side = p->side;
-            ui_sprite_queue_add(&s, g_res_cockpit, 6, FIGHTER(side)->power_time / 600, p->side, 0);
+            ui_sprite_queue_add(&s, g_res_cockpit, 6, FIGHTER(side)->power_gauge / 600, p->side, 0);
             if (p->side != 0)
                 s.x = s.x - s.scale_x * 8.0f;
             else

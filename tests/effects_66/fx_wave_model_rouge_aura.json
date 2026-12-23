@@ -1,0 +1,92 @@
+{
+ "dev": [
+  {
+   "about": "rescue: flips 0C03CCDC",
+   "regs": {},
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "rescue: flips 0C03CCDC",
+   "regs": {},
+   "calls": [
+    {},
+    {
+     "r0": "00000003"
+    }
+   ]
+  },
+  {
+   "about": "rescue: flips 0C03CCDC",
+   "regs": {},
+   "calls": [
+    {},
+    {
+     "r0": "FFFFFFFF"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: flips 0C03CCDC",
+   "regs": {},
+   "calls": [
+    {},
+    {
+     "r0": "00000002"
+    }
+   ]
+  },
+  {
+   "about": "rescue: flips 0C03CCDC",
+   "regs": {},
+   "calls": [
+    {},
+    {
+     "r0": "000000FF"
+    }
+   ]
+  },
+  {
+   "about": "directed: 25 new instructions from 0C03CCA4",
+   "regs": {
+    "r4": "0CA10000"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  }
+ ]
+}

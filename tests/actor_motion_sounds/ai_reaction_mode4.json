@@ -269,6 +269,16 @@
     "r4": "0C800000",
     "r5": "0C810000"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C08D30A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA00002": "01"
+   }
   }
  ],
  "holdout": [

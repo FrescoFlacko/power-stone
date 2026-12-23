@@ -1,7 +1,7 @@
 {
  "dev": [
   {
-   "about": "VGA (mode word 1): 640x480, NTSC set-up FUN_0c10cf60, format 0, anti-alias on, dither off",
+   "about": "VGA (mode word 1): 640x480, NTSC set-up kmiInitVGA, format 0, anti-alias on, dither off",
    "regs": {
     "r4": "00000003",
     "r5": "00000000",
@@ -79,7 +79,7 @@
    ]
   },
   {
-   "about": "mode 0x0E (standard 2: FUN_0c10ca40), 320x240, interlaced",
+   "about": "mode 0x0E (standard 2: kmiInitPAL), 320x240, interlaced",
    "regs": {
     "r4": "00000003",
     "r5": "00000003",

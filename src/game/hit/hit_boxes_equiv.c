@@ -1,25 +1,39 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c0203d0-0c022228) */
 
 /* named globals (symbols.txt) */
-int FUN_0c021238(int a4, int a5, int a6, int a7);
+int hit_push_apart_box_box(int a4, int a5, int a6, int a7);
 int hit_list_save_positions(int a4, int a5, int a6, int a7);
-int FUN_0c0207ca(int a4, int a5, int a6, int a7);
-int FUN_0c02067e(int a4, int a5, int a6, int a7);
+int hit_check_attacker_vs_list(int a4, int a5, int a6, int a7);
+int hit_list_build_spheres(int a4, int a5, int a6, int a7);
 extern char g_obj_list_heads[];
-int FUN_0c062d78(void);
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
+int hit_load_object_table(void);
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 int hit_world_reset(void);
-int FUN_0c025706(void);
-int FUN_0c025d10(void);
-int FUN_0c025f38(void);
+int hit_stage_shapes_step(void);
+int hit_objects_push_step(void);
+int hit_players_overlap_step(void);
 int hit_world_calc_displacement(void);
-struct o0_int { int v; };
-struct o4_int { char p[0x4]; int v; };
-struct oC_float { char p[0xC]; float v; };
-int FUN_0c02078c(void);
-int FUN_0c020886(int);
-int FUN_0c020998(int);
+struct o0_int {
+    int v;
+};
+struct o4_int {
+    char p[0x4];
+    int v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+int hit_build_all_spheres(void);
+int hit_list_check_attacks(int);
+int hit_list_apply_hits(int);
 int hit_load_cylinder_world(int, int, int);
 int hit_load_sphere_world(int, int, int);
 int hit_get_sphere_entry(int, int, int);
@@ -31,71 +45,161 @@ int nlSetTranslate(int);
 int math_vec3_normalize_fast(int, int, int, float, float, float, float);
 int math_mat_transform_vector(int, int);
 int math_mat_get_translate(int, int);
-typedef struct { float x, y, z; } Vec3f;
-int FUN_0c08d6ec(int, int);
-int FUN_0c08dbc8(int, int);
-int FUN_0c08dc24(int, int);
+typedef struct {
+    float x, y, z;
+} Vec3f;
+int hit_apply_to_player(int, int);
+int hit_apply_hitstop_only(int, int);
+int hit_apply_to_object(int, int);
 int hit_find_part_entry(int, int, int, int);
 float math_signed_sqrt(float);
-struct o10_float { char p[0x10]; float v; };
-struct o14_float { char p[0x14]; float v; };
-struct o18_float { char p[0x18]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o20_short { char p[0x20]; short v; };
-struct o22_short { char p[0x22]; short v; };
-struct o24_float { char p[0x24]; float v; };
-struct o24_short { char p[0x24]; short v; };
-struct o26_short { char p[0x26]; short v; };
-struct o28_float { char p[0x28]; float v; };
-struct o28_short { char p[0x28]; short v; };
-struct o2A_short { char p[0x2A]; short v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o2C_short { char p[0x2C]; short v; };
-struct o2E_short { char p[0x2E]; short v; };
-struct o30_float { char p[0x30]; float v; };
-struct o34_float { char p[0x34]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct vec3f { float x, y, z; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o18_float {
+    char p[0x18];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o20_short {
+    char p[0x20];
+    short v;
+};
+struct o22_short {
+    char p[0x22];
+    short v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o24_short {
+    char p[0x24];
+    short v;
+};
+struct o26_short {
+    char p[0x26];
+    short v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o28_short {
+    char p[0x28];
+    short v;
+};
+struct o2A_short {
+    char p[0x2A];
+    short v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o2C_short {
+    char p[0x2C];
+    short v;
+};
+struct o2E_short {
+    char p[0x2E];
+    short v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o34_float {
+    char p[0x34];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct vec3f {
+    float x, y, z;
+};
 extern void math_mat_transform_point(float *, char *);
-typedef struct { int w[6]; } Stk6;
+typedef struct {
+    int w[6];
+} Stk6;
 
 int vec3f_to_vec3s(int a4, int a5);
 int vec3s_to_vec3f(int a4, int a5);
-int FUN_0c0210f4(int a4, int a5, int a6);
+int hit_load_part_cylinder_world(int a4, int a5, int a6);
 
-int thunk_FUN_0c062d78(void)
+int thunk_hit_load_object_table(void)
 {
-    return FUN_0c062d78();
+    return hit_load_object_table();
 }
 
 int hit_world_step(void)
 {
     hit_world_reset();
-    FUN_0c025706();
-    FUN_0c025d10();
-    FUN_0c025f38();
+    hit_stage_shapes_step();
+    hit_objects_push_step();
+    hit_players_overlap_step();
     return hit_world_calc_displacement();
 }
 
-int FUN_0c0203f6(void)
+int hit_attack_step(void)
 {
-    FUN_0c02078c();
-    FUN_0c020886(0xC7E40C4);
-    FUN_0c020886(((((struct o0_int *)g_obj_list_heads)->v)));
-    FUN_0c020886(((((struct o4_int *)g_obj_list_heads)->v)));
-    FUN_0c020998(0xC7E40C4);
-    FUN_0c020998(((((struct o0_int *)g_obj_list_heads)->v)));
-    return FUN_0c020998(((((struct o4_int *)g_obj_list_heads)->v)));
+    hit_build_all_spheres();
+    hit_list_check_attacks(0xC7E40C4);
+    hit_list_check_attacks(((((struct o0_int *)g_obj_list_heads)->v)));
+    hit_list_check_attacks(((((struct o4_int *)g_obj_list_heads)->v)));
+    hit_list_apply_hits(0xC7E40C4);
+    hit_list_apply_hits(((((struct o0_int *)g_obj_list_heads)->v)));
+    return hit_list_apply_hits(((((struct o4_int *)g_obj_list_heads)->v)));
 }
 
 int vec3f_to_vec3s(int a4, int a5)
@@ -117,7 +221,7 @@ int vec3s_to_vec3f(int a4, int a5)
     return 0x8;
 }
 
-int FUN_0c020468(int a4)
+int hit_store_obj_translation(int a4)
 {
     nlPushMatrix((a4 + 0x6C));
     nlSetTranslate((a4 + 0x20));
@@ -125,7 +229,7 @@ int FUN_0c020468(int a4)
     return nlPopMatrix(0x1);
 }
 
-int FUN_0c02048e(int a4, int a5, int a6)
+int hit_transform_point_s16(int a4, int a5, int a6)
 {
     int stk[9];
     register int t4;
@@ -135,12 +239,18 @@ int FUN_0c02048e(int a4, int a5, int a6)
     *(unsigned int *)(((int)stk + 4)) = a5;
     *(unsigned char *)(((int)stk + 0)) = a6;
     vec3s_to_vec3f((*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC));
-    if (((*(signed char *)((a4 + 0x2))) == 0) && (t3 = *(signed char *)(((int)stk + 0)), t3 != -1)) {
+    if (((*(signed char *)((a4 + 0x2))) == 0) &&
+        (t3 = *(signed char *)(((int)stk + 0)), t3 != -1)) {
         t4 = *(signed char *)((a4 + 0x71F1));
         t5 = *(signed char *)(((int)stk + 0));
         *(unsigned int *)(((int)stk + 8)) = (short)((short)t5 * (short)0xB0);
-        math_mat_get_translate((((short)((short)t4 * (short)0xDC0) + (0x300 + a4)) + (short)((short)t5 * (short)0xB0)), (((int)stk + 0) + 0x18));
-        math_mat_transform_vector((((int)stk + 0) + 0xC), (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) + (*(int *)(((int)stk + 8)))));
+        math_mat_get_translate(
+            (((short)((short)t4 * (short)0xDC0) + (0x300 + a4)) + (short)((short)t5 * (short)0xB0)),
+            (((int)stk + 0) + 0x18));
+        math_mat_transform_vector(
+            (((int)stk + 0) + 0xC),
+            (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) +
+             (*(int *)(((int)stk + 8)))));
     } else {
         math_mat_get_translate((a4 + 0x6C), (((int)stk + 0) + 0x18));
         math_mat_transform_vector((((int)stk + 0) + 0xC), (a4 + 0x6C));
@@ -151,7 +261,7 @@ int FUN_0c02048e(int a4, int a5, int a6)
     return (vec3f_to_vec3s((((int)stk + 0) + 0xC), (*(int *)(((int)stk + 4)))));
 }
 
-int FUN_0c020594(int a4, int a5, int a6)
+int hit_rotate_vector_s16(int a4, int a5, int a6)
 {
     int stk[5];
     int t3;
@@ -159,8 +269,12 @@ int FUN_0c020594(int a4, int a5, int a6)
     *(unsigned int *)(((int)stk + 4)) = a5;
     *(unsigned char *)(((int)stk + 0)) = a6;
     vec3s_to_vec3f((*(int *)(((int)stk + 4))), (((int)stk + 0) + 0x8));
-    if (((*(signed char *)((a4 + 0x2))) == 0) && (t3 = *(signed char *)(((int)stk + 0)), t3 != -1)) {
-        math_mat_transform_vector((((int)stk + 0) + 0x8), (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) + (short)((short)(*(signed char *)(((int)stk + 0))) * (short)0xB0)));
+    if (((*(signed char *)((a4 + 0x2))) == 0) &&
+        (t3 = *(signed char *)(((int)stk + 0)), t3 != -1)) {
+        math_mat_transform_vector(
+            (((int)stk + 0) + 0x8),
+            (((short)((short)(*(signed char *)((a4 + 0x71F1))) * (short)0xDC0) + (0x300 + a4)) +
+             (short)((short)(*(signed char *)(((int)stk + 0))) * (short)0xB0)));
     } else {
         math_mat_transform_vector((((int)stk + 0) + 0x8), (a4 + 0x6C));
     }
@@ -178,7 +292,7 @@ void vec3s_midpoint_to_vec3f(short *vec_a, short *vec_b, int unused_a, int unuse
 }
 
 
-int FUN_0c0207a2(int a4, int a5)
+int hit_is_new_target(int a4, int a5)
 {
     register int t0;
 
@@ -196,7 +310,7 @@ int FUN_0c0207a2(int a4, int a5)
 }
 
 
-int FUN_0c0208ec(int a4, int a5)
+int hit_apply_pair(int a4, int a5)
 {
     int t0;
 
@@ -210,23 +324,23 @@ int FUN_0c0208ec(int a4, int a5)
             if ((t0 != 0) && ((t0 != 1) && ((t0 != 2) && ((t0 != 3) && (t0 != 4))))) {
                 return t0;
             }
-            FUN_0c08dbc8(a4, a5);
-            return FUN_0c08dc24(a4, a5);
+            hit_apply_hitstop_only(a4, a5);
+            return hit_apply_to_object(a4, a5);
         }
         t0 = *(signed char *)((a4 + 0x2));
         if ((t0 != 0) && ((t0 != 1) && ((t0 != 2) && ((t0 != 3) && (t0 != 4))))) {
             return t0;
         }
-        return FUN_0c08dbc8(a4, a5);
+        return hit_apply_hitstop_only(a4, a5);
     }
     t0 = *(signed char *)((a4 + 0x2));
     if ((t0 != 0) && ((t0 != 1) && ((t0 != 2) && ((t0 != 3) && (t0 != 4))))) {
         return t0;
     }
-    return FUN_0c08d6ec(a4, a5);
+    return hit_apply_to_player(a4, a5);
 }
 
-int FUN_0c0209c6(int a4, float f4)
+int hit_is_within_range_of_owner(int a4, float f4)
 {
     int stk[16];
     register int t1;
@@ -244,10 +358,12 @@ int FUN_0c0209c6(int a4, float f4)
 
     *(float *)(((int)stk + 0)) = f4;
     t1 = *(int *)((a4 + 0x1C));
-    *(unsigned int *)(((int)stk + 8)) = (hit_find_part_entry(a4, 0x1, (*(signed char *)((a4 + 0x102))), 0x0));
-    *(unsigned int *)(((int)stk + 4)) = (hit_find_part_entry(t1, 0x1, (*(signed char *)((t1 + 0x102))), 0x0));
-    FUN_0c0210f4(a4, (((int)stk + 0) + 0x2C), (*(int *)(((int)stk + 8))));
-    FUN_0c0210f4(t1, (((int)stk + 0) + 0x18), (*(int *)(((int)stk + 4))));
+    *(unsigned int *)(((int)stk + 8)) =
+        (hit_find_part_entry(a4, 0x1, (*(signed char *)((a4 + 0x102))), 0x0));
+    *(unsigned int *)(((int)stk + 4)) =
+        (hit_find_part_entry(t1, 0x1, (*(signed char *)((t1 + 0x102))), 0x0));
+    hit_load_part_cylinder_world(a4, (((int)stk + 0) + 0x2C), (*(int *)(((int)stk + 8))));
+    hit_load_part_cylinder_world(t1, (((int)stk + 0) + 0x18), (*(int *)(((int)stk + 4))));
     u9 = *(float *)(((int)stk + 0));
     u10 = *(float *)(((int)stk + 36));
     u11 = *(float *)(((int)stk + 24));
@@ -298,10 +414,12 @@ float pl_opponent_dist_to_body_sphere(int a4, float f4)
     register float u63;
 
     t1 = *(int *)((a4 + 0x1C));
-    *(unsigned int *)(((int)stk + 8)) = (hit_find_part_entry(a4, 0x1, (*(signed char *)((a4 + 0x102))), 0x0));
-    *(unsigned int *)(((int)stk + 12)) = (hit_find_part_entry(t1, 0x1, (*(signed char *)((t1 + 0x102))), 0x0));
-    FUN_0c0210f4(a4, (((int)stk + 8) + 0x28), (*(int *)(((int)stk + 8))));
-    FUN_0c0210f4(t1, (((int)stk + 8) + 0x14), (*(int *)(((int)stk + 12))));
+    *(unsigned int *)(((int)stk + 8)) =
+        (hit_find_part_entry(a4, 0x1, (*(signed char *)((a4 + 0x102))), 0x0));
+    *(unsigned int *)(((int)stk + 12)) =
+        (hit_find_part_entry(t1, 0x1, (*(signed char *)((t1 + 0x102))), 0x0));
+    hit_load_part_cylinder_world(a4, (((int)stk + 8) + 0x28), (*(int *)(((int)stk + 8))));
+    hit_load_part_cylinder_world(t1, (((int)stk + 8) + 0x14), (*(int *)(((int)stk + 12))));
     u9 = *(float *)(((int)stk + 40));
     u10 = *(float *)(((int)stk + 28));
     u11 = *(float *)(((int)stk + 48));
@@ -326,9 +444,11 @@ float pl_opponent_dist_to_body_sphere(int a4, float f4)
         u28 = *(float *)(((int)stk + 28));
         u31 = *(float *)(((int)stk + 32));
         u36 = (((*(float *)(((int)stk + 52))) - u31) * ((*(float *)(((int)stk + 52))) - u31));
-        u36 = u36 + (((*(float *)(((int)stk + 48))) - u28)) * (((*(float *)(((int)stk + 48))) - u28));
+        u36 =
+            u36 + (((*(float *)(((int)stk + 48))) - u28)) * (((*(float *)(((int)stk + 48))) - u28));
         u39 = u36;
-        u39 = u39 + (((*(float *)(((int)stk + 56))) - (*(float *)(((int)stk + 36))))) * ((u25 - u24));
+        u39 =
+            u39 + (((*(float *)(((int)stk + 56))) - (*(float *)(((int)stk + 36))))) * ((u25 - u24));
         u63 = (((-f4) - u23) + (math_signed_sqrt(u39)));
     } else {
         u41 = *(float *)(((int)stk + 40));
@@ -339,9 +459,11 @@ float pl_opponent_dist_to_body_sphere(int a4, float f4)
         u46 = *(float *)(((int)stk + 28));
         u49 = *(float *)(((int)stk + 32));
         u54 = (((*(float *)(((int)stk + 52))) - u49) * ((*(float *)(((int)stk + 52))) - u49));
-        u54 = u54 + (((*(float *)(((int)stk + 48))) - u46)) * (((*(float *)(((int)stk + 48))) - u46));
+        u54 =
+            u54 + (((*(float *)(((int)stk + 48))) - u46)) * (((*(float *)(((int)stk + 48))) - u46));
         u57 = u54;
-        u57 = u57 + (((*(float *)(((int)stk + 56))) - (*(float *)(((int)stk + 36))))) * ((u43 - u42));
+        u57 =
+            u57 + (((*(float *)(((int)stk + 56))) - (*(float *)(((int)stk + 36))))) * ((u43 - u42));
         u63 = ((f4 + u41) - (math_signed_sqrt(u57)));
     }
     return u63;
@@ -397,7 +519,7 @@ int conv_s16x6_to_f32(int a4, int a5)
     return 0x14;
 }
 
-int FUN_0c020d20(int a4, int a5)
+int conv_s16x24_to_f32(int a4, int a5)
 {
     *(float *)((a4 + 0x0)) = (float)(*(short *)((a5 + 0x0)));
     (((struct o4_float *)(a4))->v) = (float)(*(short *)((a5 + 0x2)));
@@ -484,26 +606,31 @@ void hit_load_box_world(char *obj, float *dst, float *src)
     dst[5] = src[5] * *(float *)(obj + 88);
 }
 
-int FUN_0c0210f4(int a4, int a5, int a6)
+int hit_load_part_cylinder_world(int a4, int a5, int a6)
 {
     int stk[8];
 
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned int *)(((int)stk + 4)) = a5;
     *(unsigned int *)(((int)stk + 8)) = a6;
-    hit_get_cylinder_entry((*(int *)(((int)stk + 0))), (*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (((int)stk + 0) + 0xC));
-    return (hit_load_cylinder_world((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC)));
+    hit_get_cylinder_entry((*(int *)(((int)stk + 0))),
+                           (*(short *)(((*(int *)(((int)stk + 8))) + 0x2))),
+                           (((int)stk + 0) + 0xC));
+    return (hit_load_cylinder_world((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))),
+                                    (((int)stk + 0) + 0xC)));
 }
 
-int FUN_0c021120(int a4, int a5, int a6)
+int hit_load_part_sphere_world(int a4, int a5, int a6)
 {
     int stk[7];
 
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned int *)(((int)stk + 4)) = a5;
     *(unsigned int *)(((int)stk + 8)) = a6;
-    hit_get_sphere_entry((*(int *)(((int)stk + 0))), (*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (((int)stk + 0) + 0xC));
-    return (hit_load_sphere_world((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC)));
+    hit_get_sphere_entry((*(int *)(((int)stk + 0))),
+                         (*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (((int)stk + 0) + 0xC));
+    return (hit_load_sphere_world((*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))),
+                                  (((int)stk + 0) + 0xC)));
 }
 
 int math_dir_xz_normalized(int a4, int a5, int a6, float f4, float f5, float f6, float f7)
@@ -526,7 +653,9 @@ int math_dir_xz_normalized(int a4, int a5, int a6, float f4, float f5, float f6,
    24-byte block of the definition below); on the host a 12-byte struct of floats travels in two SSE registers, which is how
    the callers pass them, so the host definition takes them as the callers declare them. Taking the stack block there read
    whatever the stack held and made the push direction garbage. */
-typedef struct { float x, y, z; } PortV3;
+typedef struct {
+    float x, y, z;
+} PortV3;
 int math_dir_xyz_normalized(float *out, PortV3 a, PortV3 b)
 {
     out[0] = b.x - a.x;
@@ -552,16 +681,21 @@ int math_dir_xyz_normalized(int a4, Stk6 s, float f4, float f5, float f6, float 
     stk[4] = s.w[3];
     stk[5] = s.w[4];
     stk[6] = s.w[5];
-    *(float *)((a4 + 0x0)) = (((((struct o10_float *)(((int)stk + 4)))->v)) - ((((struct o4_float *)(((int)stk + 4)))->v)));
-    (((struct o4_float *)(a4))->v) = (((((struct o4_float *)((((int)stk + 4) + 0x10)))->v)) - ((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)));
-    (((struct o8_float *)(a4))->v) = (((((struct o8_float *)((((int)stk + 4) + 0x10)))->v)) - ((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)));
-    if (((*(float *)((a4 + 0x0))) == 0.0f) && ((u7 = (((struct o8_float *)(a4))->v), u7 == 0.0f) && (u8 = (((struct o4_float *)(a4))->v), u8 == 0.0f))) {
+    *(float *)((a4 + 0x0)) = (((((struct o10_float *)(((int)stk + 4)))->v)) -
+                              ((((struct o4_float *)(((int)stk + 4)))->v)));
+    (((struct o4_float *)(a4))->v) = (((((struct o4_float *)((((int)stk + 4) + 0x10)))->v)) -
+                                      ((((struct o4_float *)((((int)stk + 4) + 0x4)))->v)));
+    (((struct o8_float *)(a4))->v) = (((((struct o8_float *)((((int)stk + 4) + 0x10)))->v)) -
+                                      ((((struct o8_float *)((((int)stk + 4) + 0x4)))->v)));
+    if (((*(float *)((a4 + 0x0))) == 0.0f) && ((u7 = (((struct o8_float *)(a4))->v), u7 == 0.0f) &&
+                                               (u8 = (((struct o4_float *)(a4))->v), u8 == 0.0f))) {
         u9 = *(float *)0xC0212BC;
         (((struct o4_float *)(a4))->v) = u9;
         (((struct o8_float *)(a4))->v) = u9;
         *(float *)((a4 + 0x0)) = u9;
     }
-    return (math_vec3_normalize_fast(a4, (((int)stk + 4) + 0x10), (((int)stk + 4) + 0x4), f4, f5, f6, f7));
+    return (math_vec3_normalize_fast(a4, (((int)stk + 4) + 0x10), (((int)stk + 4) + 0x4), f4, f5,
+                                     f6, f7));
 }
 #endif
 
@@ -600,4 +734,3 @@ float math_interval_overlap(float f4, float f5, float f6, float f7, float f8, fl
     }
     return u1;
 }
-

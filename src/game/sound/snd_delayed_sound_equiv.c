@@ -1,7 +1,13 @@
 /* delayed sound trigger object (spawn+tick) (0c04571c-0c0457d0) */
 
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_create(int, int, int);
 
 int snd_spawn_delayed_sound(int a4, int a5, int a6)

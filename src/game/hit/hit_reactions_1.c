@@ -4,7 +4,8 @@ int pl_hitreact_17_update(int a4, int a5, int a6, int a7)
 {
     int t0;
 
-    if (((int)(*(signed char *)((a4 + 0xB))) > 0) && (t0 = *(signed char *)((a4 + 0x10B)), t0 != 0)) {
+    if (((int)(*(signed char *)((a4 + 0xB))) > 0) &&
+        (t0 = *(signed char *)((a4 + 0x10B)), t0 != 0)) {
         return 0x10B;
     }
     t0 = *(signed char *)((a4 + 0xB));

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "changes": [
+    {
+      "path": "functions.txt",
+      "before_sha256": "8f95a52c4d5a89e256811fbaf18dd094847738b84da12fe44f721bcacfea5e41",
+      "after_sha256": "5c36195b836496c80d7fd0ee4fdebf9cdc9fec3b7db0cb3f8eb513d3428f68d5",
+      "commit": "6d7aa3fa0755031c68f47678400164960dfb0cbc",
+      "evidence": "Option A coordinator approval: merge 4 mis-split Ghidra inner-label rows (FUN_0c0e0f4c, FUN_0c0e0f90, FUN_0c0e0fe4 closing rts;nop tails and FUN_0c0e3400 post-pool continuation of nl_compose_projection_viewport) into their owning functions, bringing unverified C units to 0; verified full-image MATCH, consistency 0, retcheck 0, make shift +0x20/+0x40 0 bad deltas."
+    },
+    {
+      "path": "tests/equivalent.txt",
+      "before_sha256": "dc7ff04cf1945532e0587457a2a626bd118f19c8873c4d6f6e8ab3e24c0b5b90",
+      "after_sha256": "fec5204138ab5d595638ca44fad2d0a5a8b4164021ff5598823b8e6de6e96b30",
+      "commit": "6d7aa3fa0755031c68f47678400164960dfb0cbc",
+      "evidence": "Option A coordinator approval: merge 4 mis-split Ghidra inner-label rows (FUN_0c0e0f4c, FUN_0c0e0f90, FUN_0c0e0fe4 closing rts;nop tails and FUN_0c0e3400 post-pool continuation of nl_compose_projection_viewport) into their owning functions, bringing unverified C units to 0; verified full-image MATCH, consistency 0, retcheck 0, make shift +0x20/+0x40 0 bad deltas."
+    },
+    {
+      "path": "build.sh",
+      "before_sha256": "8cd8539e8e75e52143b8c589622cee9883b8083edd5b3cc58ab1f39b61280a5e",
+      "after_sha256": "634eb4f6fc1ca3d71a408ba87724b91fde6fe908b85df86539e27c3672c2492a",
+      "commit": "1a40c42fbf3106cf9d1b6f860243f170c599d313",
+      "evidence": "Phase 2B coordinator approval for build.sh: opt-in USE_KODACHI=1 native build backend and unified root Makefile (make check, make dc, make dc-disc, make dc-check, make dc-verify); default canonical wibo build unchanged, verified MATCH + PASS/PASS/PASS."
+    },
+    {
+      "path": "Makefile",
+      "before_sha256": "1bd5dc7175724935a613010c29b069a6c47e871d53e48bf01304421d380b2b38",
+      "after_sha256": "02a45bb20b1609d31eeaa11bf303bc2b5a666dd8e3b0b56bdd3edec96057f068",
+      "commit": "1a40c42fbf3106cf9d1b6f860243f170c599d313",
+      "evidence": "Phase 2B coordinator approval for Makefile: opt-in USE_KODACHI=1 native build backend and unified root Makefile (make check, make dc, make dc-disc, make dc-check, make dc-verify); default canonical wibo build unchanged, verified MATCH + PASS/PASS/PASS."
+    }
+  ]
+}

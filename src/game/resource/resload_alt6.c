@@ -4,12 +4,30 @@
 extern char g_menu_option_work[];
 extern char g_res_art_model[];
 extern char g_res_ending[];
-struct Row { int w0; short h4; short h6; int w8; int w12; int w16; };
-struct Out { short h0; short h2; int w4; int w8; int w12; int w16; int w20; };
+struct Row {
+    int w0;
+    short h4;
+    short h6;
+    int w8;
+    int w12;
+    int w16;
+};
+struct Out {
+    short h0;
+    short h2;
+    int w4;
+    int w8;
+    int w12;
+    int w16;
+    int w20;
+};
 extern void res_load_file_unpack(int a);
 extern void res_textures_register(struct Out *out1, int q);
 extern void res_model_register(int a, int b);
-struct Ent { int a; int k; };
+struct Ent {
+    int a;
+    int k;
+};
 extern void res_textures_register(struct Out *out, int q);
 
 void res_ending_load(void)

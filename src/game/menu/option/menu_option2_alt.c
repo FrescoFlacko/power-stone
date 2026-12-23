@@ -1,21 +1,38 @@
 /* OPTION group screen 2 (0c01a42c-0c01ae48) */
 
-int FUN_0c01a5cc(int a4, int a5, int a6, int a7);
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
-struct o9_uchar { char p[0x9]; unsigned char v; };
-int FUN_0c01ab4c(int);
-int FUN_0c01ac74(int);
-int FUN_0c01ad40(int);
+int opt_page2_sound_test_main(int a4, int a5, int a6, int a7);
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
+struct o9_uchar {
+    char p[0x9];
+    unsigned char v;
+};
+int opt_page2_spawn_sound_panel(int);
+int opt_page2_spawn_sound_cursor(int);
+int opt_page2_spawn_sound_label(int);
 int opt_page2_pad_pressed(int);
 int bgm_stop_slot(int);
-int FUN_0c0a3426(int);
+int res_load_sound_test_bank(int);
 int bgm_play_by_index(int);
 int snd_play_side_se(int, int);
-int FUN_0c0a4070(int, int);
+int snd_play_test_player_voice(int, int);
 int obj_tick_class(int, int, int, int);
 
 int opt_page2_run_objects_in_mask(int a4, int a5, int a6, int a7);

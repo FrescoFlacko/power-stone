@@ -1,10 +1,19 @@
 /* @unit 0c0d2a70-0c0d2a8c */
-struct O { char p0[28]; void *q; char p1[68]; short a; char p2[2]; short b; };
-extern void FUN_0c0240e8(void *, short, short);
-void FUN_0c0d2a70(struct O *p)
+#include "game/globals.h"
+#include "game/protos.h"
+
+struct O {
+    char p0[28];
+    void *q;
+    char p1[68];
+    short a;
+    char p2[2];
+    short b;
+};
+void dbgedit_draw_hit_shapes(struct O *p)
 {
-    FUN_0c0240e8(p->q, p->a, p->b);
+    hit_debug_draw_part_sets(p->q, p->a, p->b);
 }
-void FUN_0c0d2a84(void)
+void dbgedit_draw_noop_stub(void)
 {
 }

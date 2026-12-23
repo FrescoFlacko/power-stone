@@ -3,13 +3,28 @@
 float math_rand_float(void);
 float math_cos_angle16(int angle);
 float math_sin_angle16(int angle);
-struct fx_obj { float pad0; float vx; float vy; float vz; int ang_y; int ang_x; int ang_z; float sx; float sy; float sz;
-                float dx; float dy; float dz; char pad34[0x94 - 0x34]; float frames; };
+struct fx_obj {
+    float pad0;
+    float vx;
+    float vy;
+    float vz;
+    int ang_y;
+    int ang_x;
+    int ang_z;
+    float sx;
+    float sy;
+    float sz;
+    float dx;
+    float dy;
+    float dz;
+    char pad34[0x94 - 0x34];
+    float frames;
+};
 void thunk_math_mat_get_translate(char *slot, float *pos);
 int math_atan_angle16(float x);
 float math_signed_sqrt(float x);
-int FUN_0c0555dc(void);
-void FUN_0c048ea4(float *pos, float size);
+int game_should_end_effects(void);
+void fx_spawn_impact_burst_kind1(float *pos, float size);
 void obj_destroy(char *o);
 #define PL(i) ((char *)((unsigned short)((unsigned short)(i) * (unsigned short)0x72D0) + 0xC7E40C4))
 #define B(o, n) (*(signed char *)((o) + (n)))
@@ -18,7 +33,7 @@ void obj_destroy(char *o);
 #define F(o, n) (*(float *)((o) + (n)))
 #define FLASH(o) (*(char **)((o) + 0x2E4))
 
-void FUN_0c0b7998(struct fx_obj *o)
+void fx08_init_charge_particle(struct fx_obj *o)
 {
     unsigned int n;
     float speed, frames;
@@ -43,9 +58,13 @@ void FUN_0c0b7998(struct fx_obj *o)
     o->sz = 1.0f;
 }
 
-void FUN_0c0b8084(char *o)
+void fx08_fly_to_opponent(char *o)
 {
-    struct { char *pl; float px, pz; float x, y, z; } s;
+    struct {
+        char *pl;
+        float px, pz;
+        float x, y, z;
+    } s;
     signed char *q;
     int a;
     short d;
@@ -106,13 +125,13 @@ void FUN_0c0b8084(char *o)
     F(o, 0x24) = F(o, 0x24) + F(o, 60);
     I(*(char **)(o + 0x2E0), 24) = (unsigned short)(I(*(char **)(o + 0x2E0), 24) + 910);
     H(o, 0xEC) = H(o, 0xEC) + 1;
-    if (H(o, 0xEC) >= 180 || B(o, 0x108) != 0 || B(o, 0x2D8) != 0 || FUN_0c0555dc() != 0) {
+    if (H(o, 0xEC) >= 180 || B(o, 0x108) != 0 || B(o, 0x2D8) != 0 || game_should_end_effects() != 0) {
         H(o, 0xEC) = 10;
         F(o, 84) = 1.0f;
         F(o, 88) = 1.0f;
         F(o, 80) = 1.0f;
         B(o, 8) = 4;
-        FUN_0c048ea4((float *)(o + 0x20), 2.0f);
+        fx_spawn_impact_burst_kind1((float *)(o + 0x20), 2.0f);
         obj_destroy(o);
     }
 }

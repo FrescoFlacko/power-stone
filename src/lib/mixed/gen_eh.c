@@ -67,25 +67,25 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct o40_uint { char p[0x40]; unsigned int v; };
-int FUN_0c0158d8(void);
+int eyecatch_finish(void);
 int hit_build_part_shape(int, int);
-float FUN_0c02629e(int, int);
-float FUN_0c02649a(int, int);
+float hit_get_volume_top(int, int);
+float hit_get_body_top_or_bottom(int, int);
 int ui_sprite_queue_add(int, int, int, int, int, int);
 int ui_fade_start(int, int, int, int);
-int FUN_0c0442c0(int);
+int fx_integrate_scale_knockback_sprite(int);
 int fx_spawn_model_effect(int, int, int, int, int, int, int, int, int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
-int FUN_0c05f2d4(int, int);
-int FUN_0c06231c(int, int, int);
+int fxslot_setup_scene_lights(int, int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_pos(int);
 int mdl_vtx_set_pos(int);
-int FUN_0c063468(int);
-int FUN_0c0634b4(int);
+int pl_held_item_fire(int);
+int pl_held_item_release(int);
 int pl_mode01_03_enter(int);
 int pl_mode05_enter(int);
 int pl_mode06_enter(int);
@@ -107,13 +107,13 @@ int pl_state39_phase1(int);
 int pl_state39_phase2(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
-int FUN_0c09c782(int);
-int FUN_0c09ca88(int, int, int);
+int pl_can_release_held_item(int);
+int hit_find_contact_obj_of_type(int, int, int);
 int pl_apply_motion_translation(int);
 int pl_is_airborne(int);
 extern int pl_try_start_move();
 int pl_button_jump_pressed(int);
-int FUN_0c0a00e4(int);
+int pl_can_enter_state39_hang(int);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int, int, int);
 int pl_check_dual_button_input(int);
@@ -133,20 +133,20 @@ int menu_ui_spawn_20(void);
 int menu_ui_spawn_22(void);
 int obj_set_mode_owner(int, int, int);
 int obj_can_interact(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0b7998(int);
+int fx08_init_charge_particle(int);
 int cam_force_mode_23(int);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
 int _divls(void);
 extern int _quick_odd_mvn();
-int FUN_0c0eb6f4(int, int, int);
-int FUN_0c104742(int);
-int FUN_0c104962(int, int, int);
-int FUN_0c108b48(int);
-int FUN_0c108b4c(int);
-int FUN_0c108b50(int);
-int FUN_0c113d5c(int, int, int, int);
-int FUN_0c114320(int, int, int);
+int sysinfo_bios_get_id(int, int, int);
+int vmsfs_flush_dir(int);
+int vmsfs_find_file(int, int, int);
+int SJRBF_GetBufPtr(int);
+int SJRBF_GetBufSize(int);
+int SJRBF_GetXtrSize(int);
+int ADXB_Create(int, int, int, int);
+int ADXB_EntryGetWrFunc(int, int, int);
 extern void _builtin_prefetch(void *);
 int adxsjd_clear(int);
 int buIsFormat(int);
@@ -166,33 +166,33 @@ int vmsfs_unmount(int);
 int vmsio_ismount(int);
 int vmsio_isready(int);
 int menu_player_select_init(void);
-int FUN_0c02afc4(int a4);
-int fx_spawn_03de24(int a4);
+int logo_tick_wave_background(int a4);
+int fx_spawn_valgas_jnt_flash(int a4);
 int pl_mode15_cls04_16_f0(int a4);
 int ADXSJD_Create(int a4, int a5, int a6);
-int FUN_0c103e50(int a4, int a5, int a6, int a7);
+int vmsfs_fsetattr(int a4, int a5, int a6, int a7);
 int ui_draw_hud_faces(void);
-int obj_spawn_037848(int a4);
-int obj_spawn_037ab8(int a4);
-int fx_spawn_038640(int a4);
+int obj_spawn_wt_joint_hit_ring(int a4);
+int obj_spawn_wt_joint_rings(int a4);
+int fx_spawn_jack_owner_marker(int a4);
 int pl_garuda_attack_init(int a4, int a5, int a6, int a7);
 int pl_valgas_attack_init(int a4, int a5, int a6, int a7);
-int FUN_0c09d710(int a4, int a5, float f4);
+int hit_calc_step_up_height(int a4, int a5, float f4);
 int pl_state39_update(int a4, int a5, int a6);
 int fx_spawn_debris_sprites(int a4, int a5);
 int fx_spawn_02(int a4, int a5, int a6);
-int FUN_0c0b7fa0(int a4);
+int fx08_gather_particles(int a4);
 int vmsfs_fopen(int a4, int a5, int a6);
-int FUN_0c029abc(int a4, int a5);
-int FUN_0c085606(int a4);
+int demo_spawn_speed_lines(int a4, int a5);
+int pl_kraken_step_joint_keyframes(int a4);
 int pl_gunrock_state_enter(int a4, int a5, int a6, int a7);
 int stage_gimmick_15_spawn(void);
-int FUN_0c0ce530(int a4, int a5, int a6, int a7, float f4, float f5);
+int testmode_move_config_cursor(int a4, int a5, int a6, int a7, float f4, float f5);
 int gfx_set_frame_buffer_size(int a4, int a5, int a6);
-int FUN_0c105a14(int a4, int a5, int a6);
-int fx_tick_044250(int a4, int a5, int a6, int a7);
-int fx_tick_044e38(int a4, int a5, int a6, int a7);
-int FUN_0c0496f0(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
+int syBtCfgSet(int a4, int a5, int a6);
+int fx_tick_knockback_sprite(int a4, int a5, int a6, int a7);
+int fx_tick_joint_glitter(int a4, int a5, int a6, int a7);
+int fx_spawn_on_player_model_part(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
 int dbg_print_string(int a4, int a5, int a6, int a7);
 
 int ADXSJD_Create(int a4, int a5, int a6)
@@ -218,12 +218,12 @@ int ADXSJD_Create(int a4, int a5, int a6)
     }
     t2 = 0x0;
     if (t1 != 8) {
-        t3 = FUN_0c108b48(t0);
-        t4 = FUN_0c108b4c(t0);
-        t5 = FUN_0c108b50(t0);
-        t0 = FUN_0c113d5c(a5, t3, ((unsigned int)t4 >> 1), (((unsigned int)t4 >> 1) + ((unsigned int)t5 >> 1)));
+        t3 = SJRBF_GetBufPtr(t0);
+        t4 = SJRBF_GetBufSize(t0);
+        t5 = SJRBF_GetXtrSize(t0);
+        t0 = ADXB_Create(a5, t3, ((unsigned int)t4 >> 1), (((unsigned int)t4 >> 1) + ((unsigned int)t5 >> 1)));
         *(unsigned int *)((((short)(((((t1 << 2) << 1) + t1) << 2) << 2) + 0xC813FD4) + 0x4)) = t0;
-        FUN_0c114320(t0, 0xC105FA4, ((short)(((((t1 << 2) << 1) + t1) << 2) << 2) + 0xC813FD4));
+        ADXB_EntryGetWrFunc(t0, 0xC105FA4, ((short)(((((t1 << 2) << 1) + t1) << 2) << 2) + 0xC813FD4));
         if ((*(int *)((((short)(((((t1 << 2) << 1) + t1) << 2) << 2) + 0xC813FD4) + 0x4))) == 0) {
             t0 = 0x0;
         } else {
@@ -253,7 +253,7 @@ int ADXSJD_Create(int a4, int a5, int a6)
     return t2;
 }
 
-int FUN_0c103e50(int a4, int a5, int a6, int a7)
+int vmsfs_fsetattr(int a4, int a5, int a6, int a7)
 {
     int stk[15];
     register int t0;
@@ -294,7 +294,7 @@ int FUN_0c103e50(int a4, int a5, int a6, int a7)
                     t44 = 0xFFFFFF0B;
                     if ((int)t10 < 0) {
                     } else {
-                        t12 = FUN_0c104962(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x10));
+                        t12 = vmsfs_find_file(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x10));
                         t44 = 0xFFFFFF05;
                         if ((int)t12 < 0) {
                         } else {
@@ -304,7 +304,7 @@ int FUN_0c103e50(int a4, int a5, int a6, int a7)
                             }
                             *(unsigned char *)((t13 + 0x1)) = (*(signed char *)(((int)stk + 4)));
                             direntry_dirty(a4, t12);
-                            t44 = (FUN_0c104742(a4));
+                            t44 = (vmsfs_flush_dir(a4));
                         }
                     }
                 }
@@ -365,7 +365,7 @@ int vmsfs_fopen(int a4, int a5, int a6)
     v0_4 = open_file_handle();
     v0_3 = (v0_4);
     if (!((v0_4 != 0))) goto L_C1029C0;
-    v0_2 = FUN_0c104962(v0_1, v0_2, (((int)stk + 0) + 0x4));
+    v0_2 = vmsfs_find_file(v0_1, v0_2, (((int)stk + 0) + 0x4));
     *(unsigned int *)0xC812ACC = v0_2;
     if (((int)v0_2 >= 0)) goto L_C102A14;
     close_file_handle(v0_3);
@@ -431,7 +431,7 @@ int gfx_set_frame_buffer_size(int format, int mode, int lines)
     return 96;      /* r0 as the original leaves it; no caller reads it */
 }
 
-int FUN_0c105a14(int a4, int a5, int a6)
+int syBtCfgSet(int a4, int a5, int a6)
 {
     int stk[15];
 
@@ -466,7 +466,7 @@ int FUN_0c105a14(int a4, int a5, int a6)
     v0_0 = (v0_5);
     if ((v0_5 == 2)) goto L_C105A54;
     if ((v0_0 != 1)) goto L_C105AE2;
-    v0_0 = (((FUN_0c0eb6f4(v0_0, v0_1, v0_2)) + 0x10));
+    v0_0 = (((sysinfo_bios_get_id(v0_0, v0_1, v0_2)) + 0x10));
     if ((v0_3 != 0)) goto L_C105A88;
     v0_1 = (0x8);
     v0_2 = (v0_4);

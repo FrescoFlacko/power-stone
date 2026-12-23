@@ -629,6 +629,14 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0F3364",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   }
   }
  ],
  "holdout": [

@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_ct): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c10c760(void);
+int kmiDACControl(void);
 struct o0_float { float v; };
 struct o0_int { int v; };
 struct o10_float { char p[0x10]; float v; };
@@ -61,9 +61,9 @@ struct o8_uint { char p[0x8]; unsigned int v; };
 struct oF0_uint { char p[0xF0]; unsigned int v; };
 struct oF4_uint { char p[0xF4]; unsigned int v; };
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int obj_destroy(int);
-int FUN_0c0634b4(int);
+int pl_held_item_release(int);
 int pl_mode15_cls15_f1_phase0(int);
 int pl_mode15_cls15_f1_phase2(int);
 int obj_force_owner_state27(int, int);
@@ -71,11 +71,11 @@ int obj_set_owner_hit_record(int, int);
 int pl_end_action_reset(int);
 int pl_step_motion(int);
 int pl_step_motion_owner(int);
-int FUN_0c09c782(int);
+int pl_can_release_held_item(int);
 int pl_apply_motion_translation(int);
 int pl_stick_dir_angle(int);
 int pl_end_action_choose_state(int);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_char_voice(int, int);
 int dbg_print_at(int, float, float);
 int testmode_check_exit_combo(void);
@@ -84,20 +84,20 @@ int math_atan_angle16(float);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
 float math_tan_angle16(int);
-int FUN_0c0e3510(void);
+int nl_projection_commit_matrix(void);
 int nlMultiMatrix(int);
 int sprintf(int, int, ...);
 int thunk_math_mat_get_translate(int, int);
 int testmode_memory_check_screen(float f4);
-int obj_tick_0367e4(int a4);
-int FUN_0c08c304(int a4);
-int FUN_0c0e2e90(int a4, float f4, float f5, float f6);
-int FUN_0c10ca40(void);
-int FUN_0c025d72(int a4, int a5, int a6, int a7);
+int obj_tick_wangtang_shot_impact(int a4);
+int pl_boss_special_id0_phase1(int a4);
+int nl_perspective_x_lh(int a4, float f4, float f5, float f6);
+int kmiInitPAL(void);
+int hit_lists_record_overlap(int a4, int a5, int a6, int a7);
 int pl_mode15_cls15_f1(int a4, int a5, int a6, int a7);
-int FUN_0c1099e0(int a4, int a5, int a6, int a7);
+int kmiFBgetfreemem(int a4, int a5, int a6, int a7);
 
-int FUN_0c0e2e90(int a4, float f4, float f5, float f6)
+int nl_perspective_x_lh(int a4, float f4, float f5, float f6)
 {
     int stk[20];
     register int t0;
@@ -185,10 +185,10 @@ int FUN_0c0e2e90(int a4, float f4, float f5, float f6)
     (((struct o1C_float *)0xC7FCC8C)->v) = f6;
     (((struct o14_float *)0xC7FCC8C)->v) = (1.0f / f5);
     nlMultiMatrix((((int)stk + 0) + 0x10));
-    return (FUN_0c0e3510());
+    return (nl_projection_commit_matrix());
 }
 
-int FUN_0c10ca40(void)
+int kmiInitPAL(void)
 {
     int stk[126];
     register int t47;
@@ -302,10 +302,10 @@ int FUN_0c10ca40(void)
     t55 = (((int)stk + 252) + 252);
     t56 = ((int)stk + 0);
     for (;;) { t57 = *(int *)t54; t54 = (t54 + 4); if ((unsigned int)t55 < (unsigned int)t54) break; *(unsigned int *)t56 = t57; t56 = (t56 + 4); }
-    return (FUN_0c10c760());
+    return (kmiDACControl());
 }
 
-int FUN_0c1099e0(int a4, int a5, int a6, int a7)
+int kmiFBgetfreemem(int a4, int a5, int a6, int a7)
 {
     int stk[8];
     register int t1;

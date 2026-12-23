@@ -3,12 +3,118 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 19 new instructions from 0C0C8E98",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000EC": "01"
+   }
+  },
+  {
+   "about": "directed: 49 new instructions from 0C0C8EC2",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "02",
+    "0CB4001E": "b50c",
+    "0CB402E2": "bc0c",
+    "0CB402E6": "bd0c",
+    "0CB402EA": "be0c",
+    "0CB571BA": "0b"
+   }
+  },
+  {
+   "about": "directed: 14 new instructions from 0C0C9110",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB4001E": "b50c",
+    "0CB402E2": "b70c",
+    "0CB402E6": "b80c",
+    "0CB402EA": "b90c",
+    "0CB402EE": "bb0c",
+    "0CB500EE": "01",
+    "0CB571BA": "0b"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0C8FA0",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "01",
+    "0CB4000C": "01",
+    "0CB4001E": "b50c",
+    "0CB402E2": "b70c",
+    "0CB402E6": "b80c",
+    "0CB402EA": "b90c",
+    "0CB571BA": "0b"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0C8DB8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 22 new instructions from 0C0C8F94",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "01",
+    "0CB4000B": "02",
+    "0CB4000F": "01",
+    "0CB4001E": "b50c",
+    "0CB402E2": "b70c",
+    "0CB402E6": "b80c",
+    "0CB402EA": "b90c",
+    "0CB571BA": "0b"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0C8FAC",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "01",
+    "0CB4000D": "01",
+    "0CB4001E": "b50c",
+    "0CB402E2": "b70c",
+    "0CB402E6": "b80c",
+    "0CB402EA": "b90c",
+    "0CB571BA": "0b"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0C8ECE",
+   "regs": {
+    "r4": "0CB40000"
+   },
+   "poke": {
+    "0CB40008": "ff",
+    "0CB4001E": "b50c",
+    "0CB571BA": "0b"
+   }
   }
  ]
 }

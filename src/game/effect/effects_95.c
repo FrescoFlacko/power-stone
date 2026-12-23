@@ -2,20 +2,48 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-typedef struct { int x, y, z; } S12;
-typedef struct { float x, y, z; } V3;
+typedef struct {
+    int x, y, z;
+} S12;
+typedef struct {
+    float x, y, z;
+} V3;
 extern char *fx_spawn_burst_slot(int, int, int, S12 *, int, S12 *);
-struct o10_float { char p[0x10]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 
 void fx_spawn_table_burst(S12 *pos, char index, float value)
 {
@@ -24,7 +52,8 @@ void fx_spawn_table_burst(S12 *pos, char index, float value)
     V3 *entry;
 
     local_pos = *pos;
-    eff = fx_spawn_burst_slot(2, 1, 1, &local_pos, 0, (S12 *)0x0C14A110 + (*(char *)0x0C7F307C & 3));
+    eff =
+        fx_spawn_burst_slot(2, 1, 1, &local_pos, 0, (S12 *)0x0C14A110 + (*(char *)0x0C7F307C & 3));
     if (eff) {
         *(float *)(*(char **)(eff + 0x2E0) + 64) = 1.0f;
         entry = (V3 *)((signed char)(index * 12) + 0x0C14A290);
@@ -35,7 +64,7 @@ void fx_spawn_table_burst(S12 *pos, char index, float value)
     }
 }
 
-int FUN_0c043132(int a4, int a5, int a6, int a7)
+int fx_tick_burst_smoke(int a4, int a5, int a6, int a7)
 {
     int stk[1];
     register int t0;
@@ -103,7 +132,8 @@ int FUN_0c043132(int a4, int a5, int a6, int a7)
                     t2 = (t2 + t5);
                     *(unsigned char *)((t2 + 0x0)) = 0x3;
                     t4 = t6;
-                    FUN_0c06231c(t4, ((int)g_res_kyoutsuu), ((*(signed char *)((((0x308 + a4) + t5) + 0x0))) + 0x21));
+                    obj_part_change_model(t4, ((int)g_res_kyoutsuu),
+                                 ((*(signed char *)((((0x308 + a4) + t5) + 0x0))) + 0x21));
                     t3 = (0x308 + a4);
                     t3 = (t3 + t5);
                     t22 = *(signed char *)((t3 + 0x0));

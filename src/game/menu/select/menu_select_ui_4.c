@@ -2,8 +2,10 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_csel_ksel[];
-struct Vec12 { int x, y, z; };
-extern void FUN_0c0623a6(char *p, int q, int n);
+struct Vec12 {
+    int x, y, z;
+};
+extern void obj_part_set_model_with_pose(char *p, int q, int n);
 extern void obj_destroy(char *obj);
 
 void menu_ui_task_17(char *obj)
@@ -18,12 +20,12 @@ void menu_ui_task_17(char *obj)
         *(short *)(obj + 6) = 15;
         obj[5] = 25;
         for (part = 0; part < 10; part++) {
-            FUN_0c0623a6(*(char **)(obj + 736 + part * 4), ((int)g_res_csel_ksel), part + 48);
+            obj_part_set_model_with_pose(*(char **)(obj + 736 + part * 4), ((int)g_res_csel_ksel), part + 48);
             if (part != 8 && part != 9)
                 **(char **)(obj + 736 + part * 4) = 1;
             *(short *)(*(char **)(obj + 736 + part * 4) + 2) = 15;
-            *(struct Vec12 *)(*(char **)(obj + 736 + part * 4) + 4) =
-                *(struct Vec12 *)(0xC152644 + (unsigned char)(((signed char *)0xC152624)[part] * 12));
+            *(struct Vec12 *)(*(char **)(obj + 736 + part * 4) + 4) = *(
+                struct Vec12 *)(0xC152644 + (unsigned char)(((signed char *)0xC152624)[part] * 12));
         }
         /* fall through */
     case 1:

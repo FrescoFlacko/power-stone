@@ -9,7 +9,7 @@ typedef struct { float x, y, z; } V3;
 typedef struct { char pad[768]; } T;
 extern char g_players[];
 extern int g_frame_counter;
-extern int FUN_0c0555dc(O *);
+extern int game_should_end_effects(O *);
 extern void obj_destroy(O *);
 extern void thunk_math_mat_get_translate(char *, V3 *);
 extern void math_vec3_normalize_fast(float *);
@@ -35,7 +35,7 @@ void fx_update_23(O *p)
     V3 v;
     char *base;
     float a, b;
-    if (FUN_0c0555dc(p)) { obj_destroy(p); return; }
+    if (game_should_end_effects(p)) { obj_destroy(p); return; }
     if (p->b8 != 0) { obj_destroy(p); return; }
     if (fx23_outside_arena_bounds(p)) {
         if (p->q28->b9 == 3 || ++p->s238 > 3) { p->b8++; return; }

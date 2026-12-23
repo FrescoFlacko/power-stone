@@ -5,7 +5,7 @@ struct o10F4_int { char p[0x10F4]; int v; };
 struct oEC_short { char p[0xEC]; short v; };
 struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oFC0_int { char p[0xFC0]; int v; };
-float FUN_0c02649a(int, int);
+float hit_get_body_top_or_bottom(int, int);
 int fx_spawn_periodic_trail(int, int, int, int);
 int _quick_odd_mvn(int);
 int mpdrv_dpf(int, ...);

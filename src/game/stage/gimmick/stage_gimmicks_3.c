@@ -1,17 +1,35 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0aed9c-0c0aeee8) */
 
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o9C_int { char p[0x9C]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o9C_int {
+    char p[0x9C];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_uv(int, int);
 int mdl_vtx_set_uv(int, int);
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c026200(int, int);
-int FUN_0c09c2ce(int, int, int, int);
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int hit_get_object_contact_side(int, int);
+int pl_is_any_in_throw(int, int, int, int);
 
 int stage_type11_scroll_uv(int a4);
 
@@ -26,7 +44,8 @@ int stage_type11_scroll_uv(int a4)
     t0 = (((struct oEC_short *)(a4))->v);
     u1 = *(float *)0xC0AEEC8;
     *(unsigned int *)(((int)stk + 12)) = (a4 + 0x2E0);
-    mdl_vtx_iter_begin(((((struct o9C_int *)((*(int *)(((*(int *)(((int)stk + 12))) + 0x4)))))->v)), ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
+    mdl_vtx_iter_begin(((((struct o9C_int *)((*(int *)(((*(int *)(((int)stk + 12))) + 0x4)))))->v)),
+                       ((((struct o9C_int *)(((((struct o2E0_int *)(a4))->v))))->v)));
     for (;;) {
         t8 = mdl_vtx_iter_next();
         if (t8 != 0) {
@@ -70,19 +89,23 @@ int stage_type11_update(int a4, int a5, int a6, int a7)
         t4 = (t4 + (0x294 + a4));
         t4 = (*(int *)((t4 + 0x0)));
         if ((*(signed char *)((t4 + 0x2))) == 0) {
-            t5 = FUN_0c09c2ce(t2, a5, a6, a7);
+            t5 = pl_is_any_in_throw(t2, a5, a6, a7);
             if ((signed char)t5 != 0) {
-                if (((*(signed char *)((t4 + 0x2))) == 2) && (t0 = *(signed char *)((t4 + 0x2D9)), t0 == 0)) {
+                if (((*(signed char *)((t4 + 0x2))) == 2) &&
+                    (t0 = *(signed char *)((t4 + 0x2D9)), t0 == 0)) {
                     t2 = a4;
-                    t5 = FUN_0c026200(t2, t4);
+                    t5 = hit_get_object_contact_side(t2, t4);
                     if ((signed char)t5 == 3) {
                         u0 = ((((struct o20_float *)(t4))->v));
                         t5 = 0x4;
-                        u1 = (*(float *)((((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) + 0x0)));
+                        u1 = (*(float *)((
+                            ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) +
+                            0x0)));
                         u0 = (u0 + u1);
                         (((struct o20_float *)(t4))->v) = u0;
                         u0 = ((((struct o28_float *)(t4))->v));
-                        t5 = (t5 + ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
+                        t5 = (t5 +
+                              ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
                         u1 = (*(float *)((t5 + 0x0)));
                         u0 = (u0 + u1);
                         (((struct o28_float *)(t4))->v) = u0;
@@ -99,15 +122,18 @@ int stage_type11_update(int a4, int a5, int a6, int a7)
                 u4 = u2;
             } else {
                 t2 = a4;
-                t7 = FUN_0c026200(t2, t4);
+                t7 = hit_get_object_contact_side(t2, t4);
                 if ((signed char)t7 == 3) {
                     u0 = ((((struct o20_float *)(t4))->v));
                     t5 = 0x4;
-                    u1 = (*(float *)((((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) + 0x0)));
+                    u1 = (*(float *)((
+                        ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) +
+                        0x0)));
                     u0 = (u0 + u1);
                     (((struct o20_float *)(t4))->v) = u0;
                     u0 = ((((struct o28_float *)(t4))->v));
-                    t5 = (t5 + ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
+                    t5 =
+                        (t5 + ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
                     u1 = (*(float *)((t5 + 0x0)));
                     u0 = (u0 + u1);
                     (((struct o28_float *)(t4))->v) = u0;
@@ -126,17 +152,21 @@ int stage_type11_update(int a4, int a5, int a6, int a7)
             t6 = t5;
             u4 = u0;
             u5 = u1;
-            if (((*(signed char *)((t4 + 0x2))) == 2) && (t1 = *(signed char *)((t4 + 0x2D9)), t1 == 0)) {
+            if (((*(signed char *)((t4 + 0x2))) == 2) &&
+                (t1 = *(signed char *)((t4 + 0x2D9)), t1 == 0)) {
                 t2 = a4;
-                t8 = FUN_0c026200(t2, t4);
+                t8 = hit_get_object_contact_side(t2, t4);
                 if ((signed char)t8 == 3) {
                     u0 = ((((struct o20_float *)(t4))->v));
                     t5 = 0x4;
-                    u1 = (*(float *)((((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) + 0x0)));
+                    u1 = (*(float *)((
+                        ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138) +
+                        0x0)));
                     u0 = (u0 + u1);
                     (((struct o20_float *)(t4))->v) = u0;
                     u0 = ((((struct o28_float *)(t4))->v));
-                    t5 = (t5 + ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
+                    t5 =
+                        (t5 + ((((*(signed char *)(((0x30E + a4) + 0x0))) << 2) << 1) + 0xC33A138));
                     u1 = (*(float *)((t5 + 0x0)));
                     u0 = (u0 + u1);
                     (((struct o28_float *)(t4))->v) = u0;

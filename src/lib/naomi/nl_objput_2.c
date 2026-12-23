@@ -8,7 +8,7 @@ int nlMultiMatrixRevOrder8(int);
 int nlPopMatrix(int);
 int nlPushMatrix(int);
 
-int FUN_0c0dcf10(int a4)
+int nl_model_is_visible(int a4)
 {
     int stk[4];
     register float u0;
@@ -55,7 +55,7 @@ int FUN_0c0dcf10(int a4)
     return 0x0;
 }
 
-int FUN_0c0dcfb0(int a4)
+int nl_model_is_visible_near_far(int a4)
 {
     int stk[4];
     register float u0;

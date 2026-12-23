@@ -4,33 +4,35 @@
 extern char g_res_csel_ksel[];
 extern char g_res_csel_ssel[];
 int obj_destroy(int);
-int FUN_0c0623a6(int, int, int);
-struct V3 { float x, y, z; };
+int obj_part_set_model_with_pose(int, int, int);
+struct V3 {
+    float x, y, z;
+};
 struct Child {
-    char on;                /* 0x00 */
+    char on; /* 0x00 */
     char pad1;
-    unsigned short flags;   /* 0x02 */
-    struct V3 pos;          /* 0x04 */
-    int field_10;                  /* 0x10 */
+    unsigned short flags; /* 0x02 */
+    struct V3 pos; /* 0x04 */
+    int rot_x; /* 0x10 */
     char pad14[0x20 - 0x14];
-    float scale;            /* 0x20 */
+    float scale; /* 0x20 */
 };
 struct Obj {
     char pad0[1];
-    char field_1;                /* 0x01 */
+    char visible; /* 0x01 */
     char pad2[3];
-    char field_5;                /* 0x05 */
-    unsigned short flags;   /* 0x06 */
-    signed char state;      /* 0x08 */
-    char field_9;                /* 0x09 */
+    char prio; /* 0x05 */
+    unsigned short flags; /* 0x06 */
+    signed char state; /* 0x08 */
+    char sub_state; /* 0x09 */
     char pad_a[0x1C - 0xA];
-    struct Obj *owner;      /* 0x1C */
+    struct Obj *owner; /* 0x1C */
     char pad20[4];
-    float field_24;              /* 0x24 */
+    float pos_y; /* 0x24 */
     char pad28[4];
-    int field_2c;                /* 0x2C */
+    int rot_x; /* 0x2C */
     char pad30[0x2E0 - 0x30];
-    struct Child *kid;        /* 0x2E0 */
+    struct Child *kid; /* 0x2E0 */
 };
 struct hud_part {
     char flag;
@@ -64,17 +66,17 @@ void menu_ui_task_27(struct Obj *obj)
     switch (obj->state) {
     case 0:
         obj->state = obj->state + 1;
-        obj->field_9 = 0;
-        obj->field_1 = 1;
+        obj->sub_state = 0;
+        obj->visible = 1;
         obj->flags = 0x1F;
-        obj->field_5 = 25;
-        FUN_0c0623a6((int)obj->kid, ((int)g_res_csel_ssel), 0x22);
+        obj->prio = 25;
+        obj_part_set_model_with_pose((int)obj->kid, ((int)g_res_csel_ssel), 0x22);
         obj->kid->on = 1;
         obj->kid->flags = 0x1F;
         obj->kid->scale = 0.0f;
-        obj->field_24 = 90.0f;
-        obj->field_2c = 0x5B0;
-        obj->kid->field_10 = 0;
+        obj->pos_y = 90.0f;
+        obj->rot_x = 0x5B0;
+        obj->kid->rot_x = 0;
         break;
     case 1:
         if (obj->owner->state == 2) {

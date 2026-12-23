@@ -1,14 +1,16 @@
 /* actor objects: reset/update routines sharing the entity header (counter byte 8, rotation 44..52, velocity 56..64); exact class not identified (0c05e20c-0c05ec26) */
 
-int FUN_0c05e9d2(int a4, int a5, int a6, int a7);
-typedef struct { int x, y, z; } vec3i;
+int item_gun_tick_thrown(int a4, int a5, int a6, int a7);
+typedef struct {
+    int x, y, z;
+} vec3i;
 typedef struct {
     char pad0[8];
     char counter;
     char pad1[35];
-    int field_44;
+    int rot_x;
     int pad2;
-    int field_52;
+    int rot_z;
     vec3i vec_56;
     vec3i vec_68;
     char pad3[158];
@@ -18,26 +20,71 @@ typedef struct {
     char flag_262;
     char flag_263;
 } effect_obj;
-struct o71CC_uint { char p[0x71CC]; unsigned int v; };
-int FUN_0c05e424(int);
-int FUN_0c05e4e8(void);
-int FUN_0c05e59e(int);
+struct o71CC_uint {
+    char p[0x71CC];
+    unsigned int v;
+};
+int item_gun_held_init(int);
+int item_gun_held_noop(void);
+int item_gun_firing_step(int);
 int snd_play_side_se(int, int);
 int obj_set_mode_owner(int, int, int);
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o24_float { char p[0x24]; float v; };
-struct o274_float { char p[0x274]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o274_float {
+    char p[0x274];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
 float math_cos_angle16(int);
 float math_sin_angle16(int);
 int math_vec3_accumulate(int, int);
@@ -45,7 +92,7 @@ int _quick_odd_mvn(int);
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
 
-int FUN_0c05e564(int a4);
+int item_gun_firing_init(int a4);
 
 static void path(char *m, int t)
 {
@@ -63,19 +110,19 @@ static void path(char *m, int t)
     I(m, 16) = (int)((ang[0] + f * ((ang[1] - ang[0]) / 4.0f)) * 65536.0f / 360.0f + 0.5f) & 0xFFFF;
 }
 
-void FUN_0c05e20c(effect_obj *effect)
+void item_gun_free_init(effect_obj *effect)
 {
     effect->counter = effect->counter + 1;
     effect->half_238 = 0;
-    effect->field_44 = 0;
-    effect->field_52 = 0;
+    effect->rot_x = 0;
+    effect->rot_z = 0;
     effect->vec_56 = *(vec3i *)0x0c336440;
     effect->vec_68 = *(vec3i *)0x0c336458;
     effect->flag_261 = 1;
     effect->flag_263 = 0;
 }
 
-int FUN_0c05e3b8(int a4)
+int item_gun_tick_held(int a4)
 {
     register int t1;
     register int t6;
@@ -89,16 +136,16 @@ int FUN_0c05e3b8(int a4)
     if (t6 != 0) {
         if (t6 != 1) {
         } else {
-            FUN_0c05e4e8();
+            item_gun_held_noop();
         }
     } else {
-        FUN_0c05e424(a4);
+        item_gun_held_init(a4);
     }
     (((struct o71CC_uint *)(t1))->v) = a4;
     return 0x71CC;
 }
 
-int FUN_0c05e4ec(int a4)
+int item_gun_tick_firing(int a4)
 {
     register int t0;
     register int t4;
@@ -111,16 +158,16 @@ int FUN_0c05e4ec(int a4)
     if (t4 != 0) {
         if (t4 != 1) {
         } else {
-            FUN_0c05e59e(a4);
+            item_gun_firing_step(a4);
         }
     } else {
-        FUN_0c05e564(a4);
+        item_gun_firing_init(a4);
     }
     (((struct o71CC_uint *)(t0))->v) = a4;
     return 0x71CC;
 }
 
-int FUN_0c05e564(int a4)
+int item_gun_firing_init(int a4)
 {
     register int t1;
     register int t2;
@@ -143,4 +190,3 @@ int FUN_0c05e564(int a4)
     }
     return snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x31);
 }
-

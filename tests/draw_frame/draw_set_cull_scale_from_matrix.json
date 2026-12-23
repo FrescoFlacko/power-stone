@@ -1,0 +1,41 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 1 new instructions from 0C02CBAA",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "3F800000"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 1 new instructions from 0C02CBB8",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "fr0": "3F800000"
+    }
+   ]
+  }
+ ]
+}

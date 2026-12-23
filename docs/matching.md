@@ -8,11 +8,11 @@ repeat the experiments. Everything here was verified against the original `1ST_R
 
 | Tier | Where | Proof | Counted as |
 |---|---|---|---|
-| **Matching** (byte-identical) | `src/m_<start>[_<name>].c`, first line `/* @unit <start>-<end> [options] */` | built into the executable by `build.sh`; the whole image must stay byte-identical | done, and part of the build |
+| **Matching** (byte-identical) | `src/<game|lib>/<folder>/<name>.c`, first line `/* @unit <start>-<end> [options] */` | built into the executable by `build.sh`; the whole image must stay byte-identical | done, and part of the build |
 | **Equivalent** (fuzzy: same behaviour) | `src/gen_*.c` (written by `tools/5-generated/gen_equiv`) | `tools/equiv.py` runs the original bytes and the compiled C side by side on the cases in `tests/` | done, not built |
 
 Unit files are named by their start address, plus the source-file name from `docs/sourcetree.csv` where one is
-known (`m_0c0f2fec_vmsapi.c`, `m_0c105c04_adx_rnas.c`).
+known (`m_0c0f2fec_vmsapi.c`, `adx_rnas.c`).
 
 ## Toolchain
 

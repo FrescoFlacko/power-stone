@@ -1,24 +1,69 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bcc64-0c0bce68) */
 
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int);
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct oEC_short { char p[0xEC]; short v; };
-int FUN_0c0555dc(void);
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 
 int fx_spawn_18(int a4, int a5)
@@ -41,7 +86,12 @@ int fx_spawn_18(int a4, int a5)
         *(unsigned short *)((t0 + 0x6)) = 0x43F;
         *(unsigned char *)((t0 + 0x5)) = 0x19;
         *(unsigned int *)((t0 + 0x10)) = 0xC0BCD5A;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
         (((struct o40_float *)(t0))->v) = 0.0f;
         (((struct o3C_float *)(t0))->v) = 0.0f;
         (((struct o38_float *)(t0))->v) = 0.0f;
@@ -54,7 +104,8 @@ int fx_spawn_18(int a4, int a5)
         t28 = t3;
         if (t3 == 0) {
             t4 = *(signed char *)((a4 + 0x3));
-            obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t4 << 1) + t4) << 2) << 1) + 0xC6002D0), 0x1);
+            obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                               ((signed char)((((t4 << 1) + t4) << 2) << 1) + 0xC6002D0), 0x1);
             *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x0;
             *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x41F;
             (((struct o40_float *)(((((struct o2E0_int *)(t0))->v))))->v) = 1.0f;
@@ -79,7 +130,7 @@ int fx_update_18(int a4)
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 == 1) {
         *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
     }
@@ -94,7 +145,8 @@ int fx_update_18(int a4)
                 if (t0 != 2) {
                 } else {
                     t0 = (((struct oEC_short *)(a4))->v);
-                    (((struct o40_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((float)t0 / 10.0f);
+                    (((struct o40_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                        ((float)t0 / 10.0f);
                     if (!(((float)t0 / 10.0f) > 0.0f)) {
                         *(unsigned char *)((a4 + 0x8)) = 0xA;
                     }
@@ -104,11 +156,14 @@ int fx_update_18(int a4)
                 t0 = t1;
             } else {
                 t1 = (((struct o2E0_int *)(a4))->v);
-                (((struct o1C_float *)(t1))->v) = (((((struct o1C_float *)(t1))->v)) + 0.0699999928f);
+                (((struct o1C_float *)(t1))->v) =
+                    (((((struct o1C_float *)(t1))->v)) + 0.0699999928f);
                 t1 = (((struct o2E0_int *)(a4))->v);
-                (((struct o20_float *)(t1))->v) = (((((struct o20_float *)(t1))->v)) + 0.0699999928f);
+                (((struct o20_float *)(t1))->v) =
+                    (((((struct o20_float *)(t1))->v)) + 0.0699999928f);
                 t1 = (((struct o2E0_int *)(a4))->v);
-                (((struct o24_float *)(t1))->v) = (((((struct o24_float *)(t1))->v)) + 0.0699999928f);
+                (((struct o24_float *)(t1))->v) =
+                    (((((struct o24_float *)(t1))->v)) + 0.0699999928f);
                 t1 = (((struct oEC_short *)(a4))->v);
                 (((struct oEC_ushort *)(a4))->v) = (t1 - 1);
                 t2 = 0xEC;

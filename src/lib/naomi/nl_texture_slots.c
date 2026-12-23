@@ -1,8 +1,8 @@
 /* texture slot helpers (0c0ead50-0c0eafb0) */
 
-struct slot_rec { short idx; signed char field_02; unsigned char count; short timer; short field_06; };
+struct slot_rec { short idx; signed char tag; unsigned char count; short timer; short next; };
 extern struct slot_rec *g_w638;
-int FUN_0c0eb0c0(int, int, int);
+int nl_palette_store_entries(int, int, int);
 
 void res_texture_slot_tick_release(int slot_idx)
 {
@@ -17,9 +17,9 @@ void res_texture_slot_tick_release(int slot_idx)
     }
     remaining = slot->count;
     bit_idx = slot->idx;
-    slot->field_06 = -1;
+    slot->next = -1;
     slot->idx = -1;
-    slot->field_02 = -1;
+    slot->tag = -1;
     slot->timer = 0;
     mask = 1 << (bit_idx & 15);
     bits = (short *)0xC7FD480 + (bit_idx >> 4);
@@ -33,7 +33,7 @@ void res_texture_slot_tick_release(int slot_idx)
     }
 }
 
-int FUN_0c0eadd0(int a4, int a5)
+int nl_palette_upload(int a4, int a5)
 {
     register int t1;
     register int t2;
@@ -41,12 +41,12 @@ int FUN_0c0eadd0(int a4, int a5)
     t1 = *(int *)0xC7FD638;
     t2 = *(short *)(((t1 + ((a4 << 2) << 1)) + 0x4));
     if (t2 != 0) {
-        return FUN_0c0eb0c0((((*(short *)(((t1 + ((a4 << 2) << 1)) + 0x0))) << 2) << 2), a5, (((unsigned char)(*(signed char *)(((t1 + ((a4 << 2) << 1)) + 0x3))) << 2) << 2));
+        return nl_palette_store_entries((((*(short *)(((t1 + ((a4 << 2) << 1)) + 0x0))) << 2) << 2), a5, (((unsigned char)(*(signed char *)(((t1 + ((a4 << 2) << 1)) + 0x3))) << 2) << 2));
     }
     return t2;
 }
 
-int FUN_0c0eae20(int a4, int a5)
+int nl_palette_find_free_blocks(int a4, int a5)
 {
     int stk[2];
     register int t0;
@@ -134,7 +134,7 @@ int FUN_0c0eae20(int a4, int a5)
     return t29;
 }
 
-void FUN_0c0eaef0(int a4, int a5)
+void nl_palette_mark_blocks_used(int a4, int a5)
 {
     register int t1;
     register int t2;

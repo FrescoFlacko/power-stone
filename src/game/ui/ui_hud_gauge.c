@@ -4,17 +4,17 @@
    falls away. Each bar glints now and then. */
 #include "game/ui/ui.h"
 
-#define KO_FLASH_FRAMES ((signed char *)0x0C3211E8)    /* 4 frames, by the frame counter */
+#define KO_FLASH_FRAMES ((signed char *)0x0C3211E8) /* 4 frames, by the frame counter */
 #define GAUGE_BAR 48
 
 extern int g_frame_counter;
 
 /* a mark flashing by fighter `slot`'s gauge while its _71ED is clear */
-void FUN_0c02f328(char slot)
+void ui_draw_mash_prompt(char slot)
 {
     UiSprite s;
 
-    if (FIGHTER(slot)->_71ED != 0)
+    if (FIGHTER(slot)->cpu_controlled != 0)
         return;
     s.x = 32.0f + (float)slot * 512.0f;
     s.y = 208.0f;
@@ -24,18 +24,20 @@ void FUN_0c02f328(char slot)
     s.alpha = 1.0f;
     s.scale_y = 1.0f;
     s.scale_x = 1.0f;
-    ui_sprite_queue_add(&s, g_res_cockpit, 8, KO_FLASH_FRAMES[(g_frame_counter & 0xE) >> 2], slot, 0);
+    ui_sprite_queue_add(&s, g_res_cockpit, 8, KO_FLASH_FRAMES[(g_frame_counter & 0xE) >> 2], slot,
+                        0);
 }
 
 /* a chip is done; a whole bar's chip takes the bar off the gauge and leaves a shard in its place */
-void FUN_0c02f3a6(HudChip *c, HudGauge *g)
+void ui_gauge_break_segment(HudChip *c, HudGauge *g)
 {
     HudShard *sh;
 
     c->active = 0;
     if (c->y == 80.0f) {
         g->segments--;
-        sh = (HudShard *)((char *)g_hud_state.shard + (short)(g->slot * 240) + (unsigned char)(g->segments * 48));
+        sh = (HudShard *)((char *)g_hud_state.shard + (short)(g->slot * 240) +
+                          (unsigned char)(g->segments * 48));
         sh->on = 1;
         sh->side = g->slot;
         sh->step = 0;
@@ -60,7 +62,9 @@ void ui_update_gauge(HudGauge *g)
         if (FIGHTER(g->slot)->hp_ref > 0) {
             g->segments = (FIGHTER(g->slot)->hp_ref - 1) / GAUGE_BAR + 1;
             for (i = 0; i < g->segments; i++)
-                ((HudShard *)((char *)g_hud_state.shard + (short)(g->slot * 240) + (unsigned char)(i * 48)))->on = 0;
+                ((HudShard *)((char *)g_hud_state.shard + (short)(g->slot * 240) +
+                              (unsigned char)(i * 48)))
+                    ->on = 0;
         } else {
             g->segments = 1;
             ((HudShard *)((char *)g_hud_state.shard + (short)(g->slot * 240)))->on = 0;
@@ -69,7 +73,7 @@ void ui_update_gauge(HudGauge *g)
 
     lost = g->hp_ref - FIGHTER(g->slot)->hp_ref;
     if (lost > 0) {
-        rest = FIGHTER(g->slot)->hp_ref;        /* what is left in its last bar */
+        rest = FIGHTER(g->slot)->hp_ref; /* what is left in its last bar */
         bars = 0;
         while (rest > GAUGE_BAR) {
             rest -= GAUGE_BAR;
@@ -80,7 +84,7 @@ void ui_update_gauge(HudGauge *g)
             c = &g->chip[g->next_chip];
             g->next_chip = (g->next_chip + 1) & 7;
             if (c->active != 0)
-                FUN_0c02f3a6(c, g);
+                ui_gauge_break_segment(c, g);
             c->active = 1;
             *(short *)&c->alpha = 0;
             c->timer = 60;
@@ -129,7 +133,7 @@ void ui_update_gauge(HudGauge *g)
         if (GAME_PAUSED != 0)
             c->timer++;
         if (--c->timer == 0)
-            FUN_0c02f3a6(c, g);
+            ui_gauge_break_segment(c, g);
     }
 }
 
@@ -142,7 +146,8 @@ void ui_update_gauge_shards(void)
 
     for (i = 0; i < 2; i++) {
         for (k = 0; k < 5; k++) {
-            sh = (HudShard *)((char *)g_hud_state.shard + (short)(i * 240) + (unsigned char)(k * 48));
+            sh = (HudShard *)((char *)g_hud_state.shard + (short)(i * 240) +
+                              (unsigned char)(k * 48));
             f = FIGHTER(i);
             if (sh->on == 0)
                 continue;

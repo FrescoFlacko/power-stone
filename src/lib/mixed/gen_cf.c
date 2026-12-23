@@ -45,31 +45,31 @@ struct oE_uchar { char p[0xE]; unsigned char v; };
 struct oEC_short { char p[0xEC]; short v; };
 struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oF_uchar { char p[0xF]; unsigned char v; };
-int FUN_0c010134(void);
-int FUN_0c010138(void);
-int FUN_0c0158e4(void);
-int FUN_0c01d31a(void);
-int FUN_0c01d7ee(void);
-int FUN_0c054114(void);
-int FUN_0c05414e(void);
-int FUN_0c05590c(int);
-int FUN_0c0a2f66(int);
-int FUN_0c0a3308(int);
+int testmode_entry_2_noop_stub(void);
+int testmode_entry_3_noop_stub(void);
+int eyecatch_reset(void);
+int continue_menu_reset(void);
+int continue_menu_update(void);
+int game_is_all_stages_cleared(void);
+int game_clear_round_objects(void);
+int save_record_character_clear(int);
+int snd_stop_port(int);
+int res_load_ending_sound_banks(int);
 int snd_play_se_indexed(int);
-int FUN_0c0a3fce(int);
-int FUN_0c0a4030(int);
-int FUN_0c0a4070(int, int);
-int FUN_0c0a40b0(int);
-int FUN_0c0a40e4(int);
-int FUN_0c0a413a(int);
-int FUN_0c0a416c(int);
-int FUN_0c0a502e(void);
-int FUN_0c0ad254(int);
-int FUN_0c0ad7a4(int);
-int FUN_0c0cd0de(int, int, int, int);
-int FUN_0c0ce404(int, int, int, int);
-int FUN_0c0d48ea(int);
-int FUN_0c0d51d2(int);
+int snd_play_test_inst(int);
+int snd_play_test_common_se(int);
+int snd_play_test_player_voice(int, int);
+int snd_play_test_select_se(int);
+int snd_play_test_stage_se(int);
+int snd_play_test_henshin_se(int);
+int snd_play_test_ending_se(int);
+int menu_go_to_stage_select(void);
+int stage_type01_is_on_volume(int);
+int stage_type01_check_blocked(int);
+int testmode_main_menu(int, int, int, int);
+int testmode_draw_string_list(int, int, int, int);
+int game_play_request_exit(int);
+int game_play_state_07_start_body(int);
 int math_vec3_accumulate(int, int);
 extern float _builtin_sqrtf(float);
 int bgm_play_win(void);
@@ -80,10 +80,10 @@ int dbg_print_at(int, float, float);
 int dbgedit_update(float, float, float, float, float, float);
 int dbgmotion_update(void);
 int ending_mode_frame(int, int, int, int);
-int fx_spawn_0488b8(int, int, int, int);
-int fx_spawn_056e2c(void);
-int fx_spawn_0577ca(void);
-int fx_spawn_057ab6(void);
+int fx_spawn_bgm_volume_fader(int, int, int, int);
+int fx_spawn_banner_draw(void);
+int fx_spawn_banner_victory(void);
+int fx_spawn_banner_perfect(void);
 int game_poll_start_button(void);
 int game_poll_start_button_pl(int);
 int math_atan_angle16(float);
@@ -110,44 +110,44 @@ int testmode_check_exit_combo(void);
 int testmode_draw_text_table(int, int);
 int testmode_draw_title_and_footer(int);
 int testmode_move_cursor(int, int, int, int);
-int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7);
-int FUN_0c05436c(void);
-int FUN_0c054760(int a4, int a5, int a6, int a7);
-int FUN_0c05426a(void);
+int testmode_sound_screen(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7);
+int game_mode5_win_pose(void);
+int game_flow_select_next(int a4, int a5, int a6, int a7);
+int game_mode5_draw_result(void);
 int game_flow_start_ending(int a4);
-int FUN_0c0cd1ea(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9);
-int FUN_0c0a5506(void);
-int FUN_0c0cd028(int a4, int a5, int a6, int a7);
-int FUN_0c0adaa6(int a4);
-int FUN_0c0ae3ec(int a4);
-int FUN_0c0548e4(void);
-int FUN_0c0ae682(int a4);
-int FUN_0c077824(int a4);
-int FUN_0c0adf60(int a4);
-int FUN_0c0ad91c(int a4);
-int FUN_0c0adc60(int a4);
-int FUN_0c0ad2f2(int a4);
-int FUN_0c054886(void);
-int FUN_0c0df2e0(float f4);
-int FUN_0c0546c6(void);
-int FUN_0c0adcf4(int a4);
-int FUN_0c054ab8(void);
-int FUN_0c0ae224(int a4);
-int FUN_0c077db2(int a4, int a5, int a6, int a7);
-int FUN_0c0ad744(int a4, int a5, int a6, int a7);
-int FUN_0c054870(void);
-int FUN_0c0adce2(int a4);
-int FUN_0c0546b6(void);
-int FUN_0c054af6(void);
-int FUN_0c0ae4b2(int a4);
-int FUN_0c0add38(int a4);
-int FUN_0c0ae3e4(int a4);
-int FUN_0c0ae488(int a4);
-int FUN_0c097e76(int a4);
-void FUN_0c0ae258(void);
-int FUN_0c0d51d0(void);
+int testmode_game_check_menu(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9);
+int menu_stage_select_confirm_step(void);
+int testmode_menu_scene_update(int a4, int a5, int a6, int a7);
+int stage_type01_mode_10_move(int a4);
+int stage_type02_shake_step(int a4);
+int game_flow_to_next_stage(void);
+int stage_type02_dropped_fly(int a4);
+int pl_gunrock_mode04_phase0(int a4);
+int stage_type01_dropped_fall(int a4);
+int stage_type01_mode_12_move(int a4);
+int stage_type01_mode_11_move(int a4);
+int stage_type01_free_fall(int a4);
+int game_flow_to_vs_select(void);
+int math_asin_angle16(float f4);
+int game_mode5_continue_menu_step(void);
+int stage_type01_shake_step(int a4);
+int game_flow_to_boss_event(void);
+int stage_type02_free_init(int a4);
+int pl_gunrock_mode08_09_phase_dispatch(int a4, int a5, int a6, int a7);
+int stage_type01_thrown_dispatch(int a4, int a5, int a6, int a7);
+int game_flow_to_next_round(void);
+int stage_type01_shake_init(int a4);
+int game_mode5_continue_menu_start(void);
+int game_flow_to_end_menu(void);
+int stage_type02_break_init(int a4);
+int stage_type01_shake_end(int a4);
+int stage_type02_shake_init(int a4);
+int stage_type02_shake_end(int a4);
+int pl_boss_state33_step1(int a4);
+void stage_type02_free_noop(void);
+int game_play_state_07_start(void);
 
-int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7)
+int testmode_sound_screen(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7)
 {
     int stk[22];
 
@@ -259,12 +259,12 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     L_C0CD848:;
     *(unsigned short *)((v0_2 + 0x14)) = ((*(short *)((v0_2 + 0x14))) & 0xFF);
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R7) == 0)) goto L_C0CD85E;
-    FUN_0c0a4030((*(short *)((v0_2 + 0x14))));
+    snd_play_test_common_se((*(short *)((v0_2 + 0x14))));
     L_C0CD85E:;
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R11) != 0)) goto L_C0CD86A;
     goto L_C0CD9B2;
     L_C0CD86A:;
-    FUN_0c0a2f66(0x2);
+    snd_stop_port(0x2);
     goto L_C0CD9B2;
     L_C0CD6B6:;
     if ((v0_6 != 4)) goto L_C0CD6BE;
@@ -283,14 +283,14 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     *(unsigned short *)((v0_2 + 0x16)) = ((*(short *)((v0_2 + 0x16))) & 0xFF);
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R7) == 0)) goto L_C0CD8E0;
     if (((*(signed char *)((v0_2 + 0xE))) != 11)) goto L_C0CD8CE;
-    FUN_0c0a416c((*(short *)((v0_2 + 0x16))));
+    snd_play_test_ending_se((*(short *)((v0_2 + 0x16))));
     L_C0CD8E0:;
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R11) == 0)) goto L_C0CD9B2;
-    FUN_0c0a2f66(0x4);
+    snd_stop_port(0x4);
     goto L_C0CD9B2;
     L_C0CD8CE:;
     *(unsigned int *)(((int)stk + 8)) = (v0_2 + 0xE);
-    FUN_0c0a4070((*(short *)(((*(int *)(((int)stk + 8))) + 0x8))), (*(short *)(((v0_2 + 0xE) + 0x0))));
+    snd_play_test_player_voice((*(short *)(((*(int *)(((int)stk + 8))) + 0x8))), (*(short *)(((v0_2 + 0xE) + 0x0))));
     goto L_C0CD8E0;
     L_C0CD6BE:;
     if ((v0_6 != 5)) goto L_C0CD6C6;
@@ -308,10 +308,10 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     L_C0CD92C:;
     *(unsigned short *)((v0_2 + 0x18)) = ((*(short *)((v0_2 + 0x18))) & 0xFF);
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R7) == 0)) goto L_C0CD942;
-    FUN_0c0a40e4((*(short *)((v0_2 + 0x18))));
+    snd_play_test_stage_se((*(short *)((v0_2 + 0x18))));
     L_C0CD942:;
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R11) == 0)) goto L_C0CD9B2;
-    FUN_0c0a2f66(0x6);
+    snd_stop_port(0x6);
     goto L_C0CD9B2;
     L_C0CD6C6:;
     if ((((unsigned short)(*(short *)((v0_0 + 0xC))) & R5) == 0)) goto L_C0CD960;
@@ -328,7 +328,7 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     L_C0CD98E:;
     *(unsigned short *)((v0_2 + 0x1A)) = ((*(short *)((v0_2 + 0x1A))) & 0xFF);
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R7) == 0)) goto L_C0CD9A4;
-    FUN_0c0a413a((*(short *)((v0_2 + 0x1A))));
+    snd_play_test_henshin_se((*(short *)((v0_2 + 0x1A))));
     L_C0CD9A4:;
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R11) == 0)) goto L_C0CD9B2;
     L_C0CD9AC:;
@@ -351,7 +351,7 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     v0_4 = *(short *)((v0_4 + 0xC));
     v0_6 = ((unsigned short)v0_4);
     if ((((unsigned short)v0_4 & R7) == 0)) goto L_C0CD7E2;
-    FUN_0c0a40b0((*(short *)((v0_2 + 0x12))));
+    snd_play_test_select_se((*(short *)((v0_2 + 0x12))));
     goto L_C0CD9B2;
     L_C0CD7E2:;
     if (((v0_6 & R11) != 0)) goto L_C0CD7EA;
@@ -373,7 +373,7 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     L_C0CD766:;
     *(unsigned short *)((v0_2 + 0x10)) = ((*(short *)((v0_2 + 0x10))) & 0xFF);
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R7) == 0)) goto L_C0CD77C;
-    FUN_0c0a3fce((*(short *)((v0_2 + 0x10))));
+    snd_play_test_inst((*(short *)((v0_2 + 0x10))));
     L_C0CD77C:;
     if ((((unsigned short)(*(short *)((v0_4 + 0xC))) & R11) == 0)) goto L_C0CD788;
     goto L_C0CD9AC;
@@ -396,7 +396,7 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     goto L_C0CD9B2;
     L_C0CD70A:;
     if (((*(signed char *)((v0_2 + 0xE))) != 11)) goto L_C0CD71A;
-    FUN_0c0a3308(0x0);
+    res_load_ending_sound_banks(0x0);
     goto L_C0CD9B2;
     L_C0CD71A:;
     v0_4 = *(short *)((v0_2 + 0xE));
@@ -417,7 +417,7 @@ int FUN_0c0cd58e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     goto L_C0CD650;
 }
 
-int FUN_0c05436c(void)
+int game_mode5_win_pose(void)
 {
     int stk[8];
     register int t0;
@@ -455,7 +455,7 @@ int FUN_0c05436c(void)
     if (t0 != 0) {
         if (t0 == 1) {
             if ((*(signed char *)0xC7F301C) == 0) {
-                t2 = FUN_0c054114();
+                t2 = game_is_all_stages_cleared();
                 if ((t2 == 0) && ((t3 = (((struct o8_short *)0xC7F302E)->v), (int)t3 <= (int)0x3C) && (t4 = *(signed char *)0xC7F3071, t4 != 0))) {
                     *(unsigned char *)0xC7F306E = 0x0;
                 }
@@ -465,7 +465,7 @@ int FUN_0c05436c(void)
             if ((int)(short)(t14 - 1) <= 0) {
                 if ((*(signed char *)0xC7F3054) != 0) {
                     (((struct o8_ushort *)0xC7F302E)->v) = 0x1E;
-                    fx_spawn_0488b8(0x0, 0x0, 0x1E, 0x0);
+                    fx_spawn_bgm_volume_fader(0x0, 0x0, 0x1E, 0x0);
                     t19 = *(signed char *)0xC7F302F;
                     (((struct o1_uchar *)0xC7F302E)->v) = (t19 + 0x1);
                     t20 = (t19 + 0x1);
@@ -501,7 +501,7 @@ int FUN_0c05436c(void)
     }
     (((struct o1_uchar *)0xC7F302E)->v) = ((*(signed char *)0xC7F302F) + 0x1);
     (((struct o8_ushort *)0xC7F302E)->v) = 0xF0;
-    FUN_0c05414e();
+    game_clear_round_objects();
     if ((*(signed char *)0xC7F3054) != 0) {
         bgm_stop_streams();
         bgm_play_win();
@@ -536,13 +536,13 @@ int FUN_0c05436c(void)
     pl_change_state(((unsigned short)((unsigned short)(signed char)((-(*(signed char *)0xC7F304F)) + 0x1) * (unsigned short)0x72D0) + 0xC7E40C4), 0x8, 0x0, 0x0);
     if ((*(signed char *)0xC7F302E) == 2) {
         snd_play_se_indexed(0x19);
-        fx_spawn_057ab6();
+        fx_spawn_banner_perfect();
     } else {
         snd_play_se_indexed(0x18);
-        fx_spawn_0577ca();
+        fx_spawn_banner_victory();
     }
     if ((*(signed char *)0xC7F301C) == 0) {
-        t84 = FUN_0c054114();
+        t84 = game_is_all_stages_cleared();
         if ((t84 == 0) && ((t85 = (((struct o8_short *)0xC7F302E)->v), (int)t85 <= (int)0x3C) && (t86 = *(signed char *)0xC7F3071, t86 != 0))) {
             *(unsigned char *)0xC7F306E = 0x0;
         }
@@ -552,7 +552,7 @@ int FUN_0c05436c(void)
     if ((int)(short)(t95 - 1) <= 0) {
         if ((*(signed char *)0xC7F3054) != 0) {
             (((struct o8_ushort *)0xC7F302E)->v) = 0x1E;
-            fx_spawn_0488b8(0x0, 0x0, 0x1E, 0x0);
+            fx_spawn_bgm_volume_fader(0x0, 0x0, 0x1E, 0x0);
             t100 = *(signed char *)0xC7F302F;
             (((struct o1_uchar *)0xC7F302E)->v) = (t100 + 0x1);
             t101 = (t100 + 0x1);
@@ -572,7 +572,7 @@ int FUN_0c05436c(void)
     return game_poll_start_button();
 }
 
-int FUN_0c054760(int a4, int a5, int a6, int a7)
+int game_flow_select_next(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -586,7 +586,7 @@ int FUN_0c054760(int a4, int a5, int a6, int a7)
             t0 = 0x5;
         } else {
             if (((*(signed char *)0xC7F3054) & 0xF) != 0) {
-                FUN_0c0a2f66(0x4);
+                snd_stop_port(0x4);
             }
             t1 = *(signed char *)0xC7F3054;
             t2 = *(signed char *)0xC7F301C;
@@ -691,7 +691,7 @@ int FUN_0c054760(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c05426a(void)
+int game_mode5_draw_result(void)
 {
     int stk[3];
     register int t0;
@@ -722,7 +722,7 @@ int FUN_0c05426a(void)
             return 0x0;
         }
         if ((*(signed char *)0xC7F301C) == 0) {
-            t5 = FUN_0c054114();
+            t5 = game_is_all_stages_cleared();
             if ((t5 == 0) && ((t6 = (((struct o8_short *)0xC7F302E)->v), (int)t6 <= (int)0x3C) && (t7 = *(signed char *)0xC7F3071, t7 != 0))) {
                 *(unsigned char *)0xC7F306E = 0x0;
             }
@@ -746,11 +746,11 @@ int FUN_0c05426a(void)
     }
     (((struct o1_uchar *)0xC7F302E)->v) = ((*(signed char *)0xC7F302F) + 0x1);
     (((struct o8_ushort *)0xC7F302E)->v) = 0xF0;
-    fx_spawn_056e2c();
+    fx_spawn_banner_draw();
     pl_change_state(0xC7E40C4, 0x15, 0x3, 0x0);
     pl_change_state(0xC7EB394, 0x15, 0x3, 0x0);
     if ((*(signed char *)0xC7F301C) == 0) {
-        t27 = FUN_0c054114();
+        t27 = game_is_all_stages_cleared();
         if ((t27 == 0) && ((t28 = (((struct o8_short *)0xC7F302E)->v), (int)t28 <= (int)0x3C) && (t29 = *(signed char *)0xC7F3071, t29 != 0))) {
             *(unsigned char *)0xC7F306E = 0x0;
         }
@@ -795,7 +795,7 @@ int game_flow_start_ending(int a4)
                     if ((unsigned char)(*(signed char *)0xC7F3071) == 1) {
                         t0 = 0x0;
                     }
-                    FUN_0c05590c((*(signed char *)(((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C7))));
+                    save_record_character_clear((*(signed char *)(((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C7))));
                 }
                 (((struct o0_uchar *)0xC7F306E)->v) = 0x1;
                 *(unsigned char *)0xC7F2EE4 = 0x8;
@@ -829,7 +829,7 @@ int game_flow_start_ending(int a4)
         (((struct o3_uchar *)0xC7F302C)->v) = ((*(signed char *)0xC7F302F) + 0x1);
         (((struct o10_ushort *)0xC7F302C)->v) = 0x1F;
         (((struct o14_uchar *)0xC7F306E)->v) = 0x1;
-        FUN_0c0158e4();
+        eyecatch_reset();
         t0 = (((struct o10_short *)0xC7F302C)->v);
         (((struct o10_ushort *)0xC7F302C)->v) = (t0 - 1);
         t2 = (short)(t0 - 1);
@@ -843,7 +843,7 @@ int game_flow_start_ending(int a4)
     return t1;
 }
 
-int FUN_0c0cd1ea(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9)
+int testmode_game_check_menu(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9)
 {
     register int t0;
     register int t1;
@@ -868,16 +868,16 @@ int FUN_0c0cd1ea(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
                         }
                         return ((int (*)(void))(0xC01565E))();
                     }
-                    return FUN_0c010138();
+                    return testmode_entry_3_noop_stub();
                 }
-                return FUN_0c010134();
+                return testmode_entry_2_noop_stub();
             }
             return dbgedit_update(f4, f5, f6, f7, f8, f9);
         }
         return dbgmotion_update();
     }
     testmode_draw_text_table(0xC33ECEC, 0x1);
-    FUN_0c0ce404(0xA, 0x7, 0x7, 0xC33F178);
+    testmode_draw_string_list(0xA, 0x7, 0x7, 0xC33F178);
     testmode_draw_text_table(0xC33ECF4, 0x2);
     testmode_move_cursor(0x8, 0x7, 0x7, 0x4);
     t0 = *(short *)0xC361BFC;
@@ -891,7 +891,7 @@ int FUN_0c0cd1ea(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     return t1;
 }
 
-int FUN_0c0a5506(void)
+int menu_stage_select_confirm_step(void)
 {
 
     register int R1;
@@ -967,7 +967,7 @@ int FUN_0c0a5506(void)
     goto L_C0A552A;
 }
 
-int FUN_0c0cd028(int a4, int a5, int a6, int a7)
+int testmode_menu_scene_update(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -977,7 +977,7 @@ int FUN_0c0cd028(int a4, int a5, int a6, int a7)
         if ((unsigned char)t0 != 1) {
             return (unsigned char)t0;
         }
-        return FUN_0c0cd0de(0xC7F2EE0, 0xC7F2EE4, a6, a7);
+        return testmode_main_menu(0xC7F2EE0, 0xC7F2EE4, a6, a7);
     }
     *(unsigned char *)0xC7F2EE4 = ((*(signed char *)0xC7F2EE4) + 0x1);
     t0 = *(signed char *)0xC7F31B6;
@@ -1008,10 +1008,10 @@ int FUN_0c0cd028(int a4, int a5, int a6, int a7)
     (((struct oE_uchar *)0xC4948A0)->v) = (*(signed char *)0xC7F2F15);
     (((struct oF_uchar *)0xC4948A0)->v) = (*(signed char *)0xC7F2F16);
     (((struct o10_uchar *)0xC4948A0)->v) = (*(signed char *)0xC7F2F17);
-    return FUN_0c0cd0de(0xC7F2EE0, 0xC4948B0, 0xC4948A0, t1);
+    return testmode_main_menu(0xC7F2EE0, 0xC4948B0, 0xC4948A0, t1);
 }
 
-int FUN_0c0adaa6(int a4)
+int stage_type01_mode_10_move(int a4)
 {
     register int t0;
 
@@ -1021,7 +1021,7 @@ int FUN_0c0adaa6(int a4)
             return obj_set_mode_owner(a4, 0x2, (*(signed char *)((a4 + 0x3))));
         }
     }
-    t0 = FUN_0c0ad7a4(a4);
+    t0 = stage_type01_check_blocked(a4);
     if ((signed char)t0 == 0) {
         if (((((struct o274_float *)(a4))->v)) > 0.0f) {
             (((struct o3C_float *)(a4))->v) = 0.0f;
@@ -1033,7 +1033,7 @@ int FUN_0c0adaa6(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0ae3ec(int a4)
+int stage_type02_shake_step(int a4)
 {
     register int t0;
 
@@ -1051,7 +1051,7 @@ int FUN_0c0ae3ec(int a4)
     return 0xEC;
 }
 
-int FUN_0c0548e4(void)
+int game_flow_to_next_stage(void)
 {
     register int t0;
     register int t1;
@@ -1059,7 +1059,7 @@ int FUN_0c0548e4(void)
     t0 = *(signed char *)0xC7F302F;
     if (t0 != 0) {
         if (t0 != 1) {
-            FUN_0c0a502e();
+            menu_go_to_stage_select();
             (((struct o0_uchar *)0xC7F302C)->v) = 0x0;
             (((struct o1_uchar *)0xC7F302C)->v) = 0x0;
             (((struct o2_uchar *)0xC7F302C)->v) = 0x0;
@@ -1073,7 +1073,7 @@ int FUN_0c0548e4(void)
         (((struct o10_ushort *)0xC7F302C)->v) = 0x1F;
         bgm_stop_streams();
         *(unsigned char *)0xC7F3082 = 0x1;
-        FUN_0c0158e4();
+        eyecatch_reset();
     }
     t0 = (((struct o10_short *)0xC7F302C)->v);
     (((struct o10_ushort *)0xC7F302C)->v) = (t0 - 1);
@@ -1086,7 +1086,7 @@ int FUN_0c0548e4(void)
     return t1;
 }
 
-int FUN_0c0ae682(int a4)
+int stage_type02_dropped_fly(int a4)
 {
     register int t0;
 
@@ -1104,7 +1104,7 @@ int FUN_0c0ae682(int a4)
     return (t0 + 0x222);
 }
 
-int FUN_0c077824(int a4)
+int pl_gunrock_mode04_phase0(int a4)
 {
     register int t0;
     register int t1;
@@ -1134,7 +1134,7 @@ int FUN_0c077824(int a4)
     return t1;
 }
 
-int FUN_0c0adf60(int a4)
+int stage_type01_dropped_fall(int a4)
 {
     register int t0;
     register float u0;
@@ -1158,7 +1158,7 @@ int FUN_0c0adf60(int a4)
     return (t0 + 0x222);
 }
 
-int FUN_0c0ad91c(int a4)
+int stage_type01_mode_12_move(int a4)
 {
     register int t0;
 
@@ -1168,7 +1168,7 @@ int FUN_0c0ad91c(int a4)
             return obj_set_mode_owner(a4, 0x2, (*(signed char *)((a4 + 0x3))));
         }
     }
-    t0 = FUN_0c0ad7a4(a4);
+    t0 = stage_type01_check_blocked(a4);
     if ((signed char)t0 == 0) {
         if (((((struct o274_float *)(a4))->v)) > 0.0f) {
             (((struct o3C_float *)(a4))->v) = 0.0f;
@@ -1180,7 +1180,7 @@ int FUN_0c0ad91c(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0adc60(int a4)
+int stage_type01_mode_11_move(int a4)
 {
     register int t0;
 
@@ -1190,7 +1190,7 @@ int FUN_0c0adc60(int a4)
             return obj_set_mode_owner(a4, 0x2, (*(signed char *)((a4 + 0x3))));
         }
     }
-    t0 = FUN_0c0ad7a4(a4);
+    t0 = stage_type01_check_blocked(a4);
     if ((signed char)t0 == 0) {
         if (((((struct o274_float *)(a4))->v)) > 0.0f) {
             (((struct o3C_float *)(a4))->v) = 0.0f;
@@ -1202,13 +1202,13 @@ int FUN_0c0adc60(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0ad2f2(int a4)
+int stage_type01_free_fall(int a4)
 {
     register int t5;
 
     if (((((struct o274_float *)(a4))->v)) > 0.0f) {
         if ((*(signed char *)((((((struct o308_int *)(a4))->v)) + 0x8))) == 1) {
-            t5 = FUN_0c0ad254(a4);
+            t5 = stage_type01_is_on_volume(a4);
             if ((signed char)t5 != 0) {
                 (((struct o2D9_uchar *)(a4))->v) = (*(signed char *)((((((struct o308_int *)(a4))->v)) + 0x8)));
             }
@@ -1222,7 +1222,7 @@ int FUN_0c0ad2f2(int a4)
     return 0x2D9;
 }
 
-int FUN_0c054886(void)
+int game_flow_to_vs_select(void)
 {
     register int t0;
     register int t1;
@@ -1231,7 +1231,7 @@ int FUN_0c054886(void)
     t0 = *(signed char *)0xC7F302F;
     if (t0 != 0) {
         if (t0 != 1) {
-            FUN_0c0a502e();
+            menu_go_to_stage_select();
             (((struct o0_uchar *)0xC7F302C)->v) = 0x0;
             (((struct o1_uchar *)0xC7F302C)->v) = 0x0;
             (((struct o2_uchar *)0xC7F302C)->v) = 0x0;
@@ -1254,7 +1254,7 @@ int FUN_0c054886(void)
         bgm_stop_streams();
         (((struct o10_ushort *)0xC7F302C)->v) = 0x1F;
         *(unsigned char *)0xC7F3082 = 0x1;
-        FUN_0c0158e4();
+        eyecatch_reset();
         t0 = (((struct o10_short *)0xC7F302C)->v);
         (((struct o10_ushort *)0xC7F302C)->v) = (t0 - 1);
         t2 = (short)(t0 - 1);
@@ -1268,7 +1268,7 @@ int FUN_0c054886(void)
     return t1;
 }
 
-int FUN_0c0df2e0(float f4)
+int math_asin_angle16(float f4)
 {
     register float u0;
     register int t1;
@@ -1287,15 +1287,15 @@ int FUN_0c0df2e0(float f4)
     return t1;
 }
 
-int FUN_0c0546c6(void)
+int game_mode5_continue_menu_step(void)
 {
     register int t0;
 
-    t0 = FUN_0c01d7ee();
+    t0 = continue_menu_update();
     if (t0 != 0) {
         if (t0 != 1) {
             
-            return FUN_0c0d48ea(0x1);
+            return game_play_request_exit(0x1);
         }
         (((struct o0_uchar *)0xC7F306E)->v) = 0x0;
         (((struct o6_uchar *)0xC7F306E)->v) = 0x0;
@@ -1310,7 +1310,7 @@ int FUN_0c0546c6(void)
     return t0;
 }
 
-int FUN_0c0adcf4(int a4)
+int stage_type01_shake_step(int a4)
 {
     register int t0;
     register int t1;
@@ -1333,7 +1333,7 @@ int FUN_0c0adcf4(int a4)
     return t1;
 }
 
-int FUN_0c054ab8(void)
+int game_flow_to_boss_event(void)
 {
     (((struct o0_uchar *)0xC7F302D)->v) = 0x3;
     (((struct o1_uchar *)0xC7F302D)->v) = 0x0;
@@ -1342,7 +1342,7 @@ int FUN_0c054ab8(void)
     return pl_add_gauge_random();
 }
 
-int FUN_0c0ae224(int a4)
+int stage_type02_free_init(int a4)
 {
     *(unsigned char *)((a4 + 0x3)) = 0x2;
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
@@ -1353,7 +1353,7 @@ int FUN_0c0ae224(int a4)
     return 0x107;
 }
 
-int FUN_0c077db2(int a4, int a5, int a6, int a7)
+int pl_gunrock_mode08_09_phase_dispatch(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -1370,7 +1370,7 @@ int FUN_0c077db2(int a4, int a5, int a6, int a7)
     return pl_gunrock_mode08_09_update_v0(a4);
 }
 
-int FUN_0c0ad744(int a4, int a5, int a6, int a7)
+int stage_type01_thrown_dispatch(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -1384,7 +1384,7 @@ int FUN_0c0ad744(int a4, int a5, int a6, int a7)
     return stage_type01_init_thrown_from_owner(a4);
 }
 
-int FUN_0c054870(void)
+int game_flow_to_next_round(void)
 {
     (((struct o0_uchar *)0xC7F302C)->v) = 0x2;
     (((struct o1_uchar *)0xC7F302C)->v) = 0x0;
@@ -1393,7 +1393,7 @@ int FUN_0c054870(void)
     return 0x1F;
 }
 
-int FUN_0c0adce2(int a4)
+int stage_type01_shake_init(int a4)
 {
     register int t0;
 
@@ -1404,14 +1404,14 @@ int FUN_0c0adce2(int a4)
     return (t0 + 0x1);
 }
 
-int FUN_0c0546b6(void)
+int game_mode5_continue_menu_start(void)
 {
     (((struct o0_uchar *)0xC7F302E)->v) = ((*(signed char *)0xC7F302E) + 0x1);
     (((struct o1_uchar *)0xC7F302E)->v) = 0x0;
-    return FUN_0c01d31a();
+    return continue_menu_reset();
 }
 
-int FUN_0c054af6(void)
+int game_flow_to_end_menu(void)
 {
     (((struct o0_uchar *)0xC7F302D)->v) = 0x4;
     (((struct o1_uchar *)0xC7F302D)->v) = 0x0;
@@ -1419,19 +1419,19 @@ int FUN_0c054af6(void)
     return 0x0;
 }
 
-int FUN_0c0ae4b2(int a4)
+int stage_type02_break_init(int a4)
 {
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
     (((struct o107_uchar *)(a4))->v) = 0x1;
     return 0x107;
 }
 
-int FUN_0c0add38(int a4)
+int stage_type01_shake_end(int a4)
 {
     return obj_set_mode_owner(a4, 0x0, 0x2);
 }
 
-int FUN_0c0ae3e4(int a4)
+int stage_type02_shake_init(int a4)
 {
     register int t0;
 
@@ -1440,22 +1440,22 @@ int FUN_0c0ae3e4(int a4)
     return (t0 + 0x1);
 }
 
-int FUN_0c0ae488(int a4)
+int stage_type02_shake_end(int a4)
 {
     return obj_set_mode_owner(a4, 0x0, 0x2);
 }
 
-int FUN_0c097e76(int a4)
+int pl_boss_state33_step1(int a4)
 {
     return pl_end_action_reset(a4);
 }
 
-void FUN_0c0ae258(void)
+void stage_type02_free_noop(void)
 {
     
 }
 
-int FUN_0c0d51d0(void)
+int game_play_state_07_start(void)
 {
-    return FUN_0c0d51d2(0xC7F2EE0);
+    return game_play_state_07_start_body(0xC7F2EE0);
 }

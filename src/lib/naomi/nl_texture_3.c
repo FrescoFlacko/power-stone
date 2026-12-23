@@ -2,20 +2,20 @@
 
 int kmCreateTextureSurface(int, int, int, int);
 int kmLoadTexture(int, int, int, int);
-void FUN_0c0ddd40(int, int);
-struct at_0_int { int field_0; };
-struct at_4_int { char pad[0x4]; int field_4; };
-int FUN_0c0dde30(void);
-int FUN_0c0fca52(int, int);
+void nl_texture_surfaces_init(int, int);
+struct at_0_int { int value; };
+struct at_4_int { char pad[0x4]; int value; };
+int nl_texture_surfaces_free_all(void);
+int kmGetFreeTextureMem(int, int);
 struct o0_short { short v; };
 struct o2_short { char p[0x2]; short v; };
 struct o4_int { char p[0x4]; int v; };
 struct o8_int { char p[0x8]; int v; };
 int nl_texture_surface_words(int);
 struct o0_int { int v; };
-int FUN_0c0fcb8a(void);
+int kmGarbageCollectTexture(void);
 
-int FUN_0c0dd9f0(int a4, int a5);
+int nl_texture_slot_load_data(int a4, int a5);
 
 int nl_texture_slot_load(int a4, int a5, int a6)
 {
@@ -40,7 +40,7 @@ void nl_texture_tables_init(int base, int row_max, int col_max)
 
     rows = row_max + 1;
     cols = col_max + 1;
-    FUN_0c0ddd40(base, rows);
+    nl_texture_surfaces_init(base, rows);
     *(int *)0xC7F87C8 = base + rows * 60 + 8;
     *(int *)0xC7F87CC = *(int *)0xC7F87C8 + cols * 8;
     *(int *)0xC3468E4 = (cols + 31) / 32;
@@ -54,25 +54,25 @@ void nl_texture_tables_init(int base, int row_max, int col_max)
     *(int *)0xC7FD490 = 0;
 }
 
-int FUN_0c0dd980(void)
+int nl_texture_manager_reset(void)
 {
     register int result;
     register int off;
     register int idx;
     register int tmp;
 
-    FUN_0c0dde30();
+    nl_texture_surfaces_free_all();
     result = 0xC3468E0;
-    if (((((struct at_0_int *)0xC3468E0)->field_0)) != 0) {
+    if (((((struct at_0_int *)0xC3468E0)->value)) != 0) {
         off = 0xFFFFFFF8;
         idx = 0xFFFFFFFF;
         for (;;) {
-            if ((int)idx >= (int)((((struct at_0_int *)0xC3468E0)->field_0))) {
+            if ((int)idx >= (int)((((struct at_0_int *)0xC3468E0)->value))) {
                 break;
             }
             idx = (idx + 0x1);
-            *(unsigned int *)(((((((struct at_0_int *)0xC7F87C8)->field_0)) + off) + 0x0)) = 0x0;
-            tmp = ((((struct at_0_int *)0xC7F87C8)->field_0));
+            *(unsigned int *)(((((((struct at_0_int *)0xC7F87C8)->value)) + off) + 0x0)) = 0x0;
+            tmp = ((((struct at_0_int *)0xC7F87C8)->value));
             tmp = (tmp + off);
             off = (off + 0x8);
             *(unsigned int *)((tmp + 0x4)) = 0xFFFFFFFF;
@@ -81,10 +81,10 @@ int FUN_0c0dd980(void)
         idx = 0x0;
         tmp = 0x0;
         for (;;) {
-            if ((int)tmp >= (int)((((struct at_4_int *)0xC3468E0)->field_4))) {
+            if ((int)tmp >= (int)((((struct at_4_int *)0xC3468E0)->value))) {
                 break;
             }
-            off = ((((struct at_4_int *)0xC7F87C8)->field_4));
+            off = ((((struct at_4_int *)0xC7F87C8)->value));
             tmp = (tmp + 0x1);
             *(unsigned int *)((idx + off)) = 0x0;
             idx = (idx + 0x4);
@@ -94,12 +94,12 @@ int FUN_0c0dd980(void)
     return result;
 }
 
-void FUN_0c0dd9e0(int a4)
+void nl_texture_set_slot_base(int a4)
 {
     *(unsigned int *)0xC7FD490 = a4;
 }
 
-int FUN_0c0dd9f0(int a4, int a5)
+int nl_texture_slot_load_data(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -130,24 +130,24 @@ int FUN_0c0dd9f0(int a4, int a5)
     return t2;
 }
 
-int FUN_0c0dda50(int a4, int a5, int a6)
+int nl_texture_slot_load_list_entry(int a4, int a5, int a6)
 {
-    return FUN_0c0dd9f0(a4, (*(int *)(((((a6 << 2) << 2) + a5) + 0x8))));
+    return nl_texture_slot_load_data(a4, (*(int *)(((((a6 << 2) << 2) + a5) + 0x8))));
 }
 
-int FUN_0c0ddb00(void)
+int nl_texture_free_memory_total(void)
 {
     int stk[2];
 
-    FUN_0c0fca52(((int)stk + 0), (((int)stk + 0) + 0x4));
+    kmGetFreeTextureMem(((int)stk + 0), (((int)stk + 0) + 0x4));
     return (*(int *)(((int)stk + 0)));
 }
 
-int FUN_0c0ddb20(void)
+int nl_texture_free_memory_max_block(void)
 {
     int stk[2];
 
-    FUN_0c0fca52((((int)stk + 0) + 0x4), ((int)stk + 0));
+    kmGetFreeTextureMem((((int)stk + 0) + 0x4), ((int)stk + 0));
     return (*(int *)(((int)stk + 0)));
 }
 
@@ -204,14 +204,14 @@ int nl_texture_slot_free(int a4, int a5)
     return t2;
 }
 
-int FUN_0c0ddc30(void)
+int nl_texture_surfaces_compact(void)
 {
     register int t2;
     register int t3;
     register int t4;
 
     t4 = (((struct o0_int *)0xC7FC4F0)->v);
-    t2 = (FUN_0c0fcb8a());
+    t2 = (kmGarbageCollectTexture());
     t3 = 0x0;
     for (;;) {
         if ((int)t3 >= (int)((((struct o4_int *)0xC7FC4F0)->v))) {
@@ -226,7 +226,7 @@ int FUN_0c0ddc30(void)
     return t2;
 }
 
-int FUN_0c0ddc70(int a4)
+int nl_texture_size_code(int a4)
 {
 
     register int R0;
@@ -288,14 +288,14 @@ int nl_mesh_set_texture(int a4, int a5)
     return 0xC7FC4F0;
 }
 
-int FUN_0c0ddeb0(void)
+int nl_texture_create_default(void)
 {
     kmCreateTextureSurface(0xC7F87D0, ((((struct o0_short *)0xC155588)->v)), ((((struct o2_short *)0xC155588)->v)), ((((struct o4_int *)0xC155588)->v)));
     kmLoadTexture(0xC7F87D0, ((((struct o8_int *)0xC155588)->v)), 0x0, 0x0);
     return nl_texture_surface_words(0xC7F87D0);
 }
 
-int FUN_0c0ddee0(int a4)
+int nl_mesh_bind_default_texture(int a4)
 {
     register int t2;
     register int t3;

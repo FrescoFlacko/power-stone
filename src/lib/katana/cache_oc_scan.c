@@ -1,4 +1,4 @@
-/* The SDK's operand-cache range operations by address-array scan (invalidate, purge, write back). Each routine (FUN_0c0feab4 and
+/* The SDK's operand-cache range operations by address-array scan (invalidate, purge, write back). Each routine (cache_oc_invalidate_scan_indexed and
    its two copies) is hand assembly in blocks chained by bra/jmp; these three are the blocks that run the scan itself. They are
    entered from the block before with the range in r14 (low), r12 (high) and r13 (the flag that stops at half the array) and the
    caller's interrupt mask in the word at the stack pointer, so the arguments below are those registers.

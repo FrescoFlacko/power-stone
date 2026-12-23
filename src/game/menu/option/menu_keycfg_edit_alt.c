@@ -1,49 +1,49 @@
 /* key config editing screen (state 0c362378, reset keys) (0c01d304-0c01e798) */
 
-signed char FUN_0c01e606(int, int);
-void FUN_0c01e444(void);
-void FUN_0c01e4a0(void);
+signed char continue_menu_pad_pressed(int, int);
+void continue_menu_init_elements(void);
+void continue_menu_update_elements(void);
 void snd_play_side_se(int, int);
-int FUN_0c01d9e0(int);
-int FUN_0c01da70(int);
-int FUN_0c01dada(int);
-int FUN_0c01db74(int, int, int, int, float, float, float, float, float, float, float);
+int pause_menu_tick_row_label(int);
+int pause_menu_tick_player_label(int);
+int pause_menu_tick_cursor(int);
+int pause_menu_tick_idle_hint(int, int, int, int, float, float, float, float, float, float, float);
 extern float math_sin_angle16(int);
 void ui_draw_element_sprite(unsigned char *);
 struct PickupGlobal {
-    unsigned char mode;     /* 0 */
+    unsigned char mode; /* 0 */
     char p1[6];
-    signed char row;        /* 7 */
+    signed char row; /* 7 */
     char p8[8];
-    int ang;                /* 16 */
+    int ang; /* 16 */
 };
-int FUN_0c01e4ea(int);
+int pause_pad_lost_tick_sprite(int);
 
-int FUN_0c01d7ee(void)
+int continue_menu_update(void)
 {
     unsigned char *screen = (unsigned char *)0xC362378;
     int result = 0;
 
     switch (screen[0]) {
     case 0:
-        FUN_0c01e444();
+        continue_menu_init_elements();
         screen[7] = 0;
         *(int *)(screen + 16) = 0;
         screen[0] = screen[0] + 1;
         /* fall through */
     case 1:
         *(int *)(screen + 16) = (unsigned short)(*(int *)(screen + 16) + 0x5b0);
-        if (FUN_0c01e606(2, 32) != 0) {
+        if (continue_menu_pad_pressed(2, 32) != 0) {
             screen[7] = screen[7] + 1;
             snd_play_side_se(0, 75);
             screen[7] = (signed char)screen[7] % 2;
-        } else if (FUN_0c01e606(2, 16) != 0) {
+        } else if (continue_menu_pad_pressed(2, 16) != 0) {
             screen[7] = screen[7] - 1;
             snd_play_side_se(0, 75);
             if ((signed char)screen[7] < 0)
                 screen[7] = 1;
         }
-        if (FUN_0c01e606(2, 8) != 0 || FUN_0c01e606(2, 4) != 0) {
+        if (continue_menu_pad_pressed(2, 8) != 0 || continue_menu_pad_pressed(2, 4) != 0) {
             if ((signed char)screen[7] == 1)
                 screen[0] = 3;
             else
@@ -70,11 +70,12 @@ int FUN_0c01d7ee(void)
             result = 1;
         break;
     }
-    FUN_0c01e4a0();
+    continue_menu_update_elements();
     return result;
 }
 
-int FUN_0c01dd08(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10)
+int pause_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8,
+                 float f9, float f10)
 {
     register int t0;
     register int t1;
@@ -89,18 +90,19 @@ int FUN_0c01dd08(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
                     t1 = (unsigned char)t2;
                     if ((unsigned char)t2 != 4) {
                     } else {
-                        t1 = (FUN_0c01db74(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C), a5, a6, a7, f4, f5, f6, f7, f8, f9, f10));
+                        t1 = (pause_menu_tick_idle_hint(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C), a5,
+                                           a6, a7, f4, f5, f6, f7, f8, f9, f10));
                     }
                     t2 = t1;
                 } else {
-                    t2 = (FUN_0c01dada(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+                    t2 = (pause_menu_tick_cursor(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
                 }
                 t1 = t2;
             } else {
-                t1 = (FUN_0c01da70(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+                t1 = (pause_menu_tick_player_label(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
             }
         } else {
-            t1 = (FUN_0c01d9e0(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+            t1 = (pause_menu_tick_row_label(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
         }
         t0 = (t0 + 0x1);
         if ((int)t0 >= (int)0x8) {
@@ -110,7 +112,7 @@ int FUN_0c01dd08(int a4, int a5, int a6, int a7, float f4, float f5, float f6, f
     return t1;
 }
 
-void FUN_0c01e34a(unsigned char *obj)
+void continue_menu_tick_cursor(unsigned char *obj)
 {
     struct PickupGlobal *global;
     float *row_ptr;
@@ -149,7 +151,7 @@ void FUN_0c01e34a(unsigned char *obj)
         ui_draw_element_sprite(obj);
 }
 
-int FUN_0c01e5cc(void)
+int pause_pad_lost_update_elements(void)
 {
     register int t0;
     register int t2;
@@ -160,7 +162,7 @@ int FUN_0c01e5cc(void)
         t2 = *(signed char *)((((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C) + 0x4));
         t4 = (unsigned char)t2;
         if ((unsigned char)t2 == 0) {
-            t4 = (FUN_0c01e4ea(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+            t4 = (pause_pad_lost_tick_sprite(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
         }
         t0 = (t0 + 0x1);
         if ((int)t0 >= (int)0x6) {

@@ -1,16 +1,32 @@
 /* Straight-line functions with calls and guards (batch gen_ck): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_short { short v; };
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o4_short { char p[0x4]; short v; };
+struct o0_short {
+    short v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o4_short {
+    char p[0x4];
+    short v;
+};
 int bgm_stop_streams(void);
-int FUN_0c015884(void);
+int testmode_ending_check_exit(void);
 
-int FUN_0c015884(void)
+int testmode_ending_check_exit(void)
 {
     register int t0;
     register int t1;

@@ -1,14 +1,23 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c04b428-0c04b6b8) */
 
-typedef struct { int x, y, z; } vec3i;
-extern int FUN_0c0555dc(void);
+typedef struct {
+    int x, y, z;
+} vec3i;
+extern int game_should_end_effects(void);
 extern int obj_destroy(void *);
 #define F(child) (*(float *)(effect + (child)))
 #define ST (*(signed char *)(effect + 8))
 #define CNT (*(short *)(effect + 0xEC))
-#define STEP(n) do { CNT = CNT + 1; if (CNT >= (n)) { ST = ST + 1; CNT = 0; } } while (0)
+#define STEP(n)           \
+    do {                  \
+        CNT = CNT + 1;    \
+        if (CNT >= (n)) { \
+            ST = ST + 1;  \
+            CNT = 0;      \
+        }                 \
+    } while (0)
 
-void fx_tick_04b2d4(char *effect)
+void fx_tick_state23_ring(char *effect)
 {
     char *child;
     float ease_step = 0.099999994f;
@@ -18,7 +27,7 @@ void fx_tick_04b2d4(char *effect)
     child = *(char **)(effect + 0x2E0);
     if (effect[4] == 0) {
         *(int *)(child + 20) += 0x1111;
-        if (FUN_0c0555dc()) {
+        if (game_should_end_effects()) {
             ST = 3;
         }
         switch (ST) {
@@ -43,7 +52,7 @@ void fx_tick_04b2d4(char *effect)
             return;
         }
     } else if (effect[4] == 1) {
-        if (FUN_0c0555dc()) {
+        if (game_should_end_effects()) {
             ST = 6;
         }
         switch (ST) {

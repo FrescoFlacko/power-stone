@@ -3,6 +3,12 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0F4EF4",
+   "poke": {
+    "0C346C2C": "01"
+   }
   }
  ],
  "holdout": [

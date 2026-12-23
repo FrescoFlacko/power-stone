@@ -23,7 +23,7 @@ void displayTriangle_nc_vtxcol(void)
     sts.l pr,@-r15
     mov.l @r4+,r3
 Lc0ecae8:
-    mov.l PA_FUN_0c0ecc40,r14
+    mov.l PA_nl_objasm_transform_tri_vtxcol,r14
     jsr @r14
     mov #0,r9
     mov r9,r0
@@ -86,7 +86,7 @@ Lc0ecb3e:
     rts
     mov.l @r15+,r14
     .ALIGN 4
-PA_FUN_0c0ecc40:
+PA_nl_objasm_transform_tri_vtxcol:
     .DATA.L _nl_objasm_transform_tri_vtxcol
 PA_nl_objasm_transform_vtx_vtxcol:
     .DATA.L _nl_objasm_transform_vtx_vtxcol
@@ -257,7 +257,7 @@ Lc0ecc20:
     nop
 
     .ALIGN 4
-PB_FUN_0c0ecc40:
+PB_nl_objasm_transform_tri_vtxcol:
     .DATA.L _nl_objasm_transform_tri_vtxcol
 PB_nl_objasm_transform_vtx_vtxcol:
     .DATA.L _nl_objasm_transform_vtx_vtxcol

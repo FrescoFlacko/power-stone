@@ -16,24 +16,24 @@ int ADXB_EntryData(int, int, int);
 int ADXB_Start(int);
 int ADXSJD_GetBlkSmpl(int);
 int ADXSJD_GetTotalNumSmpl(int);
-int FUN_0c0fcea0(int, int);
-int FUN_0c1070a0(int);
-int FUN_0c1070b8(int);
-int FUN_0c107602(int);
-int FUN_0c1076ba(int);
-int FUN_0c1077d4(int);
-int FUN_0c107e7e(int);
-int FUN_0c108fe8(int, int, int, int);
-int FUN_0c114338(int);
+int kmtex_GetTextureLevel(int, int);
+int mwRnaLockCs(int);
+int mwRnaUnlockCs(int);
+int mwlRnaIsCopyEnd(int);
+int mwlRnaAddWrPos(int);
+int mwlRnaAddFlushPos(int);
+int mwRnaGetTransSw(int);
+int kmiFatalErrorEntry(int, int, int, int);
+int ADXB_GetFormat(int);
 int kmiCopyFromFrameBuffer(int, int, int);
 int mwRnaErrCallFunc(int, int, int, int);
-int FUN_0c0fa966(int a4, int a5, int a6, int a7, int a8, int a9, int a10);
-int FUN_0c10dbe0(int a4, int a5, int a6, int a7);
-int FUN_0c107872(int a4, int a5, int a6, int a7);
-int FUN_0c106048(int a4, int a5, int a6, int a7);
-int FUN_0c0fd240(int a4, int a5, int a6, int a7);
+int kmiGetVertexBasePointer(int a4, int a5, int a6, int a7, int a8, int a9, int a10);
+int kmi_grow_overflowed_area(int a4, int a5, int a6, int a7);
+int mwRnaSetTransSw(int a4, int a5, int a6, int a7);
+int adxsjd_decexec_start(int a4, int a5, int a6, int a7);
+int kmtex_get_small_vq(int a4, int a5, int a6, int a7);
 
-int FUN_0c0fa966(int a4, int a5, int a6, int a7, int a8, int a9, int a10)
+int kmiGetVertexBasePointer(int a4, int a5, int a6, int a7, int a8, int a9, int a10)
 {
     int stk[5];
     int t1;
@@ -227,7 +227,7 @@ int FUN_0c0fa966(int a4, int a5, int a6, int a7, int a8, int a9, int a10)
     return 0x0;
 }
 
-int FUN_0c10dbe0(int a4, int a5, int a6, int a7)
+int kmi_grow_overflowed_area(int a4, int a5, int a6, int a7)
 {
     int stk[2];
     register int t0;
@@ -258,7 +258,7 @@ int FUN_0c10dbe0(int a4, int a5, int a6, int a7)
                     (((struct o0_uint *)0xC8426DC)->v) = 0x0;
                 } else {
                     if ((unsigned int)((((struct o0_int *)0xC8426DC)->v)) > (unsigned int)0xA) {
-                        FUN_0c108fe8(0x3, a5, a6, a7);
+                        kmiFatalErrorEntry(0x3, a5, a6, a7);
                     }
                 }
                 t33 = *(int *)(((int)stk + 0));
@@ -288,7 +288,7 @@ int FUN_0c10dbe0(int a4, int a5, int a6, int a7)
             } else {
                 if ((unsigned int)((((struct o4_int *)0xC8426DC)->v)) > (unsigned int)0x0) {
                     t44 = 0x3;
-                    FUN_0c108fe8(t44, a5, a6, a7);
+                    kmiFatalErrorEntry(t44, a5, a6, a7);
                 } else {
                     t61 = t43;
                     t64 = t44;
@@ -308,7 +308,7 @@ int FUN_0c10dbe0(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c107872(int a4, int a5, int a6, int a7)
+int mwRnaSetTransSw(int a4, int a5, int a6, int a7)
 {
     int stk[5];
     register int t4;
@@ -323,14 +323,14 @@ int FUN_0c107872(int a4, int a5, int a6, int a7)
     if (a4 == 0) {
         t42 = (mwRnaErrCallFunc(0xC15B31C, a5, a6, a7));
     } else {
-        FUN_0c1070a0(((int)stk + 0));
+        mwRnaLockCs(((int)stk + 0));
         if ((*(int *)(((int)stk + 4))) == 0) {
-            t4 = FUN_0c107e7e(a4);
+            t4 = mwRnaGetTransSw(a4);
             if (t4 != 0) {
                 if ((unsigned char)(*(signed char *)((a4 + 0x5))) == 1) {
                     t7 = 0x0;
                     for (;;) {
-                        t8 = FUN_0c107602(a4);
+                        t8 = mwlRnaIsCopyEnd(a4);
                         if (t8 == 1) {
                             break;
                         }
@@ -339,10 +339,10 @@ int FUN_0c107872(int a4, int a5, int a6, int a7)
                             (((struct o54_uint *)(a4))->v) = (*(int *)((a4 + 0x34)));
                             (((struct o58_uint *)(a4))->v) = 0x0;
                             *(unsigned char *)((a4 + 0x1)) = ((*(signed char *)((a4 + 0x1))) & 0x6);
-                            return (FUN_0c1070b8(((int)stk + 0)));
+                            return (mwRnaUnlockCs(((int)stk + 0)));
                         }
                     }
-                    FUN_0c1076ba(a4);
+                    mwlRnaAddWrPos(a4);
                     *(unsigned char *)((a4 + 0x5)) = 0x0;
                 }
                 (((struct o54_uint *)(a4))->v) = (*(int *)((a4 + 0x34)));
@@ -351,12 +351,12 @@ int FUN_0c107872(int a4, int a5, int a6, int a7)
             }
         } else {
             if ((*(int *)(((int)stk + 4))) == 1) {
-                t21 = FUN_0c107e7e(a4);
+                t21 = mwRnaGetTransSw(a4);
                 if (t21 != 1) {
                     if ((unsigned char)(*(signed char *)((a4 + 0x5))) == 1) {
                         t24 = 0x0;
                         for (;;) {
-                            t25 = FUN_0c107602(a4);
+                            t25 = mwlRnaIsCopyEnd(a4);
                             if (t25 == 1) {
                                 break;
                             }
@@ -371,10 +371,10 @@ int FUN_0c107872(int a4, int a5, int a6, int a7)
                                 *(unsigned char *)((a4 + 0x4)) = 0x0;
                                 *(unsigned char *)((a4 + 0x1)) = ((*(signed char *)((a4 + 0x1))) | 0x1);
                                 (((struct o84_uint *)(a4))->v) = 0x0;
-                                return (FUN_0c1070b8(((int)stk + 0)));
+                                return (mwRnaUnlockCs(((int)stk + 0)));
                             }
                         }
-                        FUN_0c1077d4(a4);
+                        mwlRnaAddFlushPos(a4);
                         *(unsigned char *)((a4 + 0x5)) = 0x0;
                     }
                     *(unsigned int *)((a4 + 0x34)) = 0x0;
@@ -389,12 +389,12 @@ int FUN_0c107872(int a4, int a5, int a6, int a7)
                 }
             }
         }
-        t42 = (FUN_0c1070b8(((int)stk + 0)));
+        t42 = (mwRnaUnlockCs(((int)stk + 0)));
     }
     return t42;
 }
 
-int FUN_0c106048(int a4, int a5, int a6, int a7)
+int adxsjd_decexec_start(int a4, int a5, int a6, int a7)
 {
     int stk[6];
     register int t0;
@@ -418,7 +418,7 @@ int FUN_0c106048(int a4, int a5, int a6, int a7)
     t0 = *(int *)((a4 + 0x4));
     t1 = *(int *)((a4 + 0x8));
     t4 = ((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)(((*(int *)((t1 + 0x0))) + 0x18)))))(t1, 0x1, 0x7FFFFFFF, (a4 + 0x14), *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24));
-    t5 = FUN_0c114338(t0);
+    t5 = ADXB_GetFormat(t0);
     if ((t5 == 0) && (t6 = *(int *)((a4 + 0x18)), (int)t6 >= (int)0x2)) {
         t8 = *(short *)(((*(int *)((a4 + 0x14))) + 0x0));
         if ((unsigned short)((unsigned char)((int)t8 >> 8) | ((t8 << 8) & 0xFF00)) != 0x8001) {
@@ -461,7 +461,7 @@ int FUN_0c106048(int a4, int a5, int a6, int a7)
     return ADXB_Start(t0);
 }
 
-int FUN_0c0fd240(int a4, int a5, int a6, int a7)
+int kmtex_get_small_vq(int a4, int a5, int a6, int a7)
 {
     int stk[2];
     register int t0;
@@ -472,7 +472,7 @@ int FUN_0c0fd240(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 0)) = a6;
     *(unsigned int *)(((int)stk + 4)) = a7;
     t0 = *(int *)(((int)stk + 0));
-    t1 = FUN_0c0fcea0(t0, t0);
+    t1 = kmtex_GetTextureLevel(t0, t0);
     if (((*(int *)(((int)stk + 4))) & 1) != 0) {
         t8 = ((*(int *)(((t1 << 2) + 0xC15AC04))) + 0xA);
         t9 = (*(int *)(((t1 << 2) + 0xC15AB0C)));

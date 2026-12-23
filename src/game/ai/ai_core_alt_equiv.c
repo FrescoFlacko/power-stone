@@ -15,9 +15,16 @@ void dbg_print_at(char *text, int colour, float x, float y, float sx, float sy);
 #define F(o, n) (*(float *)((o) + (n)))
 #define UH(o, n) (*(unsigned short *)((o) + (n)))
 #define TEXT(y) dbg_print_at(BUF, 7, 144.0f + 240.0f * (float)SIDE, (y), 8.0f, 8.0f)
-#define SHOW(fmt, v, y) sprintf(BUF, (const char *)(fmt), (v)); TEXT(y)
-struct o0_int { int v; };
-struct o4_ushort { char p[0x4]; unsigned short v; };
+#define SHOW(fmt, v, y)                     \
+    sprintf(BUF, (const char *)(fmt), (v)); \
+    TEXT(y)
+struct o0_int {
+    int v;
+};
+struct o4_ushort {
+    char p[0x4];
+    unsigned short v;
+};
 int ai_clear_op_state(void);
 int ai_script_branch(void);
 
@@ -68,7 +75,9 @@ int ai_op8_jump(void)
     register int t3;
 
     ai_script_branch();
-    *(unsigned int *)(((0xC366F4C + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) + 0x0)) = ((((struct o0_int *)0xC3673E8)->v));
+    *(unsigned int *)((
+        (0xC366F4C + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)) +
+        0x0)) = ((((struct o0_int *)0xC3673E8)->v));
     t3 = ai_clear_op_state();
     (((struct o4_ushort *)0xC3673E8)->v) = 0x1;
     return t3;

@@ -1,19 +1,43 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c033114-0c0332a0) */
 
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_destroy(int);
 int math_vec3_add(int, int, int);
 int math_vec3_sub(int, int, int);
 extern int _quick_odd_mvn();
 
-int fx_tick_032fd4(int a4)
+int fx_tick_falcon_atk68_ring(int a4)
 {
     int t0;
     register int t1;
@@ -21,7 +45,8 @@ int fx_tick_032fd4(int a4)
 
     t2 = (((struct oEC_short *)(a4))->v);
     (((struct oEC_ushort *)(a4))->v) = (t2 - 1);
-    if (((short)(t2 - 1) != 0) && (t0 = *(int *)((a4 + 0x1C)), t1 = *(signed char *)((0x71BA + t0)), t1 == 11)) {
+    if (((short)(t2 - 1) != 0) &&
+        (t0 = *(int *)((a4 + 0x1C)), t1 = *(signed char *)((0x71BA + t0)), t1 == 11)) {
     } else {
         *(unsigned char *)((a4 + 0x8)) = 0x4;
     }
@@ -54,14 +79,26 @@ int fx_tick_032fd4(int a4)
             t0 = (((struct o2E0_int *)(a4))->v);
             math_vec3_sub((t0 + 0x1C), (t0 + 0x1C), 0xC14961C);
             if (!(((((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v)) > 0.799999952f)) {
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) = *(struct mv3 *)(0xC149610); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) =
+                        *(struct mv3 *)(0xC149610);
+                }
                 (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) ^ 0x1);
             }
         } else {
             t0 = (((struct o2E0_int *)(a4))->v);
             math_vec3_add((t0 + 0x1C), (t0 + 0x1C), 0xC14961C);
             if (!(1.0f > ((((struct o1C_float *)(((((struct o2E0_int *)(a4))->v))))->v)))) {
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) = *(struct mv3 *)(0xC149604); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) =
+                        *(struct mv3 *)(0xC149604);
+                }
                 (((struct oEE_ushort *)(a4))->v) = (((((struct oEE_short *)(a4))->v)) ^ 0x1);
             }
         }
@@ -71,7 +108,12 @@ int fx_tick_032fd4(int a4)
         }
         t0 = 0x20;
     } else {
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) = *(struct mv3 *)(0xC149604); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x1C)) = *(struct mv3 *)(0xC149604);
+        }
         (((struct o20_float *)(((((struct o2E8_int *)(a4))->v))))->v) = 0.0f;
         *(unsigned char *)((a4 + 0x1)) = 0x0;
         t1 = *(signed char *)((a4 + 0x8));

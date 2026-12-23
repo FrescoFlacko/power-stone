@@ -323,6 +323,17 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C088202",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

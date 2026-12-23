@@ -1,1 +1,5 @@
-range 0c010000 0c351c48
+# SDK and middleware ranges (matching layout.txt):
+# - 0c010000-0c010160: Katana crt0 startup / cache ops
+# - 0c0dca60-0c159fb0: NAOMI/nl library, C runtime, Katana/Shinobi/Kamui SDK, CRI ADX/Sofdec
+range 0c010000 0c010160
+range 0c0dca60 0c17fd70

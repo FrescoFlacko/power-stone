@@ -1,0 +1,188 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 66 new instructions from 0C0FFFE4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000000",
+     "00000400"
+    ]
+   }
+  },
+  {
+   "about": "directed: 12 new instructions from 0C100084",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000000",
+     "00000000",
+     "00000200"
+    ]
+   }
+  },
+  {
+   "about": "directed: 12 new instructions from 0C100044",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000800"
+    ]
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C10001A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01",
+    "0C805718": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000000",
+     "00000400"
+    ]
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 20 new instructions from 0C10012E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "calls": [
+    {
+     "r0": "FFFFFFFF"
+    }
+   ]
+  },
+  {
+   "about": "directed: 12 new instructions from 0C1000A4",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000000",
+     "00000000",
+     "00000000",
+     "00000100"
+    ]
+   }
+  },
+  {
+   "about": "directed: 11 new instructions from 0C100118",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "FFFFFFFF"
+    }
+   ],
+   "device_reads": {
+    "005F6908": [
+     "00000F00"
+    ]
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0FFFFC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C8054C0": "01",
+    "0C805708": "01",
+    "0C80571C": "01"
+   },
+   "device_reads": {
+    "005F6908": [
+     "00000F00",
+     "00000000",
+     "00000400"
+    ]
+   }
+  }
+ ]
+}

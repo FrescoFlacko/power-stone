@@ -10,13 +10,13 @@ int nlLookAt(int, int, int);
 int nlSelectMatrixStack(int);
 int nlUnitMatrix(void);
 int _quick_odd_mvn(void);
-int FUN_0c10121c(int, int, int);
+int vmsfs_read_retry(int, int, int);
 int get_fat(int, int);
 int cam_set_view_matrix(int a4, float f4);
-int FUN_0c1045b4(int a4);
+int vmsfs_cache_dir(int a4);
 
 
-int FUN_0c1045b4(int a4)
+int vmsfs_cache_dir(int a4)
 {
     register int t0;
     register int t1;
@@ -36,7 +36,7 @@ int FUN_0c1045b4(int a4)
         t5 = t2;
         t2 = t0;
         for (;;) {
-            t0 = FUN_0c10121c(a4, (unsigned short)t5, t2);
+            t0 = vmsfs_read_retry(a4, (unsigned short)t5, t2);
             if ((int)t0 < 0) {
                 break;
             }

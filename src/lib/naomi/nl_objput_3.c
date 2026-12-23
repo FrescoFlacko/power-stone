@@ -2,7 +2,7 @@
 
 int nlCalcVector(int, int);
 int nlTransposeMatrix(void);
-int FUN_0c0e22e0(int, int, float);
+int math_vec3_resize(int, int, float);
 struct o0_float { float v; };
 struct o4_float { char p[0x4]; float v; };
 struct o8_float { char p[0x8]; float v; };
@@ -13,7 +13,7 @@ int nlInvLightVector(void)
     nlTransposeMatrix();
     nlCalcVector(0xC346880, 0xC7FCC90);
     nlCalcVector(0xC346890, 0xC7FCC80);
-    FUN_0c0e22e0(0xC7FCC80, 0xC7FCC80, (*(float *)0xC0DD1A0));
+    math_vec3_resize(0xC7FCC80, 0xC7FCC80, (*(float *)0xC0DD1A0));
     return nlTransposeMatrix();
 }
 
@@ -30,6 +30,6 @@ int nlInvLightVectorUseViewMatrix(void)
     (((struct o4_float *)0xC7FCC80)->v) = (((((struct o4_float *)0xC7FCC80)->v)) + ((((struct o4_float *)0xC346880)->v)));
     (((struct o8_float *)0xC7FCC80)->v) = (((((struct o8_float *)0xC7FCC80)->v)) + ((((struct o8_float *)0xC346880)->v)));
     nlCalcVector(0xC7FCC80, 0xC7FCC80);
-    FUN_0c0e22e0(0xC7FCC80, 0xC7FCC80, 436.5f);
+    math_vec3_resize(0xC7FCC80, 0xC7FCC80, 436.5f);
     return (nlTransposeMatrix());
 }

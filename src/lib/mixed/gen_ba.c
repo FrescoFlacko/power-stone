@@ -60,22 +60,22 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
-int FUN_0c02e00a(int);
-int FUN_0c02f328(int);
-int FUN_0c032262(int, int);
-int fx_spawn_04b2d4(int, int, int);
+int ui_hud_reset_stone_glint(int);
+int ui_draw_mash_prompt(int);
+int fx_spawn_falcon_whirl(int, int);
+int fx_spawn_state23_ring(int, int, int);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int, float);
-int FUN_0c0555c4(void);
-int FUN_0c0555dc(void);
+int game_is_battle_active(void);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0634b4(int);
+int pl_held_item_release(int);
 int pl_valgas_play_motion_sounds(int);
 int ai_difficulty_tier(void);
 int ai_dist_class(int);
-int FUN_0c08ee66(int);
+int pl_hitreact_break_out(int);
 int pl_hitreact_01_phase0(int);
 int pl_hitreact_01_phase1(int);
 int pl_hitreact_01_phase2(int);
@@ -83,7 +83,7 @@ int pl_start_motion(int, int, int);
 int pl_start_motion_owner(int, int, int);
 int pl_step_motion(int);
 int pl_step_motion_owner(int);
-int FUN_0c09c782(int);
+int pl_can_release_held_item(int);
 int pl_mash_reduce_counter(int, int);
 int obj_place_linked_ahead(int, int, float);
 int pl_apply_velocity(int);
@@ -95,12 +95,12 @@ int pl_landed(int);
 int pl_no_ground(int);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int);
-int FUN_0c0a2666(int, int);
+int pl_try_cancel_into_special(int, int);
 int pl_change_state(int, int, int);
 int snd_play_side_se(int, int);
 int snd_play_char_voice(int, int);
 int obj_set_mode_owner(int, int, int);
-int FUN_0c0ac640(int);
+int obj_is_touched_by_landing_player(int);
 int fx_calc_orbit_position(int, int, float);
 float math_signed_sqrt(float);
 float math_cos_angle16(int);
@@ -108,24 +108,24 @@ float math_rsqrt_float(float);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int nlCalcPoint(int, int);
-extern int FUN_0c0e09f0();
+extern int nl_matrix_copy();
 int nlStoreMatrix(int);
 int nlLoadMatrix(int);
 int nlMultiMatrixRevOrder8(int);
 int nlPopMatrix(int);
 int nlPushMatrix(int);
 int math_vec3_accumulate(int, int);
-float FUN_0c0e2220(int, int);
-int FUN_0c0e2260(int, int, int);
+float math_vec3_dot(int, int);
+int math_vec3_cross(int, int, int);
 int _divls(void);
 int _modls(int);
 int _modlu(void);
 int _quick_odd_mvn(int);
 int gdFsReopenHn(int, int, int, int);
-int FUN_0c0fcea0(int, int, int, int);
+int kmtex_GetTextureLevel(int, int, int, int);
 int vmsfs_unmount(int);
-int FUN_0c10a2e0(int, int, int);
-int FUN_0c10b5f2(int);
+int kmi_fb_alloc_block(int, int, int);
+int kmi_convert_address_64to32(int);
 extern int kmiCopyToFrameBuffer();
 int vmsio_isready(int);
 int vmsio_ismount(int);
@@ -133,43 +133,43 @@ extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int buIsFormat(int);
 int pl_falcon_attack_kind24_phase1(int a4);
-int FUN_0c041574(int a4);
+int fx_spawn_player_part_glow(int a4);
 float stage_type02_start_thrown(int a4);
 int pl_state13_update(int a4);
 int pl_wangtang_special2_phase0(int a4);
-int FUN_0c0dcf10(int a4);
+int nl_model_is_visible(int a4);
 int pl_mode15_cls14_f1_phase2(int a4);
-int FUN_0c0e23b0(int a4, int a5, int a6, int a7);
-int FUN_0c0e2450(int a4, int a5, int a6, int a7);
-int fx_tick_04b1f0(int a4);
-int FUN_0c09dcd2(int a4, int a5);
+int math_vec3_triangle_normal(int a4, int a5, int a6, int a7);
+int math_vec3_triangle_normal_reverse(int a4, int a5, int a6, int a7);
+int fx_tick_state23_ring_group(int a4);
+int pl_turn_to_opponent_within(int a4, int a5);
 int gdFsDaGetInfoG(int a4, int a5, int a6, int a7);
-int FUN_0c109382(int a4, int a5, int a6);
-int FUN_0c0258ae(int a4, int a5);
+int kmiFBallocEx(int a4, int a5, int a6);
+int hit_boxes_overlap_raw(int a4, int a5);
 int ai_op61(int a4, float f4);
-int FUN_0c06f56c(int a4);
+int pl_wangtang_rapid_kick_start(int a4);
 int ai_reaction_mode0(int a4, int a5);
 int pl_enter_state_18(int a4);
 int nlGetNormalCalcMatrix(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7);
 int stage_gimmick_30_update(int a4, float f4, float f5);
 int nlSysMetricsGetFrameBuffer(int a4);
-int FUN_0c02e092(int a4);
-int fx_tick_038a0c(int a4);
+int ui_hud_panel_state_stones(int a4);
+int fx_tick_jack_short_flash(int a4);
 int ai_op9_goto_script(int a4);
 int pl_falcon_attack_kind24_phase3(int a4);
 int pl_jack_mode11_update(int a4, int a5, int a6, int a7);
 int pl_valgas_frame_hook(int a4);
 int fx_update_06(int a4, float f4);
-int FUN_0c0fc99e(int a4, int a5, int a6, int a7);
+int kmLoadVQCodebook(int a4, int a5, int a6, int a7);
 int pl_falcon_state11_update(int a4);
 int pl_hitreact_01_02_update(int a4);
 int stage_gimmick_29_update(int a4);
-int FUN_0c104168(int a4, int a5);
+int vmsfs_getvolume(int a4, int a5);
 int item_tick_falling(int a4, int a5, int a6, int a7);
 int pl_garuda_victim_phase5(int a4);
-int FUN_0c08740a(int a4);
+int pl_kraken_victim_phase3(int a4);
 
-int FUN_0c0e23b0(int a4, int a5, int a6, int a7)
+int math_vec3_triangle_normal(int a4, int a5, int a6, int a7)
 {
     int stk[6];
     register float t13;
@@ -181,8 +181,8 @@ int FUN_0c0e23b0(int a4, int a5, int a6, int a7)
     *(float *)(((int)stk + 0)) = ((*(float *)((a6 + 0x0))) - (*(float *)((a5 + 0x0))));
     *(float *)(((int)stk + 4)) = (((((struct o4_float *)(a6))->v)) - ((((struct o4_float *)(a5))->v)));
     *(float *)(((int)stk + 8)) = (((((struct o8_float *)(a6))->v)) - ((((struct o8_float *)(a5))->v)));
-    FUN_0c0e2260((((int)stk + 0) + 0xC), ((int)stk + 0), a7);
-    t13 = FUN_0c0e2220(a7, a7);
+    math_vec3_cross((((int)stk + 0) + 0xC), ((int)stk + 0), a7);
+    t13 = math_vec3_dot(a7, a7);
     if (t13 == 0.0f) {
         return 0x0;
     }
@@ -193,7 +193,7 @@ int FUN_0c0e23b0(int a4, int a5, int a6, int a7)
     return 0x1;
 }
 
-int FUN_0c0e2450(int a4, int a5, int a6, int a7)
+int math_vec3_triangle_normal_reverse(int a4, int a5, int a6, int a7)
 {
     int stk[6];
     register float t13;
@@ -205,8 +205,8 @@ int FUN_0c0e2450(int a4, int a5, int a6, int a7)
     *(float *)(((int)stk + 0)) = ((*(float *)((a6 + 0x0))) - (*(float *)((a5 + 0x0))));
     *(float *)(((int)stk + 4)) = (((((struct o4_float *)(a6))->v)) - ((((struct o4_float *)(a5))->v)));
     *(float *)(((int)stk + 8)) = (((((struct o8_float *)(a6))->v)) - ((((struct o8_float *)(a5))->v)));
-    FUN_0c0e2260(((int)stk + 0), (((int)stk + 0) + 0xC), a7);
-    t13 = FUN_0c0e2220(a7, a7);
+    math_vec3_cross(((int)stk + 0), (((int)stk + 0) + 0xC), a7);
+    t13 = math_vec3_dot(a7, a7);
     if (t13 == 0.0f) {
         return 0x0;
     }
@@ -260,24 +260,24 @@ int nlGetNormalCalcMatrix(int a4, int a5, int a6, int a7, float f4, float f5, fl
         t4 = nlStoreMatrix(0x0);
         nlStoreMatrix((((int)stk + 0) + 0x8));
     } else {
-        t2 = ((int (*)(int, int, int, int, float, float, float, float))(FUN_0c0e09f0))((((int)stk + 0) + 0x8), a4, a6, a7, f4, f5, f6, f7);
+        t2 = ((int (*)(int, int, int, int, float, float, float, float))(nl_matrix_copy))((((int)stk + 0) + 0x8), a4, a6, a7, f4, f5, f6, f7);
         t4 = a4;
     }
     *(unsigned int *)(((int)stk + 0)) = t4;
-    FUN_0c0e2260(((*(int *)(((int)stk + 0))) + 0x10), (t4 + 0x20), (((int)stk + 0) + 0x8));
+    math_vec3_cross(((*(int *)(((int)stk + 0))) + 0x10), (t4 + 0x20), (((int)stk + 0) + 0x8));
     *(unsigned int *)(((int)stk + 0)) = t4;
-    FUN_0c0e2260((t4 + 0x20), t4, (((int)stk + 0) + 0x18));
+    math_vec3_cross((t4 + 0x20), t4, (((int)stk + 0) + 0x18));
     *(unsigned int *)(((int)stk + 0)) = t4;
-    FUN_0c0e2260((*(int *)(((int)stk + 0))), (t4 + 0x10), (((int)stk + 0) + 0x28));
+    math_vec3_cross((*(int *)(((int)stk + 0))), (t4 + 0x10), (((int)stk + 0) + 0x28));
     if ((*(int *)(((int)stk + 4))) == 0) {
         t14 = (nlLoadMatrix((((int)stk + 0) + 0x8)));
     } else {
-        t14 = (((int (*)(int, int, int, int, int))(FUN_0c0e09f0))(t4, (((int)stk + 0) + 0x8), 0x0, 0x0, *(int *)((int)stk + 0)));
+        t14 = (((int (*)(int, int, int, int, int))(nl_matrix_copy))(t4, (((int)stk + 0) + 0x8), 0x0, 0x0, *(int *)((int)stk + 0)));
     }
     return t14;
 }
 
-int FUN_0c0fc99e(int a4, int a5, int a6, int a7)
+int kmLoadVQCodebook(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -285,7 +285,7 @@ int FUN_0c0fc99e(int a4, int a5, int a6, int a7)
 
     if ((unsigned short)(*(int *)((a4 + 0x0))) == 3) {
         t0 = *(int *)((a4 + 0xC));
-        t1 = FUN_0c0fcea0(t0, t0, a6, a7);
+        t1 = kmtex_GetTextureLevel(t0, t0, a6, a7);
         t0 = 0xC15AAF0;
         if (((*(int *)((a4 + 0x18))) & 1) != 0) {
             t0 = 0xC15AB0C;
@@ -303,7 +303,7 @@ int FUN_0c0fc99e(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c104168(int a4, int a5)
+int vmsfs_getvolume(int a4, int a5)
 {
     int stk[3];
     register int t1;

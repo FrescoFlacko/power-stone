@@ -6,7 +6,9 @@ void obj_set_record_char(char *e, int action);
 void obj_part_set_model(char *model, char *palette, int kind);
 int math_rand_next(void);
 float math_rand_float(void);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define PL(i) ((char *)((unsigned short)((unsigned short)(i) * (unsigned short)0x72D0) + 0xC7E40C4))
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
@@ -14,9 +16,11 @@ typedef struct { float x, y, z; } VEC3;
 #define F(o, n) (*(float *)((o) + (n)))
 #define PAL(src) ((char *)0x0C6002D0 + (signed char)(B(src, 3) * 24))
 
-void FUN_0c0c1360(char *src, char kind)
+void fx_spawn_ayame_spin_burst(char *src, char kind)
 {
-    struct { char **next; } s;
+    struct {
+        char **next;
+    } s;
     char *e, *m, *pl;
     int j;
 

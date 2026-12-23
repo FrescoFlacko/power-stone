@@ -1079,6 +1079,12 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 43 new instructions from 0C083642",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [

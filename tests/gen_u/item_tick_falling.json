@@ -683,6 +683,12 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 21 new instructions from 0C05AE34",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [
@@ -1369,6 +1375,15 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 13 new instructions from 0C05AEAE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "01"
+   }
   }
  ]
 }

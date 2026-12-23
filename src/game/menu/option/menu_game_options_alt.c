@@ -7,7 +7,7 @@ int _quick_evn_mvn(int);
 int opt_game_settings_queue_row(int, int, int);
 int opt_game_settings_queue_cursor(int, int);
 
-int FUN_0c019a06(int);
+int opt_game_settings_queue_panel(int);
 
 int opt_game_settings_move_cursor(int a4, int a5)
 {
@@ -27,7 +27,8 @@ int opt_game_settings_move_cursor(int a4, int a5)
         if ((int)(signed char)(t8 + 0x1) > (int)0x7) {
             *(unsigned char *)((a4 + 0x1)) = 0x0;
         }
-        if (((*(signed char *)((a4 + 0x1))) == 0) && (t0 = *(signed char *)g_opt_unlock_flags, t0 == 0)) {
+        if (((*(signed char *)((a4 + 0x1))) == 0) &&
+            (t0 = *(signed char *)g_opt_unlock_flags, t0 == 0)) {
             *(unsigned char *)((a4 + 0x1)) = ((*(signed char *)((a4 + 0x1))) + 0x1);
         }
         if (((*(signed char *)((a4 + 0x1))) == 1) && (t1 = *(signed char *)0xC7F4745, t1 == 0)) {
@@ -70,12 +71,18 @@ int opt_game_settings_move_cursor(int a4, int a5)
     return t0;
 }
 
-int FUN_0c019a06(int a4)
+int opt_game_settings_queue_panel(int a4)
 {
     int stk[17];
 
     *(unsigned int *)(((int)stk + 8)) = ((short)(((a4 << 1) + a4) << 2) + 0xC11B7C8);
-    { struct mv2 { int w[2]; }; *(struct mv2 *)((((int)stk + 8) + 0x8)) = *(struct mv2 *)((((short)(((a4 << 1) + a4) << 2) + 0xC11B7C8) + 0x4)); }
+    {
+        struct mv2 {
+            int w[2];
+        };
+        *(struct mv2 *)((((int)stk + 8) + 0x8)) =
+            *(struct mv2 *)((((short)(((a4 << 1) + a4) << 2) + 0xC11B7C8) + 0x4));
+    }
     *(float *)(((int)stk + 24)) = (*(float *)0xC019B10);
     *(unsigned int *)(((int)stk + 52)) = 0x0;
     *(float *)(((int)stk + 56)) = 1.0f;
@@ -84,7 +91,8 @@ int FUN_0c019a06(int a4)
     *(float *)(((int)stk + 32)) = 1.0f;
     *(int *)((int)stk + 4) = 0x0;
     *(int *)((int)stk + 0) = 0x0;
-    return (ui_sprite_queue_add((((int)stk + 0) + 0xC), 0xC17FEA4, 0x1, (*(short *)(((*(int *)(((int)stk + 8))) + 0x0))), 0x0, 0x0));
+    return (ui_sprite_queue_add((((int)stk + 0) + 0xC), 0xC17FEA4, 0x1,
+                                (*(short *)(((*(int *)(((int)stk + 8))) + 0x0))), 0x0, 0x0));
 }
 
 int opt_game_settings_draw(int a4, int a5)
@@ -93,7 +101,7 @@ int opt_game_settings_draw(int a4, int a5)
 
     t0 = 0x0;
     for (;;) {
-        FUN_0c019a06(t0);
+        opt_game_settings_queue_panel(t0);
         t0 = (t0 + 0x1);
         if ((unsigned int)t0 >= (unsigned int)0x2C) {
             break;

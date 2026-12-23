@@ -1,9 +1,18 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0c10f0-0c0c1360) */
 
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-int FUN_0c0555dc(void);
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int obj_set_record_char(int, int);
 int math_atan2_angle16(float, float);
@@ -13,19 +22,19 @@ int thunk_math_mat_get_translate(int, int);
 extern float _builtin_sqrtf(float);
 struct Obj {
     char p0[8];
-    signed char state;      /* 0x08 */
+    signed char state; /* 0x08 */
     char p9[0x1C - 9];
-    char *owner;            /* 0x1C */
-    float pos[3];           /* 0x20 */
-    int ang0;               /* 0x2C */
-    int ang1;               /* 0x30 */
+    char *owner; /* 0x1C */
+    float pos[3]; /* 0x20 */
+    int ang0; /* 0x2C */
+    int ang1; /* 0x30 */
     char p34[4];
-    float dir[3];             /* 0x38 */
+    float dir[3]; /* 0x38 */
     char p44[0xEC - 0x44];
-    short age;              /* 0xEC */
-    short step;             /* 0xEE */
+    short age; /* 0xEC */
+    short step; /* 0xEE */
     char pF0[0x2E0 - 0xF0];
-    int *link;              /* 0x2E0 */
+    int *link; /* 0x2E0 */
 };
 
 int fx23_outside_arena_bounds(int a4);
@@ -84,7 +93,7 @@ void fx_update_23(struct Obj *obj)
     unsigned char *owner_base;
     int owner_idx;
 
-    if (FUN_0c0555dc() != 0 || obj->state != 0) {
+    if (game_should_end_effects() != 0 || obj->state != 0) {
         obj_destroy((int)obj);
         return;
     }
@@ -99,8 +108,12 @@ void fx_update_23(struct Obj *obj)
             return;
         }
         owner_idx = ((struct Obj *)*(char **)(obj->owner + 0x1C))->p0[3];
-        owner_base = (unsigned char *)(0xC7E40C4 + (unsigned short)((unsigned short)owner_idx * 0x72D0));
-        thunk_math_mat_get_translate((int)(owner_base + 0x300 + (short)((short)(signed char)owner_base[0x71F1] * (short)0xDC0)), (int)tgt);
+        owner_base =
+            (unsigned char *)(0xC7E40C4 + (unsigned short)((unsigned short)owner_idx * 0x72D0));
+        thunk_math_mat_get_translate(
+            (int)(owner_base + 0x300 +
+                  (short)((short)(signed char)owner_base[0x71F1] * (short)0xDC0)),
+            (int)tgt);
         obj->dir[0] = tgt[0] - obj->pos[0];
         obj->dir[1] = tgt[1] - obj->pos[1];
         obj->dir[2] = tgt[2] - obj->pos[2];
@@ -108,7 +121,8 @@ void fx_update_23(struct Obj *obj)
         if (obj->dir[2] == 0.0f) {
             obj->dir[2] = 9.99999975e-06f;
         }
-        obj->ang0 = math_atan2_angle16(-obj->dir[1], _builtin_sqrtf(obj->dir[2] * obj->dir[2] + obj->dir[0] * obj->dir[0]));
+        obj->ang0 = math_atan2_angle16(
+            -obj->dir[1], _builtin_sqrtf(obj->dir[2] * obj->dir[2] + obj->dir[0] * obj->dir[0]));
         obj->ang1 = math_atan2_angle16(obj->dir[0], obj->dir[2]);
         obj->dir[0] = obj->dir[0] * 40.0f;
         obj->dir[1] = obj->dir[1] * 40.0f;

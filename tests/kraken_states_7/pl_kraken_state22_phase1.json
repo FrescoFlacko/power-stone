@@ -197,6 +197,17 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C087546",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

@@ -135,7 +135,8 @@ void bgm_play_by_index(int a4)
 
     *(unsigned char *)(((int)stk + 0)) = a4;
     if ((int)(unsigned char)(*(signed char *)(((int)stk + 0))) <= (int)0x2A) {
-        bgm_start_file(0x0, (*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) + ((int)g_bgm_by_index_tbl)))));
+        bgm_start_file(0x0, (*(int *)((((unsigned char)(*(signed char *)(((int)stk + 0))) << 2) +
+                                       ((int)g_bgm_by_index_tbl)))));
         t5 = *(int *)0xC494048;
         t6 = 0xFFFFFFE7;
         if ((*(signed char *)0xC7F2F0E) != 0) {
@@ -143,6 +144,6 @@ void bgm_play_by_index(int a4)
         }
         ADXT_SetOutVol(t5, t6);
         ADXT_SetLpFlg((*(int *)0xC494048), 0x1);
-    return;
+        return;
     }
 }

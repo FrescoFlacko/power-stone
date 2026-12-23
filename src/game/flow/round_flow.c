@@ -2,49 +2,102 @@
 
 /* named globals (symbols.txt) */
 int item_director_pick_spot(int a4, int a5, int a6, int a7);
-int FUN_0c0cc074(int a4, int a5, int a6, int a7);
+int item_director_init(int a4, int a5, int a6, int a7);
 int item_director_pick_kind(int slot);
-int FUN_0c0ccb60(int a4, int a5, int a6, int a7);
+int item_director_get_camera_zone(int a4, int a5, int a6, int a7);
 extern char g_camera_pos[];
 extern char g_item_player_flags[];
 extern char g_item_state[];
 extern char g_res_kyoutsuu[];
-struct o0_uchar { unsigned char v; };
-struct o0_uint { unsigned int v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o24_uint { char p[0x24]; unsigned int v; };
-struct o2E_uchar { char p[0x2E]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
-struct o8_uchar { char p[0x8]; unsigned char v; };
-struct o9_uchar { char p[0x9]; unsigned char v; };
-struct oA_uchar { char p[0xA]; unsigned char v; };
-struct oB_uchar { char p[0xB]; unsigned char v; };
-int FUN_0c049288(void);
-int obj_spawn_05ca54(int);
+struct o0_uchar {
+    unsigned char v;
+};
+struct o0_uint {
+    unsigned int v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o24_uint {
+    char p[0x24];
+    unsigned int v;
+};
+struct o2E_uchar {
+    char p[0x2E];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
+struct o8_uchar {
+    char p[0x8];
+    unsigned char v;
+};
+struct o9_uchar {
+    char p[0x9];
+    unsigned char v;
+};
+struct oA_uchar {
+    char p[0xA];
+    unsigned char v;
+};
+struct oB_uchar {
+    char p[0xB];
+    unsigned char v;
+};
+int fx_spawn_perturbed_rows_both_players(void);
+int obj_spawn_power_stone_burst(int);
 int snd_play_stage_obj_se(int, int, int);
 int stage_spawn_layout_objects(void);
-struct o0_float { float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o0_float {
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int math_rand_next(void);
 int _modls(void);
-float FUN_0c0e2240(int, int);
+float math_vec3_distance(int, int);
 extern int _quick_evn_mvn();
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o5_uchar { char p[0x5]; unsigned char v; };
-typedef struct { float x, y, z; } vec3;
-extern void FUN_0c05cb46(vec3 *, int, int);
-extern void fx_spawn_04463c(vec3 *);
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o5_uchar {
+    char p[0x5];
+    unsigned char v;
+};
+typedef struct {
+    float x, y, z;
+} vec3;
+extern void obj_spawn_power_stone_at(vec3 *, int, int);
+extern void fx_spawn_item_ring_column(vec3 *);
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
 
 int item_director_roll_variant(int);
-int FUN_0c0cc7fc(int a4);
-int FUN_0c0ccbfe(void);
+int item_director_queue_kind(int a4);
+int item_spawn_target_markers(void);
 
 
 int item_director_count_free_slots(void)
@@ -92,8 +145,7 @@ int item_director_roll_variant(int a4)
 }
 
 
-
-int FUN_0c0cc7fc(int a4)
+int item_director_queue_kind(int a4)
 {
     *(unsigned short *)0xC7F2750 = 0x0;
     (((struct o0_uchar *)0xC7F2991)->v) = ((*(signed char *)0xC7F2991) + 0x1);
@@ -113,7 +165,7 @@ void item_director_spawn_queued(char arg)
     int set_idx = *(signed char *)0x0C7F3051;
 
     entry = *(vec3 *)((char *)0x0C33CA80 + (short)(set_idx * 72) + (signed char)(arg * 24));
-    FUN_0c05cb46(&entry, block[0x32E], arg);
+    obj_spawn_power_stone_at(&entry, block[0x32E], arg);
     block[0x32D] = block[0x32D] - 1;
     queue = block + 0x32E;
     queue[0] = queue[1];
@@ -124,7 +176,7 @@ void item_director_spawn_queued(char arg)
     queue = block + 0x32E;
     queue[3] = queue[4];
     entry.y = entry.y - 40.0f;
-    fx_spawn_04463c(&entry);
+    fx_spawn_item_ring_column(&entry);
 }
 
 int item_director_phase0(int a4)
@@ -161,11 +213,11 @@ int item_director_phase1(int a4, int a5, int a6, int a7)
                     if ((int)t0 >= (int)((*(signed char *)0xC7F2990) - 2)) {
                         break;
                     }
-                    FUN_0c0cc7fc(0x0);
+                    item_director_queue_kind(0x0);
                     t0 = (t0 + 0x1);
                 }
             } else {
-                FUN_0c0cc7fc(0x2);
+                item_director_queue_kind(0x2);
             }
             t0 = ((*(signed char *)0xC7F266C) + 0x2);
         } else {
@@ -175,12 +227,12 @@ int item_director_phase1(int a4, int a5, int a6, int a7)
                     if ((int)t1 >= (int)((*(signed char *)0xC7F2990) - 1)) {
                         break;
                     }
-                    FUN_0c0cc7fc(0x0);
+                    item_director_queue_kind(0x0);
                     t1 = (t1 + 0x1);
                 }
             } else {
-                FUN_0c0cc7fc(0x1);
-                FUN_0c0cc7fc(0x2);
+                item_director_queue_kind(0x1);
+                item_director_queue_kind(0x2);
             }
             t0 = ((*(signed char *)0xC7F266C) + 0x1);
         }
@@ -268,7 +320,7 @@ int item_director_phase4(void)
 }
 
 
-int FUN_0c0ccbfe(void)
+int item_spawn_target_markers(void)
 {
     register int t0;
     register int t4;
@@ -283,9 +335,24 @@ int FUN_0c0ccbfe(void)
         *(unsigned char *)((t0 + 0x3)) = 0x2;
         *(unsigned short *)((t0 + 0x6)) = 0x1;
         *(unsigned char *)((t0 + 0x5)) = 0x19;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC33CF68); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC33CF80); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33CF74); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(0xC33CF68);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC33CF80);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33CF74);
+        }
         *(unsigned int *)((t0 + 0x10)) = 0xC0CCC98;
         t1 = 0x0;
         for (;;) {
@@ -305,7 +372,10 @@ int FUN_0c0ccbfe(void)
 /* the item kind to drop for a slot: the slot's group (two group tables, by the flag at 0x0C7F4764), then a random kind of the
    group's list (two sets of lists: one when a fighter is character 8). Group 3 draws from the first g_save_options + 1 entries,
    0 standing for one of the kinds 15..17. */
-struct ItemPick { signed char *kinds; int count; };
+struct ItemPick {
+    signed char *kinds;
+    int count;
+};
 #define ITEM_PICK_FLAG (*(signed char *)0x0C7F4764)
 #define ITEM_GROUPS_A ((signed char *)0x0C33CF54)
 #define ITEM_GROUPS_B ((signed char *)0x0C33CF5E)

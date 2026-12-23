@@ -1,0 +1,158 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: flips 0C1104EE (taken)",
+   "regs": {},
+   "poke": {
+    "0C817184": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C1105CA (not taken)",
+   "regs": {},
+   "poke": {
+    "0C817468": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C11063C (not taken)",
+   "regs": {},
+   "poke": {
+    "0C817470": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C110660 (not taken)",
+   "regs": {},
+   "poke": {
+    "0C817478": "01000000"
+   }
+  },
+  {
+   "about": "directed: 72 new instructions from 0C11076C",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000001",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C816FC8": "20"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C110928",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000001",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C817194": "01",
+    "0C817198": "01"
+   }
+  },
+  {
+   "about": "directed: 1 new instructions from 0C1105BC",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C816FC8": "20",
+    "0C81741C": "01"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: flips 0C110588 (taken)",
+   "regs": {},
+   "poke": {
+    "0C816FC8": "20000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C11062A (not taken)",
+   "regs": {},
+   "poke": {
+    "0C81746C": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C11064E (not taken)",
+   "regs": {},
+   "poke": {
+    "0C817474": "01000000"
+   }
+  },
+  {
+   "about": "directed: 320 new instructions from 0C110592",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000004",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C816FC8": "20",
+    "0C817184": "01",
+    "0C817188": "01",
+    "0C81718C": "feffffff",
+    "0C817194": "01",
+    "0C817198": "01",
+    "0C81719A": "40",
+    "0C81741C": "02",
+    "0C81746C": "02",
+    "0C817470": "02",
+    "0DFFFF04": "ffffffff"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000002"
+    },
+    {},
+    {
+     "fr0": "00000024"
+    },
+    {
+     "fr0": "00000007"
+    }
+   ]
+  },
+  {
+   "about": "directed: 25 new instructions from 0C1107E0",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000001",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0DFFFF04": "01"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C1108AA",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000001",
+    "r6": "00000001"
+   },
+   "poke": {
+    "0C3476E8": "01"
+   }
+  }
+ ]
+}

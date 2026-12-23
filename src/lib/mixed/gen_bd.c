@@ -69,14 +69,14 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int opt_page2_obj_in_mask(int);
-int FUN_0c0229d8(int, int, int, int);
-int FUN_0c022b08(int, int, int);
+int hit_get_attack_sphere_entry(int, int, int, int);
+int hit_get_corner_box_entry(int, int, int);
 int hit_offset_point_by_owner(int, int, int);
-float FUN_0c02649a(int, int);
+float hit_get_body_top_or_bottom(int, int);
 int fs_change_dir_ok(void);
 int ui_sprite_queue_add(int, int, int, int, int, int);
-int FUN_0c040260(int);
-int FUN_0c040410(int);
+int fx_emit_part_boss_scatter(int);
+int fx_move_parts_boss_scatter(int);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int, float);
 int ai_calc_angle_to_goal_point(int);
@@ -91,7 +91,7 @@ int mdl_vtx_get_uv(int, int);
 int mdl_vtx_set_uv(int, int);
 int pl_gunrock_step_scale_script(int);
 int pl_gunrock_start_motion_reset_slots(int, int, int);
-int FUN_0c085606(int);
+int pl_kraken_step_joint_keyframes(int);
 int pl_kraken_play_attached_keyframes(int);
 int pl_hitreact_21_stick_vector(int);
 int pl_timer_disable(int);
@@ -114,10 +114,10 @@ int pl_end_action_choose_state(int);
 int pl_enter_state_27_28(int, int, int, int, int, int);
 int pl_change_state(int, int, int);
 int snd_play_char_voice(int, int);
-int FUN_0c0a3cd6(int);
+int snd_play_high_jump_se(int);
 int stage_obj_load_layout_pos(int);
 int obj_set_mode_owner(int, int, int);
-int FUN_0c0ace1c(int, int);
+int fx_spawn_smoke_and_debris(int, int);
 int cam_set_shake_ramp(int, int);
 float math_signed_sqrt(float);
 float math_cos_angle16(int);
@@ -126,25 +126,25 @@ int snd_send_command(int);
 int _divls(void);
 int _modls(int);
 int _quick_odd_mvn(void);
-int FUN_0c0eb5c8(int, int);
+int gdGdcReqCmd(int, int);
 int gdFsWaitCompleteReq(int);
 int gdFsReopenHn(int, int, int, int);
-int FUN_0c0f28b6(int);
-int FUN_0c0fe978(int, int, int, int);
+int syMalloc_default_malloc(int);
+int syCacheOCBI(int, int, int, int);
 int cache_purge_range(int, int, int, int);
-int FUN_0c100260(void);
+int kdRecvFrame(void);
 int kdSetCallback(int, int, int);
-int FUN_0c1070a0(int);
-int FUN_0c1070b8(int);
-int FUN_0c107872(int, int);
-int FUN_0c10796a(int, int);
-int FUN_0c107df0(void);
-int FUN_0c107e30(int, int, int, int);
-int FUN_0c107ef6(int);
-int FUN_0c108474(void);
-int FUN_0c10848c(int, int);
-int FUN_0c108734(void);
-int FUN_0c10874c(int, int);
+int mwRnaLockCs(int);
+int mwRnaUnlockCs(int);
+int mwRnaSetTransSw(int, int);
+int mwRnaSetPlaySw(int, int);
+int mwRnaExecServer(void);
+int mwRnaGetTime(int, int, int, int);
+int mwRnaGetNumData(int);
+int SJMEM_Lock(void);
+int SJMEM_Unlock(int, int);
+int SJRBF_Lock(void);
+int SJRBF_Unlock(int, int);
 int mpdrv_dpf(int, int, int, int, int);
 int mpdrv_set_bwrite_ns(int, int, int, int, int, int, int);
 extern int _builtin_get_imask(void);
@@ -154,11 +154,11 @@ int mwRnaErrCallFunc(int, int, int, int);
 int strcpy(int, int, int);
 int strlen(int);
 int thunk_math_mat_get_translate(int, int);
-int FUN_0c023050(int a4, int a5, int a6, int a7);
+int hit_test_sphere_corner_box_unused(int a4, int a5, int a6, int a7);
 int pl_hitreact_21_phase1(int a4);
-int FUN_0c0f2b1c(int a4, int a5);
-int FUN_0c05c3be(int a4);
-int fx_tick_04015c(int a4, int a5, int a6, int a7);
+int syMalloc_default_calloc(int a4, int a5);
+int item_kind1_held_init(int a4);
+int fx_tick_boss_scatter(int a4, int a5, int a6, int a7);
 int pl_gunrock_mode04_phase1(int a4);
 int pl_valgas_mode04_phase1(int a4);
 int pl_kraken_special_id3_phase1(int a4);
@@ -168,33 +168,33 @@ int pl_wangtang_special2_phase3(int a4);
 int pl_gunrock_mode01_03_update_v0(int a4);
 int pl_valgas_state21_update(int a4);
 int gdFsGetTocG(int a4, int a5, int a6, int a7);
-int FUN_0c108582(int a4, int a5, int a6, int a7);
-int FUN_0c10755a(int a4, int a5, int a6, int a7);
+int SJMEM_GetChunk(int a4, int a5, int a6, int a7);
+int mwRnaContinue(int a4, int a5, int a6, int a7);
 int ai_op19_get_dist_to_target(int a4);
 int pl_hitreact_21_phase2(int a4);
 int stage_gimmick_05_spawn(int a4);
 int opt_page2_tick_bg_scroll(int a4);
-int fx_tick_0396bc(int a4, int a5, int a6, int a7);
+int fx_tick_ayame_throw3_flash(int a4, int a5, int a6, int a7);
 int pl_wangtang_mode07_phase1(int a4);
 float pl_gunrock_start_motion_19(int a4);
 int pl_state30_update(int a4);
-int FUN_0c0ae520(int a4);
+int stage_type02_respawn_wait(int a4);
 int stage_gimmick_39_spawn(int a4);
-int FUN_0c108ac2(int a4, int a5, int a6, int a7);
+int SJRBF_IsGetChunk(int a4, int a5, int a6, int a7);
 int ai_op69(int a4, float f4);
 int pl_state37_update(int a4);
 int pl_state_walk_init(int a4);
 int kdSetBlockWriteEx(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11);
-int FUN_0c015ac8(int a4);
-int fx_tick_048aa0(int a4, int a5, int a6, int a7);
-int FUN_0c0e5a94(int a4, int a5, int a6, int a7);
+int eyecatch_draw_tile(int a4);
+int fx_tick_joint_marker(int a4, int a5, int a6, int a7);
+int snd_port_set_param(int a4, int a5, int a6, int a7);
 int fs_change_dir_path(int a4, int a5, int a6);
 int gdDcfRead_(int a4, int a5, int a6, int a7);
-int FUN_0c0ff90c(int a4, int a5, int a6, int a7);
-int FUN_0c016ac2(int a4, int a5, int a6, int a7);
+int syTmrInt1SetEx(int a4, int a5, int a6, int a7);
+int ending_tick_scene_fade(int a4, int a5, int a6, int a7);
 int pl_wangtang_attack_kind68(int a4, int a5, int a6, int a7);
 
-int FUN_0c0f2b1c(int a4, int a5)
+int syMalloc_default_calloc(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -209,7 +209,7 @@ int FUN_0c0f2b1c(int a4, int a5)
     *(unsigned short *)(((int)stk + 0)) = (_builtin_get_imask());
     _builtin_set_imask(0xF);
     t1 = *(short *)(((int)stk + 0));
-    t2 = FUN_0c0f28b6((a5 * a4));
+    t2 = syMalloc_default_malloc((a5 * a4));
     if (t2 != 0) {
         t6 = 0x0;
         if ((unsigned int)0x0 < (unsigned int)(a5 * a4)) {
@@ -272,13 +272,13 @@ int gdFsGetTocG(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c108582(int a4, int a5, int a6, int a7)
+int SJMEM_GetChunk(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c108474();
+    t0 = SJMEM_Lock();
     if (a5 == 0) {
         *(unsigned int *)((a7 + 0x4)) = 0x0;
         *(unsigned int *)((a7 + 0x0)) = 0x0;
@@ -301,10 +301,10 @@ int FUN_0c108582(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c10848c(a4, t0);
+    return SJMEM_Unlock(a4, t0);
 }
 
-int FUN_0c10755a(int a4, int a5, int a6, int a7)
+int mwRnaContinue(int a4, int a5, int a6, int a7)
 {
     int stk[4];
     int t4;
@@ -312,26 +312,26 @@ int FUN_0c10755a(int a4, int a5, int a6, int a7)
     if (a4 == 0) {
         return (mwRnaErrCallFunc(0xC15B31C, a5, a6, a7));
     }
-    FUN_0c1070a0((((int)stk + 0) + 0x4));
+    mwRnaLockCs((((int)stk + 0) + 0x4));
     if ((unsigned char)(*(signed char *)((a4 + 0x7))) == 1) {
         t4 = (((struct o88_int *)(a4))->v);
         if ((t4 != 2) && (t4 != 0)) {
-            FUN_0c107e30(a4, ((int)stk + 0), (((int)stk + 0) + 0x8), 0x0);
-            *(unsigned int *)(((int)stk + 12)) = (FUN_0c107ef6(a4));
-            FUN_0c107872(a4, 0x1);
+            mwRnaGetTime(a4, ((int)stk + 0), (((int)stk + 0) + 0x8), 0x0);
+            *(unsigned int *)(((int)stk + 12)) = (mwRnaGetNumData(a4));
+            mwRnaSetTransSw(a4, 0x1);
             (((struct o84_uint *)(a4))->v) = ((*(int *)(((int)stk + 0))) + (*(int *)(((int)stk + 12))));
-            FUN_0c107df0();
-            FUN_0c10796a(a4, 0x1);
+            mwRnaExecServer();
+            mwRnaSetPlaySw(a4, 0x1);
             if ((unsigned char)(*(signed char *)((a4 + 0x1))) == 5) {
                 (((struct o48_uint *)(a4))->v) = 0x7FFFFFFF;
             }
         }
         *(unsigned char *)((a4 + 0x7)) = 0x0;
     }
-    return (FUN_0c1070b8((((int)stk + 0) + 0x4)));
+    return (mwRnaUnlockCs((((int)stk + 0) + 0x4)));
 }
 
-int FUN_0c108ac2(int a4, int a5, int a6, int a7)
+int SJRBF_IsGetChunk(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -341,7 +341,7 @@ int FUN_0c108ac2(int a4, int a5, int a6, int a7)
     register int t5;
     register int t6;
 
-    t0 = FUN_0c108734();
+    t0 = SJRBF_Lock();
     if (a5 == 0) {
         t1 = *(int *)((a4 + 0x10));
         t2 = *(int *)((a4 + 0x14));
@@ -380,7 +380,7 @@ int FUN_0c108ac2(int a4, int a5, int a6, int a7)
         t2 = t3;
     }
     *(unsigned int *)((a7 + 0x0)) = t2;
-    FUN_0c10874c(a4, t0);
+    SJRBF_Unlock(a4, t0);
     return (((t2 == a6)) ? 1 : 0);
 }
 
@@ -398,12 +398,12 @@ int kdSetBlockWriteEx(int a4, int a5, int a6, int a7, int a8, int a9, int a10, i
     }
     *(unsigned char *)(((*(int *)0xC112F54) + 0x0)) = 0x0;
     if (((((struct o10E8_int *)((*(int *)0xC843924)))->v)) != 0) {
-        FUN_0c100260();
+        kdRecvFrame();
     }
     return t2;
 }
 
-int FUN_0c0e5a94(int a4, int a5, int a6, int a7)
+int snd_port_set_param(int a4, int a5, int a6, int a7)
 {
     if (a6 != 0x7B0) {
         if (a6 != 0xAB0) {
@@ -449,13 +449,13 @@ int gdDcfRead_(int a4, int a5, int a6, int a7)
     v0_2 = (0x11);
     L_C0FE054:;
     *(unsigned int *)((v0_3 + 0x0)) = R6;
-    v0_2 = FUN_0c0eb5c8(v0_2, v0_1);
+    v0_2 = gdGdcReqCmd(v0_2, v0_1);
     v0_1 = (v0_2);
     if ((v0_2 == 0)) goto L_C0FE092;
     if (((((int)R13 >> 28) & 0xE) == 10)) goto L_C0FE092;
     v0_3 = (((((*(int *)(((int)stk + 0))) << 8) << 2) << 1));
     if (((0x1F & R13) != 0)) goto L_C0FE08C;
-    FUN_0c0fe978(R13, v0_3, R6, v0_0);
+    syCacheOCBI(R13, v0_3, R6, v0_0);
     L_C0FE092:;
     v0_0 = (v0_1);
     L_C0FE094:;
@@ -473,7 +473,7 @@ int gdDcfRead_(int a4, int a5, int a6, int a7)
     goto L_C0FE094;
 }
 
-int FUN_0c0ff90c(int a4, int a5, int a6, int a7)
+int syTmrInt1SetEx(int a4, int a5, int a6, int a7)
 {
     register int t19;
 

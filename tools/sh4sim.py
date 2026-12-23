@@ -748,7 +748,7 @@ class CPU:
             return
 
 
-def run(case, case_dir='.', code=None, deep=False, entry=None, end=None, argc=None, stackfill=None):
+def run(case, case_dir='.', code=None, deep=False, entry=None, end=None, argc=None, stackfill=None, history=None):
     """Run one case. code = (address, bytes) puts other code (a compiled C unit) at its address;
     entry/end then name the function inside it (default: all of it). deep: True runs every call;
     a function of the target address runs the calls it accepts (the rest return the case's values).

@@ -1,18 +1,18 @@
 /* Straight-line functions with calls and guards (batch gen_dd): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int item_tick_falling(int);
-int FUN_0c05e20c(int);
-int FUN_0c05e3b8(int);
-int FUN_0c05e4ec(int);
-int FUN_0c05e9d2(int);
+int item_gun_free_init(int);
+int item_gun_tick_held(int);
+int item_gun_tick_firing(int);
+int item_gun_tick_thrown(int);
 int item_draw_marker(int, int, int, int);
 int obj_destroy(int);
 int snd_play_side_se(int, int);
-int FUN_0c05e118(int a4);
+int item_gun_tick(int a4);
 
-int FUN_0c05e118(int a4)
+int item_gun_tick(int a4)
 {
     register int t0;
     register int t1;
@@ -21,7 +21,7 @@ int FUN_0c05e118(int a4)
     register int t4;
     register int t5;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x32);
         return obj_destroy(a4);
@@ -64,11 +64,11 @@ int FUN_0c05e118(int a4)
                     }
                     return obj_destroy(a4);
                 }
-                return FUN_0c05e4ec(a4);
+                return item_gun_tick_firing(a4);
             }
-            return FUN_0c05e3b8(a4);
+            return item_gun_tick_held(a4);
         }
-        return FUN_0c05e9d2(a4);
+        return item_gun_tick_thrown(a4);
     }
     t0 = *(signed char *)((a4 + 0x8));
     if (t0 != 0) {
@@ -77,5 +77,5 @@ int FUN_0c05e118(int a4)
         }
         return ((int (*)(int, int, int, int))(0xC05E244))(a4, t3, t4, t5);
     }
-    return FUN_0c05e20c(a4);
+    return item_gun_free_init(a4);
 }

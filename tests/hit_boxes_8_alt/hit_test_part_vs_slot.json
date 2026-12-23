@@ -863,6 +863,51 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 22 new instructions from 0C0260A2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0260DA",
+   "regs": {
+    "r4": "0CA00002",
+    "r5": "0CA10002",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C026128",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10001",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C026156",
+   "regs": {
+    "r4": "0CA00001",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C02616E",
+   "regs": {
+    "r4": "0CA00001",
+    "r5": "0CA10002",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
   }
  ],
  "holdout": [
@@ -1837,6 +1882,42 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 22 new instructions from 0C0260BE",
+   "regs": {
+    "r4": "0CA00001",
+    "r5": "0CA10001",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C026190",
+   "regs": {
+    "r4": "0CA00002",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C02619C",
+   "regs": {
+    "r4": "0CA00002",
+    "r5": "0CA10001",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C026134",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10002",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
   }
  ]
 }

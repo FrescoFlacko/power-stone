@@ -4,7 +4,7 @@ int obj_destroy(int);
 int fx_spawn_03(int, int, int, float);
 int cam_set_shake_ramp(int, int);
 
-int FUN_0c05c07a(int a4)
+int item_bomb_explode(int a4)
 {
     int t0;
 

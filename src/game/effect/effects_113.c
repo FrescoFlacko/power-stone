@@ -2,17 +2,32 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 float math_rand_float(void);
 int _modlu(void);
 
-int fx_spawn_0485f8(int a4)
+int fx_spawn_joint_rand_flash(int a4)
 {
     register int t0;
     register int t1;

@@ -1,46 +1,46 @@
 # functions.txt entries reached only by bra from another function (never called/pointed at): label-like
 # addr name from-function(s)
 0c01869c keycfg_reset_player_keys 0c0181c0
-0c01e5cc FUN_0c01e5cc 0c01d924
-0c01eb32 FUN_0c01eb32 0c01e7ac 0c01e860 0c01e970
-0c01ebc0 FUN_0c01ebc0 0c01ea20
-0c01ec30 FUN_0c01ec30 0c01e860
-0c01ec9c FUN_0c01ec9c 0c01ea20
-0c01ef8e FUN_0c01ef8e 0c01e7ac 0c01e860 0c01e970 0c01eb32
-0c01efd0 FUN_0c01efd0 0c01e860 0c01ec30
-0c01f0a8 FUN_0c01f0a8 0c01ed94
-0c01f164 FUN_0c01f164 0c01eee0
+0c01e5cc pause_pad_lost_update_elements 0c01d924
+0c01eb32 vmu_menu_run_save 0c01e7ac 0c01e860 0c01e970
+0c01ebc0 vmu_menu_run_vmgame_save 0c01ea20
+0c01ec30 vmu_menu_run_load 0c01e860
+0c01ec9c vmu_menu_run_vmgame_write 0c01ea20
+0c01ef8e vmu_menu_step_no_card_save 0c01e7ac 0c01e860 0c01e970 0c01eb32
+0c01efd0 vmu_menu_step_no_card_load 0c01e860 0c01ec30
+0c01f0a8 vmu_menu_step_notice_no_space 0c01ed94
+0c01f164 vmu_menu_step_notice_no_save_file 0c01eee0
 0c01f19e vmu_menu_step_choose_yes_no 0c01ed94 0c01ee40
 0c01f1f6 vmu_menu_state_save 0c01ed94 0c01ee40
 0c01f248 vmu_menu_step_save_done_notice 0c01ed94
 0c01f28e vmu_menu_step_notice_wait_ok 0c01ed94 0c01ee40
 0c01f2c8 vmu_menu_state_load 0c01eee0
-0c01f350 FUN_0c01f350 0c01eee0
+0c01f350 vmu_menu_step_load_done_notice 0c01eee0
 0c01f3a0 vmu_menu_step_notice_wait_ok_flag 0c01eee0
 0c020cba FUN_0c020cba 0c020c8a
 0c05aee4 item_free_init 0c05ad7c 0c05aeca
 0c05af40 item_free_update 0c05ad7c 0c05aeca
-0c05b18c FUN_0c05b18c 0c05ad7c
-0c05c07a FUN_0c05c07a 0c05ba30
-0c05c1c0 FUN_0c05c1c0 0c05c118
-0c05c220 FUN_0c05c220 0c05c118
-0c05c370 FUN_0c05c370 0c05c118
-0c05c452 FUN_0c05c452 0c05c118
-0c05d0d8 FUN_0c05d0d8 0c05cdb2
-0c05d8aa thunk_FUN_0c059330 0c05d4e4
-0c05d970 FUN_0c05d970 0c05d8c4
-0c05d9d4 FUN_0c05d9d4 0c05d8c4
-0c05db2c FUN_0c05db2c 0c05d8c4
-0c05dd00 FUN_0c05dd00 0c05dc20
-0c05dea2 FUN_0c05dea2 0c05dc20
-0c05dfd4 FUN_0c05dfd4 0c05dc20
-0c05e20c FUN_0c05e20c 0c05e118
-0c05e3b8 FUN_0c05e3b8 0c05e118
-0c05e4ec FUN_0c05e4ec 0c05e118
-0c05e9d2 FUN_0c05e9d2 0c05e118
-0c05ec26 FUN_0c05ec26 0c05eb84
-0c05ec88 FUN_0c05ec88 0c05eb84
-0c05ed92 FUN_0c05ed92 0c05eb84
+0c05b18c item_tick_mode15_action 0c05ad7c
+0c05c07a item_bomb_explode 0c05ba30
+0c05c1c0 item_kind1_free_init 0c05c118
+0c05c220 item_kind1_free_idle 0c05c118
+0c05c370 item_kind1_tick_held 0c05c118
+0c05c452 item_kind1_tick_use 0c05c118
+0c05d0d8 obj_power_stone_vanish 0c05cdb2
+0c05d8aa thunk_obj_destroy 0c05d4e4
+0c05d970 item_kind11_free_init 0c05d8c4
+0c05d9d4 item_kind11_free_idle 0c05d8c4
+0c05db2c item_kind11_tick_held 0c05d8c4
+0c05dd00 item_kind12_free_init 0c05dc20
+0c05dea2 item_kind12_tick_held 0c05dc20
+0c05dfd4 item_kind12_tick_use 0c05dc20
+0c05e20c item_gun_free_init 0c05e118
+0c05e3b8 item_gun_tick_held 0c05e118
+0c05e4ec item_gun_tick_firing 0c05e118
+0c05e9d2 item_gun_tick_thrown 0c05e118
+0c05ec26 item_pickup_free_init 0c05eb84
+0c05ec88 item_pickup_free_idle 0c05eb84
+0c05ed92 item_pickup_tick_consumed 0c05eb84
 0c067f40 pl_falcon_attack_kind24_phase1 0c067d10
 0c067fe2 pl_falcon_attack_kind24_phase2 0c067d10
 0c068102 pl_falcon_attack_kind24_phase3 0c067d10
@@ -130,28 +130,28 @@
 0c0a7160 menu_ui_spawn_10 0c0a6c9a
 0c0a807c menu_ui_spawn_16 0c0a751a
 0c0ad102 stage_obj_play_break_se 0c0ace56
-0c0cb3b8 FUN_0c0cb3b8 0c0cb00c
+0c0cb3b8 fx_spawn_spark_pair_hit 0c0cb00c
 0c0cb7ec fx_follow_owner_create 0c0cb50c
-0c0d5428 FUN_0c0d5428 0c0d4dee
-0c0d609e FUN_0c0d609e 0c0d5c7e
-0c0d60e2 FUN_0c0d60e2 0c0d5c7e
-0c0d61c0 FUN_0c0d61c0 0c0d5c7e
-0c0d6874 FUN_0c0d6874 0c0d5c7e 0c0d5f6a
-0c0d6ca2 FUN_0c0d6ca2 0c0d5c7e 0c0d5f6a
-0c0d6ef6 FUN_0c0d6ef6 0c0d5c7e 0c0d5f6a
-0c0d75bc FUN_0c0d75bc 0c0d7412
-0c0d7758 FUN_0c0d7758 0c0d7412
-0c0d780c FUN_0c0d780c 0c0d7412
-0c0d7e5e FUN_0c0d7e5e 0c0d7d1c
-0c0d7e74 FUN_0c0d7e74 0c0d7d1c
+0c0d5428 game_count_play_time 0c0d4dee
+0c0d609e ui_entry_draw_message 0c0d5c7e
+0c0d60e2 ui_entry_draw_blinking_start_a 0c0d5c7e
+0c0d61c0 ui_entry_draw_blinking_start_b 0c0d5c7e
+0c0d6874 name_entry_draw 0c0d5c7e 0c0d5f6a
+0c0d6ca2 name_entry_update 0c0d5c7e 0c0d5f6a
+0c0d6ef6 entry_slot_game_over_countdown 0c0d5c7e 0c0d5f6a
+0c0d75bc menu_title_intro_update 0c0d7412
+0c0d7758 menu_title_open_update 0c0d7412
+0c0d780c menu_title_select_update 0c0d7412
+0c0d7e5e menu_option_start_omake_mode1 0c0d7d1c
+0c0d7e74 menu_option_start_omake_mode2 0c0d7d1c
 0c0d7ecc menu_option_run_item 0c0d7412
 0c0d87f6 cam_mode_11_12 0c0d8468
 0c0df720 math_ldexp_float 0c0df5d0
-0c0f2968 FUN_0c0f2968 0c0f2808
+0c0f2968 syMalloc_default_free 0c0f2808
 0c0f5842 ADXF_GetNumReadSct 0c0f5032
 0c0fe3f4 FUN_0c0fe3f4 0c0fe3e8
-0c0fffb8 FUN_0c0fffb8 0c0ffc30
+0c0fffb8 kdSendFrame 0c0ffc30
 0c10207c vmsfs_mount2 0c101eac
 0c1135c8 FUN_0c1135c8 0c1135b8
 0c1135fa FUN_0c1135fa 0c1135f0
-0c11556a FUN_0c11556a 0c1154a2
+0c11556a buFbrSleepFiber 0c1154a2

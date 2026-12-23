@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_dt): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c1048e6(int, int, int, int);
+int vmsfs_unpack_entry(int, int, int, int);
 int buIsFormat(int, int, int, int);
 int direntry(int, int);
 int vmsfs_unmount(int);
@@ -81,7 +81,7 @@ int vmsfs_findnext_ex(int a4, int a5, int a6)
     L_C103818:;
     if (((unsigned int)v0_6 < (unsigned int)v0_4)) goto L_C103812;
     *(unsigned char *)((v0_4 + 0x0)) = v0_3;
-    FUN_0c1048e6(v0_5, (((int)stk + 0) + 0x8), v0_7, R7);
+    vmsfs_unpack_entry(v0_5, (((int)stk + 0) + 0x8), v0_7, R7);
     *(unsigned int *)((v0_0 + 0x0)) = ((*(int *)(((int)stk + 48))) * ((*(int *)(((*(int *)((v0_1 + 0x1C))) + 0x2C))) + 0x1));
     *(unsigned short *)((v0_0 + 0x4)) = (*(int *)(((int)stk + 48)));
     *(unsigned char *)((v0_0 + 0x6)) = (*(signed char *)(((int)stk + 12)));

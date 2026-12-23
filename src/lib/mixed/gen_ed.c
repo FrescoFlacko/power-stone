@@ -53,9 +53,9 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int ui_draw_text_stub(int, int, float, float, float, float);
-int fx_spawn_03cb28(int, int);
+int fx_spawn_rouge_aura(int, int);
 int fx_spawn_model_effect(int, int, int, int, int, int, int, int, int);
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
 int obj_part_set_model(int, int, int);
@@ -98,32 +98,32 @@ int vmsfs_xwrite1(int, int);
 int vmsio_ismount(int);
 int vmsio_isready(int);
 int nl_display_triangle_spd(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
-int FUN_0c10274c(int a4, int a5);
-int fx_spawn_038a0c(int a4, int a5);
+int vmsfs_diskfree(int a4, int a5);
+int fx_spawn_jack_short_flash(int a4, int a5);
 int stage_gimmick_28_spawn_c(int a4);
-int fx_spawn_0332a0(int a4);
-int fx_tick_0372a8(int a4);
+int fx_spawn_falcon_attack68_burst(int a4);
+int fx_tick_wangtang_drift_flash(int a4);
 int pl_state17_phase2(int a4, int a5, int a6);
 int pl_state04_init(int a4);
 int stage_gimmick_21_spawn(int a4);
 int stage_gimmick_28_spawn_b(int a4);
-int FUN_0c0eec98(int a4, int a5, int a6, float f4, float f5);
-int FUN_0c10563c(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c105438(int a4, int a5, int a6, int a7, int a8, int a9);
-int fx_spawn_03c904(int a4, int a5);
-int fx_spawn_03ed0c(int a4);
-int obj_spawn_05ca54(int a4);
+int _unpack(int a4, int a5, int a6, float f4, float f5);
+int vmsfs_save_exec_file_verify(int a4, int a5, int a6, int a7, int a8, int a9);
+int vmsfs_save_file_verify(int a4, int a5, int a6, int a7, int a8, int a9);
+int fx_spawn_rouge_joint_flame(int a4, int a5);
+int fx_spawn_valgas_trail_afterglow(int a4);
+int obj_spawn_power_stone_burst(int a4);
 int stage_gimmick_21_spawn_b(int a4, int a5);
 int rank_screen_1p_points(void);
-int FUN_0c0e4454(float f4, float f5, float f6, float f7);
-int FUN_0c01b274(int a4);
-int FUN_0c02067e(int a4, int a5, int a6, int a7);
-int fx_spawn_037d88(int a4, int a5);
-int fx_spawn_03598c(int a4);
+int nl_sprite_pack_argb(float f4, float f5, float f6, float f7);
+int opt_page3_spawn_name_label(int a4);
+int hit_list_build_spheres(int a4, int a5, int a6, int a7);
+int fx_spawn_jack_blade_glint(int a4, int a5);
+int fx_spawn_ryoma_spinning_triplet(int a4);
 int fx_spawn_on_player_part(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11);
 int pl_rouge_state21_update(int a4);
 
-int FUN_0c10274c(int a4, int a5)
+int vmsfs_diskfree(int a4, int a5)
 {
     int stk[2];
 
@@ -206,7 +206,7 @@ int FUN_0c10274c(int a4, int a5)
     goto L_C102848;
 }
 
-int FUN_0c0eec98(int a4, int a5, int a6, float f4, float f5)
+int _unpack(int a4, int a5, int a6, float f4, float f5)
 {
     int stk[3];
     register int t1;
@@ -268,7 +268,7 @@ int FUN_0c0eec98(int a4, int a5, int a6, float f4, float f5)
     return t25;
 }
 
-int FUN_0c10563c(int a4, int a5, int a6, int a7, int a8, int a9)
+int vmsfs_save_exec_file_verify(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[3];
 
@@ -345,7 +345,7 @@ int FUN_0c10563c(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10570E;
 }
 
-int FUN_0c105438(int a4, int a5, int a6, int a7, int a8, int a9)
+int vmsfs_save_file_verify(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[3];
 
@@ -422,7 +422,7 @@ int FUN_0c105438(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10550A;
 }
 
-int FUN_0c0e4454(float f4, float f5, float f6, float f7)
+int nl_sprite_pack_argb(float f4, float f5, float f6, float f7)
 {
     int stk[4];
     register float u2;

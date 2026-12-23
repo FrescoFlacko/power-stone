@@ -9,14 +9,14 @@ int fx_spawn_trail_chain(int, int);
 int pl_apply_motion_translation(int);
 int pl_end_action_choose_state(int);
 int pl_step_motion(int);
-int FUN_0c0883a4(int a4);
-int FUN_0c0883f2(int a4);
-int FUN_0c088434(int a4);
-int FUN_0c088484(int a4);
+int pl_valgas_attack_type1_phase1(int a4);
+int pl_valgas_attack_type1_phase2(int a4);
+int pl_valgas_attack_type1_phase3(int a4);
+int pl_valgas_attack_type1_phase4(int a4);
 int cache_run_uncached_purge(void);
 int cache_run_uncached_writeback(void);
 
-int FUN_0c0883a4(int a4)
+int pl_valgas_attack_type1_phase1(int a4)
 {
     register int t0;
     register int t1;
@@ -40,7 +40,7 @@ int FUN_0c0883a4(int a4)
     return t0;
 }
 
-int FUN_0c0883f2(int a4)
+int pl_valgas_attack_type1_phase2(int a4)
 {
     register int t0;
     register int t1;
@@ -62,7 +62,7 @@ int FUN_0c0883f2(int a4)
     return t0;
 }
 
-int FUN_0c088434(int a4)
+int pl_valgas_attack_type1_phase3(int a4)
 {
     register int t4;
     register int t3;
@@ -78,7 +78,7 @@ int FUN_0c088434(int a4)
     return t4;
 }
 
-int FUN_0c088484(int a4)
+int pl_valgas_attack_type1_phase4(int a4)
 {
     (((struct o7223_uchar *)(a4))->v) = 0x0;
     return pl_end_action_choose_state(a4);

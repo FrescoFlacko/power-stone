@@ -3,12 +3,42 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 11 new instructions from 0C097662",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C097638",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F31E0": "b005"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 6 new instructions from 0C097620",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F31E1": "80"
+   }
   }
  ]
 }

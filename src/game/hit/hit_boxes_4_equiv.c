@@ -3,30 +3,51 @@
 /* named globals (symbols.txt) */
 char *hit_get_box_entry(char *obj, int index, int out);
 extern char g_hit_table_desc[];
-struct o10_float { char p[0x10]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_interval_overlap(float, float, float, float);
 float math_signed_sqrt(float);
-int FUN_0c020d20(int, int);
+int conv_s16x24_to_f32(int, int);
 int conv_s16x7_to_f32(int, int);
 int _slow_mvn(int);
 int conv_s16x4_to_f32_b(int, int);
-typedef struct { char bytes[8]; } Entry8;
+typedef struct {
+    char bytes[8];
+} Entry8;
 extern void conv_s16x4_to_f32(int, Entry8 *);
-typedef struct { char b[10]; } Rec10;
+typedef struct {
+    char b[10];
+} Rec10;
 extern void conv_s16x5_to_f32(int, Rec10 *);
 void math_mat_get_translate(char *m, float *offset_vec);
 void math_mat_transform_vector(float *vec, char *m);
-struct o0_float { float v; };
+struct o0_float {
+    float v;
+};
 int math_vec3_normalize_fast(int);
-int FUN_0c0210f4(int, int, int);
-struct o14_float { char p[0x14]; float v; };
+int hit_load_part_cylinder_world(int, int, int);
+struct o14_float {
+    char p[0x14];
+    float v;
+};
 
 int hit_find_part_entry(int a4, int a5, int a6, int a7);
 
-int FUN_0c0228ac(int a4, int a5, int a6, int a7)
+int hit_sphere_cylinder_overlap(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register float u0;
@@ -90,10 +111,16 @@ int hit_find_part_entry(int a4, int a5, int a6, int a7)
         }
         t1 = (t2 << 1);
     }
-    return (((*(int *)((((signed char)a5 << 2) + ((((t1 << 2) << 2) << 1) + ((int)g_hit_table_desc))))) + (((short)(unsigned char)a6 * (short)(*(signed char *)((((signed char)a5 + (0xC320034 + ((*(signed char *)((a4 + 0x2))) << 1))) + 0x0)))) << 2)) + (a7 << 2));
+    return (((*(int *)((((signed char)a5 << 2) +
+                        ((((t1 << 2) << 2) << 1) + ((int)g_hit_table_desc))))) +
+             (((short)(unsigned char)a6 *
+               (short)(*(signed char *)((
+                   ((signed char)a5 + (0xC320034 + ((*(signed char *)((a4 + 0x2))) << 1))) + 0x0))))
+              << 2)) +
+            (a7 << 2));
 }
 
-int FUN_0c0229d8(int a4, int a5, int a6, int a7)
+int hit_get_attack_sphere_entry(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     int t0;
@@ -127,11 +154,17 @@ int FUN_0c0229d8(int a4, int a5, int a6, int a7)
         }
         t19 = (t14 << 1);
     }
-    { struct mvb8 { char b[8]; }; *(struct mvb8 *)((((int)stk + 0) + 0x4)) = *(struct mvb8 *)(((*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08E8))) + (((unsigned short)a5 << 2) << 1))); }
+    {
+        struct mvb8 {
+            char b[8];
+        };
+        *(struct mvb8 *)((((int)stk + 0) + 0x4)) = *(struct mvb8 *)((
+            (*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08E8))) + (((unsigned short)a5 << 2) << 1)));
+    }
     return (conv_s16x4_to_f32_b((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4)));
 }
 
-int FUN_0c022a5a(int a4, int a5, int a6, int a7)
+int hit_get_capsule_entry(int a4, int a5, int a6, int a7)
 {
     int stk[5];
     int t0;
@@ -165,11 +198,18 @@ int FUN_0c022a5a(int a4, int a5, int a6, int a7)
         }
         t19 = (t14 << 1);
     }
-    { struct mvb14 { char b[14]; }; *(struct mvb14 *)((((int)stk + 0) + 0x4)) = *(struct mvb14 *)(((*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08EC))) + ((unsigned short)a5 * (unsigned short)0xE))); }
+    {
+        struct mvb14 {
+            char b[14];
+        };
+        *(struct mvb14 *)((((int)stk + 0) + 0x4)) =
+            *(struct mvb14 *)(((*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08EC))) +
+                               ((unsigned short)a5 * (unsigned short)0xE)));
+    }
     return (conv_s16x7_to_f32((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4)));
 }
 
-int FUN_0c022b08(int a4, int a5, int a6, int a7)
+int hit_get_corner_box_entry(int a4, int a5, int a6, int a7)
 {
     int stk[13];
     int t0;
@@ -203,8 +243,15 @@ int FUN_0c022b08(int a4, int a5, int a6, int a7)
         }
         t19 = (t14 << 1);
     }
-    { struct mvb48 { char b[48]; }; *(struct mvb48 *)((((int)stk + 0) + 0x4)) = *(struct mvb48 *)(((*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08F0))) + (((((unsigned short)a5 << 1) + (unsigned short)a5) << 2) << 2))); }
-    return (FUN_0c020d20((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4)));
+    {
+        struct mvb48 {
+            char b[48];
+        };
+        *(struct mvb48 *)((((int)stk + 0) + 0x4)) =
+            *(struct mvb48 *)(((*(int *)(((((t19 << 2) << 2) << 1) + 0xC7D08F0))) +
+                               (((((unsigned short)a5 << 1) + (unsigned short)a5) << 2) << 2)));
+    }
+    return (conv_s16x24_to_f32((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4)));
 }
 
 Entry8 *hit_get_sphere_entry(char *obj, unsigned short idx, int arg)
@@ -271,8 +318,10 @@ void hit_offset_point_by_owner(char *obj, float *vec, char sel_idx)
     int sel_off;
     if (obj[2] == 0 && sel_idx != -1) {
         sel_off = (short)(sel_idx * 176);
-        math_mat_get_translate(obj + 768 + (short)(*(signed char *)(obj + 0x71F1) * 3520) + sel_off, offset_vec);
-        math_mat_transform_vector(vec, obj + 768 + (short)(*(signed char *)(obj + 0x71F1) * 3520) + sel_off);
+        math_mat_get_translate(obj + 768 + (short)(*(signed char *)(obj + 0x71F1) * 3520) + sel_off,
+                               offset_vec);
+        math_mat_transform_vector(vec, obj + 768 + (short)(*(signed char *)(obj + 0x71F1) * 3520) +
+                                           sel_off);
     } else {
         math_mat_get_translate(obj + 108, offset_vec);
         math_mat_transform_vector(vec, obj + 108);
@@ -282,7 +331,7 @@ void hit_offset_point_by_owner(char *obj, float *vec, char sel_idx)
     vec[2] = vec[2] + offset_vec[2];
 }
 
-float FUN_0c022dfc(int a4, int a5)
+float hit_get_part_scale(int a4, int a5)
 {
     int stk[4];
     register float u15;
@@ -299,11 +348,17 @@ float FUN_0c022dfc(int a4, int a5)
     if ((*(signed char *)((a4 + 0x2))) == 0) {
         t1 = *(signed char *)((a4 + 0x71F1));
         t2 = *(signed char *)(((int)stk + 0));
-        u3 = *(float *)(((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) + (short)((short)t2 * (short)0xB0)) + 0x0));
+        u3 = *(float *)(((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) +
+                          (short)((short)t2 * (short)0xB0)) +
+                         0x0));
         *(float *)(((int)stk + 12)) = u3;
-        u4 = (((struct o4_float *)((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) + (short)((short)t2 * (short)0xB0))))->v);
+        u4 = (((struct o4_float *)((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) +
+                                    (short)((short)t2 * (short)0xB0))))
+                  ->v);
         *(float *)(((int)stk + 8)) = u4;
-        u6 = (((struct o8_float *)((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) + (short)((short)t2 * (short)0xB0))))->v);
+        u6 = (((struct o8_float *)((((0x300 + a4) + (short)((short)t1 * (short)0xDC0)) +
+                                    (short)((short)t2 * (short)0xB0))))
+                  ->v);
         u7 = (u4 * u4);
         u7 = u7 + u3 * (*(float *)(((int)stk + 12)));
         *(float *)(((int)stk + 4)) = u6;
@@ -338,7 +393,8 @@ int hit_part_pair_overlap(int a4, int a5, int a6, float f4)
     float u24;
 
     t51 = 0x0;
-    if ((((((struct oC_float *)(a4))->v)) != 0.0f) && (u1 = (((struct oC_float *)(a5))->v), u1 != 0.0f)) {
+    if ((((((struct oC_float *)(a4))->v)) != 0.0f) &&
+        (u1 = (((struct oC_float *)(a5))->v), u1 != 0.0f)) {
         u2 = (((struct oC_float *)(a4))->v);
         u3 = (((struct oC_float *)(a5))->v);
         u4 = *(float *)((a4 + 0x0));
@@ -358,9 +414,12 @@ int hit_part_pair_overlap(int a4, int a5, int a6, float f4)
         t51 = 0x0;
         if (((u2 + u3) - t16) > 0.0f) {
             *(float *)(((int)stk + 12)) = ((*(float *)((a5 + 0x0))) - (*(float *)((a4 + 0x0))));
-            *(float *)(((int)stk + 16)) = (((((struct o4_float *)(a5))->v)) - ((((struct o4_float *)(a4))->v)));
-            *(float *)(((int)stk + 20)) = (((((struct o8_float *)(a5))->v)) - ((((struct o8_float *)(a4))->v)));
-            if (((*(float *)(((int)stk + 12))) == 0.0f) && (u24 = *(float *)(((int)stk + 20)), u24 == 0.0f)) {
+            *(float *)(((int)stk + 16)) =
+                (((((struct o4_float *)(a5))->v)) - ((((struct o4_float *)(a4))->v)));
+            *(float *)(((int)stk + 20)) =
+                (((((struct o8_float *)(a5))->v)) - ((((struct o8_float *)(a4))->v)));
+            if (((*(float *)(((int)stk + 12))) == 0.0f) &&
+                (u24 = *(float *)(((int)stk + 20)), u24 == 0.0f)) {
                 u25 = (((struct o0_float *)0xC023468)->v);
                 *(float *)(((int)stk + 20)) = u25;
                 *(float *)(((int)stk + 12)) = u25;
@@ -368,13 +427,16 @@ int hit_part_pair_overlap(int a4, int a5, int a6, float f4)
             math_vec3_normalize_fast((((int)stk + 0) + 0xC));
             u29 = (((struct o8_float *)0xC023468)->v);
             u34 = (*(float *)((a4 + 0x0)));
-            u34 = u34 + (*(float *)(((int)stk + 12))) * ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
+            u34 = u34 + (*(float *)(((int)stk + 12))) *
+                            ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
             *(float *)((a6 + 0x0)) = u34;
             u39 = ((((struct o4_float *)(a4))->v));
-            u39 = u39 + (*(float *)(((int)stk + 16))) * ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
+            u39 = u39 + (*(float *)(((int)stk + 16))) *
+                            ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
             (((struct o4_float *)(a6))->v) = u39;
             u44 = ((((struct o8_float *)(a4))->v));
-            u44 = u44 + (*(float *)(((int)stk + 20))) * ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
+            u44 = u44 + (*(float *)(((int)stk + 20))) *
+                            ((((((struct oC_float *)(a4))->v)) - (((u2 + u3) - t16) / u29)));
             (((struct o8_float *)(a6))->v) = u44;
             t51 = 0x1;
         }
@@ -382,20 +444,20 @@ int hit_part_pair_overlap(int a4, int a5, int a6, float f4)
     return t51;
 }
 
-int FUN_0c0234ca(int a4, int a5)
+int hit_get_body_cylinder_world(int a4, int a5)
 {
     register int t1;
 
     t1 = hit_find_part_entry(a4, 0x1, (*(signed char *)((a4 + 0x102))), 0x0);
-    return FUN_0c0210f4(a4, a5, t1);
+    return hit_load_part_cylinder_world(a4, a5, t1);
 }
 
-int FUN_0c0235ca(void)
+int hit_side_sphere_sphere(void)
 {
     return 0x8;
 }
 
-int FUN_0c0235ce(int a4, int a5)
+int hit_side_sphere_cylinder(int a4, int a5)
 {
     register int t0;
     register float u0;
@@ -432,7 +494,7 @@ int FUN_0c0235ce(int a4, int a5)
     return t0;
 }
 
-int FUN_0c023680(int a4, int a5)
+int hit_side_sphere_box(int a4, int a5)
 {
     int stk[3];
     register float u0;
@@ -484,14 +546,16 @@ int FUN_0c023680(int a4, int a5)
     }
     (((struct o4_float *)(((int)stk + 0)))->v) = ((u13 + u12) - u16);
     u18 = *(float *)((((int)stk + 0) + 0x0));
-    if (!(u18 > ((u13 + u12) - u16)) && (u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(u18 > u19))) {
+    if (!(u18 > ((u13 + u12) - u16)) &&
+        (u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(u18 > u19))) {
         t75 = 0x7;
         if ((*(float *)((a5 + 0x0))) > (*(float *)((a4 + 0x0)))) {
             t75 = 0x5;
         }
     } else {
         u51 = (((struct o8_float *)(((int)stk + 0)))->v);
-        if (((*(float *)((((int)stk + 0) + 0x0))) > u51) && (u52 = (((struct o4_float *)(((int)stk + 0)))->v), u52 > u51)) {
+        if (((*(float *)((((int)stk + 0) + 0x0))) > u51) &&
+            (u52 = (((struct o4_float *)(((int)stk + 0)))->v), u52 > u51)) {
             t75 = 0x6;
             if (((((struct o8_float *)(a5))->v)) > ((((struct o8_float *)(a4))->v))) {
                 t75 = 0x4;
@@ -506,7 +570,7 @@ int FUN_0c023680(int a4, int a5)
     return t75;
 }
 
-int FUN_0c02374e(int a4, int a5)
+int hit_side_cylinder_sphere(int a4, int a5)
 {
     register int t0;
     register float u0;
@@ -544,7 +608,9 @@ int FUN_0c02374e(int a4, int a5)
 }
 
 /* the 12-byte hit box entry `index` of the object's table (by kind and side), handed to conv_s16x6_to_f32 with `out`; returns it */
-struct HitBox12 { char b[12]; };      /* copied byte by byte (_slow_mvn), as the original does */
+struct HitBox12 {
+    char b[12];
+}; /* copied byte by byte (_slow_mvn), as the original does */
 extern char g_hit_table_desc[];
 extern int conv_s16x6_to_f32(int out, struct HitBox12 *box);
 

@@ -6,18 +6,45 @@ extern char g_proj_char_offset_tbl[];
 extern char g_proj_def_tbl[];
 extern char g_vec3_gravity_339fa8[];
 extern char g_vec3_zero_339f90[];
-struct o0_float { float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o8_float { char p[0x8]; float v; };
+struct o0_float {
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 extern float _builtin_sqrtf(float);
-typedef struct { int w0; float y; int w2; } vec3m;
-extern float FUN_0c02649a(char *, int);
+typedef struct {
+    int w0;
+    float y;
+    int w2;
+} vec3m;
+extern float hit_get_body_top_or_bottom(char *, int);
 extern void fx_spawn_periodic_trail(vec3m *, char *, int, int);
-typedef struct { int x, y, z; } Vec3i;
-typedef struct { char pad[4]; char b4; char b5; } KindRec;
+typedef struct {
+    int x, y, z;
+} Vec3i;
+typedef struct {
+    char pad[4];
+    char b4;
+    char b5;
+} KindRec;
 typedef struct {
     char pad0[3];
     char b3;
@@ -45,8 +72,13 @@ typedef struct {
 } Obj;
 extern void hit_build_part_shape(char *, char *);
 extern char hit_dispatch_shape_pair(int, int, char *, int);
-struct Vec3i_r5 { int x, y, z; };
-struct Own { char pad[0x7298]; float scale; };
+struct Vec3i_r5 {
+    int x, y, z;
+};
+struct Own {
+    char pad[0x7298];
+    float scale;
+};
 struct Obj_r6 {
     char pad0[28];
     struct Own *owner;
@@ -55,54 +87,122 @@ struct Obj_r6 {
     char pad1[0x314 - 56];
     signed char kind;
 };
-struct vec3_int { int x, y, z; };
+struct vec3_int {
+    int x, y, z;
+};
 extern void obj_set_record(char *obj, int height_off);
 extern float math_cos_angle16(int a);
 extern float math_sin_angle16(int a);
-extern void FUN_0c0c07bc(char *a, char *b, char *c, int d, float f);
-struct o24_float { char p[0x24]; float v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+extern void math_calc_velocity_to_point(char *a, char *b, char *c, int d, float f);
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int hit_probe_object_vs_slots(int);
 int hit_probe_step_max(int, int, float);
 int obj_set_mode_owner(int, int);
-struct Vec3i_r9 { int x, y, z; };
+struct Vec3i_r9 {
+    int x, y, z;
+};
 extern void obj_set_record(char *obj, int k);
-typedef struct { int x, y, z; } S12;
+typedef struct {
+    int x, y, z;
+} S12;
 extern void obj_set_record(char *, int);
 extern float math_cos_angle16(int);
 extern float math_sin_angle16(int);
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
 int stage_obj_load_layout_pos(int);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int _modls(int);
-int FUN_0c0555dc(void);
-typedef struct { int w0, w1, w2; } vec3i;
+int game_should_end_effects(void);
+typedef struct {
+    int w0, w1, w2;
+} vec3i;
 extern int math_rand_next(void);
 extern float math_cos_angle16(int a);
 extern float math_sin_angle16(int a);
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct o2D9_uchar { char p[0x2D9]; unsigned char v; };
-struct o2DA_uchar { char p[0x2DA]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o308_uint { char p[0x308]; unsigned int v; };
-struct o30D_uchar { char p[0x30D]; unsigned char v; };
-struct o30E_uchar { char p[0x30E]; unsigned char v; };
-struct o30F_uchar { char p[0x30F]; unsigned char v; };
-struct o314_uchar { char p[0x314]; unsigned char v; };
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct o2D9_uchar {
+    char p[0x2D9];
+    unsigned char v;
+};
+struct o2DA_uchar {
+    char p[0x2DA];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o308_uint {
+    char p[0x308];
+    unsigned int v;
+};
+struct o30D_uchar {
+    char p[0x30D];
+    unsigned char v;
+};
+struct o30E_uchar {
+    char p[0x30E];
+    unsigned char v;
+};
+struct o30F_uchar {
+    char p[0x30F];
+    unsigned char v;
+};
+struct o314_uchar {
+    char p[0x314];
+    unsigned char v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
 
 void stage_type01_spawn_ground_fx(char *obj);
-int FUN_0c0addb0(int a4);
-int FUN_0c0addde(int);
+int stage_type01_respawn_init(int a4);
+int stage_type01_respawn_wait(int);
 
 float obj_update_distance_cull(int a4)
 {
@@ -153,12 +253,12 @@ void stage_type01_spawn_ground_fx(char *obj)
     vec3m pos;
 
     pos = *(vec3m *)(obj + 32);
-    pos.y = FUN_0c02649a(obj, 1);
+    pos.y = hit_get_body_top_or_bottom(obj, 1);
     fx_spawn_periodic_trail(&pos, obj + 56, *(short *)(obj + 236), obj[3]);
     *(short *)(obj + 236) += 1;
 }
 
-void FUN_0c0ad1fa(Obj *obj)
+void stage_type01_free_init(Obj *obj)
 {
     KindRec *kind_rec;
     obj->b3 = 2;
@@ -177,14 +277,15 @@ void FUN_0c0ad1fa(Obj *obj)
     obj->b263 = 0;
 }
 
-int FUN_0c0ad254(char *obj)
+int stage_type01_is_on_volume(char *obj)
 {
     char buf[24];
     int idx;
 
     hit_build_part_shape(obj, buf);
     for (idx = 0; idx < *(signed char *)(obj + 0x2D8); idx++) {
-        if (hit_dispatch_shape_pair(1, *(signed char *)(obj + 0x2B8 + idx), buf, *(int *)(obj + 0x2C0 + idx * 4)) == 2) {
+        if (hit_dispatch_shape_pair(1, *(signed char *)(obj + 0x2B8 + idx), buf,
+                                    *(int *)(obj + 0x2C0 + idx * 4)) == 2) {
             return 1;
         }
     }
@@ -204,9 +305,8 @@ void stage_type01_calc_throw_vec(struct Obj_r6 *obj)
     obj->vec = *(struct Vec3i_r5 *)(0xC339F3C + (signed char)(rec_b[8] * 12));
 }
 
-void FUN_0c0ad46e(void)
+void stage_type01_held_noop(void)
 {
-    
 }
 
 void stage_type01_init_thrown_from_owner(char *obj)
@@ -226,8 +326,10 @@ void stage_type01_init_thrown_from_owner(char *obj)
     obj[262] = 0;
     obj[263] = 0;
     *(struct vec3_int *)(obj + 32) = *(struct vec3_int *)(owner + 32);
-    *(float *)(obj + 32) += 50.0f * (math_cos_angle16(0x14000 - *(int *)(owner + 48)) * *(float *)(owner + 0x7298));
-    *(float *)(obj + 40) += 50.0f * (math_sin_angle16(0x14000 - *(int *)(owner + 48)) * *(float *)(owner + 0x7298));
+    *(float *)(obj + 32) +=
+        50.0f * (math_cos_angle16(0x14000 - *(int *)(owner + 48)) * *(float *)(owner + 0x7298));
+    *(float *)(obj + 40) +=
+        50.0f * (math_sin_angle16(0x14000 - *(int *)(owner + 48)) * *(float *)(owner + 0x7298));
     if ((signed char)obj[781] == 8 || (signed char)obj[781] == 9)
         height_off = 80.0f;
     else
@@ -237,12 +339,14 @@ void stage_type01_init_thrown_from_owner(char *obj)
     *(struct vec3_int *)(obj + 68) = *(struct vec3_int *)g_vec3_zero_339f90;
     type_off = ((signed char *)owner)[4] * 24;
     if (kind_row[7] != 0)
-        FUN_0c0c07bc(obj + 56, owner + 32, *(char **)(owner + 28) + 32, *(int *)(owner + 48), *(float *)(((int)g_proj_char_offset_tbl) + type_off + 4));
+        math_calc_velocity_to_point(obj + 56, owner + 32, *(char **)(owner + 28) + 32, *(int *)(owner + 48),
+                     *(float *)(((int)g_proj_char_offset_tbl) + type_off + 4));
     else
-        FUN_0c0c07bc(obj + 56, owner + 32, *(char **)(owner + 28) + 32, *(int *)(owner + 48), *(float *)(((int)g_proj_char_offset_tbl) + type_off));
+        math_calc_velocity_to_point(obj + 56, owner + 32, *(char **)(owner + 28) + 32, *(int *)(owner + 48),
+                     *(float *)(((int)g_proj_char_offset_tbl) + type_off));
 }
 
-int FUN_0c0ad7a4(int a4)
+int stage_type01_check_blocked(int a4)
 {
     int stk[1];
     register int t0;
@@ -256,7 +360,8 @@ int FUN_0c0ad7a4(int a4)
         if ((int)(short)(t1 + 0x1) < (int)0xA) {
             t2 = hit_probe_step_max(a4, ((int)stk + 0), 60.0f);
             if ((signed char)t2 == 2) {
-                (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + (*(float *)(((int)stk + 0))));
+                (((struct o24_float *)(a4))->v) =
+                    (((((struct o24_float *)(a4))->v)) + (*(float *)(((int)stk + 0))));
                 return 0x0;
             }
         }
@@ -295,7 +400,8 @@ void stage_type01_init_kind_row(char *obj)
     if (kind_row[7] != 0)
         speed = *(float *)(((int)g_proj_char_offset_tbl) + owner[4] * 24 + 12);
     else
-        speed = *(float *)(((int)g_proj_char_offset_tbl) + (*(signed char **)(obj + 28))[4] * 24 + 8);
+        speed =
+            *(float *)(((int)g_proj_char_offset_tbl) + (*(signed char **)(obj + 28))[4] * 24 + 8);
     *(float *)(obj + 56) = math_cos_angle16(0x14000 - *(int *)(obj + 48)) * speed;
     *(float *)(obj + 60) = 0.0f;
     *(float *)(obj + 64) = math_sin_angle16(0x14000 - *(int *)(obj + 48)) * speed;
@@ -333,7 +439,7 @@ void stage_type01_reset_anim_from_kind(char *actor)
     stage_type01_spawn_ground_fx(actor);
 }
 
-int FUN_0c0addb0(int a4)
+int stage_type01_respawn_init(int a4)
 {
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
     *(unsigned char *)((a4 + 0x1)) = 0x0;
@@ -345,7 +451,7 @@ int FUN_0c0addb0(int a4)
     return 0x107;
 }
 
-int FUN_0c0addde(int a4)
+int stage_type01_respawn_wait(int a4)
 {
     register int t0;
 
@@ -377,7 +483,7 @@ int stage_type01_mode_03(int a4)
 {
     register int t0;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x1)) = 0x0;
         return 0x0;
@@ -387,9 +493,9 @@ int stage_type01_mode_03(int a4)
         if (t0 != 1) {
             return t0;
         }
-        return FUN_0c0addde(a4);
+        return stage_type01_respawn_wait(a4);
     }
-    return FUN_0c0addb0(a4);
+    return stage_type01_respawn_init(a4);
 }
 
 void stage_type01_start_thrown_item(char *thrown)
@@ -448,10 +554,17 @@ int stage_spawn_type01(int a4)
         (((struct o101_uchar *)(t0))->v) = (*(signed char *)((a4 + 0x4)));
         (((struct o102_uchar *)(t0))->v) = (*(signed char *)((a4 + 0x5)));
         t2 = *(signed char *)((a4 + 0x6));
-        (((struct o30F_uchar *)(t0))->v) = (*(signed char *)((0xC33BFE1 + (((t2 << 2) + t2) << 1))));
+        (((struct o30F_uchar *)(t0))->v) =
+            (*(signed char *)((0xC33BFE1 + (((t2 << 2) + t2) << 1))));
         stage_obj_load_layout_pos(t0);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC339F9C); }
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958, (*(signed char *)((a4 + 0x2))));
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC339F9C);
+        }
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958,
+                           (*(signed char *)((a4 + 0x2))));
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x1;
         t2 = *(signed char *)0xC7F3051;

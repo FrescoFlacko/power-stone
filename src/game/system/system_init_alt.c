@@ -1,10 +1,18 @@
 /* boot/init/shutdown of the system, file loader with retry (gd error handler), boot sequence returning the next scene (0c061094-0c0612f4) */
 
-struct o0_uint { unsigned int v; };
-struct o4_int { char p[0x4]; int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
+struct o0_uint {
+    unsigned int v;
+};
+struct o4_int {
+    char p[0x4];
+    int v;
+};
+struct o4_uint {
+    char p[0x4];
+    unsigned int v;
+};
 int sys_load_file_adx(int, int, int);
-int FUN_0c06144e(void);
+int sys_blank_screen_black(void);
 int sys_shutdown_all(void);
 int gdFsReinit(int);
 
@@ -31,8 +39,9 @@ int sys_load_file(int a4, int a5)
             if (t6 == 0) {
                 break;
             }
-            if ((t6 != -23) && ((t6 != -5) && (t6 != -33))) continue;
-            FUN_0c06144e();
+            if ((t6 != -23) && ((t6 != -5) && (t6 != -33)))
+                continue;
+            sys_blank_screen_black();
             *(unsigned int *)0xC38682C = 0x1;
             sys_shutdown_all();
             for (;;) {

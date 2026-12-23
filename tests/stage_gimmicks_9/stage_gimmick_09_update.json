@@ -773,6 +773,25 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 35 new instructions from 0C0AF968",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "03",
+    "0CA000EC": "46"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0AF94C",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "02"
+   }
   }
  ],
  "holdout": [
@@ -1549,6 +1568,25 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 23 new instructions from 0C0AF920",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA00050": "cdcc4c3f"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0AF948",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00008": "01"
+   }
   }
  ]
 }

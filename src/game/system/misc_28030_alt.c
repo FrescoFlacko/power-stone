@@ -1,14 +1,23 @@
 /* not identified yet (keep old name) (0c028030-0c028524) */
 
-struct vec3 { float x, y, z; };
-struct screen_req { int field_00; struct vec3 pos; float size_x, size_y; char pad_1c[24]; int mode; int field_52; };
+struct vec3 {
+    float x, y, z;
+};
+struct screen_req {
+    int sprite_id;
+    struct vec3 pos;
+    float size_x, size_y;
+    char pad_1c[24];
+    int mode;
+    int layer;
+};
 int nlSelectMatrixStack(int);
 int nlPushMatrix(int);
 int nl_sprite_draw(struct screen_req *);
 int nlCalcPoint(struct vec3 *, struct vec3 *);
 int nlCalcPoint44(struct vec3 *, float *);
 int nlPopMatrix(int);
-int FUN_0c0283c4(int, int);
+int ui_sprite_anim_set_frame(int, int);
 
 int draw_project_point_sprite_z01(struct screen_req *req)
 {
@@ -41,7 +50,7 @@ int draw_project_point_sprite_z01(struct screen_req *req)
     return nl_sprite_draw(&local_req);
 }
 
-int FUN_0c0283f0(int a4)
+int ui_sprite_anim_tick(int a4)
 {
     register int t0;
     register int t1;
@@ -58,7 +67,7 @@ int FUN_0c0283f0(int a4)
             t1 = 0x1;
             t3 = (*(int *)((t0 + 0xC)));
         }
-        FUN_0c0283c4(a4, t3);
+        ui_sprite_anim_set_frame(a4, t3);
     }
     return t1;
 }

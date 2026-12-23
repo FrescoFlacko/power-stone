@@ -1043,6 +1043,20 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 17 new instructions from 0C095E5E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0003E": "80bf"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -2089,6 +2103,15 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C095EBE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000A": "01"
+   }
   }
  ]
 }

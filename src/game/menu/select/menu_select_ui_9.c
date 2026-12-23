@@ -3,53 +3,161 @@
 /* named globals (symbols.txt) */
 extern char g_res_csel_ksel[];
 extern char g_res_csel_ssel[];
-struct o24_float { char p[0x24]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int obj_destroy(int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int _quick_odd_mvn(void);
 int menu_find_cursor_task(void);
 int ui_task_create(void);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o40_float { char p[0x40]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o94_float { char p[0x94]; float v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o94_float {
+    char p[0x94];
+    float v;
+};
 int obj_part_set_model(int, int, int);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-typedef struct { int w0, w1, w2; } vec3i;
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+typedef struct {
+    int w0, w1, w2;
+} vec3i;
 extern char *obj_create(int, int, int, int);
-struct o0_float { float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o0_float {
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int menu_ui_task_32_layout(int);
-typedef struct { int x, y, z; } vec3_int;
-typedef struct { int x, y, z; } vec3i_r13;
-struct o10_float { char p[0x10]; float v; };
-struct o14_float { char p[0x14]; float v; };
-struct o18_float { char p[0x18]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-typedef struct { int x, y, z; } S12;
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o2F0_int { char p[0x2F0]; int v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+typedef struct {
+    int x, y, z;
+} vec3_int;
+typedef struct {
+    int x, y, z;
+} vec3i_r13;
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o18_float {
+    char p[0x18];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+typedef struct {
+    int x, y, z;
+} S12;
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o2F0_int {
+    char p[0x2F0];
+    int v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 extern int _modls();
-typedef struct { int x, y, z; } Vec3i;
+typedef struct {
+    int x, y, z;
+} Vec3i;
 
 int menu_ui_spawn_27(int a4);
 int menu_ui_spawn_29(int a4);
@@ -74,7 +182,8 @@ int menu_ui_task_25(int a4)
                     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
                     *(unsigned char *)((a4 + 0x9)) = 0x0;
                     t3 = 0xEE;
-                    if (((*(signed char *)((a4 + 0x4))) != 0) && (t0 = (((struct oEE_short *)(a4))->v), (int)t0 <= (int)0x7)) {
+                    if (((*(signed char *)((a4 + 0x4))) != 0) &&
+                        (t0 = (((struct oEE_short *)(a4))->v), (int)t0 <= (int)0x7)) {
                     } else {
                         *(unsigned char *)((a4 + 0x9)) = 0x2;
                         t3 = 0x2;
@@ -109,10 +218,14 @@ int menu_ui_task_25(int a4)
                 if (t0 != 1) {
                     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
                     *(unsigned char *)((a4 + 0x9)) = 0x0;
-                    *(unsigned int *)(((*(int *)((((((((struct oF0_short *)(a4))->v)) << 2) + (0x2E0 + a4)) + 0x0))) + 0x10)) = 0xFFFFEFA5;
+                    *(unsigned int *)((
+                        (*(int *)((((((((struct oF0_short *)(a4))->v)) << 2) + (0x2E0 + a4)) +
+                                   0x0))) +
+                        0x10)) = 0xFFFFEFA5;
                     t0 = 0xF0;
                 } else {
-                    t3 = *(int *)((((((((struct oF0_short *)(a4))->v)) << 2) + (0x2E0 + a4)) + 0x0));
+                    t3 =
+                        *(int *)((((((((struct oF0_short *)(a4))->v)) << 2) + (0x2E0 + a4)) + 0x0));
                     *(unsigned int *)((t3 + 0x10)) = ((*(int *)((t3 + 0x10))) - 0x1000);
                     t3 = (((struct oEC_short *)(a4))->v);
                     (((struct oEC_ushort *)(a4))->v) = (t3 - 1);
@@ -212,7 +325,8 @@ int menu_ui_task_25(int a4)
         t2 = (t2 + t5);
         t5 = 0xC0623A6;
         t2 = (signed char)t2;
-        t2 = (FUN_0c0623a6((*(int *)((((0x2E0 + a4) + t4) + 0x0))), 0xC664A78, ((*(signed char *)((((0xC1525BF + t2) + t0) + 0x0))) + 0x3A)));
+        t2 = (obj_part_set_model_with_pose((*(int *)((((0x2E0 + a4) + t4) + 0x0))), 0xC664A78,
+                           ((*(signed char *)((((0xC1525BF + t2) + t0) + 0x0))) + 0x3A)));
         t2 = 0xF2;
         if ((int)t0 < (int)(*(short *)((a4 + t2)))) {
             t5 = 0x2E0;
@@ -239,7 +353,12 @@ int menu_ui_task_25(int a4)
         t3 = (t3 + 0x4);
         t5 = (t5 + t2);
         t2 = 0xC;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t3) = *(struct mv3 *)(t5); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t3) = *(struct mv3 *)(t5);
+        }
         t2 = 0xEE;
         if ((int)t0 >= (int)(*(short *)((a4 + t2)))) {
             t5 = 0x2E0;
@@ -267,7 +386,8 @@ int menu_ui_task_25(int a4)
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
             *(unsigned char *)((a4 + 0x9)) = 0x0;
             t0 = 0xEE;
-            if (((*(signed char *)((a4 + 0x4))) != 0) && (t1 = (((struct oEE_short *)(a4))->v), (int)t1 <= (int)0x7)) {
+            if (((*(signed char *)((a4 + 0x4))) != 0) &&
+                (t1 = (((struct oEE_short *)(a4))->v), (int)t1 <= (int)0x7)) {
             } else {
                 *(unsigned char *)((a4 + 0x9)) = 0x2;
                 t0 = 0x2;
@@ -325,9 +445,11 @@ int menu_ui_task_26(int a4)
     if (t0 != 0) {
         if (t0 != 1) {
             if (t0 == 2) {
-                if ((*(signed char *)((a4 + 0x4))) != (*(signed char *)((((*(signed char *)0xC7F3051) + 0xC1525B4) + 0x0)))) {
+                if ((*(signed char *)((a4 + 0x4))) !=
+                    (*(signed char *)((((*(signed char *)0xC7F3051) + 0xC1525B4) + 0x0)))) {
                     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) - 1);
-                    *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC1525B4 + (*(signed char *)0xC7F3051))));
+                    *(unsigned char *)((a4 + 0x4)) =
+                        (*(signed char *)((0xC1525B4 + (*(signed char *)0xC7F3051))));
                 }
                 t0 = *(signed char *)0xC7F2EE6;
                 t1 = (unsigned char)t0;
@@ -342,18 +464,28 @@ int menu_ui_task_26(int a4)
                 }
                 return t1;
             }
-            
+
             return obj_destroy(a4);
         }
-        *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC1525B4 + (*(signed char *)0xC7F3051))));
+        *(unsigned char *)((a4 + 0x4)) =
+            (*(signed char *)((0xC1525B4 + (*(signed char *)0xC7F3051))));
         if ((int)((((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v)) < (int)0xB4) {
             t0 = (((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v);
-            (((struct oEC_ushort *)(a4))->v) = (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) + ((((int)0x0 > (int)t0)) ? 1u : 0u))) >> 1);
+            (((struct oEC_ushort *)(a4))->v) =
+                (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) +
+                        ((((int)0x0 > (int)t0)) ? 1u : 0u))) >>
+                 1);
         } else {
             t0 = (((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v);
-            (((struct oEC_ushort *)(a4))->v) = (((int)((unsigned int)((int)((unsigned int)((-t0) + 0x168) + (unsigned int)0x0)) + ((((int)0x0 > (int)((-t0) + 0x168))) ? 1u : 0u))) >> 1);
+            (((struct oEC_ushort *)(a4))->v) =
+                (((int)((unsigned int)((int)((unsigned int)((-t0) + 0x168) + (unsigned int)0x0)) +
+                        ((((int)0x0 > (int)((-t0) + 0x168))) ? 1u : 0u))) >>
+                 1);
         }
-        (((struct o40_float *)(a4))->v) = (((*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)))) - ((((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v))) / (float)((((struct oEC_short *)(a4))->v)));
+        (((struct o40_float *)(a4))->v) =
+            (((*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)))) -
+              ((((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v))) /
+             (float)((((struct oEC_short *)(a4))->v)));
         u0 = *(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)));
         u1 = (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v);
         u2 = (u0 - u1);
@@ -362,10 +494,12 @@ int menu_ui_task_26(int a4)
         }
         if (u2 > ((((struct o40_float *)(a4))->v))) {
             t0 = (((struct o2E0_int *)(a4))->v);
-            (((struct oC_float *)(t0))->v) = (((((struct oC_float *)(t0))->v)) + ((((struct o40_float *)(a4))->v)));
+            (((struct oC_float *)(t0))->v) =
+                (((((struct oC_float *)(t0))->v)) + ((((struct o40_float *)(a4))->v)));
         } else {
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-            (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) = (*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2))));
+            (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                (*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2))));
         }
         t0 = *(signed char *)0xC7F2EE6;
         t1 = (unsigned char)t0;
@@ -386,10 +520,15 @@ int menu_ui_task_26(int a4)
     *(unsigned char *)((a4 + 0x1)) = 0x1;
     *(unsigned short *)((a4 + 0x6)) = 0xF;
     *(unsigned char *)((a4 + 0x5)) = 0x19;
-    FUN_0c0623a6(((((struct o2E0_int *)(a4))->v)), 0xC664A60, 0x20);
+    obj_part_set_model_with_pose(((((struct o2E0_int *)(a4))->v)), 0xC664A60, 0x20);
     *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
     *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0xF;
-    { struct mv3 { int w[3]; }; *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x4)) = *(struct mv3 *)(0xC152920); }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)((((((struct o2E0_int *)(a4))->v)) + 0x4)) = *(struct mv3 *)(0xC152920);
+    }
     (((struct o24_float *)(a4))->v) = 120.0f;
     *(unsigned int *)((a4 + 0x2C)) = 0x5B0;
     menu_ui_spawn_29(a4);
@@ -397,12 +536,21 @@ int menu_ui_task_26(int a4)
     *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC1525B4 + (*(signed char *)0xC7F3051))));
     if ((int)((((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v)) < (int)0xB4) {
         t0 = (((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v);
-        (((struct oEC_ushort *)(a4))->v) = (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) + ((((int)0x0 > (int)t0)) ? 1u : 0u))) >> 1);
+        (((struct oEC_ushort *)(a4))->v) =
+            (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) +
+                    ((((int)0x0 > (int)t0)) ? 1u : 0u))) >>
+             1);
     } else {
         t0 = (((struct oEE_short *)((*(int *)((a4 + 0x1C)))))->v);
-        (((struct oEC_ushort *)(a4))->v) = (((int)((unsigned int)((int)((unsigned int)((-t0) + 0x168) + (unsigned int)0x0)) + ((((int)0x0 > (int)((-t0) + 0x168))) ? 1u : 0u))) >> 1);
+        (((struct oEC_ushort *)(a4))->v) =
+            (((int)((unsigned int)((int)((unsigned int)((-t0) + 0x168) + (unsigned int)0x0)) +
+                    ((((int)0x0 > (int)((-t0) + 0x168))) ? 1u : 0u))) >>
+             1);
     }
-    (((struct o40_float *)(a4))->v) = (((*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)))) - ((((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v))) / (float)((((struct oEC_short *)(a4))->v)));
+    (((struct o40_float *)(a4))->v) =
+        (((*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)))) -
+          ((((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v))) /
+         (float)((((struct oEC_short *)(a4))->v)));
     u0 = *(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2)));
     u1 = (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v);
     u2 = (u0 - u1);
@@ -411,10 +559,12 @@ int menu_ui_task_26(int a4)
     }
     if (u2 > ((((struct o40_float *)(a4))->v))) {
         t0 = (((struct o2E0_int *)(a4))->v);
-        (((struct oC_float *)(t0))->v) = (((((struct oC_float *)(t0))->v)) + ((((struct o40_float *)(a4))->v)));
+        (((struct oC_float *)(t0))->v) =
+            (((((struct oC_float *)(t0))->v)) + ((((struct o40_float *)(a4))->v)));
     } else {
         *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-        (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) = (*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2))));
+        (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            (*(float *)((0xC152944 + ((*(signed char *)((a4 + 0x4))) << 2))));
     }
     t0 = *(signed char *)0xC7F2EE6;
     t1 = (unsigned char)t0;
@@ -470,7 +620,7 @@ int menu_ui_task_28(int a4, int a5, int a6, int a7)
         *(unsigned char *)((a4 + 0x1)) = 0x1;
         *(unsigned short *)((a4 + 0x6)) = 0xF;
         *(unsigned char *)((a4 + 0x5)) = 0x19;
-        FUN_0c0623a6(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), 0x1E);
+        obj_part_set_model_with_pose(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), 0x1E);
         *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0xF;
     }
@@ -512,9 +662,14 @@ int menu_ui_task_29(int a4)
         if (t0 != 1) {
             return obj_destroy(a4);
         }
-        (((struct o4C_float *)(a4))->v) = (((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v)) - ((((struct o40_float *)(a4))->v)));
-        (((struct o40_float *)(a4))->v) = ((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v));
-        *(unsigned int *)((a4 + 0x30)) = (int)((float)(*(int *)((a4 + 0x30))) + ((((((struct o4C_float *)(a4))->v)) * (*(float *)0xC0AA62C))));
+        (((struct o4C_float *)(a4))->v) =
+            (((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v)) -
+             ((((struct o40_float *)(a4))->v)));
+        (((struct o40_float *)(a4))->v) =
+            ((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v));
+        *(unsigned int *)((a4 + 0x30)) =
+            (int)((float)(*(int *)((a4 + 0x30))) +
+                  ((((((struct o4C_float *)(a4))->v)) * (*(float *)0xC0AA62C))));
         *(unsigned int *)((a4 + 0x30)) = ((*(int *)((a4 + 0x30))) & 0xFFFF);
         t0 = *(signed char *)0xC7F2EE6;
         t1 = (unsigned char)t0;
@@ -538,8 +693,14 @@ int menu_ui_task_29(int a4)
     (((struct o94_float *)(((((struct o2E0_int *)(a4))->v))))->v) = 0.0f;
     *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
     *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0xF;
-    { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x20)) = *(struct mv3 *)(0xC15292C); }
-    (((struct o40_float *)(a4))->v) = ((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v));
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)((a4 + 0x20)) = *(struct mv3 *)(0xC15292C);
+    }
+    (((struct o40_float *)(a4))->v) =
+        ((((struct oC_float *)(((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v))))->v));
     return 0x40;
 }
 
@@ -561,15 +722,16 @@ void menu_ui_task_30(int a4)
 
     if ((*(int *)((a4 + 0x1C))) == 0) {
         obj_destroy(a4);
-    return;
+        return;
     }
     t0 = *(signed char *)((a4 + 0x8));
     if (t0 != 0) {
         if (t0 != 1) {
             obj_destroy(a4);
-    return;
+            return;
         }
-        *(unsigned int *)((((((struct o2E0_int *)(a4))->v)) + 0x14)) = (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)));
+        *(unsigned int *)((((((struct o2E0_int *)(a4))->v)) + 0x14)) =
+            (*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14)));
         t0 = (((struct o2E0_int *)(a4))->v);
         *(unsigned int *)((t0 + 0x14)) = ((*(int *)((t0 + 0x14))) & 0xFFFF);
         if ((unsigned char)(*(signed char *)0xC7F2EE6) == 2) {
@@ -587,7 +749,12 @@ void menu_ui_task_30(int a4)
     obj_part_set_model(((((struct o2E0_int *)(a4))->v)), 0xC664A60, 0x1F);
     *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
     *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0xF;
-    { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x20)) = *(struct mv3 *)(0xC152938); }
+    {
+        struct mv3 {
+            int w[3];
+        };
+        *(struct mv3 *)((a4 + 0x20)) = *(struct mv3 *)(0xC152938);
+    }
 }
 
 int menu_ui_spawn_31(void)
@@ -626,15 +793,18 @@ int menu_ui_task_31(int a4, int a5, int a6, int a7, float f4, float f5)
         if ((*(signed char *)0xC7F3052) == 8) {
             t0 = 0x8;
         }
-        FUN_0c0623a6(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), t0);
+        obj_part_set_model_with_pose(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), t0);
         *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0x1F;
         t0 = *(signed char *)0xC7F3052;
-        (((struct o4_float *)(((((struct o2E0_int *)(a4))->v))))->v) = (*(float *)((((unsigned char)(((t0 << 1) + t0) << 2) + 0xC152970) + 0x0)));
+        (((struct o4_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            (*(float *)((((unsigned char)(((t0 << 1) + t0) << 2) + 0xC152970) + 0x0)));
         t0 = *(signed char *)0xC7F3052;
-        (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((((struct o4_float *)(((unsigned char)(((t0 << 1) + t0) << 2) + 0xC152970)))->v));
+        (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            ((((struct o4_float *)(((unsigned char)(((t0 << 1) + t0) << 2) + 0xC152970)))->v));
         t0 = *(signed char *)0xC7F3052;
-        (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((((struct o8_float *)((0xC152970 + (unsigned char)(((t0 << 1) + t0) << 2))))->v));
+        (((struct oC_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+            ((((struct o8_float *)((0xC152970 + (unsigned char)(((t0 << 1) + t0) << 2))))->v));
         t0 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
         if ((int)(short)(t0 - 1) <= 0) {
@@ -686,7 +856,9 @@ int menu_ui_task_31(int a4, int a5, int a6, int a7, float f4, float f5)
                 *(unsigned char *)((a4 + 0x9)) = 0x0;
                 (((struct oEC_ushort *)(a4))->v) = 0xA;
             }
-            *(unsigned int *)((a4 + 0x30)) = ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) & 0xFFFF);
+            *(unsigned int *)((a4 + 0x30)) =
+                ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) &
+                 0xFFFF);
             t0 = (((struct o2E0_int *)(a4))->v);
             *(unsigned int *)((t0 + 0x14)) = ((*(int *)((t0 + 0x14))) + 0x100);
             t0 = (((struct o2E0_int *)(a4))->v);
@@ -710,7 +882,8 @@ int menu_ui_task_31(int a4, int a5, int a6, int a7, float f4, float f5)
         }
         return obj_destroy(a4);
     }
-    *(unsigned int *)((a4 + 0x30)) = ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) & 0xFFFF);
+    *(unsigned int *)((a4 + 0x30)) =
+        ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) & 0xFFFF);
     t0 = (((struct o2E0_int *)(a4))->v);
     *(unsigned int *)((t0 + 0x14)) = ((*(int *)((t0 + 0x14))) + 0x100);
     t0 = (((struct o2E0_int *)(a4))->v);
@@ -718,7 +891,7 @@ int menu_ui_task_31(int a4, int a5, int a6, int a7, float f4, float f5)
     return 0x2E0;
 }
 
-int FUN_0c0aa93c(int a4, int a5, int a6, int a7)
+int menu_ui_task_stage_select_model9(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -737,11 +910,13 @@ int FUN_0c0aa93c(int a4, int a5, int a6, int a7)
             }
         } else {
             t1 = *(int *)((a4 + 0x1C));
-            if (((*(signed char *)((t1 + 0x8))) == 2) && (t0 = *(signed char *)((t1 + 0x9)), t0 == 3)) {
+            if (((*(signed char *)((t1 + 0x8))) == 2) &&
+                (t0 = *(signed char *)((t1 + 0x9)), t0 == 3)) {
                 *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
             }
         }
-        *(unsigned int *)((a4 + 0x30)) = ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) & 0xFFFF);
+        *(unsigned int *)((a4 + 0x30)) =
+            ((*(int *)((((((struct o2E0_int *)((*(int *)((a4 + 0x1C)))))->v)) + 0x14))) & 0xFFFF);
         return 0x2E0;
     }
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
@@ -749,7 +924,7 @@ int FUN_0c0aa93c(int a4, int a5, int a6, int a7)
     *(unsigned char *)((a4 + 0x1)) = 0x1;
     *(unsigned short *)((a4 + 0x6)) = 0x1F;
     *(unsigned char *)((a4 + 0x5)) = 0x19;
-    FUN_0c0623a6(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), 0x9);
+    obj_part_set_model_with_pose(((((struct o2E0_int *)(a4))->v)), ((int)g_res_csel_ssel), 0x9);
     *(unsigned char *)((((((struct o2E0_int *)(a4))->v)) + 0x0)) = 0x1;
     *(unsigned short *)((((((struct o2E0_int *)(a4))->v)) + 0x2)) = 0x1F;
     return 0x1F;
@@ -794,9 +969,12 @@ int menu_ui_task_32(int a4, int a5, int a6, int a7, float f4)
         (((struct o54_float *)(a4))->v) = 1.0f;
         (((struct o58_float *)(a4))->v) = 1.0f;
         t0 = *(signed char *)((a4 + 0x3));
-        (((struct o38_float *)(a4))->v) = (*(float *)((0xC152878 + (signed char)(((t0 << 1) + t0) << 2))));
+        (((struct o38_float *)(a4))->v) =
+            (*(float *)((0xC152878 + (signed char)(((t0 << 1) + t0) << 2))));
         (((struct o3C_float *)(a4))->v) = 0.0f;
-        *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC7E40C8 + (unsigned short)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x72D0))));
+        *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((
+            0xC7E40C8 + (unsigned short)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                         (unsigned short)0x72D0))));
         menu_ui_task_32_layout(a4);
     }
     t0 = *(signed char *)((a4 + 0x9));
@@ -807,19 +985,23 @@ int menu_ui_task_32(int a4, int a5, int a6, int a7, float f4)
         if ((*(signed char *)((a4 + 0x3))) == 0) {
             (((struct o38_float *)(a4))->v) = (((((struct o38_float *)(a4))->v)) + u0);
             t0 = *(signed char *)((a4 + 0x3));
-            if ((*(float *)((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)))) > ((((struct o38_float *)(a4))->v))) {
+            if ((*(float *)((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)))) >
+                ((((struct o38_float *)(a4))->v))) {
             } else {
                 *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
                 t0 = *(signed char *)((a4 + 0x3));
-                (((struct o38_float *)(a4))->v) = (*(float *)(((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)) + 0x0)));
+                (((struct o38_float *)(a4))->v) =
+                    (*(float *)(((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)) + 0x0)));
             }
         } else {
             (((struct o38_float *)(a4))->v) = (((((struct o38_float *)(a4))->v)) - u0);
             t0 = *(signed char *)((a4 + 0x3));
-            if (!(((((struct o38_float *)(a4))->v)) > (*(float *)((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)))))) {
+            if (!(((((struct o38_float *)(a4))->v)) >
+                  (*(float *)((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)))))) {
                 *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
                 t0 = *(signed char *)((a4 + 0x3));
-                (((struct o38_float *)(a4))->v) = (*(float *)(((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)) + 0x0)));
+                (((struct o38_float *)(a4))->v) =
+                    (*(float *)(((0xC152860 + (signed char)(((t0 << 1) + t0) << 2)) + 0x0)));
             }
         }
         u0 = (((((struct o28_float *)(a4))->v)) * ((((struct o38_float *)(a4))->v)));
@@ -869,19 +1051,31 @@ int menu_ui_task_34_bind_models(int a4, int a5)
     register int t12;
 
     if ((signed char)a5 == 0) {
-        obj_part_set_model((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))), ((int)g_res_csel_ksel), 0x24);
-        (((struct o28_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) = ((((struct o0_float *)0xC0AB29C)->v));
+        obj_part_set_model((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))),
+                           ((int)g_res_csel_ksel), 0x24);
+        (((struct o28_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) =
+            ((((struct o0_float *)0xC0AB29C)->v));
         t12 = (*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)));
     } else {
-        obj_part_set_model((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))), ((int)g_res_csel_ksel), ((*(signed char *)(((unsigned char)((unsigned short)((*(signed char *)0xC7F3071) + 0xFF) * (unsigned short)0x78) + 0xC7F2E46))) + 0x26));
-        (((struct o28_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) = ((((struct oC_float *)0xC0AB29C)->v));
+        obj_part_set_model(
+            (*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))), ((int)g_res_csel_ksel),
+            ((*(signed char *)((
+                 (unsigned char)((unsigned short)((*(signed char *)0xC7F3071) + 0xFF) *
+                                 (unsigned short)0x78) +
+                 0xC7F2E46))) +
+             0x26));
+        (((struct o28_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) =
+            ((((struct oC_float *)0xC0AB29C)->v));
         t12 = (*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)));
     }
     (((struct o2C_float *)(t12))->v) = ((((struct o10_float *)0xC0AB29C)->v));
     *(unsigned char *)(((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))) + 0x0)) = 0x1;
-    *(unsigned short *)(((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))) + 0x2)) = 0x11F;
-    (((struct o1C_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) = ((-(((((struct o28_float *)(a4))->v)) * 1.0f)) / ((((struct o14_float *)0xC0AB29C)->v)));
-    (((struct o20_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) = ((-(((((struct o28_float *)(a4))->v)) * 1.0f)) / ((((struct o18_float *)0xC0AB29C)->v)));
+    *(unsigned short *)(((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0))) + 0x2)) =
+        0x11F;
+    (((struct o1C_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) =
+        ((-(((((struct o28_float *)(a4))->v)) * 1.0f)) / ((((struct o14_float *)0xC0AB29C)->v)));
+    (((struct o20_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) =
+        ((-(((((struct o28_float *)(a4))->v)) * 1.0f)) / ((((struct o18_float *)0xC0AB29C)->v)));
     (((struct o24_float *)((*(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0)))))->v) = 1.0f;
     return 0x24;
 }
@@ -990,11 +1184,20 @@ int menu_ui_task_35(int a4)
         (((struct oF2_ushort *)(a4))->v) = 0x0;
         t0 = 0x0;
         for (;;) {
-            FUN_0c0623a6((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))), 0xC664A60, (*(signed char *)((t0 + 0xC339C88))));
+            obj_part_set_model_with_pose((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))), 0xC664A60,
+                         (*(signed char *)((t0 + 0xC339C88))));
             *(unsigned char *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x0)) = 0x1;
             *(unsigned short *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x2)) = 0x1F;
             t1 = *(signed char *)((a4 + 0x3));
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x4)) = *(struct mv3 *)((((unsigned char)(((((t1 << 2) << 1) + t1) << 2) << 1) + 0xC152CD0) + (signed char)(((t0 << 1) + t0) << 2))); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + a4) + (t0 << 2)) + 0x0))) + 0x4)) =
+                    *(struct mv3 *)((
+                        ((unsigned char)(((((t1 << 2) << 1) + t1) << 2) << 1) + 0xC152CD0) +
+                        (signed char)(((t0 << 1) + t0) << 2)));
+            }
             t0 = (t0 + 0x1);
             if ((int)t0 >= (int)0x6) {
                 break;
@@ -1094,20 +1297,45 @@ int menu_ui_task_36(int a4, float f4)
                 if (t1 != 1) {
                     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
                     *(unsigned char *)((a4 + 0x9)) = 0x0;
-                    *(unsigned int *)(((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0))) + 0x10)) = 0xFFFFEFA5;
+                    *(unsigned int *)((
+                        (*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                   0x0))) +
+                        0x10)) = 0xFFFFEFA5;
                     t1 = 0xF0;
                 } else {
                     if ((*(signed char *)((a4 + 0x4))) == 0) {
-                        *(unsigned char *)(((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0))) + 0x0)) = 0x1;
-                        t2 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
-                        (((struct o1C_float *)(t2))->v) = (((((struct o1C_float *)(t2))->v)) - 0.099999994f);
-                        t2 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
-                        (((struct o20_float *)(t2))->v) = (((((struct o20_float *)(t2))->v)) - 0.099999994f);
-                        if (!(((((struct o1C_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v)) > 1.0f)) {
-                            (((struct o1C_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 1.0f;
+                        *(unsigned char *)((
+                            (*(int *)((
+                                (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                0x0))) +
+                            0x0)) = 0x1;
+                        t2 = *(int *)((
+                            (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
+                        (((struct o1C_float *)(t2))->v) =
+                            (((((struct o1C_float *)(t2))->v)) - 0.099999994f);
+                        t2 = *(int *)((
+                            (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
+                        (((struct o20_float *)(t2))->v) =
+                            (((((struct o20_float *)(t2))->v)) - 0.099999994f);
+                        if (!(((((struct o1C_float *)((
+                                     *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) +
+                                                (0x2E0 + a4)) +
+                                               0x0)))))
+                                    ->v)) > 1.0f)) {
+                            (((struct o1C_float *)((*(int *)((
+                                  (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                  0x0)))))
+                                 ->v) = 1.0f;
                         }
-                        if (!(((((struct o20_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v)) > 1.0f)) {
-                            (((struct o20_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 1.0f;
+                        if (!(((((struct o20_float *)((
+                                     *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) +
+                                                (0x2E0 + a4)) +
+                                               0x0)))))
+                                    ->v)) > 1.0f)) {
+                            (((struct o20_float *)((*(int *)((
+                                  (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                  0x0)))))
+                                 ->v) = 1.0f;
                         }
                     }
                     t2 = (((struct oEE_short *)(a4))->v);
@@ -1126,16 +1354,35 @@ int menu_ui_task_36(int a4, float f4)
                 *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
                 (((struct oEE_ushort *)(a4))->v) = 0x1E;
                 if ((*(signed char *)((a4 + 0x4))) == 0) {
-                    *(unsigned char *)(((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0))) + 0x0)) = 0x1;
-                    t1 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
-                    (((struct o1C_float *)(t1))->v) = (((((struct o1C_float *)(t1))->v)) - 0.099999994f);
-                    t1 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0));
-                    (((struct o20_float *)(t1))->v) = (((((struct o20_float *)(t1))->v)) - 0.099999994f);
-                    if (!(((((struct o1C_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v)) > 1.0f)) {
-                        (((struct o1C_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 1.0f;
+                    *(unsigned char *)((
+                        (*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                   0x0))) +
+                        0x0)) = 0x1;
+                    t1 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                   0x0));
+                    (((struct o1C_float *)(t1))->v) =
+                        (((((struct o1C_float *)(t1))->v)) - 0.099999994f);
+                    t1 = *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                   0x0));
+                    (((struct o20_float *)(t1))->v) =
+                        (((((struct o20_float *)(t1))->v)) - 0.099999994f);
+                    if (!(((((struct o1C_float *)((*(int *)((
+                                 (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                 0x0)))))
+                                ->v)) > 1.0f)) {
+                        (((struct o1C_float *)((*(int *)((
+                              (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                              0x0)))))
+                             ->v) = 1.0f;
                     }
-                    if (!(((((struct o20_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v)) > 1.0f)) {
-                        (((struct o20_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 1.0f;
+                    if (!(((((struct o20_float *)((*(int *)((
+                                 (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                                 0x0)))))
+                                ->v)) > 1.0f)) {
+                        (((struct o20_float *)((*(int *)((
+                              (((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) +
+                              0x0)))))
+                             ->v) = 1.0f;
                     }
                 }
                 t1 = (((struct oEE_short *)(a4))->v);
@@ -1201,7 +1448,7 @@ int menu_ui_task_36(int a4, float f4)
         t1 = t0;
         t2 = 0xC0623A6;
         t1 = (t1 << 2);
-        FUN_0c0623a6((*(int *)((((0x2E0 + a4) + t1) + 0x0))), 0xC664A78, 0x44);
+        obj_part_set_model_with_pose((*(int *)((((0x2E0 + a4) + t1) + 0x0))), 0xC664A78, 0x44);
         t2 = (*(int *)((((0x2E0 + a4) + t1) + 0x0)));
         *(unsigned char *)((t2 + 0x0)) = 0x1;
         t2 = (*(int *)((((0x2E0 + a4) + t1) + 0x0)));
@@ -1214,13 +1461,24 @@ int menu_ui_task_36(int a4, float f4)
         t3 = (t3 + t1);
         t3 = (*(int *)((t3 + 0x0)));
         t3 = (t3 + 0x4);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t3) = *(struct mv3 *)(((signed char)(t4 << 2) + 0xC1529F4)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t3) = *(struct mv3 *)(((signed char)(t4 << 2) + 0xC1529F4));
+        }
         t0 = (t0 + 0x1);
     }
     if ((*(signed char *)((a4 + 0x4))) == 0) {
-        *(unsigned char *)(((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0))) + 0x0)) = 0x0;
-        (((struct o1C_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 2.0f;
-        (((struct o20_float *)((*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))->v) = 2.0f;
+        *(unsigned char *)((
+            (*(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0))) +
+            0x0)) = 0x0;
+        (((struct o1C_float *)((
+              *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))
+             ->v) = 2.0f;
+        (((struct o20_float *)((
+              *(int *)(((((((((struct oF0_short *)(a4))->v)) - 1) << 2) + (0x2E0 + a4)) + 0x0)))))
+             ->v) = 2.0f;
     }
     t0 = *(signed char *)((a4 + 0x9));
     if (t0 != 0) {

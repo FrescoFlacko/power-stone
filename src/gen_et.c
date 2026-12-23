@@ -15,18 +15,18 @@ struct o4_uint { char p[0x4]; unsigned int v; };
 struct o8_uint { char p[0x8]; unsigned int v; };
 struct oC_uint { char p[0xC]; unsigned int v; };
 struct oFBC_int { char p[0xFBC]; int v; };
-int FUN_0c0ffdba(void);
-int FUN_0c100196(void);
+int kd_refresh_device_cache(void);
+int kd_scan_gun_triggers(void);
 int kdGetDevice(int);
 int kdGetDeviceInfo(int);
 int mpdrv_frame_recv_main(void);
 int mpdrv_frame_recv_post(void);
 int mpdrv_frame_recv_pre(void);
 int mpdrv_gunmode(void);
-int thunk_FUN_0c111b54(int);
-int FUN_0c100260(int a4, int a5, int a6, int a7);
+int thunk_mpdrv_stat(int);
+int kdRecvFrame(int a4, int a5, int a6, int a7);
 
-int FUN_0c100260(int a4, int a5, int a6, int a7)
+int kdRecvFrame(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -55,7 +55,7 @@ int FUN_0c100260(int a4, int a5, int a6, int a7)
             t3 = *(volatile int *)0xA05F810C;
             t4 = *(volatile int *)0xA05F80DC;
             *(unsigned short *)(((0xC8054B8 + (t2 << 1)) + 0x0)) = ((t3 & 0x3FF) + ((unsigned short)(*(short *)(((0xC8054BC + (t2 << 1)) + 0x0))) * (unsigned short)(t4 & 0x3FF)));
-            FUN_0c0ffdba();
+            kd_refresh_device_cache();
             mpdrv_frame_recv_post();
             t2 = mpdrv_gunmode();
             t3 = t2;
@@ -64,12 +64,12 @@ int FUN_0c100260(int a4, int a5, int a6, int a7)
                 if (t2 != 0) {
                     t4 = ((int (*)(void))(t2))();
                     if (t4 != 0) {
-                        (((struct o10_uint *)0xC80570C)->v) = (FUN_0c100196());
+                        (((struct o10_uint *)0xC80570C)->v) = (kd_scan_gun_triggers());
                         t2 = 0xC80571C;
                     }
                     t4 = t2;
                 } else {
-                    (((struct o10_uint *)0xC80570C)->v) = (FUN_0c100196());
+                    (((struct o10_uint *)0xC80570C)->v) = (kd_scan_gun_triggers());
                     t4 = 0xC80571C;
                 }
                 t2 = (((struct oFBC_int *)((*(int *)0xC843924)))->v);
@@ -106,7 +106,7 @@ int FUN_0c100260(int a4, int a5, int a6, int a7)
                 }
                 if ((*(int *)((t6 + 0x8))) != 0) {
                     t5 = (*(int *)((t6 + 0x0)));
-                    t0 = (thunk_FUN_0c111b54(t5));
+                    t0 = (thunk_mpdrv_stat(t5));
                     if (t0 != 0) {
                         t7 = *(int *)((t6 + 0x8));
                         *(unsigned int *)((t6 + 0x8)) = 0x0;

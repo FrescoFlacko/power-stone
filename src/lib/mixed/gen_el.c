@@ -73,8 +73,8 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct oF8_int { char p[0xF8]; int v; };
 int ADXPD_GetNumBlk(int);
-int FUN_0c0555c4(void);
-int FUN_0c0555dc(void);
+int game_is_battle_active(void);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
 int res_load_file_unpack(int);
@@ -85,8 +85,8 @@ int obj_part_set_model(int, int, int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_get_hit_count_of_opponent(int);
-int FUN_0c09cee4(int);
-int FUN_0c09d818(int, int);
+int hit_is_blocked_behind(int);
+int pl_calc_wall_bounce_angle(int, int);
 int pl_apply_velocity(int);
 int pl_apply_motion_translation(int);
 int obj_set_record_char(int, int);
@@ -102,16 +102,16 @@ int dbg_print_at(int, float, float);
 float math_cos_angle16(int);
 int math_rand_next(void);
 float math_sin_angle16(int);
-float FUN_0c0e2220(int, int);
+float math_vec3_dot(int, int);
 int _divls(void);
 int _modls(void);
 int _quick_odd_mvn(void);
 int vib_port_has_vibration(int);
-int FUN_0c0f414e(int, int, int, int);
-int FUN_0c0fbfa2(int, int, int, int);
-int FUN_0c101148(int, int);
-int FUN_0c114598(int, int, int, int);
-int FUN_0c1145cc(int, int, int, int);
+int pdVibSetStopTime(int, int, int, int);
+int kmSetPixelClipping(int, int, int, int);
+int vmsfs_mediainfo_retry(int, int);
+int ADXB_CopyExtraBufSte(int, int, int, int);
+int ADXB_CopyExtraBufMono(int, int, int, int);
 int check_caps(int);
 int kmiWriteRegister(int, int);
 int memcpy(int, int, int);
@@ -120,35 +120,35 @@ int nlMakeProjConvMat(int);
 int nlMultiMatrix(int);
 int vmsfs_c_progress(int, int, int, int);
 int vmsio_block_read(int, int, int);
-int FUN_0c0e1460(int a4);
-int fx_spawn_039aa0(int a4, int a5);
-int fx_spawn_04b6b8(int a4, int a5, int a6, int a7, float f4);
+int nl_matrix_mirror_about_plane(int a4);
+int fx_spawn_ayame_throw3_spin_pair(int a4, int a5);
+int fx_spawn_hit_spark_anim(int a4, int a5, int a6, int a7, float f4);
 int stage_spawn_type02(int a4);
 int stage_gimmick_11_spawn_b(int a4, int a5);
 int fx_spawn_04(int a4, int a5);
-int FUN_0c0ce99a(int a4, int a5, int a6, int a7);
-int FUN_0c0cb994(int a4, int a5);
-int FUN_0c11163a(void);
-int FUN_0c1145f4(int a4);
+int testmode_draw_game_config_options(int a4, int a5, int a6, int a7);
+int fx_spawn_boss_slant_beam(int a4, int a5);
+int mpdrv_frame_make(void);
+int ADXB_EndDecode(int a4);
 int pl_garuda_move12_update(int a4);
 int fx_update_burst_sprites(int a4);
-int fx_spawn_039ed8(int a4, int a5);
-int fx_spawn_03b384(int a4, int a5);
-int fx_spawn_045f9c(int a4);
+int fx_spawn_ayame_atk_glint(int a4, int a5);
+int fx_spawn_ayame_blade_step(int a4, int a5);
+int fx_spawn_pickup_spin_rings(int a4);
 int res_load_pl_effect(int a4, int a5, int a6, int a7);
 int pl_vib_start_preset(int a4, int a5);
 int menu_vs_announce_names(int a4, int a5, int a6, int a7);
 int nlSetViewport(float f4, float f5, float f6, float f7);
-int FUN_0c0fb160(int a4);
+int kmSetHSyncLine(int a4);
 int vmsfs_connect(int a4);
-int fx_tick_03743c(int a4);
-int fx_spawn_0357e0(int a4, int a5);
-int FUN_0c08bf90(int a4);
-int FUN_0c08ebfa(int a4, int a5);
+int fx_tick_wangtang_shot_trail(int a4);
+int fx_spawn_ryoma_joint_trail(int a4, int a5);
+int pl_boss_win_pose_update(int a4);
+int pl_hitreact_step_knockback(int a4, int a5);
 int menu_ui_task_15_bind_models(int a4, int a5);
-int FUN_0c0a3824(int a4, int a5, int a6, int a7);
+int pl_play_common_motion_sounds(int a4, int a5, int a6, int a7);
 
-int FUN_0c0e1460(int a4)
+int nl_matrix_mirror_about_plane(int a4)
 {
     int stk[16];
     register float u0;
@@ -198,7 +198,7 @@ int FUN_0c0e1460(int a4)
     u20 = -u20;
     (((struct o24_float *)(((int)stk + 0)))->v) = u20;
     (((struct o18_float *)(((int)stk + 0)))->v) = u20;
-    t21 = FUN_0c0e2220(a4, (a4 + 0xC));
+    t21 = math_vec3_dot(a4, (a4 + 0xC));
     *(float *)(((int)stk + 48)) = ((t21 + t21) * ((((struct oC_float *)(a4))->v)));
     *(float *)(((int)stk + 52)) = ((t21 + t21) * ((((struct o10_float *)(a4))->v)));
     *(float *)(((int)stk + 56)) = ((t21 + t21) * ((((struct o14_float *)(a4))->v)));
@@ -209,7 +209,7 @@ int FUN_0c0e1460(int a4)
     return (nlMultiMatrix(((int)stk + 0)));
 }
 
-int FUN_0c11163a(void)
+int mpdrv_frame_make(void)
 {
     int t0;
     register int t1;
@@ -314,7 +314,7 @@ int FUN_0c11163a(void)
     return 0x0;
 }
 
-int FUN_0c1145f4(int a4)
+int ADXB_EndDecode(int a4)
 {
     register int t0;
     register int t1;
@@ -346,9 +346,9 @@ int FUN_0c1145f4(int a4)
     (((struct oA4_uint *)(a4))->v) = (t1 * t10);
     if ((int)(t3 + t14) >= (int)t5) {
         if ((*(int *)(((a4 + 0x50) + 0x8))) == 2) {
-            return FUN_0c114598(t4, t5, t6, ((t3 + t14) - t5));
+            return ADXB_CopyExtraBufSte(t4, t5, t6, ((t3 + t14) - t5));
         }
-        return FUN_0c1145cc(t4, t5, t6, ((t3 + t14) - t5));
+        return ADXB_CopyExtraBufMono(t4, t5, t6, ((t3 + t14) - t5));
     }
     return 0xA4;
 }
@@ -384,12 +384,12 @@ int nlSetViewport(float f4, float f5, float f6, float f7)
     }
     nlMakeProjConvMat(0xC7FCEE8);
     if ((*(int *)0xC7F88EC) == 4) {
-        return FUN_0c0fbfa2((int)f4, (int)f5, (int)(f4 + f6), (int)(f5 + f7));
+        return kmSetPixelClipping((int)f4, (int)f5, (int)(f4 + f6), (int)(f5 + f7));
     }
-    return FUN_0c0fbfa2((int)f4, (int)f5, (int)((f4 + f6) + -1.0f), (int)((f5 + f7) + -1.0f));
+    return kmSetPixelClipping((int)f4, (int)f5, (int)((f4 + f6) + -1.0f), (int)((f5 + f7) + -1.0f));
 }
 
-int FUN_0c0fb160(int a4)
+int kmSetHSyncLine(int a4)
 {
     register int t0;
     register int t1;
@@ -446,7 +446,7 @@ int vmsfs_connect(int a4)
     t1 = *(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x30));
     *(unsigned int *)((((a4 * 0x148) + 0xC80DBC8) + 0x30)) = (t1 + 0x1);
     vmsfs_c_progress(a4, (*(int *)(((((((a4 << 2) << 2) << 2) << 1) + 0xC8057B0) + 0x8))), ((t1 + 0x1) - 1), t0);
-    t0 = FUN_0c101148(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
+    t0 = vmsfs_mediainfo_retry(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
     if ((int)t0 < 0) {
         *(unsigned char *)((((a4 * 0x148) + 0xC80DBC8) + 0x9)) = 0x0;
         *(unsigned char *)((((a4 * 0x148) + 0xC80DBC8) + 0x8)) = 0x0;

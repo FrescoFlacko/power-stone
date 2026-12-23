@@ -2,7 +2,9 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-typedef struct { int a, b, c; } vec12;
+typedef struct {
+    int a, b, c;
+} vec12;
 extern int sprintf(char *, const char *, ...);
 extern void obj_part_set_model(int a, int b, int c);
 extern void dbg_print_at(char *s, int n, float x, float y, float sx, float sy);

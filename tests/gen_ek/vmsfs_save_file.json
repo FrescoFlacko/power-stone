@@ -6551,6 +6551,20 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 42 new instructions from 0C1053BA",
+   "regs": {
+    "r4": "00001CFC",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "00000001"
+   },
+   "calls": [
+    {
+     "r0": "0CA30000"
+    }
+   ]
   }
  ],
  "holdout": [

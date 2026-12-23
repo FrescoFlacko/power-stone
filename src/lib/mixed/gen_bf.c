@@ -75,24 +75,24 @@ struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c01ef8e(int);
-int FUN_0c01f00a(int);
+int vmu_menu_step_no_card_save(int);
+int vmu_menu_step_no_card_vmgame_save(int);
 int vmu_menu_scan_port_masks(int, int, int, int);
 int vmu_menu_update_objs(void);
-int FUN_0c02002a(int, int, int, int);
-int FUN_0c0200e2(int, int, int, int);
+int vmu_menu_step_save_slot_select(int, int, int, int);
+int vmu_menu_step_vmgame_slot_select(int, int, int, int);
 int ui_fade_start(int, int, int, int);
-int FUN_0c03d010(int);
+int fx_anim_flipbook_rouge_shot_afterglow(int);
 int ai_clear_op_state(void);
-int FUN_0c0555c4(void);
+int game_is_battle_active(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c062436(int, int, int);
-int FUN_0c06b868(int, int);
-int FUN_0c08bd78(int);
+int obj_part_set_model_only(int, int, int);
+int pl_ryoma_buttons_held(int, int);
+int pl_boss_attack10_spawn_slam_fx(int);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
 int pl_start_motion(int, int, int);
@@ -115,9 +115,9 @@ int bgm_stop_all(void);
 int bgm_set_volume(int, int, int, int);
 int menu_ui_spawn_07(void);
 int obj_set_mode_owner(int, int, int);
-int FUN_0c0ae276(int);
-int FUN_0c0ae284(void);
-int FUN_0c0d3fbe(void);
+int stage_type02_held_init(int);
+int stage_type02_held_noop(void);
+int attract_logo_screen_draw(void);
 int cam_compute_follow(int, int);
 float math_cos_angle16(int);
 float math_rand_float(void);
@@ -133,70 +133,70 @@ int _modlu(void);
 extern int _quick_odd_mvn();
 int _slow_mvn(int);
 int gdFsSetGlobalErrG(int);
-int FUN_0c0f0d04(int, int, int, int);
-int FUN_0c0f8180(int);
+int gdFsCreateHnG(int, int, int, int);
+int kmProcessVertexRenderState(int);
 int gdFsSearchName(int, int, int);
-int FUN_0c100260(void);
+int kdRecvFrame(void);
 int kdSetCallback(int, int, int);
-int FUN_0c108474(void);
-int FUN_0c10848c(int, int);
-int FUN_0c10b7b0(int, int, int, int, int);
+int SJMEM_Lock(void);
+int SJMEM_Unlock(int, int);
+int kmiDMAtoTARequest(int, int, int, int, int);
 int kmiWriteRegister(int, int);
 int kmiCopyToFrameBuffer(int, int, int, int);
 int mpdrv_dpf(int, int, int, int, int);
 int mpdrv_set_dreset_ns(int);
 extern int _builtin_tas(char *);
 int thunk_math_mat_get_translate(int, int);
-int thunk_FUN_0c0fbcf0(int);
+int thunk_kmSetFogTable(int);
 int pl_garuda_mode13_phase0(int a4);
 int kmSetPaletteBankData(int a4, int a5, int a6);
 int pl_jack_mode12_phase1(int a4);
 int pl_garuda_move14_update(int a4);
-int FUN_0c10864c(int a4, int a5, int a6, int a7);
+int SJMEM_UngetChunk(int a4, int a5, int a6, int a7);
 int pl_rouge_special_id4(int a4);
 int kdSetDeviceResetEx(int a4, int a5, int a6, int a7);
-int FUN_0c06428a(int a4);
-int FUN_0c0f9936(int a4);
-int fx_spawn_057128(void);
-int FUN_0c05f194(void);
-int FUN_0c06244a(int a4, int a5, int a6);
+int pl_mode07_phase0(int a4);
+int kmFlushVertexBuffer(int a4);
+int fx_spawn_banner_winner_name(void);
+int gfx_fog_set_default_ramp(void);
+int obj_part_set_model_reset_pose(int a4, int a5, int a6);
 int pl_jack_mode12_phase2(int a4);
 int pl_jack_special2_phase0(int a4);
 int stage_gimmick_11_spawn(void);
-int FUN_0c0d2398(int a4);
-int FUN_0c0fdb84(int a4, int a5, int a6, int a7, int a8);
-int fx_tick_0342a0(int a4, int a5, int a6, int a7);
+int dbgedit_hit_edit_shape_c(int a4);
+int kmfInitializeYUVConverter(int a4, int a5, int a6, int a7, int a8);
+int fx_tick_ryoma_state11_petals(int a4, int a5, int a6, int a7);
 int ai_op25_get_random(void);
 int pl_special_a_update(int a4);
-int FUN_0c08bde8(int a4);
+int pl_boss_attack10_phase4(int a4);
 int pl_state38_update(int a4, int a5, int a6, int a7);
 int gdFsOpenG(int a4, int a5);
-float FUN_0c041614(int a4);
+float fx_tick_player_part_glow(int a4);
 int menu_ui_task_07_spawner(int a4, int a5, int a6, int a7);
-int FUN_0c0ddfa0(int a4);
-int FUN_0c0e32b0(int a4, int a5, int a6, float f4, float f5, float f6);
-int FUN_0c01c6ea(int a4, int a5, int a6, int a7);
+int gfx_apply_strip_preset(int a4);
+int nl_project_point_to_screen(int a4, int a5, int a6, float f4, float f5, float f6);
+int omake_tick_bgm_fade(int a4, int a5, int a6, int a7);
 int pl_ryoma_attack_kind2_phase0(int a4);
 int pl_kraken_attack_kind2_phase6(int a4);
 int stage_type02_mode_05_held(int a4);
-int FUN_0c0d7ff0(int a4, int a5, int a6, int a7);
-int FUN_0c0da8c0(int a4);
-int FUN_0c01eb32(int a4, int a5, int a6, int a7);
+int vmu_autosave_scene_step(int a4, int a5, int a6, int a7);
+int cam_update_orbit_spin(int a4);
+int vmu_menu_run_save(int a4, int a5, int a6, int a7);
 int pl_falcon_special2_phase1(int a4);
 int pl_jack_special2_phase1(int a4);
 int pl_garuda_state21_update(int a4);
 int pl_kraken_special_id2(int a4, int a5, int a6, int a7);
-int FUN_0c08c5c0(int a4);
+int pl_boss_special_id2_phase1(int a4);
 int gdFsOpenRangeG(int a4, int a5);
-int FUN_0c01ebc0(int a4, int a5, int a6, int a7);
-int fx_tick_04baa6(int a4, int a5, int a6, int a7);
-int fx_tick_04bc94(int a4, int a5, int a6, int a7);
+int vmu_menu_run_vmgame_save(int a4, int a5, int a6, int a7);
+int fx_tick_hit_debris(int a4, int a5, int a6, int a7);
+int fx_tick_hit_flash(int a4, int a5, int a6, int a7);
 int ai_op22(void);
-int FUN_0c0d22a0(int a4, int a5, int a6, int a7);
-int FUN_0c0fc6d6(int a4, int a5, int a6, int a7);
-int fx_tick_03cf50(int a4, int a5, int a6, int a7);
+int dbgedit_hit_edit_shape_a(int a4, int a5, int a6, int a7);
+int kmLoadTexturePart(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_shot_afterglow(int a4, int a5, int a6, int a7);
 int pl_valgas_get_state28_action(int a4);
-int FUN_0c0d4010(void);
+int attract_logo_screen_wait(void);
 
 int kmSetPaletteBankData(int a4, int a5, int a6)
 {
@@ -228,7 +228,7 @@ int kmSetPaletteBankData(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c10864c(int a4, int a5, int a6, int a7)
+int SJMEM_UngetChunk(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -238,7 +238,7 @@ int FUN_0c10864c(int a4, int a5, int a6, int a7)
     register int t5;
     register int t6;
 
-    t1 = FUN_0c108474();
+    t1 = SJMEM_Lock();
     if (a5 == 0) {
         if ((*(int *)((a4 + 0x1C))) == 0) {
         } else {
@@ -272,7 +272,7 @@ int FUN_0c10864c(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c10848c(a4, t1);
+    return SJMEM_Unlock(a4, t1);
 }
 
 int kdSetDeviceResetEx(int a4, int a5, int a6, int a7)
@@ -289,12 +289,12 @@ int kdSetDeviceResetEx(int a4, int a5, int a6, int a7)
     }
     *(unsigned char *)(((*(int *)0xC112F54) + 0x0)) = 0x0;
     if (((((struct o10E8_int *)((*(int *)0xC843924)))->v)) != 0) {
-        FUN_0c100260();
+        kdRecvFrame();
     }
     return t2;
 }
 
-int FUN_0c0f9936(int a4)
+int kmFlushVertexBuffer(int a4)
 {
     int stk[2];
     register int t1;
@@ -310,7 +310,7 @@ int FUN_0c0f9936(int a4)
     }
     for (;;) {
         *(int *)((int)stk + 0) = ((int)stk + 4);
-        t8 = FUN_0c10b7b0(0x10000000, (*(int *)((((a4 << 2) + 0xC803E40) + 0x0))), (((t3 >> 1) >> 1) << 2), 0x10, ((int)stk + 4));
+        t8 = kmiDMAtoTARequest(0x10000000, (*(int *)((((a4 << 2) + 0xC803E40) + 0x0))), (((t3 >> 1) >> 1) << 2), 0x10, ((int)stk + 4));
         if (t8 != 0x100) {
             break;
         }
@@ -320,7 +320,7 @@ int FUN_0c0f9936(int a4)
     return 0x0;
 }
 
-int FUN_0c0fdb84(int a4, int a5, int a6, int a7, int a8)
+int kmfInitializeYUVConverter(int a4, int a5, int a6, int a7, int a8)
 {
     register int t0;
     register int t2;
@@ -371,14 +371,14 @@ int gdFsOpenG(int a4, int a5)
             t10 = (t10 + 0x54);
             t9 = (t9 + 0x1);
         }
-        FUN_0c0f0d04(t10, t5, ((*(int *)((((t2 + 0x10) + ((t5 - 1) * 0x2C)) + 0x0))) + 0x96), (*(int *)((((t2 + 0x10) + ((t5 - 1) * 0x2C)) + 0x4))));
+        gdFsCreateHnG(t10, t5, ((*(int *)((((t2 + 0x10) + ((t5 - 1) * 0x2C)) + 0x0))) + 0x96), (*(int *)((((t2 + 0x10) + ((t5 - 1) * 0x2C)) + 0x4))));
         gdFsSetGlobalErrG(0x0);
         t19 = t10;
     }
     return t19;
 }
 
-int FUN_0c0e32b0(int a4, int a5, int a6, float f4, float f5, float f6)
+int nl_project_point_to_screen(int a4, int a5, int a6, float f4, float f5, float f6)
 {
     int stk[13];
     register float u6;
@@ -428,14 +428,14 @@ int gdFsOpenRangeG(int a4, int a5)
             t5 = (t5 + 0x54);
             t4 = (t4 + 0x1);
         }
-        FUN_0c0f0d04(t5, 0x0, a4, (((a5 << 8) << 2) << 1));
+        gdFsCreateHnG(t5, 0x0, a4, (((a5 << 8) << 2) << 1));
         gdFsSetGlobalErrG(0x0);
         t12 = t5;
     }
     return t12;
 }
 
-int FUN_0c0fc6d6(int a4, int a5, int a6, int a7)
+int kmLoadTexturePart(int a4, int a5, int a6, int a7)
 {
     register int t34;
     int t4;

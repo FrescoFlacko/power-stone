@@ -3871,6 +3871,14 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C102F28",
+   "regs": {
+    "r4": "00000000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   }
   }
  ],
  "holdout": [

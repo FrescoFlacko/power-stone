@@ -1,27 +1,36 @@
 /* player-select and stage-select flow (init update and VS announce); pad button helpers (0c0a41a0-0c0a71c4) */
 
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
 int menu_stage_select_open(int);
 int menu_stage_select_state_step(int, int, int, int);
-int FUN_0c0a58f4(int);
-struct V3 { float x, y, z; };
+int menu_stage_select_auto_next_step(int);
+struct V3 {
+    float x, y, z;
+};
 struct Obj {
     char live;
     char pad1[15];
-    void (*update)(void);   /* 16 */
+    void (*update)(void); /* 16 */
     char pad20[60];
-    struct V3 pos;          /* 80 */
+    struct V3 pos; /* 80 */
 };
 struct Obj *obj_create(int, int, int, int);
 void menu_ui_task_01(void);
-struct Vec3 { float x, y, z; };
+struct Vec3 {
+    float x, y, z;
+};
 struct Obj_r3 {
     char live;
     char pad1[15];
-    void (*update)(void);   /* 16 */
+    void (*update)(void); /* 16 */
     char pad20[60];
-    struct Vec3 pos;          /* 80 */
+    struct Vec3 pos; /* 80 */
 };
 void menu_ui_task_07(void);
 int ui_task_create(void);
@@ -42,7 +51,7 @@ int menu_stage_select_step_dispatch(int a4, int a5, int a6, int a7)
                     (((struct o1_uchar *)0xC7F2EE5)->v) = 0x0;
                     return 0x0;
                 }
-                FUN_0c0a58f4((t1 - 1));
+                menu_stage_select_auto_next_step((t1 - 1));
                 return ((int (*)(void))(0xC0A4FEA))();
             }
             menu_stage_select_state_step((t1 - 1), a5, a6, a7);

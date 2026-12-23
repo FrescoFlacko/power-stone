@@ -809,6 +809,15 @@
    "regs": {
     "fr4": 100.0
    }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C0DFA00",
+   "regs": {
+    "r5": "00000000",
+    "r6": "00000000",
+    "r7": "00000000",
+    "fr4": "BF000000"
+   }
   }
  ],
  "holdout": [

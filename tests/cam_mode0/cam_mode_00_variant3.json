@@ -99,6 +99,18 @@
     {},
     {}
    ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C0DBDDC",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "C1219DBD"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -201,6 +213,16 @@
     {},
     {}
    ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C0DBD1E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7E40E9": "886dc6",
+    "0C7EB3B9": "fc6dc6"
+   }
   }
  ]
 }

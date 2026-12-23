@@ -1,16 +1,32 @@
 /* Straight-line functions with calls and guards (batch gen_ch): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_float { float v; };
-struct o0_uchar { unsigned char v; };
-struct o1D_uchar { char p[0x1D]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o4_float { char p[0x4]; float v; };
-int FUN_0c0ad744(int);
-int FUN_0c0cd1ea(int);
-int FUN_0c0cd58e(void);
-int FUN_0c0ce404(int, int, int, int);
+struct o0_float {
+    float v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1D_uchar {
+    char p[0x1D];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+int stage_type01_thrown_dispatch(int);
+int testmode_game_check_menu(int);
+int testmode_sound_screen(void);
+int testmode_draw_string_list(int, int, int, int);
 int dbg_print_at(int, float, float);
 int testmode_check_exit_combo(void);
 int testmode_color_test_screen(void);
@@ -18,12 +34,12 @@ int testmode_draw_text_table(int, int);
 int testmode_draw_title_and_footer(int);
 int testmode_memory_check_screen(float);
 int testmode_move_cursor(int, int, int, int);
-int FUN_0c0cd2f4(float f4);
-int FUN_0c0cd0de(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0cd576(float f4);
-int FUN_0c0ad766(int a4);
+int testmode_input_screen(float f4);
+int testmode_main_menu(int a4, int a5, int a6, int a7, float f4);
+int testmode_output_screen(float f4);
+int stage_type01_thrown_dispatch_b(int a4);
 
-int FUN_0c0cd2f4(float f4)
+int testmode_input_screen(float f4)
 {
     int stk[10];
     register float u3;
@@ -97,7 +113,10 @@ int FUN_0c0cd2f4(float f4)
         *(unsigned int *)(((int)stk + 24)) = ((signed char)(((t5 << 2) + t5) << 2) + 0xC361BF0);
         *(unsigned int *)(((int)stk + 20)) = ((((*(int *)(((int)stk + 20))) == 0)) ? 1 : 0);
         for (;;) {
-            if (((*(int *)(((int)stk + 20))) != 0) && (t42 = *(int *)(((int)stk + 12)), t43 = *(int *)(((int)stk + 24)), t44 = *(short *)((t43 + 0x8)), t45 = *(int *)(((t42 + ((t5 << 2) << 1)) + 0x0)), ((unsigned short)t44 & t45) != 0)) {
+            if (((*(int *)(((int)stk + 20))) != 0) &&
+                (t42 = *(int *)(((int)stk + 12)), t43 = *(int *)(((int)stk + 24)),
+                 t44 = *(short *)((t43 + 0x8)), t45 = *(int *)(((t42 + ((t5 << 2) << 1)) + 0x0)),
+                 ((unsigned short)t44 & t45) != 0)) {
                 t46 = *(int *)(((int)stk + 8));
                 *(unsigned int *)(((int)stk + 16)) = (t46 + ((t5 << 2) << 1));
                 t55 = 0xC153D2C;
@@ -125,7 +144,8 @@ int FUN_0c0cd2f4(float f4)
         *(unsigned int *)(((int)stk + 8)) = (*(int *)(((int)stk + 28)));
         *(unsigned int *)(((int)stk + 16)) = ((signed char)(((t5 << 2) + t5) << 2) + 0xC361BF0);
         for (;;) {
-            if (((unsigned short)(*(short *)(((*(int *)(((int)stk + 16))) + 0x8))) & (*(int *)((((*(int *)(((int)stk + 8))) + ((t5 << 2) << 1)) + 0x0)))) != 0) {
+            if (((unsigned short)(*(short *)(((*(int *)(((int)stk + 16))) + 0x8))) &
+                 (*(int *)((((*(int *)(((int)stk + 8))) + ((t5 << 2) << 1)) + 0x0)))) != 0) {
                 t74 = *(int *)(((int)stk + 4));
                 *(unsigned int *)(((int)stk + 20)) = (t74 + ((t5 << 2) << 1));
                 t83 = 0xC153D2C;
@@ -148,13 +168,14 @@ int FUN_0c0cd2f4(float f4)
             }
         }
         t5 = (t5 + 0x1);
-        if ((int)t5 < (int)0x2) continue;
+        if ((int)t5 < (int)0x2)
+            continue;
         break;
     }
     return testmode_check_exit_combo();
 }
 
-int FUN_0c0cd0de(int a4, int a5, int a6, int a7, float f4)
+int testmode_main_menu(int a4, int a5, int a6, int a7, float f4)
 {
     register int t0;
     register int t1;
@@ -185,26 +206,29 @@ int FUN_0c0cd0de(int a4, int a5, int a6, int a7, float f4)
                                                 }
                                                 return t2;
                                             }
-                                            return FUN_0c0cd1ea(0xC7F2EE5);
+                                            return testmode_game_check_menu(0xC7F2EE5);
                                         }
                                         return testmode_memory_check_screen(f4);
                                     }
-                                    return ((int (*)(int, int, int, int))(0xC0CDD60))(0xC7F2EE5, a5, a6, a7);
+                                    return ((int (*)(int, int, int, int))(0xC0CDD60))(0xC7F2EE5, a5,
+                                                                                      a6, a7);
                                 }
-                                return ((int (*)(int, int, int, int))(0xC0CDB70))(0xC7F2EE5, a5, a6, a7);
+                                return ((int (*)(int, int, int, int))(0xC0CDB70))(0xC7F2EE5, a5, a6,
+                                                                                  a7);
                             }
-                            return ((int (*)(int, int, int, int))(0xC0CDB34))(0xC7F2EE5, a5, a6, a7);
+                            return ((int (*)(int, int, int, int))(0xC0CDB34))(0xC7F2EE5, a5, a6,
+                                                                              a7);
                         }
                         return testmode_color_test_screen();
                     }
-                    return FUN_0c0cd58e();
+                    return testmode_sound_screen();
                 }
-                return FUN_0c0cd576(f4);
+                return testmode_output_screen(f4);
             }
-            return FUN_0c0cd2f4(f4);
+            return testmode_input_screen(f4);
         }
         testmode_draw_text_table(0xC33ECEC, 0x1);
-        FUN_0c0ce404(0xA, 0x7, 0xA, 0xC33EC50);
+        testmode_draw_string_list(0xA, 0x7, 0xA, 0xC33EC50);
         testmode_draw_text_table(0xC33ECF4, 0x2);
         testmode_move_cursor(0x8, 0x7, 0xA, 0x2);
         t1 = *(short *)0xC361BFC;
@@ -221,14 +245,14 @@ int FUN_0c0cd0de(int a4, int a5, int a6, int a7, float f4)
     return (unsigned char)t0;
 }
 
-int FUN_0c0cd576(float f4)
+int testmode_output_screen(float f4)
 {
     testmode_draw_title_and_footer((*(int *)0xC33EC54));
     testmode_draw_text_table(0xC33ED9C, 0x3);
     return testmode_check_exit_combo();
 }
 
-int FUN_0c0ad766(int a4)
+int stage_type01_thrown_dispatch_b(int a4)
 {
-    return FUN_0c0ad744(a4);
+    return stage_type01_thrown_dispatch(a4);
 }

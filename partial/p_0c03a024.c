@@ -10,8 +10,8 @@ extern void obj_part_set_model(char *, int);
 extern void obj_destroy(struct F *);
 extern struct V g_321560, g_321578, g_32156c;
 extern char g_spr_bank_player_fx[];
-void fx_tick_03a024(struct F *);
-void fx_spawn_03a024(struct A *a)
+void fx_tick_ayame_state22_glint(struct F *);
+void fx_spawn_ayame_state22_glint(struct A *a)
 {
     register struct F *e;
     register int one;
@@ -33,13 +33,13 @@ void fx_spawn_03a024(struct A *a)
         e->v80 = g_32156c;
         e->p280 = (char *)a + 0x880;
         *(struct A **)&e->p28 = a;
-        e->f16 = (void (*)(void))fx_tick_03a024;
+        e->f16 = (void (*)(void))fx_tick_ayame_state22_glint;
         obj_part_set_model(e->p2e0, (int)g_spr_bank_player_fx + (signed char)(a->a3 * 24));
         *e->p2e0 = one;
         ((short *)e->p2e0)[1] = one;
     }
 }
-void fx_tick_03a024(struct F *e)
+void fx_tick_ayame_state22_glint(struct F *e)
 {
     if (e->b8 == 0) {
         e->w236++;

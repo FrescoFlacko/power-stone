@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int gdFsWaitCompleteReq(int);
-int FUN_0c0f184c(int, int, int);
+int gdfs_req_rd_cpu(int, int, int);
 int gdFsReqRd32(int, int, int);
 int gdFsRead(int a4, int a5, int a6);
 
@@ -38,7 +38,7 @@ int gdFsRead(int a4, int a5, int a6)
         } else {
             t6 = a5;
             t5 = a4;
-            t8 = (FUN_0c0f184c(t5, t6, a6));
+            t8 = (gdfs_req_rd_cpu(t5, t6, a6));
         }
         t5 = t8;
         if ((t5 == 0) && ((a5 != 0) && (t0 = *(int *)((a4 + 0x14)), t1 = t0, t2 = *(int *)((a4 + 0x10)), t4 = t2, (int)t1 < (int)t4))) {

@@ -95,23 +95,23 @@ int vmu_write_icondata_file(int);
 int vmu_defrag_disk(int);
 int vmu_write_vmgame_file(int, int);
 int obj_step_pos_vel_acc(int);
-int FUN_0c0161d8(void);
-extern int FUN_0c016238();
-int FUN_0c048ea0(int, int);
+int eyecatch_init_tiles(void);
+extern int eyecatch_update_tiles();
+int fx_spawn_impact_burst_kind0(int, int);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int, float);
 int ai_angle_to_pad_dir(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
-int FUN_0c0623a6(int, int, int);
-int FUN_0c0624c4(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
+int mdl_slot_set_model(int, int, int);
 int pl_reset_pose(int);
 int pl_start_motion(int, int, int);
 int pl_angle_to_opponent(int);
 int pl_stick_dir_angle(int);
 int obj_set_record(int, int);
-int FUN_0c0b3614(int);
-int FUN_0c0b36bc(int);
+int stage_gimmick_28_roll(int);
+int stage_gimmick_28_spawn_break_fx(int);
 int stage_gimmick_28_spawn_c(int);
 int cam_set_shake_ramp(int, int);
 float math_rand_float(void);
@@ -120,8 +120,8 @@ int _divls(void);
 extern int _modls();
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0fddbe(int, int, int);
-int FUN_0c106ef4(int);
+int kmiMemCopy4(int, int, int);
+int ADXT_ExecErrChk(int);
 int adxt_stat_decend(int, int, int, int);
 int adxt_stat_decinfo(int);
 int adxt_stat_playend(void);
@@ -133,24 +133,24 @@ int kmiBGPlaneCountWords(int);
 int kmiBGPlaneSetPCW(int, int, int);
 int kmiWriteRegister(int, int);
 int memset(int, int, int);
-int FUN_0c0158ee(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
+int eyecatch_update(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
 int pl_enter_state_16_29(int a4, int a5);
-int FUN_0c0fc04c(int a4, int a5);
+int kmSetUserClipLevelAdjust(int a4, int a5);
 int kmiProcessVertex_01(int a4);
 int fx_spawn_item_sparkle(int a4);
 int ai_op51(int a4, float f4);
-int FUN_0c015fda(int a4, int a5, int a6, int a7);
+int eyecatch_tick_title_tile(int a4, int a5, int a6, int a7);
 int vmu_step_write_vmgame(int a4, int a5);
 int menu_ui_task_35(int a4, int a5, int a6, int a7);
 int stage_gimmick_28_update_b(int a4, int a5, int a6, int a7);
 int savedata_reset_keep_ranking(void);
-int FUN_0c024b5e(int a4, int a5, int a6);
-int FUN_0c0fa6c0(int a4);
+int hit_box_vs_sphere_side(int a4, int a5, int a6);
+int kmiCopyDummyGlobalData(int a4);
 int vmu_step_save(int a4, int a5, int a6);
 int fx_update_heading_shot(int a4, int a5, int a6, int a7);
-int FUN_0c107048(int a4, int a5, int a6, int a7);
+int ADXT_ExecHndl(int a4, int a5, int a6, int a7);
 
-int FUN_0c0fc04c(int a4, int a5)
+int kmSetUserClipLevelAdjust(int a4, int a5)
 {
     int t0;
     register int t1;
@@ -249,7 +249,7 @@ int kmiProcessVertex_01(int a4)
     return 0x0;
 }
 
-int FUN_0c0fa6c0(int a4)
+int kmiCopyDummyGlobalData(int a4)
 {
     int stk[8];
     register int t11;
@@ -284,7 +284,7 @@ int FUN_0c0fa6c0(int a4)
         if ((unsigned int)0x0 < (unsigned int)a4) {
             t11 = 0x0;
             for (;;) {
-                FUN_0c0fddbe((*(int *)((((signed char)(((t11 << 2) + t11) << 2) + 0xC803E04) + 0x0))), ((int)stk + 0), 0x20);
+                kmiMemCopy4((*(int *)((((signed char)(((t11 << 2) + t11) << 2) + 0xC803E04) + 0x0))), ((int)stk + 0), 0x20);
                 t11 = (t11 + 0x1);
                 if ((unsigned int)t11 >= (unsigned int)a4) {
                     break;
@@ -300,7 +300,7 @@ int FUN_0c0fa6c0(int a4)
             if ((unsigned int)0x0 < (unsigned int)a4) {
                 t29 = 0x0;
                 for (;;) {
-                    FUN_0c0fddbe((*(int *)((((signed char)(((t29 << 2) + t29) << 2) + 0xC803E04) + 0x4))), ((int)stk + 0), 0x20);
+                    kmiMemCopy4((*(int *)((((signed char)(((t29 << 2) + t29) << 2) + 0xC803E04) + 0x4))), ((int)stk + 0), 0x20);
                     t29 = (t29 + 0x1);
                     if ((unsigned int)t29 >= (unsigned int)a4) {
                         break;
@@ -317,7 +317,7 @@ int FUN_0c0fa6c0(int a4)
             if ((unsigned int)0x0 < (unsigned int)a4) {
                 t53 = 0x0;
                 for (;;) {
-                    FUN_0c0fddbe((*(int *)((((signed char)(((t53 << 2) + t53) << 2) + 0xC803E04) + 0x8))), ((int)stk + 0), 0x20);
+                    kmiMemCopy4((*(int *)((((signed char)(((t53 << 2) + t53) << 2) + 0xC803E04) + 0x8))), ((int)stk + 0), 0x20);
                     t53 = (t53 + 0x1);
                     if ((unsigned int)t53 >= (unsigned int)a4) {
                         break;
@@ -334,7 +334,7 @@ int FUN_0c0fa6c0(int a4)
             if ((unsigned int)0x0 < (unsigned int)a4) {
                 t77 = 0x0;
                 for (;;) {
-                    FUN_0c0fddbe((*(int *)((((signed char)(((t77 << 2) + t77) << 2) + 0xC803E04) + 0xC))), ((int)stk + 0), 0x20);
+                    kmiMemCopy4((*(int *)((((signed char)(((t77 << 2) + t77) << 2) + 0xC803E04) + 0xC))), ((int)stk + 0), 0x20);
                     t77 = (t77 + 0x1);
                     if ((unsigned int)t77 >= (unsigned int)a4) {
                         break;
@@ -355,7 +355,7 @@ int FUN_0c0fa6c0(int a4)
                 if ((unsigned int)0x0 < (unsigned int)a4) {
                     t102 = 0x0;
                     for (;;) {
-                        t104 = FUN_0c0fddbe((*(int *)((((signed char)(((t102 << 2) + t102) << 2) + 0xC803E04) + 0x10))), ((int)stk + 0), 0x20);
+                        t104 = kmiMemCopy4((*(int *)((((signed char)(((t102 << 2) + t102) << 2) + 0xC803E04) + 0x10))), ((int)stk + 0), 0x20);
                         t102 = (t102 + 0x1);
                         if ((unsigned int)t102 >= (unsigned int)a4) {
                             break;
@@ -372,7 +372,7 @@ int FUN_0c0fa6c0(int a4)
             if ((unsigned int)0x0 < (unsigned int)a4) {
                 t117 = 0x0;
                 for (;;) {
-                    t119 = FUN_0c0fddbe((*(int *)((((signed char)(((t117 << 2) + t117) << 2) + 0xC803E04) + 0x10))), ((int)stk + 0), 0x20);
+                    t119 = kmiMemCopy4((*(int *)((((signed char)(((t117 << 2) + t117) << 2) + 0xC803E04) + 0x10))), ((int)stk + 0), 0x20);
                     t117 = (t117 + 0x1);
                     if ((unsigned int)t117 >= (unsigned int)a4) {
                         break;
@@ -388,7 +388,7 @@ int FUN_0c0fa6c0(int a4)
     return t132;
 }
 
-int FUN_0c107048(int a4, int a5, int a6, int a7)
+int ADXT_ExecHndl(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -413,5 +413,5 @@ int FUN_0c107048(int a4, int a5, int a6, int a7)
             }
         }
     }
-    return FUN_0c106ef4(a4);
+    return ADXT_ExecErrChk(a4);
 }

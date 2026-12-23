@@ -3743,6 +3743,16 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 11 new instructions from 0C0E3914",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000"
+   },
+   "poke": {
+    "0CA00014": "ffffffff"
+   }
   }
  ],
  "holdout": [

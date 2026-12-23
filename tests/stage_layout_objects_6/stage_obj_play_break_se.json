@@ -683,6 +683,34 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0AD132",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80030A": "f00c",
+    "0CF00003": "ff"
+   },
+   "calls": [
+    {
+     "r0": "0C920040",
+     "fr0": "42C80000"
+    },
+    {
+     "r0": "FFFFFFFE",
+     "fr0": "3DCCCCCD"
+    },
+    {
+     "r0": "0C910000",
+     "fr0": "C0400000"
+    },
+    {
+     "r0": "FFFFFFFE",
+     "fr0": "42C80000"
+    }
+   ]
   }
  ],
  "holdout": [

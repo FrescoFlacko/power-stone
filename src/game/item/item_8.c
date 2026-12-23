@@ -1,38 +1,79 @@
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05ca54-0c05cd68) */
 
-int FUN_0c05cb5c(int, int, int, int, float);
+int obj_launch_power_stone(int, int, int, int, float);
 /* named globals (symbols.txt) */
 extern char g_item_state[];
 extern char g_res_kyoutsuu[];
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o2D9_uchar { char p[0x2D9]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o30D_uchar { char p[0x30D]; unsigned char v; };
-struct o30F_uchar { char p[0x30F]; unsigned char v; };
-struct o8_float { char p[0x8]; float v; };
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o2D9_uchar {
+    char p[0x2D9];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o30D_uchar {
+    char p[0x30D];
+    unsigned char v;
+};
+struct o30F_uchar {
+    char p[0x30F];
+    unsigned char v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
-void FUN_0c0624c4(char *model, void *table, int kind);
+void mdl_slot_set_model(char *model, void *table, int kind);
 float math_cos_angle16(int angle);
 float math_sin_angle16(int angle);
-void fx_spawn_0498c4(char *e);
+void fx_spawn_projectile_glitter_row(char *e);
 void snd_play_side_se(int side, int action);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define G ((char *)g_item_state)
 #define SLOT(i) (((char **)(G + 0x318))[i])
 #define H(o, n) (*(short *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
 #define MDL(e, n) (*(char **)((e) + 0x2E0 + (n)))
 
-int obj_spawn_05ca54(int a4)
+int obj_spawn_power_stone_burst(int a4)
 {
     int stk[1];
     register int t0;
@@ -57,7 +98,12 @@ int obj_spawn_05ca54(int a4)
         *(unsigned char *)((t0 + 0xD)) = 0xFFFFFFFF;
         *(unsigned char *)((t0 + 0xE)) = (*(signed char *)(((int)stk + 0)));
         (((struct o30F_uchar *)(t0))->v) = 0x1;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33632C); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33632C);
+        }
         *(unsigned int *)((t0 + 0x10)) = 0xC05CD68;
         (((struct o2D9_uchar *)(t0))->v) = 0x0;
         (((struct o101_uchar *)(t0))->v) = 0x0;
@@ -65,7 +111,8 @@ int obj_spawn_05ca54(int a4)
         (((struct o105_uchar *)(t0))->v) = 0x1;
         (((struct o106_uchar *)(t0))->v) = 0x1;
         (((struct o107_uchar *)(t0))->v) = 0x1;
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC4CFA68, ((*(signed char *)(((int)stk + 0))) + 0x59));
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC4CFA68,
+                           ((*(signed char *)(((int)stk + 0))) + 0x59));
         obj_part_set_model(((((struct o2E4_int *)(t0))->v)), 0xC4CFA68, 0x35);
         obj_part_set_model(((((struct o2E8_int *)(t0))->v)), 0xC4CFA68, 0x36);
         obj_part_set_model(((((struct o2EC_int *)(t0))->v)), 0xC4CFA68, 0x37);
@@ -79,16 +126,17 @@ int obj_spawn_05ca54(int a4)
     return t17;
 }
 
-int FUN_0c05cb42(int a4, int a5, int a6)
+int obj_spawn_power_stone_knocked_out(int a4, int a5, int a6)
 {
     return ((int (*)(int, int, int, int))(0xC05CB5C))(a4, a5, a6, 0xFFFFFFFF);
 }
 
-int FUN_0c05cb46(int a4, int a5, int a6)
+int obj_spawn_power_stone_at(int a4, int a5, int a6)
 {
     int stk[2];
 
     *(unsigned char *)(((int)stk + 0)) = a5;
     *(unsigned char *)(((int)stk + 4)) = a6;
-    return FUN_0c05cb5c(a4, 0x0, (*(signed char *)(((int)stk + 0))), (*(signed char *)(((int)stk + 4))), 0.0f);
+    return obj_launch_power_stone(a4, 0x0, (*(signed char *)(((int)stk + 0))),
+                        (*(signed char *)(((int)stk + 4))), 0.0f);
 }

@@ -2,24 +2,66 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 
-int fx_spawn_049b7c(void)
+int fx_spawn_hud_enable_mover(void)
 {
     register int t0;
     register int t1;
@@ -61,7 +103,8 @@ int fx_spawn_049b7c(void)
         t3 = 0x0;
         t4 = 0x0;
         for (;;) {
-            obj_part_set_model((*(int *)((((0x2E0 + t0) + t4) + 0x0))), ((int)g_res_kyoutsuu), 0xFFFFFF8C);
+            obj_part_set_model((*(int *)((((0x2E0 + t0) + t4) + 0x0))), ((int)g_res_kyoutsuu),
+                               0xFFFFFF8C);
             t5 = *(int *)((((0x2E0 + t0) + t4) + 0x0));
             *(unsigned char *)((t5 + 0x0)) = 0x1;
             *(unsigned short *)((t5 + 0x2)) = 0x31F;
@@ -76,8 +119,10 @@ int fx_spawn_049b7c(void)
             u0 = (((((struct o28_float *)(t0))->v)) * ((((struct o2C_float *)(t5))->v)));
             (((struct o8_float *)(t5))->v) = ((-(u0 * 1.0f)) / 640.0f);
             t3 = (t3 + 0x1);
-            (((struct o1C_float *)(t5))->v) = ((-(((((struct o28_float *)(t0))->v)) * 0.75f)) / 640.0f);
-            (((struct o20_float *)(t5))->v) = ((-(((((struct o28_float *)(t0))->v)) * 0.75f)) / 640.0f);
+            (((struct o1C_float *)(t5))->v) =
+                ((-(((((struct o28_float *)(t0))->v)) * 0.75f)) / 640.0f);
+            (((struct o20_float *)(t5))->v) =
+                ((-(((((struct o28_float *)(t0))->v)) * 0.75f)) / 640.0f);
             t4 = (t4 + 0x4);
             if ((int)t3 >= (int)0x4) {
                 break;

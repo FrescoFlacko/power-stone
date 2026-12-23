@@ -395,6 +395,12 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 13 new instructions from 0C0A36C8",
+   "regs": {
+    "r4": "0CA0000B"
+   }
   }
  ],
  "holdout": [

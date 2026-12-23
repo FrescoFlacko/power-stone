@@ -3,9 +3,9 @@
 
 /* named globals (symbols.txt) */
 int pl_hitreact_01_phase1(int a4);
-int FUN_0c08dc24(int a4, int a5);
-int FUN_0c0906e6(int a4);
-int FUN_0c08e704(int a4, int a5, int a6, int a7);
+int hit_apply_to_object(int a4, int a5);
+int pl_hitreact_08_step_scale(int a4);
+int pl_hitreact_resolve_reaction_id(int a4, int a5, int a6, int a7);
 extern char g_attack_record_tab[];
 extern char g_hit_reaction_tab[];
 struct o7228_ushort { char p[0x7228]; unsigned short v; };
@@ -43,12 +43,12 @@ struct o72A8_uint { char p[0x72A8]; unsigned int v; };
 struct oF4_int { char p[0xF4]; int v; };
 struct oF8_uint { char p[0xF8]; unsigned int v; };
 struct oFC_int { char p[0xFC]; int v; };
-int FUN_0c0555c4(void);
-void FUN_0c08dfa4(int);
-int FUN_0c09c51e(int);
+int game_is_battle_active(void);
+void hit_apply_damage(int);
+int pl_start_extra_pushback(int);
 int math_angle_between_points_xz(int, int);
 int pl_change_state(int, int, int, int);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_char_voice(int, int);
 struct o0_uchar { unsigned char v; };
 struct o1_uchar { char p[0x1]; unsigned char v; };
@@ -69,9 +69,9 @@ struct o7240_uchar { char p[0x7240]; unsigned char v; };
 struct o8_float { char p[0x8]; float v; };
 struct oEC_short { char p[0xEC]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
-int fx_spawn_043bdc(int);
+int fx_spawn_joint_rubble_ring(int);
 int snd_play_side_se(int, int);
-int fx_spawn_0485f8(int a4);
+int fx_spawn_joint_rand_flash(int a4);
 int snd_play_se_indexed(int);
 struct o7118_float { char p[0x7118]; float v; };
 struct o3C_float { char p[0x3C]; float v; };
@@ -88,12 +88,12 @@ struct o71F4_short { char p[0x71F4]; short v; };
 struct o7231_uchar { char p[0x7231]; unsigned char v; };
 struct o72A8_short { char p[0x72A8]; short v; };
 int snd_spawn_delayed_sound(int, int, int);
-int FUN_0c05cb42(int, int, int);
+int obj_spawn_power_stone_knocked_out(int, int, int);
 int pl_angle_to_opponent(int);
 int _quick_odd_mvn(void);
 struct o7248_int { char p[0x7248]; int v; };
-int FUN_0c09cee4(int);
-int FUN_0c09d818(int, int);
+int hit_is_blocked_behind(int);
+int pl_calc_wall_bounce_angle(int, int);
 int pl_apply_velocity(int);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
@@ -104,7 +104,7 @@ struct o71E8_float { char p[0x71E8]; float v; };
 struct o72A4_short { char p[0x72A4]; short v; };
 struct o72A4_ushort { char p[0x72A4]; unsigned short v; };
 struct o72AC_uchar { char p[0x72AC]; unsigned char v; };
-int sys_return_zero_098c82(void);
+int pl_setup_return_zero(void);
 struct o7198_short { char p[0x7198]; short v; };
 struct o71A8_uchar { char p[0x71A8]; unsigned char v; };
 struct o71A9_uchar { char p[0x71A9]; unsigned char v; };
@@ -116,28 +116,28 @@ struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 int pl_start_knockback_reaction(int);
-int FUN_0c08f6c8(int);
+int pl_hitreact_try_grab_climb_obj(int);
 int pl_step_motion(int);
-int FUN_0c09c45a(int);
+int pl_spawn_floor_impact(int);
 int pl_landed(int);
 float math_signed_sqrt(float);
-int FUN_0c08ee66(int);
+int pl_hitreact_break_out(int);
 int pl_hitreact_01_phase0(int);
 int pl_hitreact_01_phase2(int);
 struct o106_uchar { char p[0x106]; unsigned char v; };
 int pl_mash_reduce_counter(int, int);
 int pl_end_action_choose_state(int);
 
-int FUN_0c08d644(int a4, int a5);
-int FUN_0c08d662(int a4);
+int hit_spawn_record_effect(int a4, int a5);
+int pl_calc_move_heading(int a4);
 int pl_inc_owner_combo(int a4, int a5);
-int FUN_0c08dacc(int a4, int a5);
-int FUN_0c08e382(int a4);
-int FUN_0c08e3bc(int a4, int a5);
-int FUN_0c08e3f2(int a4, int a5);
+int pl_force_hit_by_record(int a4, int a5);
+int pl_clear_status_timer(int a4);
+int hit_set_screen_flash(int a4, int a5);
+int pl_set_status_effect(int a4, int a5);
 int pl_update_hitstop_shake(int a4);
 int pl_hitreact_escape_input(int a4);
-int FUN_0c08f76a(void);
+int pl_hitreact_return_zero_stub(void);
 int pl_hitreact_01_phase1(int a4);
 
 #pragma inline_asm(getfr15)
@@ -147,7 +147,7 @@ static int getfr15(void)
     sts fpul,r0
 }
 
-int FUN_0c08d644(int a4, int a5)
+int hit_spawn_record_effect(int a4, int a5)
 {
     int stk[1];
     register int t0;
@@ -160,12 +160,12 @@ int FUN_0c08d644(int a4, int a5)
     return (unsigned char)t0;
 }
 
-int FUN_0c08d65c(int a4, int a5)
+int hit_block_effect_noop(int a4, int a5)
 {
     return (signed char)a5;
 }
 
-int FUN_0c08d662(int a4)
+int pl_calc_move_heading(int a4)
 {
     int t6;
     register int t9;
@@ -201,7 +201,7 @@ int pl_inc_owner_combo(int a4, int a5)
     return t1;
 }
 
-int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
+int hit_apply_to_player(int a4, int a5, int a6, int a7)
 {
     int stk[12];
     register int t0;
@@ -245,10 +245,10 @@ int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
         if ((int)(*(signed char *)((a5 + 0x7212))) < (int)0x20) {
             (((struct o72A8_uint *)(a5))->v) = (*(int *)((a4 + 0x30)));
         } else {
-            (((struct o72A8_uint *)(a5))->v) = (FUN_0c08d662(a4));
+            (((struct o72A8_uint *)(a5))->v) = (pl_calc_move_heading(a4));
             (((struct o7212_uchar *)(a5))->v) = ((*(signed char *)((a5 + 0x7212))) - 32);
         }
-        FUN_0c08d644(a5, (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0xF))));
+        hit_spawn_record_effect(a5, (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0xF))));
         t178 = (pl_change_state(a5, 0x9, 0x0, 0x0));
     } else {
         t45 = *(signed char *)((((((struct oF8_int *)(a5))->v)) + 0x2));
@@ -279,7 +279,7 @@ int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
                         (((struct o72A8_uint *)(a5))->v) = (*(int *)((a4 + 0x30)));
                         t105 = a5;
                     } else {
-                        (((struct o72A8_uint *)(a5))->v) = (FUN_0c08d662(a4));
+                        (((struct o72A8_uint *)(a5))->v) = (pl_calc_move_heading(a4));
                         (((struct o7212_uchar *)(a5))->v) = ((*(signed char *)((a5 + 0x7212))) - 32);
                     }
                 }
@@ -288,16 +288,16 @@ int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
         if ((*(signed char *)((a5 + 0x4))) != 10) {
             pl_inc_owner_combo(a5, t105);
         }
-        FUN_0c08d644(a5, (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0xF))));
+        hit_spawn_record_effect(a5, (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0xF))));
         if ((unsigned char)(*(signed char *)((0x12 + ((((struct oF8_int *)(a5))->v))))) != 99) {
-            FUN_0c0a3762((*(signed char *)((a5 + 0x3))), (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0x12))));
+            snd_play_hit_se((*(signed char *)((a5 + 0x3))), (*(signed char *)((((((struct oF8_int *)(a5))->v)) + 0x12))));
         }
         if ((*(signed char *)((a5 + 0x4))) == 10) {
-            t129 = FUN_0c0555c4();
+            t129 = game_is_battle_active();
             t151 = t129;
             if (t129 != 0) {
                 t130 = (((struct o71D6_short *)(a5))->v);
-                FUN_0c08dfa4(a5);
+                hit_apply_damage(a5);
                 if ((int)((((struct o71D4_short *)(a5))->v)) >= 0) {
                     (((struct o7226_uchar *)(a5))->v) = 0x40;
                     (((struct o7228_ushort *)(a5))->v) = 0x4;
@@ -334,9 +334,9 @@ int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
             }
             t178 = t151;
         } else {
-            FUN_0c08dfa4(a5);
+            hit_apply_damage(a5);
             if ((((unsigned char)(*(signed char *)((0x10 + ((((struct oF8_int *)(a5))->v))))) & 0x20) != 32) && (((t158 = *(signed char *)((a5 + 0x71F3)), t158 != 0) || (t159 = *(signed char *)((a5 + 0x7230)), (int)t159 >= (int)0x3)) && ((t160 = *(signed char *)((a5 + 0x71DD)), t160 != 23) && (t161 = (((struct o71D4_short *)(a5))->v), (int)t161 >= 0)))) {
-                t178 = (FUN_0c09c51e(a5));
+                t178 = (pl_start_extra_pushback(a5));
             } else {
                 (((struct o7236_uchar *)(a5))->v) = 0x0;
                 (((struct o71DE_uchar *)(a5))->v) = (*(signed char *)((a5 + 0x71DD)));
@@ -356,7 +356,7 @@ int FUN_0c08d6ec(int a4, int a5, int a6, int a7)
     return t178;
 }
 
-int FUN_0c08dacc(int a4, int a5)
+int pl_force_hit_by_record(int a4, int a5)
 {
     (((struct oF8_uint *)(a4))->v) = (((((unsigned char)a5 << 2) + (unsigned char)a5) << 2) + (*(int *)(((((int)g_attack_record_tab) + ((*(signed char *)((0xC7E40C8 + (unsigned short)((unsigned short)((-(*(signed char *)((a4 + 0x3)))) + 0x1) * (unsigned short)0x72D0)))) << 2)) + 0x0))));
     (((struct o71BD_uchar *)(a4))->v) = a5;
@@ -375,9 +375,9 @@ int FUN_0c08dacc(int a4, int a5)
         pl_inc_owner_combo(a4, a5);
     }
     if ((unsigned char)(*(signed char *)((0x12 + ((((struct oF8_int *)(a4))->v))))) != 99) {
-        FUN_0c0a3762((*(signed char *)((a4 + 0x3))), (*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x12))));
+        snd_play_hit_se((*(signed char *)((a4 + 0x3))), (*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x12))));
     }
-    FUN_0c08dfa4(a4);
+    hit_apply_damage(a4);
     *(unsigned char *)((a4 + 0x9)) = 0x1;
     *(unsigned char *)((a4 + 0xA)) = 0x0;
     *(unsigned char *)((a4 + 0xD)) = 0x0;
@@ -389,7 +389,7 @@ int FUN_0c08dacc(int a4, int a5)
     return 0x100;
 }
 
-int FUN_0c08dbc8(int a4, int a5)
+int hit_apply_hitstop_only(int a4, int a5)
 {
     register int t0;
 
@@ -407,7 +407,7 @@ int FUN_0c08dbc8(int a4, int a5)
 }
 
 
-int FUN_0c08de3a(int a4, int a5)
+int pl_force_grounded_opponent_hit(int a4, int a5)
 {
     int stk[7];
     register int t13;
@@ -416,7 +416,7 @@ int FUN_0c08de3a(int a4, int a5)
 
     t13 = 0x0;
     if (((((struct o274_float *)((*(int *)((a4 + 0x1C)))))->v)) > 0.0f) {
-        FUN_0c08dacc((*(int *)((a4 + 0x1C))), a5);
+        pl_force_hit_by_record((*(int *)((a4 + 0x1C))), a5);
         t5 = *(signed char *)(((*(int *)((a4 + 0x1C))) + 0x3));
         *(unsigned int *)(((int)stk + 0)) = ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4);
         thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + 0xC60), (int)stk + 4);
@@ -456,14 +456,14 @@ int obj_force_owner_state27(int a4, int a5)
         (((struct o72A8_uint *)(t0))->v) = (*(int *)((a4 + 0x30)));
         t18 = 0x72A8;
     } else {
-        (((struct o72A8_uint *)(t0))->v) = (FUN_0c08d662(a4));
+        (((struct o72A8_uint *)(t0))->v) = (pl_calc_move_heading(a4));
         (((struct o7212_uchar *)(t0))->v) = ((*(signed char *)((t0 + 0x7212))) - 32);
         t18 = 0x7212;
     }
     return t18;
 }
 
-int FUN_0c08e382(int a4)
+int pl_clear_status_timer(int a4)
 {
     register int t0;
     register int t1;
@@ -477,7 +477,7 @@ int FUN_0c08e382(int a4)
     return t1;
 }
 
-int FUN_0c08e3bc(int a4, int a5)
+int hit_set_screen_flash(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -506,7 +506,7 @@ int FUN_0c08e3bc(int a4, int a5)
     return t0;
 }
 
-int FUN_0c08e3f2(int a4, int a5)
+int pl_set_status_effect(int a4, int a5)
 {
     register int t6;
 
@@ -525,21 +525,21 @@ int FUN_0c08e3f2(int a4, int a5)
                 return t6;
             }
             if ((*(signed char *)((a4 + 0x7226))) != (unsigned char)(a5 & 0xE0)) {
-                fx_spawn_0485f8(a4);
+                fx_spawn_joint_rand_flash(a4);
             }
             (((struct o7226_uchar *)(a4))->v) = (a5 & 0xE0);
             (((struct o7228_ushort *)(a4))->v) = 0xB4;
             return snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x27);
         }
         if ((*(signed char *)((a4 + 0x7226))) != (unsigned char)(a5 & 0xE0)) {
-            fx_spawn_043bdc(a4);
+            fx_spawn_joint_rubble_ring(a4);
         }
         (((struct o7226_uchar *)(a4))->v) = (a5 & 0xE0);
         (((struct o7228_ushort *)(a4))->v) = 0xB4;
         return snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x28);
     }
     if ((*(signed char *)((a4 + 0x7226))) != (unsigned char)(a5 & 0xE0)) {
-        fx_spawn_0485f8(a4);
+        fx_spawn_joint_rand_flash(a4);
     }
     (((struct o7226_uchar *)(a4))->v) = (a5 & 0xE0);
     (((struct o7228_ushort *)(a4))->v) = 0x12C;
@@ -547,7 +547,7 @@ int FUN_0c08e3f2(int a4, int a5)
     return 0x7240;
 }
 
-int FUN_0c08e4bc(int a4)
+int hit_apply_record_extras(int a4)
 {
     register int t0;
 
@@ -568,7 +568,7 @@ int FUN_0c08e4bc(int a4)
             snd_play_se_indexed(t0);
         } else {
             if ((unsigned char)(*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x4))) == 7) {
-                t0 = FUN_0c0555c4();
+                t0 = game_is_battle_active();
                 if (t0 != 0) {
                     t0 = 0x28;
                     if ((*(signed char *)((a4 + 0x3))) != 0) {
@@ -580,11 +580,11 @@ int FUN_0c08e4bc(int a4)
         }
     }
     if (((unsigned char)(*(signed char *)((0x11 + ((((struct oF8_int *)(a4))->v))))) & 24) != 0) {
-        FUN_0c08e3bc(a4, ((*(signed char *)((0x11 + ((((struct oF8_int *)(a4))->v))))) & 0x18));
+        hit_set_screen_flash(a4, ((*(signed char *)((0x11 + ((((struct oF8_int *)(a4))->v))))) & 0x18));
     }
     t0 = *(signed char *)((0x11 + ((((struct oF8_int *)(a4))->v))));
     if ((unsigned char)(t0 & 0xE0) != 0) {
-        return FUN_0c08e3f2(a4, (t0 & 0xE0));
+        return pl_set_status_effect(a4, (t0 & 0xE0));
     }
     (((struct o7228_ushort *)(a4))->v) = 0x0;
     return 0x7228;
@@ -603,7 +603,7 @@ int pl_update_hitstop_shake(int a4)
     return 0x7118;
 }
 
-int FUN_0c08e5b4(int a4)
+int pl_hitreact_calc_launch_velocity(int a4)
 {
     int stk[6];
     int t7;
@@ -640,7 +640,7 @@ int FUN_0c08e5b4(int a4)
 }
 
 
-int FUN_0c08e8ac(int a4)
+int pl_is_in_air_hit_reaction(int a4)
 {
     register int t1;
     register int t2;
@@ -695,7 +695,7 @@ int pl_hitreact_calc_hit_side(int a4, int a5)
     return t1;
 }
 
-int FUN_0c08e980(int a4)
+int pl_drop_power_stones_on_hit(int a4)
 {
     int stk[4];
 
@@ -794,13 +794,13 @@ int FUN_0c08e980(int a4)
     L_C08EAC4:;
     if (!((((*(signed char *)((v0_2 + 0x7231))) & 1) == 0))) goto L_C08EACC;
     if ((((*(signed char *)((v0_2 + 0x7231))) & 2) == 0)) goto L_C08EB1C;
-    FUN_0c05cb42((((int)stk + 0) + 0x4), v0_3, 0x1);
+    obj_spawn_power_stone_knocked_out((((int)stk + 0) + 0x4), v0_3, 0x1);
     (((struct o7231_uchar *)(v0_2))->v) = ((*(signed char *)((v0_2 + 0x7231))) & 0xFFFFFFFD);
     snd_spawn_delayed_sound((*(signed char *)((v0_2 + 0x3))), 0x11, v0_1);
     v0_1 = ((v0_1 + 0x3));
     goto L_C08EB44;
     L_C08EACC:;
-    FUN_0c05cb42((((int)stk + 0) + 0x4), v0_3, 0x0);
+    obj_spawn_power_stone_knocked_out((((int)stk + 0) + 0x4), v0_3, 0x0);
     snd_spawn_delayed_sound((*(signed char *)((v0_2 + 0x3))), 0x11, v0_1);
     (((struct o7231_uchar *)(v0_2))->v) = ((*(signed char *)((v0_2 + 0x7231))) & 0xFFFFFFFE);
     v0_1 = ((v0_1 + 0x3));
@@ -814,13 +814,13 @@ int FUN_0c08e980(int a4)
     goto L_C08EB5E;
     L_C08EB1C:;
     if ((((*(signed char *)((v0_2 + 0x7231))) & R8) == 0)) goto L_C08EB44;
-    FUN_0c05cb42((((int)stk + 0) + 0x4), v0_3, 0x2);
+    obj_spawn_power_stone_knocked_out((((int)stk + 0) + 0x4), v0_3, 0x2);
     (((struct o7231_uchar *)(v0_2))->v) = ((*(signed char *)((v0_2 + 0x7231))) & 0xFFFFFFFB);
     snd_spawn_delayed_sound((*(signed char *)((v0_2 + 0x3))), 0x11, v0_1);
     goto L_C08EB44;
 }
 
-int FUN_0c08ebfa(int a4, int a5)
+int pl_hitreact_step_knockback(int a4, int a5)
 {
     int t0;
     register int t1;
@@ -834,9 +834,9 @@ int FUN_0c08ebfa(int a4, int a5)
         (((struct o38_float *)(a4))->v) = ((math_cos_angle16(((-((((struct o7248_int *)(a4))->v))) + 0x14000))) * (*(float *)((t2 + ((*(short *)((a5 + 0x0))) << 2)))));
         (((struct o40_float *)(a4))->v) = ((math_sin_angle16(((-((((struct o7248_int *)(a4))->v))) + 0x14000))) * (*(float *)((t2 + ((*(short *)((a5 + 0x0))) << 2)))));
         *(unsigned short *)((a5 + 0x0)) = ((*(short *)((a5 + 0x0))) + 0x1);
-        t2 = FUN_0c09cee4(a4);
+        t2 = hit_is_blocked_behind(a4);
         if (((*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x5))) == 0) && ((signed char)t2 != 0)) {
-            t4 = FUN_0c09d818(a4, t2);
+            t4 = pl_calc_wall_bounce_angle(a4, t2);
             if (((float)t4 > 0.0f) && (t0 = *(int *)((a4 + 0x1C)), t1 = *(signed char *)((0x71BC + t0)), t1 != 2)) {
                 t0 = *(int *)((a4 + 0x1C));
                 (((struct o20_float *)(t0))->v) = (((((struct o20_float *)(t0))->v)) - ((((((struct o38_float *)(a4))->v)) * 2.0f)));
@@ -928,7 +928,7 @@ int pl_hitreact_step(int a4, int a5, int a6, int a7)
     if ((*(signed char *)((a4 + 0x71DD))) != 23) {
         pl_update_hitstop_shake(a4);
     }
-    sys_return_zero_098c82();
+    pl_setup_return_zero();
     if (((*(signed char *)((a4 + 0x71BC))) != 2) && ((u0 = (((struct o274_float *)(a4))->v), !(u0 > 0.0f)) && (t0 = *(signed char *)((a4 + 0x71DD)), t0 != 23))) {
         (((struct o71E8_float *)(a4))->v) = (((((struct o71E8_float *)(a4))->v)) + ((((struct o71E4_float *)(a4))->v)));
         (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o71E8_float *)(a4))->v)));
@@ -1073,7 +1073,7 @@ int pl_hitreact_00_phase0(int a4, int a5)
     return 0xF2;
 }
 
-int FUN_0c08f71c(int a4)
+int pl_hitreact_start_ground_motion(int a4)
 {
     int t0;
 
@@ -1097,7 +1097,7 @@ int FUN_0c08f71c(int a4)
     return 0x71BC;
 }
 
-int FUN_0c08f76a(void)
+int pl_hitreact_return_zero_stub(void)
 {
     return 0x0;
 }
@@ -1127,7 +1127,7 @@ int pl_hitreact_01_02_update(int a4)
     }
     t0 = *(signed char *)((a4 + 0x71DD));
     if (t0 != 2) {
-        t1 = FUN_0c0555c4();
+        t1 = game_is_battle_active();
         if (t1 != 0) {
             if ((int)((((struct o71D4_short *)(a4))->v)) >= 0) {
                 if ((*(signed char *)((a4 + 0x72AC))) != 0) {
@@ -1139,7 +1139,7 @@ int pl_hitreact_01_02_update(int a4)
                             if (t2 == 1) {
                                 t3 = *(signed char *)((a4 + 0x71DD));
                                 if (t3 == 1) {
-                                    return FUN_0c08ee66(a4);
+                                    return pl_hitreact_break_out(a4);
                                 }
                                 return t3;
                             }

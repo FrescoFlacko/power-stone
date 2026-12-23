@@ -683,6 +683,12 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 9 new instructions from 0C0975EC",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [

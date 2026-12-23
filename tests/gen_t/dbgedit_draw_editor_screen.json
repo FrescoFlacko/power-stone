@@ -10,12 +10,118 @@
    "poke": {
     "0C4949A0": "02"
    }
+  },
+  {
+   "about": "directed: 30 new instructions from 0C0D0466",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A1": "02",
+    "0C4949BE": "a50c",
+    "0C7F31F8": "08"
+   }
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0D0400",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A0": "01",
+    "0C4949A4": "01"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0D05D8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A1": "02"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D03BA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A0": "01",
+    "0C4949A4": "ff"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 50 new instructions from 0C0D0462",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A1": "01",
+    "0C4949BE": "a50c",
+    "0C7F31F8": "08"
+   }
+  },
+  {
+   "about": "directed: 21 new instructions from 0C0D03B2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A0": "01",
+    "0C4949A4": "02"
+   }
+  },
+  {
+   "about": "directed: 7 new instructions from 0C0D056E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A1": "01"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D0496",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C7F31F8": "08"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D046E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0C4949A1": "ff"
+   }
   }
  ]
 }

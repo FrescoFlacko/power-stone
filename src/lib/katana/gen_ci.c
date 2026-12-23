@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_ci): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c10c760(void);
+int kmiDACControl(void);
 struct o0_int { int v; };
 struct o14_uchar { char p[0x14]; unsigned char v; };
 struct o15_uchar { char p[0x15]; unsigned char v; };
@@ -67,34 +67,34 @@ struct o8_uint { char p[0x8]; unsigned int v; };
 struct oF0_uint { char p[0xF0]; unsigned int v; };
 struct oF4_uint { char p[0xF4]; unsigned int v; };
 struct oF8_uint { char p[0xF8]; unsigned int v; };
-int FUN_0c02828e(void);
+int ui_sprite_queue_clear_count(void);
 int draw_world(void);
 int draw_frame_should_skip(void);
 int ui_draw_no_intro_bar(void);
-int FUN_0c03bdb2(int);
-int FUN_0c042222(int, int);
-int FUN_0c042256(int, int, int);
-int FUN_0c0422b8(int, int);
-int FUN_0c0555dc(void);
+int fx_anim_flipbook_rouge_flame_burst(int);
+int fx_spawn_ground_burst_ring(int, int);
+int fx_ground_burst_set_frame(int, int, int);
+int fx_ground_burst_anim_tick(int, int);
+int game_should_end_effects(void);
 int obj_destroy(int, int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_ryoma_attack_kind3_phase0(int);
-int FUN_0c08a7d4(int, int);
-int FUN_0c097eb6(int);
-int FUN_0c097fc4(int);
-int FUN_0c098026(int);
+int pl_boss_spawn_footstep_fx(int, int);
+int pl_boss_update_walk_motion(int);
+int pl_boss_check_pair_attacks(int);
+int pl_boss_check_button_attacks(int);
 int pl_step_motion(int);
 int pl_stick_dir_angle(int);
 int pl_change_state(int, int, int, int);
 int menu_ui_spawn_27(int);
 int menu_ui_spawn_29(int);
-int FUN_0c0c99c0(int, int, int, float);
-int FUN_0c0c9a4c(int, int);
+int fx_boss_beam_set_length(int, int, int, float);
+int fx_boss_beam_follow_owner(int, int);
 int fx_trail_resize_list(int);
-int FUN_0c0c9eb8(int);
-int FUN_0c0ca050(int);
-int FUN_0c0dca60(int, int, int, int, int);
-int FUN_0c0dcac0(int, int);
+int fx_boss_beam_check_hits(int);
+int fx_boss_beam_move_pulse(int);
+int nl_set_user_clip_lists(int, int, int, int, int);
+int nl_set_user_clip_mode(int, int);
 int gfx_set_background_color(int, int, int);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
@@ -109,17 +109,17 @@ int memset(int, int, int);
 int nlUnitMatrix(void);
 int thunk_math_mat_get_translate(int, int);
 int game_draw_frame(void);
-float FUN_0c097c26(int a4);
-int FUN_0c0c9b08(int a4);
-int FUN_0c042304(int a4, int a5, int a6, int a7);
+float pl_boss_state_walk_update(int a4);
+int fx_update_boss_beam(int a4);
+int fx_tick_ground_burst(int a4, int a5, int a6, int a7);
 int menu_ui_task_26(int a4, int a5, int a6, int a7);
-int fx_tick_039090(int a4, int a5, int a6, int a7);
-int fx_tick_03bcac(int a4, int a5, int a6, int a7);
-int FUN_0c0f3ad4(int a4, int a5);
-int FUN_0c10cc84(void);
+int fx_tick_ayame_chain(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_flame_burst(int a4, int a5, int a6, int a7);
+int buMakeBackupFileImage(int a4, int a5);
+int kmiInitNTSC(void);
 int pl_ryoma_attack_kind3(int a4, int a5, int a6, int a7);
 
-int FUN_0c0f3ad4(int a4, int a5)
+int buMakeBackupFileImage(int a4, int a5)
 {
     int stk[3];
     register int t101;
@@ -257,7 +257,7 @@ int FUN_0c0f3ad4(int a4, int a5)
     return t101;
 }
 
-int FUN_0c10cc84(void)
+int kmiInitNTSC(void)
 {
     int stk[126];
     register int t58;
@@ -386,6 +386,6 @@ int FUN_0c10cc84(void)
     t66 = (((int)stk + 252) + 252);
     t67 = ((int)stk + 0);
     for (;;) { t68 = *(int *)t65; t65 = (t65 + 4); if ((unsigned int)t66 < (unsigned int)t65) break; *(unsigned int *)t67 = t68; t67 = (t67 + 4); }
-    return (FUN_0c10c760());
+    return (kmiDACControl());
 }
 

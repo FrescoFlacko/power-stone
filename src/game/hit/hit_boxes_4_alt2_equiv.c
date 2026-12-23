@@ -1,14 +1,22 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c0228ac-0c02380c) */
 
-struct o0_float { float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-extern int FUN_0c0229d8();
+struct o0_float {
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+extern int hit_get_attack_sphere_entry();
 int hit_offset_point_by_owner(int, int, int);
-int FUN_0c022e90(int, int, int);
+int hit_scale_sphere_by_owner(int, int, int);
 float math_signed_sqrt(float);
 int math_vec3_normalize_fast(int);
-extern int FUN_0c022a5a();
+extern int hit_get_capsule_entry();
 extern char *hit_find_part_entry(char *, int, int, int);
 extern void hit_get_sphere_entry(char *, int, char *);
 extern void hit_load_sphere_world(char *, int, char *);
@@ -17,7 +25,7 @@ extern void hit_load_cylinder_world(char *, int, char *);
 extern void hit_get_box_entry(char *, int, char *);
 extern void hit_load_box_world(char *, int, char *);
 
-int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8)
+int hit_calc_sphere_contact_point(int a4, int a5, int a6, int a7, int a8)
 {
     int stk[14];
     register int t1;
@@ -42,14 +50,17 @@ int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8)
     float u13;
     float u36;
 
-    t1 = ((int (*)(int, int, int, int))(FUN_0c0229d8))(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x28), a7);
-    t3 = ((int (*)(int, int, int))(FUN_0c0229d8))(a5, (*(short *)((a7 + 0x2))), (((int)stk + 0) + 0x18));
+    t1 = ((int (*)(int, int, int, int))(hit_get_attack_sphere_entry))(a4, (*(short *)((a6 + 0x2))),
+                                                       (((int)stk + 0) + 0x28), a7);
+    t3 = ((int (*)(int, int, int))(hit_get_attack_sphere_entry))(a5, (*(short *)((a7 + 0x2))),
+                                                  (((int)stk + 0) + 0x18));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x28), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a5, (((int)stk + 0) + 0x18), (*(signed char *)((a7 + 0x0))));
-    FUN_0c022e90(a4, (((int)stk + 0) + 0x28), (*(signed char *)((a6 + 0x0))));
-    FUN_0c022e90(a5, (((int)stk + 0) + 0x18), (*(signed char *)((a7 + 0x0))));
+    hit_scale_sphere_by_owner(a4, (((int)stk + 0) + 0x28), (*(signed char *)((a6 + 0x0))));
+    hit_scale_sphere_by_owner(a5, (((int)stk + 0) + 0x18), (*(signed char *)((a7 + 0x0))));
     t63 = 0x0;
-    if (((*(float *)(((int)stk + 52))) != 0.0f) && (u13 = *(float *)(((int)stk + 36)), u13 != 0.0f)) {
+    if (((*(float *)(((int)stk + 52))) != 0.0f) &&
+        (u13 = *(float *)(((int)stk + 36)), u13 != 0.0f)) {
         u14 = *(float *)(((int)stk + 36));
         u15 = *(float *)(((int)stk + 52));
         u16 = *(float *)(((int)stk + 24));
@@ -68,10 +79,14 @@ int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8)
         t28 = math_signed_sqrt(u27);
         t63 = 0x0;
         if (((u15 + u14) - t28) > 0.0f) {
-            *(float *)(((int)stk + 12)) = ((*(float *)(((int)stk + 24))) - (*(float *)(((int)stk + 40))));
-            *(float *)(((int)stk + 16)) = ((*(float *)(((int)stk + 28))) - (*(float *)(((int)stk + 44))));
-            *(float *)(((int)stk + 20)) = ((*(float *)(((int)stk + 32))) - (*(float *)(((int)stk + 48))));
-            if (((*(float *)(((int)stk + 12))) == 0.0f) && (u36 = *(float *)(((int)stk + 20)), u36 == 0.0f)) {
+            *(float *)(((int)stk + 12)) =
+                ((*(float *)(((int)stk + 24))) - (*(float *)(((int)stk + 40))));
+            *(float *)(((int)stk + 16)) =
+                ((*(float *)(((int)stk + 28))) - (*(float *)(((int)stk + 44))));
+            *(float *)(((int)stk + 20)) =
+                ((*(float *)(((int)stk + 32))) - (*(float *)(((int)stk + 48))));
+            if (((*(float *)(((int)stk + 12))) == 0.0f) &&
+                (u36 = *(float *)(((int)stk + 20)), u36 == 0.0f)) {
                 u37 = (((struct o0_float *)0xC02313C)->v);
                 *(float *)(((int)stk + 20)) = u37;
                 *(float *)(((int)stk + 12)) = u37;
@@ -79,13 +94,16 @@ int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8)
             math_vec3_normalize_fast((((int)stk + 0) + 0xC));
             u41 = (((struct o8_float *)0xC02313C)->v);
             u46 = (*(float *)(((int)stk + 40)));
-            u46 = u46 + (*(float *)(((int)stk + 12))) * (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
+            u46 = u46 + (*(float *)(((int)stk + 12))) *
+                            (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
             *(float *)((a8 + 0x0)) = u46;
             u51 = (*(float *)(((int)stk + 44)));
-            u51 = u51 + (*(float *)(((int)stk + 16))) * (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
+            u51 = u51 + (*(float *)(((int)stk + 16))) *
+                            (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
             (((struct o4_float *)(a8))->v) = u51;
             u56 = (*(float *)(((int)stk + 48)));
-            u56 = u56 + (*(float *)(((int)stk + 20))) * (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
+            u56 = u56 + (*(float *)(((int)stk + 20))) *
+                            (((*(float *)(((int)stk + 52))) - (((u15 + u14) - t28) / u41)));
             (((struct o8_float *)(a8))->v) = u56;
             t63 = 0x1;
         }
@@ -93,14 +111,15 @@ int FUN_0c022ed8(int a4, int a5, int a6, int a7, int a8)
     return t63;
 }
 
-int FUN_0c0232ca(int a4, int a5, int a6, int a7)
+int hit_test_capsules_unused(int a4, int a5, int a6, int a7)
 {
     int stk[14];
     register int t1;
     register int t3;
 
-    t1 = ((int (*)(int, int, int, int))(FUN_0c022a5a))(a4, (*(short *)((a6 + 0x2))), (((int)stk + 0) + 0x1C), a7);
-    t3 = ((int (*)(int, int, int))(FUN_0c022a5a))(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
+    t1 = ((int (*)(int, int, int, int))(hit_get_capsule_entry))(a4, (*(short *)((a6 + 0x2))),
+                                                       (((int)stk + 0) + 0x1C), a7);
+    t3 = ((int (*)(int, int, int))(hit_get_capsule_entry))(a5, (*(short *)((a7 + 0x2))), ((int)stk + 0));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x1C), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a4, (((int)stk + 0) + 0x28), (*(signed char *)((a6 + 0x0))));
     hit_offset_point_by_owner(a5, ((int)stk + 0), (*(signed char *)((a7 + 0x0))));

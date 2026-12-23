@@ -3617,6 +3617,18 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 20 new instructions from 0C0F01F8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

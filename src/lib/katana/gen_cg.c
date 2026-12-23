@@ -3,7 +3,7 @@
 
 int kmiWriteRegister(int, int);
 int kmiReadRegister(int);
-int FUN_0c0fcf46(int);
+int kmtex_calc_surface_size(int);
 struct o0_int { int v; };
 struct o0_uchar { unsigned char v; };
 struct o0_uint { unsigned int v; };
@@ -68,29 +68,29 @@ struct oF2_short { char p[0xF2]; short v; };
 struct o18_uint { char p[0x18]; unsigned int v; };
 struct o38_uint { char p[0x38]; unsigned int v; };
 int ending_main(void);
-int FUN_0c01b144(int, int);
-int FUN_0c01b274(int);
+int opt_page3_spawn_ending_icon(int, int);
+int opt_page3_spawn_name_label(int);
 int opt_page3_spawn_bg_scroll(int);
 extern int opt_page3_run_objects_in_mask();
-int FUN_0c01b4d6(int);
-int FUN_0c01b4f2(int, int);
-extern int FUN_0c01b570();
+int opt_page3_is_ending_unlocked(int);
+int opt_page3_pad_pressed(int, int);
+extern int opt_page3_move_cursor();
 int opt_page_leave_reset(void);
-int fx_spawn_0387ec(int);
+int fx_spawn_jack_row_pulse(int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
 int ai_clear_op_state(void);
 int ai_calc_goal_angle(int, float);
 int ai_calc_angle_to_goal_point(int);
 int ai_calc_dist_to_goal_point(int);
 int ai_angle_to_pad_dir(int);
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int game_reset_objects(void);
 int obj_destroy(int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 extern int obj_tick_class();
-int FUN_0c05f2d4(int, int);
+int fxslot_setup_scene_lights(int, int);
 extern int res_switch_scene();
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
 int pl_start_motion(int, int, int);
@@ -100,9 +100,9 @@ int hit_probe_step_by_velocity(int, int, float);
 int pl_apply_velocity(int);
 int pl_apply_motion_translation(int);
 int pl_end_action_choose_state(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0a2f66(int);
+int snd_stop_port(int);
 int bgm_stop_streams(void);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_side_se(int, int);
 int snd_play_char_voice(int, int);
 int cam_request_mode(int, int, int);
@@ -114,24 +114,24 @@ float math_sin_angle16(int);
 int _modls(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0fddbe(int, int, int);
-int FUN_0c108fe8(int);
-int FUN_0c10b7b0(int, int, int, int, int);
+int kmiMemCopy4(int, int, int);
+int kmiFatalErrorEntry(int);
+int kmiDMAtoTARequest(int, int, int, int, int);
 extern void _builtin_prefetch(void *);
 extern float _builtin_sqrtf(float);
 int kmiReqRestOfDMA(int);
 int thunk_math_mat_get_translate(int, int);
-int FUN_0c0cb5d6(int a4);
+int fx_update_boss_shockwave(int a4);
 int kmFlipFrameBuffer(int a4, int a5, int a6, int a7);
 int pl_kraken_attack_kind2_phase3(int a4);
 int pl_wangtang_special0_update(int a4);
 int ai_op67(int a4, float f4);
-int fx_tick_0382a8(int a4);
+int fx_tick_jack_model_row(int a4);
 int ai_op55(int a4, int a5, int a6, int a7);
-int fx_tick_036fe4(int a4);
+int fx_tick_wangtang_moving_flash(int a4);
 int opt_page3_main(int a4, int a5, int a6, int a7);
-int FUN_0c0fcbc0(int a4, int a5, int a6, int a7);
-int FUN_0c03f434(int a4, int a5, int a6, int a7);
+int kmtex_CheckTextureFormat(int a4, int a5, int a6, int a7);
+int fx_emit_part_valgas_sp(int a4, int a5, int a6, int a7);
 
 int kmFlipFrameBuffer(int a4, int a5, int a6, int a7)
 {
@@ -180,7 +180,7 @@ int kmFlipFrameBuffer(int a4, int a5, int a6, int a7)
     v0_4 = (R14);
     L_C0F5E88:;
     if ((v0_4 == 0)) goto L_C0F5E92;
-    FUN_0c108fe8(0x4);
+    kmiFatalErrorEntry(0x4);
     L_C0F5E92:;
     (((struct o18_uint *)0xC8172FC)->v) = (((((struct o18_int *)0xC8172FC)->v)) + 0x1);
     (((struct o18_uint *)0xC8172FC)->v) = (((((struct o18_int *)0xC8172FC)->v)) & 0x3);
@@ -233,7 +233,7 @@ int kmFlipFrameBuffer(int a4, int a5, int a6, int a7)
     if (((((((struct o0_int *)0xC8173D8)->v)) & 32) == 0)) goto L_C0F5D80;
     (((struct o0_uint *)0xFF000038)->v) = 0x10;
     (((struct o4_uint *)0xFF000038)->v) = 0x10;
-    FUN_0c0fddbe(0xE0000000, 0xC15A9B0, 0x4);
+    kmiMemCopy4(0xE0000000, 0xC15A9B0, 0x4);
     _builtin_prefetch((void *)0xE0000000);
     kmiReqRestOfDMA(((((struct o4_int *)0xC8173D8)->v)));
     goto L_C0F5DCA;
@@ -245,13 +245,13 @@ int kmFlipFrameBuffer(int a4, int a5, int a6, int a7)
     v0_7 = ((((((((struct o18_int *)0xC8172FC)->v)) << 2) + 0xC817388) + ((((((struct o4_int *)0xC8173D8)->v)) << 2) << 2)));
     L_C0F5DAE:;
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_8 = (FUN_0c10b7b0(v0_5, (*(int *)((v0_6 + 0x0))), ((*(int *)((v0_7 + 0x0))) + 0x20), 0x10, ((int)stk + 4))) == v0_4;
+    v0_8 = (kmiDMAtoTARequest(v0_5, (*(int *)((v0_6 + 0x0))), ((*(int *)((v0_7 + 0x0))) + 0x20), 0x10, ((int)stk + 4))) == v0_4;
     if (v0_8) goto L_C0F5DAE;
     kmiReqRestOfDMA(((((struct o4_int *)0xC8173D8)->v)));
     goto L_C0F5DCA;
 }
 
-int FUN_0c0fcbc0(int a4, int a5, int a6, int a7)
+int kmtex_CheckTextureFormat(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -348,7 +348,7 @@ int FUN_0c0fcbc0(int a4, int a5, int a6, int a7)
     if (((0xFF00 & a7) == 0x500) || (((0xFF00 & a7) == 0x600) || (((0xFF00 & a7) == 0x700) || ((0xFF00 & a7) == 0x800)))) {
         *(unsigned int *)((a4 + 0x18)) = (((*(int *)((a4 + 0x18))) | 0x20) | 0x4);
     }
-    FUN_0c0fcf46(a4);
+    kmtex_calc_surface_size(a4);
     return t1;
 }
 

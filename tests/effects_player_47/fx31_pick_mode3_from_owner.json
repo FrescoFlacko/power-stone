@@ -287,6 +287,27 @@
    "regs": {
     "r4": "0C800000"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0C3B36",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "910c",
+    "0C9171BA": "15"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0C3B42",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "910c",
+    "0C91000B": "02",
+    "0C9171BA": "15"
+   }
   }
  ],
  "holdout": [
@@ -576,6 +597,16 @@
    },
    "regs": {
     "r4": "0C800000"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0C3B4E",
+   "regs": {
+    "r4": "0C800000"
+   },
+   "poke": {
+    "0C80001E": "910c",
+    "0C9171BA": "21"
    }
   }
  ]

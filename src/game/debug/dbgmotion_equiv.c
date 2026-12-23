@@ -1,26 +1,38 @@
 /* debug motion viewer (Player No./Motion Kind) (0c0cf408-0c0cfe04) */
 
-struct o20_float { char p[0x20]; float v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
 int dbgmotion_select_text_color(int, int);
 int dbg_set_cursor_cell(int, int);
 int dbg_set_text_color(int);
 int dbg_printf(int, ...);
-struct Vec3f { float x, y, z; };
+struct Vec3f {
+    float x, y, z;
+};
 extern int nlSelectMatrixStack(int);
 extern void nlUnitMatrix(void);
 extern void nlLookAt(float *, float *, int);
-struct Pad { char pad[12]; unsigned short flags; };
-struct Vec12i { int x, y, z; };
-struct vec12 { int a, b, c; };
+struct Pad {
+    char pad[12];
+    unsigned short flags;
+};
+struct Vec12i {
+    int x, y, z;
+};
+struct vec12 {
+    int a, b, c;
+};
 extern void gfx_set_background_color(int, int, int);
-extern void FUN_0c05f2d4(int, int);
+extern void fxslot_setup_scene_lights(int, int);
 extern void res_pl_textures_release_all(void);
 extern void dbgmotion_update_player(int);
 extern void pl_blend_motion_pose(char *);
 extern void pl_build_model_matrix(char *);
-extern void FUN_0c062f10(char *);
+extern void pl_sway_update(char *);
 extern void draw_fighter(char *);
-extern void FUN_0c05f952(void);
+extern void fxslot_update_all(void);
 int pl_step_motion(int);
 int pl_apply_motion_translation(int);
 
@@ -63,31 +75,42 @@ int dbgmotion_draw_info(int a4, int a5)
         dbg_printf(0xC1542AC);
         dbgmotion_select_text_color((*(signed char *)((a4 + 0x7))), 0x4);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x5);
-        *(float *)(((int)stk + 68)) = ((((struct o20_float *)(((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4)))->v));
+        *(float *)(((int)stk + 68)) =
+            ((((struct o20_float *)(((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) +
+                                     0xC7E40C4)))
+                  ->v));
         *(int *)((int)stk + 64) = 0xC1542C0;
         dbg_printf(0xC1542C0);
         dbgmotion_select_text_color((*(signed char *)((a4 + 0x7))), 0x5);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x6);
-        *(int *)((int)stk + 60) = ((*(signed char *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x710A))));
+        *(int *)((int)stk + 60) = ((*(signed char *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) +
+            0x710A))));
         *(int *)((int)stk + 56) = 0xC1542D0;
         dbg_printf(0xC1542D0);
         dbgmotion_select_text_color((*(signed char *)((a4 + 0x7))), 0x6);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x7);
-        *(int *)((int)stk + 52) = ((*(signed char *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x710B))));
+        *(int *)((int)stk + 52) = ((*(signed char *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) +
+            0x710B))));
         *(int *)((int)stk + 48) = 0xC1542E0;
         dbg_printf(0xC1542E0);
         dbgmotion_select_text_color((*(signed char *)((a4 + 0x7))), 0x7);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x8);
-        *(int *)((int)stk + 44) = ((*(signed char *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x710C))));
+        *(int *)((int)stk + 44) = ((*(signed char *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) +
+            0x710C))));
         *(int *)((int)stk + 40) = 0xC1542F0;
         dbg_printf(0xC1542F0);
         dbg_set_text_color(0xFFFFFFFF);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x9);
-        *(int *)((int)stk + 36) = (unsigned char)(*(signed char *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x719C)));
+        *(int *)((int)stk + 36) = (unsigned char)(*(signed char *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x719C)));
         *(int *)((int)stk + 32) = 0xC154300;
         dbg_printf(0xC154300);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0xD);
-        *(int *)((int)stk + 28) = (unsigned char)(*(signed char *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71A6)));
+        *(int *)((int)stk + 28) = (unsigned char)(*(signed char *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71A6)));
         *(int *)((int)stk + 24) = 0xC154314;
         dbg_printf(0xC154314);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0xE);
@@ -99,7 +122,8 @@ int dbgmotion_draw_info(int a4, int a5)
         *(int *)((int)stk + 8) = 0xC15433C;
         dbg_printf(0xC15433C);
         dbg_set_cursor_cell((((short)t4 * (short)0x1E) + 0xA), 0x10);
-        *(int *)((int)stk + 4) = ((*(int *)((((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x30))));
+        *(int *)((int)stk + 4) = ((*(int *)((
+            ((unsigned short)((unsigned short)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x30))));
         *(int *)((int)stk + 0) = 0xC154350;
         t69 = (dbg_printf(0xC154350));
     }
@@ -183,7 +207,7 @@ void dbgmotion_update(void)
 
     gfx_set_background_color(0xFF404040, 0xFF404040, 0xFF404040);
     dbgmotion_update_camera();
-    FUN_0c05f2d4(0, 0);
+    fxslot_setup_scene_lights(0, 0);
     players = (char *)0xC7E40C4;
     phase = *(unsigned char *)0xC7F2EE9;
     if (phase == 0) {
@@ -198,7 +222,7 @@ void dbgmotion_update(void)
         *(struct vec12 *)(0xC494970 + 12) = *(struct vec12 *)(0xC33F594 + 12);
         *(unsigned char *)0xC7F2EE9 = *(unsigned char *)0xC7F2EE9 + 1;
     } else if (phase != 1) {
-        FUN_0c05f952();
+        fxslot_update_all();
         return;
     }
     for (idx = 0; idx < 2; idx++) {
@@ -206,19 +230,20 @@ void dbgmotion_update(void)
         player = players + (unsigned short)((signed char)idx * 0x72D0);
         pl_blend_motion_pose(player);
         pl_build_model_matrix(player);
-        FUN_0c062f10(player);
+        pl_sway_update(player);
         draw_fighter(player);
     }
-    FUN_0c05f952();
+    fxslot_update_all();
 }
 
-int FUN_0c0cf898(int a4, int a5)
+int dbgmotion_update_pad_repeat(int a4, int a5)
 {
     register int t0;
     register int t1;
 
     t0 = 0x0;
-    if ((*(short *)((((signed char)(((a5 << 2) + a5) << 2) + 0xC361BF0) + 0x8))) == (*(short *)((((signed char)(((a5 << 2) + a5) << 2) + 0xC361BF0) + 0xA)))) {
+    if ((*(short *)((((signed char)(((a5 << 2) + a5) << 2) + 0xC361BF0) + 0x8))) ==
+        (*(short *)((((signed char)(((a5 << 2) + a5) << 2) + 0xC361BF0) + 0xA)))) {
         t0 = ((*(signed char *)((a4 + 0x8))) + 0x1);
     }
     *(unsigned char *)((a4 + 0x8)) = t0;
@@ -233,7 +258,7 @@ int FUN_0c0cf898(int a4, int a5)
     return t1;
 }
 
-int FUN_0c0cf8de(int a4, int a5)
+int dbgmotion_step_motion(int a4, int a5)
 {
     register int t0;
     register int t1;

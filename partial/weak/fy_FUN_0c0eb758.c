@@ -5,9 +5,9 @@ struct o94_uchar { char p[0x94]; unsigned char v; };
 struct oC0_uint { char p[0xC0]; unsigned int v; };
 int printf_int_to_text(int, int, int, int);
 int printf_write_bytes(int, int, int);
-int FUN_0c0ec0f2(int);
-int FUN_0c0ec102(int);
-int FUN_0c0eda64(int, int, int, int);
+int printf_terminate_string(int);
+int printf_stream_error(int);
+int _xtostr(int, int, int, int);
 int strlen(int);
 int printf_format_core(int a4, int a5, int a6, int a7, int a8);
 
@@ -79,7 +79,7 @@ int printf_format_core(int a4, int a5, int a6, int a7, int a8)
     *(unsigned int *)((v0_0 + 0x8)) = v0_1;
     *(unsigned char *)((v0_3 + 0x0)) = v0_1;
     *(unsigned char *)(((int)stk + 12)) = 0x30;
-    v0_4 = (FUN_0c0ec102(v0_0)) == 0;
+    v0_4 = (printf_stream_error(v0_0)) == 0;
     if (v0_4) goto L_C0EB7EA;
     goto L_C0EB7E6;
     L_C0EB7EA:;
@@ -89,7 +89,7 @@ int printf_format_core(int a4, int a5, int a6, int a7, int a8)
     v0_5 = ((((int)stk + 4) + 0x14));
     L_C0EBE5A:;
     if (((*(signed char *)((v0_2 + 0x0))) == 0)) goto L_C0EBE72;
-    v0_6 = (FUN_0c0ec102(v0_0)) != 0;
+    v0_6 = (printf_stream_error(v0_0)) != 0;
     if (v0_6) goto L_C0EBE72;
     if ((((*(signed char *)((v0_3 + 0x0))) & 1) != 0)) goto L_C0EBE72;
     if (((*(signed char *)((v0_2 + 0x0))) == 37)) goto L_C0EB802;
@@ -285,7 +285,7 @@ int printf_format_core(int a4, int a5, int a6, int a7, int a8)
     if ((v0_6 != 71)) goto L_C0EBA3A;
     goto L_C0EBBCC;
     L_C0EBBCC:;
-    FUN_0c0eda64((0xF0 + ((int)stk + 4)), v0_5, (*(signed char *)((v0_2 + 0x0))), v0_3);
+    _xtostr((0xF0 + ((int)stk + 4)), v0_5, (*(signed char *)((v0_2 + 0x0))), v0_3);
     v0_6 = _builtin_get_fpscr();
     *(unsigned int *)(((int)stk + 8)) = v0_5;
     _builtin_set_fpscr((v0_6 & 0xFFF7FFFF));
@@ -555,7 +555,7 @@ int printf_format_core(int a4, int a5, int a6, int a7, int a8)
     *(unsigned char *)((v0_3 + 0x0)) = ((*(signed char *)((v0_3 + 0x0))) | 0x10);
     goto L_C0EB85A;
     L_C0EBE72:;
-    FUN_0c0ec0f2(v0_0);
+    printf_terminate_string(v0_0);
     v0_6 = ((*(int *)((v0_0 + 0x8))));
     goto L_C0EBE78;
 }

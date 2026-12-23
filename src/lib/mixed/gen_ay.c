@@ -59,22 +59,22 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
-int FUN_0c0282cc(void);
+int ui_sprite_queue_flush(void);
 int draw_world(void);
-int fx_spawn_034530(int);
-int FUN_0c0496f0(int, int, int, int, int, int, int, int, int);
+int fx_spawn_ryoma_atk68_flash(int);
+int fx_spawn_on_player_model_part(int, int, int, int, int, int, int, int, int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0555c4(void);
-int FUN_0c0555dc(void);
+int game_is_battle_active(void);
+int game_should_end_effects(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int);
-int FUN_0c05f2d4(int, int);
-int FUN_0c05f952(void);
+int fxslot_setup_scene_lights(int, int);
+int fxslot_update_all(void);
 int res_pl_textures_release_all(void);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
 int pl_mode05_update(int);
 int pl_mode06_update(int);
@@ -86,7 +86,7 @@ int pl_mode14_update(int);
 int pl_mode15_update(int);
 int ai_dist_class(int);
 int ai_select_variant_script(int, int);
-int FUN_0c08cd18(int);
+int ai_select_script_row_by_health(int);
 int ai_run_reaction_script(int);
 int pl_start_motion(int, int, int);
 int pl_start_motion_owner(int, int, int);
@@ -104,16 +104,16 @@ int obj_set_record_char(int, int);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int);
 int pl_change_state(int, int, int);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_side_se(int, int);
 int snd_play_char_voice(int, int);
 int stage_obj_load_layout_pos(int);
 int obj_set_mode_owner(int, int, int);
-int FUN_0c0ac5c4(int, int, int, int);
+int obj_find_contact_player(int, int, int, int);
 int obj_touched_by_slot(int, int);
 int fx_spawn_13(int);
 int testmode_check_exit_combo(void);
-int FUN_0c0cfeb0(void);
+int dbgedit_init_camera(void);
 extern int dbgedit_update_camera();
 int dbgedit_draw_editor_screen(int);
 int cam_set_shake_ramp(int, int);
@@ -125,21 +125,21 @@ int nlPushMatrix(int);
 int _modls(int);
 int _quick_odd_mvn(void);
 int gdFsReopenHn(int, int, int, int);
-int FUN_0c0f2292(int);
-int FUN_0c0ff35a(int, int, int, int);
-int FUN_0c0fff62(int, int, int, int);
+int pd_peripheral_reset_state(int);
+int syChainMasterHandler(int, int, int, int);
+int kdInitSystemEx(int, int, int, int);
 int kdGetDeviceInfo(int);
-int FUN_0c108b48(int);
-int FUN_0c10a8a0(int, int);
+int SJRBF_GetBufPtr(int);
+int kmi_fb_find_used_block(int, int);
 int kmiCopyToFrameBuffer(int, int, int, int);
-int FUN_0c114334(int);
-int FUN_0c114342(int);
+int ADXB_GetPcmBuf(int);
+int ADXB_GetNumChan(int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int memset(int, int, int);
 int thunk_math_mat_get_translate(int, int);
-int thunk_FUN_0c062d78(void);
-int fx_spawn_04a13c(int a4);
+int thunk_hit_load_object_table(void);
+int fx_spawn_item_model_flash(int a4);
 int pl_valgas_special_id3(int a4);
 int ai_slot_state1_update(int a4, int a5, int a6, int a7);
 int stage_gimmick_03_04_spawn(int a4);
@@ -147,22 +147,22 @@ int stage_gimmick_22_spawn(int a4);
 int stage_gimmick_26_spawn(int a4);
 int stage_gimmick_29_spawn(int a4);
 int dbgedit_update(float f4, float f5, float f6, float f7, float f8, float f9);
-int FUN_0c10b4b0(int a4, int a5, int a6);
+int kmi_fb_find_released_vq_pair(int a4, int a5, int a6);
 int pl_hitreact_23_phase2(int a4);
 int rank_init_default_entries(void);
-int FUN_0c0ca198(int a4);
-int FUN_0c0dcfb0(int a4);
+int fx_boss_beam_update_segment(int a4);
+int nl_model_is_visible_near_far(int a4);
 int gdFsDaStopG(void);
-int FUN_0c0ff3ee(int a4, int a5, int a6, int a7);
+int syChainClx1Handler(int a4, int a5, int a6, int a7);
 int pl_gunrock_mode08_09_update_v0(int a4);
 int pl_gunrock_state_update(int a4, int a5, int a6, int a7);
 int stage_gimmick_30_spawn(int a4);
-int FUN_0c0f21ec(int a4, int a5, int a6, int a7, int a8);
+int pdInitPeripheralEx(int a4, int a5, int a6, int a7, int a8);
 int pl_ryoma_special2_phase0(int a4);
 int pl_ryoma_attack_kind68_phase2(int a4);
 int pl_jack_special2_phase3(int a4);
 int stage_gimmick_15_update(int a4);
-int FUN_0c105fa4(int a4, int a5, int a6, int a7);
+int adxsjd_get_wr(int a4, int a5, int a6, int a7);
 int pl_enter_state_35_pickup_item(int a4, int a5, int a6);
 int stage_gimmick_16_update(int a4);
 int pl_falcon_victim_phase2(int a4);
@@ -170,10 +170,10 @@ int pl_wangtang_victim_phase2(int a4);
 int pl_ayame_state21_update(int a4);
 int stage_gimmick_39_update(int a4, int a5, int a6, int a7);
 int fx_update_19(int a4);
-int FUN_0c0fc63c(int a4, int a5, int a6, int a7);
-float FUN_0c0dfd72(int a4, int a5, int a6, int a7);
+int kmLoadTextureBlock(int a4, int a5, int a6, int a7);
+float math_tanh_angle16(int a4, int a5, int a6, int a7);
 
-int FUN_0c10b4b0(int a4, int a5, int a6)
+int kmi_fb_find_released_vq_pair(int a4, int a5, int a6)
 {
     int stk[3];
     register int t43;
@@ -220,7 +220,7 @@ int FUN_0c10b4b0(int a4, int a5, int a6)
                     t22 = ((*(int *)((t9 + 0xC))) - t5);
                 }
                 t5 = ((int)stk + 0);
-                t2 = (FUN_0c10a8a0(t22, t5));
+                t2 = (kmi_fb_find_used_block(t22, t5));
                 if ((t2 != 0) && (t25 = *(int *)((t2 + 0x14)), t4 = t25, t26 = *(short *)((t4 + 0x0)), t27 = *(int *)(((int)stk + 8)), t4 = t27, t28 = *(short *)((t4 + 0x0)), t3 = t28, t3 = (unsigned short)t3, t3 = (t3 & 0xF000), ((unsigned short)t26 & 0xF000) == t3)) {
                     t8 = (*(int *)((t9 + 0x10)));
                     t7 = t9;
@@ -282,7 +282,7 @@ int gdFsDaStopG(void)
     return t3;
 }
 
-int FUN_0c0ff3ee(int a4, int a5, int a6, int a7)
+int syChainClx1Handler(int a4, int a5, int a6, int a7)
 {
     register int t50;
     register int t1;
@@ -335,7 +335,7 @@ int FUN_0c0ff3ee(int a4, int a5, int a6, int a7)
                         t6 = (t6 << 2);
                         t6 = (t6 << 1);
                         t6 = (t6 + 0xA00);
-                        t3 = (FUN_0c0ff35a(t6, a5, a6, a7));
+                        t3 = (syChainMasterHandler(t6, a5, a6, a7));
                     } else {
                         t10 = t4;
                         t12 = t5;
@@ -367,7 +367,7 @@ int FUN_0c0ff3ee(int a4, int a5, int a6, int a7)
                         t20 = (t20 << 2);
                         t20 = (t20 << 1);
                         t20 = (t20 + 0xB00);
-                        FUN_0c0ff35a(t20, a5, a6, a7);
+                        syChainMasterHandler(t20, a5, a6, a7);
                     } else {
                         t25 = t17;
                         t26 = t18;
@@ -389,7 +389,7 @@ int FUN_0c0ff3ee(int a4, int a5, int a6, int a7)
     return t50;
 }
 
-int FUN_0c0f21ec(int a4, int a5, int a6, int a7, int a8)
+int pdInitPeripheralEx(int a4, int a5, int a6, int a7, int a8)
 {
     register int t4;
 
@@ -400,12 +400,12 @@ int FUN_0c0f21ec(int a4, int a5, int a6, int a7, int a8)
     memset(0xC7FE70C, 0x0, 0x4E0);
     if ((a7 != 0) && (a6 != 0)) {
         (((struct o4_uint *)0xC7FE700)->v) = 0x1;
-        FUN_0c0fff62(a5, a6, a7, a8);
+        kdInitSystemEx(a5, a6, a7, a8);
     }
     t4 = 0x0;
     for (;;) {
         *(unsigned int *)((((t4 * 0x34) + 0xC7FE70C) + 0x30)) = (kdGetDeviceInfo(t4));
-        FUN_0c0f2292(((t4 * 0x34) + 0xC7FE70C));
+        pd_peripheral_reset_state(((t4 * 0x34) + 0xC7FE70C));
         *(unsigned int *)(((t4 << 2) + 0xC7FEBEC)) = 0x0;
         *(unsigned char *)((0xC7FEC52 + t4)) = 0x0;
         *(unsigned char *)((t4 + 0xC7FEC6A)) = 0x0;
@@ -419,7 +419,7 @@ int FUN_0c0f21ec(int a4, int a5, int a6, int a7, int a8)
     return 0xC7FEC51;
 }
 
-int FUN_0c105fa4(int a4, int a5, int a6, int a7)
+int adxsjd_get_wr(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -429,7 +429,7 @@ int FUN_0c105fa4(int a4, int a5, int a6, int a7)
     t0 = *(int *)((a4 + 0xC));
     t1 = 0x0;
     for (;;) {
-        t2 = FUN_0c114342((*(int *)((a4 + 0x4))));
+        t2 = ADXB_GetNumChan((*(int *)((a4 + 0x4))));
         if ((int)t1 >= (int)t2) {
             break;
         }
@@ -440,7 +440,7 @@ int FUN_0c105fa4(int a4, int a5, int a6, int a7)
         t3 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)((t2 + 0x0))) + 0x18)))))(t2, 0x0, 0x4000, (((t1 << 2) << 1) + (a4 + 0x1C)));
         t1 = (t1 + 0x1);
     }
-    *(unsigned int *)((a5 + 0x0)) = ((unsigned int)((*(int *)((a4 + 0x1C))) - (FUN_0c108b48(t0))) >> 1);
+    *(unsigned int *)((a5 + 0x0)) = ((unsigned int)((*(int *)((a4 + 0x1C))) - (SJRBF_GetBufPtr(t0))) >> 1);
     t0 = *(int *)((a4 + 0x20));
     t1 = *(int *)((a4 + 0x38));
     t2 = t1;
@@ -453,10 +453,10 @@ int FUN_0c105fa4(int a4, int a5, int a6, int a7)
     } else {
         *(unsigned int *)((a7 + 0x0)) = 0x1FFFFFFF;
     }
-    return FUN_0c114334((*(int *)((a4 + 0x4))));
+    return ADXB_GetPcmBuf((*(int *)((a4 + 0x4))));
 }
 
-int FUN_0c0fc63c(int a4, int a5, int a6, int a7)
+int kmLoadTextureBlock(int a4, int a5, int a6, int a7)
 {
     register int t23;
     int t2;

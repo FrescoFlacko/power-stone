@@ -1,9 +1,13 @@
 /* player-select and stage-select flow (init update and VS announce); pad button helpers (0c0a41a0-0c0a71c4) */
 
-typedef struct { int x, y, z; } Vec12;
+typedef struct {
+    int x, y, z;
+} Vec12;
 extern char *obj_create(int, int, int, int);
 extern void menu_ui_task_02(void);
-typedef struct { int x, y, z; } S12;
+typedef struct {
+    int x, y, z;
+} S12;
 
 void menu_ui_spawn_02(void)
 {

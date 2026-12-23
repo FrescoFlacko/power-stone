@@ -1,9 +1,9 @@
 /* boot/init/shutdown of the system, file loader with retry (gd error handler), boot sequence returning the next scene (0c0612f4-0c061434) */
 
-int FUN_0c0613c4(int a4);
-int FUN_0c061400(int a4);
+int res_unpack_rle_literal(int a4);
+int res_unpack_rle_repeat(int a4);
 
-int FUN_0c0612f4(int a4, int a5, int a6, int a7)
+int res_unpack_rle(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -32,7 +32,7 @@ int FUN_0c0612f4(int a4, int a5, int a6, int a7)
                     break;
                 }
                 t0 = t6;
-                t0 = (FUN_0c061400(t0));
+                t0 = (res_unpack_rle_repeat(t0));
                 t1 = 0x0;
                 t2 = 0x0;
                 t6 = (t6 + 0x4);
@@ -54,7 +54,7 @@ int FUN_0c0612f4(int a4, int a5, int a6, int a7)
                 continue;
             }
             t0 = t6;
-            t7 = FUN_0c0613c4(t0);
+            t7 = res_unpack_rle_literal(t0);
             t1 = t7;
             t1 = (t1 + 0x1);
             t4 = (t4 + t1);
@@ -100,7 +100,7 @@ int FUN_0c0612f4(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c0613c4(int a4)
+int res_unpack_rle_literal(int a4)
 {
     int stk[1];
     register int t1;
@@ -129,7 +129,7 @@ int FUN_0c0613c4(int a4)
     return (unsigned short)t1;
 }
 
-int FUN_0c061400(int a4)
+int res_unpack_rle_repeat(int a4)
 {
     int stk[1];
     register int t1;

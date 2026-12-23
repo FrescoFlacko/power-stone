@@ -827,6 +827,16 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C114A64",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000D": "04",
+    "0CA000A8": "01"
+   }
   }
  ],
  "holdout": [

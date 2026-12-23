@@ -10,19 +10,19 @@ struct o30_uint { char p[0x30]; unsigned int v; };
 struct o40_int { char p[0x40]; int v; };
 struct o44_int { char p[0x44]; int v; };
 struct o58_int { char p[0x58]; int v; };
-int FUN_0c0f7b60(int, int, int, int, int);
-int FUN_0c0f94a0(int, int, int, int, int);
-int FUN_0c0f9a20(int, int);
-int FUN_0c0fddce(int);
+int kmCreateFrameBufferSurface(int, int, int, int, int);
+int kmCreateVertexBuffer(int, int, int, int, int);
+int kmCreateTABuffer(int, int);
+int kmiPurgeCache(int);
 int kmActivateFrameBuffer(int, int, int, int);
 int kmiCopyFromFrameBuffer(int, int, int);
 int kmiCopyToFrameBuffer(int, int, int);
 int kmiReadRegister(int);
 int kmiWriteRegister(int, int);
-int FUN_0c0fac00(int a4);
-int FUN_0c10ab6c(int a4, int a5, int a6);
+int kmiAllocSysConfig(int a4);
+int kmi_fb_move_block_data(int a4, int a5, int a6);
 
-int FUN_0c0fac00(int a4)
+int kmiAllocSysConfig(int a4)
 {
     int stk[2];
 
@@ -47,12 +47,12 @@ int FUN_0c0fac00(int a4)
     if ((v0_5 != 1)) goto L_C0FAC36;
     v0_2 = (*(int *)((v0_0 + 0x10)));
     *(int *)((int)stk + 0) = v0_2;
-    v0_2 = FUN_0c0f94a0((*(int *)((v0_0 + 0x0))), (*(int *)((v0_0 + 0x4))), (*(int *)((v0_0 + 0x8))), (*(int *)((v0_0 + 0xC))), v0_2);
+    v0_2 = kmCreateVertexBuffer((*(int *)((v0_0 + 0x0))), (*(int *)((v0_0 + 0x4))), (*(int *)((v0_0 + 0x8))), (*(int *)((v0_0 + 0xC))), v0_2);
     v0_5 = (v0_2);
     if ((v0_2 != 0)) goto L_C0FAC84;
     L_C0FAC36:;
     if (((*(int *)(((int)stk + 4))) != 2)) goto L_C0FAC4C;
-    v0_2 = FUN_0c0f9a20((*(int *)((v0_0 + 0x0))), ((((struct o58_int *)(v0_0))->v)));
+    v0_2 = kmCreateTABuffer((*(int *)((v0_0 + 0x0))), ((((struct o58_int *)(v0_0))->v)));
     v0_5 = (v0_2);
     if ((v0_2 != 0)) goto L_C0FAC84;
     L_C0FAC4C:;
@@ -68,7 +68,7 @@ int FUN_0c0fac00(int a4)
     L_C0FAC68:;
     v0_5 = (*(int *)((((v0_0 + 0x1C) + v0_4) + 0xC)));
     *(int *)((int)stk + 0) = v0_5;
-    v0_6 = FUN_0c0f7b60((*(int *)((((v0_0 + 0x1C) + v0_4) + 0x0))), (*(int *)((((v0_0 + 0x1C) + v0_4) + 0x4))), (*(int *)((((v0_0 + 0x1C) + v0_4) + 0x8))), (*(int *)((v0_0 + 0x18))), v0_5);
+    v0_6 = kmCreateFrameBufferSurface((*(int *)((((v0_0 + 0x1C) + v0_4) + 0x0))), (*(int *)((((v0_0 + 0x1C) + v0_4) + 0x4))), (*(int *)((((v0_0 + 0x1C) + v0_4) + 0x8))), (*(int *)((v0_0 + 0x18))), v0_5);
     v0_5 = (v0_6);
     if (!((v0_6 == 0))) goto L_C0FAC84;
     v0_5 = (unsigned int)(v0_3 + 0x1) < (unsigned int)v0_1;
@@ -109,7 +109,7 @@ int FUN_0c0fac00(int a4)
     goto L_C0FAD6C;
 }
 
-int FUN_0c10ab6c(int a4, int a5, int a6)
+int kmi_fb_move_block_data(int a4, int a5, int a6)
 {
     int stk[514];
     register int t11;
@@ -133,9 +133,9 @@ int FUN_0c10ab6c(int a4, int a5, int a6)
             t4 = 0x40;
             t5 = (((int)stk + 0) + 0x8);
             for (;;) {
-                FUN_0c0fddce(t5);
+                kmiPurgeCache(t5);
                 t5 = (t5 + 0x20);
-                FUN_0c0fddce(t5);
+                kmiPurgeCache(t5);
                 t4 = (t4 - 2);
                 t5 = (t5 + 0x20);
                 if (t4 == 0) {
@@ -159,9 +159,9 @@ int FUN_0c10ab6c(int a4, int a5, int a6)
     t23 = 0x40;
     t24 = (*(int *)(((int)stk + 4)));
     for (;;) {
-        FUN_0c0fddce(t24);
+        kmiPurgeCache(t24);
         t24 = (t24 + 0x20);
-        FUN_0c0fddce(t24);
+        kmiPurgeCache(t24);
         t23 = (t23 - 2);
         t24 = (t24 + 0x20);
         if (t23 == 0) {

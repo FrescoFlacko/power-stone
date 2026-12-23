@@ -47,12 +47,12 @@ int pl_adjust_power_gauge(int step)
     return level;
 }
 
-int FUN_0c059b04(void)
+int pl_gauge_on_clock_tick(void)
 {
     return pl_adjust_power_gauge(0x1);
 }
 
-int FUN_0c059b08(int a4)
+int pl_gauge_on_cpu_state10_a(int a4)
 {
     if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x71ED))) != 0) {
         return pl_adjust_power_gauge(0x1);
@@ -60,7 +60,7 @@ int FUN_0c059b08(int a4)
     return 0x71ED;
 }
 
-int FUN_0c059b1a(int a4)
+int pl_gauge_on_cpu_state10_b(int a4)
 {
     if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x71ED))) != 0) {
         return pl_adjust_power_gauge(0x1);
@@ -68,7 +68,7 @@ int FUN_0c059b1a(int a4)
     return 0x71ED;
 }
 
-int FUN_0c059b48(int a4)
+int pl_gauge_on_cpu_state11_12_a(int a4)
 {
     if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x71ED))) != 0) {
         return pl_adjust_power_gauge(0x2);
@@ -76,7 +76,7 @@ int FUN_0c059b48(int a4)
     return 0x71ED;
 }
 
-int FUN_0c059b5a(int a4)
+int pl_gauge_on_cpu_state11_12_b(int a4)
 {
     if ((*(signed char *)(((*(int *)((a4 + 0x1C))) + 0x71ED))) != 0) {
         return pl_adjust_power_gauge(0x4);
@@ -108,7 +108,7 @@ void pl_add_gauge_random(void)
     pl_adjust_power_gauge(((signed char *)0x0C32E221)[rand_val % 16]);
 }
 
-int FUN_0c059bf8(int a4)
+int pl_gauge_adjust_by_table(int a4)
 {
     register int t0;
     register int t2;

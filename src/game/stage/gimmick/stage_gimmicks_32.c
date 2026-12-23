@@ -1,20 +1,50 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0b3ea0-0c0b4010) */
 
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct o105_uchar { char p[0x105]; unsigned char v; };
-struct o106_uchar { char p[0x106]; unsigned char v; };
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o308_uint { char p[0x308]; unsigned int v; };
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct o105_uchar {
+    char p[0x105];
+    unsigned char v;
+};
+struct o106_uchar {
+    char p[0x106];
+    unsigned char v;
+};
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o308_uint {
+    char p[0x308];
+    unsigned int v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int stage_obj_load_layout_pos(int);
 int _quick_odd_mvn(void);
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0ac640(int);
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int obj_is_touched_by_landing_player(int);
 int _modls(int);
 
 int stage_gimmick_30_spawn(int a4)
@@ -41,8 +71,14 @@ int stage_gimmick_30_spawn(int a4)
         (((struct o106_uchar *)(t0))->v) = 0x1;
         (((struct o107_uchar *)(t0))->v) = 0x0;
         stage_obj_load_layout_pos(t0);
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A934); }
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958, (*(signed char *)((a4 + 0x2))));
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC33A934);
+        }
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), 0xC664958,
+                           (*(signed char *)((a4 + 0x2))));
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0xF;
         t9 = 0xF;
@@ -62,9 +98,11 @@ int stage_gimmick_30_update(int a4, float f4, float f5)
         if (t0 != 1) {
         } else {
             if (((int)((int)((((struct oEC_short *)(a4))->v)) % (int)0x2)) != 0) {
-                (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) = (((float)((((struct oEC_short *)(a4))->v)) * 5.0f) / 15.0f);
+                (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                    (((float)((((struct oEC_short *)(a4))->v)) * 5.0f) / 15.0f);
             } else {
-                (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) = ((-((float)((((struct oEC_short *)(a4))->v)) * 5.0f)) / 15.0f);
+                (((struct o8_float *)(((((struct o2E0_int *)(a4))->v))))->v) =
+                    ((-((float)((((struct oEC_short *)(a4))->v)) * 5.0f)) / 15.0f);
             }
             t0 = (((struct oEC_short *)(a4))->v);
             (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
@@ -78,7 +116,7 @@ int stage_gimmick_30_update(int a4, float f4, float f5)
         }
         t0 = t1;
     } else {
-        t1 = FUN_0c0ac640(a4);
+        t1 = obj_is_touched_by_landing_player(a4);
         t2 = (signed char)t1;
         if ((signed char)t1 != 0) {
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);

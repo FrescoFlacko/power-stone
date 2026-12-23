@@ -21,7 +21,7 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
                         }
                         return vmu_menu_state_save(a4, a5, a6, a7);
                     }
-                    t0 = FUN_0c01fa70();
+                    t0 = vmu_menu_check_save_card();
                     if ((int)(signed char)t0 >= 0) {
                         return vmu_menu_step_choose_yes_no(a4);
                     }
@@ -31,13 +31,13 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
                 (((struct o2_uchar *)0xC362A52)->v) = 0x0;
                 return vmu_menu_state_save(a4, a5, a6, a7);
             }
-            t0 = FUN_0c01fa70();
+            t0 = vmu_menu_check_save_card();
             if ((int)(signed char)t0 >= 0) {
-                return FUN_0c01f0a8(a4);
+                return vmu_menu_step_notice_no_space(a4);
             }
             return (signed char)t0;
         }
-        t0 = FUN_0c01fa70();
+        t0 = vmu_menu_check_save_card();
         t1 = (signed char)t0;
         if ((int)(signed char)t0 >= 0) {
             (((struct o0_uchar *)0xC362A52)->v) = 0x2;
@@ -47,5 +47,5 @@ int vmu_menu_save_flow_dispatch(int a4, int a5, int a6, int a7)
         return t1;
     }
     
-    return (signed char)(FUN_0c01fa70());
+    return (signed char)(vmu_menu_check_save_card());
 }

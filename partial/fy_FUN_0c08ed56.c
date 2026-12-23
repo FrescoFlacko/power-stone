@@ -28,7 +28,7 @@ int pl_hitreact_update(int a4, int a5, int a6, int a7)
                     }
                     return pl_hitreact_phase4_update(a4);
                 }
-                return FUN_0c091eee();
+                return pl_hitreact_run_reaction();
             }
             return pl_hitreact_finish(a4);
         }
@@ -42,7 +42,7 @@ int pl_hitreact_update(int a4, int a5, int a6, int a7)
         if ((*(signed char *)((a4 + 0x71DD))) != 23) {
             pl_update_hitstop_shake(a4);
         }
-        sys_return_zero_098c82();
+        pl_setup_return_zero();
         if (((*(signed char *)((a4 + 0x71BC))) != 2) && ((u16 = (((struct o274_float *)(a4))->v), !(u16 > 0.0f)) && (t17 = *(signed char *)((a4 + 0x71DD)), t17 != 23))) {
             (((struct o71E8_float *)(a4))->v) = (((((struct o71E8_float *)(a4))->v)) + ((((struct o71E4_float *)(a4))->v)));
             (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o71E8_float *)(a4))->v)));
@@ -79,10 +79,10 @@ int pl_hitreact_update(int a4, int a5, int a6, int a7)
         (((struct o710C_uchar *)(a4))->v) = 0x1;
         pl_hitreact_calc_hit_side(a4);
         (((struct o7216_uchar *)(a4))->v) = 0x0;
-        FUN_0c08e704(a4);
+        pl_hitreact_resolve_reaction_id(a4);
         pl_hitreact_start_vibration(a4);
-        FUN_0c08e980(a4);
-        FUN_0c08e4bc(a4, 0x0, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4));
+        pl_drop_power_stones_on_hit(a4);
+        hit_apply_record_extras(a4, 0x0, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4));
         if ((*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x5))) == 0) {
             if ((*(signed char *)((((((struct oF8_int *)(a4))->v)) + 0x13))) == 0) {
                 cam_nop();
@@ -101,7 +101,7 @@ int pl_hitreact_update(int a4, int a5, int a6, int a7)
         if ((*(signed char *)((a4 + 0x71DD))) != 23) {
             pl_update_hitstop_shake(a4);
         }
-        sys_return_zero_098c82();
+        pl_setup_return_zero();
         if (((*(signed char *)((a4 + 0x71BC))) != 2) && ((u79 = (((struct o274_float *)(a4))->v), !(u79 > 0.0f)) && (t80 = *(signed char *)((a4 + 0x71DD)), t80 != 23))) {
             (((struct o71E8_float *)(a4))->v) = (((((struct o71E8_float *)(a4))->v)) + ((((struct o71E4_float *)(a4))->v)));
             (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o71E8_float *)(a4))->v)));

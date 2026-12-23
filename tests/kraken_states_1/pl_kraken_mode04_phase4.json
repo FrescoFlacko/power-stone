@@ -461,6 +461,17 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C084866",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

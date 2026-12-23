@@ -84,20 +84,20 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int opt_game_settings_queue_row(int, int, int);
-int FUN_0c019a06(int);
+int opt_game_settings_queue_panel(int);
 int opt_game_settings_queue_cursor(int, int);
-int FUN_0c01f164(int);
+int vmu_menu_step_notice_no_save_file(int);
 int vmu_menu_state_load(int, int, int, int);
-int FUN_0c01f350(int, int, int, int);
+int vmu_menu_step_load_done_notice(int, int, int, int);
 int vmu_menu_step_notice_wait_ok_flag(int, int, int, int);
-int FUN_0c01f48c(int, int);
-int FUN_0c01f874(int);
+int vmu_menu_select_port(int, int);
+int vmu_menu_spawn_slot_grid(int);
 int vmu_menu_scan_port_masks(void);
-int FUN_0c01fd48(void);
+int vmu_menu_check_load_card(void);
 extern int vmu_menu_update_objs();
 int vmu_menu_pad_pressed(int);
-int FUN_0c01fe52(int);
-int FUN_0c0210f4(int, int, int);
+int vmu_menu_move_slot_cursor(int);
+int hit_load_part_cylinder_world(int, int, int);
 int math_dir_xz_normalized(int, float, float, float, float);
 float math_interval_overlap(float, float, float, float);
 int hit_find_part_entry(int, int, int, int);
@@ -125,21 +125,21 @@ int ai_dist_class(int);
 int ai_roll_chance(void);
 int pl_update_hitstop_shake(int);
 int pl_hitreact_escape_input(int);
-int sys_return_zero_098c82(void);
+int pl_setup_return_zero(void);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_apply_velocity(int);
 int pl_apply_acceleration(int);
 int pl_angle_to_opponent(int);
-int FUN_0c0a022e(int, float);
+int pl_snap_to_climb_obj_kind1(int, float);
 int pl_set_velocity_forward(int, int, float);
 int bgm_play_stage_select(void);
 int snd_play_side_se(int, int);
-int FUN_0c0a3e64(int, int);
+int snd_play_floor_step_se(int, int);
 int menu_stage_select_spawn_ui(void);
 int menu_ui_spawn_28(void);
 int stage_obj_load_layout_pos(int);
-float FUN_0c0d5bc0(void);
+float ui_get_text_y_offset(void);
 int cam_force_mode_23(int);
 float math_signed_sqrt(float);
 float math_rand_float(void);
@@ -148,10 +148,10 @@ int snd_send_command(int);
 int _divls(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0ff8aa(void);
-int FUN_0c0ff8b4(int, int);
-int FUN_0c10ab20(int, int, int);
-int FUN_0c10ab3c(int, int, int);
+int syTmrGetCount(void);
+int syTmrDiffCount(int, int);
+int kmytex_FBEnQueueEntry(int, int, int);
+int kmytex_FBDeQueueEntry(int, int, int);
 int mpdrv_timeout(int);
 int mpdrv_swapmode(int);
 int mpdrv_nopcount(int);
@@ -161,54 +161,54 @@ int mpdrv_dreqcount(int);
 int mpdrv_optimize(int);
 int mpdrv_get_lastsendaddr(int);
 int mpdrv_get_rootplay(int);
-int FUN_0c111c9c(int);
+int mpdrv_autoflash(int);
 int adxf_ChkPrmGfr(int, int);
 int memset(int, int, int);
 int thunk_math_mat_get_translate(int, int);
-int fx_spawn_03c3ca(int a4, int a5);
-int FUN_0c042980(int a4, int a5);
+int fx_spawn_rouge_spin_burst(int a4, int a5);
+int fx_spawn_dark_smoke_puff(int a4, int a5);
 int ai_op85_set_goal_stage_table(void);
 int item_attach_to_hand(int a4);
-int FUN_0c0647f0(int a4, int a5);
+int pl_mode10_phase0(int a4, int a5);
 int vmu_menu_spawn_message(int a4);
-int FUN_0c0209c6(int a4, float f4);
+int hit_is_within_range_of_owner(int a4, float f4);
 int hit_offset_point_by_owner(int a4, int a5, int a6);
 int ui_hud_combo_message(int a4, int a5, int a6, int a7);
-int FUN_0c0447bc(int a4);
-int FUN_0c0a10b6(int a4, int a5, float f4);
-int FUN_0c0d6ef6(int a4);
-int FUN_0c10ac40(int a4, int a5);
-int FUN_0c0193b2(int a4, int a5);
-int FUN_0c01e6b4(int a4);
-int FUN_0c01eee0(int a4, int a5, int a6, int a7);
-int FUN_0c02018e(int a4, int a5, int a6, int a7);
-int FUN_0c02545c(int a4, int a5, int a6);
-int FUN_0c03cc48(int a4);
+int fx_move_rings_item_ring_column(int a4);
+int pl_is_moving_toward_obj(int a4, int a5, float f4);
+int entry_slot_game_over_countdown(int a4);
+int kmi_fb_sort_by_address(int a4, int a5);
+int keycfg_spawn_cursor(int a4, int a5);
+int keycfg_menu_check_trigger_pair(int a4);
+int vmu_menu_load_flow_dispatch(int a4, int a5, int a6, int a7);
+int vmu_menu_step_load_slot_select(int a4, int a5, int a6, int a7);
+int hit_sphere_vs_sphere_push(int a4, int a5, int a6);
+int fx_wave_model_rouge_aura(int a4);
 int obj_destroy(int a4, int a5, int a6, int a7);
-int FUN_0c05ed92(int a4, int a5, int a6, int a7);
-int FUN_0c05deec(int a4);
-int FUN_0c0648d4(int a4);
+int item_pickup_tick_consumed(int a4, int a5, int a6, int a7);
+int item_kind12_held_init(int a4);
+int pl_mode10_phase1(int a4);
 int pl_hitreact_step(int a4, int a5, int a6, int a7);
 int stage_spawn_type12(int a4);
-int FUN_0c0f5898(int a4, int a5, int a6, int a7);
+int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
 int opt_game_settings_draw(int a4, int a5);
-int fx_spawn_03a024(int a4);
-int fx_spawn_03d254(int a4, int a5);
-float FUN_0c059c44(int a4, int a5, float f4);
+int fx_spawn_ayame_state22_glint(int a4);
+int fx_spawn_kraken_spin_rings(int a4, int a5);
+float pl_deform_find_neighbors(int a4, int a5, float f4);
 int menu_stage_select_open(int a4);
-int FUN_0c100196(int a4, int a5);
+int kd_scan_gun_triggers(int a4, int a5);
 int kdSetDriverMode(int a4, int a5);
-int FUN_0c01b788(int a4);
+int opt_page4_spawn_static_icon(int a4);
 int hit_cylinders_overlap(int a4, int a5, int a6, int a7);
-int FUN_0c0228ac(int a4, int a5, int a6, int a7);
-int FUN_0c0b13c8(int a4, int a5);
-int FUN_0c0fa8c0(int a4);
+int hit_sphere_cylinder_overlap(int a4, int a5, int a6, int a7);
+int stage_gimmick_20_update_zone(int a4, int a5);
+int kmiGetNativeRegOBPSize(int a4);
 int ai_reaction_check_3(int a4, int a5);
-int FUN_0c0a519c(int a4, int a5);
-int FUN_0c0e6bc4(int a4, int a5, int a6);
+int menu_stage_select_move_cursor(int a4, int a5);
+int snd_stream_cmd_fx(int a4, int a5, int a6);
 int mpdrv_exit(void);
 
-int FUN_0c10ac40(int a4, int a5)
+int kmi_fb_sort_by_address(int a4, int a5)
 {
     int stk[1];
     register int t2;
@@ -250,8 +250,8 @@ int FUN_0c10ac40(int a4, int a5)
         if ((int)t3 > (int)0x1) {
             t23 = *(int *)((a5 + 0x0));
             if (t23 != t4) {
-                FUN_0c10ab3c(a4, a5, t4);
-                t22 = (FUN_0c10ab20(a5, t4, (*(int *)((a5 + 0x0)))));
+                kmytex_FBDeQueueEntry(a4, a5, t4);
+                t22 = (kmytex_FBEnQueueEntry(a5, t4, (*(int *)((a5 + 0x0)))));
             } else {
                 t24 = 0x1;
                 t25 = t6;
@@ -285,9 +285,9 @@ int FUN_0c10ac40(int a4, int a5)
                     }
                     if (t37 != t36) {
                         t26 = a5;
-                        t22 = (FUN_0c10ab3c(a4, t26, t36));
+                        t22 = (kmytex_FBDeQueueEntry(a4, t26, t36));
                         t26 = t36;
-                        t22 = (FUN_0c10ab20(a5, t26, t37));
+                        t22 = (kmytex_FBEnQueueEntry(a5, t26, t37));
                     } else {
                         t41 = t23;
                         t42 = t24;
@@ -312,7 +312,7 @@ int FUN_0c10ac40(int a4, int a5)
     return t67;
 }
 
-int FUN_0c0f5898(int a4, int a5, int a6, int a7)
+int ADXF_GetFileRange(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -419,7 +419,7 @@ int FUN_0c0f5898(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c100196(int a4, int a5)
+int kd_scan_gun_triggers(int a4, int a5)
 {
     int stk[2];
     register int t2;
@@ -493,7 +493,7 @@ int kdSetDriverMode(int a4, int a5)
                                         if (a4 != 9) {
                                             return 0xFFFFFFFF;
                                         }
-                                        FUN_0c111c9c(a5);
+                                        mpdrv_autoflash(a5);
                                         return 0x0;
                                     }
                                     mpdrv_get_rootplay(a5);
@@ -524,7 +524,7 @@ int kdSetDriverMode(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c0fa8c0(int a4)
+int kmiGetNativeRegOBPSize(int a4)
 {
     int stk[7];
     register int t7;
@@ -551,7 +551,7 @@ int FUN_0c0fa8c0(int a4)
     return ((0x3 & ((unsigned int)((unsigned int)((unsigned int)a4 >> 16) >> 8) >> 1)) << 2);
 }
 
-int FUN_0c0e6bc4(int a4, int a5, int a6)
+int snd_stream_cmd_fx(int a4, int a5, int a6)
 {
     int stk[5];
     register int t0;
@@ -593,13 +593,13 @@ int mpdrv_exit(void)
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0ff8aa();
+    t0 = syTmrGetCount();
     for (;;) {
         if (((*(int *)((((((struct o10F4_int *)((*(int *)0xC843924)))->v)) + 0x18))) & 0x1) == 0) {
             break;
         }
-        t1 = FUN_0c0ff8aa();
-        t2 = FUN_0c0ff8b4(t0, t1);
+        t1 = syTmrGetCount();
+        t2 = syTmrDiffCount(t0, t1);
         if ((int)t2 <= (int)0x186A0) continue;
         break;
     }
@@ -609,13 +609,13 @@ int mpdrv_exit(void)
     (((struct o8C_uint *)(((((struct o10F4_int *)((*(int *)0xC843924)))->v))))->v) = 0x6155404F;
     (((struct o80_uint *)(((((struct o10F4_int *)((*(int *)0xC843924)))->v))))->v) = 0xC3500000;
     *(unsigned int *)((((((struct o10F4_int *)((*(int *)0xC843924)))->v)) + 0x4)) = 0xCFF0000;
-    t0 = FUN_0c0ff8aa();
+    t0 = syTmrGetCount();
     for (;;) {
         if (((*(int *)((((((struct o10F4_int *)((*(int *)0xC843924)))->v)) + 0x18))) & 0x1) == 0) {
             break;
         }
-        t1 = FUN_0c0ff8aa();
-        t2 = FUN_0c0ff8b4(t0, t1);
+        t1 = syTmrGetCount();
+        t2 = syTmrDiffCount(t0, t1);
         if ((int)t2 <= (int)0x4268) continue;
         break;
     }

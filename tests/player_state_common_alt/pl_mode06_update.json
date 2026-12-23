@@ -719,6 +719,15 @@
      "fr0": "40200000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C064146",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000A": "01"
+   }
   }
  ],
  "holdout": [
@@ -1441,6 +1450,15 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C06414A",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0000A": "02"
+   }
   }
  ]
 }

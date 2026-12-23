@@ -319,6 +319,18 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C052E0E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0C7F2F03": "01"
+   }
   }
  ],
  "holdout": [

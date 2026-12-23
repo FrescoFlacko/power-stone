@@ -2,20 +2,49 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_art_model[];
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
 int opt_page1_spawn_menu_rows(int);
 int opt_page1_pad_pressed(int);
 int snd_play_side_se(int, int);
 int _modls(void);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
@@ -23,7 +52,7 @@ int obj_tick_class(int, int, int, int);
 
 int opt_page1_run_objects_in_mask(int a4, int a5, int a6, int a7);
 
-int FUN_0c019d1c(int a4, int a5, int a6, int a7)
+int opt_page1_submenu_main(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -37,7 +66,9 @@ int FUN_0c019d1c(int a4, int a5, int a6, int a7)
             t0 = opt_page1_pad_pressed(0x80);
             if ((signed char)t0 != 0) {
                 snd_play_side_se(0x0, 0x4C);
-                (((struct o7_uchar *)0xC362328)->v) = ((int)((int)((*(signed char *)0xC36232F) + 0x1) % (int)(*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E))))));
+                (((struct o7_uchar *)0xC362328)->v) =
+                    ((int)((int)((*(signed char *)0xC36232F) + 0x1) %
+                           (int)(*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E))))));
             } else {
                 t0 = opt_page1_pad_pressed(0x40);
                 if ((signed char)t0 != 0) {
@@ -45,7 +76,8 @@ int FUN_0c019d1c(int a4, int a5, int a6, int a7)
                     t0 = *(signed char *)0xC36232F;
                     (((struct o7_uchar *)0xC362328)->v) = (t0 - 1);
                     if ((int)(signed char)(t0 - 1) < 0) {
-                        (((struct o7_uchar *)0xC362328)->v) = ((*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E)))) - 1);
+                        (((struct o7_uchar *)0xC362328)->v) =
+                            ((*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E)))) - 1);
                     }
                 }
             }
@@ -70,7 +102,9 @@ int FUN_0c019d1c(int a4, int a5, int a6, int a7)
         t1 = opt_page1_pad_pressed(0x80);
         if ((signed char)t1 != 0) {
             snd_play_side_se(0x0, 0x4C);
-            (((struct o7_uchar *)0xC362328)->v) = ((int)((int)((*(signed char *)0xC36232F) + 0x1) % (int)(*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E))))));
+            (((struct o7_uchar *)0xC362328)->v) =
+                ((int)((int)((*(signed char *)0xC36232F) + 0x1) %
+                       (int)(*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E))))));
         } else {
             t1 = opt_page1_pad_pressed(0x40);
             if ((signed char)t1 != 0) {
@@ -78,7 +112,8 @@ int FUN_0c019d1c(int a4, int a5, int a6, int a7)
                 t1 = *(signed char *)0xC36232F;
                 (((struct o7_uchar *)0xC362328)->v) = (t1 - 1);
                 if ((int)(signed char)(t1 - 1) < 0) {
-                    (((struct o7_uchar *)0xC362328)->v) = ((*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E)))) - 1);
+                    (((struct o7_uchar *)0xC362328)->v) =
+                        ((*(signed char *)((0xC17FEB0 + (*(signed char *)0xC36232E)))) - 1);
                 }
             }
         }
@@ -129,12 +164,19 @@ void opt_page1_spawn_cursor_pulse(int a4)
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + t4) + 0x0))) + 0x0)) = 0x1;
             *(unsigned char *)(((*(int *)((((0x2E0 + t0) + t4) + 0x0))) + 0x1)) = 0x0;
             *(unsigned short *)(((*(int *)((((0x2E0 + t0) + t4) + 0x0))) + 0x2)) = 0x1F;
-            obj_part_set_model((*(int *)((((0x2E0 + t0) + t4) + 0x0))), 0xC664AC0, (*(signed char *)((t3 + 0xC))));
+            obj_part_set_model((*(int *)((((0x2E0 + t0) + t4) + 0x0))), 0xC664AC0,
+                               (*(signed char *)((t3 + 0xC))));
             t11 = *(int *)((((0x2E0 + t0) + t4) + 0x0));
             (((struct o24_float *)(t11))->v) = 1.0f;
             (((struct o20_float *)(t11))->v) = 1.0f;
             (((struct o1C_float *)(t11))->v) = 1.0f;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + t4) + 0x0))) + 0x4)) = *(struct mv3 *)(t3); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((*(int *)((((0x2E0 + t0) + t4) + 0x0))) + 0x4)) =
+                    *(struct mv3 *)(t3);
+            }
             t2 = (t2 + 0x1);
             t3 = (t3 + 0x10);
             t4 = (t4 + 0x4);

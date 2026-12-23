@@ -1,9 +1,9 @@
 /* INLINE-ASM: ia_getsr, ia_setsr */
 /* AICA RTC internals used by syRtc* (0c0eb0f0-0c0eb238) */
 
-extern void FUN_0c0ed92c(void);
-extern void FUN_0c0ed970(void);
-extern void FUN_0c0ed8b0(void);
+extern void syG2DmaSuspendAll(void);
+extern void syG2FifoWaitEmpty(void);
+extern void syG2DmaResumeAll(void);
 
 #pragma inline_asm(ia_getsr)
 static int ia_getsr(void)
@@ -36,8 +36,8 @@ int sys_strided_copy_masked(unsigned char *src, unsigned char *dst, int elem_siz
         saved_imask = (ia_getsr() >> 4) & 15;
         ia_setsr((ia_getsr() & ~0xF0) | 0xF0);
     }
-    FUN_0c0ed92c();
-    FUN_0c0ed970();
+    syG2DmaSuspendAll();
+    syG2FifoWaitEmpty();
     switch (elem_size) {
     case 1:
         if (count > 0) {
@@ -73,7 +73,7 @@ int sys_strided_copy_masked(unsigned char *src, unsigned char *dst, int elem_siz
         }
         break;
     }
-    FUN_0c0ed8b0();
+    syG2DmaResumeAll();
     if (*(int *)(*(int *)0xC346B74 + 212) == 1)
         ia_setsr((ia_getsr() & ~0xF0) | ((saved_imask & 15) << 4));
     return 0;

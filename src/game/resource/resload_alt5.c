@@ -6,8 +6,24 @@ extern char g_res_csel_ssel[];
 extern char g_res_demo_comn[];
 extern char g_res_kyoutsuu[];
 extern char g_res_syukyaku[];
-typedef struct { char b0; char b1; short h2; int w4; int w8; int w12; int w16; int w20; } Dst;
-typedef struct { int w0; short h4; short pad6; int w8; int w12; int w16; } Src;
+typedef struct {
+    char b0;
+    char b1;
+    short h2;
+    int w4;
+    int w8;
+    int w12;
+    int w16;
+    int w20;
+} Dst;
+typedef struct {
+    int w0;
+    short h4;
+    short pad6;
+    int w8;
+    int w12;
+    int w16;
+} Src;
 extern void res_load_file_unpack(int);
 extern void res_textures_register(Dst *, char *);
 extern void res_model_register(void *, char *);

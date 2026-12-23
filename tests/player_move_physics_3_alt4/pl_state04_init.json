@@ -3,12 +3,120 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFDA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFEC",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000004"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFD4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000009"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFF8",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0000000E"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09EFFE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000008"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFE0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000002"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFF2",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000005"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFCE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0000000D"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C09EFE6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0000000F"
+    }
+   ]
   }
  ]
 }

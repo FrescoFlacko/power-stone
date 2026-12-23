@@ -907,6 +907,6 @@ start,end,name,layer,role,functions,bytes,pools,bsr_internal,nop_after_mov_r0_pa
 0c115c70,0c115d7c,src_0c115c70.c,CRI ADX/Sofdec,"ADX expand/decode (adx_xpnd, adx_dcd)",1,268,1,0,1,no,unmatched,4
 0c115d7c,0c115fb8,src_0c115d7c.c,CRI ADX/Sofdec,"ADX expand/decode (adx_xpnd, adx_dcd)",1,572,2,0,1,no,unmatched,4
 0c115fb8,0c159fb0,src_0c115fb8.c,CRI ADX/Sofdec,"ADX expand/decode (adx_xpnd, adx_dcd)",1,520,2,0,2,no,unmatched,4
-0c159fb0,0c17fd70,data_0c159fb0,data,strings/tables/pointer data (misdetected function at start),1,155072,0,0,0,no,unmatched,5
-0c17fd70,0c32ae34,data_0c17fd70,data,large data block: models/tables/jump-pointer table (misdetected function at start),1,1749188,0,0,0,no,unmatched,5
-0c32ae34,0c3371f8,data_0c32ae34,data,"pointer tables / RAM-init data (16 misdetected 4-byte ""functions"")",16,50116,0,0,0,no,unmatched,5
+0c159fb0,0c17fd70,k_section_rodata_sdk,data,strings/tables/pointer data (misdetected function at start),1,155072,0,0,0,no,unmatched,5
+0c17fd70,0c32ae34,k_section_data_tables,data,large data block: models/tables/jump-pointer table (misdetected function at start),1,1749188,0,0,0,no,unmatched,5
+0c32ae34,0c3371f8,k_packed_table_ptr_a,data,"pointer tables / RAM-init data (16 misdetected 4-byte ""functions"")",16,50116,0,0,0,no,unmatched,5

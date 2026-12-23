@@ -1,20 +1,38 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03f434-0c03fab4) */
 
-int FUN_0c03f434(int a4, int a5, int a6, int a7);
-struct o2C_float { char p[0x2C]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-int FUN_0c06231c(int, int, int);
+int fx_emit_part_valgas_sp(int a4, int a5, int a6, int a7);
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+int obj_part_change_model(int, int, int);
 float math_rand_float(void);
 int _modls(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
 
 
-int FUN_0c03f666(int a4)
+int fx_shrink_parts_valgas_sp(int a4)
 {
     register int t0;
     register int t1;
@@ -63,7 +81,12 @@ int FUN_0c03f666(int a4)
                 t0 = 0xC149A60;
                 t7 = (t7 + t0);
                 t0 = 0xC;
-                { struct mv3 { int w[3]; }; *(struct mv3 *)(t6) = *(struct mv3 *)(t7); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)(t6) = *(struct mv3 *)(t7);
+                }
             } else {
                 t6 = t1;
             }

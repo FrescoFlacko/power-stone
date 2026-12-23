@@ -2,26 +2,59 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o34_float { char p[0x34]; float v; };
-struct o7228_short { char p[0x7228]; short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c042980(int, int);
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o34_float {
+    char p[0x34];
+    float v;
+};
+struct o7228_short {
+    char p[0x7228];
+    short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
+int fx_spawn_dark_smoke_puff(int, int);
 int obj_destroy(int);
 int math_vec3_sub(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int math_vec3_normalize_fast(int);
 extern int _modls();
 int thunk_math_mat_get_translate(int, int);
 
-int fx_tick_043bdc(int a4)
+int fx_tick_joint_rubble_ring(int a4)
 {
     int stk[5];
     register int t2;
@@ -67,11 +100,22 @@ int fx_tick_043bdc(int a4)
         for (;;) {
             t5 = *(signed char *)((a4 + 0x3));
             t6 = *(int *)((((0x2E0 + a4) + t4) + 0x0));
-            *(unsigned int *)(((int)stk + 0)) = ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4);
+            *(unsigned int *)(((int)stk + 0)) =
+                ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4);
             t8 = *(signed char *)((t3 + 0x0));
             t3 = (t3 + 0x1);
-            thunk_math_mat_get_translate((((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x300) + (short)((short)(*(signed char *)((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x71F1))) * (short)0xDC0)) + (short)((short)t8 * (short)0xB0)), (t6 + 0x4));
-            math_vec3_sub((((int)stk + 0) + 0x8), ((*(int *)((((0x2E0 + a4) + t4) + 0x0))) + 0x4), (((*(int *)(((int)stk + 4))) + 0xB0) + 0xC));
+            thunk_math_mat_get_translate(
+                (((((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) + 0xC7E40C4) +
+                   0x300) +
+                  (short)((short)(*(signed char *)((
+                              ((unsigned short)((unsigned short)t5 * (unsigned short)0x72D0) +
+                               0xC7E40C4) +
+                              0x71F1))) *
+                          (short)0xDC0)) +
+                 (short)((short)t8 * (short)0xB0)),
+                (t6 + 0x4));
+            math_vec3_sub((((int)stk + 0) + 0x8), ((*(int *)((((0x2E0 + a4) + t4) + 0x0))) + 0x4),
+                          (((*(int *)(((int)stk + 4))) + 0xB0) + 0xC));
             math_vec3_normalize_fast((((int)stk + 0) + 0x8));
             *(float *)(((int)stk + 8)) = ((*(float *)(((int)stk + 8))) * 30.0f);
             *(float *)(((int)stk + 12)) = ((*(float *)(((int)stk + 12))) * 30.0f);
@@ -86,8 +130,12 @@ int fx_tick_043bdc(int a4)
             }
         }
         if (((*(int *)0xC7F307C) & 3) == 0) {
-            FUN_0c042980((*(signed char *)((a4 + 0x3))), ((*(int *)((((((((struct oF2_short *)(a4))->v)) << 2) + (0x2E0 + a4)) + 0x0))) + 0x4));
-            (((struct oF2_ushort *)(a4))->v) = ((int)((int)(((((struct oF2_short *)(a4))->v)) + 0x1) % (int)0x8));
+            fx_spawn_dark_smoke_puff(
+                (*(signed char *)((a4 + 0x3))),
+                ((*(int *)((((((((struct oF2_short *)(a4))->v)) << 2) + (0x2E0 + a4)) + 0x0))) +
+                 0x4));
+            (((struct oF2_ushort *)(a4))->v) =
+                ((int)((int)(((((struct oF2_short *)(a4))->v)) + 0x1) % (int)0x8));
             t34 = (0xF2 + a4);
         }
     }
@@ -134,7 +182,7 @@ int fx_tick_043bdc(int a4)
                     *(unsigned char *)(((t80 + 0x34) + 0x6)) = ((int)((int)t73 % (int)0x4));
                     t75 = 0xC06231C;
                     t76 = t80;
-                    FUN_0c06231c(t76, 0xC4CFA68, ((*(signed char *)(((t80 + 0x34) + 0x6))) + 0x75));
+                    obj_part_change_model(t76, 0xC4CFA68, ((*(signed char *)(((t80 + 0x34) + 0x6))) + 0x75));
                 } else {
                     t88 = t73;
                     t89 = t74;
@@ -155,8 +203,10 @@ int fx_tick_043bdc(int a4)
                         t98 = *(signed char *)(((t80 + 0x34) + 0x7));
                         *(unsigned char *)(((t80 + 0x34) + 0x7)) = (t98 - 1);
                         if ((signed char)(t98 - 1) == 0) {
-                            *(unsigned char *)(((t80 + 0x34) + 0x7)) = (*(signed char *)((0xC14A604 + ((*(signed char *)(((t80 + 0x34) + 0x8))) << 1))));
-                            *(unsigned char *)(((t80 + 0x34) + 0x9)) = ((*(signed char *)(((t80 + 0x34) + 0x9))) + 0x1);
+                            *(unsigned char *)(((t80 + 0x34) + 0x7)) = (*(signed char *)((
+                                0xC14A604 + ((*(signed char *)(((t80 + 0x34) + 0x8))) << 1))));
+                            *(unsigned char *)(((t80 + 0x34) + 0x9)) =
+                                ((*(signed char *)(((t80 + 0x34) + 0x9))) + 0x1);
                             *(unsigned char *)((t80 + 0x0)) = 0x0;
                             u77 = ((((struct o1C_float *)(t80))->v));
                             u78 = ((((struct o34_float *)(t80))->v));
@@ -175,8 +225,11 @@ int fx_tick_043bdc(int a4)
                         t111 = *(signed char *)(((t80 + 0x34) + 0x7));
                         *(unsigned char *)(((t80 + 0x34) + 0x7)) = (t111 - 1);
                         if ((signed char)(t111 - 1) == 0) {
-                            *(unsigned char *)(((t80 + 0x34) + 0x7)) = (*(signed char *)(((((*(signed char *)(((t80 + 0x34) + 0x8))) << 1) + 0xC14A604) + 0x1)));
-                            *(unsigned char *)(((t80 + 0x34) + 0x8)) = ((*(signed char *)(((t80 + 0x34) + 0x8))) + 0x1);
+                            *(unsigned char *)(((t80 + 0x34) + 0x7)) = (*(signed char *)((
+                                (((*(signed char *)(((t80 + 0x34) + 0x8))) << 1) + 0xC14A604) +
+                                0x1)));
+                            *(unsigned char *)(((t80 + 0x34) + 0x8)) =
+                                ((*(signed char *)(((t80 + 0x34) + 0x8))) + 0x1);
                             *(unsigned char *)(((t80 + 0x34) + 0x9)) = 0x0;
                             *(unsigned char *)((t80 + 0x0)) = 0x1;
                             t75 = (*(signed char *)(((t80 + 0x34) + 0x8)));

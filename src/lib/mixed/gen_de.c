@@ -71,9 +71,9 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct oF4_uint { char p[0xF4]; unsigned int v; };
 int ADXSTM_GetFad(int, int);
-int FUN_0c02df98(int, int, float, float);
-int FUN_0c02e050(int, float, float);
-int fx_spawn_048074(int);
+int ui_hud_slide_panel(int, int, float, float);
+int ui_hud_close_stone_gap(int, float, float);
+int fx_spawn_hud_popup_marker(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
@@ -97,22 +97,22 @@ int kmiBGPlaneSetPCW(int, int, int);
 int kmiWriteRegister(int, int);
 int thunk_math_mat_get_translate(int, int);
 int fx_spawn_12(int a4, int a5, int a6, float f4);
-int fx_tick_0588d8(int a4, int a5, int a6, int a7);
-int FUN_0c0f5238(int a4, int a5, int a6, int a7);
+int fx_tick_debug_font_viewer(int a4, int a5, int a6, int a7);
+int ADXF_AddPartition(int a4, int a5, int a6, int a7);
 int kmiProcessVertex_12(int a4);
-int FUN_0c09e4ac(int a4, int a5, int a6);
+int pl_find_move_input(int a4, int a5, int a6);
 int fx_homing_shell_create(int a4, int a5);
-int FUN_0c0fba80(int a4, int a5);
+int kmAdjustDisplayCenter(int a4, int a5);
 int kmiProcessVertex_10(int a4);
-int fx_spawn_049b7c(void);
+int fx_spawn_hud_enable_mover(void);
 int menu_ui_task_34(int a4, int a5, int a6, int a7);
 int pl_load_motion_attack_record(int a4, int a5, int a6);
-int FUN_0c02e2da(int a4);
+int ui_hud_panel_state_to_stones(int a4);
 int ai_run_reaction_script(int a4);
-int FUN_0c0d9078(int a4, int a5, int a6, int a7);
-int FUN_0c02e144(int a4, float f4, float f5);
+int cam_start_throw_camera(int a4, int a5, int a6, int a7);
+int ui_hud_panel_state_to_power(int a4, float f4, float f5);
 
-int FUN_0c0f5238(int a4, int a5, int a6, int a7)
+int ADXF_AddPartition(int a4, int a5, int a6, int a7)
 {
     int stk[11];
 
@@ -291,7 +291,7 @@ int kmiProcessVertex_12(int a4)
     return 0x0;
 }
 
-int FUN_0c0fba80(int a4, int a5)
+int kmAdjustDisplayCenter(int a4, int a5)
 {
     int t0;
     int t1;

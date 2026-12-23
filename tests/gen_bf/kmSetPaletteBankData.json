@@ -3779,6 +3779,14 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C0FBE56",
+   "regs": {
+    "r4": "000003FE",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   }
   }
  ],
  "holdout": [

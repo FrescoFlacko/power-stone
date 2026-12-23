@@ -3,11 +3,11 @@
 /* named globals (symbols.txt) */
 extern char g_dbg_vsprintf_buf[];
 int printf_hex_digits(void);
-int FUN_0c0e0210(int, int);
+int printf_decimal_digits(int, int);
 int vsprintf(char *buf, const char *fmt, char *ap);
 void dbg_print_string(char *buf);
 
-int FUN_0c0e02c0(int a4, int a5)
+int dbg_vsprintf(int a4, int a5)
 {
     int stk[2];
 
@@ -181,7 +181,7 @@ int FUN_0c0e02c0(int a4, int a5)
     if ((((v0_3 - 4) & R13) == 0)) goto L_C0E0400;
     v0_6 = ((v0_3 - 8));
     L_C0E0402:;
-    v0_8 = ((FUN_0c0e0210((*(int *)((v0_6 + 0x0))), v0_7)));
+    v0_8 = ((printf_decimal_digits((*(int *)((v0_6 + 0x0))), v0_7)));
     goto L_C0E04C6;
     L_C0E0400:;
     v0_6 = ((*(int *)(((int)stk + 4))));

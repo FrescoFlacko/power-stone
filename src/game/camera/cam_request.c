@@ -78,36 +78,36 @@ void cam_nop(void)
 }
 
 /* the special-move camera (mode 3) on fighter f */
-#define CAM_TAKE_SPECIAL(c, f)                                        \
-    do {                                                              \
-        (c)->priority = 0x60;                                         \
-        (c)->mode = 3;                                                \
-        (c)->step = 0;                                                \
-        (c)->key_step = 0;                                            \
-        (c)->key_sub = 0;                                             \
-        (c)->target = (f)->slot;                                      \
-        (c)->target_a = &FIGHTER((f)->slot)->pos;                     \
-        (c)->target_b = &FIGHTER((f)->slot == 0)->pos;                \
+#define CAM_TAKE_SPECIAL(c, f)                         \
+    do {                                               \
+        (c)->priority = 0x60;                          \
+        (c)->mode = 3;                                 \
+        (c)->step = 0;                                 \
+        (c)->key_step = 0;                             \
+        (c)->key_sub = 0;                              \
+        (c)->target = (f)->slot;                       \
+        (c)->target_a = &FIGHTER((f)->slot)->pos;      \
+        (c)->target_b = &FIGHTER((f)->slot == 0)->pos; \
     } while (0)
 
 /* a fighter in controller kind 2 doing a special move gets the special-move camera: argument 16 while the move's
    camera stage is 2 (and its step is not 3), else one of four per character and move, at random */
-void FUN_0c0d9078(CamRecord *c)
+void cam_start_throw_camera(CamRecord *c)
 {
     Fighter *f;
 
-    if (g_players[0].ctrl == 2 && g_players[0]._7242 != 0) {
+    if (g_players[0].ctrl == 2 && g_players[0].special_cam != 0) {
         f = &g_players[1];
         if (g_players[0].ctrl == 2)
             f = &g_players[0];
-    } else if (g_players[1].ctrl == 2 && g_players[1]._7242 != 0) {
+    } else if (g_players[1].ctrl == 2 && g_players[1].special_cam != 0) {
         f = &g_players[1];
         if (g_players[0].ctrl == 2)
             f = &g_players[0];
     } else {
         return;
     }
-    if (f->_7242 == 2) {
+    if (f->special_cam == 2) {
         if (f->step2 == 3)
             return;
         if (g_cam_records[0].priority <= 0x60) {
@@ -116,13 +116,14 @@ void FUN_0c0d9078(CamRecord *c)
         }
     } else if (g_cam_records[0].priority <= 0x60) {
         CAM_TAKE_SPECIAL(c, f);
-        c->arg = g_cam_special_args[f->chara][f->special_index][(unsigned int)(math_rand_float() * 255.0f) % 4];
+        c->arg = g_cam_special_args[f->chara][f->special_index]
+                                   [(unsigned int)(math_rand_float() * 255.0f) % 4];
     }
 }
 
 /* mode 19 ends: back to the default camera when no fighter is in controller kind 2; a fighter in step 3 of its special
    move gets argument 17 */
-void FUN_0c0d91d6(CamRecord *c)
+void cam_update_throw_camera(CamRecord *c)
 {
     Fighter *f;
 
@@ -133,7 +134,7 @@ void FUN_0c0d91d6(CamRecord *c)
     f = &g_players[1];
     if (g_players[0].ctrl == 2)
         f = &g_players[0];
-    if (c->arg != 17 && f->_7242 == 2 && f->step2 == 3) {
+    if (c->arg != 17 && f->special_cam == 2 && f->step2 == 3) {
         c->arg = 17;
         c->key_sub = 0;
         c->key_step = 0;

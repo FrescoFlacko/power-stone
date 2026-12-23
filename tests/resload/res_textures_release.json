@@ -3815,6 +3815,16 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C05FD3A",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00000": "01",
+    "0CA00002": "01"
+   }
   }
  ],
  "holdout": [

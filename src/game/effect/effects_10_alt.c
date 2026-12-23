@@ -1,10 +1,13 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c0342a0-0c034530) */
 
-struct o24_float { char p[0x24]; float v; };
+struct o24_float {
+    char p[0x24];
+    float v;
+};
 int obj_destroy(int, int, int, int);
 int math_vec3_add(int, int, int);
 
-int fx_tick_0342a0(int a4, int a5, int a6, int a7)
+int fx_tick_ryoma_state11_petals(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;

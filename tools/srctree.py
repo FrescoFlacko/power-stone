@@ -8,6 +8,8 @@ No path of the original sources survives in the executable, so the tree follows 
 order: the linker placed each source file's code where the makefile listed it, and that order runs subsystem by subsystem.
 - game code (below GAME_END): src/game/<subsystem>/, by the file's name (RULES, first match); a file with a generic name
   (gen_*, fy_*, m_*, hx_*...) goes with the named file nearest to it in the link order.
+- a matched unit (first line `@unit`) already filed under src/game/<subsystem>/ stays there: its folder and name were chosen from what
+  the code does. docs/unit-renames.tsv maps the old m_<address> names to the current ones.
 - the rest: src/lib/<library>/ by the library whose code its first function sits in (LIB_RANGES: the address runs of each
   library's named functions); a generated file whose functions come from several libraries goes to src/lib/mixed/.
 """
@@ -24,7 +26,7 @@ GAME_END = 0x0C0DCA60          # first NAOMI library object (nl_layer) after the
 
 # (stem prefix, folder under src/game/): the first that matches the stem with its _alt/_equiv/_unit/_asm/_<n> suffixes taken off
 RULES = [
-    ('vmu_save', 'save'),
+    ('vmu_save', 'vmu'),
     ('menu_vmu', 'menu'),
     ('pad_input', 'system'), ('fs_dir', 'system'), ('misc', 'system'), ('system_', 'system'),
     ('ending_', 'demo'), ('staff_roll', 'demo'), ('demo_attract', 'demo'), ('logo_screens', 'demo'), ('boot_screens', 'demo'),
@@ -33,7 +35,7 @@ RULES = [
     ('menu_', 'menu'), ('testmode', 'menu'), ('result_screens', 'menu'),
     ('hit_', 'hit'), ('damage_calc', 'hit'),
     ('ui_', 'ui'),
-    ('draw_frame', 'draw'), ('lighting', 'draw'), ('mdl_util', 'draw'), ('gfx_view', 'draw'),
+    ('draw_frame', 'render'), ('lighting', 'render'), ('mdl_util', 'render'), ('gfx_view', 'render'),
     ('math_', 'math'),
     ('resload', 'resource'),
     ('effects_player', 'effect/player'), ('effects_impact', 'effect/impact'),
@@ -44,13 +46,13 @@ RULES = [
     ('item', 'item'),
     ('ai_', 'ai'),
     ('flow_', 'flow'), ('game_play', 'flow'), ('round_flow', 'flow'), ('difficulty_level', 'flow'), ('screen_mode', 'flow'),
-    ('scene_obj', 'object'), ('object_pool', 'object'), ('actor_objects', 'object'), ('actor_motion_sounds', 'object'),
-    ('player_falcon', 'player/chara/falcon'), ('player_ryoma', 'player/chara/ryoma'), ('player_wangtang', 'player/chara/wangtang'),
-    ('player_jack', 'player/chara/jack'), ('player_gunrock', 'player/chara/gunrock'), ('gunrock_', 'player/chara/gunrock'),
-    ('garuda_', 'player/chara/garuda'), ('ayame_', 'player/chara/ayame'), ('rouge_', 'player/chara/rouge'),
-    ('kraken_', 'player/chara/kraken'), ('valgas_', 'player/chara/valgas'),
-    ('player_state', 'player/state'),
-    ('player_', 'player'), ('fighter_update', 'player'), ('weapon_pose', 'player'), ('vibration', 'player'),
+    ('scene_obj', 'actor/object'), ('object_pool', 'actor/object'), ('actor_objects', 'actor/object'), ('actor_motion_sounds', 'actor/object'),
+    ('player_falcon', 'actor/falcon'), ('player_ryoma', 'actor/ryoma'), ('player_wangtang', 'actor/wangtang'),
+    ('player_jack', 'actor/jack'), ('player_gunrock', 'actor/gunrock'), ('gunrock_', 'actor/gunrock'),
+    ('garuda_', 'actor/garuda'), ('ayame_', 'actor/ayame'), ('rouge_', 'actor/rouge'),
+    ('kraken_', 'actor/kraken'), ('valgas_', 'actor/valgas'),
+    ('player_state', 'actor/state'),
+    ('player_', 'actor'), ('fighter_update', 'actor'), ('weapon_pose', 'actor'), ('vibration', 'actor'),
     ('stage_gimmicks', 'stage/gimmick'), ('stage_', 'stage'),
     ('camera', 'camera'), ('cam_', 'camera'),
     ('dbg', 'debug'),
@@ -144,6 +146,11 @@ def addresses(path, fa):
     return out
 
 
+def is_unit(path):
+    with open(path, errors='replace') as f:
+        return f.readline().startswith('/* @unit ')
+
+
 def plan():
     fa = functions()
     info = {}
@@ -154,6 +161,9 @@ def plan():
     named = []                           # (address, folder) of the game files placed by their name
     for p, a in info.items():
         st = srcfiles.stem(p)
+        if p.startswith('src/game/') and p.count('/') > 2 and is_unit(p):
+            dest[p] = os.path.dirname(p)[len('src/'):]
+            continue
         if not a:
             dest[p] = None
             continue

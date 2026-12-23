@@ -6,8 +6,16 @@ extern char g_res_stage_c[];
 int res_load_pl_effect(int, int);
 int res_load_pl_models(int);
 int res_load_pl_motion_data(int, int);
-int FUN_0c062cf4(int, int);
-struct draw_rec { short field_00; short count; int field_04; int list_ptr; int data_base; int field_16; int field_20; };
+int hit_load_player_table(int, int);
+struct draw_rec {
+    short loaded;
+    short count;
+    int tex_base;
+    int list_ptr;
+    int data_base;
+    int extra_a;
+    int extra_b;
+};
 extern int res_load_file_raw_d(int model_id);
 extern void res_load_file_unpack(int model_id);
 extern void res_textures_register(struct draw_rec *o, int src);
@@ -16,9 +24,19 @@ extern void *memcpy(void *d, const void *s, unsigned size);
 int res_player_load(int a4)
 {
     res_load_pl_models(a4);
-    res_load_pl_effect(a4, (*(signed char *)((((unsigned short)((unsigned short)(signed char)a4 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x4))));
-    res_load_pl_motion_data(a4, (*(signed char *)((((unsigned short)((unsigned short)(signed char)a4 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x4))));
-    return FUN_0c062cf4(a4, (*(signed char *)((((unsigned short)((unsigned short)(signed char)a4 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x4))));
+    res_load_pl_effect(a4, (*(signed char *)((((unsigned short)((unsigned short)(signed char)a4 *
+                                                                (unsigned short)0x72D0) +
+                                               0xC7E40C4) +
+                                              0x4))));
+    res_load_pl_motion_data(
+        a4, (*(signed char *)((
+                ((unsigned short)((unsigned short)(signed char)a4 * (unsigned short)0x72D0) +
+                 0xC7E40C4) +
+                0x4))));
+    return hit_load_player_table(a4, (*(signed char *)((((unsigned short)((unsigned short)(signed char)a4 *
+                                                                 (unsigned short)0x72D0) +
+                                                0xC7E40C4) +
+                                               0x4))));
 }
 
 void res_stage_load(char model_id)
@@ -60,15 +78,15 @@ void res_stage_load(char model_id)
     rec_a->data_base = base + model_rec[10];
     rec_b->data_base = rec_a->data_base;
     rec_c->data_base = rec_a->data_base;
-    rec_a->field_04 = 100;
-    rec_b->field_04 = 100;
-    rec_c->field_04 = 100;
-    rec_a->field_16 = 0;
-    rec_b->field_16 = model_rec[6];
-    rec_c->field_16 = 0;
-    rec_a->field_20 = 0;
-    rec_b->field_20 = model_rec[7];
-    rec_c->field_20 = 0;
+    rec_a->tex_base = 100;
+    rec_b->tex_base = 100;
+    rec_c->tex_base = 100;
+    rec_a->extra_a = 0;
+    rec_b->extra_a = model_rec[6];
+    rec_c->extra_a = 0;
+    rec_a->extra_b = 0;
+    rec_b->extra_b = model_rec[7];
+    rec_c->extra_b = 0;
     res_textures_register(rec_a, 0xC14DE14);
     res_textures_register(rec_b, 0xC14DE1C);
     res_textures_register(rec_c, 0xC14DE20);

@@ -18,7 +18,8 @@ int stage_spawn_layout_objects(int a4, int a5, int a6, int a7)
     t3 = 0x0;
     t4 = (*(int *)((((((*(signed char *)0xC7F3051) << 2) << 1) + 0xC33BF58) + 0x0)));
     for (;;) {
-        if ((int)(signed char)t3 >= (int)(*(int *)((((((*(signed char *)0xC7F3051) << 2) << 1) + 0xC33BF58) + 0x4)))) {
+        if ((int)(signed char)t3 >=
+            (int)(*(int *)((((((*(signed char *)0xC7F3051) << 2) << 1) + 0xC33BF58) + 0x4)))) {
             break;
         }
         t9 = *(signed char *)((t4 + 0x0));

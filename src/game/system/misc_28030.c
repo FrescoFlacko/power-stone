@@ -1,7 +1,16 @@
 /* not identified yet (keep old name) (0c028030-0c028524) */
 
-struct vec3f { float x, y, z; };
-struct draw_req { int word_0; struct vec3f pos; float f16, f20; char pad[24]; int kind_48; int word_52; };
+struct vec3f {
+    float x, y, z;
+};
+struct draw_req {
+    int word_0;
+    struct vec3f pos;
+    float f16, f20;
+    char pad[24];
+    int kind_48;
+    int word_52;
+};
 int nlSelectMatrixStack(int);
 int nlPushMatrix(int);
 int nl_sprite_draw(struct draw_req *);
@@ -38,12 +47,12 @@ int draw_project_point_sprite(struct draw_req *req_in)
     return nl_sprite_draw(&req);
 }
 
-void FUN_0c02828e(void)
+void ui_sprite_queue_clear_count(void)
 {
     *(unsigned int *)0xC363A68 = 0x0;
 }
 
-void FUN_0c0283c4(int a4, int a5)
+void ui_sprite_anim_set_frame(int a4, int a5)
 {
     *(unsigned short *)((a4 + 0x0)) = (*(short *)((a5 + 0x0)));
     *(unsigned int *)((a4 + 0xC)) = (*(int *)((a5 + 0x4)));

@@ -1,0 +1,32 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0D3372",
+   "poke": {
+    "0C7F2EE6": "03"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0D33C4",
+   "poke": {
+    "0C7F2EE6": "02"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0D33BC",
+   "poke": {
+    "0C7F2EE6": "01"
+   }
+  }
+ ]
+}

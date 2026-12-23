@@ -1,12 +1,12 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0b9c54-0c0b9ee0) */
 
-extern int FUN_0c0555dc(char *);
+extern int game_should_end_effects(char *);
 extern float math_signed_sqrt(float);
 extern int math_atan_angle16(float);
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
-extern void obj_spawn_0367e4(char *, int);
-extern void fx_spawn_03743c(char *, int);
+extern void obj_spawn_wangtang_shot_impact(char *, int);
+extern void fx_spawn_wangtang_shot_trail(char *, int);
 extern void obj_destroy(char *);
 
 void fx_update_15(char *obj)
@@ -17,7 +17,7 @@ void fx_update_15(char *obj)
     unsigned int eps_bits, bits_4, bits_1;
     float eps, step_xz, step_y;
 
-    if (FUN_0c0555dc(obj) != 0)
+    if (game_should_end_effects(obj) != 0)
         obj[8] = 3;
     switch (obj[8]) {
     case 0:
@@ -48,7 +48,7 @@ void fx_update_15(char *obj)
         component = math_sin_angle16(0x14000 - *(int *)(obj + 44));
         component = component * math_sin_angle16(0x14000 - *(int *)(obj + 48));
         *(float *)(obj + 64) = component * scale;
-        obj_spawn_0367e4(obj, 1);
+        obj_spawn_wangtang_shot_impact(obj, 1);
         obj[0x2D9] = 2;
         *(short *)(obj + 0xEC) = 60;
         *(short *)(obj + 0xEE) = 0;
@@ -79,7 +79,7 @@ void fx_update_15(char *obj)
             *(short *)(obj + 0xEE) = *(short *)(obj + 0xEE) + 1;
             tick = *(short *)(obj + 0xEE);
             if (tick % 3 == 0)
-                fx_spawn_03743c(obj, 0);
+                fx_spawn_wangtang_shot_trail(obj, 0);
         }
         return;
     case 2:

@@ -127,24 +127,24 @@ struct oFDC_uint { char p[0xFDC]; unsigned int v; };
 struct oFE0_int { char p[0xFE0]; int v; };
 struct oFE0_uint { char p[0xFE0]; unsigned int v; };
 struct oFE4_uint { char p[0xFE4]; unsigned int v; };
-int FUN_0c0e3510(void);
-int FUN_0c0eae20(int, int);
-int FUN_0c0eaef0(int, int);
-int FUN_0c0eb0c0(int, int, int);
-int FUN_0c0f619a(void);
-int FUN_0c0fad80(int);
-int FUN_0c0fae08(void);
-int FUN_0c0faee0(void);
-int FUN_0c1092e0(int, int);
-int FUN_0c10aa20(void);
-int FUN_0c10aa80(int);
-int FUN_0c10aad4(int, int, int);
-int FUN_0c10ab20(int, int, int);
-int FUN_0c10ab3c(int, int, int);
-int FUN_0c10ab6c(int, int, int);
-int FUN_0c10bc80(int, int, int);
-int FUN_0c10c0e0(Stk29);
-int FUN_0c112f1e(int);
+int nl_projection_commit_matrix(void);
+int nl_palette_find_free_blocks(int, int);
+int nl_palette_mark_blocks_used(int, int);
+int nl_palette_store_entries(int, int, int);
+int kmiInitRenderer(void);
+int kmiAddSysConfigFlag(int);
+int kmiGetSysConfigFlag(void);
+int kmiInitCallback(void);
+int kmiFBalloc(int, int);
+int kmytex_FBAllocEntry(void);
+int kmytex_FBFreeEntry(int);
+int kmytex_FBEnQueueTop(int, int, int);
+int kmytex_FBEnQueueEntry(int, int, int);
+int kmytex_FBDeQueueEntry(int, int, int);
+int kmi_fb_move_block_data(int, int, int);
+int kmiGetProfileInt(int, int, int);
+int kmi_display_frame_setup_store(Stk29);
+int mpdrv_v2p(int);
 int gfx_set_frame_buffer_size(int, int, int);
 int kdDevGetStorageInfo(int, int);
 int kdGetDevice(int);
@@ -171,26 +171,26 @@ int nl_sprite_record_build(int, int);
 int nl_texture_slot_alloc(void);
 int nl_texture_slot_finish(int, int, int);
 int nl_texture_slot_load(int, int, int);
-int thunk_FUN_0c10e184(int, int);
-int thunk_FUN_0c111b54(int);
-int thunk_FUN_0c111b6e(int);
-int thunk_FUN_0c111b7e(int);
-extern int thunk_FUN_0c1155a8();
-int FUN_0c10c280(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c108b64(void);
+int thunk_kmiWriteRegister(int, int);
+int thunk_mpdrv_stat(int);
+int thunk_mpdrv_ischanged(int);
+int thunk_mpdrv_recognize(int);
+extern int thunk_buFbrSleepVFiber();
+int kmiFBControl(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmiInitializeDriver(void);
 int nl_sprite_texture_bind(int a4, int a5, int a6);
-int FUN_0c10acec(int a4, int a5, int a6);
+int kmi_fb_compact_bank(int a4, int a5, int a6);
 int nlPerspective(int a4, float f4, float f5, float f6);
-int FUN_0c10c760(Stk63 s);
+int kmiDACControl(Stk63 s);
 int mpdrv_setcmd(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c111cb8(void);
-int FUN_0c11142c(int a4, int a5, int a6, int a7);
+int mpdrv_init_globals(void);
+int mpdrv_init_ex(int a4, int a5, int a6, int a7);
 int mpdrv_setcmd_force(int a4, int a5, int a6, int a7, int a8, int a9);
 int vmsio_get_media_info(int a4, int a5, int a6, int a7);
 int snd_driver_upload(int a4, int a5);
-int FUN_0c0f7b60(int a4, int a5, int a6, int a7, int a8);
+int kmCreateFrameBufferSurface(int a4, int a5, int a6, int a7, int a8);
 
-int FUN_0c10c280(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmiFBControl(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[66];
     register int t68;
@@ -312,7 +312,7 @@ int FUN_0c10c280(int a4, int a5, int a6, int a7, int a8, int a9)
     v0_2 = v0_1;
     v0_3 = ((int)stk + 0);
     for (;;) { t68 = *(int *)v0_2; v0_2 = (v0_2 + 4); if ((unsigned int)((v0_1 + 116)) < (unsigned int)v0_2) break; *(unsigned int *)v0_3 = t68; v0_3 = (v0_3 + 4); }
-    FUN_0c10c0e0(*(Stk29 *)((int)stk + 0));
+    kmi_display_frame_setup_store(*(Stk29 *)((int)stk + 0));
     (((struct o18_uint *)0xC816FE4)->v) = v0_0;
     (((struct o14_uint *)0xC816FE4)->v) = v0_0;
     return v0_0;
@@ -459,7 +459,7 @@ int FUN_0c10c280(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C10C344;
 }
 
-int FUN_0c108b64(void)
+int kmiInitializeDriver(void)
 {
     register int t0;
     register int t1;
@@ -484,10 +484,10 @@ int FUN_0c108b64(void)
     (((struct o3C_uint *)0xC816FC0)->v) = 0x0;
     (((struct o0_uint *)0xC817010)->v) = 0x0;
     (((struct o4_uint *)0xC817010)->v) = 0x0;
-    FUN_0c0faee0();
+    kmiInitCallback();
     (((struct o0_uint *)0xC8171C8)->v) = 0x0;
     (((struct o4_uint *)0xC8171C8)->v) = 0x0;
-    (((struct o24_uint *)0xC817180)->v) = ((FUN_0c10bc80(0xC15B530, 0xC15B538, 0x1)) - 1);
+    (((struct o24_uint *)0xC817180)->v) = ((kmiGetProfileInt(0xC15B530, 0xC15B538, 0x1)) - 1);
     (((struct o20_uint *)0xC817180)->v) = ((((struct o24_int *)0xC817180)->v));
     (((struct o14_uint *)0xC816FC0)->v) = 0x10000;
     (((struct o18_uint *)0xC816FC0)->v) = 0x800000;
@@ -498,10 +498,10 @@ int FUN_0c108b64(void)
     (((struct o1C_uint *)0xC817180)->v) = 0x3;
     *(unsigned int *)0xC817260 = 0x1;
     kmiInitializeBackGroundPlane();
-    t0 = FUN_0c10bc80(0xC15B530, 0xC15B544, 0x6000);
-    t1 = FUN_0c10bc80(0xC15B530, 0xC15B550, 0x7A000);
-    t2 = FUN_0c10bc80(0xC15B530, 0xC15B55C, 0x180000);
-    t3 = FUN_0c10bc80(0xC15B530, 0xC15B56C, 0x180000);
+    t0 = kmiGetProfileInt(0xC15B530, 0xC15B544, 0x6000);
+    t1 = kmiGetProfileInt(0xC15B530, 0xC15B550, 0x7A000);
+    t2 = kmiGetProfileInt(0xC15B530, 0xC15B55C, 0x180000);
+    t3 = kmiGetProfileInt(0xC15B530, 0xC15B56C, 0x180000);
     (((struct o0_uint *)0xC817054)->v) = (((((unsigned int)((unsigned int)((unsigned int)t2 >> 8) >> 2) >> 1) << 8) << 2) << 1);
     (((struct o4_uint *)0xC817054)->v) = (((((unsigned int)((unsigned int)((unsigned int)t3 >> 8) >> 2) >> 1) << 8) << 2) << 1);
     t3 = 0x0;
@@ -541,19 +541,19 @@ int FUN_0c108b64(void)
     (((struct oC_uint *)0xC8173D8)->v) = 0x0;
     (((struct o14_uint *)0xC8173D8)->v) = 0x0;
     (((struct o10_uint *)0xC8173D8)->v) = 0x1;
-    (((struct o20_uint *)0xC8173D8)->v) = (FUN_0c10bc80(0xC15B57C, 0xC15B58C, 0xACC00000));
-    (((struct o24_uint *)0xC8173D8)->v) = (FUN_0c10bc80(0xC15B57C, 0xC15B598, 0x400000));
-    (((struct o14_uint *)0xC817010)->v) = (FUN_0c10bc80(0xC15B530, 0xC15B5A4, 0x0));
-    (((struct o1C_uint *)0xC8171C8)->v) = (FUN_0c10bc80(0xC15B530, 0xC15B5B4, 0xA));
-    (((struct o20_uint *)0xC8171C8)->v) = (FUN_0c10bc80(0xC15B530, 0xC15B5C4, 0xA));
-    (((struct o24_uint *)0xC8171C8)->v) = (FUN_0c10bc80(0xC15B530, 0xC15B5D4, 0xA));
+    (((struct o20_uint *)0xC8173D8)->v) = (kmiGetProfileInt(0xC15B57C, 0xC15B58C, 0xACC00000));
+    (((struct o24_uint *)0xC8173D8)->v) = (kmiGetProfileInt(0xC15B57C, 0xC15B598, 0x400000));
+    (((struct o14_uint *)0xC817010)->v) = (kmiGetProfileInt(0xC15B530, 0xC15B5A4, 0x0));
+    (((struct o1C_uint *)0xC8171C8)->v) = (kmiGetProfileInt(0xC15B530, 0xC15B5B4, 0xA));
+    (((struct o20_uint *)0xC8171C8)->v) = (kmiGetProfileInt(0xC15B530, 0xC15B5C4, 0xA));
+    (((struct o24_uint *)0xC8171C8)->v) = (kmiGetProfileInt(0xC15B530, 0xC15B5D4, 0xA));
     (((struct o14_uint *)0xC817180)->v) = 0x0;
     (((struct o18_uint *)0xC817180)->v) = 0x1;
     (((struct o18_uint *)0xC817010)->v) = 0xF;
     (((struct o18_uint *)0xC817010)->v) = (((((struct o18_int *)0xC817010)->v)) | 0x0);
     (((struct o10_uint *)0xC8171C8)->v) = 0x0;
     (((struct o14_uint *)0xC8171C8)->v) = 0x0;
-    return (FUN_0c0f619a());
+    return (kmiInitRenderer());
 }
 
 int nl_sprite_texture_bind(int a4, int a5, int a6)
@@ -661,19 +661,19 @@ int nl_sprite_texture_bind(int a4, int a5, int a6)
     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x4)) = 0x1;
     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x6)) = (*(short *)(((int)stk + 24)));
     *(unsigned int *)(((int)stk + 0)) = (*(int *)(((*(int *)(((int)stk + 8))) + 0x8)));
-    v0_0 = FUN_0c0eae20((*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (*(int *)(((int)stk + 0))));
+    v0_0 = nl_palette_find_free_blocks((*(short *)(((*(int *)(((int)stk + 8))) + 0x2))), (*(int *)(((int)stk + 0))));
     *(unsigned int *)(((int)stk + 4)) = v0_0;
     if (((int)v0_0 < 0)) goto L_C0E38B0;
     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x0)) = (*(int *)(((int)stk + 4)));
-    FUN_0c0eaef0((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 0))));
-    FUN_0c0eb0c0((((*(int *)(((int)stk + 4))) << 2) << 2), (*(int *)(((*(int *)(((int)stk + 8))) + 0x4))), (*(int *)(((int)stk + 0))));
+    nl_palette_mark_blocks_used((*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 0))));
+    nl_palette_store_entries((((*(int *)(((int)stk + 4))) << 2) << 2), (*(int *)(((*(int *)(((int)stk + 8))) + 0x4))), (*(int *)(((int)stk + 0))));
     goto L_C0E38B4;
     L_C0E38B0:;
     *(unsigned int *)(((int)stk + 4)) = 0x0;
     goto L_C0E38B4;
 }
 
-int FUN_0c10acec(int a4, int a5, int a6)
+int kmi_fb_compact_bank(int a4, int a5, int a6)
 {
 
     register int R1;
@@ -780,7 +780,7 @@ int FUN_0c10acec(int a4, int a5, int a6)
     L_C10AD84:;
     v0_4 = ((int)((int)(*(int *)((v0_0 + 0xC))) % (int)0x20)) == 0;
     if (v0_4) goto L_C10ADF6;
-    v0_4 = FUN_0c10aa20();
+    v0_4 = kmytex_FBAllocEntry();
     v0_6 = (v0_4);
     if ((v0_4 != 0)) goto L_C10ADC0;
     v0_7 = (0x3);
@@ -795,9 +795,9 @@ int FUN_0c10acec(int a4, int a5, int a6)
     v0_7 = *(int *)((v0_0 + 0x4));
     v0_4 = (v0_7);
     if ((v0_7 != 0)) goto L_C10ADF0;
-    FUN_0c10aad4(R8, v0_2, v0_6);
+    kmytex_FBEnQueueTop(R8, v0_2, v0_6);
     L_C10ADF6:;
-    FUN_0c10ab6c((*(int *)((v0_0 + 0xC))), (*(int *)((v0_1 + 0xC))), (*(int *)((v0_1 + 0x10))));
+    kmi_fb_move_block_data((*(int *)((v0_0 + 0xC))), (*(int *)((v0_1 + 0xC))), (*(int *)((v0_1 + 0x10))));
     v0_6 = *(int *)((v0_1 + 0xC));
     v0_4 = *(int *)((v0_0 + 0xC));
     *(unsigned int *)((v0_1 + 0xC)) = v0_4;
@@ -814,8 +814,8 @@ int FUN_0c10acec(int a4, int a5, int a6)
     v0_4 = ((*(int *)((v0_0 + 0xC))) + (*(int *)((v0_0 + 0x10)))) != (*(int *)((v0_6 + 0xC)));
     if (v0_4) goto L_C10AEEC;
     *(unsigned int *)((v0_0 + 0x10)) = ((*(int *)((v0_0 + 0x10))) + (*(int *)((v0_6 + 0x10))));
-    FUN_0c10ab3c(R8, v0_2, v0_6);
-    v0_4 = FUN_0c10aa80(v0_6);
+    kmytex_FBDeQueueEntry(R8, v0_2, v0_6);
+    v0_4 = kmytex_FBFreeEntry(v0_6);
     v0_7 = (v0_4);
     goto L_C10AEEC;
     L_C10AE1E:;
@@ -865,7 +865,7 @@ int FUN_0c10acec(int a4, int a5, int a6)
     if (v0_7) goto L_C10AE30;
     goto L_C10AEC6;
     L_C10ADF0:;
-    FUN_0c10ab20(v0_2, v0_6, v0_4);
+    kmytex_FBEnQueueEntry(v0_2, v0_6, v0_4);
     goto L_C10ADF6;
 }
 
@@ -989,10 +989,10 @@ int nlPerspective(int a4, float f4, float f5, float f6)
     (((struct o1C_float *)0xC7FCC8C)->v) = f6;
     (((struct o14_float *)0xC7FCC8C)->v) = (1.0f / f5);
     nlMultiMatrix((((int)stk + 0) + 0x18));
-    return (FUN_0c0e3510());
+    return (nl_projection_commit_matrix());
 }
 
-int FUN_0c10c760(Stk63 s)
+int kmiDACControl(Stk63 s)
 {
     int stk[72];
     register int t46;
@@ -1089,22 +1089,22 @@ int FUN_0c10c760(Stk63 s)
             }
         }
     }
-    thunk_FUN_0c10e184(0xE8, (((((struct o24_int *)0xC817298)->v)) | 0x8));
+    thunk_kmiWriteRegister(0xE8, (((((struct o24_int *)0xC817298)->v)) | 0x8));
     t60 = 0x0;
     if ((((((struct o18_int *)0xC816FC8)->v)) & 1) != 0) {
         t60 = 0x800000;
     }
-    thunk_FUN_0c10e184(0x44, t60);
-    thunk_FUN_0c10e184(0x5C, 0x0);
-    thunk_FUN_0c10e184(0xD0, ((((struct o0_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xD8, ((((struct o10_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xCC, ((((struct o8_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xD4, ((((struct oC_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xDC, ((((struct o14_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xE0, ((((struct o18_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xEC, ((((struct o28_int *)0xC817298)->v)));
-    thunk_FUN_0c10e184(0xF0, ((((struct o2C_int *)0xC817298)->v)));
-    return (thunk_FUN_0c10e184(0xC8, ((((struct o4_int *)0xC817298)->v))));
+    thunk_kmiWriteRegister(0x44, t60);
+    thunk_kmiWriteRegister(0x5C, 0x0);
+    thunk_kmiWriteRegister(0xD0, ((((struct o0_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xD8, ((((struct o10_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xCC, ((((struct o8_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xD4, ((((struct oC_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xDC, ((((struct o14_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xE0, ((((struct o18_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xEC, ((((struct o28_int *)0xC817298)->v)));
+    thunk_kmiWriteRegister(0xF0, ((((struct o2C_int *)0xC817298)->v)));
+    return (thunk_kmiWriteRegister(0xC8, ((((struct o4_int *)0xC817298)->v))));
 }
 
 int mpdrv_setcmd(int a4, int a5, int a6, int a7, int a8, int a9)
@@ -1174,7 +1174,7 @@ int mpdrv_setcmd(int a4, int a5, int a6, int a7, int a8, int a9)
         *(int *)((int)stk + 0) = (t24 + 0x4);
         t25 = *(int *)0xC843924;
         t26 = (((struct o10B4_int *)(t25))->v);
-        *(unsigned int *)(((t24 + 0x4) + 0x0)) = (FUN_0c112f1e((*(int *)(((a4 << 2) + ((t25 + 0xFE8) + (((((t26 << 1) + t26) << 2) << 2) << 1)))))));
+        *(unsigned int *)(((t24 + 0x4) + 0x0)) = (mpdrv_v2p((*(int *)(((a4 << 2) + ((t25 + 0xFE8) + (((((t26 << 1) + t26) << 2) << 2) << 1)))))));
         t32 = *(int *)(((int)stk + 28));
         *(unsigned int *)(((int)stk + 4)) = (unsigned char)(*(signed char *)(((int)stk + 8)));
         t33 = *(signed char *)(((int)stk + 20));
@@ -1269,7 +1269,7 @@ int mpdrv_setcmd(int a4, int a5, int a6, int a7, int a8, int a9)
     return t117;
 }
 
-int FUN_0c111cb8(void)
+int mpdrv_init_globals(void)
 {
     int stk[2];
     register int t2;
@@ -1404,7 +1404,7 @@ int FUN_0c111cb8(void)
     return (mpdrv_init_memory());
 }
 
-int FUN_0c11142c(int a4, int a5, int a6, int a7)
+int mpdrv_init_ex(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     register int t4;
@@ -1462,7 +1462,7 @@ int FUN_0c11142c(int a4, int a5, int a6, int a7)
     (((struct oFC4_uint *)(t20))->v) = (((((struct oFC4_int *)(t20))->v)) | 0xA0000000);
     t22 = *(int *)0xC843924;
     (((struct oFC8_uint *)(t22))->v) = (((((struct oFC8_int *)(t22))->v)) | 0xA0000000);
-    FUN_0c111cb8();
+    mpdrv_init_globals();
     t25 = 0x0;
     for (;;) {
         *(unsigned int *)((((0xFE8 + (*(int *)0xC843924)) + t25) + 0x0)) = 0x0;
@@ -1618,7 +1618,7 @@ int mpdrv_setcmd_force(int a4, int a5, int a6, int a7, int a8, int a9)
     *(int *)((int)stk + 0) = (t21 + 0x4);
     t22 = *(int *)0xC843924;
     t23 = (((struct o10B4_int *)(t22))->v);
-    *(unsigned int *)(((t21 + 0x4) + 0x0)) = (FUN_0c112f1e((*(int *)((((*(int *)(((int)stk + 4))) << 2) + ((t22 + 0xFE8) + (((((t23 << 1) + t23) << 2) << 2) << 1)))))));
+    *(unsigned int *)(((t21 + 0x4) + 0x0)) = (mpdrv_v2p((*(int *)((((*(int *)(((int)stk + 4))) << 2) + ((t22 + 0xFE8) + (((((t23 << 1) + t23) << 2) << 2) << 1)))))));
     t30 = *(int *)(((int)stk + 8));
     *(unsigned int *)(((int)stk + 8)) = (unsigned char)(*(signed char *)(((int)stk + 20)));
     *(unsigned int *)(((int)stk + 4)) = (unsigned char)(*(signed char *)(((int)stk + 16)));
@@ -1727,34 +1727,34 @@ int vmsio_get_media_info(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 0)) = (kdGetDevice(t0));
     t2 = kdGetDeviceInfo(t0);
     if ((*(signed char *)(((*(int *)(((int)stk + 0))) + 0x0))) == 0) {
-        t6 = ((int (*)(int))(thunk_FUN_0c1155a8))(t2);
+        t6 = ((int (*)(int))(thunk_buFbrSleepVFiber))(t2);
         t67 = 0xFFFFFF01;
     } else {
         if (((*(int *)((t2 + 0x0))) & 2) == 0) {
-            t8 = ((int (*)(int))(thunk_FUN_0c1155a8))(t2);
+            t8 = ((int (*)(int))(thunk_buFbrSleepVFiber))(t2);
             t63 = 0xFFFFFF01;
         } else {
-            thunk_FUN_0c111b7e(t0);
+            thunk_mpdrv_recognize(t0);
             for (;;) {
                 for (;;) {
                     kdGetDevice(t0);
                     t11 = kdSetGetMediaInfo();
                     if ((int)t11 < 0) {
-                        t12 = ((int (*)(void))(thunk_FUN_0c1155a8))();
+                        t12 = ((int (*)(void))(thunk_buFbrSleepVFiber))();
                         continue;
                     }
                     break;
                 }
                 for (;;) {
-                    t13 = thunk_FUN_0c111b54(t0);
+                    t13 = thunk_mpdrv_stat(t0);
                     if (t13 == 0) {
-                        t14 = ((int (*)(void))(thunk_FUN_0c1155a8))();
+                        t14 = ((int (*)(void))(thunk_buFbrSleepVFiber))();
                         continue;
                     }
                     break;
                 }
                 t15 = kdGetDevice(t0);
-                t16 = thunk_FUN_0c111b6e(t0);
+                t16 = thunk_mpdrv_ischanged(t0);
                 if (t16 != 0) {
                     break;
                 }
@@ -1789,10 +1789,10 @@ int vmsio_get_media_info(int a4, int a5, int a6, int a7)
                     (((struct o48_uint *)(a5))->v) = ((int)((int)0x200 / (int)(unsigned short)(*(short *)(((int)stk + 8)))));
                     return 0x0;
                 }
-                t61 = ((int (*)(void))(thunk_FUN_0c1155a8))();
+                t61 = ((int (*)(void))(thunk_buFbrSleepVFiber))();
                 return 0xFFFFFF01;
             }
-            t62 = ((int (*)(void))(thunk_FUN_0c1155a8))();
+            t62 = ((int (*)(void))(thunk_buFbrSleepVFiber))();
             t63 = 0xFFFFFF30;
         }
         t67 = t63;
@@ -1882,7 +1882,7 @@ int snd_driver_upload(int a4, int a5)
     goto L_C0E55A2;
 }
 
-int FUN_0c0f7b60(int a4, int a5, int a6, int a7, int a8)
+int kmCreateFrameBufferSurface(int a4, int a5, int a6, int a7, int a8)
 {
     int stk[647];
     register int t24;
@@ -1910,9 +1910,9 @@ int FUN_0c0f7b60(int a4, int a5, int a6, int a7, int a8)
     if (((((struct o3C_int *)0xC803D90)->v)) != 0) {
         gfx_set_frame_buffer_size(0xFF, a7, (*(int *)(((int)stk + 0))));
     }
-    t24 = FUN_0c0fae08();
+    t24 = kmiGetSysConfigFlag();
     if (t24 == 0x80000000) {
-        t26 = FUN_0c1092e0((*(int *)0xC803DD8), a4);
+        t26 = kmiFBalloc((*(int *)0xC803DD8), a4);
         t64 = t26;
         if (t26 == 0) {
             *(unsigned int *)((a4 + 0x0)) = 0x1;
@@ -1953,7 +1953,7 @@ int FUN_0c0f7b60(int a4, int a5, int a6, int a7, int a8)
         }
         t77 = t64;
     } else {
-        FUN_0c0fad80(0x200);
+        kmiAddSysConfigFlag(0x200);
         t77 = 0x0;
     }
     return t77;

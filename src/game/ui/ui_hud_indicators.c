@@ -2,10 +2,11 @@
    When a player wins a round a new mark appears at the gauge, waits, flies to its place in the row and bounces into size. */
 #include "game/ui/ui.h"
 
-#define WIN_ICON_KINDS ((int *)0x0C1493C4)        /* 5 kinds of round win, in icon order */
-#define WIN_ICON_DELAY ((short *)0x0C1493D8)      /* frames before the new mark shows, by icon */
-#define WIN_MARK_BOUNCE ((float *)0x0C1493E4)     /* scale steps of the landing bounce (12) */
-#define WIN_ROUND_KIND(i, n) (*(signed char *)(g_player_win_records + (unsigned char)((i) * 120) + 80 + (n)))
+#define WIN_ICON_KINDS ((int *)0x0C1493C4) /* 5 kinds of round win, in icon order */
+#define WIN_ICON_DELAY ((short *)0x0C1493D8) /* frames before the new mark shows, by icon */
+#define WIN_MARK_BOUNCE ((float *)0x0C1493E4) /* scale steps of the landing bounce (12) */
+#define WIN_ROUND_KIND(i, n) \
+    (*(signed char *)(g_player_win_records + (unsigned char)((i)*120) + 80 + (n)))
 
 void ui_update_hud_indicators(void)
 {
@@ -36,7 +37,7 @@ void ui_update_hud_indicators(void)
         w = &g_hud_state.wins[i];
         if (w->active != 0) {
             switch (w->step) {
-            case 0:                 /* the new mark at the gauge */
+            case 0: /* the new mark at the gauge */
                 w->step++;
                 w->scale = 10.0f;
                 w->y = 120.0f;
@@ -53,7 +54,7 @@ void ui_update_hud_indicators(void)
                 w->dx = val / 20.0f;
                 w->dy = (-w->y + 120.0f) / 20.0f;
                 break;
-            case 1:                 /* hidden for its delay */
+            case 1: /* hidden for its delay */
                 if (GAME_PAUSED == 0) {
                     w->timer--;
                     if (w->timer == 0) {
@@ -72,7 +73,7 @@ void ui_update_hud_indicators(void)
                     }
                 }
                 break;
-            case 3:                 /* flying to its place, shrinking */
+            case 3: /* flying to its place, shrinking */
                 if (GAME_PAUSED == 0) {
                     w->x = w->x + w->dx;
                     w->scale = w->scale - 0.449999988f;
@@ -83,7 +84,7 @@ void ui_update_hud_indicators(void)
                     }
                 }
                 break;
-            case 4:                 /* the bounce */
+            case 4: /* the bounce */
                 if (GAME_PAUSED == 0) {
                     n = w->timer;
                     w->scale = w->scale + WIN_MARK_BOUNCE[12 - n];
@@ -150,10 +151,14 @@ void ui_draw_hud_cell_pair(void)
     cell.rot = 0;
     cell.alpha = g_hud_state.layout[4];
     cell.layer = 5;
-    ui_sprite_queue_add(&cell, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[0].chara * 12)), 0, 0, 0, 0);
+    ui_sprite_queue_add(
+        &cell, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[0].chara * 12)), 0,
+        0, 0, 0);
     /* the right-hand face: x 544, its own alpha. (The first call's two argument words are still pushed when the original writes
        these, so its stores at +12 and +52 from the stack pointer land on the struct's x (+4) and alpha (+44).) */
     cell.x = 544.0f;
     cell.alpha = g_hud_state.layout[5];
-    ui_sprite_queue_add(&cell, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[1].chara * 12)), 0, 0, 1, 0);
+    ui_sprite_queue_add(
+        &cell, (int *)((char *)g_res_cockpit_faces + (unsigned char)(g_players[1].chara * 12)), 0,
+        0, 1, 0);
 }

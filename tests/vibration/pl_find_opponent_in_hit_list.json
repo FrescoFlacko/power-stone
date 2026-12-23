@@ -305,6 +305,16 @@
    "regs": {
     "r4": "0C800000"
    }
+  },
+  {
+   "about": "directed: 5 new instructions from 0C09C8FE",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA0011C": "94b37e0c",
+    "0CA00144": "01"
+   }
   }
  ],
  "holdout": [

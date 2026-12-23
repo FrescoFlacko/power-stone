@@ -2,10 +2,10 @@
 /* same module (0c0eb400-0c0eb5a4) */
 
 extern int *g_tbl6b74;
-void FUN_0c0ed92c(void);
-void FUN_0c0ed970(void);
-void FUN_0c0ed750(void);
-void FUN_0c0ed8b0(void);
+void syG2DmaSuspendAll(void);
+void syG2FifoWaitEmpty(void);
+void syG2AicaFifoWaitEmpty(void);
+void syG2DmaResumeAll(void);
 
 int get_sr(void);
 void set_sr(int v);
@@ -36,15 +36,15 @@ int sys_strided_copy_blocks(char *a, char *b, int mode, int n, int s1, int s2)
         save = (get_sr() >> 4) & 15;
         set_sr((get_sr() & ~0xF0) | 0xF0);
     }
-    FUN_0c0ed92c();
-    FUN_0c0ed970();
+    syG2DmaSuspendAll();
+    syG2FifoWaitEmpty();
     if (mode == 1) {
         s = a;
         d = b;
         for (i = 0; i < n; i++) {
             if ((i & 7) == 0) {
-                FUN_0c0ed970();
-                FUN_0c0ed750();
+                syG2FifoWaitEmpty();
+                syG2AicaFifoWaitEmpty();
             }
             *d = *s;
             s += sa;
@@ -55,8 +55,8 @@ int sys_strided_copy_blocks(char *a, char *b, int mode, int n, int s1, int s2)
         d = b;
         for (i = 0; i < n; i++) {
             if ((i & 7) == 0) {
-                FUN_0c0ed970();
-                FUN_0c0ed750();
+                syG2FifoWaitEmpty();
+                syG2AicaFifoWaitEmpty();
             }
             *(short *)d = *(short *)s;
             s += sa * 2;
@@ -67,15 +67,15 @@ int sys_strided_copy_blocks(char *a, char *b, int mode, int n, int s1, int s2)
         d = b;
         for (i = 0; i < n; i++) {
             if ((i & 7) == 0) {
-                FUN_0c0ed970();
-                FUN_0c0ed750();
+                syG2FifoWaitEmpty();
+                syG2AicaFifoWaitEmpty();
             }
             *(int *)d = *(int *)s;
             s += sa * 4;
             d += da * 4;
         }
     }
-    FUN_0c0ed8b0();
+    syG2DmaResumeAll();
     if (*(int *)((char *)g_tbl6b74 + 212) == 1)
         set_sr((get_sr() & ~0xF0) | ((save & 15) << 4));
     return 0;

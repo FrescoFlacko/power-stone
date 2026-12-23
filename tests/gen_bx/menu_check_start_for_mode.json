@@ -593,6 +593,12 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0A5012",
+   "poke": {
+    "0C7F3071": "01"
+   }
   }
  ],
  "holdout": [

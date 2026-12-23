@@ -54,17 +54,17 @@ struct oF0_short { char p[0xF0]; short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c0496f0(int, int, int, int, int, int, int, int, int);
-int FUN_0c0555c4(void);
-int FUN_0c09bc3a(int, int);
-int FUN_0c0f6128(int);
-int FUN_0c0f9872(int);
-int FUN_0c0fbfa2(int, int, int, int);
+int fx_spawn_on_player_model_part(int, int, int, int, int, int, int, int, int);
+int game_is_battle_active(void);
+int pl_set_hand_face_by_char(int, int);
+int kmi_set_texture_render_format(int);
+int kmiFlipVertexBuffer(int);
+int kmSetPixelClipping(int, int, int, int);
 int fx_burst_create(int, int);
 extern int fx_homing_shell_create();
-int fx_spawn_03dca8(int);
-int fx_spawn_03e354(int, int);
-int fx_spawn_03ef18(int, int);
+int fx_spawn_valgas_muzzle_flash(int);
+int fx_spawn_valgas_ground_flash(int, int);
+int fx_spawn_valgas_impact_ring(int, int);
 int fx_spawn_35(int, int);
 int fx_spawn_eight_point_effect(int, int);
 int fx_spawn_trail_chain(int, int);
@@ -87,12 +87,12 @@ int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int snd_play_char_voice(int, int);
 int pl_valgas_attack_type2(int a4);
-int FUN_0c0f7698(int a4);
+int kmRenderTextureDirect(int a4);
 int pl_valgas_attack_type3(int a4, int a5, int a6, int a7);
 int pl_valgas_attack_type4(int a4);
 int pl_valgas_attack_type6(int a4);
 int pl_valgas_attack_type1(int a4);
-int FUN_0c0b3bd0(int a4);
+int stage_gimmick_28_update_child(int a4);
 
 int pl_valgas_attack_type2(int a4)
 {
@@ -153,7 +153,7 @@ int pl_valgas_attack_type2(int a4)
                             }
                             *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
                             pl_start_motion(a4, 0x0, 0x9);
-                            FUN_0c09bc3a(a4, 0xC1505AE);
+                            pl_set_hand_face_by_char(a4, 0xC1505AE);
                             return fx_spawn_eight_point_effect((*(signed char *)((a4 + 0x3))), (a4 + 0x20));
                         }
                         if (((((struct oF0_short *)(a4))->v)) != 0) {
@@ -174,7 +174,7 @@ int pl_valgas_attack_type2(int a4)
                             *(int *)((int)stk + 0) = 0x2;
                             t20 = *(signed char *)((a4 + 0x3));
                             (((struct o14_uchar *)(((int)stk + 0)))->v) = t20;
-                            FUN_0c0496f0((*(signed char *)(((int)stk + 20))), 0x0, 0xE, ((signed char)((((t20 << 1) + t20) << 2) << 1) + 0xC6002D0), 0x2, 0x1E, 0x72, 0xC150560, 0xC15056C);
+                            fx_spawn_on_player_model_part((*(signed char *)(((int)stk + 20))), 0x0, 0xE, ((signed char)((((t20 << 1) + t20) << 2) << 1) + 0xC6002D0), 0x2, 0x1E, 0x72, 0xC150560, 0xC15056C);
                         }
                         t30 = (((struct o719E_short *)(a4))->v);
                         if ((unsigned short)t30 != 7) {
@@ -288,7 +288,7 @@ int pl_valgas_attack_type2(int a4)
                     (((struct oF0_ushort *)(a4))->v) = (int)(_builtin_fabsf(10.0f) / _builtin_fabsf(-0.399999976f));
                     (((struct o3C_float *)(a4))->v) = 10.0f;
                     (((struct o48_float *)(a4))->v) = -1.0f;
-                    return fx_spawn_03dca8(a4);
+                    return fx_spawn_valgas_muzzle_flash(a4);
                 }
                 t152 = 0x3C;
                 if (0.0f > ((((struct o3C_float *)(a4))->v))) {
@@ -308,7 +308,7 @@ int pl_valgas_attack_type2(int a4)
                 (((struct o71BC_uchar *)(a4))->v) = 0x2;
                 (((struct o3C_float *)(a4))->v) = 10.0f;
                 (((struct o48_float *)(a4))->v) = -1.0f;
-                fx_spawn_03dca8(a4);
+                fx_spawn_valgas_muzzle_flash(a4);
             }
             pl_step_motion(a4);
             pl_apply_velocity(a4);
@@ -364,7 +364,7 @@ int pl_valgas_attack_type2(int a4)
     return 0x0;
 }
 
-int FUN_0c0f7698(int a4)
+int kmRenderTextureDirect(int a4)
 {
     int stk[11];
 
@@ -382,11 +382,11 @@ int FUN_0c0f7698(int a4)
     register int v0_4;
     register int v0_5;
     v0_1 = a4;
-    v0_0 = FUN_0c0f6128(v0_1);
+    v0_0 = kmi_set_texture_render_format(v0_1);
     v0_1 = (v0_1);
     v0_2 = (v0_0);
     if ((v0_0 == 0)) goto L_C0F7700;
-    FUN_0c0f9872((*(int *)0xC346FF4));
+    kmiFlipVertexBuffer((*(int *)0xC346FF4));
     v0_4 = (v0_2);
     L_C0F78EC:;
     return v0_4;
@@ -440,7 +440,7 @@ int FUN_0c0f7698(int a4)
     if (((unsigned int)R6 <= (unsigned int)((((struct o0_int *)0xC817008)->v)))) goto L_C0F77C6;
     R6 = (((((struct o0_int *)0xC817008)->v)));
     L_C0F77C8:;
-    FUN_0c0fbfa2(R5, R5, R6, R7);
+    kmSetPixelClipping(R5, R5, R6, R7);
     *(unsigned int *)((v0_3 + 0xC)) = ((((struct o0_int *)0xC81726C)->v));
     *(unsigned int *)((v0_3 + 0x10)) = ((((struct o4_int *)0xC81726C)->v));
     (((struct o0_uint *)0xC81726C)->v) = (*(int *)(((int)stk + 12)));
@@ -568,8 +568,8 @@ int pl_valgas_attack_type3(int a4, int a5, int a6, int a7)
         (((struct oF0_ushort *)(a4))->v) = (((((struct oF0_short *)(a4))->v)) + 0x1);
     }
     (((struct oEE_ushort *)(a4))->v) = 0x0;
-    fx_spawn_03e354(a4, ((((struct oF0_short *)(a4))->v)));
-    return fx_spawn_03ef18(a4, ((((struct oF0_short *)(a4))->v)));
+    fx_spawn_valgas_ground_flash(a4, ((((struct oF0_short *)(a4))->v)));
+    return fx_spawn_valgas_impact_ring(a4, ((((struct oF0_short *)(a4))->v)));
 }
 
 int pl_valgas_attack_type4(int a4)
@@ -604,7 +604,7 @@ int pl_valgas_attack_type4(int a4)
             *(int *)((int)stk + 0) = 0x2;
             t8 = *(signed char *)((a4 + 0x3));
             (((struct o14_uchar *)(((int)stk + 0)))->v) = t8;
-            FUN_0c0496f0((*(signed char *)(((int)stk + 20))), 0x0, 0xE, ((signed char)((((t8 << 1) + t8) << 2) << 1) + 0xC6002D0), 0x2, 0x1A, 0x52, 0xC150560, 0xC15056C);
+            fx_spawn_on_player_model_part((*(signed char *)(((int)stk + 20))), 0x0, 0xE, ((signed char)((((t8 << 1) + t8) << 2) << 1) + 0xC6002D0), 0x2, 0x1A, 0x52, 0xC150560, 0xC15056C);
         }
         if (((((struct oEC_short *)(a4))->v)) == 23) {
             snd_play_char_voice(a4, 0x32);
@@ -704,7 +704,7 @@ int pl_valgas_attack_type6(int a4)
         t0 = (((struct oF2_short *)(a4))->v);
         (((struct oF2_ushort *)(a4))->v) = (t0 - 1);
         if ((short)(t0 - 1) != 0) {
-            t0 = FUN_0c0555c4();
+            t0 = game_is_battle_active();
             t1 = t0;
             if (t0 == 0) {
                 *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
@@ -809,11 +809,11 @@ int pl_valgas_attack_type1(int a4)
     (((struct oEC_ushort *)(a4))->v) = 0x12;
     (((struct oF0_ushort *)(a4))->v) = 0x0;
     (((struct oEE_ushort *)(a4))->v) = 0x0;
-    fx_spawn_03e354(a4, 0x0);
-    return fx_spawn_03ef18(a4, 0x0);
+    fx_spawn_valgas_ground_flash(a4, 0x0);
+    return fx_spawn_valgas_impact_ring(a4, 0x0);
 }
 
-int FUN_0c0b3bd0(int a4)
+int stage_gimmick_28_update_child(int a4)
 {
     int t0;
     register int t1;

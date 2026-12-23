@@ -1,39 +1,83 @@
 /* attract/demo screen objects (bank SYUKYAKU/DEMO COMN) (0c02a1f4-0c02afc4) */
 
-struct o0_float { float v; };
-struct o10_float { char p[0x10]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o0_float {
+    float v;
+};
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int _modlu(void);
-extern void FUN_0c02a5e4(void);
-extern void FUN_0c02a6c4(void);
-extern void FUN_0c02aa9c(int);
+extern void demo_spawn_flash_lines(void);
+extern void demo_spawn_flash_sprite(void);
+extern void demo_set_background_grey(int);
 extern void demo_spawn_jitter_sparkle(int, int);
-extern void FUN_0c0a3f50(int);
+extern void snd_play_attract_demo_se(int);
 extern void bgm_play_open(void);
 extern void bgm_play_demo_m(void);
 extern void bgm_play_demo_w(void);
 extern void bgm_play_demo_e(void);
-extern void FUN_0c028f48(void *);
+extern void demo_spawn_text(void *);
 extern void demo_spawn_keyframe_mover(int, int, float);
-extern void fx_spawn_0574d2(int);
+extern void fx_spawn_banner_char_name(int);
 extern void demo_spawn_effect_actors(int, int);
-extern void FUN_0c029abc(int, int);
-extern void FUN_0c029ec4(void);
+extern void demo_spawn_speed_lines(int, int);
+extern void demo_spawn_falling_debris(void);
 extern void ui_fade_start(int, int, int, int);
 extern float math_rand_float(void);
 #define STATE_BLOCK ((char *)0xC7F2EE0)
@@ -42,7 +86,7 @@ extern float math_rand_float(void);
 #define ENTRY_INT(o) (*(int *)(CUE_ENTRY + (o)))
 #define CUE_TABLE ((char *)0xC1484C8)
 
-int FUN_0c02a784(int a4)
+int demo_tick_falling_petal(int a4)
 {
     register int t0;
     register float u0;
@@ -83,7 +127,8 @@ int FUN_0c02a784(int a4)
         if (!(2.14748365e+09f > (u0 * 255.0f))) {
             u1 = (((u0 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
         }
-        (((struct oEC_ushort *)(a4))->v) = ((((int)((unsigned int)(int)u1 % (unsigned int)0x40)) << 8) << 2);
+        (((struct oEC_ushort *)(a4))->v) =
+            ((((int)((unsigned int)(int)u1 % (unsigned int)0x40)) << 8) << 2);
         u0 = math_rand_float();
         u1 = (u0 * 255.0f);
         if (!(2.14748365e+09f > (u0 * 255.0f))) {
@@ -105,7 +150,8 @@ int FUN_0c02a784(int a4)
         if ((int)t0 < 0) {
             u0 = ((float)t0 + 4.2949673e+09f);
         }
-        (((struct o54_float *)(a4))->v) = ((u0 / ((((struct o0_float *)0xC02AA2C)->v))) + ((((struct o4_float *)0xC02AA2C)->v)));
+        (((struct o54_float *)(a4))->v) =
+            ((u0 / ((((struct o0_float *)0xC02AA2C)->v))) + ((((struct o4_float *)0xC02AA2C)->v)));
         u0 = math_rand_float();
         u1 = (u0 * 255.0f);
         if (!(2.14748365e+09f > (u0 * 255.0f))) {
@@ -125,10 +171,12 @@ int FUN_0c02a784(int a4)
     (((struct o54_float *)(a4))->v) = u1;
     (((struct oEC_ushort *)(a4))->v) = (((((struct oEC_short *)(a4))->v)) + 0x38E);
     u0 = ((((struct o44_float *)(a4))->v));
-    u0 = u0 + ((((struct o48_float *)(a4))->v)) * (math_sin_angle16(((((struct oEC_short *)(a4))->v))));
+    u0 = u0 +
+         ((((struct o48_float *)(a4))->v)) * (math_sin_angle16(((((struct oEC_short *)(a4))->v))));
     (((struct o20_float *)(a4))->v) = u0;
     (((struct o4C_float *)(a4))->v) = (((((struct o4C_float *)(a4))->v)) - 0.5f);
-    (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o4C_float *)(a4))->v)));
+    (((struct o24_float *)(a4))->v) =
+        (((((struct o24_float *)(a4))->v)) + ((((struct o4C_float *)(a4))->v)));
     if (((((struct o1C_float *)0xC02AA2C)->v)) > ((((struct o24_float *)(a4))->v))) {
         return obj_destroy(a4);
     }
@@ -158,11 +206,11 @@ void demo_attract_main(void)
         SHORT_AT(22) = 0;
         SHORT_AT(20) = 0;
         SHORT_AT(18) = 0;
-        FUN_0c02aa9c(0);
+        demo_set_background_grey(0);
         /* fall through */
     case 1:
         if ((unsigned int)(math_rand_float() * 255.0f) % 5 == 0) {
-            FUN_0c02a5e4();
+            demo_spawn_flash_lines();
         }
         switch ((unsigned char)STATE_BLOCK[8]) {
         case 0:
@@ -170,7 +218,7 @@ void demo_attract_main(void)
             SHORT_AT(20) = 5;
             demo_spawn_jitter_sparkle(0, 0);
             STATE_BLOCK[8] = STATE_BLOCK[8] + 1;
-            FUN_0c0a3f50(4);
+            snd_play_attract_demo_se(4);
             /* fall through */
         case 1:
             SHORT_AT(18) = SHORT_AT(18) - 1;
@@ -185,12 +233,12 @@ void demo_attract_main(void)
             if (SHORT_AT(20) > 1) {
                 demo_spawn_jitter_sparkle(1, SHORT_AT(20) - 1);
                 demo_spawn_jitter_sparkle(2, 0);
-                FUN_0c0a3f50(6);
+                snd_play_attract_demo_se(6);
                 return;
             }
             if (SHORT_AT(20) == 1) {
-                FUN_0c0a3f50(5);
-                FUN_0c0a3f50(7);
+                snd_play_attract_demo_se(5);
+                snd_play_attract_demo_se(7);
                 return;
             }
             if (SHORT_AT(20) != 0) {
@@ -223,10 +271,10 @@ void demo_attract_main(void)
             return;
         }
     case 2:
-        FUN_0c02a5e4();
-        FUN_0c02a5e4();
-        FUN_0c02a5e4();
-        FUN_0c02a6c4();
+        demo_spawn_flash_lines();
+        demo_spawn_flash_lines();
+        demo_spawn_flash_lines();
+        demo_spawn_flash_sprite();
         SHORT_AT(18) = SHORT_AT(18) - 1;
         while (SHORT_AT(18) <= 0) {
             if (SHORT_AT(22) == 1) {
@@ -240,9 +288,12 @@ void demo_attract_main(void)
                 SHORT_AT(22) = 1;
                 SHORT_AT(18) = 0;
             } else {
-                FUN_0c028f48(CUE_TABLE + (short)(48 * SHORT_AT(20)));
-                SHORT_AT(18) = (int)((float)(SHORT_AT(24) + *(int *)(CUE_TABLE + (short)(48 * SHORT_AT(20)))) * time_scale);
-                SHORT_AT(24) = (int)((float)*(int *)(CUE_TABLE + (short)(48 * SHORT_AT(20))) - (float)SHORT_AT(18) / time_scale);
+                demo_spawn_text(CUE_TABLE + (short)(48 * SHORT_AT(20)));
+                SHORT_AT(18) =
+                    (int)((float)(SHORT_AT(24) + *(int *)(CUE_TABLE + (short)(48 * SHORT_AT(20)))) *
+                          time_scale);
+                SHORT_AT(24) = (int)((float)*(int *)(CUE_TABLE + (short)(48 * SHORT_AT(20))) -
+                                     (float)SHORT_AT(18) / time_scale);
                 SHORT_AT(20) = SHORT_AT(20) + 1;
             }
         }
@@ -262,26 +313,28 @@ void demo_attract_main(void)
                 case 0:
                     if (ENTRY_INT(4) == 2) {
                         if (mode_byte == 1) {
-                            demo_spawn_keyframe_mover(ENTRY_INT(12), ENTRY_INT(16), *(float *)(CUE_ENTRY + 20));
+                            demo_spawn_keyframe_mover(ENTRY_INT(12), ENTRY_INT(16),
+                                                      *(float *)(CUE_ENTRY + 20));
                         }
                     } else {
-                        demo_spawn_keyframe_mover(ENTRY_INT(12), ENTRY_INT(16), *(float *)(CUE_ENTRY + 20));
+                        demo_spawn_keyframe_mover(ENTRY_INT(12), ENTRY_INT(16),
+                                                  *(float *)(CUE_ENTRY + 20));
                     }
                     break;
                 case 1:
-                    FUN_0c02aa9c(ENTRY_INT(12));
+                    demo_set_background_grey(ENTRY_INT(12));
                     break;
                 case 2:
-                    fx_spawn_0574d2(*(signed char *)(0xC148DC8 + ENTRY_INT(12)));
+                    fx_spawn_banner_char_name(*(signed char *)(0xC148DC8 + ENTRY_INT(12)));
                     break;
                 case 3:
                     demo_spawn_effect_actors(ENTRY_INT(12), ENTRY_INT(16));
                     break;
                 case 4:
-                    FUN_0c029abc(ENTRY_INT(12), ENTRY_INT(16));
+                    demo_spawn_speed_lines(ENTRY_INT(12), ENTRY_INT(16));
                     break;
                 case 5:
-                    FUN_0c029ec4();
+                    demo_spawn_falling_debris();
                     break;
                 }
             }

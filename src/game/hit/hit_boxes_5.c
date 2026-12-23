@@ -1,15 +1,30 @@
 /* hit box data converters, per-frame object lists, hit edit draw (0c02380c-0c023bf4) */
 
-int FUN_0c023a52(int a4, int a5, int a6, int a7);
-struct o10_float { char p[0x10]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+int hit_side_box_cylinder(int a4, int a5, int a6, int a7);
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 float math_interval_overlap(float, float, float, float);
 float math_signed_sqrt(float);
-struct o14_float { char p[0x14]; float v; };
+struct o14_float {
+    char p[0x14];
+    float v;
+};
 
-int FUN_0c02380c(int a4, int a5)
+int hit_side_cylinder_cylinder(int a4, int a5)
 {
     register int t0;
     register float u0;
@@ -46,7 +61,7 @@ int FUN_0c02380c(int a4, int a5)
     return t0;
 }
 
-int FUN_0c0239b6(int a4, int a5)
+int hit_side_box_sphere(int a4, int a5)
 {
     int stk[3];
     register float u0;
@@ -95,7 +110,8 @@ int FUN_0c0239b6(int a4, int a5)
     }
     (((struct o4_float *)(((int)stk + 0)))->v) = ((u13 + u12) - u16);
     t28 = 0x8;
-    if (!(((u13 + u12) - u16) > (*(float *)((((int)stk + 0) + 0x0)))) && (u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(((u13 + u12) - u16) > u19))) {
+    if (!(((u13 + u12) - u16) > (*(float *)((((int)stk + 0) + 0x0)))) &&
+        (u19 = (((struct o8_float *)(((int)stk + 0)))->v), !(((u13 + u12) - u16) > u19))) {
         t28 = 0x2;
         if (((((struct o4_float *)(a5))->v)) > ((((struct o4_float *)(a4))->v))) {
             t28 = 0x3;
@@ -105,7 +121,7 @@ int FUN_0c0239b6(int a4, int a5)
 }
 
 
-int FUN_0c023b22(int a4, int a5)
+int hit_side_box_box(int a4, int a5)
 {
     int stk[3];
     register float u0;
@@ -157,14 +173,16 @@ int FUN_0c023b22(int a4, int a5)
     }
     (((struct o8_float *)(((int)stk + 0)))->v) = ((u12 + u13) - u16);
     u19 = *(float *)((((int)stk + 0) + 0x0));
-    if (!(u19 > ((((struct o4_float *)(((int)stk + 0)))->v))) && (u20 = (((struct o8_float *)(((int)stk + 0)))->v), !(u19 > u20))) {
+    if (!(u19 > ((((struct o4_float *)(((int)stk + 0)))->v))) &&
+        (u20 = (((struct o8_float *)(((int)stk + 0)))->v), !(u19 > u20))) {
         t76 = 0x7;
         if ((*(float *)((a5 + 0x0))) > (*(float *)((a4 + 0x0)))) {
             t76 = 0x5;
         }
     } else {
         u52 = (((struct o8_float *)(((int)stk + 0)))->v);
-        if (((*(float *)((((int)stk + 0) + 0x0))) > u52) && (u53 = (((struct o4_float *)(((int)stk + 0)))->v), u53 > u52)) {
+        if (((*(float *)((((int)stk + 0) + 0x0))) > u52) &&
+            (u53 = (((struct o4_float *)(((int)stk + 0)))->v), u53 > u52)) {
             t76 = 0x6;
             if (((((struct o8_float *)(a5))->v)) > ((((struct o8_float *)(a4))->v))) {
                 t76 = 0x4;

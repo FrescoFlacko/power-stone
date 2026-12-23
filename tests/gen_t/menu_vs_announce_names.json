@@ -1260,6 +1260,12 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 15 new instructions from 0C0A5BD8",
+   "poke": {
+    "0C7F2F08": "01"
+   }
   }
  ],
  "holdout": [

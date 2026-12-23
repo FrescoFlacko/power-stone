@@ -5,15 +5,17 @@ int ai_calc_goal_angle(int);
 int ai_angle_to_pad_dir(int);
 float math_rand_float(void);
 struct entry {
-    unsigned char state;       /* 0x00 */
+    unsigned char state; /* 0x00 */
     char pad_01[0xB];
-    int word_0c;               /* 0x0C */
+    int word_0c; /* 0x0C */
     char pad_10[0x1C - 0x10];
-    unsigned short count;     /* 0x1C */
+    unsigned short count; /* 0x1C */
     char pad_1e[0x2A - 0x1E];
-    unsigned short flip_flag;    /* 0x2A */
+    unsigned short flip_flag; /* 0x2A */
 };
-#define ENTRY ((struct entry *)(0xC366F40 + (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)))
+#define ENTRY                     \
+    ((struct entry *)(0xC366F40 + \
+                      (short)((short)(unsigned char)(*(signed char *)0xC3673EE) * (short)0x254)))
 
 void ai_op56(int player)
 {

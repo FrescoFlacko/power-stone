@@ -1,31 +1,56 @@
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05cd68-0c05d254) */
 
 /* named globals (symbols.txt) */
-int FUN_0c05d0d8(int a4, int a5, int a6, int a7);
+int obj_power_stone_vanish(int a4, int a5, int a6, int a7);
 extern char g_item_player_flags[];
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int obj_destroy(int);
-int FUN_0c05cdb2(int);
-int FUN_0c05d1cc(void);
-struct vec12 { int a, b, c; };
-typedef struct { int x, y, z; } Vec12;
+int obj_power_stone_tick_free(int);
+int obj_power_stone_noop(void);
+struct vec12 {
+    int a, b, c;
+};
+typedef struct {
+    int x, y, z;
+} Vec12;
 extern float math_sin_angle16(int);
-struct o107_uchar { char p[0x107]; unsigned char v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int fx_spawn_0454b4(int, int);
-float FUN_0c0e2240(int, int);
+struct o107_uchar {
+    char p[0x107];
+    unsigned char v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int fx_spawn_item_grow_shrink(int, int);
+float math_vec3_distance(int, int);
 
-int obj_tick_05ca54(int a4)
+int obj_tick_power_stone_burst(int a4)
 {
     register int t0;
     register int t1;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         return obj_destroy(a4);
     }
@@ -33,10 +58,10 @@ int obj_tick_05ca54(int a4)
     if (t0 != 0) {
         if (t0 != 3) {
         } else {
-            FUN_0c05d1cc();
+            obj_power_stone_noop();
         }
     } else {
-        FUN_0c05cdb2(a4);
+        obj_power_stone_tick_free(a4);
     }
     t0 = *(signed char *)((a4 + 0xD));
     t1 = t0;
@@ -48,7 +73,7 @@ int obj_tick_05ca54(int a4)
     return t1;
 }
 
-void FUN_0c05ceea(char *obj)
+void obj_power_stone_fly(char *obj)
 {
     char *slot = *(char **)(obj + 736);
     if (*(short *)(obj + 0xec) >= 40) {
@@ -76,7 +101,7 @@ void FUN_0c05ceea(char *obj)
     }
 }
 
-void FUN_0c05cff8(char *obj)
+void obj_power_stone_idle(char *obj)
 {
     char *child0 = *(char **)(obj + 0x2E0);
     char *game = (char *)0x0C7F2EE0;
@@ -99,23 +124,24 @@ void FUN_0c05cff8(char *obj)
 }
 
 
-int FUN_0c05d1d0(int a4)
+int obj_power_stone_is_available(int a4)
 {
     int t1;
 
-    if (((*(signed char *)((a4 + 0x30D))) == 0) && (t1 = *(signed char *)((a4 + 0x8)), (int)t1 < (int)0x2)) {
+    if (((*(signed char *)((a4 + 0x30D))) == 0) &&
+        (t1 = *(signed char *)((a4 + 0x8)), (int)t1 < (int)0x2)) {
         return 0x1;
     }
     return 0x0;
 }
 
-int FUN_0c05d1ea(int a4)
+int obj_power_stone_is_near_fighter(int a4)
 {
     register float t0;
     register float t1;
 
-    t0 = FUN_0c0e2240((a4 + 0x20), 0xC7E40E4);
-    t1 = FUN_0c0e2240((a4 + 0x20), 0xC7EB3B4);
+    t0 = math_vec3_distance((a4 + 0x20), 0xC7E40E4);
+    t1 = math_vec3_distance((a4 + 0x20), 0xC7EB3B4);
     if (!(300.0f > t0) && !(300.0f > t1)) {
         return 0x0;
     }

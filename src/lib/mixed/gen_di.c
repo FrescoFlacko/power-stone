@@ -80,7 +80,7 @@ int ADXSJD_GetDecNumSmpl(int);
 int vmu_lcd_set_idle_image(void);
 int vmu_lcd_set_busy_image(void);
 int vmu_lcd_refresh(int);
-int FUN_0c011a70(void);
+int vmu_apply_vmgame_unlock_flags(void);
 int vmu_load_vmgame_data(int);
 int vmu_rewrite_vmgame_data(int, int);
 int hit_load_box_world(int, int, int);
@@ -101,21 +101,21 @@ int ai_angle_to_pad_dir(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c08e382(int);
+int pl_clear_status_timer(int);
 int pl_start_knockback_reaction(int);
-int FUN_0c08f6c8(int);
-int FUN_0c08f76a(void);
+int pl_hitreact_try_grab_climb_obj(int);
+int pl_hitreact_return_zero_stub(void);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
-int FUN_0c09c45a(int);
+int pl_spawn_floor_impact(int);
 int pl_landed(int);
 int obj_set_record_char(int, int);
 int obj_set_record(int, int);
 int snd_play_stage_obj_se(int, int, int);
 int menu_ui_task_32_layout(int);
 int testmode_draw_text_table(int, int);
-int FUN_0c0ce99a(int, int, int, int);
-int FUN_0c0cea90(int, int, int, int);
+int testmode_draw_game_config_options(int, int, int, int);
+int testmode_edit_game_config_option(int, int, int, int);
 int testmode_game_config_commit(void);
 int testmode_game_config_load(void);
 float math_signed_sqrt(float);
@@ -124,7 +124,7 @@ float math_sin_angle16(int);
 extern int _quick_odd_mvn();
 int _slow_mvn(int);
 int ADXT_Stop(int);
-int FUN_0c10687c(int);
+int ADXSTM_GetStat(int);
 int adxt_RcvrReplay(void);
 int buMountDisk(int, int, int);
 int buUnmount(int);
@@ -138,18 +138,18 @@ int kmiProcessVertex_04(int a4);
 int ai_op5(int a4, float f4);
 int ai_op76(int a4, int a5, int a6, int a7);
 int fx_spawn_11(int a4);
-int FUN_0c026880(int a4);
-int fx_spawn_0382a8(int a4);
+int hit_get_solid_wall_contact_side(int a4);
+int fx_spawn_jack_model_row(int a4);
 int pl_hitreact_01_phase1(int a4);
-int fx_tick_033990(int a4);
+int fx_tick_ryoma_shot_hit_flash(int a4);
 int stage_gimmick_25_update_b(int a4, int a5, int a6, int a7);
-int FUN_0c106ef4(int a4, int a5, int a6, int a7);
-int FUN_0c10c0e0(Stk29 s);
+int ADXT_ExecErrChk(int a4, int a5, int a6, int a7);
+int kmi_display_frame_setup_store(Stk29 s);
 int vmu_step_rewrite_vmgame(int a4, int a5, int a6);
 int testmode_game_config_screen(int a4, int a5);
-int FUN_0c1158e6(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
-int FUN_0c01c59a(int a4);
-int FUN_0c0419a8(int a4, int a5, int a6, int a7);
+int ADX_DecodeInfoExLoop(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
+int omake_tick_page_dimmer(int a4);
+int fx_spawn_state11_accent(int a4, int a5, int a6, int a7);
 int fx_update_24(int a4, int a5, int a6, int a7);
 int vmu_step_load_vmgame(int a4, int a5, int a6);
 int menu_ui_task_32(int a4, int a5, int a6, int a7, float f4);
@@ -200,7 +200,7 @@ int kmiProcessVertex_04(int a4)
     return 0x0;
 }
 
-int FUN_0c106ef4(int a4, int a5, int a6, int a7)
+int ADXT_ExecErrChk(int a4, int a5, int a6, int a7)
 {
     register int t0;
     int t1;
@@ -281,7 +281,7 @@ int FUN_0c106ef4(int a4, int a5, int a6, int a7)
     }
     t1 = t0;
     if ((*(int *)((a4 + 0x8))) != 0) {
-        t0 = FUN_0c10687c((*(int *)((a4 + 0x8))));
+        t0 = ADXSTM_GetStat((*(int *)((a4 + 0x8))));
         t2 = t0;
         if (t0 == 4) {
             t0 = *(signed char *)((a4 + 0x6D));
@@ -305,7 +305,7 @@ int FUN_0c106ef4(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-int FUN_0c10c0e0(Stk29 s)
+int kmi_display_frame_setup_store(Stk29 s)
 {
     int stk[39];
     register int t10;
@@ -362,7 +362,7 @@ int FUN_0c10c0e0(Stk29 s)
     return 0x6C;
 }
 
-int FUN_0c1158e6(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12)
+int ADX_DecodeInfoExLoop(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12)
 {
     int stk[1];
     register int t0;

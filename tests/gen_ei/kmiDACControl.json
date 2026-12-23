@@ -1,0 +1,31 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 12 new instructions from 0C10C8D0",
+   "poke": {
+    "0C816FC8": "02"
+   },
+   "calls": [
+    {
+     "r0": "000003FF"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C10C968",
+   "poke": {
+    "0C816FE0": "01"
+   }
+  }
+ ]
+}

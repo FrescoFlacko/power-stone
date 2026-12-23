@@ -647,6 +647,20 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C09DF48",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA002DC": "f0"
+   },
+   "calls": [
+    {
+     "r0": "00002001"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -1295,6 +1309,20 @@
     {
      "r0": "000000EF",
      "fr0": "3F000000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C09DF36",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA002DC": "f0"
+   },
+   "calls": [
+    {
+     "r0": "0000A001"
     }
    ]
   }

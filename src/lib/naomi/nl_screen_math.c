@@ -1,7 +1,7 @@
 /* nl screen/frame buffer wrappers (0c0ddf30-0c0dfe20) */
 
-int FUN_0c0fd8c0(int, int);
-int FUN_0c0fb3fe(int);
+int kmfSetVertexBufferBaseAddress(int, int);
+int kmfSetFatalErrorCallback(int);
 float math_exp_float(float x);
 float math_pow_float(float x, float y);
 float math_ln_float(float x);
@@ -12,15 +12,15 @@ struct oC_uint { char p[0xC]; unsigned int v; };
 float math_sin_angle16(int);
 float math_sin_float(float);
 int kmFlipFrameBuffer(void);
-int FUN_0c0f61c0(void);
-int FUN_0c0f9bb2(void);
+int kmRender(void);
+int kmDiscardVertexBuffer(void);
 extern float _builtin_sqrtf(float);
 struct o10_uint { char p[0x10]; unsigned int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
 struct o40_uint { char p[0x40]; unsigned int v; };
 struct o44_uint { char p[0x44]; unsigned int v; };
 struct o8_uint { char p[0x8]; unsigned int v; };
-int FUN_0c0f8180(int);
+int kmProcessVertexRenderState(int);
 struct o48_uint { char p[0x48]; unsigned int v; };
 struct o4C_uint { char p[0x4C]; unsigned int v; };
 struct o50_uint { char p[0x50]; unsigned int v; };
@@ -39,25 +39,25 @@ struct o80_float { char p[0x80]; float v; };
 struct o84_float { char p[0x84]; float v; };
 struct o88_float { char p[0x88]; float v; };
 struct o8C_float { char p[0x8C]; float v; };
-int FUN_0c0f8920(int);
+int kmSetVertexRenderState(int);
 int kmSetBackGroundRenderState(int a4);
 struct o0_float { float v; };
 struct o4_float { char p[0x4]; float v; };
 struct o8_float { char p[0x8]; float v; };
 struct oC_float { char p[0xC]; float v; };
-int FUN_0c0ddeb0(void);
+int nl_texture_create_default(void);
 int kmActivateFrameBuffer(int, int, int, int);
-extern int FUN_0c0f7b60();
-int FUN_0c0f94a0(int, int, int, int);
+extern int kmCreateFrameBufferSurface();
+int kmCreateVertexBuffer(int, int, int, int);
 typedef struct { unsigned int bits; } PackedColor;
 int kmSetFogTableColor(PackedColor argb);
 typedef struct { unsigned int value; } packed_color;
 int kmSetFogVertexColor(packed_color color);
 typedef struct { unsigned int v; } PACKED;
 int kmSetBorderColor(PACKED c);
-int FUN_0c0efc6a(int, int, int, int, int, int);
-int FUN_0c0fb236(int);
-int FUN_0c0fdaca(int, int);
+int kmSetUserClipping(int, int, int, int, int, int);
+int kmGetCurrentScanline(int);
+int kmfSetTimeOutCount(int, int);
 struct o14_uint { char p[0x14]; unsigned int v; };
 struct o18_uint { char p[0x18]; unsigned int v; };
 struct o1C_uint { char p[0x1C]; unsigned int v; };
@@ -68,7 +68,7 @@ struct o30_float { char p[0x30]; float v; };
 struct o34_float { char p[0x34]; float v; };
 struct o38_float { char p[0x38]; float v; };
 struct o3C_float { char p[0x3C]; float v; };
-int FUN_0c0f9c20(int, int);
+int kmChangeLatencyModel(int, int);
 int gfx_set_frame_time_weights(int, int, int, int);
 int _divls(void);
 struct o0_short { short v; };
@@ -89,7 +89,7 @@ float math_floor_float(float x);
 int math_rand_next(void);
 float math_tan_angle16(int angle_arg);
 
-void FUN_0c0ddf30(void)
+void gfx_reset_dma_channel2(void)
 {
     int stk[2];
     register int t0;
@@ -121,12 +121,12 @@ void FUN_0c0ddf30(void)
 int gfx_flip_frame_buffer(void)
 {
     *(unsigned int *)0xC7F8E94 = 0x1;
-    FUN_0c0f61c0();
+    kmRender();
     *(unsigned int *)0xC7F8E94 = 0x0;
     return kmFlipFrameBuffer();
 }
 
-int FUN_0c0ddfa0(int a4)
+int gfx_apply_strip_preset(int a4)
 {
     *(unsigned int *)(((*(int *)0xC7FCAF8) + 0x0)) = 0x600608;
     *(unsigned int *)(((*(int *)0xC7FCAF8) + 0x8)) = (*(int *)((((short)(((a4 << 2) + a4) << 2) + 0xC1556AC) + 0x0)));
@@ -139,10 +139,10 @@ int FUN_0c0ddfa0(int a4)
     (((struct o8_uint *)0xC7F88D8)->v) = (*(int *)(((((short)(((a4 << 2) + a4) << 2) + 0xC1556AC) + 0x8) + 0x0)));
     (((struct oC_uint *)0xC7F88D8)->v) = (*(int *)(((((short)(((a4 << 2) + a4) << 2) + 0xC1556AC) + 0xC) + 0x0)));
     (((struct o10_uint *)0xC7F88D8)->v) = (*(int *)(((((short)(((a4 << 2) + a4) << 2) + 0xC1556AC) + 0x10) + 0x0)));
-    return FUN_0c0f8180((*(int *)0xC7FCAF8));
+    return kmProcessVertexRenderState((*(int *)0xC7FCAF8));
 }
 
-int FUN_0c0de120(int a4)
+int gfx_init_scene_vertex_context(int a4)
 {
     *(unsigned int *)((a4 + 0x0)) = 0x3F3FFFF;
     *(unsigned int *)((a4 + 0x4)) = 0x0;
@@ -181,8 +181,8 @@ int FUN_0c0de120(int a4)
     (((struct o84_float *)(a4))->v) = 1.0f;
     (((struct o88_float *)(a4))->v) = 1.0f;
     (((struct o8C_float *)(a4))->v) = 1.0f;
-    FUN_0c0f8180(a4);
-    return FUN_0c0f8920(a4);
+    kmProcessVertexRenderState(a4);
+    return kmSetVertexRenderState(a4);
 }
 
 int gfx_init_background_render_state(int a4)
@@ -224,7 +224,7 @@ int gfx_init_background_render_state(int a4)
     (((struct o84_float *)(a4))->v) = 1.0f;
     (((struct o88_float *)(a4))->v) = 1.0f;
     (((struct o8C_float *)(a4))->v) = 1.0f;
-    FUN_0c0f8180(a4);
+    kmProcessVertexRenderState(a4);
     return kmSetBackGroundRenderState(a4);
 }
 
@@ -233,17 +233,17 @@ int gfx_set_background_color(int a4, int a5, int a6)
     return gfx_set_background_plane(a4, a5, a6, (*(float *)0xC0DE308));
 }
 
-int FUN_0c0de290(int a4, int a5, int a6, int a7)
+int gfx_create_vertex_buffers(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
     *(volatile int *)0xC7F8878;
-    FUN_0c0f94a0(0xC7F8E98, a4, a5, a6);
-    t0 = ((int (*)(int, int, int, int))(FUN_0c0f7b60))(0xC7F8884, 0x0, 0x0, 0x0);
-    t0 = ((int (*)(int, int, int, int, int, int, int))(FUN_0c0f7b60))(0xC7F88AC, 0x0, 0x0, 0x0, 0x0, 0x0, a7);
+    kmCreateVertexBuffer(0xC7F8E98, a4, a5, a6);
+    t0 = ((int (*)(int, int, int, int))(kmCreateFrameBufferSurface))(0xC7F8884, 0x0, 0x0, 0x0);
+    t0 = ((int (*)(int, int, int, int, int, int, int))(kmCreateFrameBufferSurface))(0xC7F88AC, 0x0, 0x0, 0x0, 0x0, 0x0, a7);
     kmActivateFrameBuffer(0xC7F8884, 0xC7F88AC, 0x0, 0x1);
     if ((*(int *)0xC7F88F4) == 0) {
-        FUN_0c0ddeb0();
+        nl_texture_create_default();
         *(unsigned int *)0xC7F88F4 = 0x1;
     }
     return 0x1;
@@ -270,7 +270,7 @@ void gfx_set_border_color(unsigned int c)
     kmSetBorderColor(p);
 }
 
-int FUN_0c0de640(int a4, int a5, int a6, int a7, int a8)
+int gfx_set_user_clip_lists(int a4, int a5, int a6, int a7, int a8)
 {
     register int t1;
     register int t2;
@@ -296,7 +296,7 @@ int FUN_0c0de640(int a4, int a5, int a6, int a7, int a8)
             t3 = a4;
             t4 = a5;
             t2 = t5;
-            t0 = (FUN_0c0efc6a(t1, t2, t3, t4, a6, a7));
+            t0 = (kmSetUserClipping(t1, t2, t3, t4, a6, a7));
         } else {
             t9 = t1;
             t10 = t2;
@@ -316,15 +316,15 @@ int FUN_0c0de640(int a4, int a5, int a6, int a7, int a8)
     return t0;
 }
 
-int FUN_0c0de730(void)
+int gfx_get_current_scanline(void)
 {
     int stk[1];
 
-    FUN_0c0fb236(((int)stk + 0));
+    kmGetCurrentScanline(((int)stk + 0));
     return (*(int *)(((int)stk + 0)));
 }
 
-int FUN_0c0de820(int a4)
+int gfx_init_system_config(int a4)
 {
     (((struct o0_uint *)0xC7F8810)->v) = 0x60;
     (((struct o4_uint *)0xC7F8810)->v) = 0x0;
@@ -362,7 +362,7 @@ void gfx_init_renderer(void)
         *(int *)0xC7F8814 = *(int *)0xC7F8814 | 0x10;
         *(int *)0xC7F8878 = 2;
     } else {
-        FUN_0c0f9c20(1, 32);
+        kmChangeLatencyModel(1, 32);
     }
 }
 
@@ -380,10 +380,10 @@ int gfx_set_display_mode(int a4, int a5, int a6, int a7)
         *(int *)0xC7F886C = depth;
         return 1;
     }
-    return FUN_0c0f9c20(1, depth);
+    return kmChangeLatencyModel(1, depth);
 }
 
-void FUN_0c0dea20(int a4)
+void gfx_set_display_pending(int a4)
 {
     *(unsigned int *)0xC7F887C = a4;
 }
@@ -397,7 +397,7 @@ int gfx_set_vertex_buffer(int a4)
         *(unsigned int *)0xC7F8834 = (0xA0000000 | a4);
         return t0;
     }
-    return FUN_0c0fd8c0((0xA0000000 | a4), 0x0);
+    return kmfSetVertexBufferBaseAddress((0xA0000000 | a4), 0x0);
 }
 
 int gfx_set_list_buffers(int a4, int a5, int a6, int a7)
@@ -407,7 +407,7 @@ int gfx_set_list_buffers(int a4, int a5, int a6, int a7)
     if ((*(int *)0xC7F8880) == 1) {
         t3 = (gfx_set_frame_time_weights(a4, a5, a6, a7));
     } else {
-        t3 = (FUN_0c0de290(a4, a5, a6, a7));
+        t3 = (gfx_create_vertex_buffers(a4, a5, a6, a7));
     }
     return t3;
 }
@@ -577,12 +577,12 @@ void nlSetColorClampValue(unsigned int lo, unsigned int hi)
     kmSetColorClampValue(a, b);
 }
 
-void FUN_0c0df070(void)
+void gfx_fatal_error_ignore(void)
 {
     
 }
 
-int FUN_0c0df080(int a4)
+int gfx_select_fatal_error_handler(int a4)
 {
     register int t0;
 
@@ -590,32 +590,32 @@ int FUN_0c0df080(int a4)
     if (a4 == 0) {
         t0 = 0xC0DEFE0;
     }
-    return FUN_0c0fb3fe(t0);
+    return kmfSetFatalErrorCallback(t0);
 }
 
-void FUN_0c0df0b0(int a4)
+void gfx_set_alpha_ref(int a4)
 {
     *(unsigned int *)0xA05F811C = a4;
 }
 
-int FUN_0c0df0d0(void)
+int nl_sys_metrics_get_param_lo(void)
 {
     return (*(int *)0xC7F8954);
 }
 
-int FUN_0c0df0e0(void)
+int nl_sys_metrics_get_param_hi(void)
 {
     return (*(int *)0xC7F8958);
 }
 
-int FUN_0c0df0f0(int a4, int a5)
+int gfx_set_timeout_count(int a4, int a5)
 {
-    return FUN_0c0fdaca(a4, a5);
+    return kmfSetTimeOutCount(a4, a5);
 }
 
-int FUN_0c0df100(void)
+int gfx_discard_vertex_buffer(void)
 {
-    return FUN_0c0f9bb2();
+    return kmDiscardVertexBuffer();
 }
 
 int gfx_set_background_plane(int a4, int a5, int a6, float f4)
@@ -656,7 +656,7 @@ int gfx_set_background_plane(int a4, int a5, int a6, float f4)
     return (kmSetBackGroundPlane(((int)stk + 0), 0x0, 0x20, 0xC7FD498));
 }
 
-int FUN_0c0df2b0(float f4)
+int math_asec_angle16(float f4)
 {
     if (f4 == 0.0f) {
         return 0x0;

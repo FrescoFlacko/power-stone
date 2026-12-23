@@ -1,10 +1,21 @@
 /* damage scale (hit_calc_damage) (0c059718-0c05986c) */
 
-struct o71D4_short { char p[0x71D4]; short v; };
-struct oF8_int { char p[0xF8]; int v; };
+struct o71D4_short {
+    char p[0x71D4];
+    short v;
+};
+struct oF8_int {
+    char p[0xF8];
+    int v;
+};
 int _divls(void);
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
 
 float hit_calc_damage(int a4, float f4)
 {
@@ -53,7 +64,7 @@ float hit_calc_damage(int a4, float f4)
     return u0;
 }
 
-int FUN_0c0597ce(void)
+int game_init_cpu_level(void)
 {
     register int t0;
     register int t1;
@@ -67,7 +78,11 @@ int FUN_0c0597ce(void)
             t2 = 0x1;
         }
         t0 = *(signed char *)0xC7F2F11;
-        (((struct o0_uchar *)0xC7F305C)->v) = (*(signed char *)(((*(signed char *)(((0xC7F2E46 + (unsigned char)((unsigned short)(t2 + 0xFF) * (unsigned short)0x78)) + 0x0))) + ((signed char)(((t0 << 2) << 1) + t0) + 0xC32E138))));
+        (((struct o0_uchar *)0xC7F305C)->v) = (*(signed char *)((
+            (*(signed char *)((
+                (0xC7F2E46 + (unsigned char)((unsigned short)(t2 + 0xFF) * (unsigned short)0x78)) +
+                0x0))) +
+            ((signed char)(((t0 << 2) << 1) + t0) + 0xC32E138))));
         t0 = *(signed char *)0xC7F305C;
         (((struct o1_uchar *)0xC7F305C)->v) = ((t0 << 2) << 1);
         t1 = ((t0 << 2) << 1);

@@ -2,8 +2,14 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct Vec12 { int a, b, c; };
-struct Rec { float f0; char b4, b5, b6, b7; int w8; };
+struct Vec12 {
+    int a, b, c;
+};
+struct Rec {
+    float f0;
+    char b4, b5, b6, b7;
+    int w8;
+};
 struct Sub {
     char b0;
     char pad0;
@@ -37,12 +43,12 @@ struct Task {
     struct Sub *sub[8];
 };
 struct Task *obj_create(int a, int b, int c, int d);
-void fx_tick_043bdc(void);
+void fx_tick_joint_rubble_ring(void);
 void *memset(void *p, int c, unsigned n);
 void obj_part_set_model(struct Sub *s, int tbl, int n);
 float math_rand_float(void);
 
-void fx_spawn_043bdc(char *src)
+void fx_spawn_joint_rubble_ring(char *src)
 {
     struct Task *task;
     struct Sub *part;
@@ -56,7 +62,7 @@ void fx_spawn_043bdc(char *src)
     task->b3 = src[3];
     task->s6 = 15;
     task->b5 = 1;
-    task->handler = fx_tick_043bdc;
+    task->handler = fx_tick_joint_rubble_ring;
     task->v32 = *(struct Vec12 *)0xC14A5D8;
     task->w280 = 0;
     task->v44 = *(struct Vec12 *)0xC14A5F0;

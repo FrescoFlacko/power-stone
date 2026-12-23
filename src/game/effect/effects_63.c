@@ -1,25 +1,66 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03c724-0c03c904) */
 
-struct o0_float { float v; };
-struct o10_float { char p[0x10]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o0_float {
+    float v;
+};
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
 
-int fx_spawn_03c724(int a4, int a5)
+int fx_spawn_rouge_growing_flash(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -40,11 +81,17 @@ int fx_spawn_03c724(int a4, int a5)
         (((struct o54_float *)(t0))->v) = u0;
         (((struct o50_float *)(t0))->v) = u0;
         *(unsigned int *)((t0 + 0x1C)) = a4;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a5); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a5);
+        }
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x23F;
         t2 = *(signed char *)((a4 + 0x3));
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t2 << 1) + t2) << 2) << 1) + 0xC6002D0), 0x9);
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                           ((signed char)((((t2 << 1) + t2) << 2) << 1) + 0xC6002D0), 0x9);
         u0 = (((struct o10_float *)0xC03C854)->v);
         (((struct o1C_float *)(((((struct o2E0_int *)(t0))->v))))->v) = u0;
         (((struct o20_float *)(((((struct o2E0_int *)(t0))->v))))->v) = u0;
@@ -57,7 +104,7 @@ int fx_spawn_03c724(int a4, int a5)
     return t1;
 }
 
-int fx_tick_03c724(int a4, int a5, int a6, int a7)
+int fx_tick_rouge_growing_flash(int a4, int a5, int a6, int a7)
 {
     register int t0;
 

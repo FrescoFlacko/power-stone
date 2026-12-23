@@ -5,34 +5,88 @@ extern char g_res_kyoutsuu[];
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(int);
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
-struct o60_float { char p[0x60]; float v; };
-struct o64_float { char p[0x64]; float v; };
-struct o68_float { char p[0x68]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
+struct o60_float {
+    char p[0x60];
+    float v;
+};
+struct o64_float {
+    char p[0x64];
+    float v;
+};
+struct o68_float {
+    char p[0x68];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_destroy(int);
 float math_cos_angle16(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
 int _modlu(void);
 
-int fx_spawn_043730(int, int);
-int FUN_0c0437fe(int a4, int a5);
+int fx_spawn_falling_random_sprites(int, int);
+int fx_move_part_falling_random_sprites(int a4, int a5);
 
-int fx_spawn_043730(int a4, int a5)
+int fx_spawn_falling_random_sprites(int a4, int a5)
 {
     register int t0;
     register int t9;
@@ -52,7 +106,12 @@ int fx_spawn_043730(int a4, int a5)
         *(unsigned int *)((t0 + 0x34)) = 0x0;
         *(unsigned int *)((t0 + 0x2C)) = 0x0;
         *(unsigned int *)((t0 + 0x10)) = 0xC0438A4;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4);
+        }
         *(unsigned int *)((t0 + 0x30)) = a5;
         t1 = 0x0;
         t2 = 0xC14A5D0;
@@ -74,7 +133,7 @@ int fx_spawn_043730(int a4, int a5)
     return t9;
 }
 
-int FUN_0c0437d6(int a4, int a5, int a6)
+int fx_spawn_falling_random_sprites_count(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -82,7 +141,7 @@ int FUN_0c0437d6(int a4, int a5, int a6)
     if ((int)(short)a6 >= 0) {
         t0 = a6;
         for (;;) {
-            t1 = fx_spawn_043730(a4, a5);
+            t1 = fx_spawn_falling_random_sprites(a4, a5);
             t0 = (t0 - 1);
             if ((int)(short)t0 < 0) {
                 break;
@@ -93,26 +152,32 @@ int FUN_0c0437d6(int a4, int a5, int a6)
     return t0;
 }
 
-int FUN_0c0437fe(int a4, int a5)
+int fx_move_part_falling_random_sprites(int a4, int a5)
 {
     register int t0;
 
     t0 = *(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0));
-    (((struct o4_float *)(t0))->v) = (((((struct o4_float *)(t0))->v)) + ((((struct o28_float *)(t0))->v)));
+    (((struct o4_float *)(t0))->v) =
+        (((((struct o4_float *)(t0))->v)) + ((((struct o28_float *)(t0))->v)));
     t0 = *(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0));
-    (((struct o8_float *)(t0))->v) = (((((struct o8_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
+    (((struct o8_float *)(t0))->v) =
+        (((((struct o8_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
     t0 = *(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0));
-    (((struct oC_float *)(t0))->v) = (((((struct oC_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
+    (((struct oC_float *)(t0))->v) =
+        (((((struct oC_float *)(t0))->v)) + ((((struct o30_float *)(t0))->v)));
     t0 = *(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0));
-    (((struct o28_float *)(t0))->v) = (((((struct o28_float *)(t0))->v)) + ((((struct o44_float *)(a4))->v)));
+    (((struct o28_float *)(t0))->v) =
+        (((((struct o28_float *)(t0))->v)) + ((((struct o44_float *)(a4))->v)));
     t0 = *(int *)((((0x2E0 + a4) + ((signed char)a5 << 2)) + 0x0));
-    (((struct o2C_float *)(t0))->v) = (((((struct o2C_float *)(t0))->v)) + ((((struct o48_float *)(a4))->v)));
+    (((struct o2C_float *)(t0))->v) =
+        (((((struct o2C_float *)(t0))->v)) + ((((struct o48_float *)(a4))->v)));
     t0 = *(int *)(((((signed char)a5 << 2) + (0x2E0 + a4)) + 0x0));
-    (((struct o30_float *)(t0))->v) = (((((struct o30_float *)(t0))->v)) + ((((struct o4C_float *)(a4))->v)));
+    (((struct o30_float *)(t0))->v) =
+        (((((struct o30_float *)(t0))->v)) + ((((struct o4C_float *)(a4))->v)));
     return 0x30;
 }
 
-int fx_tick_043730(int a4)
+int fx_tick_falling_random_sprites(int a4)
 {
     int stk[3];
     register int t0;
@@ -161,7 +226,7 @@ int fx_tick_043730(int a4)
         if (t0 == 1) {
             t1 = 0x0;
             for (;;) {
-                FUN_0c0437fe(a4, t1);
+                fx_move_part_falling_random_sprites(a4, t1);
                 t3 = *(int *)((((0x2E0 + a4) + ((signed char)t1 << 2)) + 0x0));
                 t4 = ((signed char)t1 << 2);
                 t1 = (t1 + 0x1);
@@ -188,7 +253,7 @@ int fx_tick_043730(int a4)
         if (t0 == 2) {
             t16 = 0x0;
             for (;;) {
-                FUN_0c0437fe(a4, t16);
+                fx_move_part_falling_random_sprites(a4, t16);
                 t18 = *(int *)((((0x2E0 + a4) + ((signed char)t16 << 2)) + 0x0));
                 t19 = ((signed char)t16 << 2);
                 t16 = (t16 + 0x1);
@@ -238,7 +303,11 @@ int fx_tick_043730(int a4)
             u40 = (((t37 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
         }
         t43 = *(int *)((((0x2E0 + a4) + t35) + 0x0));
-        *(unsigned int *)((t43 + 0x14)) = ((*(int *)((t43 + 0x14))) + (int)(((float)(short)(((int)((unsigned int)(int)u40 % (unsigned int)0x15)) - 11) * 65536.0f) / 360.0f));
+        *(unsigned int *)((t43 + 0x14)) =
+            ((*(int *)((t43 + 0x14))) +
+             (int)(((float)(short)(((int)((unsigned int)(int)u40 % (unsigned int)0x15)) - 11) *
+                    65536.0f) /
+                   360.0f));
         t45 = *(int *)((((0x2E0 + a4) + t35) + 0x0));
         *(unsigned int *)((t45 + 0x14)) = ((*(int *)((t45 + 0x14))) & 0xFFFF);
         t47 = math_rand_float();
@@ -255,11 +324,15 @@ int fx_tick_043730(int a4)
         t59 = *(int *)((((0x2E0 + a4) + t35) + 0x0));
         *(unsigned int *)(((int)stk + 4)) = t59;
         *(int *)((int)stk + 0) = (0x28 + t59);
-        (((struct o28_float *)(t59))->v) = ((math_sin_angle16((*(int *)(((*(int *)(((int)stk + 4))) + 0x14))))) * (*(float *)(((int)stk + 8))));
+        (((struct o28_float *)(t59))->v) =
+            ((math_sin_angle16((*(int *)(((*(int *)(((int)stk + 4))) + 0x14))))) *
+             (*(float *)(((int)stk + 8))));
         t64 = *(int *)((((0x2E0 + a4) + t35) + 0x0));
         *(unsigned int *)(((int)stk + 4)) = t64;
         *(int *)((int)stk + 0) = (0x30 + t64);
-        (((struct o30_float *)(t64))->v) = ((math_cos_angle16((*(int *)(((*(int *)(((int)stk + 4))) + 0x14))))) * (*(float *)(((int)stk + 8))));
+        (((struct o30_float *)(t64))->v) =
+            ((math_cos_angle16((*(int *)(((*(int *)(((int)stk + 4))) + 0x14))))) *
+             (*(float *)(((int)stk + 8))));
         t69 = *(int *)((((0x2E0 + a4) + t35) + 0x0));
         *(int *)((int)stk + 0) = (0x2C + t69);
         t70 = math_rand_float();
@@ -275,7 +348,8 @@ int fx_tick_043730(int a4)
         t34 = (t34 + 0x1);
         (((struct o2C_float *)(t69))->v) = (u79 + 4.0f);
         t35 = (t35 + 0x4);
-        if ((int)(signed char)t34 < (int)0x3) continue;
+        if ((int)(signed char)t34 < (int)0x3)
+            continue;
         break;
     }
     (((struct o4C_float *)(a4))->v) = 0.0f;
@@ -283,7 +357,7 @@ int fx_tick_043730(int a4)
     (((struct o48_float *)(a4))->v) = -0.75f;
     t82 = 0x0;
     for (;;) {
-        FUN_0c0437fe(a4, t82);
+        fx_move_part_falling_random_sprites(a4, t82);
         t84 = *(int *)((((0x2E0 + a4) + ((signed char)t82 << 2)) + 0x0));
         t85 = ((signed char)t82 << 2);
         t82 = (t82 + 0x1);

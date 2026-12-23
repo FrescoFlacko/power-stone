@@ -1,32 +1,69 @@
 /* mode 5..9 handlers, state predicates, HP gauge tick (0c054114-0c0559bc) */
 
 /* named globals (symbols.txt) */
-int FUN_0c055686(void);
+int game_update_power_form_bgm(void);
 extern char g_game_substate[];
-int FUN_0c041e14(int);
+int fx_spawn_stage_corner_frame(int);
 int obj_release_class(int);
-int FUN_0c0cc074(void);
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
+int item_director_init(void);
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
 int bgm_stop_streams(void);
-int FUN_0c0d5292(void);
-struct o71D4_short { char p[0x71D4]; short v; };
-struct o71D4_ushort { char p[0x71D4]; unsigned short v; };
-struct o71D6_short { char p[0x71D6]; short v; };
-struct o71D8_short { char p[0x71D8]; short v; };
-struct o71D8_ushort { char p[0x71D8]; unsigned short v; };
-struct o720F_uchar { char p[0x720F]; unsigned char v; };
-int FUN_0c095472(void);
+int game_clear_step_counters(void);
+struct o71D4_short {
+    char p[0x71D4];
+    short v;
+};
+struct o71D4_ushort {
+    char p[0x71D4];
+    unsigned short v;
+};
+struct o71D6_short {
+    char p[0x71D6];
+    short v;
+};
+struct o71D8_short {
+    char p[0x71D8];
+    short v;
+};
+struct o71D8_ushort {
+    char p[0x71D8];
+    unsigned short v;
+};
+struct o720F_uchar {
+    char p[0x720F];
+    unsigned char v;
+};
+int game_get_power_form_side(void);
 int bgm_set_volume(int, int);
 int bgm_play_hen_00(void);
 int bgm_play_hen_01(void);
-typedef struct { char pad0; signed char level; char pad2; signed char flag_3; signed char flag_4; char pad5[5]; unsigned short buttons; } level_rec;
+typedef struct {
+    char pad0;
+    signed char level;
+    char pad2;
+    signed char flag_3;
+    signed char flag_4;
+    char pad5[5];
+    unsigned short buttons;
+} level_rec;
 
-int FUN_0c055566(int a4);
+int pl_update_health_bar(int a4);
 
-int FUN_0c054114(void)
+int game_is_all_stages_cleared(void)
 {
     register int t0;
 
@@ -34,24 +71,26 @@ int FUN_0c054114(void)
     if (((unsigned char)t0 != 1) && ((unsigned char)t0 != 2)) {
         return 0x0;
     }
-    if ((int)(*(signed char *)(((unsigned char)((unsigned short)(t0 + 0xFF) * (unsigned short)0x78) + 0xC7F2E46))) > (int)0x8) {
+    if ((int)(*(signed char *)((
+            (unsigned char)((unsigned short)(t0 + 0xFF) * (unsigned short)0x78) + 0xC7F2E46))) >
+        (int)0x8) {
         return 0x1;
     }
     return 0x0;
 }
 
-int FUN_0c05414e(void)
+int game_clear_round_objects(void)
 {
     obj_release_class(0x2);
     obj_release_class(0x3);
     obj_release_class(0x4);
     obj_release_class(0x5);
-    FUN_0c0cc074();
-    FUN_0c041e14(0x0);
-    return FUN_0c041e14(0x1);
+    item_director_init();
+    fx_spawn_stage_corner_frame(0x0);
+    return fx_spawn_stage_corner_frame(0x1);
 }
 
-int FUN_0c054a78(void)
+int game_flow_to_continue(void)
 {
     bgm_stop_streams();
     (((struct o0_uchar *)0xC7F302C)->v) = 0x7;
@@ -101,21 +140,23 @@ int game_mode_handler_6(void)
 int game_mode_handler_8(void)
 {
     *(unsigned char *)0xC7F2EE4 = 0x6;
-    return FUN_0c0d5292();
+    return game_clear_step_counters();
 }
 
 int game_mode_handler_9(void)
 {
-    *(unsigned char *)(((0xC7E40C5 + (unsigned short)((unsigned short)((-(*(signed char *)0xC7F304F)) + 0x1) * (unsigned short)0x72D0)) + 0x0)) = 0x0;
+    *(unsigned char *)((
+        (0xC7E40C5 + (unsigned short)((unsigned short)((-(*(signed char *)0xC7F304F)) + 0x1) *
+                                      (unsigned short)0x72D0)) +
+        0x0)) = 0x0;
     return 0x0;
 }
 
-void FUN_0c055562(void)
+void game_frame_noop_hook(void)
 {
-    
 }
 
-int FUN_0c055566(int a4)
+int pl_update_health_bar(int a4)
 {
     int t0;
     register int t1;
@@ -123,7 +164,9 @@ int FUN_0c055566(int a4)
 
     t2 = *(signed char *)((a4 + 0x720F));
     (((struct o720F_uchar *)(a4))->v) = (t2 - 1);
-    if (((int)(unsigned char)(t2 - 1) <= 0) && (t0 = (((struct o71D4_short *)(a4))->v), t1 = (((struct o71D6_short *)(a4))->v), (int)(t0 + 0x1) < (int)(t1 + 0x1))) {
+    if (((int)(unsigned char)(t2 - 1) <= 0) &&
+        (t0 = (((struct o71D4_short *)(a4))->v), t1 = (((struct o71D6_short *)(a4))->v),
+         (int)(t0 + 0x1) < (int)(t1 + 0x1))) {
         (((struct o71D4_ushort *)(a4))->v) = (((((struct o71D4_short *)(a4))->v)) + 0x1);
         (((struct o720F_uchar *)(a4))->v) = 0x28;
     }
@@ -131,7 +174,8 @@ int FUN_0c055566(int a4)
     t1 = t0;
     if ((t0 & 1) == 0) {
         t0 = 0x71D6;
-        if ((int)(((((struct o71D8_short *)(a4))->v)) + 0x1) > (int)(((((struct o71D6_short *)(a4))->v)) + 0x1)) {
+        if ((int)(((((struct o71D8_short *)(a4))->v)) + 0x1) >
+            (int)(((((struct o71D6_short *)(a4))->v)) + 0x1)) {
             (((struct o71D8_ushort *)(a4))->v) = (((((struct o71D8_short *)(a4))->v)) - 1);
             t0 = 0x71D8;
         }
@@ -140,13 +184,13 @@ int FUN_0c055566(int a4)
     return t1;
 }
 
-int FUN_0c0555b6(void)
+int pl_update_health_bars_both(void)
 {
-    FUN_0c055566(0xC7E40C4);
-    return FUN_0c055566(0xC7EB394);
+    pl_update_health_bar(0xC7E40C4);
+    return pl_update_health_bar(0xC7EB394);
 }
 
-int FUN_0c0555c4(void)
+int game_is_battle_active(void)
 {
     int t1;
 
@@ -156,7 +200,7 @@ int FUN_0c0555c4(void)
     return 0x0;
 }
 
-int FUN_0c0555dc(void)
+int game_should_end_effects(void)
 {
     register int t0;
 
@@ -167,17 +211,18 @@ int FUN_0c0555dc(void)
     return (*(signed char *)0xC7F3199);
 }
 
-int FUN_0c055634(void)
+int game_is_win_pose_over(void)
 {
     int t1;
 
-    if (((*(signed char *)0xC7F302C) == 5) && (t1 = *(signed char *)g_game_substate, (int)t1 <= (int)0x1)) {
+    if (((*(signed char *)0xC7F302C) == 5) &&
+        (t1 = *(signed char *)g_game_substate, (int)t1 <= (int)0x1)) {
         return 0x0;
     }
     return 0x1;
 }
 
-int FUN_0c05564e(void)
+int game_is_boss_event_active(void)
 {
     int t1;
 
@@ -187,7 +232,7 @@ int FUN_0c05564e(void)
     return (*(signed char *)0xC7F319B);
 }
 
-int FUN_0c05566a(void)
+int game_is_any_player_down(void)
 {
     if ((int)(*(short *)0xC7EB298) >= 0) {
         if ((int)(*(short *)0xC7F2568) < 0) {
@@ -199,7 +244,7 @@ int FUN_0c05566a(void)
 }
 
 
-int FUN_0c055782(int a4)
+int save_unlock_set0_by_clear_count(int a4)
 {
     register int t0;
     register int t5;
@@ -224,7 +269,7 @@ int FUN_0c055782(int a4)
     return t5;
 }
 
-int FUN_0c0557d6(int a4)
+int save_unlock_set2_by_clear_count(int a4)
 {
     register int t0;
     register int t10;
@@ -246,7 +291,7 @@ int FUN_0c0557d6(int a4)
     return t10;
 }
 
-int FUN_0c055838(int value_arg, unsigned int row_arg)
+int save_unlock_set1_by_clears(int value_arg, unsigned int row_arg)
 {
     level_rec *rec = (level_rec *)0xC7F4750;
     unsigned char *tbl = (unsigned char *)0xC7F2E3C;
@@ -271,7 +316,7 @@ int FUN_0c055838(int value_arg, unsigned int row_arg)
     return changed;
 }
 
-int FUN_0c0558ac(void)
+int save_unlock_set3_4_by_character(void)
 {
     level_rec *rec = (level_rec *)0xC7F4750;
     int old3 = rec->flag_3;

@@ -1277,6 +1277,12 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 5 new instructions from 0C0F56E6",
+   "regs": {
+    "r4": "00000000"
+   }
   }
  ],
  "holdout": [
@@ -2555,6 +2561,34 @@
      "poke_arg": {
       "r5": "190000000000910c0000900c286b6e4e"
      }
+    }
+   ]
+  },
+  {
+   "about": "directed: 26 new instructions from 0C0F5700",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00007": "3f",
+    "0CA00018": "02"
+   },
+   "calls": [
+    {
+     "fr0": "FFFFFFFE"
+    },
+    {},
+    {
+     "fr0": "FFFFFFFD",
+     "poke_arg": {
+      "r5": "00000000"
+     }
+    },
+    {
+     "r0": "FFFFFFFE"
+    },
+    {
+     "fr0": "20000000"
     }
    ]
   }

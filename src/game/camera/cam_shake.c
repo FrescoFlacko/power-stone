@@ -8,23 +8,25 @@
 void cam_apply_shake(CamRecord *c, Vec3 *eye, Vec3 *look)
 {
     switch (c->shake_kind) {
-    case 0:                 /* fading: the amplitude times the frames left */
+    case 0: /* fading: the amplitude times the frames left */
         if (c->shake_count == 0)
             goto off;
         c->shake = (float)(c->shake_amp * c->shake_count) * (c->shake_count & 1 ? -1.0f : 1.0f);
         c->shake_count = c->shake_count - 1;
         break;
-    case 1:                 /* steady */
+    case 1: /* steady */
         if (c->shake_count == 0)
             goto off;
         c->shake = (float)c->shake_amp * (c->shake_count & 1 ? -1.0f : 1.0f);
         c->shake_count = c->shake_count - 1;
         break;
-    case 2:                 /* random, below shake_rand times the amplitude */
+    case 2: /* random, below shake_rand times the amplitude */
         if (c->shake_count == 0)
             goto off;
-        c->shake = (float)(unsigned int)(c->shake_amp * ((unsigned int)(math_rand_float() * 255.0f) % (unsigned int)c->shake_rand))
-                   * (c->shake_count & 1 ? -1.0f : 1.0f);
+        c->shake =
+            (float)(unsigned int)(c->shake_amp * ((unsigned int)(math_rand_float() * 255.0f) %
+                                                  (unsigned int)c->shake_rand)) *
+            (c->shake_count & 1 ? -1.0f : 1.0f);
         c->shake_count = c->shake_count - 1;
         break;
     default:
@@ -42,12 +44,12 @@ void cam_apply_shake(CamRecord *c, Vec3 *eye, Vec3 *look)
 /* look-at point and eye both within tolerance of their goals on every axis */
 int cam_near_goal(CamRecord *c, int tolerance)
 {
-    if ((float)tolerance > ABSD(c->look[CAM_GOAL].x, c->look[CAM_CUR].x)
-        && (float)tolerance > ABSD(c->look[CAM_GOAL].y, c->look[CAM_CUR].y)
-        && (float)tolerance > ABSD(c->look[CAM_GOAL].z, c->look[CAM_CUR].z)
-        && (float)tolerance > ABSD(c->eye[CAM_GOAL].x, c->eye[CAM_CUR].x)
-        && (float)tolerance > ABSD(c->eye[CAM_GOAL].y, c->eye[CAM_CUR].y)
-        && (float)tolerance > ABSD(c->eye[CAM_GOAL].z, c->eye[CAM_CUR].z))
+    if ((float)tolerance > ABSD(c->look[CAM_GOAL].x, c->look[CAM_CUR].x) &&
+        (float)tolerance > ABSD(c->look[CAM_GOAL].y, c->look[CAM_CUR].y) &&
+        (float)tolerance > ABSD(c->look[CAM_GOAL].z, c->look[CAM_CUR].z) &&
+        (float)tolerance > ABSD(c->eye[CAM_GOAL].x, c->eye[CAM_CUR].x) &&
+        (float)tolerance > ABSD(c->eye[CAM_GOAL].y, c->eye[CAM_CUR].y) &&
+        (float)tolerance > ABSD(c->eye[CAM_GOAL].z, c->eye[CAM_CUR].z))
         return 1;
     return 0;
 }
@@ -57,7 +59,14 @@ void cam_snap_mode0(CamRecord *c)
 {
     Fighter *p0 = &g_players[0];
     Fighter *p1 = &g_players[1];
-    struct { float vz2, vx2, wx2, wz2, ground; signed char i; Vec3 b; Vec3 a; Vec3 w; Vec3 v; } s;
+    struct {
+        float vz2, vx2, wx2, wz2, ground;
+        signed char i;
+        Vec3 b;
+        Vec3 a;
+        Vec3 w;
+        Vec3 v;
+    } s;
     int *lim;
     float f1, f2, h, sn, d;
 
@@ -89,7 +98,8 @@ void cam_snap_mode0(CamRecord *c)
     s.vx2 = s.v.x;
     s.vz2 = s.v.z;
     c->dist[CAM_GOAL] = math_signed_sqrt(s.vz2 * s.vz2 + s.v.x * s.vx2);
-    c->dist[CAM_GOAL] = c->dist[CAM_GOAL] + (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
+    c->dist[CAM_GOAL] =
+        c->dist[CAM_GOAL] + (float)(g_cam_chara_radius[p0->chara] + g_cam_chara_radius[p1->chara]);
     c->dist[CAM_GOAL] = c->dist[CAM_GOAL] + 100.0f;
     c->dist[CAM_GOAL] = c->dist[CAM_GOAL] / 2.0f * c->screen_w / (c->view_w / 2.0f * 1.0f);
     h = s.v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.799999952f);
@@ -127,7 +137,8 @@ void cam_snap_mode0(CamRecord *c)
             c->elev[CAM_GOAL] = 4551;
     }
     c->dist[CAM_CUR] = c->dist[CAM_GOAL];
-    c->pitch[CAM_GOAL] = (int)(f1 * ((-c->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f + 4369.0f * (1.0f - f1));
+    c->pitch[CAM_GOAL] = (int)(f1 * ((-c->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f +
+                               4369.0f * (1.0f - f1));
     c->pitch[CAM_CUR] = c->pitch[CAM_GOAL];
     c->elev[CAM_CUR] = c->elev[CAM_GOAL];
     sn = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);

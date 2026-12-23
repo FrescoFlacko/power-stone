@@ -1227,6 +1227,34 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 62 new instructions from 0C0F5A5A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "00000001",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {
+     "r0": "80000000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 6 new instructions from 0C0F5AC0",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {
+     "r0": "80000000"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -2457,6 +2485,21 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 18 new instructions from 0C0F5A3E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000B00"
+    }
+   ]
   }
  ]
 }

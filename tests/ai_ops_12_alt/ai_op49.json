@@ -576,6 +576,18 @@
      "r0": "0"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0515C0",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "4B008081"
+    }
+   ]
   }
  ]
 }

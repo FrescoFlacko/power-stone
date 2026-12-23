@@ -1,0 +1,85 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 124 new instructions from 0C052F3C",
+   "poke": {
+    "0C7E40C8": "01",
+    "0C7F302E": "01"
+   },
+   "calls": [
+    {},
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  },
+  {
+   "about": "directed: 34 new instructions from 0C052F48",
+   "poke": {
+    "0C7F302E": "02"
+   }
+  },
+  {
+   "about": "directed: 4 new instructions from 0C053082",
+   "calls": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C052F9E",
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 49 new instructions from 0C052F44",
+   "poke": {
+    "0C7F302E": "ff"
+   }
+  },
+  {
+   "about": "directed: 9 new instructions from 0C0530B8",
+   "poke": {
+    "0C7F302E": "01"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C05301A",
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "fr0": "4B008081"
+    }
+   ]
+  }
+ ]
+}

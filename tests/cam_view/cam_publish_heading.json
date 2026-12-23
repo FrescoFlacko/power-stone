@@ -3,6 +3,15 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 11 new instructions from 0C0D8294",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA00014": "01"
+   }
   }
  ],
  "holdout": [

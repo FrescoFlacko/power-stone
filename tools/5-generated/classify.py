@@ -467,6 +467,19 @@ def pops_unsaved(exe, base, a, sz):
     return sorted(r for r in popped - pushed if r >= 8)
 
 
+def hand_written_asm(root='.', key='functions'):
+    """{name: kind} of the byte-pinned assembly routines in docs/matching/hand-written-asm.json. No C compiles to their bytes, so
+    they count with the no_c_form() functions as having no C form, whatever no_c_form() reads in them (tools/matching/registry.py
+    checks each entry's address, size and SHA-256 and files it as retained_no_C_form). key='compiled_C_unmatched' gives the opposite
+    list, {name: blocker}: compiled C that is not matched yet, which always stays in the can-be-C count."""
+    import json
+    path = os.path.join(root, 'docs', 'matching', 'hand-written-asm.json')
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return {e['name']: e.get('kind') or e['blocker'] for e in json.load(f).get(key, [])}
+
+
 def no_c_form(exe, base, a, sz):
     """The instructions of one function that have no C form with this compiler (see above): ['ldc r3,r0_bank', ...], pools skipped."""
     out = []

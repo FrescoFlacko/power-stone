@@ -26,13 +26,13 @@ struct o8_int { char p[0x8]; int v; };
 struct oC_int { char p[0xC]; int v; };
 extern void _builtin_prefetch(void *);
 struct HexTables { const char *names[2]; };
-struct FmtState { char pad[3]; unsigned char flags; char pad2[4]; int field_8; int field_12; };
+struct FmtState { char pad[3]; unsigned char flags; char pad2[4]; int width; int precision; };
 struct o0_int { int v; };
 struct o10_int { char p[0x10]; int v; };
 struct o4_int { char p[0x4]; int v; };
 
-int FUN_0c0dff60(void);
-int FUN_0c0dffb0(void);
+int dbg_text_update_texture_word(void);
+int dbg_text_reset_header(void);
 
 int dbg_text_init(void)
 {
@@ -65,15 +65,15 @@ int dbg_text_init(void)
     }
     kmCreateTextureSurface(0xC7F8C64, 0x8, 0x400, 0x902);
     kmLoadTexture(0xC7F8C64, (*(int *)0xC346A5C), 0x0, 0x0);
-    return (FUN_0c0dffb0());
+    return (dbg_text_reset_header());
 }
 
-void FUN_0c0dfeb0(int a4)
+void dbg_text_set_rotated(int a4)
 {
     *(unsigned int *)0xC346A58 = a4;
 }
 
-int FUN_0c0dff60(void)
+int dbg_text_update_texture_word(void)
 {
     int t0;
     register int t4;
@@ -86,14 +86,14 @@ int FUN_0c0dff60(void)
     return ((unsigned int)((unsigned int)t5 >> 2) >> 1);
 }
 
-int FUN_0c0dffb0(void)
+int dbg_text_reset_header(void)
 {
     register int t0;
 
     (((struct o0_uint *)0xC7F8C4C)->v) = 0xA2000009;
     (((struct o4_uint *)0xC7F8C4C)->v) = 0x80000000;
     (((struct o8_uint *)0xC7F8C4C)->v) = 0x949004C7;
-    t0 = FUN_0c0dff60();
+    t0 = dbg_text_update_texture_word();
     (((struct o10_uint *)0xC7F8C4C)->v) = 0xFFFFFFFF;
     (((struct o14_uint *)0xC7F8C4C)->v) = 0x0;
     return t0;
@@ -165,12 +165,12 @@ int printf_hex_digits(int val, char *out, int sel)
     tables = *(struct HexTables *)0xC155AA0;
     if (!(fmt->flags & 8)) {
         if (fmt->flags & 0x10) {
-            fmt->field_12 = fmt->field_8;
+            fmt->precision = fmt->width;
             if (fmt->flags & 0x20)
-                fmt->field_12 = fmt->field_12 - 2;
+                fmt->precision = fmt->precision - 2;
         }
-        if (fmt->field_12 < 1)
-            fmt->field_12 = 1;
+        if (fmt->precision < 1)
+            fmt->precision = 1;
     }
     digits = tables.names[sel];
     ndigits = 0;
@@ -189,7 +189,7 @@ int printf_hex_digits(int val, char *out, int sel)
     return ndigits;
 }
 
-int FUN_0c0e0210(int a4, int a5)
+int printf_decimal_digits(int a4, int a5)
 {
     int stk[8];
     register int t3;
@@ -233,7 +233,7 @@ int FUN_0c0e0210(int a4, int a5)
     return t4;
 }
 
-int FUN_0c0e0580(void)
+int dbg_text_enable_wrap(void)
 {
     register int t0;
 

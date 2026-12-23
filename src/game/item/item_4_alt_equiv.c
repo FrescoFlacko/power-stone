@@ -1,9 +1,13 @@
-typedef struct { int w[3]; } Stk3;
+typedef struct {
+    int w[3];
+} Stk3;
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05ae26-0c05b6dc) */
 
 /* named globals (symbols.txt) */
 extern char g_item_state[];
-typedef struct { int a, b, c; } vec12;
+typedef struct {
+    int a, b, c;
+} vec12;
 typedef struct {
     char pad0[8];
     char state;
@@ -26,32 +30,64 @@ float math_sin_angle16(int);
 int math_rand_next(void);
 void math_vec3_accumulate(char *, char *);
 #define F(o) (*(float *)(p + (o)))
-struct Vec12 { int a, b, c; };
+struct Vec12 {
+    int a, b, c;
+};
 struct Link {
     char pad0[3];
-    signed char tag;        /* 3 */
+    signed char tag; /* 3 */
     char pad4[0x300 - 4];
     char base[0x71f1 - 0x300];
-    signed char sel;        /* 0x71f1 */
+    signed char sel; /* 0x71f1 */
 };
 struct Sub {
     char pad0[2];
-    short s2;               /* 2 */
-    struct Vec12 vec_at_4;           /* 4 */
-    struct Vec12 vec_at_16;          /* 16 */
+    short s2; /* 2 */
+    struct Vec12 vec_at_4; /* 4 */
+    struct Vec12 vec_at_16; /* 16 */
 };
 void item_init_hold_pose(char *);
 void snd_play_side_se(int, int);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o7298_float { char p[0x7298]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o7298_float {
+    char p[0x7298];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int fx_spawn_05(int, int, int);
 float math_cos_angle16(int, Stk3);
 int _quick_odd_mvn(int);
@@ -77,7 +113,8 @@ void item_free_update(char *p)
     *(short *)(p + 0xEC) = *(short *)(p + 0xEC) + 1;
     q = *(char **)(p + 0x2E0);
     n = *(short *)(p + 0xEC);
-    *(float *)(q + 8) = math_sin_angle16((int)((float)(6 * n) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
+    *(float *)(q + 8) =
+        math_sin_angle16((int)((float)(6 * n) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
     q = *(char **)(p + 0x2E0);
     *(int *)(q + 20) = *(int *)(q + 20) + 0xB6;
     m = *(short *)(p + 0xEC) % 30;
@@ -131,12 +168,11 @@ void item_attach_to_hand(char *obj)
     }
 }
 
-void FUN_0c05b188(void)
+void item_held_noop(void)
 {
-    
 }
 
-int FUN_0c05b400(int a4, float f4)
+int item_tick_mode15_emit(int a4, float f4)
 {
     int stk[3];
     register int t0;
@@ -167,9 +203,16 @@ int FUN_0c05b400(int a4, float f4)
         if ((t3 != 5) && ((t3 != 10) && ((t3 != 15) && (t3 != 20)))) {
         } else {
             u4 = (((struct o7298_float *)(t1))->v);
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(((int)stk + 0)) = *(struct mv3 *)((t1 + 0x20)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(((int)stk + 0)) = *(struct mv3 *)((t1 + 0x20));
+            }
             u7 = *(float *)(((int)stk + 0));
-            u8 = ((math_cos_angle16(((-(*(int *)((t1 + 0x30)))) + 0x14000), *(Stk3 *)(((int)stk + 0)))) * u4);
+            u8 = ((math_cos_angle16(((-(*(int *)((t1 + 0x30)))) + 0x14000),
+                                    *(Stk3 *)(((int)stk + 0)))) *
+                  u4);
             u9 = u7;
             u9 = u9 + 100.0f * u8;
             *(float *)(((int)stk + 0)) = u9;

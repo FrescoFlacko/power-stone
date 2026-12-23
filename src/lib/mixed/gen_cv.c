@@ -35,29 +35,29 @@ int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int fx_spawn_03(int, int, int, float);
 int fx_spawn_33(int, int, int, int);
-float FUN_0c0d5bc0(void);
+float ui_get_text_y_offset(void);
 int math_atan_angle16(float);
 float math_cos_angle16(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
 float math_tan_angle16(int);
-int FUN_0c0e3510(void);
+int nl_projection_commit_matrix(void);
 extern int _modls();
 int _modlu(int);
 int _quick_odd_mvn(void);
-int FUN_0c10b7b0(int, int, int, int, int);
-int FUN_0c10bbb4(int);
+int kmiDMAtoTARequest(int, int, int, int, int);
+int kmiWaitForFinishDMA(int);
 int kmiWriteRegister(int, int);
 int nlMultiMatrix(int);
 int sprintf(int, int, ...);
 int thunk_math_mat_get_translate(int, int);
 int nlPerspective_L(int a4, float f4, float f5, float f6);
 int ui_draw_continue_countdown(int a4, int a5, int a6, int a7);
-int fx_tick_03d60c(int a4, int a5, int a6, int a7);
+int fx_tick_kraken_spinners(int a4, int a5, int a6, int a7);
 int menu_ui_task_22(int a4, int a5, int a6, int a7);
 int fx_update_32(int a4, int a5, int a6, int a7);
 int stage_gimmick_17_update(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0fc812(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmLoadYUVTexture(int a4, int a5, int a6, int a7, int a8, int a9);
 int pl_ryoma_attack_kind5(int a4, int a5, int a6, int a7);
 
 int nlPerspective_L(int a4, float f4, float f5, float f6)
@@ -148,10 +148,10 @@ int nlPerspective_L(int a4, float f4, float f5, float f6)
     (((struct o1C_float *)0xC7FCC8C)->v) = f6;
     (((struct o14_float *)0xC7FCC8C)->v) = (1.0f / f5);
     nlMultiMatrix((((int)stk + 0) + 0x10));
-    return (FUN_0c0e3510());
+    return (nl_projection_commit_matrix());
 }
 
-int FUN_0c0fc812(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmLoadYUVTexture(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[2];
 
@@ -224,7 +224,7 @@ int FUN_0c0fc812(int a4, int a5, int a6, int a7, int a8, int a9)
     v0_1 = (0x100);
     L_C0FC934:;
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_2 = FUN_0c10b7b0(v0_3, v0_0, v0_5, 0x18, ((int)stk + 4));
+    v0_2 = kmiDMAtoTARequest(v0_3, v0_0, v0_5, 0x18, ((int)stk + 4));
     R4 = ((*(int *)(((*(int *)(((int)stk + 4))) + 0x0))));
     R5 = (v0_2);
     if ((v0_2 == v0_1)) goto L_C0FC934;
@@ -233,7 +233,7 @@ int FUN_0c0fc812(int a4, int a5, int a6, int a7, int a8, int a9)
     goto L_C0FC98E;
     L_C0FC980:;
     if ((a9 != 1)) goto L_C0FC98C;
-    FUN_0c10bbb4(R4);
+    kmiWaitForFinishDMA(R4);
     L_C0FC98C:;
     v0_7 = (0x0);
     goto L_C0FC98E;

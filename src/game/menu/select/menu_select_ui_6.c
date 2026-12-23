@@ -2,19 +2,21 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_csel_csel[];
-struct vec3 { float x, y, z; };
+struct vec3 {
+    float x, y, z;
+};
 struct spawned {
     char live;
     char pad_01[2];
-    char tag;               /* 3 */
+    char tag; /* 3 */
     char pad_04[12];
-    void (*update)(void);   /* 16 */
+    void (*update)(void); /* 16 */
     char pad_14[60];
-    struct vec3 pos;          /* 80 */
+    struct vec3 pos; /* 80 */
 };
 struct spawned *obj_create(int, int, int, int);
 void menu_ui_task_19(void);
-extern void FUN_0c0623a6(char *p, int q, int n);
+extern void obj_part_set_model_with_pose(char *p, int q, int n);
 extern void obj_destroy(char *obj);
 int ui_task_create(void);
 
@@ -48,7 +50,7 @@ void menu_ui_task_20(char *obj)
         obj[5] = 25;
         for (i = 0; i < 10; i++) {
             float *row;
-            FUN_0c0623a6(*(char **)(obj + 736 + i * 4), ((int)g_res_csel_csel), 0);
+            obj_part_set_model_with_pose(*(char **)(obj + 736 + i * 4), ((int)g_res_csel_csel), 0);
             if (i != 8 && i != 9)
                 **(char **)(obj + 736 + i * 4) = 1;
             *(short *)(*(char **)(obj + 736 + i * 4) + 2) = 15;

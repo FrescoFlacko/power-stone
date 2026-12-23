@@ -12,14 +12,14 @@ static void iaOcbp(void *p)
 }
 int vmu_lcd_set_busy_image(void);
 int vmu_lcd_set_idle_image(void);
-void FUN_0c010038(void);
-int FUN_0c0100b0(int a4, int a5);
-int FUN_0c010030(void);
-int FUN_0c010028(void);
-void FUN_0c01015c(void);
-void FUN_0c01013c(void);
+void crt0_clear_bss_sections(void);
+int cache_purge_lines(int a4, int a5);
+int crt0_library_exit(void);
+int crt0_library_enter(void);
+void pl_wangtang_action_default_noop_hook(void);
+void pl_reset_model_parts_noop_hook(void);
 
-void FUN_0c010038(void)
+void crt0_clear_bss_sections(void)
 {
     register int t0;
 
@@ -41,7 +41,7 @@ void FUN_0c010038(void)
     }
 }
 
-int FUN_0c0100b0(int a4, int a5)
+int cache_purge_lines(int a4, int a5)
 {
     register int t1;
     register int t2;
@@ -59,22 +59,22 @@ int FUN_0c0100b0(int a4, int a5)
     return t1;
 }
 
-int FUN_0c010030(void)
+int crt0_library_exit(void)
 {
     return ovMdlDeleteTbl((*(int *)0xC15A0B4));
 }
 
-int FUN_0c010028(void)
+int crt0_library_enter(void)
 {
     return ovMdlEntryTbl((*(int *)0xC15A0B4));
 }
 
-void FUN_0c01015c(void)
+void pl_wangtang_action_default_noop_hook(void)
 {
     
 }
 
-void FUN_0c01013c(void)
+void pl_reset_model_parts_noop_hook(void)
 {
     
 }

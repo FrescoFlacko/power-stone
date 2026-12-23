@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_dw): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int FUN_0c1070b8(int);
+int mwRnaUnlockCs(int);
 struct o0_uchar { unsigned char v; };
 struct o0_uint { unsigned int v; };
 struct o1_uchar { char p[0x1]; unsigned char v; };
@@ -64,20 +64,20 @@ int ADXPD_SetCoef(int, int, int);
 int ui_draw_object_sprite(int);
 int hit_build_part_shape(int, int);
 int hit_dispatch_shape_pair(int, int, int, int);
-int FUN_0c031030(void);
+int ui_draw_corner_logo(void);
 int ui_fade_start(int, int, int, int);
 int fx_spawn_on_player_part(int, int, int, int, int, int, int, int);
 extern int game_frame_update();
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
-int FUN_0c0634b4(int);
+int obj_part_set_model_with_pose(int, int, int);
+int pl_held_item_release(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
-int FUN_0c09c45a(int);
+int pl_spawn_floor_impact(int);
 int pl_get_held_item_class(int, int, int);
-int FUN_0c09c782(int);
+int pl_can_release_held_item(int);
 int hit_find_wall_entry_by_kind(int, int);
 int pl_apply_velocity(int);
 int pl_apply_acceleration(int);
@@ -91,12 +91,12 @@ int snd_play_stage_obj_se(int, int, int);
 int obj_set_mode_owner(int, int, int);
 extern int rank_screen_time_ranking();
 extern int rank_screen_vs_ranking();
-int FUN_0c0d5292(void);
+int game_clear_step_counters(void);
 int ui_draw_no_challenge(int);
-int FUN_0c0d5f3a(int);
-int FUN_0c0d6098(int);
-int FUN_0c0d6190(int);
-int FUN_0c0d6212(int);
+int entry_is_challenge_blocked(int);
+int entry_slot_begin_wait(int);
+int entry_slot_wait_start(int);
+int entry_slot_check_leave(int);
 int ui_draw_continue_countdown(int);
 int cam_set_shake_ramp(int, int);
 float math_signed_sqrt(float);
@@ -107,22 +107,22 @@ int _divls(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
 extern int _slow_mvn();
-int FUN_0c0f059e(int);
-int FUN_0c0f9c92(int);
-int FUN_0c0fdda0(int, int, int);
-int FUN_0c1012f4(int, int, int);
-int FUN_0c102556(int, int);
-int FUN_0c103874(int, int);
-int FUN_0c104962(int, int, int);
-int FUN_0c1070a0(int);
-int FUN_0c1071b4(int);
-int FUN_0c107206(void);
-int FUN_0c107f44(int, int, int, int, int, int, int);
-int FUN_0c114bae(int);
-int FUN_0c1151de(int, int, int, int);
-int FUN_0c11574c(int, int, int, int);
-int FUN_0c115880(int, int, int);
-int FUN_0c1158e6(int, int, int, int, int, int, int, int, int);
+int gdfs_fix_root_parent(int);
+int kmGetCurrentVertexOffset(int);
+int kmiMemCopy8(int, int, int);
+int vmsfs_write_retry(int, int, int);
+int vmsfs_fat_find_system(int, int);
+int vmsfs_drop_file(int, int);
+int vmsfs_find_file(int, int, int);
+int mwRnaLockCs(int);
+int mwlRnaSetInitMember(int);
+int mwlRnaAllocObj(void);
+int mwRnaSetNumChan(int, int, int, int, int, int, int);
+int mw_rna_snd_create(int);
+int mw_rna_snd_get_buffer(int, int, int, int);
+int ADX_DecodeInfo(int, int, int, int);
+int ADX_DecodeInfoExADPCM2(int, int, int);
+int ADX_DecodeInfoExLoop(int, int, int, int, int, int, int, int, int);
 extern void _builtin_prefetch(void *);
 int buIsFormat(int, int, int, int);
 int check_isopen(void);
@@ -143,31 +143,31 @@ int vmsio_ismount(int);
 int vmsio_isready(int);
 int write_fat(int);
 int write_sys(int);
-int FUN_0c019204(int a4, int a5);
-int FUN_0c062de8(int a4);
+int keycfg_spawn_action_labels(int a4, int a5);
+int pl_sway_reset(int a4);
 int pl_mode15_cls08_f0(int a4);
 int pl_gunrock_mode08_09_update_v1(int a4);
-int FUN_0c0d3d50(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9);
+int attract_ranking_scene_step(int a4, int a5, int a6, int a7, float f4);
+int kmSetUserClipping(int a4, int a5, int a6, int a7, int a8, int a9);
 int fx_spawn_24(int a4);
-int FUN_0c104622(int a4, int a5, int a6, int a7);
+int vmsfs_rechain_dir(int a4, int a5, int a6, int a7);
 int pl_falcon_spawn_timed_fx(int a4);
-int FUN_0c09ff0c(int a4, int a5, int a6);
-int FUN_0c0f0b42(int a4, int a5);
+int pl_can_enter_state36_hang(int a4, int a5, int a6);
+int gdFsLoadDirG(int a4, int a5);
 float vmsfs_fcreate(int a4, int a5, int a6, int a7);
-int FUN_0c114182(int a4, int a5, int a6);
-int fx_tick_034bfc(int a4, int a5, int a6, int a7);
-int fx_tick_03ed0c(int a4, int a5, int a6, int a7);
-int fx_spawn_03c1ec(int a4, int a5, int a6, int a7);
-int FUN_0c107234(int a4, int a5, int a6, int a7);
-int FUN_0c0a65a8(int a4, int a5, int a6, int a7, float f4);
+int ADXB_DecodeHeaderAdx(int a4, int a5, int a6);
+int fx_tick_ryoma_spray_fade(int a4, int a5, int a6, int a7);
+int fx_tick_valgas_trail_afterglow(int a4, int a5, int a6, int a7);
+int fx_spawn_rouge_spin_sparks(int a4, int a5, int a6, int a7);
+int mwRnaCreate(int a4, int a5, int a6, int a7);
+int menu_ui_task_open_model7(int a4, int a5, int a6, int a7, float f4);
 int stage_gimmick_34_update(int a4);
 int vmsfs_setwork(int a4, int a5, int a6);
-int FUN_0c01bc38(int a4, int a5, int a6, int a7);
-int FUN_0c01bd3e(int a4, int a5, int a6, int a7);
-int FUN_0c0d5f6a(int a4, int a5, int a6, int a7);
+int omake_tick_page_text_sprite(int a4, int a5, int a6, int a7);
+int omake_tick_page_bar_sprite(int a4, int a5, int a6, int a7);
+int entry_update_slot(int a4, int a5, int a6, int a7);
 
-int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9)
+int kmSetUserClipping(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     int stk[11];
     register int t0;
@@ -183,7 +183,7 @@ int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9)
 
     *(unsigned int *)(((int)stk + 8)) = a6;
     *(unsigned int *)(((int)stk + 4)) = a7;
-    t0 = FUN_0c0f9c92(a5);
+    t0 = kmGetCurrentVertexOffset(a5);
     if (t0 != 8) {
         t4 = *(int *)(((*(int *)((a4 + 0x4))) + 0x0));
         t5 = 0xA0000000;
@@ -194,7 +194,7 @@ int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9)
         t8 = *(int *)(((a5 << 2) + (*(int *)((a4 + 0x0)))));
         (((struct o0_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t8 >> 16) >> 8);
         (((struct o4_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t8 >> 16) >> 8);
-        FUN_0c0fdda0(((t8 & 0x3FFFFFF) | 0xE0000000), 0xC346B78, 0x20);
+        kmiMemCopy8(((t8 & 0x3FFFFFF) | 0xE0000000), 0xC346B78, 0x20);
         _builtin_prefetch((void *)((t8 & 0x3FFFFFF) | 0xE0000000));
         t12 = *(int *)((a4 + 0x0));
         t11 = *(int *)(((a5 << 2) + t12));
@@ -213,7 +213,7 @@ int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9)
             t13 = 0xC0FDDA0;
             t14 = (t14 & 0x3FFFFFF);
             t14 = (t14 | 0xE0000000);
-            t12 = (FUN_0c0fdda0(t14, 0xC346B98, 0x40));
+            t12 = (kmiMemCopy8(t14, 0xC346B98, 0x40));
             _builtin_prefetch((void *)t14);
             t14 = (t14 + 0x20);
             _builtin_prefetch((void *)t14);
@@ -232,14 +232,14 @@ int FUN_0c0efc6a(int a4, int a5, int a6, int a7, int a8, int a9)
     t29 = *(int *)(((a5 << 2) + (*(int *)((a4 + 0x0)))));
     (((struct o0_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t29 >> 16) >> 8);
     (((struct o4_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t29 >> 16) >> 8);
-    FUN_0c0fdda0(((t29 & 0x3FFFFFF) | 0xE0000000), (((int)stk + 0) + 0xC), 0x20);
+    kmiMemCopy8(((t29 & 0x3FFFFFF) | 0xE0000000), (((int)stk + 0) + 0xC), 0x20);
     _builtin_prefetch((void *)((t29 & 0x3FFFFFF) | 0xE0000000));
     t31 = *(int *)((a4 + 0x0));
     *(unsigned int *)(((a5 << 2) + t31)) = ((*(int *)(((a5 << 2) + t31))) + 0x20);
     return 0x0;
 }
 
-int FUN_0c104622(int a4, int a5, int a6, int a7)
+int vmsfs_rechain_dir(int a4, int a5, int a6, int a7)
 {
     int stk[12];
 
@@ -301,7 +301,7 @@ int FUN_0c104622(int a4, int a5, int a6, int a7)
     L_C10469C:;
     *(unsigned int *)(((int)stk + 0)) = ((v0_2 << 8) << 1);
     L_C1046A4:;
-    v0_7 = FUN_0c1012f4(v0_0, (unsigned short)v0_5, ((*(int *)((v0_6 + 0x28))) + (*(int *)(((int)stk + 0)))));
+    v0_7 = vmsfs_write_retry(v0_0, (unsigned short)v0_5, ((*(int *)((v0_6 + 0x28))) + (*(int *)(((int)stk + 0)))));
     v0_8 = (v0_7);
     if ((v0_7 == 0)) goto L_C1046D6;
     if ((v0_8 != 0xFFFFFF01)) goto L_C1046C2;
@@ -309,7 +309,7 @@ int FUN_0c104622(int a4, int a5, int a6, int a7)
     goto L_C10472E;
     L_C1046C2:;
     set_fat(v0_0, (unsigned short)v0_5, 0xFFFF);
-    v0_5 = ((FUN_0c102556(v0_0, v0_3)));
+    v0_5 = ((vmsfs_fat_find_system(v0_0, v0_3)));
     goto L_C1046A4;
     L_C1046D6:;
     v0_7 = (v0_1);
@@ -319,7 +319,7 @@ int FUN_0c104622(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 12)) = (unsigned short)v0_5;
     set_fat(v0_0, (unsigned short)v0_5, v0_7);
     if ((v0_2 == (*(int *)(((int)stk + 8))))) goto L_C104702;
-    v0_5 = FUN_0c102556(v0_0, v0_3);
+    v0_5 = vmsfs_fat_find_system(v0_0, v0_3);
     *(unsigned short *)(((int)stk + 0)) = v0_5;
     set_fat(v0_0, (*(int *)(((int)stk + 12))), v0_5);
     v0_5 = ((*(short *)(((int)stk + 0))));
@@ -328,7 +328,7 @@ int FUN_0c104622(int a4, int a5, int a6, int a7)
     goto L_C104704;
 }
 
-int FUN_0c0f0b42(int a4, int a5)
+int gdFsLoadDirG(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -360,7 +360,7 @@ int FUN_0c0f0b42(int a4, int a5)
                 t11 = *(int *)((((t9 + 0x10) + ((t6 - 1) * 0x2C)) + 0x0));
                 t8 = gdFsGetDirEnt(((*(int *)0xC346BD8) + 0x40), (t11 + 0x96), t5, (*(int *)((((t9 + 0x10) + ((t6 - 1) * 0x2C)) + 0x4))));
                 if (((*(short *)(((*(int *)0xC7FE6D8) + 0x0))) == 1) && ((t0 = *(int *)0xC7FE6D8, t1 = *(int *)((t0 + 0x4)), t1 == (t11 + 0x96)) && ((t8 == 0) || (t8 == -12)))) {
-                    FUN_0c0f059e(t5);
+                    gdfs_fix_root_parent(t5);
                 }
             }
         }
@@ -375,7 +375,7 @@ int FUN_0c0f0b42(int a4, int a5)
         if (t1 != 0) {
             t6 = gdFsGetDirEnt(((*(int *)0xC346BD8) + 0x40), (0x96 + t1), t5, 0x800);
             if (((*(short *)(((*(int *)0xC7FE6D8) + 0x0))) == 1) && ((t2 = *(int *)0xC7FE6D8, t3 = *(int *)((t2 + 0x4)), t3 == (0x96 + t1)) && ((t6 == 0) || (t6 == -12)))) {
-                FUN_0c0f059e(t5);
+                gdfs_fix_root_parent(t5);
             }
             t4 = t6;
         }
@@ -431,9 +431,9 @@ float vmsfs_fcreate(int a4, int a5, int a6, int a7)
     L_C102C4C:;
     v0_3 = (int)(check_isopen()) < 0;
     if (v0_3) goto L_C102C84;
-    v0_3 = (int)(FUN_0c104962(v0_1, v0_2, (((int)stk + 0) + 0x8))) < 0;
+    v0_3 = (int)(vmsfs_find_file(v0_1, v0_2, (((int)stk + 0) + 0x8))) < 0;
     if (v0_3) goto L_C102C78;
-    v0_2 = FUN_0c103874(v0_1, v0_2);
+    v0_2 = vmsfs_drop_file(v0_1, v0_2);
     v0_6 = (v0_2);
     if (((int)v0_2 >= 0)) goto L_C102C78;
     v0_0 = (v0_6);
@@ -459,7 +459,7 @@ float vmsfs_fcreate(int a4, int a5, int a6, int a7)
     goto L_C102CDE;
 }
 
-int FUN_0c114182(int a4, int a5, int a6)
+int ADXB_DecodeHeaderAdx(int a4, int a5, int a6)
 {
     int stk[11];
     register int t0;
@@ -473,10 +473,10 @@ int FUN_0c114182(int a4, int a5, int a6)
     *(int *)((int)stk + 8) = (a4 + 0xE);
     *(int *)((int)stk + 4) = (a4 + 0xF);
     *(int *)((int)stk + 0) = (a4 + 0xD);
-    t0 = FUN_0c11574c(a5, a6, (((int)stk + 0) + 0x18), (a4 + 0xC));
+    t0 = ADX_DecodeInfo(a5, a6, (((int)stk + 0) + 0x18), (a4 + 0xC));
     t20 = 0x0;
     if ((int)t0 >= 0) {
-        t1 = FUN_0c115880(a5, a6, (a4 + 0x1C));
+        t1 = ADX_DecodeInfoExADPCM2(a5, a6, (a4 + 0x1C));
         t20 = 0x0;
         if ((int)t1 < 0) {
         } else {
@@ -486,7 +486,7 @@ int FUN_0c114182(int a4, int a5, int a6)
             *(int *)((int)stk + 12) = (a4 + 0x2C);
             *(int *)((int)stk + 8) = (a4 + 0x28);
             *(int *)((int)stk + 4) = (a4 + 0x26);
-            FUN_0c1158e6(a5, a6, (a4 + 0x20), (a4 + 0x24), (a4 + 0x26), (a4 + 0x28), (a4 + 0x2C), (a4 + 0x30), (a4 + 0x34));
+            ADX_DecodeInfoExLoop(a5, a6, (a4 + 0x20), (a4 + 0x24), (a4 + 0x26), (a4 + 0x28), (a4 + 0x2C), (a4 + 0x30), (a4 + 0x34));
             (((struct o58_uint *)(a4))->v) = (*(signed char *)((a4 + 0xE)));
             (((struct o5C_uint *)(a4))->v) = (*(signed char *)((a4 + 0xF)));
             (((struct o60_uint *)(a4))->v) = (*(int *)((a4 + 0x10)));
@@ -505,7 +505,7 @@ int FUN_0c114182(int a4, int a5, int a6)
     return t20;
 }
 
-int FUN_0c107234(int a4, int a5, int a6, int a7)
+int mwRnaCreate(int a4, int a5, int a6, int a7)
 {
     int stk[7];
     register int t0;
@@ -547,8 +547,8 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                     if ((int)t1 >= (int)a5) {
                         t0 = ((int)stk + 0);
                         t0 = (t0 + 0x8);
-                        FUN_0c1070a0(t0);
-                        t4 = FUN_0c107206();
+                        mwRnaLockCs(t0);
+                        t4 = mwlRnaAllocObj();
                         if (t4 == 0) {
                             t0 = 0xC15B2C8;
                             t5 = ((int (*)(int))(mwRnaErrCallFunc))(t0);
@@ -567,26 +567,26 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                                     }
                                 }
                                 t0 = a5;
-                                (((struct o40_uint *)(t4))->v) = (FUN_0c114bae(t0));
+                                (((struct o40_uint *)(t4))->v) = (mw_rna_snd_create(t0));
                                 if (((((struct o40_int *)(t4))->v)) == 0) {
                                     t0 = 0xC15B2F8;
                                     t12 = ((int (*)(int))(mwRnaErrCallFunc))(t0);
                                     t0 = ((int)stk + 0);
                                     t0 = (t0 + 0x8);
-                                    FUN_0c1070b8(t0);
+                                    mwRnaUnlockCs(t0);
                                     return 0x0;
                                 }
                                 t0 = t4;
-                                FUN_0c1071b4(t0);
+                                mwlRnaSetInitMember(t0);
                                 t1 = (unsigned char)(*(signed char *)((t4 + 0x3)));
                                 t0 = t4;
-                                FUN_0c107f44(t0, t1, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
+                                mwRnaSetNumChan(t0, t1, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
                                 if ((int)a5 > 0) {
                                     t17 = 0x0;
                                     for (;;) {
                                         t1 = t17;
                                         t0 = ((((struct o40_int *)(t4))->v));
-                                        FUN_0c1151de(t0, t1, ((int)stk + 0), (((int)stk + 0) + 0x4));
+                                        mw_rna_snd_get_buffer(t0, t1, ((int)stk + 0), (((int)stk + 0) + 0x4));
                                         t21 = ((t17 << 2) + (t4 + 0x28));
                                         t17 = (t17 + 0x1);
                                         *(unsigned int *)((t21 + 0x0)) = (*(int *)(((int)stk + 0)));
@@ -597,26 +597,26 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                                 }
                             } else {
                                 t0 = a5;
-                                (((struct o40_uint *)(t4))->v) = (FUN_0c114bae(t0));
+                                (((struct o40_uint *)(t4))->v) = (mw_rna_snd_create(t0));
                                 if (((((struct o40_int *)(t4))->v)) == 0) {
                                     t0 = 0xC15B2F8;
                                     t34 = ((int (*)(int))(mwRnaErrCallFunc))(t0);
                                     t0 = ((int)stk + 0);
                                     t0 = (t0 + 0x8);
-                                    FUN_0c1070b8(t0);
+                                    mwRnaUnlockCs(t0);
                                     return 0x0;
                                 }
                                 t0 = t4;
-                                FUN_0c1071b4(t0);
+                                mwlRnaSetInitMember(t0);
                                 t1 = (unsigned char)(*(signed char *)((t4 + 0x3)));
                                 t0 = t4;
-                                FUN_0c107f44(t0, t1, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
+                                mwRnaSetNumChan(t0, t1, 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
                                 if ((int)a5 > 0) {
                                     t39 = 0x0;
                                     for (;;) {
                                         t1 = t39;
                                         t0 = ((((struct o40_int *)(t4))->v));
-                                        FUN_0c1151de(t0, t1, ((int)stk + 0), (((int)stk + 0) + 0x4));
+                                        mw_rna_snd_get_buffer(t0, t1, ((int)stk + 0), (((int)stk + 0) + 0x4));
                                         t43 = ((t39 << 2) + (t4 + 0x28));
                                         t39 = (t39 + 0x1);
                                         *(unsigned int *)((t43 + 0x0)) = (*(int *)(((int)stk + 0)));
@@ -631,15 +631,15 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                         }
                         t0 = ((int)stk + 0);
                         t0 = (t0 + 0x8);
-                        FUN_0c1070b8(t0);
+                        mwRnaUnlockCs(t0);
                         return t4;
                     }
                 }
                 t54 = ((int (*)(int, int, int, int))(mwRnaErrCallFunc))(0xC15B29C, t1, a6, a7);
                 t104 = 0x0;
             } else {
-                FUN_0c1070a0((((int)stk + 0) + 0x8));
-                t56 = FUN_0c107206();
+                mwRnaLockCs((((int)stk + 0) + 0x8));
+                t56 = mwlRnaAllocObj();
                 if (t56 == 0) {
                     t57 = ((int (*)(int))(mwRnaErrCallFunc))(0xC15B2C8);
                     t99 = t56;
@@ -658,17 +658,17 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                             }
                         }
                     }
-                    (((struct o40_uint *)(t56))->v) = (FUN_0c114bae(a5));
+                    (((struct o40_uint *)(t56))->v) = (mw_rna_snd_create(a5));
                     if (((((struct o40_int *)(t56))->v)) == 0) {
                         t70 = ((int (*)(int))(mwRnaErrCallFunc))(0xC15B2F8);
                         t92 = 0x0;
                     } else {
-                        FUN_0c1071b4(t56);
-                        FUN_0c107f44(t56, (unsigned char)(*(signed char *)((t56 + 0x3))), 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
+                        mwlRnaSetInitMember(t56);
+                        mwRnaSetNumChan(t56, (unsigned char)(*(signed char *)((t56 + 0x3))), 0x0, 0x0, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8));
                         if ((int)a5 > 0) {
                             t74 = 0x0;
                             for (;;) {
-                                FUN_0c1151de(((((struct o40_int *)(t56))->v)), t74, ((int)stk + 0), (((int)stk + 0) + 0x4));
+                                mw_rna_snd_get_buffer(((((struct o40_int *)(t56))->v)), t74, ((int)stk + 0), (((int)stk + 0) + 0x4));
                                 t78 = ((t74 << 2) + (t56 + 0x28));
                                 t74 = (t74 + 0x1);
                                 *(unsigned int *)((t78 + 0x0)) = (*(int *)(((int)stk + 0)));
@@ -683,7 +683,7 @@ int FUN_0c107234(int a4, int a5, int a6, int a7)
                     }
                     t99 = t92;
                 }
-                FUN_0c1070b8((((int)stk + 0) + 0x8));
+                mwRnaUnlockCs((((int)stk + 0) + 0x8));
                 t104 = t99;
             }
             t115 = t104;

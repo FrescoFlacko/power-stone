@@ -1,13 +1,13 @@
-/* INLINE-ASM: hand-written display-list assembly (r4 the command list, r5 the light/scale block; T, the stack and XMTRX are its state), no C form. 0c0ec180: through the hook at 0x0C3468D8 when one is set, else the vertex-colour kernel: per command, the non-clipped strip or triangle (displayStrip_nc_vtxcol, displayTriangle_nc_vtxcol) or the clipped ones (FUN_0c0ec3c0, FUN_0c0ec4e0). The bsr calls became mov.l/jsr through r13 (saved around the call) because the C is linked far from them. */
-extern void FUN_0c0ec4e0(void);
-extern void FUN_0c0ec3c0(void);
+/* INLINE-ASM: hand-written display-list assembly (r4 the command list, r5 the light/scale block; T, the stack and XMTRX are its state), no C form. 0c0ec180: through the hook at 0x0C3468D8 when one is set, else the vertex-colour kernel: per command, the non-clipped strip or triangle (displayStrip_nc_vtxcol, displayTriangle_nc_vtxcol) or the clipped ones (displayStrip_vtxcol, displayTriangle_vtxcol). The bsr calls became mov.l/jsr through r13 (saved around the call) because the C is linked far from them. */
+extern void displayTriangle_vtxcol(void);
+extern void displayStrip_vtxcol(void);
 extern void displayStrip_nc_vtxcol(void);
 extern void displayTriangle_nc_vtxcol(void);
 #pragma inline_asm(nl_objasm_draw_obj_vtxcol)
 int nl_objasm_draw_obj_vtxcol(void)
 {
-    .IMPORT _FUN_0c0ec4e0
-    .IMPORT _FUN_0c0ec3c0
+    .IMPORT _displayTriangle_vtxcol
+    .IMPORT _displayStrip_vtxcol
     .IMPORT _displayStrip_nc_vtxcol
     .IMPORT _displayTriangle_nc_vtxcol
     mov.l C0c0ec284,r2
@@ -118,7 +118,7 @@ L0c0ec216:
     bt L0c0ec254
     nop
     mov.l r13,@-r15
-    mov.l PA_FUN_0c0ec4e0,r13
+    mov.l PA_displayTriangle_vtxcol,r13
     jsr @r13
     mov.l @r15+,r13
     bra L0c0ec1c2
@@ -126,7 +126,7 @@ L0c0ec216:
 L0c0ec254:
     nop
     mov.l r13,@-r15
-    mov.l PA_FUN_0c0ec3c0,r13
+    mov.l PA_displayStrip_vtxcol,r13
     jsr @r13
     mov.l @r15+,r13
     bra L0c0ec1c2
@@ -165,10 +165,10 @@ C0c0ec284:
     .DATA.L H'0C3468D8
 C0c0ec3a0:
     .DATA.L H'0C7FD240
-PA_FUN_0c0ec4e0:
-    .DATA.L _FUN_0c0ec4e0
-PA_FUN_0c0ec3c0:
-    .DATA.L _FUN_0c0ec3c0
+PA_displayTriangle_vtxcol:
+    .DATA.L _displayTriangle_vtxcol
+PA_displayStrip_vtxcol:
+    .DATA.L _displayStrip_vtxcol
 PA_displayStrip_nc_vtxcol:
     .DATA.L _displayStrip_nc_vtxcol
 PA_displayTriangle_nc_vtxcol:

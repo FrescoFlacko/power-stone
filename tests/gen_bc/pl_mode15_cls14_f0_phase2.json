@@ -623,6 +623,20 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 20 new instructions from 0C066CEC",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    },
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -1487,6 +1501,17 @@
     {
      "r0": "80000000",
      "fr0": "42C80000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 7 new instructions from 0C066D44",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
     }
    ]
   }

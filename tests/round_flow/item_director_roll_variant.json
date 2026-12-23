@@ -645,6 +645,12 @@
      "fr0": "C0400000"
     }
    ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C0CC282",
+   "regs": {
+    "r4": "0CA00001"
+   }
   }
  ],
  "holdout": [

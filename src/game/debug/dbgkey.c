@@ -2,10 +2,22 @@
 
 extern int sprintf(char *, int, int, int, const char *, int);
 extern void dbg_print_at(char *s, int n, float y, float x, float sx, float sy);
-struct o44_uint { char p[0x44]; unsigned int v; };
-struct o48_uint { char p[0x48]; unsigned int v; };
-struct o4C_int { char p[0x4C]; int v; };
-struct o4C_uint { char p[0x4C]; unsigned int v; };
+struct o44_uint {
+    char p[0x44];
+    unsigned int v;
+};
+struct o48_uint {
+    char p[0x48];
+    unsigned int v;
+};
+struct o4C_int {
+    char p[0x4C];
+    int v;
+};
+struct o4C_uint {
+    char p[0x4C];
+    unsigned int v;
+};
 
 void dbgkey_draw_info(char *obj)
 {
@@ -38,15 +50,17 @@ void dbgkey_draw_info(char *obj)
     dbg_print_at(buf, 7, (float)((obj[5] * 30 + 10) * 8), 96.0f, eight, eight);
 }
 
-int FUN_0c0d2d22(int a4)
+int dbgkey_update_pad_repeat(int a4)
 {
     register int t0;
     register int t1;
 
     t0 = *(signed char *)((a4 + 0x5));
-    (((struct o48_uint *)(a4))->v) = (*(int *)((((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0) + 0x8)));
+    (((struct o48_uint *)(a4))->v) =
+        (*(int *)((((signed char)((((t0 << 2) << 1) + t0) << 2) + 0xC7F31F0) + 0x8)));
     t0 = *(signed char *)((a4 + 0x5));
-    (((struct o44_uint *)(a4))->v) = (*(int *)((0xC7F31F0 + (signed char)((((t0 << 2) << 1) + t0) << 2))));
+    (((struct o44_uint *)(a4))->v) =
+        (*(int *)((0xC7F31F0 + (signed char)((((t0 << 2) << 1) + t0) << 2))));
     t0 = *(signed char *)((a4 + 0x5));
     t1 = *(int *)((0xC7F31F0 + (signed char)((((t0 << 2) << 1) + t0) << 2)));
     if ((t1 & 240) != 0) {
@@ -63,7 +77,8 @@ int FUN_0c0d2d22(int a4)
         t0 = (t1 ^ 0x1);
         if ((t1 ^ 0x1) != 0) {
             t1 = *(signed char *)((a4 + 0x5));
-            (((struct o48_uint *)(a4))->v) = (*(int *)(((0xC7F31F0 + (signed char)((((t1 << 2) << 1) + t1) << 2)) + 0x0)));
+            (((struct o48_uint *)(a4))->v) =
+                (*(int *)(((0xC7F31F0 + (signed char)((((t1 << 2) << 1) + t1) << 2)) + 0x0)));
             t0 = 0x48;
         }
     }

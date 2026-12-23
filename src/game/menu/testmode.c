@@ -1,49 +1,109 @@
 /* NAOMI-style test mode (colour test (0c0cdac0-0c0cf408) */
 
 /* named globals (symbols.txt) */
-int FUN_0c0cea90(int a4, int a5, int a6, int a7, float f4, float f5);
-int FUN_0c0ce530(int a4, int a5, int a6, int a7, float f4, float f5);
+int testmode_edit_game_config_option(int a4, int a5, int a6, int a7, float f4, float f5);
+int testmode_move_config_cursor(int a4, int a5, int a6, int a7, float f4, float f5);
 extern char g_game_config[];
 extern char g_tbl_testmode_value_strings[];
 extern char g_testmode_game_config_view[];
 extern char g_testmode_system_config[];
-struct o0_float { float v; };
-struct o10_float { char p[0x10]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o0_float {
+    float v;
+};
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int dbg_print_at(int, float, float);
 int nl_sprite_draw(int);
 int sprintf(int, int, ...);
-struct o0_short { short v; };
-struct o0_uchar { unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o4_short { char p[0x4]; short v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o5_uchar { char p[0x5]; unsigned char v; };
-struct o6_uchar { char p[0x6]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
-struct o8_uchar { char p[0x8]; unsigned char v; };
-struct o9_uchar { char p[0x9]; unsigned char v; };
-struct oA_uchar { char p[0xA]; unsigned char v; };
-struct o14_float { char p[0x14]; float v; };
-struct o18_float { char p[0x18]; float v; };
-struct o1D_uchar { char p[0x1D]; unsigned char v; };
+struct o0_short {
+    short v;
+};
+struct o0_uchar {
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o4_short {
+    char p[0x4];
+    short v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o5_uchar {
+    char p[0x5];
+    unsigned char v;
+};
+struct o6_uchar {
+    char p[0x6];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
+struct o8_uchar {
+    char p[0x8];
+    unsigned char v;
+};
+struct o9_uchar {
+    char p[0x9];
+    unsigned char v;
+};
+struct oA_uchar {
+    char p[0xA];
+    unsigned char v;
+};
+struct o14_float {
+    char p[0x14];
+    float v;
+};
+struct o18_float {
+    char p[0x18];
+    float v;
+};
+struct o1D_uchar {
+    char p[0x1D];
+    unsigned char v;
+};
 int testmode_game_config_screen(int, int, int, int);
 
-int FUN_0c0cdac0(void);
+int testmode_draw_color_bars(void);
 int testmode_check_exit_combo(void);
 int testmode_draw_title_and_footer(int a4);
 int testmode_draw_text_table(int a4, int a5);
-int FUN_0c0ce910(int a4, int a5);
+int testmode_draw_text_table_8px(int a4, int a5);
 int testmode_check_start_shot1(void);
 int testmode_input_test_screen(void);
 int testmode_game_data_screen(void);
-int FUN_0c0cf240(int a4, int a5, int a6);
+int testmode_draw_select_menu(int a4, int a5, int a6);
 
-int FUN_0c0cdac0(void)
+int testmode_draw_color_bars(void)
 {
     int stk[14];
 
@@ -66,7 +126,7 @@ int FUN_0c0cdac0(void)
 
 int testmode_color_test_screen(void)
 {
-    FUN_0c0cdac0();
+    testmode_draw_color_bars();
     testmode_draw_text_table(0xC33EE0C, 0x5);
     return testmode_check_exit_combo();
 }
@@ -113,12 +173,17 @@ int testmode_memory_check_screen(float f4)
     R13 = (0xC7F2EE0);
     v0_0 = (0x0);
     v0_2 = (0xC7F2EE9);
-    if (((unsigned char)v0_1 == 0)) goto L_C0CE290;
-    if ((v0_3 == 1)) goto L_C0CE2AC;
-    if ((v0_3 == 2)) goto L_C0CE2B4;
-    if ((v0_3 == 3)) goto L_C0CE2BC;
-    if ((v0_3 == 4)) goto L_C0CE366;
-    L_C0CE37C:;
+    if (((unsigned char)v0_1 == 0))
+        goto L_C0CE290;
+    if ((v0_3 == 1))
+        goto L_C0CE2AC;
+    if ((v0_3 == 2))
+        goto L_C0CE2B4;
+    if ((v0_3 == 3))
+        goto L_C0CE2BC;
+    if ((v0_3 == 4))
+        goto L_C0CE366;
+L_C0CE37C:;
     w0_0 = (((struct o0_float *)0xC0CE488)->v);
     w0_1 = (((struct o4_float *)0xC0CE488)->v);
     R11 = (v0_0);
@@ -126,116 +191,135 @@ int testmode_memory_check_screen(float f4)
     R9 = (0xC7F36B8);
     F14 = (w0_0);
     F15 = (w0_1);
-    L_C0CE3E6:;
+L_C0CE3E6:;
     v0_0 = *(signed char *)((R13 + 0xA));
     v0_3 = ((unsigned char)v0_0);
-    if (((int)R11 < (int)(unsigned char)v0_0)) goto L_C0CE38C;
+    if (((int)R11 < (int)(unsigned char)v0_0))
+        goto L_C0CE38C;
     return v0_3;
-    L_C0CE38C:;
+L_C0CE38C:;
     v0_0 = (*(int *)((R12 + (R11 << 2)))) != 0;
-    if (v0_0) goto L_C0CE39E;
-    L_C0CE3A2:;
-    sprintf(R9, 0xC1534A8, R11, *(int *)((R12 + (R11 << 2))) != 0 ? 0xC1534BC : 0xC1534B8);      /* "ROM %2d   %s": "NG" or "OK" */
+    if (v0_0)
+        goto L_C0CE39E;
+L_C0CE3A2:;
+    sprintf(R9, 0xC1534A8, R11,
+            *(int *)((R12 + (R11 << 2))) != 0 ? 0xC1534BC
+                                              : 0xC1534B8); /* "ROM %2d   %s": "NG" or "OK" */
     R10 = ((R11 - 10));
     R5 = (0x7);
     w0_0 = (F15);
     w0_0 = (F14);
-    if (((int)(R11 - 10) >= 0)) goto L_C0CE3C2;
+    if (((int)(R11 - 10) >= 0))
+        goto L_C0CE3C2;
     v0_0 = (R11);
-    L_C0CE3C4:;
+L_C0CE3C4:;
     w0_0 = (((float)(v0_0 + 0xA) * F14));
     FPUL_ = ((v0_0 + 0xA));
-    if (((int)R10 >= 0)) goto L_C0CE3D6;
+    if (((int)R10 >= 0))
+        goto L_C0CE3D6;
     v0_0 = (0x9);
-    L_C0CE3D8:;
+L_C0CE3D8:;
     dbg_print_at(R9, ((float)v0_0 * F15), w0_0);
     R11 = ((R11 + 0x1));
     goto L_C0CE3E6;
-    L_C0CE3D6:;
+L_C0CE3D6:;
     v0_0 = (0x11);
     goto L_C0CE3D8;
-    L_C0CE3C2:;
+L_C0CE3C2:;
     v0_0 = (R10);
     goto L_C0CE3C4;
-    L_C0CE39E:;
+L_C0CE39E:;
     goto L_C0CE3A2;
-    L_C0CE366:;
+L_C0CE366:;
     v0_1 = (signed char)(testmode_check_exit_combo()) == 0;
-    if (v0_1) goto L_C0CE37C;
+    if (v0_1)
+        goto L_C0CE37C;
     *(unsigned char *)((R13 + 0x9)) = v0_0;
-    L_C0CE376:;
+L_C0CE376:;
     *(unsigned char *)((R13 + 0xA)) = v0_0;
     goto L_C0CE37C;
-    L_C0CE2BC:;
+L_C0CE2BC:;
     v0_1 = *(signed char *)((R13 + 0xA));
-    v0_1 = *(int *)(((0xC17AEF0 + ((((unsigned char)v0_1 << 1) + (unsigned char)v0_1) << 2)) + 0x4));
+    v0_1 =
+        *(int *)(((0xC17AEF0 + ((((unsigned char)v0_1 << 1) + (unsigned char)v0_1) << 2)) + 0x4));
     R10 = (0xD000000);
     R11 = (0x10000);
     R5 = (v0_1);
     R8 = (0xC17AEF0);
     R9 = (0x40);
-    L_C0CE306:;
-    if (((int)R5 > 0)) goto L_C0CE2D8;
+L_C0CE306:;
+    if (((int)R5 > 0))
+        goto L_C0CE2D8;
     v0_1 = *(signed char *)((R13 + 0xA));
-    v0_1 = (*(int *)((R12 + ((unsigned char)v0_1 << 2)))) != (*(int *)(((((((unsigned char)v0_1 << 1) + (unsigned char)v0_1) << 2) + R8) + 0x8)));
-    if (v0_1) goto L_C0CE332;
+    v0_1 = (*(int *)((R12 + ((unsigned char)v0_1 << 2)))) !=
+           (*(int *)(((((((unsigned char)v0_1 << 1) + (unsigned char)v0_1) << 2) + R8) + 0x8)));
+    if (v0_1)
+        goto L_C0CE332;
     *(unsigned int *)((R12 + ((unsigned char)(*(signed char *)((R13 + 0xA))) << 2))) = v0_0;
-    L_C0CE33C:;
+L_C0CE33C:;
     *(unsigned char *)((R13 + 0xA)) = ((*(signed char *)((R13 + 0xA))) + 0x1);
     v0_2 = *(signed char *)((R13 + 0xA));
     v0_1 = (*(int *)((R8 + ((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)))) == -1;
     v0_2 = (v0_2);
-    if (v0_1) goto L_C0CE35E;
-    if (((int)(unsigned char)v0_2 < (int)0x14)) goto L_C0CE37C;
-    L_C0CE35E:;
+    if (v0_1)
+        goto L_C0CE35E;
+    if (((int)(unsigned char)v0_2 < (int)0x14))
+        goto L_C0CE37C;
+L_C0CE35E:;
     *(unsigned char *)((R13 + 0x9)) = ((*(signed char *)((R13 + 0x9))) + 0x1);
     goto L_C0CE37C;
-    L_C0CE332:;
+L_C0CE332:;
     *(unsigned int *)((R12 + ((unsigned char)(*(signed char *)((R13 + 0xA))) << 2))) = 0xFFFFFFFF;
     goto L_C0CE33C;
-    L_C0CE2D8:;
+L_C0CE2D8:;
     R7 = (v0_0);
-    L_C0CE302:;
-    if (((int)R7 < (int)R9)) goto L_C0CE2DC;
+L_C0CE302:;
+    if (((int)R7 < (int)R9))
+        goto L_C0CE2DC;
     goto L_C0CE306;
-    L_C0CE2DC:;
+L_C0CE2DC:;
     v0_2 = (R10);
     R6 = (v0_0);
-    L_C0CE2E0:;
+L_C0CE2E0:;
     v0_1 = *(signed char *)((R13 + 0xA));
     v0_3 = (int)(R5 - 4) <= 0;
-    *(unsigned int *)((R12 + ((unsigned char)v0_1 << 2))) = ((*(int *)((R12 + ((unsigned char)v0_1 << 2)))) + (*(int *)((v0_2 + 0x0))));
+    *(unsigned int *)((R12 + ((unsigned char)v0_1 << 2))) =
+        ((*(int *)((R12 + ((unsigned char)v0_1 << 2)))) + (*(int *)((v0_2 + 0x0))));
     R5 = ((R5 - 4));
-    if (v0_3) goto L_C0CE306;
+    if (v0_3)
+        goto L_C0CE306;
     v0_1 = (int)(R6 + 0x4) < (int)R11;
     v0_2 = ((v0_2 + 0x4));
     R6 = ((R6 + 0x4));
-    if (v0_1) goto L_C0CE2E0;
-    if (((int)R5 <= 0)) goto L_C0CE306;
+    if (v0_1)
+        goto L_C0CE2E0;
+    if (((int)R5 <= 0))
+        goto L_C0CE306;
     R7 = ((R7 + 0x1));
     goto L_C0CE302;
-    L_C0CE2B4:;
+L_C0CE2B4:;
     *(unsigned char *)((v0_2 + 0x0)) = ((*(signed char *)((v0_2 + 0x0))) + 0x1);
     goto L_C0CE37C;
-    L_C0CE2AC:;
+L_C0CE2AC:;
     *(unsigned char *)((v0_2 + 0x0)) = ((*(signed char *)((v0_2 + 0x0))) + 0x1);
     goto L_C0CE37C;
-    L_C0CE290:;
+L_C0CE290:;
     *(unsigned char *)((v0_2 + 0x0)) = ((*(signed char *)((v0_2 + 0x0))) + 0x1);
     v0_2 = (R12);
     R5 = (v0_0);
     R6 = (0x14);
-    L_C0CE2A4:;
-    if (((int)R5 < (int)R6)) goto L_C0CE29E;
+L_C0CE2A4:;
+    if (((int)R5 < (int)R6))
+        goto L_C0CE29E;
     goto L_C0CE376;
-    L_C0CE29E:;
+L_C0CE29E:;
     *(unsigned int *)((v0_2 + 0x0)) = v0_0;
     v0_2 = ((v0_2 + 0x4));
     R5 = ((R5 + 0x1));
     goto L_C0CE2A4;
 }
 
-int FUN_0c0ce404(int a4, int a5, int a6, int a7)
+int testmode_draw_string_list(int a4, int a5, int a6, int a7)
 {
     register int t5;
     register int t0;
@@ -280,14 +364,18 @@ int testmode_move_cursor(int a4, int a5, int a6, int a7)
         if ((unsigned char)(*(signed char *)(((0xC7F2EE4 + a7) + 0x0))) == (a6 - 1)) {
             *(unsigned char *)(((0xC7F2EE4 + a7) + 0x0)) = 0x0;
         } else {
-            *(unsigned char *)(((0xC7F2EE4 + a7) + 0x0)) = ((*(signed char *)(((0xC7F2EE4 + a7) + 0x0))) + 0x1);
+            *(unsigned char *)(((0xC7F2EE4 + a7) + 0x0)) =
+                ((*(signed char *)(((0xC7F2EE4 + a7) + 0x0))) + 0x1);
         }
     }
-    return dbg_print_at(0xC153474, ((float)a4 * ((((struct o4_float *)0xC0CE588)->v))), ((float)(((unsigned char)(*(signed char *)(((a7 + 0xC7F2EE4) + 0x0))) << 1) + a5) * ((((struct o0_float *)0xC0CE588)->v))));
+    return dbg_print_at(
+        0xC153474, ((float)a4 * ((((struct o4_float *)0xC0CE588)->v))),
+        ((float)(((unsigned char)(*(signed char *)(((a7 + 0xC7F2EE4) + 0x0))) << 1) + a5) *
+         ((((struct o0_float *)0xC0CE588)->v))));
 }
 
 
-int FUN_0c0ce634(int a4, int a5, int a6)
+int testmode_draw_config_values_a(int a4, int a5, int a6)
 {
     register float u0;
     register float u1;
@@ -310,7 +398,10 @@ int FUN_0c0ce634(int a4, int a5, int a6)
         for (;;) {
             t6 = *(signed char *)((t5 + 0x0));
             t5 = (t5 + 0x1);
-            t9 = dbg_print_at((*(int *)((((int)g_tbl_testmode_value_strings) + (((*(signed char *)((t3 + 0x0))) + (unsigned char)t6) << 2)))), ((float)a4 * u0), ((float)t4 * u1));
+            t9 = dbg_print_at(
+                (*(int *)((((int)g_tbl_testmode_value_strings) +
+                           (((*(signed char *)((t3 + 0x0))) + (unsigned char)t6) << 2)))),
+                ((float)a4 * u0), ((float)t4 * u1));
             t2 = (t2 + 0x1);
             t3 = (t3 + 0x2);
             t4 = (t4 + 0x2);
@@ -323,7 +414,7 @@ int FUN_0c0ce634(int a4, int a5, int a6)
     return t10;
 }
 
-int FUN_0c0ce6b0(int a4, int a5, int a6)
+int testmode_draw_config_values_b(int a4, int a5, int a6)
 {
     register float u0;
     register float u1;
@@ -346,7 +437,10 @@ int FUN_0c0ce6b0(int a4, int a5, int a6)
         for (;;) {
             t6 = *(signed char *)((t5 + 0x0));
             t5 = (t5 + 0x1);
-            t9 = dbg_print_at((*(int *)((((int)g_tbl_testmode_value_strings) + (((*(signed char *)((t3 + 0x0))) + (unsigned char)t6) << 2)))), ((float)a4 * u0), ((float)t4 * u1));
+            t9 = dbg_print_at(
+                (*(int *)((((int)g_tbl_testmode_value_strings) +
+                           (((*(signed char *)((t3 + 0x0))) + (unsigned char)t6) << 2)))),
+                ((float)a4 * u0), ((float)t4 * u1));
             t2 = (t2 + 0x1);
             t3 = (t3 + 0x2);
             t4 = (t4 + 0x2);
@@ -359,7 +453,7 @@ int FUN_0c0ce6b0(int a4, int a5, int a6)
     return t10;
 }
 
-int FUN_0c0ce72c(int a4, int a5, int a6)
+int testmode_draw_game_config_values(int a4, int a5, int a6)
 {
     register int t8;
     register int t0;
@@ -378,7 +472,10 @@ int FUN_0c0ce72c(int a4, int a5, int a6)
         for (;;) {
             t4 = *(signed char *)((t3 + 0x0));
             t3 = (t3 + 0x1);
-            t7 = dbg_print_at((*(int *)((((int)g_tbl_testmode_value_strings) + (((*(signed char *)((t1 + 0x0))) + (unsigned char)t4) << 2)))), ((float)a4 * 16.0f), ((float)t2 * 8.0f));
+            t7 = dbg_print_at(
+                (*(int *)((((int)g_tbl_testmode_value_strings) +
+                           (((*(signed char *)((t1 + 0x0))) + (unsigned char)t4) << 2)))),
+                ((float)a4 * 16.0f), ((float)t2 * 8.0f));
             t0 = (t0 + 0x1);
             t1 = (t1 + 0x2);
             t2 = (t2 + 0x2);
@@ -426,7 +523,10 @@ int testmode_check_exit_combo(void)
     int t2;
 
     t0 = (((struct o4_short *)0xC361BF8)->v);
-    if (((((unsigned short)t0 & 0x8) != 0) && (t1 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t1 & 4) != 0)) || (((0x4 & (unsigned short)t0) != 0) && (t2 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t2 & 0x8) != 0))) {
+    if (((((unsigned short)t0 & 0x8) != 0) &&
+         (t1 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t1 & 4) != 0)) ||
+        (((0x4 & (unsigned short)t0) != 0) &&
+         (t2 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t2 & 0x8) != 0))) {
         (((struct o0_uchar *)0xC7F2EE5)->v) = 0x0;
         (((struct o2_uchar *)0xC7F2EE5)->v) = 0x0;
         (((struct o3_uchar *)0xC7F2EE5)->v) = 0x0;
@@ -456,7 +556,9 @@ int testmode_draw_text_table(int a4, int a5)
         t1 = a4;
         for (;;) {
             *(volatile signed char *)((t1 + 0x2));
-            t6 = dbg_print_at((*(int *)((t1 + 0x4))), ((float)(*(signed char *)((t1 + 0x0))) * 16.0f), ((float)(*(signed char *)((t1 + 0x1))) * 8.0f));
+            t6 = dbg_print_at((*(int *)((t1 + 0x4))),
+                              ((float)(*(signed char *)((t1 + 0x0))) * 16.0f),
+                              ((float)(*(signed char *)((t1 + 0x1))) * 8.0f));
             t0 = (t0 + 0x1);
             t1 = (t1 + 0x8);
             if ((int)t0 >= (int)a5) {
@@ -468,7 +570,7 @@ int testmode_draw_text_table(int a4, int a5)
     return t7;
 }
 
-int FUN_0c0ce910(int a4, int a5)
+int testmode_draw_text_table_8px(int a4, int a5)
 {
     register float u1;
     register int t9;
@@ -484,7 +586,8 @@ int FUN_0c0ce910(int a4, int a5)
         t3 = a4;
         for (;;) {
             *(volatile signed char *)((t3 + 0x2));
-            t8 = dbg_print_at((*(int *)((t3 + 0x4))), ((float)(*(signed char *)((t3 + 0x0))) * u1), ((float)(*(signed char *)((t3 + 0x1))) * u1));
+            t8 = dbg_print_at((*(int *)((t3 + 0x4))), ((float)(*(signed char *)((t3 + 0x0))) * u1),
+                              ((float)(*(signed char *)((t3 + 0x1))) * u1));
             t2 = (t2 + 0x1);
             t3 = (t3 + 0x8);
             if ((int)t2 >= (int)a5) {
@@ -503,16 +606,18 @@ int testmode_check_start_shot1(void)
     int t4;
 
     t0 = (((struct o4_short *)0xC361BF8)->v);
-    if ((((unsigned short)t0 & 0x8) != 0) && (t1 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t1 & 4) != 0)) {
+    if ((((unsigned short)t0 & 0x8) != 0) &&
+        (t1 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t1 & 4) != 0)) {
         return 0x1;
     }
-    if (((0x4 & (unsigned short)t0) != 0) && (t4 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t4 & 0x8) != 0)) {
+    if (((0x4 & (unsigned short)t0) != 0) &&
+        (t4 = (((struct o0_short *)0xC361BF8)->v), ((unsigned short)t4 & 0x8) != 0)) {
         return 0x1;
     }
     return 0x0;
 }
 
-int FUN_0c0ce99a(int a4, int a5, int a6, int a7)
+int testmode_draw_game_config_options(int a4, int a5, int a6, int a7)
 {
     register int t22;
     int t1;
@@ -523,7 +628,11 @@ int FUN_0c0ce99a(int a4, int a5, int a6, int a7)
     if ((int)(signed char)a4 > 0) {
         t1 = 0x0;
         for (;;) {
-            t18 = (dbg_print_at((((((t1 << 1) + t1) << 2) << 1) + a5), ((float)(*(signed char *)(((((((t1 << 1) + t1) << 2) << 1) + a5) + 0x14))) * 8.0f), ((float)(*(signed char *)(((((((t1 << 1) + t1) << 2) << 1) + a5) + 0x15))) * 8.0f)));
+            t18 = (dbg_print_at(
+                (((((t1 << 1) + t1) << 2) << 1) + a5),
+                ((float)(*(signed char *)(((((((t1 << 1) + t1) << 2) << 1) + a5) + 0x14))) * 8.0f),
+                ((float)(*(signed char *)(((((((t1 << 1) + t1) << 2) << 1) + a5) + 0x15))) *
+                 8.0f)));
             if ((int)t1 < (int)((signed char)a4 - 2)) {
                 t18 = t1;
                 if ((((((signed char)a7 == 0)) ? 1 : 0) != 0) && (t1 == 3)) {
@@ -534,7 +643,12 @@ int FUN_0c0ce99a(int a4, int a5, int a6, int a7)
                     t0 = (t0 << 2);
                     t0 = (t0 << 1);
                     t0 = (t0 + a5);
-                    t18 = (dbg_print_at((*(int *)(((((*(signed char *)((t0 + 0x16))) + (*(signed char *)(((((int)g_game_config) + t1) + 0x0)))) << 2) + 0xC33F474))), 152.0f, ((float)(*(signed char *)((t0 + 0x15))) * 8.0f)));
+                    t18 = (dbg_print_at(
+                        (*(int *)(((((*(signed char *)((t0 + 0x16))) +
+                                     (*(signed char *)(((((int)g_game_config) + t1) + 0x0))))
+                                    << 2) +
+                                   0xC33F474))),
+                        152.0f, ((float)(*(signed char *)((t0 + 0x15))) * 8.0f)));
                 }
             }
             t1 = (t1 + 0x1);
@@ -616,7 +730,7 @@ int testmode_input_test_screen(void)
     register float u104;
     register float u105;
 
-    FUN_0c0ce910(0xC33F4F0, 0xB);
+    testmode_draw_text_table_8px(0xC33F4F0, 0xB);
     *(unsigned int *)(((int)stk + 28)) = 0xC1534C0;
     *(unsigned int *)(((int)stk + 32)) = 0xC153500;
     *(unsigned int *)(((int)stk + 36)) = 0xC153540;
@@ -660,7 +774,10 @@ int testmode_input_test_screen(void)
         *(unsigned int *)(((int)stk + 24)) = ((signed char)(((t1 << 2) + t1) << 2) + 0xC361BF0);
         *(unsigned int *)(((int)stk + 20)) = ((((*(int *)(((int)stk + 16))) == 0)) ? 1 : 0);
         for (;;) {
-            if (((*(int *)(((int)stk + 20))) != 0) && (t38 = *(int *)(((int)stk + 8)), t39 = *(int *)(((int)stk + 24)), t40 = *(short *)((t39 + 0x8)), t41 = *(int *)(((t38 + ((t1 << 2) << 1)) + 0x0)), ((unsigned short)t40 & t41) != 0)) {
+            if (((*(int *)(((int)stk + 20))) != 0) &&
+                (t38 = *(int *)(((int)stk + 8)), t39 = *(int *)(((int)stk + 24)),
+                 t40 = *(short *)((t39 + 0x8)), t41 = *(int *)(((t38 + ((t1 << 2) << 1)) + 0x0)),
+                 ((unsigned short)t40 & t41) != 0)) {
                 t42 = *(int *)(((int)stk + 0));
                 *(unsigned int *)(((int)stk + 16)) = (t42 + ((t1 << 2) << 1));
                 t51 = 0xC153D2C;
@@ -688,7 +805,8 @@ int testmode_input_test_screen(void)
         *(unsigned int *)(((int)stk + 12)) = (*(int *)(((int)stk + 36)));
         *(unsigned int *)(((int)stk + 20)) = ((signed char)(((t1 << 2) + t1) << 2) + 0xC361BF0);
         for (;;) {
-            if (((unsigned short)(*(short *)(((*(int *)(((int)stk + 20))) + 0x8))) & (*(int *)((((*(int *)(((int)stk + 12))) + ((t1 << 2) << 1)) + 0x0)))) != 0) {
+            if (((unsigned short)(*(short *)(((*(int *)(((int)stk + 20))) + 0x8))) &
+                 (*(int *)((((*(int *)(((int)stk + 12))) + ((t1 << 2) << 1)) + 0x0)))) != 0) {
                 t70 = *(int *)(((int)stk + 8));
                 *(unsigned int *)(((int)stk + 16)) = (t70 + ((t1 << 2) << 1));
                 t79 = 0xC153D2C;
@@ -711,7 +829,8 @@ int testmode_input_test_screen(void)
             }
         }
         t1 = (t1 + 0x1);
-        if ((int)t1 < (int)0x2) continue;
+        if ((int)t1 < (int)0x2)
+            continue;
         break;
     }
     if (0x0 != 0) {
@@ -744,7 +863,7 @@ int testmode_game_data_screen(void)
     register int t26;
     register int t27;
 
-    FUN_0c0ce910(0xC33F548, 0x6);
+    testmode_draw_text_table_8px(0xC33F548, 0x6);
     /* "%02d:%02d:%02d" given the same counter three times, as the original does */
     sprintf(0xC7F36B8, 0xC1535A4, *(int *)0xC7F2F28, *(int *)0xC7F2F28, *(int *)0xC7F2F28);
     *(volatile float *)0xC0CF21C;
@@ -769,12 +888,11 @@ int testmode_game_data_screen(void)
     return t27;
 }
 
-void FUN_0c0cf202(void)
+void testmode_start_noop_stub(void)
 {
-    
 }
 
-int FUN_0c0cf240(int a4, int a5, int a6)
+int testmode_draw_select_menu(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
@@ -795,18 +913,24 @@ int FUN_0c0cf240(int a4, int a5, int a6)
             if ((unsigned char)(*(signed char *)(((0xC7F2EE4 + a5) + 0x0))) == (a4 - 1)) {
                 *(unsigned char *)(((0xC7F2EE4 + a5) + 0x0)) = 0x0;
             } else {
-                *(unsigned char *)(((0xC7F2EE4 + a5) + 0x0)) = ((*(signed char *)(((0xC7F2EE4 + a5) + 0x0))) + 0x1);
+                *(unsigned char *)(((0xC7F2EE4 + a5) + 0x0)) =
+                    ((*(signed char *)(((0xC7F2EE4 + a5) + 0x0))) + 0x1);
             }
         }
     }
     *(volatile float *)0xC0CF34C;
     u0 = (((struct o0_float *)0xC0CF350)->v);
-    t0 = (dbg_print_at(0xC153474, ((((struct o4_float *)0xC0CF350)->v)), ((float)(*(signed char *)((((((unsigned char)(*(signed char *)((a5 + 0xC7F2EE4))) << 2) << 1) + a6) + 0x1))) * u0)));
+    t0 = (dbg_print_at(
+        0xC153474, ((((struct o4_float *)0xC0CF350)->v)),
+        ((float)(*(signed char *)((
+             ((((unsigned char)(*(signed char *)((a5 + 0xC7F2EE4))) << 2) << 1) + a6) + 0x1))) *
+         u0)));
     if ((int)a4 > 0) {
         t1 = 0x0;
         t2 = a6;
         for (;;) {
-            t3 = dbg_print_at((*(int *)((t2 + 0x4))), ((float)(*(signed char *)((t2 + 0x0))) * u0), ((float)(*(signed char *)((t2 + 0x1))) * u0));
+            t3 = dbg_print_at((*(int *)((t2 + 0x4))), ((float)(*(signed char *)((t2 + 0x0))) * u0),
+                              ((float)(*(signed char *)((t2 + 0x1))) * u0));
             t1 = (t1 + 0x1);
             t2 = (t2 + 0x8);
             if ((int)t1 >= (int)a4) {
@@ -845,7 +969,7 @@ int testmode_main(int a4, int a5, int a6, int a7)
             (((struct o0_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE5) + 0x1);
         }
         testmode_draw_text_table(0xC33F194, 0x3);
-        FUN_0c0cf240(0x4, 0x2, 0xC33F1AC);
+        testmode_draw_select_menu(0x4, 0x2, 0xC33F1AC);
         t0 = *(short *)0xC361BFC;
         t1 = (unsigned short)t0;
         if (((unsigned short)t0 & 4) != 0) {

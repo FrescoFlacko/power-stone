@@ -1,21 +1,21 @@
 /* challenger / continue / the end screens and win text (0c0d5bc0-0c0d7108) */
 
-int FUN_0c0d5f6a(int a4, int a5, int a6, int a7);
+int entry_update_slot(int a4, int a5, int a6, int a7);
 int ui_draw_please_wait(int);
 int ui_draw_no_challenge(int);
-int FUN_0c0d5f3a(int);
-int FUN_0c0d6098(int);
-int FUN_0c0d6190(int);
-int FUN_0c0d6212(int);
+int entry_is_challenge_blocked(int);
+int entry_slot_begin_wait(int);
+int entry_slot_wait_start(int);
+int entry_slot_check_leave(int);
 int ui_draw_continue_countdown(int);
 int ui_draw_text_stub(int, int, float, float, float, float);
-float FUN_0c0d5bc0(void);
+float ui_get_text_y_offset(void);
 int sprintf(int, int, ...);
-int FUN_0c0d7032(int, int);
-int FUN_0c0d7054(int);
-int FUN_0c0d7076(void);
+int entry_start_player(int, int);
+int entry_is_start_pressed(int);
+int entry_count_play(void);
 
-int FUN_0c0d5ef2(int a4)
+int ui_entry_draw_wait_unused_a(int a4)
 {
     int t1;
 
@@ -25,7 +25,7 @@ int FUN_0c0d5ef2(int a4)
     return ui_draw_please_wait((*(signed char *)((a4 + 0x9))));
 }
 
-int FUN_0c0d5f16(int a4)
+int ui_entry_draw_wait_unused_b(int a4)
 {
     int t1;
 
@@ -36,7 +36,7 @@ int FUN_0c0d5f16(int a4)
 }
 
 
-int FUN_0c0d6874(int a4, int a5, int a6, int a7)
+int name_entry_draw(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -51,9 +51,10 @@ int FUN_0c0d6874(int a4, int a5, int a6, int a7)
     register float u1;
     register float u2;
 
-    sprintf(0xC7F36B8, 0xC155108, (int)*(int *)((0xC33F8B0 + ((*(signed char *)((a4 + 0x6))) << 2))));
+    sprintf(0xC7F36B8, 0xC155108,
+            (int)*(int *)((0xC33F8B0 + ((*(signed char *)((a4 + 0x6))) << 2))));
     u0 = *(float *)0xC0D6A18;
-    u1 = FUN_0c0d5bc0();
+    u1 = ui_get_text_y_offset();
     u2 = (float)(((short)(*(signed char *)((a4 + 0x9))) * (short)0x1E) + 0x1);
     ui_draw_text_stub(0xC7F36B8, 0x0, (u2 * u0), (u1 + u0), 1.0f, 1.0f);
     t1 = *(signed char *)((a4 + 0x2));
@@ -69,7 +70,8 @@ int FUN_0c0d6874(int a4, int a5, int a6, int a7)
             t4 = 0x0;
             t5 = 0x0;
             for (;;) {
-                if ((t5 == (*(signed char *)((a4 + 0x3)))) && (t0 = *(int *)0xC7F3014, (t0 & 16) == 0)) {
+                if ((t5 == (*(signed char *)((a4 + 0x3)))) &&
+                    (t0 = *(int *)0xC7F3014, (t0 & 16) == 0)) {
                     t6 = t0;
                     t7 = t1;
                     t8 = t4;
@@ -77,7 +79,7 @@ int FUN_0c0d6874(int a4, int a5, int a6, int a7)
                     t1 = (*(signed char *)((((a4 + 0x68) + t5) + 0x0)));
                     t4 = 0xC7F36B8;
                     sprintf(t4, 0xC15510C, t1);
-                    u1 = FUN_0c0d5bc0();
+                    u1 = ui_get_text_y_offset();
                     t1 = 0x1E;
                     t4 = 0xC7F36B8;
                     u2 = (float)((((short)(*(signed char *)((a4 + 0x9))) * (short)t1) + t5) + 0x5);
@@ -100,7 +102,7 @@ int FUN_0c0d6874(int a4, int a5, int a6, int a7)
             t1 = 0x0;
             for (;;) {
                 sprintf(0xC7F36B8, 0xC15510C, (int)*(signed char *)((((a4 + 0x68) + t1) + 0x0)));
-                u1 = FUN_0c0d5bc0();
+                u1 = ui_get_text_y_offset();
                 u2 = (float)((((short)(*(signed char *)((a4 + 0x9))) * (short)0x1E) + t1) + 0x5);
                 t3 = ui_draw_text_stub(0xC7F36B8, 0x0, (u2 * u0), (u1 + u0), 1.0f, 1.0f);
                 t1 = (t1 + 0x1);
@@ -115,29 +117,29 @@ int FUN_0c0d6874(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c0d708c(int a4, int a5)
+int entry_try_join(int a4, int a5)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0d7054(a4);
+    t0 = entry_is_start_pressed(a4);
     t1 = 0x0;
     if (t0 != 0) {
         if ((*(signed char *)0xC7F2F16) != 0) {
-            t0 = FUN_0c0d7076();
+            t0 = entry_count_play();
             t2 = 0x0;
             if (t0 != 0) {
-                FUN_0c0d7032(0x0, a5);
-                FUN_0c0d7032(0x1, a5);
+                entry_start_player(0x0, a5);
+                entry_start_player(0x1, a5);
                 t2 = 0x1;
             }
             t0 = t2;
         } else {
-            t2 = FUN_0c0d7076();
+            t2 = entry_count_play();
             t0 = 0x0;
             if (t2 != 0) {
-                FUN_0c0d7032(a4, a5);
+                entry_start_player(a4, a5);
                 t0 = 0x1;
             }
         }

@@ -1,0 +1,28 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 7 new instructions from 0C05D218",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "fr0": "43960000"
+    },
+    {
+     "fr0": "43960000"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  }
+ ]
+}

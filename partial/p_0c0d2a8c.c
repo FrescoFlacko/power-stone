@@ -32,7 +32,7 @@ void dbgkey_draw_info(P p)
     sprintf(g_dbg_text_buf, dbgfmt_63c, (unsigned char)((char *)p->z28)[258]);
     dbg_print_at(g_dbg_text_buf, 7, (float)((p->c5 * 30 + 10) * 8), 96.0f, 8.0f, 8.0f);
 }
-void FUN_0c0d2d22(P p)
+void dbgkey_update_pad_repeat(P p)
 {
     char *e;
     p->l72 = *(int *)(g_pad_buttons + (char)(p->c5 * 36) + 8);

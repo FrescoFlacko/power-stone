@@ -1,0 +1,35 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 49 new instructions from 0C05F3A4",
+   "regs": {
+    "r4": "0CA00002",
+    "r5": "00000010"
+   }
+  },
+  {
+   "about": "directed: 30 new instructions from 0C05F406",
+   "regs": {
+    "r4": "0CA00003",
+    "r5": "0CA10000"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 43 new instructions from 0C05F32A",
+   "regs": {
+    "r4": "0CA00001",
+    "r5": "0CA100FF"
+   }
+  }
+ ]
+}

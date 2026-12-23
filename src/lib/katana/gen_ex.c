@@ -35,7 +35,7 @@ struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 int obj_destroy(int, int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_pos(int);
@@ -44,22 +44,22 @@ float math_rand_float(void);
 float math_sin_angle16(int);
 int _modls(int);
 int _modlu(int);
-int FUN_0c0fddd4(int, int);
-int FUN_0c108fe8(int);
-int FUN_0c10ba20(void);
-int FUN_0c10d760(void);
-int FUN_0c10dabe(int, int);
-int FUN_0c10dd58(int, int);
-int FUN_0c10dd8c(int, int);
-int FUN_0c10ddb4(void);
+int kmiExCallBackFunc(int, int);
+int kmiFatalErrorEntry(int);
+int kmiExecuteDMAChain(void);
+int kmi_vsync_interrupt(void);
+int kmi_ta_done_interrupt(int, int);
+int kmi_isp_overflow_interrupt(int, int);
+int kmi_ol_overflow_interrupt(int, int);
+int kmi_strip_overrun_interrupt(void);
 int memset(int, int, int);
 int thunk_math_mat_get_translate(int, int);
 int stage_gimmick_31_update(int a4);
-int fx_tick_04a4c4(int a4);
-int FUN_0c01be44(int a4, int a5, int a6, int a7);
-int FUN_0c10ddd2(int a4);
+int fx_tick_state13_scatter(int a4);
+int omake_tick_item_panel(int a4, int a5, int a6, int a7);
+int kmiInterruptHandlerSH(int a4);
 
-int FUN_0c10ddd2(int a4)
+int kmiInterruptHandlerSH(int a4)
 {
     int t0;
     register int t1;
@@ -94,10 +94,10 @@ int FUN_0c10ddd2(int a4)
 
     t0 = (((struct o0_int *)0xA05F6900)->v);
     if ((0x8 & t0) != 0) {
-        t1 = FUN_0c10d760();
+        t1 = kmi_vsync_interrupt();
         t174 = t1;
         if (t1 != 0) {
-            t174 = (FUN_0c108fe8(t1));
+            t174 = (kmiFatalErrorEntry(t1));
         }
     }
     if ((t0 & 0x20) != 0) {
@@ -127,7 +127,7 @@ int FUN_0c10ddd2(int a4)
     if ((t0 & 0x80000) != 0) {
         *(unsigned int *)0xFFA0002C = ((*(int *)0xFFA0002C) & 0xFFFFFFFC);
         (((struct o0_uint *)0xA05F6900)->v) = 0x80000;
-        t174 = (FUN_0c10ba20());
+        t174 = (kmiExecuteDMAChain());
     } else {
         t56 = 0x80000;
     }
@@ -141,7 +141,7 @@ int FUN_0c10ddd2(int a4)
         (((struct oC_uint *)0xC817318)->v) = (((((struct oC_int *)0xC817318)->v)) | 0x1);
         t174 = 0xC817324;
         if (((((struct o8_int *)0xC817318)->v)) == ((((struct oC_int *)0xC817318)->v))) {
-            t174 = (FUN_0c10dabe(0x80, t56));
+            t174 = (kmi_ta_done_interrupt(0x80, t56));
         } else {
         }
         t74 = t56;
@@ -152,7 +152,7 @@ int FUN_0c10ddd2(int a4)
         (((struct oC_uint *)0xC817318)->v) = (((((struct oC_int *)0xC817318)->v)) | 0x2);
         t174 = 0xC817320;
         if (((((struct o8_int *)0xC817318)->v)) == ((((struct oC_int *)0xC817318)->v))) {
-            t174 = (FUN_0c10dabe(0x100, t74));
+            t174 = (kmi_ta_done_interrupt(0x100, t74));
         } else {
         }
         t92 = t74;
@@ -163,7 +163,7 @@ int FUN_0c10ddd2(int a4)
         (((struct oC_uint *)0xC817318)->v) = (((((struct oC_int *)0xC817318)->v)) | 0x4);
         t174 = 0xC817324;
         if (((((struct o8_int *)0xC817318)->v)) == ((((struct oC_int *)0xC817318)->v))) {
-            t174 = (FUN_0c10dabe(0x200, t92));
+            t174 = (kmi_ta_done_interrupt(0x200, t92));
         } else {
         }
         t110 = t92;
@@ -174,7 +174,7 @@ int FUN_0c10ddd2(int a4)
         (((struct oC_uint *)0xC817318)->v) = (((((struct oC_int *)0xC817318)->v)) | 0x8);
         t174 = 0xC817320;
         if (((((struct o8_int *)0xC817318)->v)) == ((((struct oC_int *)0xC817318)->v))) {
-            t174 = (FUN_0c10dabe(0x400, t110));
+            t174 = (kmi_ta_done_interrupt(0x400, t110));
         } else {
         }
         t128 = t110;
@@ -186,7 +186,7 @@ int FUN_0c10ddd2(int a4)
         (((struct oC_uint *)0xC817318)->v) = (((((struct oC_int *)0xC817318)->v)) | 0x10);
         t174 = 0xC817320;
         if (((((struct o8_int *)0xC817318)->v)) == ((((struct oC_int *)0xC817318)->v))) {
-            t174 = (FUN_0c10dabe(0x200000, t128));
+            t174 = (kmi_ta_done_interrupt(0x200000, t128));
         } else {
             t134 = 0x200000;
         }
@@ -195,29 +195,29 @@ int FUN_0c10ddd2(int a4)
     t137 = (((struct o8_int *)0xA05F6900)->v);
     t147 = t134;
     if ((0x4 & t137) != 0) {
-        t147 = FUN_0c10dd58(t134, t176);
+        t147 = kmi_isp_overflow_interrupt(t134, t176);
         t174 = t147;
         if (t147 != 0) {
-            t174 = (FUN_0c108fe8(t147));
+            t174 = (kmiFatalErrorEntry(t147));
         } else {
         }
     } else {
     }
     t175 = t147;
     if ((0x8 & t137) != 0) {
-        t175 = FUN_0c10dd8c(t147, t176);
+        t175 = kmi_ol_overflow_interrupt(t147, t176);
         t174 = t175;
         if (t175 != 0) {
-            t174 = (FUN_0c108fe8(t175));
+            t174 = (kmiFatalErrorEntry(t175));
         } else {
         }
     } else {
     }
     if ((t137 & 0x2) != 0) {
-        t175 = FUN_0c10ddb4();
+        t175 = kmi_strip_overrun_interrupt();
         t174 = t175;
         if (t175 != 0) {
-            t174 = (FUN_0c108fe8(t175));
+            t174 = (kmiFatalErrorEntry(t175));
         } else {
         }
     } else {
@@ -234,7 +234,7 @@ int FUN_0c10ddd2(int a4)
             t176 = (*(int *)((t177 + t174)));
             t174 = (t174 - 4);
             t175 = (*(int *)((t177 + t174)));
-            t174 = (FUN_0c0fddd4(t175, t176));
+            t174 = (kmiExCallBackFunc(t175, t176));
         } else {
             t188 = t175;
             t189 = t176;
@@ -251,7 +251,7 @@ int FUN_0c10ddd2(int a4)
             t176 = (*(int *)((t177 + t174)));
             t174 = (t174 - 4);
             t175 = (*(int *)((t177 + t174)));
-            t174 = (FUN_0c0fddd4(t175, t176));
+            t174 = (kmiExCallBackFunc(t175, t176));
         } else {
             t200 = t175;
             t201 = t176;
@@ -268,7 +268,7 @@ int FUN_0c10ddd2(int a4)
             t176 = (*(int *)((t177 + t174)));
             t174 = (t174 - 4);
             t175 = (*(int *)((t177 + t174)));
-            t174 = (FUN_0c0fddd4(t175, t176));
+            t174 = (kmiExCallBackFunc(t175, t176));
         } else {
             t212 = t175;
             t213 = t176;
@@ -285,7 +285,7 @@ int FUN_0c10ddd2(int a4)
             t176 = (*(int *)((t177 + t174)));
             t174 = (t174 - 4);
             t175 = (*(int *)((t177 + t174)));
-            t174 = (FUN_0c0fddd4(t175, t176));
+            t174 = (kmiExCallBackFunc(t175, t176));
         } else {
             t224 = t175;
             t225 = t176;
@@ -313,7 +313,7 @@ int FUN_0c10ddd2(int a4)
                 t229 = (*(int *)((t230 + t227)));
                 t227 = (t227 - 4);
                 t228 = (*(int *)((t230 + t227)));
-                t227 = (FUN_0c0fddd4(t228, t229));
+                t227 = (kmiExCallBackFunc(t228, t229));
             } else {
                 t241 = t228;
                 t242 = t229;

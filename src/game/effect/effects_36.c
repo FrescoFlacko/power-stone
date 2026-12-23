@@ -1,25 +1,67 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c038640-0c0387ec) */
 
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 
-int fx_spawn_038640(int a4)
+int fx_spawn_jack_owner_marker(int a4)
 {
     register int t0;
     register int t28;
@@ -45,7 +87,8 @@ int fx_spawn_038640(int a4)
         (((struct o54_float *)(t0))->v) = ((((struct o54_float *)(a4))->v));
         (((struct o58_float *)(t0))->v) = ((((struct o58_float *)(a4))->v));
         t11 = *(signed char *)((a4 + 0x3));
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t11 << 1) + t11) << 2) << 1) + 0xC6002D0), 0x6);
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                           ((signed char)((((t11 << 1) + t11) << 2) << 1) + 0xC6002D0), 0x6);
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x41F;
         (((struct o4_float *)(((((struct o2E0_int *)(t0))->v))))->v) = 0.0f;
@@ -63,12 +106,12 @@ int fx_spawn_038640(int a4)
     return t28;
 }
 
-int fx_tick_038640(int a4)
+int fx_tick_jack_owner_marker(int a4)
 {
     int t0;
     register int t1;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x4;
     }

@@ -4,8 +4,24 @@
 extern char g_res_capcom_logo[];
 extern char g_res_capcom_model[];
 extern char g_res_csel_open[];
-typedef struct { char field_00; char field_01; short field_02; int field_04; int field_08; int field_12; int field_16; int field_20; } draw_dst;
-typedef struct { int field_00; short field_04; short pad_06; int field_08; int field_12; int field_16; } model_src;
+typedef struct {
+    char loaded;
+    char pad_1;
+    short count;
+    int tex_base;
+    int list;
+    int data_base;
+    int extra_a;
+    int extra_b;
+} draw_dst;
+typedef struct {
+    int list;
+    short count;
+    short pad_06;
+    int extra_a;
+    int extra_b;
+    int data_base;
+} model_src;
 extern void res_load_file_unpack(int);
 extern void res_textures_register(draw_dst *, char *);
 extern void res_model_register(void *, char *);
@@ -17,12 +33,12 @@ void res_csel_open_load(void)
     res_load_file_unpack(166);
     src = (model_src *)0x0c31fdfc;
     dst = (draw_dst *)g_res_csel_open;
-    dst->field_08 = src->field_00;
-    dst->field_02 = src->field_04;
-    dst->field_12 = src->field_16;
-    dst->field_16 = src->field_08;
-    dst->field_20 = src->field_12;
-    dst->field_04 = 1300;
+    dst->list = src->list;
+    dst->count = src->count;
+    dst->data_base = src->data_base;
+    dst->extra_a = src->extra_a;
+    dst->extra_b = src->extra_b;
+    dst->tex_base = 1300;
     res_textures_register(dst, (char *)0x0c14de6c);
 }
 
@@ -33,12 +49,12 @@ void res_capcom_logo_load(void)
     res_load_file_unpack(173);
     src = (model_src *)0x0c31fe88;
     dst = (draw_dst *)g_res_capcom_logo;
-    dst->field_08 = src->field_00;
-    dst->field_02 = src->field_04;
-    dst->field_12 = src->field_16;
-    dst->field_16 = src->field_08;
-    dst->field_20 = src->field_12;
-    dst->field_04 = 1710;
+    dst->list = src->list;
+    dst->count = src->count;
+    dst->data_base = src->data_base;
+    dst->extra_a = src->extra_a;
+    dst->extra_b = src->extra_b;
+    dst->tex_base = 1710;
     res_textures_register(dst, (char *)0x0c14dffc);
     res_load_file_unpack(154);
     res_model_register((void *)g_res_capcom_model, (char *)0x0c14e008);

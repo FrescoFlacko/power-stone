@@ -657,6 +657,17 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 50 new instructions from 0C073404",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

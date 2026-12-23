@@ -809,6 +809,20 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 10 new instructions from 0C0B5B1C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

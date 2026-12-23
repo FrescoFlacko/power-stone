@@ -71,24 +71,24 @@ struct oF0_short { char p[0xF0]; short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int FUN_0c01ebc0(int, int, int, int);
-int FUN_0c01ec9c(int);
+int vmu_menu_run_vmgame_save(int, int, int, int);
+int vmu_menu_run_vmgame_write(int);
 int vmu_menu_spawn_message(int);
 int vmu_menu_spawn_choice_cursor(int);
 int vmu_menu_update_objs(void);
 int vmu_menu_poll_yes_no(int);
-int FUN_0c026554(int);
+int hit_has_any_contact(int);
 int game_tick_play_time(void);
 int game_update_max_combo(void);
-int FUN_0c0555b6(void);
-int FUN_0c055686(int, ...);
-int fx_spawn_0567c4(void);
+int pl_update_health_bars_both(void);
+int game_update_power_form_bgm(int, ...);
+int fx_spawn_banner_hurry_up(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
-int FUN_0c059b04(void);
+int pl_gauge_on_clock_tick(void);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_mode11_phase0(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
@@ -96,14 +96,14 @@ int pl_apply_velocity(int);
 int obj_set_record_char(int, int);
 int pl_detect_special_input(int, int);
 int snd_play_side_se(int, int);
-extern int FUN_0c0ac5c4();
+extern int obj_find_contact_player();
 int stage_obj_on_break(int);
 int fx_spawn_thrown_item_kind(int, int);
 int fx_spawn_05(int, int, int);
 int attract_take_step3_flag(void);
-int FUN_0c0d75bc(int, int, int, int);
-int FUN_0c0d7758(float);
-int FUN_0c0d780c(void);
+int menu_title_intro_update(int, int, int, int);
+int menu_title_open_update(float);
+int menu_title_select_update(void);
 int menu_option_run_item(void);
 float math_cos_angle16(int);
 float math_rand_float(void);
@@ -111,36 +111,36 @@ float math_sin_angle16(int);
 int _modls(int);
 int _modlu(void);
 int _quick_odd_mvn(int);
-int FUN_0c0fde72(int, int);
-int FUN_0c0fdea0(int);
-int FUN_0c0fdeba(int);
-int FUN_0c109c06(int, int);
-int FUN_0c10a5c0(int, int, int);
-int FUN_0c10b260(int, int);
-int FUN_0c10b388(void);
-int FUN_0c10b3e0(int);
-int FUN_0c10b434(int, int);
+int gd_subcode_crc16_verify(int, int);
+int gd_subcode_bcd_decode(int);
+int gd_subcode_msf_to_frames(int);
+int kmiFBgetfreememEx(int, int);
+int kmi_fb_alloc_vq_page(int, int, int);
+int kmytex_GetSmallVQprofile(int, int);
+int kmi_vq_page_alloc_entry(void);
+int kmytex_VQFreeEntry(int);
+int kmi_vq_page_link(int, int);
 int thunk_math_mat_get_translate(int, int);
-int FUN_0c1096a2(int a4);
+int kmiVQalloc(int a4);
 int stage_gimmick_35_spawn(void);
 int fx_spawn_15(int a4, int a5);
 int menu_option_update(int a4, int a5, int a6, int a7, float f4);
-int fx_spawn_04b2d4(int a4, int a5, int a6);
+int fx_spawn_state23_ring(int a4, int a5, int a6);
 int menu_ui_task_02(int a4, int a5, int a6, int a7);
 int stage_gimmick_32_spawn(int a4);
 int stage_gimmick_14_update(int a4, int a5, int a6, int a7);
-int FUN_0c0c54b8(int a4, int a5, int a6, int a7);
+int fx_update_expanding_flash(int a4, int a5, int a6, int a7);
 int opt_page1_spawn_menu_rows(int a4);
-int FUN_0c01ea20(int a4, int a5, int a6, int a7);
-int FUN_0c0537fe(void);
-int FUN_0c06f6ca(int a4);
-int FUN_0c0fdef0(int a4, int a5, int a6, int a7);
-int FUN_0c05b400(int a4, float f4);
+int vmu_menu_vmgame_main(int a4, int a5, int a6, int a7);
+int game_mode3_battle_step(void);
+int pl_wangtang_rapid_kick_loop(int a4);
+int gdDecSubcode(int a4, int a5, int a6, int a7);
+int item_tick_mode15_emit(int a4, float f4);
 int pl_garuda_get_state28_action(int a4);
 int ai_push_state(void);
 int pl_mode11_update(int a4, int a5, int a6, int a7);
 
-int FUN_0c1096a2(int a4)
+int kmiVQalloc(int a4)
 {
     int stk[7];
     register int t23;
@@ -163,7 +163,7 @@ int FUN_0c1096a2(int a4)
     register int t68;
     register int t46;
 
-    FUN_0c10b260((((int)stk + 0) + 0x8), a4);
+    kmytex_GetSmallVQprofile((((int)stk + 0) + 0x8), a4);
     t3 = *(int *)0xC347670;
     t23 = 0x0;
     if (t3 != 0) {
@@ -199,7 +199,7 @@ int FUN_0c1096a2(int a4)
         t23 = t9;
     }
     if (t23 == 0) {
-        t30 = FUN_0c10b388();
+        t30 = kmi_vq_page_alloc_entry();
         t58 = 0x3;
         if (t30 != 0) {
             t31 = (t30 + 0xC);
@@ -214,21 +214,21 @@ int FUN_0c1096a2(int a4)
                     break;
                 }
             }
-            FUN_0c10b434(0xC347670, t30);
+            kmi_vq_page_link(0xC347670, t30);
             *(unsigned short *)((t30 + 0x0)) = ((*(short *)((t30 + 0x0))) | (*(int *)(((int)stk + 8))));
             t36 = *(int *)(((int)stk + 20));
             if (((*(int *)0xC816FC8) & 4) != 0) {
-                FUN_0c109c06(((int)stk + 0), (((int)stk + 0) + 0x4));
+                kmiFBgetfreememEx(((int)stk + 0), (((int)stk + 0) + 0x4));
                 t41 = 0x0;
                 if ((int)(*(int *)(((int)stk + 0))) < (int)(*(int *)(((int)stk + 4)))) {
                     t41 = 0x1;
                 }
-                t46 = (FUN_0c10a5c0(t41, t36, t30));
+                t46 = (kmi_fb_alloc_vq_page(t41, t36, t30));
             } else {
-                t46 = (FUN_0c10a5c0(0x1, t36, t30));
+                t46 = (kmi_fb_alloc_vq_page(0x1, t36, t30));
             }
             if (t46 != 0) {
-                FUN_0c10b3e0(t30);
+                kmytex_VQFreeEntry(t30);
                 t58 = 0x3;
             } else {
                 *(unsigned int *)((a4 + 0x1C)) = (((0x0 * ((unsigned int)(*(int *)(((int)stk + 12))) >> 2)) << 2) + (*(int *)((t30 + 0x8))));
@@ -247,7 +247,7 @@ int FUN_0c1096a2(int a4)
     return t68;
 }
 
-int FUN_0c0fdef0(int a4, int a5, int a6, int a7)
+int gdDecSubcode(int a4, int a5, int a6, int a7)
 {
     int stk[8];
     register int t51;
@@ -271,19 +271,19 @@ int FUN_0c0fdef0(int a4, int a5, int a6, int a7)
                 if ((int)t6 >= (int)0xC) {
                     t6 = ((unsigned char)(*(signed char *)((((((int)stk + 4) + 0x4) + 0xC) + 0xA))) << 8);
                     t6 = (t6 | (unsigned char)(*(signed char *)((((((int)stk + 4) + 0x4) + 0xC) + 0xB))));
-                    t10 = FUN_0c0fde72(((((int)stk + 4) + 0x4) + 0xC), t6);
+                    t10 = gd_subcode_crc16_verify(((((int)stk + 4) + 0x4) + 0xC), t6);
                     if (t10 != 0) {
                         return 0xFFFFFFFD;
                     }
-                    *(unsigned int *)((a5 + 0x0)) = (FUN_0c0fdea0((*(signed char *)(((((int)stk + 4) + 0x4) + 0xD)))));
-                    *(unsigned int *)((a5 + 0x4)) = (FUN_0c0fdea0((*(signed char *)(((((int)stk + 4) + 0x4) + 0xF)))));
-                    *(unsigned int *)((a5 + 0x8)) = (FUN_0c0fdea0((*(signed char *)(((((int)stk + 4) + 0x4) + 0x10)))));
-                    *(unsigned int *)((a5 + 0xC)) = (FUN_0c0fdea0((*(signed char *)(((((int)stk + 4) + 0x4) + 0x11)))));
+                    *(unsigned int *)((a5 + 0x0)) = (gd_subcode_bcd_decode((*(signed char *)(((((int)stk + 4) + 0x4) + 0xD)))));
+                    *(unsigned int *)((a5 + 0x4)) = (gd_subcode_bcd_decode((*(signed char *)(((((int)stk + 4) + 0x4) + 0xF)))));
+                    *(unsigned int *)((a5 + 0x8)) = (gd_subcode_bcd_decode((*(signed char *)(((((int)stk + 4) + 0x4) + 0x10)))));
+                    *(unsigned int *)((a5 + 0xC)) = (gd_subcode_bcd_decode((*(signed char *)(((((int)stk + 4) + 0x4) + 0x11)))));
                     *(unsigned int *)(((int)stk + 4)) = ((((int)stk + 4) + 0x4) + 0xC);
                     t19 = *(signed char *)((((((int)stk + 4) + 0x4) + 0xC) + 0x0));
                     *(int *)((int)stk + 0) = ((t19 << 16) << 8);
-                    *(unsigned int *)((a5 + 0x10)) = ((FUN_0c0fdeba(((*(int *)(((int)stk + 4))) + 0x7))) | ((t19 << 16) << 8));
-                    *(unsigned int *)((a5 + 0x14)) = (FUN_0c0fdea0((*(signed char *)(((((int)stk + 4) + 0x4) + 0xE)))));
+                    *(unsigned int *)((a5 + 0x10)) = ((gd_subcode_msf_to_frames(((*(int *)(((int)stk + 4))) + 0x7))) | ((t19 << 16) << 8));
+                    *(unsigned int *)((a5 + 0x14)) = (gd_subcode_bcd_decode((*(signed char *)(((((int)stk + 4) + 0x4) + 0xE)))));
                     return 0x0;
                 }
                 *(unsigned char *)((((((int)stk + 4) + 0x4) + t6) + 0x0)) = 0x0;

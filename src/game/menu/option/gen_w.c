@@ -1,32 +1,44 @@
 /* Straight-line functions with calls and guards (batch gen_w): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o710A_uchar { char p[0x710A]; unsigned char v; };
-struct o710B_uchar { char p[0x710B]; unsigned char v; };
-struct o710C_uchar { char p[0x710C]; unsigned char v; };
-struct o719E_short { char p[0x719E]; short v; };
-int FUN_0c01db74(int, int, int, int, float, float, float, float, float, float, float);
-int FUN_0c01dd6a(int, int, float);
-int FUN_0c01dde2(int);
-int FUN_0c01dee2(int);
-int FUN_0c01e05a(int);
-int FUN_0c020468(int);
-int FUN_0c0208ec(int, int);
-int FUN_0c023c72(int, int);
-int FUN_0c023d04(int, int);
-int FUN_0c024764(int, int, int, int);
-int FUN_0c0247d0(int, int);
-int FUN_0c024ea6(int, int, int, float);
-int FUN_0c024fe4(int, int, int, float);
-int FUN_0c02512e(int, int, int, int);
-int FUN_0c025332(int, int, int, float);
-int FUN_0c02545c(int, int, int);
-int FUN_0c0421ee(int, int);
-int FUN_0c0593e0(int);
-int FUN_0c0a3d5c(int, int);
-int FUN_0c0d3270(void);
-int FUN_0c0d32dc(void);
-int FUN_0c0d3350(void);
+struct o710A_uchar {
+    char p[0x710A];
+    unsigned char v;
+};
+struct o710B_uchar {
+    char p[0x710B];
+    unsigned char v;
+};
+struct o710C_uchar {
+    char p[0x710C];
+    unsigned char v;
+};
+struct o719E_short {
+    char p[0x719E];
+    short v;
+};
+int pause_menu_tick_idle_hint(int, int, int, int, float, float, float, float, float, float, float);
+int keycfg_menu_tick_title(int, int, float);
+int keycfg_menu_tick_button_label(int);
+int keycfg_menu_tick_cursor(int);
+int keycfg_menu_tick_action_label(int);
+int hit_store_obj_translation(int);
+int hit_apply_pair(int, int);
+int hit_update_ground_from_cylinder(int, int);
+int hit_update_ground_from_sphere(int, int);
+int hit_record_stage_contact(int, int, int, int);
+int hit_set_ground_type(int, int);
+int hit_cylinder_vs_cylinder_push(int, int, int, float);
+int hit_cylinder_vs_sphere_push(int, int, int, float);
+int hit_sphere_vs_box_push(int, int, int, int);
+int hit_sphere_vs_cylinder_push(int, int, int, float);
+int hit_sphere_vs_sphere_push(int, int, int);
+int fx_spawn_ground_burst(int, int);
+int obj_update_matrices_class(int);
+int snd_play_floor_impact_se(int, int);
+int attract_capcom_logo_start(void);
+int attract_capcom_logo_wait(void);
+int attract_capcom_logo_end(void);
 int fx_spawn_double_ring(int, int);
 int hit_box_vs_box_push(int, int, int, float, float, float, float, float, float, float);
 int mdl_setup_part_matrices(int);
@@ -36,14 +48,16 @@ int part_free0(int);
 int part_free1(int);
 int part_free2(int);
 int obj_destroy(int a4);
-int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c09bb9e(int a4, int a5);
-int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c0d3366(void);
-int FUN_0c05941e(int a4);
-int FUN_0c09c45a(int a4);
-int FUN_0c020998(int a4, int a5, int a6, int a7);
+int hit_stage_cylinder_vs_list(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9,
+                 float f10);
+int hit_stage_sphere_vs_list(int a4, int a5, int a6, int a7, float f4);
+int pl_apply_part_changes_by_motion(int a4, int a5);
+int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6,
+                                float f7, float f8, float f9, float f10);
+int attract_screen_capcom_logo(void);
+int obj_update_matrices_displaced(int a4);
+int pl_spawn_floor_impact(int a4);
+int hit_list_apply_hits(int a4, int a5, int a6, int a7);
 
 int obj_destroy(int a4)
 {
@@ -113,7 +127,8 @@ int obj_destroy(int a4)
     return obj_release(a4);
 }
 
-int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9, float f10)
+int hit_stage_cylinder_vs_list(int a4, int a5, int a6, float f4, float f5, float f6, float f7, float f8, float f9,
+                 float f10)
 {
     register int t0;
     register int t1;
@@ -153,11 +168,11 @@ int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7,
                         } else {
                             t5 = 0xC020468;
                             t0 = t3;
-                            t4 = (FUN_0c020468(t0));
+                            t4 = (hit_store_obj_translation(t0));
                             t1 = a4;
                             t2 = 0x1;
                             t0 = t3;
-                            t4 = (FUN_0c024764(t0, t1, t2, a5));
+                            t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                         }
                     } else {
                         t7 = t5;
@@ -174,15 +189,15 @@ int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7,
                     t1 = t3;
                     t2 = (t2 + t3);
                     t0 = a5;
-                    t4 = (FUN_0c024ea6(t0, t1, t2, f4));
+                    t4 = (hit_cylinder_vs_cylinder_push(t0, t1, t2, f4));
                     t6 = t4;
                     if (t4 != 0) {
                         t0 = t3;
-                        t4 = (FUN_0c020468(t0));
+                        t4 = (hit_store_obj_translation(t0));
                         t1 = a4;
                         t2 = 0x1;
                         t0 = t3;
-                        t4 = (FUN_0c024764(t0, t1, t2, a5));
+                        t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                     }
                 }
                 t5 = t11;
@@ -194,15 +209,15 @@ int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7,
                 t1 = t3;
                 t2 = (t2 + t3);
                 t0 = a5;
-                t4 = (FUN_0c024fe4(t0, t1, t2, f4));
+                t4 = (hit_cylinder_vs_sphere_push(t0, t1, t2, f4));
                 t6 = t4;
                 if (t4 != 0) {
                     t0 = t3;
-                    t4 = (FUN_0c020468(t0));
+                    t4 = (hit_store_obj_translation(t0));
                     t1 = a4;
                     t2 = 0x1;
                     t0 = t3;
-                    t4 = (FUN_0c024764(t0, t1, t2, a5));
+                    t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                 }
             }
             t0 = t11;
@@ -210,13 +225,13 @@ int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7,
             t2 = t8;
             t1 = a5;
             t0 = t3;
-            t4 = (FUN_0c023c72(t0, t1));
+            t4 = (hit_update_ground_from_cylinder(t0, t1));
             t4 = t6;
             if (t4 == 2) {
                 t4 = (*(signed char *)((a4 + 0x1)));
                 t1 = t4;
                 t0 = t3;
-                t4 = (FUN_0c0247d0(t0, t1));
+                t4 = (hit_set_ground_type(t0, t1));
             }
         } else {
             t6 = t5;
@@ -233,7 +248,7 @@ int FUN_0c0255ae(int a4, int a5, int a6, float f4, float f5, float f6, float f7,
     return t4;
 }
 
-int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
+int hit_stage_sphere_vs_list(int a4, int a5, int a6, int a7, float f4)
 {
     register int t0;
     register int t1;
@@ -267,17 +282,17 @@ int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
                         t1 = t3;
                         t2 = (t2 + t3);
                         t0 = a5;
-                        t4 = (FUN_0c02512e(t0, t1, t2, a7));
+                        t4 = (hit_sphere_vs_box_push(t0, t1, t2, a7));
                         t6 = t4;
                         if (t4 == 0) {
                         } else {
                             t5 = 0xC020468;
                             t0 = t3;
-                            t4 = (FUN_0c020468(t0));
+                            t4 = (hit_store_obj_translation(t0));
                             t1 = a4;
                             t2 = 0x0;
                             t0 = t3;
-                            t4 = (FUN_0c024764(t0, t1, t2, a5));
+                            t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                         }
                     } else {
                         t7 = t5;
@@ -294,15 +309,15 @@ int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
                     t1 = t3;
                     t2 = (t2 + t3);
                     t0 = a5;
-                    t4 = (FUN_0c025332(t0, t1, t2, f4));
+                    t4 = (hit_sphere_vs_cylinder_push(t0, t1, t2, f4));
                     t6 = t4;
                     if (t4 != 0) {
                         t0 = t3;
-                        t4 = (FUN_0c020468(t0));
+                        t4 = (hit_store_obj_translation(t0));
                         t1 = a4;
                         t2 = 0x0;
                         t0 = t3;
-                        t4 = (FUN_0c024764(t0, t1, t2, a5));
+                        t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                     }
                 }
                 t5 = t11;
@@ -314,15 +329,15 @@ int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
                 t1 = t3;
                 t2 = (t2 + t3);
                 t0 = a5;
-                t4 = (FUN_0c02545c(t0, t1, t2));
+                t4 = (hit_sphere_vs_sphere_push(t0, t1, t2));
                 t6 = t4;
                 if (t4 != 0) {
                     t0 = t3;
-                    t4 = (FUN_0c020468(t0));
+                    t4 = (hit_store_obj_translation(t0));
                     t1 = a4;
                     t2 = 0x0;
                     t0 = t3;
-                    t4 = (FUN_0c024764(t0, t1, t2, a5));
+                    t4 = (hit_record_stage_contact(t0, t1, t2, a5));
                 }
             }
             t0 = t11;
@@ -330,13 +345,13 @@ int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
             t2 = t8;
             t1 = a5;
             t0 = t3;
-            t4 = (FUN_0c023d04(t0, t1));
+            t4 = (hit_update_ground_from_sphere(t0, t1));
             t4 = t6;
             if (t4 == 2) {
                 t4 = (*(signed char *)((a4 + 0x1)));
                 t1 = t4;
                 t0 = t3;
-                t4 = (FUN_0c0247d0(t0, t1));
+                t4 = (hit_set_ground_type(t0, t1));
             }
         } else {
             t6 = t5;
@@ -353,7 +368,7 @@ int FUN_0c02565a(int a4, int a5, int a6, int a7, float f4)
     return t4;
 }
 
-int FUN_0c09bb9e(int a4, int a5)
+int pl_apply_part_changes_by_motion(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -374,7 +389,8 @@ int FUN_0c09bb9e(int a4, int a5)
         t0 = 0x71A4;
         t8 = *(signed char *)((a4 + t0));
         t0 = (t0 + 0x1);
-        if ((unsigned short)(*(short *)(((((t2 << 1) + (t2 << 2)) + a5) + 0x0))) == ((t8 << 8) + (unsigned char)(*(signed char *)((a4 + t0))))) {
+        if ((unsigned short)(*(short *)(((((t2 << 1) + (t2 << 2)) + a5) + 0x0))) ==
+            ((t8 << 8) + (unsigned char)(*(signed char *)((a4 + t0))))) {
             t0 = (*(signed char *)((t3 + 0x2)));
             t0 = (unsigned char)t0;
             if (t0 == (unsigned short)((((struct o719E_short *)(a4))->v))) {
@@ -397,7 +413,8 @@ int FUN_0c09bb9e(int a4, int a5)
     return t0;
 }
 
-int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10)
+int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6,
+                                float f7, float f8, float f9, float f10)
 {
     register int t0;
     register int t1;
@@ -413,22 +430,23 @@ int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float 
                         t3 = (unsigned char)t1;
                         if ((unsigned char)t1 != 4) {
                         } else {
-                            t3 = (FUN_0c01db74(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C), a5, a6, a7, f4, f5, f6, f7, f8, f9, f10));
+                            t3 = (pause_menu_tick_idle_hint(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C),
+                                               a5, a6, a7, f4, f5, f6, f7, f8, f9, f10));
                         }
                         t1 = t3;
                     } else {
-                        t1 = (FUN_0c01e05a(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+                        t1 = (keycfg_menu_tick_action_label(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
                     }
                     t3 = t1;
                 } else {
-                    t3 = (FUN_0c01dee2(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+                    t3 = (keycfg_menu_tick_cursor(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
                 }
                 t1 = t3;
             } else {
-                t1 = (FUN_0c01dde2(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
+                t1 = (keycfg_menu_tick_button_label(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C)));
             }
         } else {
-            t1 = (FUN_0c01dd6a(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C), a5, f4));
+            t1 = (keycfg_menu_tick_title(((short)((((t0 << 1) + t0) << 2) << 2) + 0xC36238C), a5, f4));
         }
         t0 = (t0 + 0x1);
         if ((int)t0 >= (int)0x24) {
@@ -438,7 +456,7 @@ int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float 
     return t1;
 }
 
-int FUN_0c0d3366(void)
+int attract_screen_capcom_logo(void)
 {
     register int t0;
 
@@ -447,19 +465,19 @@ int FUN_0c0d3366(void)
         if ((unsigned char)t0 != 1) {
             if ((unsigned char)t0 != 2) {
             } else {
-                FUN_0c0d3350();
+                attract_capcom_logo_end();
             }
         } else {
-            FUN_0c0d32dc();
+            attract_capcom_logo_wait();
         }
     } else {
-        FUN_0c0d3270();
+        attract_capcom_logo_start();
     }
     obj_tick_class(0x5);
-    return FUN_0c0593e0(0x5);
+    return obj_update_matrices_class(0x5);
 }
 
-int FUN_0c05941e(int a4)
+int obj_update_matrices_displaced(int a4)
 {
     register int t0;
     register int t1;
@@ -495,7 +513,10 @@ int FUN_0c05941e(int a4)
             u2 = 0.0f;
             u3 = (*(float *)((t4 + t2)));
             t7 = t3;
-            if ((u3 == u2) && ((t2 = 0x274, t0 = (u3 == u2), u2 = 0.0f, u0 = *(float *)((t4 + t2)), u3 = u0, u3 == u2) && (t2 = 0x278, t1 = (u3 == u2), u2 = 0.0f, u1 = *(float *)((t4 + t2)), u3 = u1, u3 == u2))) {
+            if ((u3 == u2) && ((t2 = 0x274, t0 = (u3 == u2), u2 = 0.0f, u0 = *(float *)((t4 + t2)),
+                                u3 = u0, u3 == u2) &&
+                               (t2 = 0x278, t1 = (u3 == u2), u2 = 0.0f, u1 = *(float *)((t4 + t2)),
+                                u3 = u1, u3 == u2))) {
                 t9 = t5;
                 u4 = u2;
                 u5 = u3;
@@ -532,17 +553,17 @@ int FUN_0c05941e(int a4)
     return t2;
 }
 
-int FUN_0c09c45a(int a4)
+int pl_spawn_floor_impact(int a4)
 {
     if ((*(signed char *)((a4 + 0x27C))) == 2) {
-        FUN_0c0421ee((a4 + 0x20), 0x2);
+        fx_spawn_ground_burst((a4 + 0x20), 0x2);
     } else {
         fx_spawn_double_ring((*(signed char *)((a4 + 0x3))), (a4 + 0x20));
     }
-    return FUN_0c0a3d5c((*(signed char *)((a4 + 0x3))), (*(signed char *)((a4 + 0x27C))));
+    return snd_play_floor_impact_se((*(signed char *)((a4 + 0x3))), (*(signed char *)((a4 + 0x27C))));
 }
 
-int FUN_0c020998(int a4, int a5, int a6, int a7)
+int hit_list_apply_hits(int a4, int a5, int a6, int a7)
 {
     int stk[2];
     register int t2;
@@ -562,7 +583,7 @@ int FUN_0c020998(int a4, int a5, int a6, int a7)
         t1 = (*(int *)((t3 + t0)));
         if (t1 != 0) {
             t2 = (*(int *)((t3 + t0)));
-            t0 = (FUN_0c0208ec(t2, t3));
+            t0 = (hit_apply_pair(t2, t3));
         } else {
             t8 = t1;
             t9 = t2;

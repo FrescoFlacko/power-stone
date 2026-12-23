@@ -1,6 +1,6 @@
 /* same module (0c0eb0c0-0c0eb0f0) */
 
-int FUN_0c0eb0c0(int a4, int a5, int a6)
+int nl_palette_store_entries(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;

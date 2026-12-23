@@ -5,7 +5,7 @@ sprintf 54 all.elf 137500
 printf_write_bytes 88 all.elf 128274
 umemcmp 52 all.elf 133784
 vsprintf 34 all.elf 137736
-FUN_0c0ee15e 100 all.elf 136356
+_xtostr_round_digits 100 all.elf 136356
 strncpy 46 all.elf 137660
 its 278 all.elf 131248
 allzero 30 all.elf 125152
@@ -45,8 +45,8 @@ adxt_stat_prep 90 all.elf 236984
 adxt_stat_playing 96 all.elf 237074
 adxt_stat_decend 34 all.elf 237170
 adxt_RcvrReplay 136 all.elf 237208
-FUN_0c10aad4 36 all.elf 14860
-FUN_0c10ab20 28 all.elf 14896
+kmytex_FBEnQueueTop 36 all.elf 14860
+kmytex_FBEnQueueEntry 28 all.elf 14896
 ADXB_GetOutBps 32 all.elf 224386
 ADXB_EntryData 64 all.elf 224464
 ADXB_Stop 26 all.elf 224542

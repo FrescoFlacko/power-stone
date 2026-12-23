@@ -72,15 +72,15 @@ struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
 int ADXERR_CallErrFunc(int, ...);
 int ADXRNA_GetTime(int, int, int, int);
-int FUN_0c01db74(int, int, int, int);
-int FUN_0c01dd6a(int, int, float);
-int FUN_0c01dde2(int);
-int FUN_0c01dee2(int);
-int FUN_0c01e05a(int);
-int FUN_0c01efd0(int);
+int pause_menu_tick_idle_hint(int, int, int, int);
+int keycfg_menu_tick_title(int, int, float);
+int keycfg_menu_tick_button_label(int);
+int keycfg_menu_tick_cursor(int);
+int keycfg_menu_tick_action_label(int);
+int vmu_menu_step_no_card_load(int);
 int vmu_menu_scan_port_masks(int, int, int, int);
 int vmu_menu_update_objs(void);
-int FUN_0c02018e(int, int, int, int);
+int vmu_menu_step_load_slot_select(int, int, int, int);
 int vec3f_to_vec3s(int, int);
 int vec3s_to_vec3f(int, int);
 int hit_find_part_entry(int, int, int, int);
@@ -88,21 +88,21 @@ int hit_get_sphere_entry(int, int, int);
 int hit_get_cylinder_entry(int, int, int);
 int hit_get_box_entry(int, int, int);
 int ui_sprite_queue_add(int, int, int, int, int, int);
-int FUN_0c03d19a(int);
+int fx_anim_flipbook_rouge_part_flash(int);
 int ai_clear_op_state(void);
 int obj_destroy(int, int, int, int);
-int FUN_0c05fc00(void);
+int fxslot_stop_dim(void);
 int math_mat_transform_vector(int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int mdl_vtx_iter_begin(int, int);
 int mdl_vtx_iter_next(void);
 int mdl_vtx_get_uv(int, int);
 int mdl_vtx_set_uv(int, int);
 int pl_rouge_play_motion_sounds(int);
-int FUN_0c085606(int);
-int FUN_0c08bbce(int);
+int pl_kraken_step_joint_keyframes(int);
+int pl_boss_attack10_hold_opponent(int);
 int pl_state16_walk_step(int, int, int, int, float);
 int pl_state23_phase0(int, int, int, int);
 int pl_state23_phase1(int);
@@ -111,7 +111,7 @@ int pl_start_motion(int, int, int);
 int pl_start_motion_owner(int, int, int);
 int pl_step_motion(int);
 int pl_step_motion_owner(int);
-int FUN_0c09bc3a(int, int);
+int pl_set_hand_face_by_char(int, int);
 int obj_place_linked_ahead(int, int, float);
 int pl_apply_motion_translation(int);
 int pl_angle_to_opponent(int);
@@ -141,34 +141,34 @@ int dbg_set_text_color(int);
 int dbg_printf(int, ...);
 int nlRotateAxeSC(int, float, float);
 int math_vec3_accumulate(int, int);
-float FUN_0c0e2220(int, int);
-int FUN_0c0e2260(int, int, int);
+float math_vec3_dot(int, int);
+int math_vec3_cross(int, int, int);
 float math_vec3_normalize_fast(int);
 int _divls(void);
 int _modlu(void);
 extern int _quick_evn_mvn();
 int gdFsLoadDirFast(void);
-int FUN_0c0f4328(int, int, int, int, int, int);
-int FUN_0c0fd18a(int, int, int);
-int FUN_0c0fd240(int, int, int, int);
-int FUN_0c0fdda0(int, int, int);
+int pdVibSetUnitInfo(int, int, int, int, int, int);
+int kmtex_get_mipmap_chain(int, int, int);
+int kmtex_get_small_vq(int, int, int, int);
+int kmiMemCopy8(int, int, int);
 int gdFsMemcpy(int, int, int);
-int FUN_0c0ffcda(void);
-int FUN_0c100260(void);
+int kdExecGun(void);
+int kdRecvFrame(void);
 int kdGetDeviceInfo(int);
 int kdSetBlockWrite(int, ...);
 int kdSetGetMediaInfoEx(int, int, int, int);
-int FUN_0c104962(int, int, int);
+int vmsfs_find_file(int, int, int);
 int get_fat(int, int);
 int direntry(int, int);
 int check_file_correct(int, int);
 int ADXSJD_GetSfreq(int);
 int ADXSJD_GetOutBps(int);
 int ADXSJD_GetTotalNumSmpl(int);
-int FUN_0c106436(int, int, int, int);
-int FUN_0c109800(int);
-int FUN_0c109e20(int, int);
-int FUN_0c109fae(int, int, int, int, int, int);
+int ADXSTMF_Create(int, int, int, int);
+int kmiFBfree(int);
+int kmi_fb_find_dual_bank_offset(int, int);
+int kmi_fb_alloc_at(int, int, int, int, int, int);
 int kmiCopyFromPVRMemory(int, int, int);
 int kmiCopyFromFrameBuffer(int, int, int);
 extern void _builtin_ftrv(float *, float *);
@@ -183,42 +183,42 @@ int sprintf(int, int, ...);
 int strncpy(int, int, int);
 int pdVibMxIsReady(int);
 int pl_kraken_special_id3_phase0(int a4);
-int FUN_0c08bcd4(int a4);
+int pl_boss_attack10_phase3(int a4);
 int nlRotateV(int a4, int a5);
 int ai_op52_print(int a4, int a5, int a6, int a7);
 int pl_kraken_attack_kind2_phase2(int a4);
 int stage_type11_scroll_uv(int a4);
-void FUN_0c0f2842(int a4, int a5);
-int FUN_0c0f44fc(int a4);
+void syMallocStat(int a4, int a5);
+int pdVibGetDirection(int a4);
 int keycfg_queue_table_sprite(int a4);
 int keycfg_menu_update_elements(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c02642c(int a4, int a5);
+int hit_get_body_entry_and_kind(int a4, int a5);
 int pl_mode11_phase0(int a4);
 int pl_state04_update(int a4);
-int FUN_0c0f4430(int a4, int a5, int a6, int a7);
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7);
 int ADXT_GetTime(int a4, int a5, int a6, int a7);
-int FUN_0c1064c0(int a4, int a5);
-int FUN_0c01ec30(int a4, int a5, int a6, int a7);
-int FUN_0c02cade(void);
-int fx_tick_04a13c(int a4, int a5, int a6, int a7);
+int ADXSTM_OpenFname(int a4, int a5);
+int vmu_menu_run_load(int a4, int a5, int a6, int a7);
+int dbg_text_history_draw_secondary(void);
+int fx_tick_item_model_flash(int a4, int a5, int a6, int a7);
 int pl_ryoma_update_action_9(int a4);
 int pl_wangtang_check_special_input(int a4);
 int pl_wangtang_special0_start(int a4);
 int pl_jack_special0_start(int a4);
 int ai_reaction_mode2(int a4, int a5);
 int pl_state16_phase1(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c098818(int a4);
+int pl_state28_sub2_phase0(int a4);
 int stage_gimmick_40_update(int a4);
-int FUN_0c0ffa42(int a4, int a5);
-int FUN_0c109518(int a4, int a5, int a6);
-int FUN_0c020594(int a4, int a5, int a6);
+int syTmrGenSetInt(int a4, int a5);
+int kmiCBalloc(int a4, int a5, int a6);
+int hit_rotate_vector_s16(int a4, int a5, int a6);
 int fx_tick_item_sparkle(int a4, int a5, int a6, int a7);
 int pl_mode12_phase0(int a4, int a5, int a6, int a7);
 int pl_kraken_special_id3_phase4(int a4);
 int pl_state23_update(int a4, int a5, int a6, int a7);
 int stage_gimmick_06_update(int a4);
 int stage_type01_update(int a4, int a5, int a6, int a7);
-int FUN_0c105878(int a4, int a5, int a6);
+int vmsfs_scanfile(int a4, int a5, int a6);
 int pl_wangtang_state11_update(int a4);
 int pl_jack_state11_update(int a4);
 int pl_gunrock_state11_update(int a4);
@@ -226,21 +226,20 @@ int pl_kraken_state21_update(int a4);
 int ai_reaction_mode3(int a4);
 int pl_state15_update(int a4);
 int pl_enter_state_40(int a4, int a5);
-float FUN_0c0e3400(int a4, int a5);
-int FUN_0c0f0c52(int a4);
-void FUN_0c0ffc72(int a4, int a5, int a6, int a7);
-int fx_tick_03d0d4(int a4, int a5, int a6, int a7);
+int gdFsSetDirG(int a4);
+void kdDmaEndHandler0(int a4, int a5, int a6, int a7);
+int fx_tick_rouge_part_flash(int a4, int a5, int a6, int a7);
 int pl_rouge_frame_hook(int a4);
 int pl_kraken_attack_kind78(int a4, int a5, int a6, int a7);
 int pl_enter_state_25_pickup_item(int a4);
 int menu_ui_task_12(int a4, int a5, int a6, int a7);
 int fx_update_05(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0efc04(int a4, int a5, int a6, int a7);
+int kmSetVertex(int a4, int a5, int a6, int a7);
 int ending_obj_update_t01(int a4, int a5, int a6, int a7);
-int fx_tick_03b1ec(int a4, int a5, int a6, int a7);
-int FUN_0c0efba0(int a4);
+int fx_tick_ayame_state11_ring(int a4, int a5, int a6, int a7);
+int kmStartVertexStrip(int a4);
 int pdVibMxSetStopTime(int a4, int a5);
-int FUN_0c0fcb28(int a4, int a5, int a6, int a7);
+int kmGetTexture(int a4, int a5, int a6, int a7);
 int ending_obj_update_t04(int a4, int a5, int a6, int a7);
 int cam_request_mode_20(int a4);
 
@@ -252,9 +251,9 @@ int nlRotateV(int a4, int a5)
     register int t13;
 
     *(unsigned int *)(((int)stk + 0)) = a5;
-    FUN_0c0e2260(a4, a5, (((int)stk + 0) + 0x4));
+    math_vec3_cross(a4, a5, (((int)stk + 0) + 0x4));
     t1 = math_vec3_normalize_fast((((int)stk + 0) + 0x4));
-    t3 = FUN_0c0e2220(a4, (*(int *)(((int)stk + 0))));
+    t3 = math_vec3_dot(a4, (*(int *)(((int)stk + 0))));
     if (t1 != 0.0f) {
         t13 = (nlRotateAxeSC((((int)stk + 0) + 0x4), t1, t3));
     } else {
@@ -268,7 +267,7 @@ int nlRotateV(int a4, int a5)
     return t13;
 }
 
-void FUN_0c0f2842(int a4, int a5)
+void syMallocStat(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -303,7 +302,7 @@ void FUN_0c0f2842(int a4, int a5)
     _builtin_set_imask(((unsigned int)((((unsigned short)(*(short *)(((int)stk + 0))) & 0xF) << 2) << 2) >> 4));
 }
 
-int FUN_0c0f44fc(int a4)
+int pdVibGetDirection(int a4)
 {
     register int t1;
     register int t2;
@@ -318,7 +317,7 @@ int FUN_0c0f44fc(int a4)
     return (unsigned char)(*(signed char *)((0xC15A7C0 + (((unsigned char)(*(signed char *)((t3 + (t1 + 0x12)))) << 2) + (unsigned char)(*(signed char *)(((t2 + 0x12) + 0x0)))))));
 }
 
-int FUN_0c0f4430(int a4, int a5, int a6, int a7)
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7)
 {
     int stk[9];
     register int t25;
@@ -329,7 +328,7 @@ int FUN_0c0f4430(int a4, int a5, int a6, int a7)
     if ((*(int *)((((a4 * 0x1C) + 0xC7FF2C8) + 0x10))) != 0) {
         *(int *)((int)stk + 4) = ((int)stk + 8);
         *(int *)((int)stk + 0) = (((int)stk + 4) + 0x8);
-        t8 = FUN_0c0f4328(a4, a5, a6, a7, (((int)stk + 4) + 0x8), ((int)stk + 8));
+        t8 = pdVibSetUnitInfo(a4, a5, a6, a7, (((int)stk + 4) + 0x8), ((int)stk + 8));
         t25 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)((((a4 * 0x1C) + 0xC7FF2C8) + 0x10)))))((*(int *)(((int)stk + 8))), t8, (((int)stk + 8) + 0x4), (*(int *)((((a4 * 0x1C) + 0xC7FF2C8) + 0x8))), *(int *)((int)stk + 8), *(int *)((int)stk + 8 + 4), *(int *)((int)stk + 8 + 8), *(int *)((int)stk + 8 + 12), *(int *)((int)stk + 8 + 16), *(int *)((int)stk + 8 + 20), *(int *)((int)stk + 8 + 24)));
     }
     if (t8 == 0) {
@@ -366,7 +365,7 @@ int ADXT_GetTime(int a4, int a5, int a6, int a7)
     return ADXRNA_GetTime((*(int *)((a4 + 0xC))), a5, a6, a7);
 }
 
-int FUN_0c1064c0(int a4, int a5)
+int ADXSTM_OpenFname(int a4, int a5)
 {
     int stk[4];
     register int t0;
@@ -388,14 +387,14 @@ int FUN_0c1064c0(int a4, int a5)
             gdFsClose(t0);
             t12 = 0x0;
         } else {
-            t12 = FUN_0c106436(t0, 0x0, (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))));
+            t12 = ADXSTMF_Create(t0, 0x0, (*(int *)(((int)stk + 8))), (*(int *)(((int)stk + 12))));
             strncpy((t12 + 0x40), a4, 0x20);
         }
     }
     return t12;
 }
 
-int FUN_0c0ffa42(int a4, int a5)
+int syTmrGenSetInt(int a4, int a5)
 {
     int stk[1];
     register int t1;
@@ -434,23 +433,23 @@ int FUN_0c0ffa42(int a4, int a5)
     return t17;
 }
 
-int FUN_0c109518(int a4, int a5, int a6)
+int kmiCBalloc(int a4, int a5, int a6)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c109e20(a4, a5);
+    t0 = kmi_fb_find_dual_bank_offset(a4, a5);
     t1 = 0x3;
     if (t0 == -1) {
     } else {
-        t2 = FUN_0c109fae(0x0, t0, a4, a5, 0x1, 0x1);
+        t2 = kmi_fb_alloc_at(0x0, t0, a4, a5, 0x1, 0x1);
         t1 = t2;
         if (t2 != 0) {
         } else {
-            t2 = FUN_0c109fae(0x1, ((*(int *)0xC34763C) + t0), a4, a6, 0x1, 0x1);
+            t2 = kmi_fb_alloc_at(0x1, ((*(int *)0xC34763C) + t0), a4, a6, 0x1, 0x1);
             if (t2 != 0) {
-                FUN_0c109800((*(int *)((a5 + 0x1C))));
+                kmiFBfree((*(int *)((a5 + 0x1C))));
             }
             t1 = t2;
         }
@@ -458,7 +457,7 @@ int FUN_0c109518(int a4, int a5, int a6)
     return t1;
 }
 
-int FUN_0c105878(int a4, int a5, int a6)
+int vmsfs_scanfile(int a4, int a5, int a6)
 {
     int stk[12];
     register int t0;
@@ -472,7 +471,7 @@ int FUN_0c105878(int a4, int a5, int a6)
     register int t4;
 
     *(unsigned int *)(((int)stk + 0)) = a5;
-    t0 = FUN_0c104962(a4, a5, (((int)stk + 0) + 0x4));
+    t0 = vmsfs_find_file(a4, a5, (((int)stk + 0) + 0x4));
     t15 = 0xFFFFFF05;
     if ((int)t0 < 0) {
     } else {
@@ -503,37 +502,8 @@ int FUN_0c105878(int a4, int a5, int a6)
     return t15;
 }
 
-/* XMTRX = b . a . XMTRX: a (a4, 8-aligned, moved in pairs) applied first, then b (a5); fr0 is left holding b[0] */
-float FUN_0c0e3400(int a4, int a5)
-{
-    float *a = (float *)a4;
-    float *b = (float *)a5;
-    float cur[16];
-    float m[16];
-    int i;
 
-    _builtin_st_ext((float (*)[4])cur);
-    for (i = 0; i < 16; i++) {
-        m[i] = a[i];
-    }
-    _builtin_ld_ext((float (*)[4])m);
-    _builtin_prefetch((void *)b);
-    for (i = 0; i < 16; i += 4) {
-        _builtin_ftrv(&cur[i], &cur[i]);
-    }
-    _builtin_prefetch((void *)(b + 8));
-    for (i = 0; i < 16; i++) {
-        m[i] = b[i];
-    }
-    _builtin_ld_ext((float (*)[4])m);
-    for (i = 0; i < 16; i += 4) {
-        _builtin_ftrv(&cur[i], &cur[i]);
-    }
-    _builtin_ld_ext((float (*)[4])cur);
-    return m[0];
-}
-
-int FUN_0c0f0c52(int a4)
+int gdFsSetDirG(int a4)
 {
     register int t0;
     register int t1;
@@ -581,7 +551,7 @@ int FUN_0c0f0c52(int a4)
     return t1;
 }
 
-void FUN_0c0ffc72(int a4, int a5, int a6, int a7)
+void kdDmaEndHandler0(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -593,8 +563,8 @@ void FUN_0c0ffc72(int a4, int a5, int a6, int a7)
     _builtin_set_imask(0xF);
     if (((((struct o0_int *)0xC80573C)->v)) == 0) {
         *(unsigned int *)0xC805494 = ((*(int *)0xC805494) + 0x1);
-        FUN_0c100260();
-        FUN_0c0ffcda();
+        kdRecvFrame();
+        kdExecGun();
         t0 = 0xC8051C8;
         t1 = 0xC8051C8;
         t2 = 0xC8051C8;
@@ -620,7 +590,7 @@ void FUN_0c0ffc72(int a4, int a5, int a6, int a7)
     }
 }
 
-int FUN_0c0efc04(int a4, int a5, int a6, int a7)
+int kmSetVertex(int a4, int a5, int a6, int a7)
 {
     register int t1;
     int t3;
@@ -631,7 +601,7 @@ int FUN_0c0efc04(int a4, int a5, int a6, int a7)
     t3 = *(int *)(((t1 << 2) + (*(int *)((a4 + 0x0)))));
     (((struct o0_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t3 >> 16) >> 8);
     (((struct o4_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t3 >> 16) >> 8);
-    FUN_0c0fdda0(((0x3FFFFFF & t3) | 0xE0000000), a5, a7);
+    kmiMemCopy8(((0x3FFFFFF & t3) | 0xE0000000), a5, a7);
     _builtin_prefetch((void *)((0x3FFFFFF & t3) | 0xE0000000));
     if (a7 == 64) {
         _builtin_prefetch((void *)(((0x3FFFFFF & t3) | 0xE0000000) + 0x20));
@@ -641,7 +611,7 @@ int FUN_0c0efc04(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c0efba0(int a4)
+int kmStartVertexStrip(int a4)
 {
     register int t0;
     register int t1;
@@ -657,7 +627,7 @@ int FUN_0c0efba0(int a4)
     t5 = *(int *)(((t1 << 2) + (*(int *)((a4 + 0x0)))));
     (((struct o0_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t5 >> 16) >> 8);
     (((struct o4_uint *)0xFF000038)->v) = ((unsigned int)((unsigned int)t5 >> 16) >> 8);
-    FUN_0c0fdda0(((0x3FFFFFF & t5) | 0xE0000000), t4, t2);
+    kmiMemCopy8(((0x3FFFFFF & t5) | 0xE0000000), t4, t2);
     _builtin_prefetch((void *)((0x3FFFFFF & t5) | 0xE0000000));
     if (t2 == 64) {
         _builtin_prefetch((void *)(((0x3FFFFFF & t5) | 0xE0000000) + 0x20));
@@ -694,7 +664,7 @@ int pdVibMxSetStopTime(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c0fcb28(int a4, int a5, int a6, int a7)
+int kmGetTexture(int a4, int a5, int a6, int a7)
 {
     int t12;
 
@@ -702,11 +672,11 @@ int FUN_0c0fcb28(int a4, int a5, int a6, int a7)
         kmiCopyFromPVRMemory(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0x14))));
     } else {
         if ((unsigned short)(*(int *)((a5 + 0x0))) == 3) {
-            FUN_0c0fd240(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0xC))), (*(int *)((a5 + 0x18))));
+            kmtex_get_small_vq(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0xC))), (*(int *)((a5 + 0x18))));
         } else {
             t12 = *(int *)((a5 + 0x18));
             if (((0x4 & t12) != 0) && (((0x1 & t12) != 0) && (((0x8 & t12) == 0) && ((0x20 & t12) == 0)))) {
-                FUN_0c0fd18a(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0xC))));
+                kmtex_get_mipmap_chain(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0xC))));
             } else {
                 kmiCopyFromFrameBuffer(a4, (*(int *)((a5 + 0x1C))), (*(int *)((a5 + 0x14))));
             }

@@ -3,12 +3,45 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 12 new instructions from 0C112502",
+   "regs": {
+    "r4": "00000000"
+   },
+   "poke": {
+    "0C843926": "b40c",
+    "0CB4104A": "b50c",
+    "0CB50000": "ffffffff"
+   }
+  },
+  {
+   "about": "directed: 3 new instructions from 0C11251A",
+   "regs": {
+    "r4": "00000000"
+   },
+   "poke": {
+    "0C843926": "b40c",
+    "0CB40008": "ffffffff",
+    "0CB4104A": "b50c",
+    "0CB50000": "ffffffff"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 3 new instructions from 0C11252A",
+   "regs": {
+    "r4": "0027D255"
+   },
+   "poke": {
+    "0C843926": "c10c",
+    "0CC110C4": "01"
+   }
   }
  ]
 }

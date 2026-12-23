@@ -3,12 +3,14 @@
 char *obj_create(int a, int b, int c, int d);
 void obj_part_set_model(char *model, char *palette, int kind);
 void obj_set_record_char(char *e, int action);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define I(o, n) (*(int *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
-#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i) * 4))
+#define MDL(e, i) (*(char **)((e) + 0x2E0 + (i)*4))
 #define PAL(src) ((char *)0x0C6002D0 + (signed char)(B(src, 3) * 24))
 
 static void scale(char *m, float s)
@@ -18,7 +20,7 @@ static void scale(char *m, float s)
     F(m, 28) = s;
 }
 
-void FUN_0c0ca268(char *src, char kind)
+void fx_spawn_boss_shot(char *src, char kind)
 {
     char *e;
     float *v;
@@ -45,9 +47,12 @@ void FUN_0c0ca268(char *src, char kind)
     v = (float *)((char *)0x0C33C9AC + B(e, 14) * 12);
     F(e, 40) = F(e, 40) + v[2];
     *(VEC3 *)(e + 44) = *(VEC3 *)0x0C33C9A0;
-    I(e, 44) = I(e, 44) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[0] * 65536.0f / 360.0f);
-    I(e, 48) = I(e, 48) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[1] * 65536.0f / 360.0f);
-    I(e, 52) = I(e, 52) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[2] * 65536.0f / 360.0f);
+    I(e, 44) =
+        I(e, 44) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[0] * 65536.0f / 360.0f);
+    I(e, 48) =
+        I(e, 48) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[1] * 65536.0f / 360.0f);
+    I(e, 52) =
+        I(e, 52) + (int)(((float *)((char *)0x0C33C9F4 + B(e, 14) * 12))[2] * 65536.0f / 360.0f);
     I(e, 44) = I(e, 44) & 0xFFFF;
     I(e, 48) = I(e, 48) & 0xFFFF;
     I(e, 52) = I(e, 52) & 0xFFFF;

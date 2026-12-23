@@ -2,32 +2,80 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 float math_rand_float(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o308_uchar { char p[0x308]; unsigned char v; };
-int FUN_0c06231c(int, int, int);
-struct o308_uint { char p[0x308]; unsigned int v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o308_uchar {
+    char p[0x308];
+    unsigned char v;
+};
+int obj_part_change_model(int, int, int);
+struct o308_uint {
+    char p[0x308];
+    unsigned int v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
 int snd_play_char_voice(int, int);
 
-int fx_spawn_03c1ec(int a4, int a5, int a6, int a7)
+int fx_spawn_rouge_spin_sparks(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -49,7 +97,12 @@ int fx_spawn_03c1ec(int a4, int a5, int a6, int a7)
         *(unsigned char *)((t0 + 0x5)) = 0x19;
         *(unsigned int *)((t0 + 0x10)) = 0xC03C380;
         *(unsigned char *)((t0 + 0x4)) = a7;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
         (((struct o58_float *)(t0))->v) = 1.0f;
         (((struct o54_float *)(t0))->v) = 1.0f;
         (((struct o50_float *)(t0))->v) = 1.0f;
@@ -84,7 +137,7 @@ int fx_spawn_03c1ec(int a4, int a5, int a6, int a7)
     return t1;
 }
 
-void FUN_0c03c2f6(int a4)
+void fx_anim_flipbook_rouge_spin_sparks(int a4)
 {
     register int t0;
 
@@ -98,12 +151,14 @@ void FUN_0c03c2f6(int a4)
             *(unsigned char *)(((0x308 + a4) + 0x1)) = 0x0;
         }
         t0 = *(signed char *)((a4 + 0x3));
-        FUN_0c06231c(((((struct o2E0_int *)(a4))->v)), ((signed char)((((t0 << 1) + t0) << 2) << 1) + 0xC6002D0), ((*(signed char *)(((0x308 + a4) + 0x1))) + 0x21));
-    return;
+        obj_part_change_model(((((struct o2E0_int *)(a4))->v)),
+                     ((signed char)((((t0 << 1) + t0) << 2) << 1) + 0xC6002D0),
+                     ((*(signed char *)(((0x308 + a4) + 0x1))) + 0x21));
+        return;
     }
 }
 
-int fx_spawn_03c3ca(int a4, int a5)
+int fx_spawn_rouge_spin_burst(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -120,15 +175,26 @@ int fx_spawn_03c3ca(int a4, int a5)
         *(unsigned char *)((t0 + 0x5)) = 0x20;
         *(unsigned int *)((t0 + 0x10)) = 0xC03C478;
         *(unsigned char *)((t0 + 0x4)) = a5;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)((a4 + 0x2C));
+        }
         u0 = *(float *)0xC03C4C4;
         (((struct o58_float *)(t0))->v) = u0;
         (((struct o54_float *)(t0))->v) = u0;
         (((struct o50_float *)(t0))->v) = u0;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
         *(unsigned int *)((t0 + 0x1C)) = a4;
         t2 = *(signed char *)((a4 + 0x3));
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t2 << 1) + t2) << 2) << 1) + 0xC6002D0), 0x25);
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                           ((signed char)((((t2 << 1) + t2) << 2) << 1) + 0xC6002D0), 0x25);
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x10;
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         t2 = (((struct o2E0_int *)(t0))->v);
@@ -140,7 +206,7 @@ int fx_spawn_03c3ca(int a4, int a5)
     return t1;
 }
 
-int fx_tick_03c3ca(int a4, int a5, int a6, int a7)
+int fx_tick_rouge_spin_burst(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -161,7 +227,8 @@ int fx_tick_03c3ca(int a4, int a5, int a6, int a7)
         }
         t5 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t5 - 1);
-        if (((short)(t5 - 1) != 0) && (t0 = *(int *)((t4 + 0x1C)), t1 = *(signed char *)((0x71BD + t0)), t1 != 53)) {
+        if (((short)(t5 - 1) != 0) &&
+            (t0 = *(int *)((t4 + 0x1C)), t1 = *(signed char *)((0x71BD + t0)), t1 != 53)) {
         } else {
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
         }
@@ -177,7 +244,8 @@ int fx_tick_03c3ca(int a4, int a5, int a6, int a7)
         (((struct o308_uint *)(a4))->v) = t0;
         t0 = (((struct oEC_short *)(a4))->v);
         (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
-        if (((short)(t0 - 1) != 0) && (t2 = *(int *)((t4 + 0x1C)), t3 = *(signed char *)((0x71BD + t2)), t3 != 53)) {
+        if (((short)(t0 - 1) != 0) &&
+            (t2 = *(int *)((t4 + 0x1C)), t3 = *(signed char *)((0x71BD + t2)), t3 != 53)) {
         } else {
             *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
         }

@@ -1,6 +1,8 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c042728-0c043384) */
 
-typedef struct { float x, y, z; } vec3;
+typedef struct {
+    float x, y, z;
+} vec3;
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern char *fx_spawn_burst_slot(int, int, int, vec3 *, int, int);

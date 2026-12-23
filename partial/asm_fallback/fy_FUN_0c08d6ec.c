@@ -1,6 +1,6 @@
 /* INLINE-ASM: asm fallback: an ordinary compiled game function (a C form exists) whose original instructions are wrapped as inline assembly because the C was not written in this pass; calls out go through push/load/jsr sequences. */
-#pragma inline_asm(FUN_0c08d6ec)
-int FUN_0c08d6ec(void)
+#pragma inline_asm(hit_apply_to_player)
+int hit_apply_to_player(void)
 {
     MOV.L R14,@-R15
     MOV.L R13,@-R15

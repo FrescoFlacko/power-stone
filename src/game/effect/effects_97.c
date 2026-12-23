@@ -2,17 +2,32 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o10_float { char p[0x10]; float v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o40_float { char p[0x40]; float v; };
+struct o10_float {
+    char p[0x10];
+    float v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
 int obj_destroy(int);
 int math_vec3_add(int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 int _quick_odd_mvn(int, int, int, int, float);
 
-int FUN_0c0434cc(int a4, int a5, int a6)
+int fx_tick_burst_stage_dust(int a4, int a5, int a6)
 {
     int stk[1];
     register int t0;
@@ -78,7 +93,8 @@ int FUN_0c0434cc(int a4, int a5, int a6)
                 if (t2 == 0) {
                     *(unsigned char *)(((((0x308 + a4) + 0x8) + t4) + 0x0)) = 0x3;
                     t3 = t5;
-                    FUN_0c06231c(t3, 0xC4CFA68, ((*(signed char *)((((0x308 + a4) + t4) + 0x0))) + 0x21));
+                    obj_part_change_model(t3, 0xC4CFA68,
+                                 ((*(signed char *)((((0x308 + a4) + t4) + 0x0))) + 0x21));
                     t2 = (0x308 + a4);
                     t2 = (t2 + t4);
                     t21 = *(signed char *)((t2 + 0x0));
@@ -167,13 +183,18 @@ int FUN_0c0434cc(int a4, int a5, int a6)
         t49 = (signed char)t49;
         t63 = ((t60 + 0xC14A2B4) + t49);
         t49 = 0xC0E6FE8;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)(t48) = *(struct mv3 *)(t63); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)(t48) = *(struct mv3 *)(t63);
+        }
         t50 = (t50 + 0x1);
     }
     return 0x2DC;
 }
 
-int FUN_0c043706(int a4, int a5, int a6, int a7)
+int fx_tick_burst_slot(int a4, int a5, int a6, int a7)
 {
     register int t1;
 

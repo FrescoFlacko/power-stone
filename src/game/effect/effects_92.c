@@ -2,17 +2,25 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o5C_float { char p[0x5C]; float v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int a4, int a5, int a6);
-struct vec3_int { int x, y, z; };
+struct vec3_int {
+    int x, y, z;
+};
 int nlLoadMatrix(char *);
 int nlInvertMatrix(int);
 int nlCalcPoint(float *, float *);
 int thunk_math_mat_get_translate(int, float *);
 
-int FUN_0c041e14(int a4)
+int fx_spawn_stage_corner_frame(int a4)
 {
     int stk[1];
     register int t0;
@@ -27,7 +35,8 @@ int FUN_0c041e14(int a4)
         *(unsigned char *)((t0 + 0x5)) = 0x1;
         *(unsigned int *)((t0 + 0x34)) = 0x0;
         *(unsigned int *)((t0 + 0x2C)) = 0x0;
-        (((struct o5C_float *)(t0))->v) = (*(float *)((((*(signed char *)0xC7F3051) << 2) + 0xC14924C)));
+        (((struct o5C_float *)(t0))->v) =
+            (*(float *)((((*(signed char *)0xC7F3051) << 2) + 0xC14924C)));
         *(unsigned int *)((t0 + 0x10)) = 0xC041E84;
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x1;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x1F;
@@ -65,14 +74,21 @@ void cam_frame_stage_corners(char *cam)
     nlInvertMatrix(0);
     for (i = 0; i < 19; i++) {
         float x, z;
-        thunk_math_mat_get_translate((int)(player + 0x300) + (short)((short)player[0x71F1] * (short)0xDC0) + (short)((short)i * (short)0xB0), pts);
+        thunk_math_mat_get_translate((int)(player + 0x300) +
+                                         (short)((short)player[0x71F1] * (short)0xDC0) +
+                                         (short)((short)i * (short)0xB0),
+                                     pts);
         nlCalcPoint(pts, pts + 3);
         x = pts[3];
-        if (x > max_x) max_x = x;
-        if (min_x > x) min_x = x;
+        if (x > max_x)
+            max_x = x;
+        if (min_x > x)
+            min_x = x;
         z = pts[5];
-        if (z > max_z) max_z = z;
-        if (min_z > z) min_z = z;
+        if (z > max_z)
+            max_z = z;
+        if (min_z > z)
+            min_z = z;
     }
     min_x = min_x + max_x;
     min_z = min_z + max_z;
@@ -88,17 +104,22 @@ void cam_frame_stage_corners(char *cam)
     *(float *)(ext + 36) = (max_z - *(float *)(ext + 12)) * 1.29999995f;
     ext = *(char **)(cam + 0x2E0);
     player = (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
-    if (*(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8) > *(float *)(ext + 28)) {
+    if (*(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8) >
+        *(float *)(ext + 28)) {
         ext = *(char **)(cam + 0x2E0);
-        player = (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
+        player =
+            (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
         *(float *)(ext + 28) = *(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8);
     }
     ext = *(char **)(cam + 0x2E0);
     player = (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
-    if (*(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8 + 4) > *(float *)(ext + 36)) {
+    if (*(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8 + 4) >
+        *(float *)(ext + 36)) {
         ext = *(char **)(cam + 0x2E0);
-        player = (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
-        *(float *)(ext + 36) = *(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8 + 4);
+        player =
+            (char *)0xC7E40C4 + (unsigned short)((unsigned short)cam[3] * (unsigned short)0x72D0);
+        *(float *)(ext + 36) =
+            *(float *)((char *)0xC149BF0 + player[4] * 16 + player[0x71F1] * 8 + 4);
     }
     ext = *(char **)(cam + 0x2E0);
     *(float *)(ext + 28) = *(float *)(ext + 28) / 50.0f;

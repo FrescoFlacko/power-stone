@@ -62,27 +62,27 @@ struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 int pad_get_type(int);
 int ui_draw_element_sprite(int);
-int FUN_0c01e75e(int, int);
+int keycfg_menu_map_button_index(int, int);
 float math_interval_overlap(float, float, float, float, float, float, float);
-int FUN_0c026554(int);
+int hit_has_any_contact(int);
 int ui_project_fighter_to_screen(int, int);
-int fx_spawn_039ed8(int, int);
+int fx_spawn_ayame_atk_glint(int, int);
 int fx_spawn_with_params(int, float, float, float, float);
 int fx_spawn_item_sparkle(int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c0555dc(void);
+int game_should_end_effects(void);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_mode01_03_enter(int);
 int pl_mode04_enter(int);
 int pl_mode05_enter(int);
 int pl_mode06_enter(int);
 int pl_mode07_enter(int);
-int FUN_0c0645f6(int);
-int FUN_0c06469e(int);
-int FUN_0c0646da(int);
+int pl_mode10_alt_phase0(int);
+int pl_mode10_alt_phase1(int);
+int pl_mode10_alt_phase2(int);
 int pl_mode10_enter(int);
 int pl_mode08_enter(int);
 int pl_mode09_enter(int, int, int, int);
@@ -98,8 +98,8 @@ int obj_place_linked_ahead(int, int, float);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int);
 int snd_play_side_se(int, int);
-int FUN_0c0ccf38(int, int, int);
-int FUN_0c0d4010(void);
+int pl_get_part_by_type(int, int, int);
+int attract_logo_screen_wait(void);
 int nl_texture_slot_free(int);
 float math_cos_angle16(int);
 int math_rand_next(void);
@@ -114,19 +114,19 @@ int _modlu(void);
 extern int _quick_odd_mvn();
 int res_texture_slot_tick_release(int);
 int kmFreeTexture(int);
-int FUN_0c10747e(void);
-int FUN_0c107602(int);
-int FUN_0c1076ba(int);
-int FUN_0c1077d4(int);
-int FUN_0c107872(int, int);
-int FUN_0c10796a(int, int);
-int FUN_0c107a36(int);
-int FUN_0c107abc(int);
-int FUN_0c107bbe(int);
-extern int FUN_0c107e7e();
-int FUN_0c107ea4(int);
-int FUN_0c112718(int, int, int, int);
-int FUN_0c1127bc(int, int, int, int, int);
+int mw_rna_stop_noop_hook(void);
+int mwlRnaIsCopyEnd(int);
+int mwlRnaAddWrPos(int);
+int mwlRnaAddFlushPos(int);
+int mwRnaSetTransSw(int, int);
+int mwRnaSetPlaySw(int, int);
+int mwlRnaAddRdPos(int);
+int mwlRnaStartCopy(int);
+int mwlRnaStartFlushCopy(int);
+extern int mwRnaGetTransSw();
+int mwRnaGetPlaySw(int);
+int mpdrv_update_root(int, int, int, int);
+int mpdrv_update_expansion(int, int, int, int, int);
 extern void _builtin_ftrv(float *, float *);
 extern void _builtin_prefetch(void *);
 int gdFsGetLE4(int);
@@ -145,26 +145,26 @@ int fx_spawn_01(int a4, int a5, int a6);
 int fx_spawn_07(int a4, int a5, int a6);
 int nl_display_strip_spd_ofst(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
 int gdFsSearchPath(int a4, int a5, int a6, int a7);
-int FUN_0c030920(void);
-int fx_spawn_03e354(int a4, int a5);
-int FUN_0c05a6e8(int a4);
+int ui_update_hud_transparency(void);
+int fx_spawn_valgas_ground_flash(int a4, int a5);
+int pl_weld_model_seams(int a4);
 int menu_ui_task_07(int a4, int a5, int a6, int a7);
-int FUN_0c0b0048(int a4, int a5);
-int FUN_0c0dd6c0(int a4, int a5, int a6, int a7);
-int FUN_0c107cec(int a4, int a5, int a6, int a7);
+int stage_gimmick_10_update_flaps(int a4, int a5);
+int nl_model_release_textures(int a4, int a5, int a6, int a7);
+int mwlRnaExecSvrHndl(int a4, int a5, int a6, int a7);
 int mpdrv_make_devicedata(int a4, int a5);
-int FUN_0c01e05a(int a4);
-int FUN_0c05bbc8(int a4, int a5, int a6, int a7);
-int fx_spawn_0350e0(int a4);
-int FUN_0c0646fe(int a4);
+int keycfg_menu_tick_action_label(int a4);
+int item_bomb_tick_free(int a4, int a5, int a6, int a7);
+int fx_spawn_ryoma_spin_flash(int a4);
+int pl_mode10_alt_update(int a4);
 int pl_jack_state_enter(int a4, int a5, int a6, int a7);
 int pl_ayame_attack_init(int a4, int a5, int a6, int a7);
 int fx_update_01(int a4, int a5, int a6, int a7);
 int fx_update_07(int a4, int a5, int a6, int a7);
-int FUN_0c0d4094(void);
-int FUN_0c115c70(int a4, int a5, int a6, int a7);
-int FUN_0c0238be(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c10ba20(void);
+int attract_screen_logo(void);
+int ADX_DecodeMono2(int a4, int a5, int a6, int a7);
+int hit_side_cylinder_box(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
+int kmiExecuteDMAChain(void);
 
 int kmiProcessVertex_00(int a4)
 {
@@ -280,7 +280,7 @@ int gdFsSearchPath(int a4, int a5, int a6, int a7)
     goto L_C0FE752;
 }
 
-int FUN_0c107cec(int a4, int a5, int a6, int a7)
+int mwlRnaExecSvrHndl(int a4, int a5, int a6, int a7)
 {
     int t0;
     int t1;
@@ -292,11 +292,11 @@ int FUN_0c107cec(int a4, int a5, int a6, int a7)
     int t7;
     register int t8;
 
-    t8 = ((int (*)(int, int, int, int))(FUN_0c107e7e))(a4, a5, a6, a7);
+    t8 = ((int (*)(int, int, int, int))(mwRnaGetTransSw))(a4, a5, a6, a7);
     if ((t8 == 1) && (t0 = *(signed char *)((a4 + 0x5)), (unsigned char)t0 == 1)) {
-        t0 = FUN_0c107602(a4);
+        t0 = mwlRnaIsCopyEnd(a4);
         if (t0 == 1) {
-            FUN_0c1076ba(a4);
+            mwlRnaAddWrPos(a4);
             *(unsigned char *)((a4 + 0x5)) = 0x0;
         }
     }
@@ -304,41 +304,41 @@ int FUN_0c107cec(int a4, int a5, int a6, int a7)
         t0 = *(int *)((a4 + 0x10));
         t8 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)((t0 + 0x0))) + 0x24)))))(t0, 0x1, a6, a7);
         if ((int)t8 < (int)0x20) {
-            FUN_0c107872(a4, 0x0);
+            mwRnaSetTransSw(a4, 0x0);
             *(unsigned char *)((a4 + 0x6)) = 0x0;
         }
     }
-    t0 = FUN_0c107ea4(a4);
+    t0 = mwRnaGetPlaySw(a4);
     if (t0 == 1) {
-        FUN_0c107a36(a4);
-        t0 = ((int (*)(int))(FUN_0c107e7e))(a4);
+        mwlRnaAddRdPos(a4);
+        t0 = ((int (*)(int))(mwRnaGetTransSw))(a4);
         if ((t0 == 0) && (t1 = *(int *)((a4 + 0x30)), t2 = (((struct o58_int *)(a4))->v), (int)t2 < (int)t1)) {
             if ((unsigned char)(*(signed char *)((a4 + 0x5))) == 1) {
-                t0 = FUN_0c107602(a4);
+                t0 = mwlRnaIsCopyEnd(a4);
                 if (t0 == 1) {
-                    FUN_0c1077d4(a4);
+                    mwlRnaAddFlushPos(a4);
                     *(unsigned char *)((a4 + 0x5)) = 0x0;
                 }
             }
             if ((*(signed char *)((a4 + 0x5))) == 0) {
-                FUN_0c107bbe(a4);
+                mwlRnaStartFlushCopy(a4);
                 *(unsigned char *)((a4 + 0x5)) = 0x1;
             }
         }
     }
-    t0 = ((int (*)(int))(FUN_0c107e7e))(a4);
+    t0 = ((int (*)(int))(mwRnaGetTransSw))(a4);
     if ((t0 == 1) && (t3 = *(signed char *)((a4 + 0x5)), t3 == 0)) {
-        FUN_0c107abc(a4);
+        mwlRnaStartCopy(a4);
         *(unsigned char *)((a4 + 0x5)) = 0x1;
     }
     if (((unsigned char)(*(signed char *)((a4 + 0x1))) == 5) && ((t4 = *(int *)((a4 + 0x3C)), t5 = (((struct o48_int *)(a4))->v), (int)t4 >= (int)t5) && (t6 = *(signed char *)((a4 + 0x7)), t6 == 0))) {
-        FUN_0c10796a(a4, 0x1);
+        mwRnaSetPlaySw(a4, 0x1);
         (((struct o48_uint *)(a4))->v) = 0x7FFFFFFF;
     }
     t0 = *(signed char *)((a4 + 0x1));
     if (((unsigned char)t0 == 6) && (t7 = *(int *)((a4 + 0x3C)), t7 == 0)) {
-        FUN_0c10796a(a4, 0x0);
-        return FUN_0c10747e();
+        mwRnaSetPlaySw(a4, 0x0);
+        return mw_rna_stop_noop_hook();
     }
     return (unsigned char)t0;
 }
@@ -366,9 +366,9 @@ int mpdrv_make_devicedata(int a4, int a5)
     }
     t3 = *(signed char *)((a4 + 0xC15B694));
     if ((unsigned char)(t3 & 0x1F) != 0) {
-        t4 = (FUN_0c1127bc((t3 & 0x1F), (((a5 << 2) << 1) + (t0 + 0x4)), ((t2 + 0x44C) + (a4 * 0x78)), ((t1 + 0x28) + (a4 * 0x2C)), (t5)));
+        t4 = (mpdrv_update_expansion((t3 & 0x1F), (((a5 << 2) << 1) + (t0 + 0x4)), ((t2 + 0x44C) + (a4 * 0x78)), ((t1 + 0x28) + (a4 * 0x2C)), (t5)));
     } else {
-        t4 = (FUN_0c112718(a5, ((t2 + 0x44C) + (a4 * 0x78)), ((t1 + 0x28) + (a4 * 0x2C)), t5));
+        t4 = (mpdrv_update_root(a5, ((t2 + 0x44C) + (a4 * 0x78)), ((t1 + 0x28) + (a4 * 0x2C)), t5));
     }
     if ((*(signed char *)((((t1 + 0x28) + (a4 * 0x2C)) + 0x7))) != 0) {
         t0 = *(int *)0xC843924;
@@ -384,7 +384,7 @@ int mpdrv_make_devicedata(int a4, int a5)
     return t4;
 }
 
-int FUN_0c115c70(int a4, int a5, int a6, int a7)
+int ADX_DecodeMono2(int a4, int a5, int a6, int a7)
 {
     int stk[9];
     register int t4;
@@ -480,7 +480,7 @@ int FUN_0c115c70(int a4, int a5, int a6, int a7)
     return (*(int *)(((int)stk + 0)));
 }
 
-int FUN_0c10ba20(void)
+int kmiExecuteDMAChain(void)
 {
     register int t0;
     register int t1;

@@ -1,27 +1,45 @@
 /* stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions (0c0afac2-0c0b0150) */
 
-extern int FUN_0c06231c(int *, int, int);
-struct o101_uchar { char p[0x101]; unsigned char v; };
-struct o102_uchar { char p[0x102]; unsigned char v; };
-struct oF2_short { char p[0xF2]; short v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+extern int obj_part_change_model(int *, int, int);
+struct o101_uchar {
+    char p[0x101];
+    unsigned char v;
+};
+struct o102_uchar {
+    char p[0x102];
+    unsigned char v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_set_record(int, int);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-int FUN_0c0555dc(void);
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+int game_should_end_effects(void);
 
-void FUN_0c0afac2(unsigned char *owner)
+void stage_gimmick_10_step_sprite(unsigned char *owner)
 {
     int *sub_obj = *(int **)(owner + 0x2E4);
 
     if (--sub_obj[11] == 0) {
         sub_obj[11] = 2;
         sub_obj[10] = (sub_obj[10] + 1) % 3;
-        FUN_0c06231c(sub_obj, 0xC664958, sub_obj[10] + 39);
+        obj_part_change_model(sub_obj, 0xC664958, sub_obj[10] + 39);
     }
 }
 
-int FUN_0c0afb0a(int a4)
+int stage_gimmick_10_rearm_hit(int a4)
 {
     register int t0;
 
@@ -36,7 +54,7 @@ int FUN_0c0afb0a(int a4)
     return 0xF2;
 }
 
-int FUN_0c0b0048(int a4, int a5)
+int stage_gimmick_10_update_flaps(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -48,7 +66,7 @@ int FUN_0c0b0048(int a4, int a5)
     t1 = *(int *)((a4 + 0x1C));
     t2 = t0;
     if (t0 == 0) {
-        t0 = FUN_0c0555dc();
+        t0 = game_should_end_effects();
         if (t0 != 0) {
             *(unsigned int *)((((((struct o2E0_int *)(a4))->v)) + 0x10)) = 0x0;
             *(unsigned int *)((((((struct o2E4_int *)(a4))->v)) + 0x10)) = 0x0;
@@ -69,7 +87,8 @@ int FUN_0c0b0048(int a4, int a5)
                                 t5 = 0x0;
                             }
                             *(unsigned int *)((((((struct o2E0_int *)(a4))->v)) + 0x10)) = t5;
-                            *(unsigned int *)((((((struct o2E4_int *)(a4))->v)) + 0x10)) = (unsigned short)(-t5);
+                            *(unsigned int *)((((((struct o2E4_int *)(a4))->v)) + 0x10)) =
+                                (unsigned short)(-t5);
                             t4 = 0x2E4;
                         }
                         t0 = t4;
@@ -93,7 +112,8 @@ int FUN_0c0b0048(int a4, int a5)
                         t5 = 0x2E38;
                     }
                     *(unsigned int *)((((((struct o2E0_int *)(a4))->v)) + 0x10)) = t5;
-                    *(unsigned int *)((((((struct o2E4_int *)(a4))->v)) + 0x10)) = (unsigned short)(-t5);
+                    *(unsigned int *)((((((struct o2E4_int *)(a4))->v)) + 0x10)) =
+                        (unsigned short)(-t5);
                     t4 = 0x2E4;
                 }
                 t0 = t4;

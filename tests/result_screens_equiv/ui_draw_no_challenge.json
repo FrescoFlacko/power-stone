@@ -773,6 +773,12 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 26 new instructions from 0C0D5C40",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [

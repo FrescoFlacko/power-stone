@@ -1,23 +1,26 @@
 /* not identified yet (keep old name) (0c026c7c-0c0276c4) */
 
-int FUN_0c02743c(int a4, int a5);
-int FUN_0c026ce0(int a4, int a5, int a6, int a7);
-struct o2DC_int { char p[0x2DC]; int v; };
+int cmd_input_step_change_dir(int a4, int a5);
+int cmd_input_update(int a4, int a5, int a6, int a7);
+struct o2DC_int {
+    char p[0x2DC];
+    int v;
+};
 
-int FUN_0c026f36(int a4, int a5, int a6);
-int FUN_0c026f78(int a4, int a5);
-int FUN_0c027028(int a4, int a5);
-int FUN_0c0270c6(int a4, int a5);
-int FUN_0c027168(int a4, int a5);
-int FUN_0c0271fe(int a4, int a5);
-int FUN_0c0272a0(int a4, int a5);
-int FUN_0c027336(int a4, int a5);
-int FUN_0c0273c0(int a4, int a5);
-int FUN_0c02743c(int a4, int a5);
-int FUN_0c02754e(int a4, int a5);
-int FUN_0c0275ac(int a4, int a5);
+int cmd_input_load_script(int a4, int a5, int a6);
+int cmd_input_step_multi_press(int a4, int a5);
+int cmd_input_step_press_exact(int a4, int a5);
+int cmd_input_step_hold_exact(int a4, int a5);
+int cmd_input_step_raw_any(int a4, int a5);
+int cmd_input_step_raw_exact(int a4, int a5);
+int cmd_input_step_exact(int a4, int a5);
+int cmd_input_step_hold_time(int a4, int a5);
+int cmd_input_step_change(int a4, int a5);
+int cmd_input_step_change_dir(int a4, int a5);
+int cmd_input_step_release(int a4, int a5);
+int cmd_input_step_complete(int a4, int a5);
 
-int FUN_0c026c7c(void)
+int cmd_input_reset_all(void)
 {
     register int t0;
     register int t1;
@@ -61,19 +64,27 @@ int FUN_0c026c7c(void)
 }
 
 
-int FUN_0c026f36(int a4, int a5, int a6)
+int cmd_input_load_script(int a4, int a5, int a6)
 {
     register int t1;
 
     t1 = *(int *)(((*(int *)((((unsigned char)a5 << 2) + 0xC32100C))) + ((unsigned char)a6 << 2)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) + 0x0)) = (*(short *)((t1 + 0x0)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) + 0x2)) = (*(short *)((t1 + 0x2)));
-    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) + 0x4)) = t1;
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) + 0x8)) = 0x0;
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) +
+                         0x0)) = (*(short *)((t1 + 0x0)));
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) +
+                         0x2)) = (*(short *)((t1 + 0x2)));
+    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                        (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) +
+                       0x4)) = t1;
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a6 << 1) + (unsigned char)a6) << 2)) +
+                         0x8)) = 0x0;
     return 0x0;
 }
 
-int FUN_0c026f78(int a4, int a5)
+int cmd_input_step_multi_press(int a4, int a5)
 {
     int stk[1];
     register int t4;
@@ -84,8 +95,12 @@ int FUN_0c026f78(int a4, int a5)
     register int t14;
     register int t21;
 
-    t4 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4));
-    *(unsigned short *)(((int)stk + 0)) = ((~(*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2)))) & (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
+    t4 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                    (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                   0x4));
+    *(unsigned short *)(((int)stk + 0)) =
+        ((~(*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2)))) &
+         (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
     t5 = *(short *)(((int)stk + 0));
     t6 = 0x0;
     if ((0x400 & (unsigned short)t5) != 0) {
@@ -100,50 +115,82 @@ int FUN_0c026f78(int a4, int a5)
         t10 = (t8 + 0x1);
     }
     if ((int)(unsigned short)t10 > (int)0x2) {
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = (*(short *)(((t4 + 0x10) + 0x0)));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (*(short *)(((t4 + 0x10) + 0x2)));
-        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = (t4 + 0x10);
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x0)) = (*(short *)(((t4 + 0x10) + 0x0)));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (*(short *)(((t4 + 0x10) + 0x2)));
+        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                            (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                           0x4)) = (t4 + 0x10);
         t21 = 0x0;
     } else {
-        t14 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (t14 - 1);
+        t14 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                           (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                          0x2));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (t14 - 1);
         if ((short)(t14 - 1) == 0) {
-            *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) + 0x0)) = 0x0;
+            *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                                  (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) +
+                                 0x0)) = 0x0;
         }
         t21 = 0x1;
     }
     return t21;
 }
 
-int FUN_0c027028(int a4, int a5)
+int cmd_input_step_press_exact(int a4, int a5)
 {
     int stk[1];
     register int t4;
     register int t5;
     register int t14;
 
-    *(unsigned short *)(((int)stk + 0)) = ((~(*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2)))) & (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
+    *(unsigned short *)(((int)stk + 0)) =
+        ((~(*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2)))) &
+         (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
     t4 = *(short *)(((int)stk + 0));
-    t5 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4));
-    if (((unsigned short)(*(short *)((t5 + 0x8))) & (unsigned short)t4) == (unsigned short)(*(short *)((t5 + 0x6)))) {
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = (*(short *)(((t5 + 0x10) + 0x0)));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (*(short *)(((t5 + 0x10) + 0x2)));
-        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = (t5 + 0x10);
+    t5 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                    (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                   0x4));
+    if (((unsigned short)(*(short *)((t5 + 0x8))) & (unsigned short)t4) ==
+        (unsigned short)(*(short *)((t5 + 0x6)))) {
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x0)) = (*(short *)(((t5 + 0x10) + 0x0)));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (*(short *)(((t5 + 0x10) + 0x2)));
+        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                            (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                           0x4)) = (t5 + 0x10);
         return 0x0;
     }
-    if (((unsigned short)t4 & (unsigned short)(*(short *)((t5 + 0xC)))) != (unsigned short)(*(short *)((t5 + 0xA)))) {
-        t14 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (t14 - 1);
+    if (((unsigned short)t4 & (unsigned short)(*(short *)((t5 + 0xC)))) !=
+        (unsigned short)(*(short *)((t5 + 0xA)))) {
+        t14 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                           (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                          0x2));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (t14 - 1);
         if ((short)(t14 - 1) == 0) {
-            *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) + 0x0)) = 0x0;
+            *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                                  (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) +
+                                 0x0)) = 0x0;
         }
     } else {
-        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) + 0x0)) = 0x0;
+        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                              (0xC362AB0 + (short)((short)(unsigned char)a4 * (short)0x1E0))) +
+                             0x0)) = 0x0;
     }
     return 0x1;
 }
 
-int FUN_0c0270c6(int a4, int a5)
+int cmd_input_step_hold_exact(int a4, int a5)
 {
     int stk[1];
 
@@ -160,35 +207,44 @@ int FUN_0c0270c6(int a4, int a5)
     register int v0_6;
     v0_0 = a4;
     v0_2 = a5;
-    *(unsigned short *)(((int)stk + 0)) = (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362A90)));
+    *(unsigned short *)(((int)stk + 0)) =
+        (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362A90)));
     v0_3 = *(short *)(((int)stk + 0));
-    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) + 0x4));
+    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) +
+                      (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) +
+                     0x4));
     v0_5 = (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2);
     v0_1 = (((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0));
     v0_2 = (v0_4);
     v0_5 = v0_5;
     v0_6 = ((unsigned short)v0_3);
-    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) != (unsigned short)(*(short *)((v0_4 + 0x6))))) goto L_C027122;
+    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) !=
+         (unsigned short)(*(short *)((v0_4 + 0x6)))))
+        goto L_C027122;
     *(unsigned short *)(((v0_1 + v0_5) + 0x0)) = (*(short *)(((v0_2 + 0x10) + 0x0)));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (*(short *)(((v0_2 + 0x10) + 0x2)));
     *(unsigned int *)(((v0_1 + v0_5) + 0x4)) = (v0_2 + 0x10);
     v0_0 = (0x0);
-    L_C027154:;
+L_C027154:;
     return v0_0;
-    L_C027122:;
-    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) == (unsigned short)(*(short *)((v0_2 + 0xA))))) goto L_C02713E;
+L_C027122:;
+    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) ==
+         (unsigned short)(*(short *)((v0_2 + 0xA)))))
+        goto L_C02713E;
     v0_2 = *(short *)(((v0_1 + v0_5) + 0x2));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (v0_2 - 1);
     v0_1 = ((v0_1 + v0_5));
-    if (((short)(v0_2 - 1) != 0)) goto L_C027152;
-    L_C02713E:;
-    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) + 0x0)) = 0x0;
-    L_C027152:;
+    if (((short)(v0_2 - 1) != 0))
+        goto L_C027152;
+L_C02713E:;
+    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) +
+                         0x0)) = 0x0;
+L_C027152:;
     v0_0 = (0x1);
     goto L_C027154;
 }
 
-int FUN_0c027168(int a4, int a5)
+int cmd_input_step_raw_any(int a4, int a5)
 {
     int stk[1];
 
@@ -205,35 +261,44 @@ int FUN_0c027168(int a4, int a5)
     register int v0_6;
     v0_0 = a4;
     v0_2 = a5;
-    *(unsigned short *)(((int)stk + 0)) = (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362AA0)));
+    *(unsigned short *)(((int)stk + 0)) =
+        (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362AA0)));
     v0_3 = *(short *)(((int)stk + 0));
-    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) + 0x4));
+    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) +
+                      (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) +
+                     0x4));
     v0_5 = (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2);
     v0_1 = (((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0));
     v0_2 = (v0_4);
     v0_5 = v0_5;
     v0_6 = ((unsigned short)v0_3);
-    if (((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) & (unsigned short)(*(short *)((v0_4 + 0x6)))) == 0)) goto L_C0271C4;
+    if (((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) &
+          (unsigned short)(*(short *)((v0_4 + 0x6)))) == 0))
+        goto L_C0271C4;
     *(unsigned short *)(((v0_1 + v0_5) + 0x0)) = (*(short *)(((v0_2 + 0x10) + 0x0)));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (*(short *)(((v0_2 + 0x10) + 0x2)));
     *(unsigned int *)(((v0_1 + v0_5) + 0x4)) = (v0_2 + 0x10);
     v0_0 = (0x0);
-    L_C0271F6:;
+L_C0271F6:;
     return v0_0;
-    L_C0271C4:;
-    if ((((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) & (unsigned short)(*(short *)((v0_2 + 0xA)))) != 0)) goto L_C0271E0;
+L_C0271C4:;
+    if ((((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) &
+          (unsigned short)(*(short *)((v0_2 + 0xA)))) != 0))
+        goto L_C0271E0;
     v0_2 = *(short *)(((v0_1 + v0_5) + 0x2));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (v0_2 - 1);
     v0_1 = ((v0_1 + v0_5));
-    if (((short)(v0_2 - 1) != 0)) goto L_C0271F4;
-    L_C0271E0:;
-    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) + 0x0)) = 0x0;
-    L_C0271F4:;
+    if (((short)(v0_2 - 1) != 0))
+        goto L_C0271F4;
+L_C0271E0:;
+    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) +
+                         0x0)) = 0x0;
+L_C0271F4:;
     v0_0 = (0x1);
     goto L_C0271F6;
 }
 
-int FUN_0c0271fe(int a4, int a5)
+int cmd_input_step_raw_exact(int a4, int a5)
 {
     int stk[1];
 
@@ -250,35 +315,44 @@ int FUN_0c0271fe(int a4, int a5)
     register int v0_6;
     v0_0 = a4;
     v0_2 = a5;
-    *(unsigned short *)(((int)stk + 0)) = (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362AA0)));
+    *(unsigned short *)(((int)stk + 0)) =
+        (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362AA0)));
     v0_3 = *(short *)(((int)stk + 0));
-    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) + 0x4));
+    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) +
+                      (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) +
+                     0x4));
     v0_5 = (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2);
     v0_1 = (((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0));
     v0_2 = (v0_4);
     v0_5 = v0_5;
     v0_6 = ((unsigned short)v0_3);
-    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) != (unsigned short)(*(short *)((v0_4 + 0x6))))) goto L_C02725A;
+    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) !=
+         (unsigned short)(*(short *)((v0_4 + 0x6)))))
+        goto L_C02725A;
     *(unsigned short *)(((v0_1 + v0_5) + 0x0)) = (*(short *)(((v0_2 + 0x10) + 0x0)));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (*(short *)(((v0_2 + 0x10) + 0x2)));
     *(unsigned int *)(((v0_1 + v0_5) + 0x4)) = (v0_2 + 0x10);
     v0_0 = (0x0);
-    L_C02728C:;
+L_C02728C:;
     return v0_0;
-    L_C02725A:;
-    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) == (unsigned short)(*(short *)((v0_2 + 0xA))))) goto L_C027276;
+L_C02725A:;
+    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) ==
+         (unsigned short)(*(short *)((v0_2 + 0xA)))))
+        goto L_C027276;
     v0_2 = *(short *)(((v0_1 + v0_5) + 0x2));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (v0_2 - 1);
     v0_1 = ((v0_1 + v0_5));
-    if (((short)(v0_2 - 1) != 0)) goto L_C02728A;
-    L_C027276:;
-    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) + 0x0)) = 0x0;
-    L_C02728A:;
+    if (((short)(v0_2 - 1) != 0))
+        goto L_C02728A;
+L_C027276:;
+    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) +
+                         0x0)) = 0x0;
+L_C02728A:;
     v0_0 = (0x1);
     goto L_C02728C;
 }
 
-int FUN_0c0272a0(int a4, int a5)
+int cmd_input_step_exact(int a4, int a5)
 {
     int stk[1];
 
@@ -295,114 +369,183 @@ int FUN_0c0272a0(int a4, int a5)
     register int v0_6;
     v0_0 = a4;
     v0_2 = a5;
-    *(unsigned short *)(((int)stk + 0)) = (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362A90)));
+    *(unsigned short *)(((int)stk + 0)) =
+        (*(short *)(((((unsigned char)v0_0 << 2) << 1) + 0xC362A90)));
     v0_3 = *(short *)(((int)stk + 0));
-    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) + 0x4));
+    v0_4 = *(int *)(((((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0) +
+                      (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2)) +
+                     0x4));
     v0_5 = (short)((((unsigned char)v0_2 << 1) + (unsigned char)v0_2) << 2);
     v0_1 = (((short)((short)(unsigned char)v0_0 * (short)0x1E0) + 0xC362AB0));
     v0_2 = (v0_4);
     v0_5 = v0_5;
     v0_6 = ((unsigned short)v0_3);
-    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) != (unsigned short)(*(short *)((v0_4 + 0x6))))) goto L_C0272FC;
+    if ((((unsigned short)(*(short *)((v0_4 + 0x8))) & (unsigned short)v0_3) !=
+         (unsigned short)(*(short *)((v0_4 + 0x6)))))
+        goto L_C0272FC;
     *(unsigned short *)(((v0_1 + v0_5) + 0x0)) = (*(short *)(((v0_2 + 0x10) + 0x0)));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (*(short *)(((v0_2 + 0x10) + 0x2)));
     *(unsigned int *)(((v0_1 + v0_5) + 0x4)) = (v0_2 + 0x10);
     v0_0 = (0x0);
-    L_C02732E:;
+L_C02732E:;
     return v0_0;
-    L_C0272FC:;
-    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) == (unsigned short)(*(short *)((v0_2 + 0xA))))) goto L_C027318;
+L_C0272FC:;
+    if (((v0_6 & (unsigned short)(*(short *)((v0_2 + 0xC)))) ==
+         (unsigned short)(*(short *)((v0_2 + 0xA)))))
+        goto L_C027318;
     v0_2 = *(short *)(((v0_1 + v0_5) + 0x2));
     *(unsigned short *)(((v0_1 + v0_5) + 0x2)) = (v0_2 - 1);
     v0_1 = ((v0_1 + v0_5));
-    if (((short)(v0_2 - 1) != 0)) goto L_C02732C;
-    L_C027318:;
-    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) + 0x0)) = 0x0;
-    L_C02732C:;
+    if (((short)(v0_2 - 1) != 0))
+        goto L_C02732C;
+L_C027318:;
+    *(unsigned short *)(((v0_5 + (0xC362AB0 + (short)((short)(unsigned char)v0_0 * (short)0x1E0))) +
+                         0x0)) = 0x0;
+L_C02732C:;
     v0_0 = (0x1);
     goto L_C02732E;
 }
 
-int FUN_0c027336(int a4, int a5)
+int cmd_input_step_hold_time(int a4, int a5)
 {
     int stk[1];
     register int t4;
     register int t7;
 
-    *(unsigned short *)(((int)stk + 0)) = (*(short *)(((((unsigned char)a4 << 2) << 1) + 0xC362A90)));
-    t4 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4));
-    if (((unsigned short)(*(short *)(((int)stk + 0))) & (unsigned short)(*(short *)((t4 + 0x8)))) == (unsigned short)(*(short *)((t4 + 0x6)))) {
-        t7 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (t7 - 1);
+    *(unsigned short *)(((int)stk + 0)) =
+        (*(short *)(((((unsigned char)a4 << 2) << 1) + 0xC362A90)));
+    t4 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                    (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                   0x4));
+    if (((unsigned short)(*(short *)(((int)stk + 0))) & (unsigned short)(*(short *)((t4 + 0x8)))) ==
+        (unsigned short)(*(short *)((t4 + 0x6)))) {
+        t7 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                         0x2));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (t7 - 1);
         if ((short)(t7 - 1) == 0) {
-            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = (*(short *)(((t4 + 0x10) + 0x0)));
-            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (*(short *)(((t4 + 0x10) + 0x2)));
-            *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = (t4 + 0x10);
+            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                                  (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                                 0x0)) = (*(short *)(((t4 + 0x10) + 0x0)));
+            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                                  (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                                 0x2)) = (*(short *)(((t4 + 0x10) + 0x2)));
+            *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                                (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                               0x4)) = (t4 + 0x10);
             return 0x0;
         }
         return 0x1;
     }
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = 0x0;
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                         0x0)) = 0x0;
     return 0x1;
 }
 
-int FUN_0c0273c0(int a4, int a5)
+int cmd_input_step_change(int a4, int a5)
 {
     int stk[1];
     register int t5;
     register int t9;
 
-    *(unsigned short *)(((int)stk + 0)) = ((*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2))) ^ (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
-    t5 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4));
-    if (((unsigned short)(*(short *)(((int)stk + 0))) & (unsigned short)(*(short *)((t5 + 0x8)))) != 0) {
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = (*(short *)(((t5 + 0x10) + 0x0)));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (*(short *)(((t5 + 0x10) + 0x2)));
-        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = (t5 + 0x10);
+    *(unsigned short *)(((int)stk + 0)) =
+        ((*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x2))) ^
+         (*(short *)((((((unsigned char)a4 << 2) << 1) + 0xC362A90) + 0x0))));
+    t5 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                    (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                   0x4));
+    if (((unsigned short)(*(short *)(((int)stk + 0))) & (unsigned short)(*(short *)((t5 + 0x8)))) !=
+        0) {
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x0)) = (*(short *)(((t5 + 0x10) + 0x0)));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (*(short *)(((t5 + 0x10) + 0x2)));
+        *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                            (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                           0x4)) = (t5 + 0x10);
     } else {
-        t9 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2));
-        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x2)) = (t9 - 1);
+        t9 = *(short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                         0x2));
+        *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                              (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                             0x2)) = (t9 - 1);
         if ((short)(t9 - 1) == 0) {
-            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = 0x0;
+            *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                                  (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                                 0x0)) = 0x0;
         }
     }
     return 0x1;
 }
 
 
-int FUN_0c02754e(int a4, int a5)
+int cmd_input_step_release(int a4, int a5)
 {
     register int t3;
 
-    t3 = *(int *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) + 0x4));
-    if (((unsigned short)(*(short *)(((((unsigned char)a4 << 2) << 1) + 0xC362A90))) & (unsigned short)(*(short *)((t3 + 0x8)))) != (unsigned short)(*(short *)((t3 + 0x6)))) {
-        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) + 0x0)) = (*(short *)(((t3 + 0x10) + 0x0)));
-        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) + 0x2)) = (*(short *)(((t3 + 0x10) + 0x2)));
-        *(unsigned int *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) + ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) + 0x4)) = (t3 + 0x10);
+    t3 = *(int *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                    ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) +
+                   0x4));
+    if (((unsigned short)(*(short *)(((((unsigned char)a4 << 2) << 1) + 0xC362A90))) &
+         (unsigned short)(*(short *)((t3 + 0x8)))) != (unsigned short)(*(short *)((t3 + 0x6)))) {
+        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                              ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) +
+                             0x0)) = (*(short *)(((t3 + 0x10) + 0x0)));
+        *(unsigned short *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                              ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) +
+                             0x2)) = (*(short *)(((t3 + 0x10) + 0x2)));
+        *(unsigned int *)((((short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2) +
+                            ((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0)) +
+                           0x4)) = (t3 + 0x10);
         return 0x0;
     }
     return 0x1;
 }
 
-int FUN_0c0275ac(int a4, int a5)
+int cmd_input_step_complete(int a4, int a5)
 {
     register int t1;
 
-    t1 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4));
-    *(unsigned char *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) + (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) + 0x4)) = 0x1;
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) + (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) + 0x2)) = (*(short *)((t1 + 0x2)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) + (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) + 0x0)) = (*(short *)((t1 + 0x0)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) + (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) + 0x6)) = (*(short *)((t1 + 0x4)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = (*(short *)(((t1 + 0x12) + 0x0)));
-    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = (t1 + 0x12);
+    t1 = *(int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                    (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                   0x4));
+    *(unsigned char *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) +
+                         (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) +
+                        0x4)) = 0x1;
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) +
+                          (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) +
+                         0x2)) = (*(short *)((t1 + 0x2)));
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) +
+                          (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) +
+                         0x0)) = (*(short *)((t1 + 0x0)));
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x190) + 0xC362E70) +
+                          (short)((((unsigned char)a5 << 2) + (unsigned char)a5) << 1)) +
+                         0x6)) = (*(short *)((t1 + 0x4)));
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                         0x0)) = (*(short *)(((t1 + 0x12) + 0x0)));
+    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                        (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                       0x4)) = (t1 + 0x12);
     return 0x0;
 }
 
-int FUN_0c02760a(int a4, int a5)
+int cmd_input_step_restart(int a4, int a5)
 {
     register int t1;
 
     t1 = *(int *)(((*(int *)((((unsigned char)a4 << 2) + 0xC32100C))) + ((unsigned char)a5 << 2)));
-    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x0)) = 0x0;
-    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) + (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) + 0x4)) = t1;
+    *(unsigned short *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                          (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                         0x0)) = 0x0;
+    *(unsigned int *)(((((short)((short)(unsigned char)a4 * (short)0x1E0) + 0xC362AB0) +
+                        (short)((((unsigned char)a5 << 1) + (unsigned char)a5) << 2)) +
+                       0x4)) = t1;
     return 0x1;
 }

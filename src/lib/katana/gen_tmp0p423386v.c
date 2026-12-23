@@ -6,9 +6,9 @@ struct o50_ushort { char p[0x50]; unsigned short v; };
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int gdFsWaitCompleteReq(int);
-void FUN_0c0f1bb2(int a4, int a5, int a6, int a7);
+void gdFsMovePickup(int a4, int a5, int a6, int a7);
 
-void FUN_0c0f1bb2(int a4, int a5, int a6, int a7)
+void gdFsMovePickup(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;

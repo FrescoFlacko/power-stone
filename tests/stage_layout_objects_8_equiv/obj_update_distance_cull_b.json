@@ -791,6 +791,17 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 14 new instructions from 0C0AE1F4",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "fr0": "43480000"
+    }
+   ]
   }
  ],
  "holdout": [
@@ -1583,6 +1594,17 @@
     {
      "r0": "00000007",
      "fr0": "3F000000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0AE20E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "fr0": "44960000"
     }
    ]
   }

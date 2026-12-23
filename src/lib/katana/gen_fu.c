@@ -52,12 +52,12 @@ struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 struct oF8_int { char p[0xF8]; int v; };
 int ui_sprite_queue_add(int, int, int, int, int, int);
-int FUN_0c028ea0(int, int, float);
-int FUN_0c02f328(int);
+int demo_init_text_object(int, int, float);
+int ui_draw_mash_prompt(int);
 int obj_create(int, int, int);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c0623a6(int, int, int);
+int obj_part_set_model_with_pose(int, int, int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_mash_reduce_counter(int, int);
@@ -73,17 +73,17 @@ float math_sin_angle16(int);
 int _modls(int);
 int _modlu(void);
 int _quick_odd_mvn(void);
-int FUN_0c0fdef0(int, int, int, int);
+int gdDecSubcode(int, int, int, int);
 int gdFsGetDrvStatG(int, int, int, int);
 int strlen(int);
 int pl_hitreact_00_phase0(int a4, int a5);
-int FUN_0c028f48(int a4);
+int demo_spawn_text(int a4);
 int ui_update_item_radar(void);
-int fx_spawn_048c18(int a4, int a5, float f4);
-int fx_tick_057128(int a4, int a5, int a6, int a7);
+int fx_spawn_impact_burst(int a4, int a5, float f4);
+int fx_tick_banner_winner_name(int a4, int a5, int a6, int a7);
 int gdFsGetStatG(int a4, int a5, int a6, int a7);
 int menu_ui_task_31(int a4, int a5, int a6, int a7, float f4, float f5);
-int FUN_0c0990fc(int a4, int a5, int a6, int a7);
+int pl_hitreact_12_sub4_update(int a4, int a5, int a6, int a7);
 
 int gdFsGetStatG(int a4, int a5, int a6, int a7)
 {
@@ -224,7 +224,7 @@ int gdFsGetStatG(int a4, int a5, int a6, int a7)
     goto L_C0F0520;
     L_C0F038C:;
     if ((v0_10 != 7)) goto L_C0F03D8;
-    v0_6 = (FUN_0c0fdef0(((*(int *)((v0_1 + 0x0))) + 0x40), (((int)stk + 0) + 0x4), v0_4, v0_5)) == 0;
+    v0_6 = (gdDecSubcode(((*(int *)((v0_1 + 0x0))) + 0x40), (((int)stk + 0) + 0x4), v0_4, v0_5)) == 0;
     if (v0_6) goto L_C0F03B4;
     (((struct o50_ushort *)(v0_3))->v) = 0x5;
     (((struct o52_ushort *)(v0_3))->v) = 0xFFFFFFED;

@@ -3,19 +3,19 @@
 
 int kmiReadRegister(int reg);
 int kmiWriteRegister(int reg, int value);
-int thunk_FUN_0c10e184(int reg, int value);
-int FUN_0c0fddbe(int dst, int src, int size);
-int FUN_0c10bc80(int table, int key, int value);
-int FUN_0c109020(void);
-int FUN_0c10aa20(void);
-int FUN_0c110320(int a4);
-int FUN_0c1104c8(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c0fae0e(void);
-int FUN_0c10cf60(void);
-int FUN_0c10cc84(void);
-int FUN_0c10ca40(void);
-int FUN_0c10c280(int a4, int a5, int a6, int a7, int a8, int a9);
-int FUN_0c0fb4e0(void);
+int thunk_kmiWriteRegister(int reg, int value);
+int kmiMemCopy4(int dst, int src, int size);
+int kmiGetProfileInt(int table, int key, int value);
+int kmiFBreset(void);
+int kmytex_FBAllocEntry(void);
+int kmi_get_opb_size(int a4);
+int kmiCreateRegionArray(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmiDiscardRenderPipeline(void);
+int kmiInitVGA(void);
+int kmiInitNTSC(void);
+int kmiInitPAL(void);
+int kmiFBControl(int a4, int a5, int a6, int a7, int a8, int a9);
+int kmi_display_registers_commit(void);
 
 #define W(a) (*(volatile unsigned int *)(a))
 
@@ -80,9 +80,9 @@ int kmi_init_pvr_hw(void)
     kmiWriteRegister(0xE4, 3);
     kmiWriteRegister(72, 9);
     if (W(0x0C816FE0) & 1)
-        thunk_FUN_0c10e184(68, 0x00800000);
+        thunk_kmiWriteRegister(68, 0x00800000);
     else
-        thunk_FUN_0c10e184(68, 0);
+        thunk_kmiWriteRegister(68, 0);
     kmiWriteRegister(92, 0);
     kmiWriteRegister(104, 0x02800000);
     kmiWriteRegister(108, 0x01E00000);
@@ -115,14 +115,14 @@ int kmi_init_pvr_hw(void)
     stk[0] = 0;
     p = 0xA5000000;
     for (i = 0; i < 0x200000; i += 2) {
-        FUN_0c0fddbe(p, (int)stk, 4);
-        FUN_0c0fddbe(p + 4, (int)stk, 4);
+        kmiMemCopy4(p, (int)stk, 4);
+        kmiMemCopy4(p + 4, (int)stk, 4);
         p += 8;
     }
     return 1;
 }
 
-/* the VRAM layout: 16 MB or 8 MB of VRAM (FUN_0c10bc80 on the table at 0x0C15B5E8), the frame buffers' sizes for the
+/* the VRAM layout: 16 MB or 8 MB of VRAM (kmiGetProfileInt on the table at 0x0C15B5E8), the frame buffers' sizes for the
    display mode in 0x0C347630, and their nodes on the free lists at 0x0C347648 (one, or two for mode 1's double buffer).
    Returns 0, or 3 when no node is free. */
 int kmi_init_vram_layout(void)
@@ -131,7 +131,7 @@ int kmi_init_vram_layout(void)
     unsigned int *node;
 
     if (W(0x0C347630) == 1) {
-        if (FUN_0c10bc80(0x0C15B5E8, 0x0C15B5F4, 0) == 1) {
+        if (kmiGetProfileInt(0x0C15B5E8, 0x0C15B5F4, 0) == 1) {
             W(0x0C816FD8) = 0x01000000;
             W(0x0C347634) = 0x01000000;
             W(0x0C347638) = 0;
@@ -147,16 +147,16 @@ int kmi_init_vram_layout(void)
             W(0x0C347644) = 0;
         }
         kmiWriteRegister(0xE4, 0);
-        FUN_0c109020();
+        kmiFBreset();
         head[4] = W(0x0C34763C);
         head[9] = W(0x0C347644);
-        node = (unsigned int *)FUN_0c10aa20();
+        node = (unsigned int *)kmytex_FBAllocEntry();
         if (node == 0)
             return 3;
         node[3] = W(0x0C347638);
         node[4] = W(0x0C34763C);
     } else {
-        if (FUN_0c10bc80(0x0C15B5E8, 0x0C15B5F4, 0) == 1) {
+        if (kmiGetProfileInt(0x0C15B5E8, 0x0C15B5F4, 0) == 1) {
             W(0x0C816FD8) = 0x01000000;
             W(0x0C347634) = 0x00800000;
             W(0x0C347638) = 0;
@@ -172,10 +172,10 @@ int kmi_init_vram_layout(void)
             W(0x0C347644) = 0x00400000;
         }
         kmiWriteRegister(0xE4, 0);
-        FUN_0c109020();
+        kmiFBreset();
         head[4] = W(0x0C34763C);
         head[9] = W(0x0C347644);
-        node = (unsigned int *)FUN_0c10aa20();
+        node = (unsigned int *)kmytex_FBAllocEntry();
         if (node == 0)
             return 3;
         node[3] = W(0x0C347638);
@@ -184,7 +184,7 @@ int kmi_init_vram_layout(void)
         head[2] = (unsigned int)node;
         node[1] = head[3];
         head[3] = (unsigned int)node;
-        node = (unsigned int *)FUN_0c10aa20();
+        node = (unsigned int *)kmytex_FBAllocEntry();
         if (node == 0)
             return 3;
         node[3] = W(0x0C347640);
@@ -200,7 +200,7 @@ int kmi_init_vram_layout(void)
 
 /* the system configuration word (the first stack argument; the four register arguments are not used): its bit fields go
    to 0x0C817464..0x0C817478, then the two vertex buffers' areas (0x0C817424 + 32 * i) are laid out from the buffer sizes
-   at 0x0C817410..0x0C81741C and the output mode at 0x0C816FC8, and both are registered (FUN_0c1104c8). */
+   at 0x0C817410..0x0C81741C and the output mode at 0x0C816FC8, and both are registered (kmiCreateRegionArray). */
 int kmi_set_system_config(int a4, int a5, int a6, int a7, unsigned int cfg)
 {
     int not_bit0, gap, i;
@@ -215,7 +215,7 @@ int kmi_set_system_config(int a4, int a5, int a6, int a7, unsigned int cfg)
     W(0x0C817474) = (cfg & 0x01800000) >> 23;
     W(0x0C817478) = (cfg & 0x06000000) >> 25;
     W(0x0C817404) = (W(0x0C817410) >> 2) * 3;
-    gap = FUN_0c110320((int)(W(0x0C817414) * W(0x0C817418)));
+    gap = kmi_get_opb_size((int)(W(0x0C817414) * W(0x0C817418)));
     for (i = 0; i < 2; i++) {
         b = 0x0C817424 + 32 * i;
         W(b + 4) = W(b) + W(0x0C817410);
@@ -241,24 +241,24 @@ int kmi_set_system_config(int a4, int a5, int a6, int a7, unsigned int cfg)
         W(b + 24) = W(b);
         W(b + 28) = W(b) + W(0x0C817404) - 256;
     }
-    FUN_0c1104c8(W(0x0C817414), W(0x0C817418), 0, 1, 0, not_bit0);
-    return FUN_0c1104c8(W(0x0C817414), W(0x0C817418), 0, 1, 1, not_bit0);
+    kmiCreateRegionArray(W(0x0C817414), W(0x0C817418), 0, 1, 0, not_bit0);
+    return kmiCreateRegionArray(W(0x0C817414), W(0x0C817418), 0, 1, 1, not_bit0);
 }
 
-/* the display mode (gfx_init_display_mode): the mode's entry in Kamui's tables (FUN_0c10bc80 at 0x0C15AAA0: the mode
+/* the display mode (gfx_init_display_mode): the mode's entry in Kamui's tables (kmiGetProfileInt at 0x0C15AAA0: the mode
    word, the anti-aliasing and the dither flags), the pixel format (0..5 but 2; 1 otherwise, an error), the output size
    (640 x 480 for the VGA mode, else 320 or 640 by 240 or 480 from the mode bits) and the video standard's set-up (NTSC,
-   PAL or VGA: FUN_0c10cc84 / FUN_0c10cf60 / FUN_0c10ca40). Returns 0, or 1 for a pixel format or standard it does not
+   PAL or VGA: kmiInitNTSC / kmiInitVGA / kmiInitPAL). Returns 0, or 1 for a pixel format or standard it does not
    know. */
 int kmi_set_display_mode(int mode, int format, int dither, int antialias)
 {
     int err = 0;
     int m, aa, di, aa_on, di_on, inter, w, h;
 
-    FUN_0c0fae0e();
-    m = FUN_0c10bc80(0x0C15AAA0, 0x0C15AAB4, mode);
-    aa = FUN_0c10bc80(0x0C15AAA0, 0x0C15AAC0, antialias);
-    di = FUN_0c10bc80(0x0C15AAA0, 0x0C15AACC, dither);
+    kmiDiscardRenderPipeline();
+    m = kmiGetProfileInt(0x0C15AAA0, 0x0C15AAB4, mode);
+    aa = kmiGetProfileInt(0x0C15AAA0, 0x0C15AAC0, antialias);
+    di = kmiGetProfileInt(0x0C15AAA0, 0x0C15AACC, dither);
     W(0x0C816FE0) = m & 3;
     if (!(format == 0 || format == 1 || format == 3 || format == 4 || format == 5))
         err = 1;
@@ -289,21 +289,21 @@ int kmi_set_display_mode(int mode, int format, int dither, int antialias)
     switch (W(0x0C816FE0)) {
     case 1:
         err = 0;
-        FUN_0c10cf60();
+        kmiInitVGA();
         break;
     case 0:
         err = 0;
-        FUN_0c10cc84();
+        kmiInitNTSC();
         break;
     case 2:
         err = 0;
-        FUN_0c10ca40();
+        kmiInitPAL();
         break;
     default:
         err = 1;
         break;
     }
-    FUN_0c10c280(w, h, format, inter, di_on, aa_on);
-    FUN_0c0fb4e0();
+    kmiFBControl(w, h, format, inter, di_on, aa_on);
+    kmi_display_registers_commit();
     return err;
 }

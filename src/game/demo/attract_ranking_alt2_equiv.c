@@ -1,25 +1,26 @@
 /* attract sequence: ranking screens (time/1P points/VS) (0c0d2dd8-0c0d46e4) */
 
-int FUN_0c0d3be6(void);
-int FUN_0c0d3d50(int, int, int, int, float, float, float, float, float, float);
+int attract_ranking_scene_start(void);
+int attract_ranking_scene_step(int, int, int, int, float, float, float, float, float, float);
 extern void game_reset_objects(void);
 extern void bgm_stop_all(void);
-extern void FUN_0c0158d8(void);
+extern void eyecatch_finish(void);
 extern float math_rand_float(void);
 extern void ui_fade_start(int, int, int, int);
-extern void FUN_0c05f2d4(int a, int b);
+extern void fxslot_setup_scene_lights(int a, int b);
 extern void bgm_stop_streams(void);
-extern void FUN_0c0a2f66(int a);
+extern void snd_stop_port(int a);
 extern void res_switch_scene(int a);
 extern int cam_request_mode(int a, int b, int c);
-extern void FUN_0c02b828(void);
+extern void logo_screen_update(void);
 extern void obj_tick_class(int a);
-extern void FUN_0c0593e0(int a);
-extern void FUN_0c0d4696(void);
-extern int thunk_FUN_0c0d45fe(void);
+extern void obj_update_matrices_class(int a);
+extern void attract_press_start_noop_stub_a(void);
+extern int thunk_attract_check_start_button(void);
 extern void snd_play_side_se(int a, int b);
 
-int attract_screen_adx_logo(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9)
+int attract_screen_adx_logo(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7,
+                            float f8, float f9)
 {
     register int t0;
 
@@ -28,9 +29,9 @@ int attract_screen_adx_logo(int a4, int a5, int a6, int a7, float f4, float f5, 
         if ((unsigned char)t0 != 1) {
             return ((int (*)(void))(0xC0D3E60))();
         }
-        return FUN_0c0d3d50(a4, a5, a6, a7, f4, f5, f6, f7, f8, f9);
+        return attract_ranking_scene_step(a4, a5, a6, a7, f4, f5, f6, f7, f8, f9);
     }
-    return FUN_0c0d3be6();
+    return attract_ranking_scene_start();
 }
 
 void attract_setup_demo_round(void)
@@ -50,7 +51,7 @@ void attract_setup_demo_round(void)
         ((int *)0x0C7F31BC)[2] = -1;
         ((int *)0x0C7F31BC)[1] = -1;
         ((int *)0x0C7F31BC)[0] = -1;
-        FUN_0c0158d8();
+        eyecatch_finish();
         game[0x138] = game[0x138] ^ 1;
         players[3] = 0;
         if (game[0x138] == 0)
@@ -83,7 +84,7 @@ void attract_setup_demo_round(void)
     game[8] = 0;
 }
 
-void FUN_0c0d452e(void)
+void attract_press_start_screen(void)
 {
     char *game = (char *)0xC7F2EE0;
     int *blk;
@@ -92,31 +93,31 @@ void FUN_0c0d452e(void)
     case 0:
         game[6] = game[6] + 1;
         game[7] = 0;
-        FUN_0c05f2d4(3, 0);
+        fxslot_setup_scene_lights(3, 0);
         blk = (int *)0xC7F31BC;
         blk[2] = -1;
         blk[1] = -1;
         blk[0] = -1;
         bgm_stop_streams();
-        FUN_0c0a2f66(0);
-        FUN_0c0a2f66(2);
-        FUN_0c0a2f66(1);
-        FUN_0c0a2f66(1);
-        FUN_0c0a2f66(2);
-        FUN_0c0a2f66(3);
-        FUN_0c0a2f66(4);
+        snd_stop_port(0);
+        snd_stop_port(2);
+        snd_stop_port(1);
+        snd_stop_port(1);
+        snd_stop_port(2);
+        snd_stop_port(3);
+        snd_stop_port(4);
         res_switch_scene(2);
         cam_request_mode(28, 0, 240);
     case 1:
-        FUN_0c02b828();
+        logo_screen_update();
         obj_tick_class(5);
-        FUN_0c0593e0(5);
+        obj_update_matrices_class(5);
     default:
         break;
     }
     if (*(int *)(game + 308) & 16)
-        FUN_0c0d4696();
-    if (thunk_FUN_0c0d45fe()) {
+        attract_press_start_noop_stub_a();
+    if (thunk_attract_check_start_button()) {
         bgm_stop_all();
         snd_play_side_se(0, 67);
     }

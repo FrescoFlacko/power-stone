@@ -6,7 +6,7 @@ extern struct E g_players[];
 
 extern void obj_destroy(struct P *p);
 extern void fx_tick_model_effect(struct P *p);
-void FUN_0c0497fc(struct P *p)
+void fx_tick_on_player_model_part(struct P *p)
 {
     char *q = (char*)g_players;
     if (E(p).b9 == 0 || E(p).b9 == 2) {

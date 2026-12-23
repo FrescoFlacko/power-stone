@@ -1,28 +1,76 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c036fe4-0c0372a8) */
 
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct oF2_ushort { char p[0xF2]; unsigned short v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct oF2_ushort {
+    char p[0xF2];
+    unsigned short v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oF2_short { char p[0xF2]; short v; };
-int FUN_0c0555dc(void);
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oF2_short {
+    char p[0xF2];
+    short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int snd_play_char_voice(int, int);
 
-int fx_spawn_036fe4(int a4, int a5)
+int fx_spawn_wangtang_moving_flash(int a4, int a5)
 {
     register int t0;
     register int t10;
@@ -56,7 +104,8 @@ int fx_spawn_036fe4(int a4, int a5)
         (((struct o58_float *)(t0))->v) = 0.0199999996f;
         *(unsigned int *)((t0 + 0x1C)) = a4;
         t3 = *(signed char *)((a4 + 0x3));
-        obj_part_set_model(((((struct o2E0_int *)(t0))->v)), ((signed char)((((t3 << 1) + t3) << 2) << 1) + 0xC6002D0), (a5 + 0xB));
+        obj_part_set_model(((((struct o2E0_int *)(t0))->v)),
+                           ((signed char)((((t3 << 1) + t3) << 2) << 1) + 0xC6002D0), (a5 + 0xB));
         *(unsigned char *)((((((struct o2E0_int *)(t0))->v)) + 0x0)) = 0x0;
         *(unsigned short *)((((((struct o2E0_int *)(t0))->v)) + 0x2)) = 0x11F;
         t10 = 0x11F;
@@ -64,13 +113,13 @@ int fx_spawn_036fe4(int a4, int a5)
     return t10;
 }
 
-int fx_tick_036fe4(int a4)
+int fx_tick_wangtang_moving_flash(int a4)
 {
     register int t0;
     register int t1;
     register int t2;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x6;
     }
@@ -99,21 +148,40 @@ int fx_tick_036fe4(int a4)
                     return t0;
                 }
                 t0 = *(signed char *)(((0xF2 + a4) + 0x0));
-                (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + (((*(float *)((((signed char)(((t0 << 1) + t0) << 2) + 0xC321358) + 0x0))) + -0.0f) / 5.0f));
+                (((struct o20_float *)(a4))->v) =
+                    (((((struct o20_float *)(a4))->v)) +
+                     (((*(float *)((((signed char)(((t0 << 1) + t0) << 2) + 0xC321358) + 0x0))) +
+                       -0.0f) /
+                      5.0f));
                 t0 = *(signed char *)(((0xF2 + a4) + 0x0));
-                (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((((struct o4_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))->v)) + -0.0f) / 5.0f));
+                (((struct o24_float *)(a4))->v) =
+                    (((((struct o24_float *)(a4))->v)) +
+                     ((((((struct o4_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))
+                             ->v)) +
+                       -0.0f) /
+                      5.0f));
                 t0 = *(signed char *)(((0xF2 + a4) + 0x0));
-                (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((((struct o8_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))->v)) + 3.0f) / 5.0f));
+                (((struct o28_float *)(a4))->v) =
+                    (((((struct o28_float *)(a4))->v)) +
+                     ((((((struct o8_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))
+                             ->v)) +
+                       3.0f) /
+                      5.0f));
                 t0 = (((struct oEC_short *)(a4))->v);
                 (((struct oEC_ushort *)(a4))->v) = (t0 - 1);
                 t1 = 0xEC;
                 if ((short)(t0 - 1) == 0) {
                     t0 = *(signed char *)((a4 + 0xF2));
-                    (((struct o20_float *)(a4))->v) = (*(float *)((((signed char)(((t0 << 1) + t0) << 2) + 0xC321358) + 0x0)));
+                    (((struct o20_float *)(a4))->v) =
+                        (*(float *)((((signed char)(((t0 << 1) + t0) << 2) + 0xC321358) + 0x0)));
                     t0 = *(signed char *)((a4 + 0xF2));
-                    (((struct o24_float *)(a4))->v) = ((((struct o4_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))->v));
+                    (((struct o24_float *)(a4))->v) =
+                        ((((struct o4_float *)(((signed char)(((t0 << 1) + t0) << 2) + 0xC321358)))
+                              ->v));
                     t0 = *(signed char *)((a4 + 0xF2));
-                    (((struct o28_float *)(a4))->v) = ((((struct o8_float *)((0xC321358 + (signed char)(((t0 << 1) + t0) << 2))))->v));
+                    (((struct o28_float *)(a4))->v) =
+                        ((((struct o8_float *)((0xC321358 + (signed char)(((t0 << 1) + t0) << 2))))
+                              ->v));
                     snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x34);
                     t0 = (((struct oF2_short *)(a4))->v);
                     (((struct oEC_ushort *)(a4))->v) = ((-(((t0 << 2) << 2) - t0)) + 0x50);

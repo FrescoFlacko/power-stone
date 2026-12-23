@@ -3,35 +3,91 @@
 extern void obj_system_init(void);
 extern void ui_init_hud(void);
 extern void ui_disable_hud(void);
-extern void FUN_0c02d83c(void);
+extern void ui_hud_hide_wins(void);
 extern void bgm_stop_streams(void);
 extern void res_switch_scene(int a);
 extern void res_load_match_sound_banks(int a, int b, int c);
-struct o0_uchar { unsigned char v; };
-struct o1_uchar { char p[0x1]; unsigned char v; };
-struct o2_uchar { char p[0x2]; unsigned char v; };
-struct o2_ushort { char p[0x2]; unsigned short v; };
-struct o28_uchar { char p[0x28]; unsigned char v; };
-struct o2C_uchar { char p[0x2C]; unsigned char v; };
-struct o2D_uchar { char p[0x2D]; unsigned char v; };
-struct o3_uchar { char p[0x3]; unsigned char v; };
-struct o35_uchar { char p[0x35]; unsigned char v; };
-struct o4_uchar { char p[0x4]; unsigned char v; };
-struct o46_uchar { char p[0x46]; unsigned char v; };
-struct o4F_uchar { char p[0x4F]; unsigned char v; };
-struct o5_uchar { char p[0x5]; unsigned char v; };
-struct o6_uchar { char p[0x6]; unsigned char v; };
-struct o7_uchar { char p[0x7]; unsigned char v; };
-struct o8_uchar { char p[0x8]; unsigned char v; };
-struct o9_uchar { char p[0x9]; unsigned char v; };
-struct oA_uchar { char p[0xA]; unsigned char v; };
-struct oC_uchar { char p[0xC]; unsigned char v; };
+struct o0_uchar {
+    unsigned char v;
+};
+struct o1_uchar {
+    char p[0x1];
+    unsigned char v;
+};
+struct o2_uchar {
+    char p[0x2];
+    unsigned char v;
+};
+struct o2_ushort {
+    char p[0x2];
+    unsigned short v;
+};
+struct o28_uchar {
+    char p[0x28];
+    unsigned char v;
+};
+struct o2C_uchar {
+    char p[0x2C];
+    unsigned char v;
+};
+struct o2D_uchar {
+    char p[0x2D];
+    unsigned char v;
+};
+struct o3_uchar {
+    char p[0x3];
+    unsigned char v;
+};
+struct o35_uchar {
+    char p[0x35];
+    unsigned char v;
+};
+struct o4_uchar {
+    char p[0x4];
+    unsigned char v;
+};
+struct o46_uchar {
+    char p[0x46];
+    unsigned char v;
+};
+struct o4F_uchar {
+    char p[0x4F];
+    unsigned char v;
+};
+struct o5_uchar {
+    char p[0x5];
+    unsigned char v;
+};
+struct o6_uchar {
+    char p[0x6];
+    unsigned char v;
+};
+struct o7_uchar {
+    char p[0x7];
+    unsigned char v;
+};
+struct o8_uchar {
+    char p[0x8];
+    unsigned char v;
+};
+struct o9_uchar {
+    char p[0x9];
+    unsigned char v;
+};
+struct oA_uchar {
+    char p[0xA];
+    unsigned char v;
+};
+struct oC_uchar {
+    char p[0xC];
+    unsigned char v;
+};
 int game_reset_state_block(void);
-int FUN_0c0597ce(void);
-int FUN_0c05986c(int, int);
-int FUN_0c059934(int, int);
-int FUN_0c05a138(void);
-int FUN_0c05f2d4(int, int);
+int game_init_cpu_level(void);
+int game_clamp_cpu_level_raise(int, int);
+int game_clamp_cpu_level_lower(int, int);
+int pl_deform_init_all(void);
+int fxslot_setup_scene_lights(int, int);
 int pl_init_player_record(int);
 int bgm_play_stage_theme(int);
 
@@ -46,7 +102,7 @@ void game_reset_match_screen(void)
     obj_system_init();
     ui_init_hud();
     ui_disable_hud();
-    FUN_0c02d83c();
+    ui_hud_hide_wins();
     block[2] = 0;
     block[1] = 0;
     block[0] = 0;
@@ -82,10 +138,12 @@ int game_flow_init_match(void)
             break;
         }
     }
-    FUN_0c05a138();
+    pl_deform_init_all();
     if ((*(signed char *)0xC7F2F03) == 0) {
         t2 = 0xB;
-        if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) && ((t0 = *(signed char *)0xC7F3051, t0 == 1) && (t1 = *(signed char *)0xC7F2F10, t1 == 0))) {
+        if (((unsigned char)(*(signed char *)0xC7F2F08) == 1) &&
+            ((t0 = *(signed char *)0xC7F3051, t0 == 1) &&
+             (t1 = *(signed char *)0xC7F2F10, t1 == 0))) {
         } else {
             t2 = (*(signed char *)0xC7F3051);
         }
@@ -111,7 +169,8 @@ int game_flow_init_match(void)
     (((struct o0_uchar *)0xC7F3192)->v) = 0x0;
     (((struct o2D_uchar *)0xC7F304B)->v) = 0x0;
     (((struct o2_ushort *)0xC7F3192)->v) = 0x0;
-    (((struct o2_uchar *)0xC7F304B)->v) = (*(int *)((((*(signed char *)0xC7F2F18) << 2) + 0xC14AC34)));
+    (((struct o2_uchar *)0xC7F304B)->v) =
+        (*(int *)((((*(signed char *)0xC7F2F18) << 2) + 0xC14AC34)));
     (((struct o3_uchar *)0xC7F304B)->v) = 0x3C;
     (((struct o4_uchar *)0xC7F3192)->v) = 0x0;
     (((struct oA_uchar *)0xC7F3192)->v) = 0x0;
@@ -122,7 +181,9 @@ int game_flow_init_match(void)
     (((struct o35_uchar *)0xC7F304B)->v) = 0x0;
     t0 = 0x0;
     for (;;) {
-        (((struct o4F_uchar *)(((unsigned char)((unsigned short)t0 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x0;
+        (((struct o4F_uchar *)(((unsigned char)((unsigned short)t0 * (unsigned short)0x78) +
+                                0xC7F2DF0)))
+             ->v) = 0x0;
         t1 = ((unsigned char)((unsigned short)t0 * (unsigned short)0x78) + 0xC7F2DF0);
         t2 = (((unsigned char)((unsigned short)t0 * (unsigned short)0x78) + 0xC7F2DF0) + 0x50);
         t0 = (t0 + 0x1);
@@ -140,7 +201,7 @@ int game_flow_init_match(void)
         }
     }
     (((struct o28_uchar *)0xC7F304B)->v) = (*(signed char *)0xC7F3071);
-    FUN_0c05f2d4(0x2, (*(signed char *)0xC7F3051));
+    fxslot_setup_scene_lights(0x2, (*(signed char *)0xC7F3051));
     if ((*(signed char *)0xC7F2F03) != 0) {
         *(unsigned char *)0xC7F2E46 = 0x7;
         *(unsigned char *)0xC7F2EBE = 0x7;
@@ -149,13 +210,25 @@ int game_flow_init_match(void)
     if ((unsigned char)t0 != 0) {
         if (((unsigned char)t0 != 1) && ((unsigned char)t0 != 2)) {
         } else {
-            if ((*(signed char *)((((unsigned char)((unsigned short)((unsigned char)t0 - 1) * (unsigned short)0x78) + 0xC7F2DF0) + 0x4D))) != 0) {
-                FUN_0c059934(((unsigned char)((unsigned short)((unsigned char)t0 - 1) * (unsigned short)0x78) + 0xC7F2DF0), ((unsigned char)t0 - 1));
+            if ((*(signed char *)((((unsigned char)((unsigned short)((unsigned char)t0 - 1) *
+                                                    (unsigned short)0x78) +
+                                    0xC7F2DF0) +
+                                   0x4D))) != 0) {
+                game_clamp_cpu_level_lower(((unsigned char)((unsigned short)((unsigned char)t0 - 1) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0),
+                             ((unsigned char)t0 - 1));
             } else {
-                if ((*(signed char *)((((unsigned char)((unsigned short)((unsigned char)t0 - 1) * (unsigned short)0x78) + 0xC7F2DF0) + 0x56))) == 0) {
-                    FUN_0c0597ce();
+                if ((*(signed char *)((((unsigned char)((unsigned short)((unsigned char)t0 - 1) *
+                                                        (unsigned short)0x78) +
+                                        0xC7F2DF0) +
+                                       0x56))) == 0) {
+                    game_init_cpu_level();
                 } else {
-                    FUN_0c05986c(((unsigned char)((unsigned short)((unsigned char)t0 - 1) * (unsigned short)0x78) + 0xC7F2DF0), ((unsigned char)t0 - 1));
+                    game_clamp_cpu_level_raise(((unsigned char)((unsigned short)((unsigned char)t0 - 1) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0),
+                                 ((unsigned char)t0 - 1));
                 }
             }
         }

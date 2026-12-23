@@ -337,6 +337,17 @@
     "C8002DC": "00000000"
    },
    "calls": []
+  },
+  {
+   "about": "directed: 2 new instructions from 0C051B28",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
   }
  ]
 }

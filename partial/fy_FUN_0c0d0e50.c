@@ -1,5 +1,5 @@
 
-int FUN_0c0d0e50(int a4, int a5, int a6, int a7)
+int dbgedit_edit_player_params(int a4, int a5, int a6, int a7)
 {
     int stk[3];
     register int t0;
@@ -39,14 +39,14 @@ int FUN_0c0d0e50(int a4, int a5, int a6, int a7)
             if ((int)(*(signed char *)((((short)((short)(signed char)t0 * (short)0xA8) + 0xC4949A0) + 0x6))) > (int)0xA) {
                 *(unsigned char *)((((short)((short)(signed char)t0 * (short)0xA8) + 0xC4949A0) + 0x6)) = 0x0;
             }
-            thunk_FUN_0c05fff4();
-            FUN_0c09939c();
+            thunk_res_pl_textures_release_all();
+            res_load_players_for_debug();
             *(unsigned int *)(((int)stk + 4)) = ((short)((short)(signed char)t0 * (short)0xA8) + 0xC4949A0);
             *(unsigned char *)((((unsigned short)((unsigned short)(signed char)t0 * (unsigned short)0x72D0) + 0xC7E40C4) + 0x4)) = (*(signed char *)((((short)((short)(signed char)t0 * (short)0xA8) + 0xC4949A0) + 0x6)));
-            thunk_FUN_0c05fff4();
-            FUN_0c09939c();
+            thunk_res_pl_textures_release_all();
+            res_load_players_for_debug();
             pl_init_player_record(t0);
-            FUN_0c05f2d4(0x0, 0x0);
+            fxslot_setup_scene_lights(0x0, 0x0);
             *(unsigned char *)(((*(int *)(((int)stk + 4))) + 0x7)) = 0x0;
             dbgedit_set_start_positions();
             pl_start_motion(((unsigned short)((unsigned short)(signed char)t0 * (unsigned short)0x72D0) + 0xC7E40C4), (*(signed char *)(((*(int *)(((int)stk + 4))) + 0x8))), (*(signed char *)(((*(int *)(((int)stk + 4))) + 0x9))));

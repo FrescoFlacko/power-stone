@@ -2,15 +2,17 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct V3 { int x, y, z; };
+struct V3 {
+    int x, y, z;
+};
 struct Sub {
-    char field_00;
+    char active;
     char pad_01;
-    short field_02;
+    short flags;
     char pad_04[28 - 4];
     float scale_x, scale_y, scale_z, offset_x, offset_y, offset_z;
     char pad_34[68 - 52];
-    float field_44, field_48, field_4c;
+    float color_r, color_g, color_b;
 };
 struct Task {
     char live;
@@ -18,8 +20,8 @@ struct Task {
     char pad_01;
     char char_id;
     char flag4;
-    char field_05;
-    short field_06;
+    char prio;
+    short flags;
     char state;
     char pad_04[7];
     void (*handler)(void);
@@ -27,16 +29,18 @@ struct Task {
     struct V3 pos;
     struct V3 pos2;
     char pad3[236 - 56];
-    short field_ec;
+    short timer;
     char pad4[280 - 238];
-    int field_118;
+    int attach_mtx;
     char pad5[736 - 284];
     struct Sub *sub[8];
 };
 struct Task *obj_create(int arg_a, int arg_b, int arg_c, int arg_d);
 void obj_part_set_model(struct Sub *dst, int tbl, int n);
 float math_rand_float(void);
-struct Vec3i { int x, y, z; };
+struct Vec3i {
+    int x, y, z;
+};
 struct Sub_r2 {
     char b0;
     char pad0;
@@ -68,10 +72,11 @@ struct Task_r3 {
     char pad5[736 - 284];
     struct Sub_r2 *sub[8];
 };
-void fx_tick_04baa6(void);
+void fx_tick_hit_debris(void);
 int math_rand_next(void);
 
-void fx_spawn_random_offset_task(char *parent, int unused, struct V3 *pos, struct V3 *pos2, char wide)
+void fx_spawn_random_offset_task(char *parent, int unused, struct V3 *pos, struct V3 *pos2,
+                                 char wide)
 {
     struct Task *task;
     struct Sub *sub_obj;
@@ -84,12 +89,12 @@ void fx_spawn_random_offset_task(char *parent, int unused, struct V3 *pos, struc
     task->live = 1;
     task->flag1 = 1;
     task->state = 0;
-    task->field_ec = 0;
+    task->timer = 0;
     task->flag4 = 0;
-    task->field_06 = 5;
-    task->field_05 = 25;
-    task->handler = (void (*)(void))0xC04BA14;   /* unlisted function at 0c04ba14 */
-    task->field_118 = 0;
+    task->flags = 5;
+    task->prio = 25;
+    task->handler = (void (*)(void))0xC04BA14; /* unlisted function at 0c04ba14 */
+    task->attach_mtx = 0;
     if (parent != 0) {
         task->char_id = parent[3];
         task->pos = *(struct V3 *)(parent + 268);
@@ -102,14 +107,14 @@ void fx_spawn_random_offset_task(char *parent, int unused, struct V3 *pos, struc
     for (i = 0; i < 8; i++) {
         sub_obj = task->sub[i];
         obj_part_set_model(sub_obj, ((int)g_res_kyoutsuu), 25);
-        sub_obj->field_00 = 1;
-        sub_obj->field_02 = 561;
+        sub_obj->active = 1;
+        sub_obj->flags = 561;
         sub_obj->scale_x = 0.299999982f;
         sub_obj->scale_y = 0.299999982f;
         sub_obj->scale_z = 0.299999982f;
-        sub_obj->field_44 = 1.0f;
-        sub_obj->field_48 = 1.0f;
-        sub_obj->field_4c = 1.0f;
+        sub_obj->color_r = 1.0f;
+        sub_obj->color_g = 1.0f;
+        sub_obj->color_b = 1.0f;
         if (wide == 0) {
             sub_obj->offset_x = -10.0f + 20.0f * math_rand_float();
             sub_obj->offset_y = math_rand_float() * 10.0f;
@@ -122,7 +127,7 @@ void fx_spawn_random_offset_task(char *parent, int unused, struct V3 *pos, struc
     }
 }
 
-void fx_spawn_04baa6(char *parent, int unused, struct Vec3i *pos, int kind)
+void fx_spawn_hit_debris(char *parent, int unused, struct Vec3i *pos, int kind)
 {
     struct Task_r3 *task;
     struct Sub_r2 *sub_obj;
@@ -139,7 +144,7 @@ void fx_spawn_04baa6(char *parent, int unused, struct Vec3i *pos, int kind)
     task->b4 = 0;
     task->s6 = 1;
     task->b5 = 25;
-    task->handler = fx_tick_04baa6;
+    task->handler = fx_tick_hit_debris;
     task->w280 = 0;
     task->parent = parent;
     if (parent != 0) {

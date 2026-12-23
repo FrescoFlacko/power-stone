@@ -503,6 +503,18 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 36 new instructions from 0C09BAAC",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

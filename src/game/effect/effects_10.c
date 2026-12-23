@@ -1,15 +1,17 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c0342a0-0c034530) */
 
-typedef struct { int x, y, z; } vec3_int;
+typedef struct {
+    int x, y, z;
+} vec3_int;
 extern char *obj_create(int, int, int, int);
 extern float math_rand_float(void);
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern void obj_part_set_model(char *, char *, int);
 extern char g_spr_bank_player_fx[];
-extern void fx_tick_0342a0(void);
+extern void fx_tick_ryoma_state11_petals(void);
 
-void fx_spawn_0342a0(char *obj)
+void fx_spawn_ryoma_state11_petals(char *obj)
 {
     char *slot, *child;
     int i, angle;
@@ -25,7 +27,7 @@ void fx_spawn_0342a0(char *obj)
     *(short *)(slot + 6) = 15;
     *(char **)(slot + 28) = obj;
     slot[5] = (obj[3] != 0) ? 4 : 2;
-    *(void (**)(void))(slot + 16) = fx_tick_0342a0;
+    *(void (**)(void))(slot + 16) = fx_tick_ryoma_state11_petals;
     *(vec3_int *)(slot + 44) = *(vec3_int *)(obj + 44);
     *(vec3_int *)(slot + 32) = *(vec3_int *)(obj + 32);
     rand_val = (float)((unsigned int)(math_rand_float() * 255.0f) % 20);
@@ -45,6 +47,7 @@ void fx_spawn_0342a0(char *obj)
         child = *(char **)(slot + 0x2E0 + i * 4);
         child[0] = 1;
         *(short *)(child + 2) = 15;
-        obj_part_set_model(child, g_spr_bank_player_fx + (signed char)(obj[3] * 24), *(int *)0xC149650);
+        obj_part_set_model(child, g_spr_bank_player_fx + (signed char)(obj[3] * 24),
+                           *(int *)0xC149650);
     }
 }

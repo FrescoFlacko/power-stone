@@ -2,16 +2,46 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_syukyaku[];
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int obj_destroy(int);
 int math_vec3_add(int, int, int);
 float math_cos_angle16(int);
@@ -19,11 +49,14 @@ float math_rand_float(void);
 float math_sin_angle16(int);
 int _modlu(void);
 extern int _quick_odd_mvn();
-struct o24_float { char p[0x24]; float v; };
+struct o24_float {
+    char p[0x24];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 
-int FUN_0c029660(int a4, int a5, float f4)
+int demo_tick_speed_lines(int a4, int a5, float f4)
 {
     int stk[5];
     register int t135;
@@ -108,7 +141,12 @@ int FUN_0c029660(int a4, int a5, float f4)
                     t69 = (*(int *)((t69 + 0x0)));
                     t3 = t69;
                     t3 = (t3 + 0x4);
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t3) = *(struct mv3 *)((*(int *)(((int)stk + 12)))); }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)(t3) = *(struct mv3 *)((*(int *)(((int)stk + 12))));
+                    }
                     u6 = (math_rand_float());
                     u8 = u6;
                     u8 = (u8 * 255.0f);
@@ -178,14 +216,21 @@ int FUN_0c029660(int a4, int a5, float f4)
                     t32 = 0xC148EDC;
                     u37 = f4;
                     for (;;) {
-                        if ((int)(*(int *)(((int)stk + 4))) >= (int)(*(signed char *)((a4 + 0x2DC)))) {
+                        if ((int)(*(int *)(((int)stk + 4))) >=
+                            (int)(*(signed char *)((a4 + 0x2DC)))) {
                             break;
                         }
                         t69 = (*(int *)(((int)stk + 4)));
                         t69 = (t69 << 2);
                         t69 = (t69 + (0x2E0 + a4));
                         t69 = (*(int *)((t69 + 0x0)));
-                        { struct mv3 { int w[3]; }; *(struct mv3 *)((t69 + 0x4)) = *(struct mv3 *)((*(int *)(((int)stk + 12)))); }
+                        {
+                            struct mv3 {
+                                int w[3];
+                            };
+                            *(struct mv3 *)((t69 + 0x4)) =
+                                *(struct mv3 *)((*(int *)(((int)stk + 12))));
+                        }
                         u34 = (math_rand_float());
                         u36 = u34;
                         u36 = (u36 * 255.0f);
@@ -250,7 +295,8 @@ int FUN_0c029660(int a4, int a5, float f4)
             (((struct oF0_ushort *)(a4))->v) = 0x0;
             (((struct oEE_ushort *)(a4))->v) = 0x0;
             t77 = *(signed char *)((a4 + 0x4));
-            *(unsigned int *)(((int)stk + 4)) = ((signed char)(((t77 << 1) + t77) << 2) + 0xC148E1C);
+            *(unsigned int *)(((int)stk + 4)) =
+                ((signed char)(((t77 << 1) + t77) << 2) + 0xC148E1C);
             *(unsigned int *)(((int)stk + 8)) = (*(int *)((((signed char)t77 << 2) + 0xC148E94)));
             u81 = (((struct o4_float *)(((((signed char)t77 << 2) << 1) + 0xC148EA8)))->v);
             u82 = *(float *)((((((signed char)t77 << 2) << 1) + 0xC148EA8) + 0x0));
@@ -267,9 +313,19 @@ int FUN_0c029660(int a4, int a5, float f4)
                 t83 = (0xC148E58 + (signed char)(((t77 << 1) + t77) << 2));
                 t113 = (t113 + (0x2E0 + a4));
                 t113 = (*(int *)((t113 + 0x0)));
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((t113 + 0x4)) = *(struct mv3 *)(t83); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((t113 + 0x4)) = *(struct mv3 *)(t83);
+                }
                 t83 = (*(int *)(((int)stk + 4)));
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((t113 + 0x28)) = *(struct mv3 *)(t83); }
+                {
+                    struct mv3 {
+                        int w[3];
+                    };
+                    *(struct mv3 *)((t113 + 0x28)) = *(struct mv3 *)(t83);
+                }
                 *(int *)((int)stk + 0) = (0x4 + t113);
                 u86 = (math_rand_float());
                 u89 = u86;
@@ -393,7 +449,7 @@ int FUN_0c029660(int a4, int a5, float f4)
     return 0xEC;
 }
 
-int FUN_0c029abc(int a4, int a5)
+int demo_spawn_speed_lines(int a4, int a5)
 {
     int stk[2];
     register int t7;
@@ -431,7 +487,8 @@ int FUN_0c029abc(int a4, int a5)
                 *(unsigned char *)(((*(int *)((((0x2E0 + t10) + t9) + 0x0))) + 0x0)) = 0x1;
                 *(unsigned char *)(((*(int *)((((0x2E0 + t10) + t9) + 0x0))) + 0x1)) = 0x0;
                 *(unsigned short *)(((*(int *)((((0x2E0 + t10) + t9) + 0x0))) + 0x2)) = 0x1F;
-                obj_part_set_model((*(int *)((((0x2E0 + t10) + t9) + 0x0))), ((int)g_res_syukyaku), 0x1A);
+                obj_part_set_model((*(int *)((((0x2E0 + t10) + t9) + 0x0))), ((int)g_res_syukyaku),
+                                   0x1A);
                 t8 = (t8 + 0x1);
                 t9 = (t9 + 0x4);
                 if ((int)t8 >= (int)0xA) {

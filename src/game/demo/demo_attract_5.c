@@ -6,7 +6,9 @@ float math_cos_angle16(int angle);
 float math_sin_angle16(int angle);
 void math_vec3_add(float *a, float *b, float *c);
 void obj_destroy(char *o, int **anim);
-typedef struct { float x, y, z; } VEC3;
+typedef struct {
+    float x, y, z;
+} VEC3;
 #define B(o, n) (*(signed char *)((o) + (n)))
 #define H(o, n) (*(short *)((o) + (n)))
 #define F(o, n) (*(float *)((o) + (n)))
@@ -14,29 +16,35 @@ typedef struct { float x, y, z; } VEC3;
 #define END ((float *)0x0C148DDC)
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
-struct pair_ints { int vals[2]; };
-struct actor_rec {
-    char active;                /* 0x00 */
-    char field_1;                /* 0x01 */
-    char pad_2;
-    char field_3;                /* 0x03 */
-    char kind;              /* 0x04 */
-    char field_5;                /* 0x05 */
-    unsigned short flags;   /* 0x06 */
-    char pad_8[0x10 - 8];
-    int tick_fn;                 /* 0x10 */
-    char pad_14[0x20 - 0x14];
-    float pos_x, pos_y, pos_z;    /* 0x20 */
-    int field_2c, field_30, field_34;      /* 0x2C */
-    char pad_38[0xEC - 0x38];
-    unsigned short timer_a;      /* 0xEC */
-    unsigned short timer_b;      /* 0xEE */
-    char pad_f0[2];
-    unsigned short slot_index;     /* 0xF2 */
+struct pair_ints {
+    int vals[2];
 };
-struct child_obj { char active; char field_1; unsigned short flags; };
+struct actor_rec {
+    char active; /* 0x00 */
+    char visible; /* 0x01 */
+    char pad_2;
+    char slot; /* 0x03 */
+    char kind; /* 0x04 */
+    char prio; /* 0x05 */
+    unsigned short flags; /* 0x06 */
+    char pad_8[0x10 - 8];
+    int tick_fn; /* 0x10 */
+    char pad_14[0x20 - 0x14];
+    float pos_x, pos_y, pos_z; /* 0x20 */
+    int rot_x, rot_y, rot_z; /* 0x2C */
+    char pad_38[0xEC - 0x38];
+    unsigned short timer_a; /* 0xEC */
+    unsigned short timer_b; /* 0xEE */
+    char pad_f0[2];
+    unsigned short slot_index; /* 0xF2 */
+};
+struct child_obj {
+    char active;
+    char visible;
+    unsigned short flags;
+};
 
-void FUN_0c029268(char *o)
+void demo_tick_effect_actor(char *o)
 {
     char *e;
     int i;
@@ -51,9 +59,11 @@ void FUN_0c029268(char *o)
                 e = PART(o, i);
                 *(VEC3 *)(e + 4) = *(VEC3 *)0x0C148DD0;
                 a = 960.0f / (float)H(o, 0xEE);
-                F(e, 0x28) = a * math_sin_angle16((int)((float)((H(o, 0xF2) + i * 2) * 5) * 65536.0f / 360.0f));
+                F(e, 0x28) = a * math_sin_angle16(
+                                     (int)((float)((H(o, 0xF2) + i * 2) * 5) * 65536.0f / 360.0f));
                 a = 832.0f / (float)H(o, 0xEE);
-                F(e, 0x2C) = a * math_cos_angle16((int)((float)((H(o, 0xF2) + i * 2) * 5) * 65536.0f / 360.0f));
+                F(e, 0x2C) = a * math_cos_angle16(
+                                     (int)((float)((H(o, 0xF2) + i * 2) * 5) * 65536.0f / 360.0f));
                 F(e, 0x30) = 0.0f;
                 F(e, 0x20) = 1.0f;
                 F(e, 0x1C) = 1.0f;
@@ -120,24 +130,24 @@ void demo_spawn_effect_actors(int kind, int sprite_count)
         }
         actor->tick_fn = 0xC029268;
         actor->active = 1;
-        actor->field_3 = 2;
-        actor->field_1 = 1;
+        actor->slot = 2;
+        actor->visible = 1;
         actor->kind = kind;
         actor->flags = 15;
-        actor->field_5 = 0;
+        actor->prio = 0;
         actor->pos_z = 0.0f;
         actor->pos_y = 0.0f;
         actor->pos_x = 0.0f;
-        actor->field_34 = 0;
-        actor->field_30 = 0;
-        actor->field_2c = 0;
+        actor->rot_z = 0;
+        actor->rot_y = 0;
+        actor->rot_x = 0;
         child_ptr = (struct child_obj **)((char *)actor + 0x2E0);
         if (child_count > 0) {
             j = 0;
             do {
                 struct child_obj *child = *child_ptr++;
                 child->active = 1;
-                child->field_1 = 0;
+                child->visible = 0;
                 child->flags = 0x101F;
                 obj_part_set_model((int)child, ((int)g_res_syukyaku), 0x1C);
                 j++;

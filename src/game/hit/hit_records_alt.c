@@ -1,6 +1,6 @@
 /* attack records, hit data setup, hit-stop shake, combo counter, damage helpers (0c08d644-0c09111e) */
 
-int FUN_0c0555c4(void);
+int game_is_battle_active(void);
 float hit_calc_damage(char *o, float power);
 void pl_vib_start_preset(char *o, int state);
 #define B(o, n) (*(signed char *)((o) + (n)))
@@ -10,38 +10,50 @@ void pl_vib_start_preset(char *o, int state);
 #define BY(o) (*(char **)((o) + 28))
 void pl_hitreact_step(char *o);
 void pl_hitreact_finish(char *o);
-void FUN_0c091eee(char *o);
+void pl_hitreact_run_reaction(char *o);
 void pl_hitreact_phase4_update(char *o);
 void pl_reset_pose(char *o);
 void pl_timer_arm_forever(char *o);
 void pl_hitreact_calc_hit_side(char *o);
-void FUN_0c08e704(char *o);
+void pl_hitreact_resolve_reaction_id(char *o);
 void pl_hitreact_start_vibration(char *o);
-void FUN_0c08e980(char *o);
-void FUN_0c08e4bc(char *o);
+void pl_drop_power_stones_on_hit(char *o);
+void hit_apply_record_extras(char *o);
 void cam_nop(int sound);
 void cam_request_mode_04(int voice, int side);
 #define F(o, n) (*(float *)((o) + (n)))
-struct o24_float { char p[0x24]; float v; };
-struct o2D4_float { char p[0x2D4]; float v; };
-int fx_spawn_044094(int);
-int FUN_0c08e382(int);
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2D4_float {
+    char p[0x2D4];
+    float v;
+};
+int fx_spawn_falling_sprite_kind84(int);
+int pl_clear_status_timer(int);
 int pl_change_state(int, int, int);
-int FUN_0c0a3cd6(int);
-struct oF0_short { char p[0xF0]; short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+int snd_play_high_jump_se(int);
+struct oF0_short {
+    char p[0xF0];
+    short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int pl_hitreact_00_phase0(int);
 int pl_step_motion(int);
 void thunk_math_mat_get_translate(char *slot, float *pos);
-void FUN_0c08e5b4(char *o);
-void fx_spawn_04b054(int side);
+void pl_hitreact_calc_launch_velocity(char *o);
+void fx_spawn_hitreact_flash(int side);
 void pl_start_motion(char *o, int layer, int motion);
 void pl_set_power_form_off(char *o);
 #define PL(i) ((char *)((unsigned short)((unsigned short)(i) * (unsigned short)0x72D0) + 0xC7E40C4))
 
 int pl_hitreact_00_phase3(int a4);
 
-void FUN_0c08dfa4(char *o)
+void hit_apply_damage(char *o)
 {
     unsigned char *w;
     char *q;
@@ -49,7 +61,7 @@ void FUN_0c08dfa4(char *o)
     int n;
     short v;
 
-    if (FUN_0c0555c4() == 0)
+    if (game_is_battle_active() == 0)
         return;
     f = hit_calc_damage(o, (float)ATK(o)[1]);
     switch (ATK(o)[8]) {
@@ -81,18 +93,34 @@ void FUN_0c08dfa4(char *o)
     if (B(o, 0x71F3) != 0) {
         f = f * 0.5f;
         switch (S[27]) {
-        case 0: f = 0.0f; break;
-        case 1: f = f * 1.0f; break;
-        case 2: f = f * 2.0f; break;
-        case 3: f = f * 4.0f; break;
+        case 0:
+            f = 0.0f;
+            break;
+        case 1:
+            f = f * 1.0f;
+            break;
+        case 2:
+            f = f * 2.0f;
+            break;
+        case 3:
+            f = f * 4.0f;
+            break;
         }
     }
     if (ATK(o)[4] != 7 && B(BY(o), 0x71F3) != 0) {
         switch (S[28]) {
-        case 0: f = f * 0.5f; break;
-        case 1: f = f * 1.0f; break;
-        case 2: f = f * 1.5f; break;
-        case 3: f = f * 2.0f; break;
+        case 0:
+            f = f * 0.5f;
+            break;
+        case 1:
+            f = f * 1.0f;
+            break;
+        case 2:
+            f = f * 1.5f;
+            break;
+        case 3:
+            f = f * 2.0f;
+            break;
         }
     }
     if (f != 0.0f && 1.0f > f)
@@ -194,10 +222,10 @@ void pl_hitreact_update(char *o)
         B(o, 0x710C) = 1;
         pl_hitreact_calc_hit_side(o);
         B(o, 0x7216) = 0;
-        FUN_0c08e704(o);
+        pl_hitreact_resolve_reaction_id(o);
         pl_hitreact_start_vibration(o);
-        FUN_0c08e980(o);
-        FUN_0c08e4bc(o);
+        pl_drop_power_stones_on_hit(o);
+        hit_apply_record_extras(o);
         w = *(signed char **)(o + 0xF8);
         if (w[5] == 0) {
             if ((*(signed char **)(o + 0xF8))[19] == 0)
@@ -214,7 +242,7 @@ void pl_hitreact_update(char *o)
         pl_hitreact_finish(o);
         return;
     case 3:
-        FUN_0c091eee(o);
+        pl_hitreact_run_reaction(o);
         return;
     case 4:
         pl_hitreact_phase4_update(o);
@@ -222,12 +250,12 @@ void pl_hitreact_update(char *o)
     }
 }
 
-int FUN_0c08ee66(int a4)
+int pl_hitreact_break_out(int a4)
 {
-    FUN_0c08e382(a4);
+    pl_clear_status_timer(a4);
     if (((((struct o24_float *)(a4))->v)) > (((((struct o2D4_float *)(a4))->v)) + 100.0f)) {
-        fx_spawn_044094((a4 + 0x20));
-        FUN_0c0a3cd6((*(signed char *)((a4 + 0x3))));
+        fx_spawn_falling_sprite_kind84((a4 + 0x20));
+        snd_play_high_jump_se((*(signed char *)((a4 + 0x3))));
         return pl_change_state(a4, 0x18, 0x4);
     }
     (((struct o24_float *)(a4))->v) = (((((struct o2D4_float *)(a4))->v)) + -1.0f);
@@ -255,7 +283,8 @@ int pl_hitreact_00_update(int a4, int a5, int a6, int a7)
 {
     int t0;
 
-    if (((int)(*(signed char *)((a4 + 0xB))) > 0) && (t0 = *(signed char *)((a4 + 0x10B)), t0 != 0)) {
+    if (((int)(*(signed char *)((a4 + 0xB))) > 0) &&
+        (t0 = *(signed char *)((a4 + 0x10B)), t0 != 0)) {
         return 0x10B;
     }
     t0 = *(signed char *)((a4 + 0xB));
@@ -281,8 +310,9 @@ void pl_hitreact_01_phase0(char *o)
     float t;
 
     pl = PL(B(o, 3));
-    thunk_math_mat_get_translate(pl + 0x300 + (short)(B(pl, 0x71F1) * 3520) + 0x160, (float *)(o + 0x20));
-    FUN_0c08e5b4(o);
+    thunk_math_mat_get_translate(pl + 0x300 + (short)(B(pl, 0x71F1) * 3520) + 0x160,
+                                 (float *)(o + 0x20));
+    pl_hitreact_calc_launch_velocity(o);
     B(o, 0x71BC) = 2;
     H(o, 0xEC) = 0;
     H(o, 0xF0) = 3;
@@ -294,7 +324,9 @@ void pl_hitreact_01_phase0(char *o)
             switch ((*(unsigned char **)(o + 0xF8))[6]) {
             case 2:
                 switch (B(o, 0x7205)) {
-                case 0: case 2: case 3:
+                case 0:
+                case 2:
+                case 3:
                     H(o, 0xF2) = 128;
                     B(o, 0x7205) = 1;
                     break;
@@ -306,14 +338,16 @@ void pl_hitreact_01_phase0(char *o)
                 break;
             case 3:
                 H(o, 0xF2) = 112;
-                fx_spawn_04b054(B(o, 3));
+                fx_spawn_hitreact_flash(B(o, 3));
                 break;
             case 4:
                 H(o, 0xF2) = 112;
                 break;
             default:
                 switch (B(o, 0x7205)) {
-                case 0: case 2: case 3:
+                case 0:
+                case 2:
+                case 3:
                     H(o, 0xF2) = 96;
                     break;
                 case 1:
@@ -338,7 +372,7 @@ void pl_hitreact_01_phase0(char *o)
                 break;
             case 3:
                 H(o, 0xF2) = 112;
-                fx_spawn_04b054(B(o, 3));
+                fx_spawn_hitreact_flash(B(o, 3));
                 break;
             case 4:
                 H(o, 0xF2) = 112;
@@ -370,7 +404,7 @@ int pl_hitreact_01_phase2(int a4)
 
     t0 = pl_step_motion(a4);
     if ((signed char)t0 != 0) {
-        FUN_0c08e382(a4);
+        pl_clear_status_timer(a4);
         return pl_change_state(a4, 0xF, ((((*(signed char *)((a4 + 0x7205))) == 1)) ? 1 : 0));
     }
     return (signed char)t0;

@@ -86,11 +86,11 @@ int kmiBGPlanePutColor(int, int, int);
 int kmiBGPlanePutWord(int, int, int);
 int kmiBGPlaneSetPCW(int, int, int);
 int thunk_math_mat_get_translate(int, int);
-int fx_tick_03ef18(int a4);
+int fx_tick_valgas_impact_ring(int a4);
 int kmiProcessVertex_06(int a4);
 int pl_ryoma_mode01_03_update_v1(int a4);
 int pl_gunrock_mode01_03_update_v1(int a4);
-int FUN_0c0f8920(int a4, int a5, float f4);
+int kmSetVertexRenderState(int a4, int a5, float f4);
 
 int kmiProcessVertex_06(int a4)
 {
@@ -150,7 +150,7 @@ int kmiProcessVertex_06(int a4)
     return 0x0;
 }
 
-int FUN_0c0f8920(int a4, int a5, float f4)
+int kmSetVertexRenderState(int a4, int a5, float f4)
 {
     int t19;
     register int t25;

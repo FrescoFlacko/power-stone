@@ -86,27 +86,27 @@ struct oF8_int { char p[0xF8]; int v; };
 struct oF8_uint { char p[0xF8]; unsigned int v; };
 int ADXERR_CallErrFunc(int, ...);
 int ADXPD_GetStat(int);
-int FUN_0c01eb32(int);
+int vmu_menu_run_save(int);
 int vmu_menu_save_flow_dispatch(int);
-int FUN_0c01f48c(int, int);
+int vmu_menu_select_port(int, int);
 int vmu_menu_spawn_message(int);
 int vmu_menu_spawn_choice_cursor(int);
-int FUN_0c01f874(int);
+int vmu_menu_spawn_slot_grid(int);
 int vmu_menu_scan_port_masks(void);
 int vmu_menu_update_objs(int, int, int, int);
 int vmu_menu_pad_pressed(int);
-int FUN_0c01fe52(int);
-int FUN_0c01ff6c(int);
-extern int FUN_0c02c9f6();
+int vmu_menu_move_slot_cursor(int);
+int vmu_menu_poll_yes_no_delayed(int);
+extern int title_screen_update_skip_intro();
 int ui_fade_reset(void);
-int fx_spawn_0454b4(int, int);
+int fx_spawn_item_grow_shrink(int, int);
 int game_reset_objects(void);
 int obj_create(int, int, int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int);
-int FUN_0c05f2d4(int, int);
+int fxslot_setup_scene_lights(int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c08d662(int);
+int pl_calc_move_heading(int);
 int hit_probe_step_by_velocity(int, int, float);
 int pl_apply_acceleration(int);
 int pl_stick_dir_angle(int);
@@ -126,21 +126,21 @@ int snd_driver_memmove_busy(void);
 int snd_bank_check_slot(int, int, int, int);
 int snd_bank_place(int, int, int, int);
 int snd_send_command(int);
-int FUN_0c0e60ce(int, int);
-int FUN_0c0e6834(int, int, int);
+int snd_stream_get_header(int, int);
+int snd_stream_header_get_param(int, int, int);
 int _quick_odd_mvn(int, int, int, int);
-int FUN_0c0ed9d4(int, int, int);
-int FUN_0c0fddbe(int, int, int);
-int FUN_0c10121c(int, int, int);
+int syBtFlWrite(int, int, int);
+int kmiMemCopy4(int, int, int);
+int vmsfs_read_retry(int, int, int);
 int vmsfs_c_progress(int, int, int, int);
 int vmsfs_unmount(int);
-int FUN_0c103874(int, int);
-int FUN_0c104742(int);
-int FUN_0c104962(int, int, int);
+int vmsfs_drop_file(int, int);
+int vmsfs_flush_dir(int);
+int vmsfs_find_file(int, int, int);
 int write_fat(int);
 int check_isopen(void);
-int FUN_0c10b7b0(int, int, int, int, int);
-int FUN_0c10bbb4(int);
+int kmiDMAtoTARequest(int, int, int, int, int);
+int kmiWaitForFinishDMA(int);
 int kmiPurgeMemory(int, int);
 int vmsio_block_write(int, int, int);
 int vmsio_isready(int);
@@ -152,38 +152,38 @@ int buIsFormat(int);
 int memset(int, int, int);
 int thunk_math_mat_get_translate(int, int);
 int vmsfs_fread1(int a4, int a5);
-int fx_spawn_036fe4(int a4, int a5);
-int fx_spawn_03cf50(int a4, int a5);
+int fx_spawn_wangtang_moving_flash(int a4, int a5);
+int fx_spawn_rouge_shot_afterglow(int a4, int a5);
 float pl_launch_jump(int a4);
-int FUN_0c0a2cc4(int a4);
-int FUN_0c1012f4(int a4, int a5, int a6);
+int pl_run_attack_steer(int a4);
+int vmsfs_write_retry(int a4, int a5, int a6);
 int opt_page2_spawn_bg_scroll(int a4);
-int fx_spawn_03dca8(int a4);
-int fx_spawn_03ef18(int a4, int a5);
+int fx_spawn_valgas_muzzle_flash(int a4);
+int fx_spawn_valgas_impact_ring(int a4, int a5);
 int vmsfs_fgetinfo(int a4, int a5, int a6);
-int obj_spawn_0367e4(int a4, int a5);
-int FUN_0c1137d4(int a4);
-int FUN_0c02c2d0(int a4);
-int fx_spawn_048aa0(int a4);
-int FUN_0c08c114(int a4, int a5, int a6, int a7);
+int obj_spawn_wangtang_shot_impact(int a4, int a5);
+int fm_mng_rewrite_partition(int a4);
+int title_spawn_logo(int a4);
+int fx_spawn_joint_marker(int a4);
+int pl_boss_state22_run(int a4, int a5, int a6, int a7);
 int savedata_reset_default(void);
 int snd_bank_load(int a4, int a5, int a6, int a7);
-int FUN_0c0f4328(int a4, int a5, int a6, int a7, int a8, int a9);
+int pdVibSetUnitInfo(int a4, int a5, int a6, int a7, int a8, int a9);
 int kmiCopyToFrameBuffer(int a4, int a5, int a6);
 int ADXB_ExecOneSpsd(int a4, int a5, int a6, int a7);
 int ending_spawn_obj_t03(int a4);
-int FUN_0c02002a(int a4, int a5, int a6, int a7);
+int vmu_menu_step_save_slot_select(int a4, int a5, int a6, int a7);
 int ui_project_fighter_to_screen(int a4, int a5);
-int fx_spawn_0498c4(int a4);
+int fx_spawn_projectile_glitter_row(int a4);
 int obj_force_owner_state27(int a4, int a5);
 int nlRotateAxeSC(int a4, float f4, float f5);
 int vmsfs_fdelete(int a4, int a5);
-int FUN_0c113fd2(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
-int fx_spawn_0396bc(int a4, int a5);
-int FUN_0c0ca050(int a4, int a5, int a6, float f4);
-int FUN_0c01e7ac(int a4, int a5, int a6, int a7);
-int FUN_0c05d0d8(int a4, int a5, int a6, int a7);
-int FUN_0c0d7758(float f4);
+int ADX_DecodeInfoSpsd(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int fx_spawn_ayame_throw3_flash(int a4, int a5);
+int fx_boss_beam_move_pulse(int a4, int a5, int a6, float f4);
+int vmu_menu_autosave_prompt_main(int a4, int a5, int a6, int a7);
+int obj_power_stone_vanish(int a4, int a5, int a6, int a7);
+int menu_title_open_update(float f4);
 
 int vmsfs_fread1(int a4, int a5)
 {
@@ -219,7 +219,7 @@ int vmsfs_fread1(int a4, int a5)
                         if ((*(int *)((a4 + 0x34))) != 0) {
                             t6 = 0xFFFFFF41;
                             if ((((((struct o40_int *)(a4))->v)) != 0xFFFC) && (t0 = (((struct o40_int *)(a4))->v), t0 != 0xFFFF)) {
-                                t6 = (FUN_0c10121c(t4, ((((struct o40_int *)(a4))->v)), a5));
+                                t6 = (vmsfs_read_retry(t4, ((((struct o40_int *)(a4))->v)), a5));
                             }
                         }
                         t2 = t6;
@@ -232,7 +232,7 @@ int vmsfs_fread1(int a4, int a5)
     return t1;
 }
 
-int FUN_0c1012f4(int a4, int a5, int a6)
+int vmsfs_write_retry(int a4, int a5, int a6)
 {
     int t0;
     register int t1;
@@ -304,7 +304,7 @@ int vmsfs_fgetinfo(int a4, int a5, int a6)
                 t44 = 0xFFFFFF03;
                 if ((int)t6 < 0) {
                 } else {
-                    t8 = FUN_0c104962(a4, (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC));
+                    t8 = vmsfs_find_file(a4, (*(int *)(((int)stk + 4))), (((int)stk + 0) + 0xC));
                     t44 = 0xFFFFFF05;
                     if ((int)t8 < 0) {
                     } else {
@@ -320,7 +320,7 @@ int vmsfs_fgetinfo(int a4, int a5, int a6)
     return t44;
 }
 
-int FUN_0c1137d4(int a4)
+int fm_mng_rewrite_partition(int a4)
 {
     int stk[1];
 
@@ -342,7 +342,7 @@ int FUN_0c1137d4(int a4)
     v0_1 = ((*(int *)((v0_6 + 0x4))));
     if (((*(short *)((v0_6 + 0x2))) != 0)) goto L_C11387A;
     v0_3 = *(int *)((v0_0 + 0xC));
-    v0_4 = FUN_0c0ed9d4(v0_1, v0_3, 0x40);
+    v0_4 = syBtFlWrite(v0_1, v0_3, 0x40);
     v0_2 = (0xC0ED9D4);
     v0_2 = (v0_1);
     v0_3 = ((v0_3 + 0x40));
@@ -358,7 +358,7 @@ int FUN_0c1137d4(int a4)
     if (((unsigned short)(*(short *)((v0_3 + 0x0))) == 0xFFFF)) goto L_C113836;
     v0_6 = (fmMngChkEmptyData(v0_0, v0_3)) != 0;
     if (v0_6) goto L_C113836;
-    v0_7 = FUN_0c0ed9d4(v0_2, v0_3, 0x40);
+    v0_7 = syBtFlWrite(v0_2, v0_3, 0x40);
     v0_6 = (v0_7);
     if ((v0_7 != 64)) goto L_C113870;
     v0_4 = ((v0_4 + 0x1));
@@ -371,7 +371,7 @@ int FUN_0c1137d4(int a4)
     L_C11383E:;
     *(unsigned int *)(((int)stk + 0)) = (((((*(int *)((v0_0 + 0x14))) + 0x1) << 2) << 2) << 2);
     fmMngNum2Bit(v0_4, v0_3, (*(int *)((v0_0 + 0x18))));
-    v0_1 = (FUN_0c0ed9d4(((*(int *)(((int)stk + 0))) + v0_1), v0_3, ((((*(int *)((v0_0 + 0x18))) << 2) << 2) << 2))) == ((((*(int *)((v0_0 + 0x18))) << 2) << 2) << 2);
+    v0_1 = (syBtFlWrite(((*(int *)(((int)stk + 0))) + v0_1), v0_3, ((((*(int *)((v0_0 + 0x18))) << 2) << 2) << 2))) == ((((*(int *)((v0_0 + 0x18))) << 2) << 2) << 2);
     if (!(v0_1)) goto L_C113870;
     *(unsigned int *)((v0_0 + 0x10)) = v0_4;
     v0_0 = (0x0);
@@ -459,7 +459,7 @@ int snd_bank_load(int a4, int a5, int a6, int a7)
     return t33;
 }
 
-int FUN_0c0f4328(int a4, int a5, int a6, int a7, int a8, int a9)
+int pdVibSetUnitInfo(int a4, int a5, int a6, int a7, int a8, int a9)
 {
     register int t0;
     register int t2;
@@ -534,7 +534,7 @@ int kmiCopyToFrameBuffer(int a4, int a5, int a6)
         if ((0xFFFFFFE0 & a6) != 0) {
             for (;;) {
                 *(int *)((int)stk + 0) = ((int)stk + 4);
-                t2 = FUN_0c10b7b0((0x11000000 + a4), a5, (0xFFFFFFE0 & a6), 0x18, ((int)stk + 4));
+                t2 = kmiDMAtoTARequest((0x11000000 + a4), a5, (0xFFFFFFE0 & a6), 0x18, ((int)stk + 4));
                 if (t2 != 0x100) {
                     break;
                 }
@@ -544,13 +544,13 @@ int kmiCopyToFrameBuffer(int a4, int a5, int a6)
             (((struct o0_uint *)0xC8173E4)->v) = 0x0;
         }
         if ((a6 & 0x1F) != 0) {
-            FUN_0c0fddbe((0xA4000000 + (a4 + (0xFFFFFFE0 & a6))), (a5 + (0xFFFFFFE0 & a6)), (a6 & 0x1F));
+            kmiMemCopy4((0xA4000000 + (a4 + (0xFFFFFFE0 & a6))), (a5 + (0xFFFFFFE0 & a6)), (a6 & 0x1F));
         }
         if (((((struct o4_int *)0xC8173E4)->v)) == 1) {
-            FUN_0c10bbb4(((((struct o0_int *)0xC8173E4)->v)));
+            kmiWaitForFinishDMA(((((struct o0_int *)0xC8173E4)->v)));
         }
     } else {
-        FUN_0c0fddbe((0xA4000000 + a4), a5, a6);
+        kmiMemCopy4((0xA4000000 + a4), a5, a6);
     }
     return 0x1;
 }
@@ -698,9 +698,9 @@ int vmsfs_fdelete(int a4, int a5)
             if ((int)t0 < 0) {
                 return 0xFFFFFF0B;
             }
-            t0 = FUN_0c103874(a4, a5);
+            t0 = vmsfs_drop_file(a4, a5);
             if ((int)t0 >= 0) {
-                t1 = FUN_0c104742(a4);
+                t1 = vmsfs_flush_dir(a4);
                 if ((int)t1 < 0) {
                     return t1;
                 }
@@ -713,7 +713,7 @@ int vmsfs_fdelete(int a4, int a5)
     return 0xFFFFFF01;
 }
 
-int FUN_0c113fd2(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
+int ADX_DecodeInfoSpsd(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
 {
     int stk[3];
     register int t0;
@@ -722,32 +722,32 @@ int FUN_0c113fd2(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a1
 
     *(unsigned int *)(((int)stk + 4)) = a6;
     *(unsigned int *)(((int)stk + 8)) = a7;
-    t0 = FUN_0c0e60ce(a4, ((int)stk + 0));
+    t0 = snd_stream_get_header(a4, ((int)stk + 0));
     *(unsigned short *)(((*(int *)(((int)stk + 4))) + 0x0)) = (*(int *)(((int)stk + 0)));
-    *(unsigned char *)((a10 + 0x0)) = (FUN_0c0e6834(t0, 0x4, 0x0));
-    *(unsigned int *)((a11 + 0x0)) = (FUN_0c0e6834(t0, 0x0, 0x0));
-    *(unsigned char *)((a8 + 0x0)) = (FUN_0c0e6834(t0, 0x1, 0x0));
+    *(unsigned char *)((a10 + 0x0)) = (snd_stream_header_get_param(t0, 0x4, 0x0));
+    *(unsigned int *)((a11 + 0x0)) = (snd_stream_header_get_param(t0, 0x0, 0x0));
+    *(unsigned char *)((a8 + 0x0)) = (snd_stream_header_get_param(t0, 0x1, 0x0));
     t6 = *(signed char *)((a8 + 0x0));
     switch (t6) {
     case 4:
         *(unsigned char *)((a9 + 0x0)) = (*(signed char *)((a10 + 0x0)));
         *(unsigned int *)((a13 + 0x0)) = 0x2;
-        *(unsigned int *)((a12 + 0x0)) = (FUN_0c0e6834(t0, 0x2, 0x0));
+        *(unsigned int *)((a12 + 0x0)) = (snd_stream_header_get_param(t0, 0x2, 0x0));
         break;
     case 8:
         *(unsigned char *)((a9 + 0x0)) = (*(signed char *)((a10 + 0x0)));
         *(unsigned int *)((a13 + 0x0)) = 0x1;
-        *(unsigned int *)((a12 + 0x0)) = (FUN_0c0e6834(t0, 0x2, 0x0));
+        *(unsigned int *)((a12 + 0x0)) = (snd_stream_header_get_param(t0, 0x2, 0x0));
         break;
     case 16:
         *(unsigned char *)((a9 + 0x0)) = ((*(signed char *)((a10 + 0x0))) << 1);
         *(unsigned int *)((a13 + 0x0)) = 0x1;
-        *(unsigned int *)((a12 + 0x0)) = (FUN_0c0e6834(t0, 0x2, 0x0));
+        *(unsigned int *)((a12 + 0x0)) = (snd_stream_header_get_param(t0, 0x2, 0x0));
         break;
     }
     *(unsigned char *)((a9 + 0x0)) = 0x2;
     *(unsigned int *)((a13 + 0x0)) = 0x1;
-    t23 = FUN_0c0e6834(t0, 0x3, 0x0);
+    t23 = snd_stream_header_get_param(t0, 0x3, 0x0);
     *(unsigned int *)((a12 + 0x0)) = (((int)((unsigned int)((int)((unsigned int)t23 + (unsigned int)0x0)) + ((((int)0x0 > (int)t23)) ? 1u : 0u))) >> 1);
     *(unsigned char *)(((*(int *)(((int)stk + 8))) + 0x0)) = 0xFFFFFFFF;
     return 0x0;

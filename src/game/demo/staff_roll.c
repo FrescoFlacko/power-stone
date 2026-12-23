@@ -1,25 +1,29 @@
 /* @unit 0c017240-0c0172e0 */
-struct S { char pad[8]; char st; char pad2[27]; float a; char pad3[52]; float b; };
-extern void obj_destroy(struct S *p);
-void ending_fade_obj_update(struct S *p)
+#include "game/globals.h"
+#include "game/protos.h"
+
+void ending_fade_obj_update(GameObject *p)
 {
-    switch (p->st) {
+    switch (p->state) {
     case 0:
-        p->b = 0.0f;
-        p->st++;
+        p->alpha = 0.0f;
+        p->state++;
     case 1:
-        p->a += 0.015f;
-        p->b += 0.02f;
-        if (p->b > 1.0f) p->st++;
+        p->pos.y += 0.015f;
+        p->alpha += 0.02f;
+        if (p->alpha > 1.0f)
+            p->state++;
         break;
     case 2:
-        p->a += 0.01f;
-        if (p->a > 1.25f) p->st++;
+        p->pos.y += 0.01f;
+        if (p->pos.y > 1.25f)
+            p->state++;
         break;
     case 3:
-        p->a += 0.015f;
-        p->b -= 0.02f;
-        if (p->b < 0.0f) p->st++;
+        p->pos.y += 0.015f;
+        p->alpha -= 0.02f;
+        if (p->alpha < 0.0f)
+            p->state++;
         break;
     default:
         obj_destroy(p);

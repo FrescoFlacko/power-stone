@@ -98,12 +98,12 @@ int ADXSJD_GetLpStartPos(int);
 int ADXSJD_SetDecPos(int, int);
 int ADXSJD_SetTrapNumSmpl(int, int);
 int opt_page_leave_reset(void);
-float FUN_0c02649a(int, int);
-int FUN_0c0555dc(void);
+float hit_get_body_top_or_bottom(int, int);
+int game_should_end_effects(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 extern int obj_destroy();
-int FUN_0c05f2d4(int, int);
+int fxslot_setup_scene_lights(int, int);
 int math_vec3_add(int, int, int);
 int obj_part_set_model(int, int, int);
 int mdl_vtx_iter_begin(int, int);
@@ -134,28 +134,28 @@ int gfx_set_background_color(int, int, int);
 float math_sin_angle16(int);
 int nlSelectMatrixStack(int);
 int nlPushMatrix(int);
-float FUN_0c0e2220(int, int);
+float math_vec3_dot(int, int);
 int _divls(void);
 int _modls(void);
 extern int _quick_odd_mvn();
 int vib_port_has_vibration(int);
-int FUN_0c0f414e(int, int, int, int);
-int FUN_0c101148(int, int);
-int FUN_0c1062f6(int, int);
-int FUN_0c106302(int, int);
-int FUN_0c107fce(int, int);
-int FUN_0c108000(int, int);
-int FUN_0c108010(int, int);
-int FUN_0c108094(int, int, int, int);
-int FUN_0c1080f0(int, int, int);
-int FUN_0c108304(int, int, int);
-int FUN_0c114cba(int, int, int);
-int FUN_0c114dde(int, int);
-int FUN_0c114e00(int, int);
-int FUN_0c114e22(int, int);
-int FUN_0c114e3e(int, int, int);
-int FUN_0c114e5c(int, int, int);
-int FUN_0c114ea4(int, int, int);
+int pdVibSetStopTime(int, int, int, int);
+int vmsfs_mediainfo_retry(int, int);
+int ADXSJD_SetTrapCnt(int, int);
+int ADXSJD_SetTrapDtLen(int, int);
+int mwRnaSetBitPerSmpl(int, int);
+int mwRnaSetSfreq(int, int);
+int mwRnaSetOutVol(int, int);
+int mwRnaSetOutPan(int, int, int, int);
+int mwRnaSetFx(int, int, int);
+int mwRnaSetFilter(int, int, int);
+int mw_rna_snd_set_header(int, int, int);
+int mw_rna_snd_get_freq(int, int);
+int mw_rna_snd_get_bits(int, int);
+int mw_rna_snd_get_volume(int, int);
+int mw_rna_snd_get_pan(int, int, int);
+int mw_rna_snd_get_fx(int, int, int);
+int mw_rna_snd_get_filter(int, int, int);
 int buIsFormat(int);
 int check_cache(int);
 int check_caps(int);
@@ -174,31 +174,31 @@ int vmsio_ismount(int);
 int vmsio_isready(int);
 int pl_try_grab_target_object(int a4);
 int ui_project_world_to_screen(int a4, int a5, int a6, float f4);
-int fx_spawn_03c02c(int a4);
+int fx_spawn_rouge_flame_pair(int a4);
 int pl_find_move_input_any(int a4, int a5, int a6, int a7);
 int stage_gimmick_41_spawn_b(int a4, int a5);
-int FUN_0c0d724a(int a4, float f4);
-int FUN_0c102862(int a4);
+int menu_option_open_page(int a4, float f4);
+int vmsfs_sysdiskfree(int a4);
 int vmsfs_mount(int a4, int a5, int a6);
-int FUN_0c02b884(int a4);
+int title_wave_overlay_model(int a4);
 int fx_spawn_28(int a4, int a5);
-int FUN_0c0cbd88(int a4);
-int FUN_0c0cf240(int a4, int a5, int a6);
-int FUN_0c0e1700(int a4);
-int FUN_0c0fc746(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
-int FUN_0c106994(int a4, int a5, int a6, int a7);
-int FUN_0c1144b8(int a4);
-int fx_spawn_0380d4(int a4);
+int fx_update_boss_slant_beam_ground(int a4);
+int testmode_draw_select_menu(int a4, int a5, int a6);
+int nl_matrix_project_onto_plane(int a4);
+int kmLoadRectangleTexturePart(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
+int adxt_trap_entry(int a4, int a5, int a6, int a7);
+int ADXB_EvokeDecode(int a4);
+int fx_spawn_jack_blade_spin_flash(int a4);
 int pl_special_b_update(int a4);
-int FUN_0c06f600(int a4);
+int pl_wangtang_rapid_kick_lift(int a4);
 int pl_vib_start_custom(int a4, int a5, int a6, int a7);
 int stage_gimmick_36_spawn(int a4);
 int fx_update_10(int a4, int a5, int a6, int a7);
-int FUN_0c0cb50c(int a4, int a5);
+int fx_spawn_boss_shockwave(int a4, int a5);
 int game_play_state_06(int a4, int a5, int a6, int a7);
-int FUN_0c108372(int a4, int a5, int a6, int a7);
+int mwRnaSetStmHdInfo(int a4, int a5, int a6, int a7);
 
-int FUN_0c102862(int a4)
+int vmsfs_sysdiskfree(int a4)
 {
     int t0;
     register int t1;
@@ -269,7 +269,7 @@ int vmsfs_mount(int a4, int a5, int a6)
         t1 = *(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x34));
         *(unsigned int *)((((a4 * 0x148) + 0xC80DBC8) + 0x30)) = (t0 + 0x1);
         vmsfs_c_progress(a4, (*(int *)(((((((a4 << 2) << 2) << 2) << 1) + 0xC8057B0) + 0x8))), ((t0 + 0x1) - 1), t1);
-        t0 = FUN_0c101148(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
+        t0 = vmsfs_mediainfo_retry(a4, (*(int *)((((a4 * 0x148) + 0xC80DBC8) + 0x1C))));
         if ((int)t0 < 0) {
             *(unsigned char *)((((a4 * 0x148) + 0xC80DBC8) + 0x9)) = 0x0;
             *(unsigned char *)((((a4 * 0x148) + 0xC80DBC8) + 0x8)) = 0x0;
@@ -291,7 +291,7 @@ int vmsfs_mount(int a4, int a5, int a6)
     return 0xFFFFFF01;
 }
 
-int FUN_0c0e1700(int a4)
+int nl_matrix_project_onto_plane(int a4)
 {
     int stk[16];
     register float u0;
@@ -323,7 +323,7 @@ int FUN_0c0e1700(int a4)
     u11 = (((struct o10_float *)(a4))->v);
     (((struct o24_float *)(((int)stk + 0)))->v) = (-(u11 * u10));
     (((struct o18_float *)(((int)stk + 0)))->v) = (-(u11 * u10));
-    t12 = FUN_0c0e2220(a4, (a4 + 0xC));
+    t12 = math_vec3_dot(a4, (a4 + 0xC));
     *(float *)(((int)stk + 48)) = (t12 * ((((struct oC_float *)(a4))->v)));
     *(float *)(((int)stk + 52)) = (t12 * ((((struct o10_float *)(a4))->v)));
     *(float *)(((int)stk + 56)) = (t12 * ((((struct o14_float *)(a4))->v)));
@@ -334,7 +334,7 @@ int FUN_0c0e1700(int a4)
     return (nlMultiMatrix(((int)stk + 0)));
 }
 
-int FUN_0c0fc746(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12)
+int kmLoadRectangleTexturePart(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12)
 {
     int t0;
     register int t28;
@@ -375,7 +375,7 @@ int FUN_0c0fc746(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a1
     return t28;
 }
 
-int FUN_0c106994(int a4, int a5, int a6, int a7)
+int adxt_trap_entry(int a4, int a5, int a6, int a7)
 {
     int stk[10];
     register int t0;
@@ -400,9 +400,9 @@ int FUN_0c106994(int a4, int a5, int a6, int a7)
         ADXERR_CallErrFunc(0xC15B1F8);
     }
     t19 = ((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)(((*(int *)((t1 + 0x0))) + 0x20)))))(t1, 0x0, (((int)stk + 4) + 0x4), a7, *(int *)((int)stk + 4), *(int *)((int)stk + 4 + 4), *(int *)((int)stk + 4 + 8), *(int *)((int)stk + 4 + 12), *(int *)((int)stk + 4 + 16), *(int *)((int)stk + 4 + 20), *(int *)((int)stk + 4 + 24));
-    FUN_0c1062f6(t0, 0x0);
+    ADXSJD_SetTrapCnt(t0, 0x0);
     ADXSJD_SetTrapNumSmpl(t0, ((*(int *)(((int)stk + 4))) - t2));
-    FUN_0c106302(t0, t3);
+    ADXSJD_SetTrapDtLen(t0, t3);
     ADXSJD_SetDecPos(t0, t2);
     if ((*(signed char *)((a4 + 0x2))) == 2) {
         t28 = ((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)(((*(int *)((t1 + 0x0))) + 0x14)))))(t1, a5, a6, a7, *(int *)((int)stk + 4), *(int *)((int)stk + 4 + 4), *(int *)((int)stk + 4 + 8), *(int *)((int)stk + 4 + 12), *(int *)((int)stk + 4 + 16), *(int *)((int)stk + 4 + 20), *(int *)((int)stk + 4 + 24));
@@ -413,7 +413,7 @@ int FUN_0c106994(int a4, int a5, int a6, int a7)
     return 0x4C;
 }
 
-int FUN_0c1144b8(int a4)
+int ADXB_EvokeDecode(int a4)
 {
     int t0;
     register int t1;
@@ -462,7 +462,7 @@ int FUN_0c1144b8(int a4)
     return ADXB_EvokeExpandMono(a4, t2);
 }
 
-int FUN_0c108372(int a4, int a5, int a6, int a7)
+int mwRnaSetStmHdInfo(int a4, int a5, int a6, int a7)
 {
     int stk[11];
     register int t5;
@@ -471,25 +471,25 @@ int FUN_0c108372(int a4, int a5, int a6, int a7)
     if (a4 == 0) {
         return (mwRnaErrCallFunc(0xC15B31C, a5, a6, a7));
     }
-    FUN_0c114cba(((((struct o40_int *)(a4))->v)), a5, a6);
+    mw_rna_snd_set_header(((((struct o40_int *)(a4))->v)), a5, a6);
     t5 = *(int *)(((int)stk + 0));
-    t36 = (FUN_0c114e00(((((struct o40_int *)(a4))->v)), ((int)stk + 0)));
+    t36 = (mw_rna_snd_get_bits(((((struct o40_int *)(a4))->v)), ((int)stk + 0)));
     if (t5 != 0) {
-        FUN_0c114dde(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x18));
-        FUN_0c114e22(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x14));
+        mw_rna_snd_get_freq(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x18));
+        mw_rna_snd_get_volume(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x14));
         *(unsigned int *)(((int)stk + 32)) = (((int)stk + 0) + 0x24);
-        FUN_0c114e3e(((((struct o40_int *)(a4))->v)), 0x0, (((int)stk + 0) + 0x24));
+        mw_rna_snd_get_pan(((((struct o40_int *)(a4))->v)), 0x0, (((int)stk + 0) + 0x24));
         *(unsigned int *)(((int)stk + 28)) = (((int)stk + 0) + 0x28);
-        FUN_0c114e3e(((((struct o40_int *)(a4))->v)), 0x1, (((int)stk + 0) + 0x28));
-        FUN_0c114e5c(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0xC), (((int)stk + 0) + 0x10));
-        FUN_0c114ea4(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x4), (((int)stk + 0) + 0x8));
-        FUN_0c107fce(a4, (*(int *)(((int)stk + 0))));
-        FUN_0c108000(a4, (*(int *)(((int)stk + 24))));
-        FUN_0c108010(a4, (*(int *)(((int)stk + 20))));
-        FUN_0c108094(a4, 0x0, (*(int *)(((*(int *)(((int)stk + 32))) + 0x0))), 0x0);
-        FUN_0c108094(a4, 0x1, (*(int *)(((*(int *)(((int)stk + 28))) + 0x0))), 0x0);
-        FUN_0c1080f0(a4, (*(int *)(((int)stk + 12))), (*(int *)(((int)stk + 16))));
-        t36 = (FUN_0c108304(a4, (*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 8)))));
+        mw_rna_snd_get_pan(((((struct o40_int *)(a4))->v)), 0x1, (((int)stk + 0) + 0x28));
+        mw_rna_snd_get_fx(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0xC), (((int)stk + 0) + 0x10));
+        mw_rna_snd_get_filter(((((struct o40_int *)(a4))->v)), (((int)stk + 0) + 0x4), (((int)stk + 0) + 0x8));
+        mwRnaSetBitPerSmpl(a4, (*(int *)(((int)stk + 0))));
+        mwRnaSetSfreq(a4, (*(int *)(((int)stk + 24))));
+        mwRnaSetOutVol(a4, (*(int *)(((int)stk + 20))));
+        mwRnaSetOutPan(a4, 0x0, (*(int *)(((*(int *)(((int)stk + 32))) + 0x0))), 0x0);
+        mwRnaSetOutPan(a4, 0x1, (*(int *)(((*(int *)(((int)stk + 28))) + 0x0))), 0x0);
+        mwRnaSetFx(a4, (*(int *)(((int)stk + 12))), (*(int *)(((int)stk + 16))));
+        t36 = (mwRnaSetFilter(a4, (*(int *)(((int)stk + 4))), (*(int *)(((int)stk + 8)))));
     }
     return t36;
 }

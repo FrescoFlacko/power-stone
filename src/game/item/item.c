@@ -1,7 +1,10 @@
 /* item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item (0c05a6e8-0c05a80c) */
 
-struct o90_int { char p[0x90]; int v; };
-int FUN_0c0ccf38(int, int, int);
+struct o90_int {
+    char p[0x90];
+    int v;
+};
+int pl_get_part_by_type(int, int, int);
 int nlStoreMatrix(int);
 int nlLoadMatrix(int);
 int nlSelectMatrixStack(int);
@@ -9,7 +12,7 @@ extern int _quick_odd_mvn();
 int nlCalcPoint(int, int);
 int nlInvertMatrix(int);
 
-int FUN_0c05a6e8(int a4)
+int pl_weld_model_seams(int a4)
 {
     int stk[22];
     register int t3;
@@ -40,7 +43,9 @@ int FUN_0c05a6e8(int a4)
     register int t44;
 
     t3 = *(signed char *)((a4 + 0x1));
-    t18 = *(int *)(((((*(signed char *)(((0x71F1 + a4) + 0x0))) << 2) + (0xC32E2C0 + (((*(signed char *)((a4 + 0x4))) << 2) << 1))) + 0x0));
+    t18 = *(int *)(((((*(signed char *)(((0x71F1 + a4) + 0x0))) << 2) +
+                     (0xC32E2C0 + (((*(signed char *)((a4 + 0x4))) << 2) << 1))) +
+                    0x0));
     t73 = t3;
     if (t3 != 0) {
         t6 = *(signed char *)((a4 + 0x8));
@@ -57,9 +62,9 @@ int FUN_0c05a6e8(int a4)
                 }
                 t12 = a4;
                 t23 = *(int *)((t18 + 0xC));
-                t17 = (FUN_0c0ccf38(t12, (*(int *)((t18 + 0x0))), (*(int *)((t18 + 0x4)))));
+                t17 = (pl_get_part_by_type(t12, (*(int *)((t18 + 0x0))), (*(int *)((t18 + 0x4)))));
                 t12 = a4;
-                t15 = (FUN_0c0ccf38(t12, t23, (*(int *)((t18 + 0x10)))));
+                t15 = (pl_get_part_by_type(t12, t23, (*(int *)((t18 + 0x10)))));
                 t10 = (*(signed char *)((t17 + 0x40)));
                 t58 = t15;
                 if ((t10 != 0) && (t27 = *(signed char *)((t15 + 0x40)), t9 = t27, t9 != 0)) {
@@ -93,7 +98,12 @@ int FUN_0c05a6e8(int a4)
                     t9 = (t9 << 2);
                     t9 = (t9 + t10);
                     t10 = 0xC0E6FE8;
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t8) = *(struct mv3 *)(t9); }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)(t8) = *(struct mv3 *)(t9);
+                    }
                     t15 = 0xC0E0910;
                     t12 = ((int)stk + 0);
                     t12 = (t12 + 0xC);
@@ -109,7 +119,12 @@ int FUN_0c05a6e8(int a4)
                     t10 = ((((struct o90_int *)(t17))->v));
                     t8 = (t8 << 2);
                     t8 = (t8 + t10);
-                    { struct mv3 { int w[3]; }; *(struct mv3 *)(t8) = *(struct mv3 *)(t9); }
+                    {
+                        struct mv3 {
+                            int w[3];
+                        };
+                        *(struct mv3 *)(t8) = *(struct mv3 *)(t9);
+                    }
                     t12 = 0x1;
                     t10 = (*(int *)((t18 + 0x8)));
                     t54 = (((struct o90_int *)(t17))->v);

@@ -971,6 +971,12 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 28 new instructions from 0C0A5148",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [
@@ -1945,6 +1951,15 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 4 new instructions from 0C0A5182",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F2EE7": "01"
+   }
   }
  ]
 }

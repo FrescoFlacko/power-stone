@@ -2,25 +2,64 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o2E4_int { char p[0x2E4]; int v; };
-struct o2E8_int { char p[0x2E8]; int v; };
-struct o2EC_int { char p[0x2EC]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o2E4_int {
+    char p[0x2E4];
+    int v;
+};
+struct o2E8_int {
+    char p[0x2E8];
+    int v;
+};
+struct o2EC_int {
+    char p[0x2EC];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 int _quick_odd_mvn(void);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
 int obj_destroy(int, int, int, int);
 
-int fx_spawn_04aa24(int a4, int a5)
+int fx_spawn_hit_freeze_sprites(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -43,7 +82,12 @@ int fx_spawn_04aa24(int a4, int a5)
         *(unsigned char *)((t1 + 0x5)) = 0x19;
         *(unsigned int *)((t1 + 0x10)) = 0xC04AB2C;
         (((struct o118_uint *)(t1))->v) = 0x0;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t1 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t1 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
         t2 = (((struct o2E0_int *)(t1))->v);
         obj_part_set_model(t2, 0xC4CFA68, 0x60);
         *(unsigned char *)((t2 + 0x0)) = 0x1;
@@ -79,7 +123,7 @@ int fx_spawn_04aa24(int a4, int a5)
     return t0;
 }
 
-int fx_tick_04aa24(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8)
+int fx_tick_hit_freeze_sprites(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8)
 {
     register int t0;
     register int t1;
@@ -281,7 +325,8 @@ int fx_tick_04aa24(int a4, int a5, int a6, int a7, float f4, float f5, float f6,
                 break;
             }
             t1 = (t1 + 0x1);
-            if ((int)t1 < (int)t0) continue;
+            if ((int)t1 < (int)t0)
+                continue;
             break;
         }
     }

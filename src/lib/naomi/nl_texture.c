@@ -7,15 +7,15 @@ int nl_texture_slot_load(int, int, int);
 int nl_texture_slot_alloc(void);
 int nl_mesh_set_texture(int, int);
 int nl_texture_slot_finish(int);
-int FUN_0c0ddee0(int);
-int FUN_0c0eacf0(void);
-int FUN_0c0eae20(int, int);
-int FUN_0c0eaef0(int, int);
-int FUN_0c0eb0c0(int, int, int);
+int nl_mesh_bind_default_texture(int);
+int nl_model_bind_step_noop_hook(void);
+int nl_palette_find_free_blocks(int, int);
+int nl_palette_mark_blocks_used(int, int);
+int nl_palette_store_entries(int, int, int);
 
 int nl_model_bind_step(int arg0, int arg1, int arg2, int arg3);
 
-void FUN_0c0dd310(void)
+void nl_texture_state_reset(void)
 {
     *(unsigned int *)0xC7FD490 = 0x0;
     *(unsigned int *)0xC7F87C0 = 0x0;
@@ -121,7 +121,7 @@ int nl_model_bind_step(int arg0, int arg1, int arg2, int arg3)
     L_C0DD4F2:;
     *(unsigned int *)((tmp_3 + 0xC)) = (((*(int *)((tmp_3 + 0xC))) & 0xF81FFFFF) | (tmp_4 << 21));
     L_C0DD534:;
-    FUN_0c0eacf0();
+    nl_model_bind_step_noop_hook();
     tmp_4 = (((struct at4c_int *)(tmp_3))->value);
     tmp_3 = *(int *)(((tmp_2 + tmp_4) + 0x0));
     tmp_2 = ((tmp_2 + tmp_4));
@@ -144,12 +144,12 @@ int nl_model_bind_step(int arg0, int arg1, int arg2, int arg3)
     *(unsigned short *)((tmp_5 + 0x6)) = tmp_7;
     tmp_4 = *(int *)((tmp_6 + 0x8));
     *(unsigned int *)(((int)stack_buf + 4)) = tmp_4;
-    tmp_7 = FUN_0c0eae20((*(short *)((tmp_6 + 0x2))), tmp_4);
+    tmp_7 = nl_palette_find_free_blocks((*(short *)((tmp_6 + 0x2))), tmp_4);
     tmp_4 = (tmp_7);
     if (((int)tmp_7 < 0)) goto L_C0DD4F0;
     *(unsigned short *)((tmp_5 + 0x0)) = tmp_4;
-    FUN_0c0eaef0(tmp_4, (*(int *)(((int)stack_buf + 4))));
-    FUN_0c0eb0c0(((tmp_4 << 2) << 2), (*(int *)((tmp_6 + 0x4))), (*(int *)(((int)stack_buf + 4))));
+    nl_palette_mark_blocks_used(tmp_4, (*(int *)(((int)stack_buf + 4))));
+    nl_palette_store_entries(((tmp_4 << 2) << 2), (*(int *)((tmp_6 + 0x4))), (*(int *)(((int)stack_buf + 4))));
     goto L_C0DD4F2;
     L_C0DD4F0:;
     tmp_4 = (tmp_1);
@@ -164,7 +164,7 @@ int nl_model_bind_step(int arg0, int arg1, int arg2, int arg3)
     *(unsigned int *)((tmp_3 + 0xC)) = (((*(int *)((tmp_3 + 0xC))) & 0xF81FFFFF) | ((*(int *)((tmp_3 + 0x3C))) << 21));
     goto L_C0DD534;
     L_C0DD440:;
-    FUN_0c0ddee0(tmp_3);
+    nl_mesh_bind_default_texture(tmp_3);
     goto L_C0DD446;
     L_C0DD370:;
     tmp_2 = (tmp_6);

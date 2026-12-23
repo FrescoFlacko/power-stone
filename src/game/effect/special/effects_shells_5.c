@@ -1,27 +1,57 @@
 /* same module (continues) (0c0c99c0-0c0ca124) */
 
-struct o24_float { char p[0x24]; float v; };
-typedef struct { int x, y, z; } Vec12;
-typedef struct { float x, y, z; } Vec3;
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+typedef struct {
+    int x, y, z;
+} Vec12;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern void math_mat_transform_point(void *, void *);
 extern void math_vec3_sub(Vec3 *, Vec3 *, Vec3 *);
 extern int math_atan_angle16(float);
 float math_round_away_float(float);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
-int FUN_0c0ca124(int);
+int fx_boss_beam_spawn_segment(int);
 void obj_destroy(int);
-struct vec3i { int x, y, z; };
-struct o10_uchar { char p[0x10]; unsigned char v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oF0_float { char p[0xF0]; float v; };
+struct vec3i {
+    int x, y, z;
+};
+struct o10_uchar {
+    char p[0x10];
+    unsigned char v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oF0_float {
+    char p[0xF0];
+    float v;
+};
 int _quick_odd_mvn(int, int, int, int);
 
-int FUN_0c0c99c0(int a4, int a5, int a6, float f4)
+int fx_boss_beam_set_length(int a4, int a5, int a6, float f4)
 {
     register float u0;
     register int t20;
@@ -69,7 +99,7 @@ int FUN_0c0c99c0(int a4, int a5, int a6, float f4)
     return t20;
 }
 
-void FUN_0c0c9a4c(char *actor, char *target)
+void fx_boss_beam_follow_owner(char *actor, char *target)
 {
     Vec3 delta;
     float dz;
@@ -113,7 +143,7 @@ int fx_trail_resize_list(char *list_obj)
         if (grow > 0) {
             i = 0;
             do {
-                added = FUN_0c0ca124((int)list_obj);
+                added = fx_boss_beam_spawn_segment((int)list_obj);
                 i++;
                 if (added != 0)
                     list_obj[0xE] = list_obj[0xE] + 1;
@@ -148,10 +178,12 @@ int fx_trail_resize_list(char *list_obj)
             *(float *)(node + 36) = *(float *)(node + 36) + (-(trig * 60.0f));
             trig = math_cos_angle16(0x14000 - *(int *)(node + 48));
             dist = (trig * (float)i) * 60.0f;
-            *(float *)(node + 32) = *(float *)(node + 32) + math_sin_angle16(0x14000 - *(int *)(node + 44)) * dist;
+            *(float *)(node + 32) =
+                *(float *)(node + 32) + math_sin_angle16(0x14000 - *(int *)(node + 44)) * dist;
             trig = math_sin_angle16(0x14000 - *(int *)(node + 48));
             dist = (trig * (float)i) * 60.0f;
-            *(float *)(node + 40) = *(float *)(node + 40) + math_sin_angle16(0x14000 - *(int *)(node + 44)) * dist;
+            *(float *)(node + 40) =
+                *(float *)(node + 40) + math_sin_angle16(0x14000 - *(int *)(node + 44)) * dist;
             node = *(char **)(node + 0x18);
         }
     }
@@ -159,7 +191,7 @@ int fx_trail_resize_list(char *list_obj)
     return want_len;
 }
 
-int FUN_0c0ca050(int a4, int a5, int a6, float f4)
+int fx_boss_beam_move_pulse(int a4, int a5, int a6, float f4)
 {
     register int t0;
     register int t1;
@@ -170,13 +202,19 @@ int FUN_0c0ca050(int a4, int a5, int a6, float f4)
     t1 = 0x10;
     if ((signed char)(t0 - 1) == 0) {
         (((struct o10_uchar *)((0x308 + a4)))->v) = 0x4;
-        t0 = *(int *)((((((*(signed char *)(((0x308 + a4) + 0xF))) + 0x1) << 2) + (0x2E0 + a4)) + 0x0));
+        t0 = *(int *)((((((*(signed char *)(((0x308 + a4) + 0xF))) + 0x1) << 2) + (0x2E0 + a4)) +
+                       0x0));
         if ((*(signed char *)((t0 + 0x0))) != 0) {
             (((struct o10_uchar *)((0x308 + a4)))->v) = 0x1;
             t2 = 0x10;
         } else {
             *(unsigned char *)((t0 + 0x0)) = 0x1;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x4)) = *(struct mv3 *)(0xC153370); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((t0 + 0x4)) = *(struct mv3 *)(0xC153370);
+            }
             (((struct o40_float *)(t0))->v) = 0.0f;
             (((struct o28_float *)(t0))->v) = 0.0f;
             (((struct o2C_float *)(t0))->v) = 100.0f;
@@ -192,11 +230,13 @@ int FUN_0c0ca050(int a4, int a5, int a6, float f4)
             (((struct o40_float *)(t0))->v) = (((((struct o40_float *)(t0))->v)) + 0.099999994f);
         }
         (((struct oC_float *)(t0))->v) = ((((struct o28_float *)(t0))->v));
-        if (!(((((struct oF0_float *)(a4))->v)) > (((((struct oC_float *)(t0))->v)) * ((((struct o58_float *)(a4))->v))))) {
+        if (!(((((struct oF0_float *)(a4))->v)) >
+              (((((struct oC_float *)(t0))->v)) * ((((struct o58_float *)(a4))->v))))) {
             *(unsigned char *)((t0 + 0x0)) = 0x0;
             t1 = 0xC;
         } else {
-            (((struct o28_float *)(t0))->v) = (((((struct o28_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
+            (((struct o28_float *)(t0))->v) =
+                (((((struct o28_float *)(t0))->v)) + ((((struct o2C_float *)(t0))->v)));
             t1 = 0x28;
         }
         t2 = t1;

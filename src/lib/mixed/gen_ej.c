@@ -91,30 +91,30 @@ struct oEE_ushort { char p[0xEE]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
 int vmu_check_dispatch(int, int, int, int);
-int FUN_0c01f060(int, int);
+int vmu_menu_step_card_lost_vmgame(int, int);
 int vmu_menu_step_notice_by_kind(int, int);
 int vmu_menu_state_write_vmgame(int, int);
 int vmu_menu_state_rewrite_vmgame(int, int);
 int vmu_menu_spawn_message(int);
-int FUN_0c01fc44(void);
+int vmu_menu_check_vmgame_card(void);
 extern int vmu_menu_update_objs();
 int vmu_menu_poll_confirm_cancel(int, int);
-int FUN_0c026554(int);
+int hit_has_any_contact(int);
 int game_draw_frame(void);
-int fx_spawn_034884(int);
+int fx_spawn_ryoma_atk2_flash(int);
 int fx_spawn_hit_effect(int, int, int, int, int, int, int, int, int, int, int, int);
-int FUN_0c055562(void);
-int FUN_0c0555dc(void);
+int game_frame_noop_hook(void);
+int game_should_end_effects(void);
 int game_reset_objects(void);
 int obj_create(int, int, int);
 int obj_create_beside(int, int, int, int, int);
 int obj_destroy(int);
 int obj_tick_class(int, int, int, int);
-int FUN_0c05f2d4(int, int);
-int FUN_0c05f952(void);
+int fxslot_setup_scene_lights(int, int);
+int fxslot_update_all(void);
 int res_switch_scene(int);
 int obj_part_set_model(int, int, int);
-int FUN_0c06b868(int, int);
+int pl_ryoma_buttons_held(int, int);
 int obj_force_owner_state27(int, int);
 int obj_set_owner_hit_record(int, int);
 int pl_start_motion(int, int, int);
@@ -127,7 +127,7 @@ int obj_set_record_char(int, int);
 int obj_set_record(int, int);
 int pl_end_action_choose_state(int, int, int, int, int, int, int, int, int, int, int, int);
 int bgm_stop_all(void);
-int FUN_0c0a3762(int, int);
+int snd_play_hit_se(int, int);
 int snd_play_char_voice(int, int);
 int stage_obj_load_layout_pos(int);
 int stage_random_spawn_position(int);
@@ -140,21 +140,21 @@ int cam_reset_shake(int, int, int, int);
 int gfx_set_background_color(int, int, int);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
-int FUN_0c0e2120(int);
+int nl_matrix_translate_negated_vector(int);
 int math_vec3_accumulate(int, int);
-int FUN_0c0e2260(int, int, int);
+int math_vec3_cross(int, int, int);
 int math_vec3_normalize_fast(int);
 int _modls(void);
 extern int _quick_odd_mvn();
-int FUN_0c0f05c8(void);
-int FUN_0c0f0d04(int, int, int, int);
+int gdfs_mount(void);
+int gdFsCreateHnG(int, int, int, int);
 int vib_port_has_vibration(int);
-int FUN_0c109800(int);
-int FUN_0c10b260(int, int);
-int FUN_0c10b3e0(int);
-int FUN_0c10b480(int, int);
-int FUN_0c113e3c(int, int, int, int, int, int, int, int, int, int);
-int FUN_0c113fd2(int, int, int, int, int, int, int, int, int, int);
+int kmiFBfree(int);
+int kmytex_GetSmallVQprofile(int, int);
+int kmytex_VQFreeEntry(int);
+int kmi_vq_page_unlink(int, int);
+int ADX_DecodeInfoWav(int, int, int, int, int, int, int, int, int, int);
+int ADX_DecodeInfoSpsd(int, int, int, int, int, int, int, int, int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int gdFsClose(int);
@@ -162,35 +162,35 @@ int kdSetSetCondition(void);
 int memset(int, int, int);
 int nlMultiMatrix(int);
 int thunk_math_mat_get_translate(int, int);
-int thunk_FUN_0c062d78(void);
+int thunk_hit_load_object_table(void);
 int stage_gimmick_17_spawn(void);
 int fx_spawn_05(int a4, int a5, int a6);
 int fx_update_22(int a4);
-int fx_spawn_04015c(int a4);
+int fx_spawn_boss_scatter(int a4);
 int pl_jack_special0_update(int a4);
 int stage_spawn_type11(int a4);
 int nlLookAtUp(int a4, int a5, int a6);
-int fx_spawn_03fab4(int a4);
-int fx_spawn_0454b4(int a4, int a5);
+int fx_spawn_valgas_shrinkring(int a4);
+int fx_spawn_item_grow_shrink(int a4, int a5);
 int pl_ryoma_attack_kind2_phase2(int a4);
 int stage_gimmick_40_spawn(int a4);
 int fx_spawn_14(int a4, int a5);
-void FUN_0c0f1a0e(int a4, int a5, int a6, int a7);
-int FUN_0c0f4202(int a4, int a5, int a6);
-int FUN_0c0f09f6(int a4, int a5, int a6, int a7);
-int FUN_0c1098e0(int a4);
-int FUN_0c11408a(int a4, int a5, int a6);
-int FUN_0c113ef4(int a4, int a5, int a6);
+void gdFsReqGdRd(int a4, int a5, int a6, int a7);
+int pdVibStart(int a4, int a5, int a6);
+int gdFsReinitG(int a4, int a5, int a6, int a7);
+int kmiVQFBfree(int a4);
+int ADXB_DecodeHeaderSpsd(int a4, int a5, int a6);
+int ADXB_DecodeHeaderWav(int a4, int a5, int a6);
 int logo_spawn_overlay(float f4);
-int fx_spawn_0387ec(int a4);
+int fx_spawn_jack_row_pulse(int a4);
 int stage_spawn_type01(int a4);
 int fx_spawn_10(int a4, int a5);
 int fx_spawn_32(int a4, int a5);
-int FUN_0c01ec9c(int a4, int a5, int a6, int a7);
-int FUN_0c033528(int a4);
+int vmu_menu_run_vmgame_write(int a4, int a5, int a6, int a7);
+int fx_tick_falcon_attack68_burst_ring(int a4);
 int vmu_check_step(int a4, int a5, int a6, int a7);
 int attract_mode_update(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0109e4(void);
+int vmu_get_vmgame_space_mask(void);
 
 int nlLookAtUp(int a4, int a5, int a6)
 {
@@ -200,8 +200,8 @@ int nlLookAtUp(int a4, int a5, int a6)
     *(float *)(((int)stk + 4)) = ((*(float *)((a4 + 0x0))) - (*(float *)((a5 + 0x0))));
     *(float *)(((int)stk + 8)) = (((((struct o4_float *)(a4))->v)) - ((((struct o4_float *)(a5))->v)));
     *(float *)(((int)stk + 12)) = (((((struct o8_float *)(a4))->v)) - ((((struct o8_float *)(a5))->v)));
-    FUN_0c0e2260((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4), (((int)stk + 0) + 0x1C));
-    FUN_0c0e2260((((int)stk + 0) + 0x4), (((int)stk + 0) + 0x1C), (((int)stk + 0) + 0x10));
+    math_vec3_cross((*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4), (((int)stk + 0) + 0x1C));
+    math_vec3_cross((((int)stk + 0) + 0x4), (((int)stk + 0) + 0x1C), (((int)stk + 0) + 0x10));
     math_vec3_normalize_fast((((int)stk + 0) + 0x1C));
     math_vec3_normalize_fast((((int)stk + 0) + 0x10));
     math_vec3_normalize_fast((((int)stk + 0) + 0x4));
@@ -222,10 +222,10 @@ int nlLookAtUp(int a4, int a5, int a6)
     *(float *)(((int)stk + 84)) = 0.0f;
     *(float *)(((int)stk + 100)) = 1.0f;
     nlMultiMatrix((((int)stk + 0) + 0x28));
-    return (FUN_0c0e2120(a4));
+    return (nl_matrix_translate_negated_vector(a4));
 }
 
-void FUN_0c0f1a0e(int a4, int a5, int a6, int a7)
+void gdFsReqGdRd(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -274,7 +274,7 @@ void FUN_0c0f1a0e(int a4, int a5, int a6, int a7)
     }
 }
 
-int FUN_0c0f4202(int a4, int a5, int a6)
+int pdVibStart(int a4, int a5, int a6)
 {
     int stk[17];
     register int t0;
@@ -351,7 +351,7 @@ int FUN_0c0f4202(int a4, int a5, int a6)
     return t41;
 }
 
-int FUN_0c0f09f6(int a4, int a5, int a6, int a7)
+int gdFsReinitG(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t1;
@@ -396,12 +396,12 @@ int FUN_0c0f09f6(int a4, int a5, int a6, int a7)
     *(unsigned int *)((t0 + 0x14)) = (0x1080 + t0);
     t0 = *(int *)0xC346BD8;
     *(unsigned int *)((t0 + 0x18)) = ((0x1080 + t0) + 0x54);
-    FUN_0c0f0d04((*(int *)(((*(int *)0xC346BD8) + 0x14))), 0x0, 0x0, 0x0);
+    gdFsCreateHnG((*(int *)(((*(int *)0xC346BD8) + 0x14))), 0x0, 0x0, 0x0);
     _builtin_set_imask(((unsigned int)(((t1 & 0xF) << 2) << 2) >> 4));
-    return FUN_0c0f05c8();
+    return gdfs_mount();
 }
 
-int FUN_0c1098e0(int a4)
+int kmiVQFBfree(int a4)
 {
     int stk[5];
     register int t2;
@@ -421,7 +421,7 @@ int FUN_0c1098e0(int a4)
     register int t5;
     register int t7;
 
-    FUN_0c10b260(((int)stk + 0), a4);
+    kmytex_GetSmallVQprofile(((int)stk + 0), a4);
     t4 = *(int *)0xC347670;
     t2 = *(int *)(((int)stk + 16));
     t27 = 0x0;
@@ -485,12 +485,12 @@ int FUN_0c1098e0(int a4)
         }
         t59 = 0x0;
         if (t42 == 0) {
-            t44 = FUN_0c109800((*(int *)((t27 + 0x8))));
+            t44 = kmiFBfree((*(int *)((t27 + 0x8))));
             t59 = t44;
             if (t44 != 0) {
             } else {
-                FUN_0c10b480(0xC347670, t27);
-                FUN_0c10b3e0(t27);
+                kmi_vq_page_unlink(0xC347670, t27);
+                kmytex_VQFreeEntry(t27);
                 t59 = 0x0;
             }
         }
@@ -498,7 +498,7 @@ int FUN_0c1098e0(int a4)
     return t59;
 }
 
-int FUN_0c11408a(int a4, int a5, int a6)
+int ADXB_DecodeHeaderSpsd(int a4, int a5, int a6)
 {
     int stk[12];
     register int t2;
@@ -513,7 +513,7 @@ int FUN_0c11408a(int a4, int a5, int a6)
     *(int *)((int)stk + 8) = (a4 + 0xE);
     *(int *)((int)stk + 4) = (a4 + 0xF);
     *(int *)((int)stk + 0) = (a4 + 0xD);
-    t2 = FUN_0c113fd2((*(int *)(((int)stk + 28))), (*(int *)(((int)stk + 32))), (((int)stk + 0) + 0x18), (a4 + 0xC), (a4 + 0xD), (a4 + 0xF), (a4 + 0xE), (a4 + 0x14), (a4 + 0x18), (a4 + 0x10));
+    t2 = ADX_DecodeInfoSpsd((*(int *)(((int)stk + 28))), (*(int *)(((int)stk + 32))), (((int)stk + 0) + 0x18), (a4 + 0xC), (a4 + 0xD), (a4 + 0xF), (a4 + 0xE), (a4 + 0x14), (a4 + 0x18), (a4 + 0x10));
     t11 = 0x0;
     if ((int)t2 < 0) {
     } else {
@@ -542,7 +542,7 @@ int FUN_0c11408a(int a4, int a5, int a6)
     return t11;
 }
 
-int FUN_0c113ef4(int a4, int a5, int a6)
+int ADXB_DecodeHeaderWav(int a4, int a5, int a6)
 {
     int stk[11];
     register int t2;
@@ -557,7 +557,7 @@ int FUN_0c113ef4(int a4, int a5, int a6)
     *(int *)((int)stk + 8) = (a4 + 0xE);
     *(int *)((int)stk + 4) = (a4 + 0xF);
     *(int *)((int)stk + 0) = (a4 + 0xD);
-    t2 = FUN_0c113e3c((*(int *)(((int)stk + 28))), (*(int *)(((int)stk + 32))), (((int)stk + 0) + 0x18), (a4 + 0xC), (a4 + 0xD), (a4 + 0xF), (a4 + 0xE), (a4 + 0x14), (a4 + 0x18), (a4 + 0x10));
+    t2 = ADX_DecodeInfoWav((*(int *)(((int)stk + 28))), (*(int *)(((int)stk + 32))), (((int)stk + 0) + 0x18), (a4 + 0xC), (a4 + 0xD), (a4 + 0xF), (a4 + 0xE), (a4 + 0x14), (a4 + 0x18), (a4 + 0x10));
     t13 = 0x0;
     if ((int)t2 < 0) {
     } else {

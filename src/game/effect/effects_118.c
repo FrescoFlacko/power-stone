@@ -2,7 +2,7 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 float math_rand_float(void);
 
 void fx_init_perturbed_rows(char *effect)
@@ -13,7 +13,7 @@ void fx_init_perturbed_rows(char *effect)
     int i;
 
     effect[0] = 0;
-    FUN_0c06231c((int)effect, ((int)g_res_kyoutsuu), effect[0x11] + 0x21);
+    obj_part_change_model((int)effect, ((int)g_res_kyoutsuu), effect[0x11] + 0x21);
     row = (float *)0xC14A928 + effect[0x14] * 6;
     pos = (float *)(effect + 4);
     for (i = 0; i < 3; i++) {
@@ -21,7 +21,8 @@ void fx_init_perturbed_rows(char *effect)
         spread = row[2 * i + 1];
         if (spread != 0.0f) {
             pos[i] += (float)(effect[0x13] % 5) * (spread / 5.0f);
-            pos[i] += (float)((unsigned)(math_rand_float() * 255.0f) % (unsigned)(int)(spread / 5.0f));
+            pos[i] +=
+                (float)((unsigned)(math_rand_float() * 255.0f) % (unsigned)(int)(spread / 5.0f));
         }
     }
     *(float *)(effect + 0x40) = 1.0f;

@@ -3,15 +3,42 @@
 /* named globals (symbols.txt) */
 void menu_player_select_slot_update(int a4, int a5, int a6, int a7);
 extern char g_select_ready_mask[];
-struct o55_uchar { char p[0x55]; unsigned char v; };
-struct o5A_uchar { char p[0x5A]; unsigned char v; };
-struct o5E_uchar { char p[0x5E]; unsigned char v; };
-struct o60_short { char p[0x60]; short v; };
-struct o60_ushort { char p[0x60]; unsigned short v; };
-struct o62_short { char p[0x62]; short v; };
-struct o62_ushort { char p[0x62]; unsigned short v; };
-struct o64_uchar { char p[0x64]; unsigned char v; };
-struct o71EC_uchar { char p[0x71EC]; unsigned char v; };
+struct o55_uchar {
+    char p[0x55];
+    unsigned char v;
+};
+struct o5A_uchar {
+    char p[0x5A];
+    unsigned char v;
+};
+struct o5E_uchar {
+    char p[0x5E];
+    unsigned char v;
+};
+struct o60_short {
+    char p[0x60];
+    short v;
+};
+struct o60_ushort {
+    char p[0x60];
+    unsigned short v;
+};
+struct o62_short {
+    char p[0x62];
+    short v;
+};
+struct o62_ushort {
+    char p[0x62];
+    unsigned short v;
+};
+struct o64_uchar {
+    char p[0x64];
+    unsigned char v;
+};
+struct o71EC_uchar {
+    char p[0x71EC];
+    unsigned char v;
+};
 int ui_draw_text_stub(int, int, float, float, float, float);
 int snd_play_side_se(int, int);
 int menu_pad_any_button(int);
@@ -21,11 +48,11 @@ float math_rand_float(void);
 int _modlu(void);
 int sprintf(int, int, ...);
 void item_clear_state(void);
-void FUN_0c058f44(void);
+void game_clear_unread_work_block(void);
 void obj_system_init(void);
-void FUN_0c05f2d4(int a, int b);
+void fxslot_setup_scene_lights(int a, int b);
 int res_switch_scene(int a);
-void FUN_0c0a32dc(void);
+void res_load_select_sound_banks(void);
 void bgm_play_stage_select(void);
 void menu_ui_spawn_08(void);
 void menu_ui_spawn_09(int a);
@@ -38,20 +65,29 @@ void menu_ui_spawn_31(void);
 void menu_ui_spawn_25(int a, int b, int c);
 void menu_ui_spawn_36(int a);
 void menu_ui_spawn_38(void);
-typedef struct { char pad0[5]; unsigned char byte5, phase, state; char pad1[8]; short half16; short pad_18; short timer; } GameRec;
+typedef struct {
+    char pad0[5];
+    unsigned char byte5, phase, state;
+    char pad1[8];
+    short half16;
+    short pad_18;
+    short timer;
+} GameRec;
 extern void cam_reset_shake(int, int, int, int);
 extern void bgm_stop_streams(void);
-extern void FUN_0c0a2f66(int);
+extern void snd_stop_port(int);
 extern void bgm_play_vs(void);
-struct vec3i { int w0, w1, w2; };
+struct vec3i {
+    int w0, w1, w2;
+};
 struct Task {
     char live;
-    char field_01;
+    char visible;
     char pad_a;
-    char field_03;
+    char slot;
     char pad_b[2];
-    short field_06;
-    char field_08, field_09, field_10, field_11;
+    short flags;
+    char state, sub_state, step, step2;
     char pad_c[20];
     struct vec3i vec_32;
     char pad_d[56 - 44];
@@ -65,7 +101,9 @@ struct Task {
     char *peer;
 };
 struct Task *obj_create(int a, int b, int c, int d);
-struct Vec12 { int a, b, c; };
+struct Vec12 {
+    int a, b, c;
+};
 struct Task_r5 {
     char live;
     char pad0[15];
@@ -76,10 +114,10 @@ struct Task_r5 {
 void menu_ui_task_05(void);
 struct Obj {
     char p0[8];
-    signed char state;      /* 8 */
+    signed char state; /* 8 */
     char p9[0xEC - 9];
-    short timer;            /* 0xEC */
-    short count;            /* 0xEE */
+    short timer; /* 0xEC */
+    short count; /* 0xEE */
 };
 void menu_ui_spawn_07(void);
 int obj_destroy(struct Obj *);
@@ -114,16 +152,16 @@ state0:
     *(char *)(0xC7E40C4 + 0x72D1) = 0;
     *(char *)(0xC7E40C4 + 1) = 0;
     item_clear_state();
-    FUN_0c058f44();
+    game_clear_unread_work_block();
     obj_system_init();
-    FUN_0c05f2d4(1, 0);
+    fxslot_setup_scene_lights(1, 0);
     src = (int *)0xC1525A8;
     dst = (int *)0xC7F31BC;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
     res_switch_scene(6);
-    FUN_0c0a32dc();
+    res_load_select_sound_banks();
     bgm_play_stage_select();
     menu[86] = 0;
     menu_ui_spawn_08();
@@ -198,7 +236,7 @@ void menu_vs_intro_step(void)
             return;
         game->state = game->state + 1;
         bgm_stop_streams();
-        FUN_0c0a2f66(4);
+        snd_stop_port(4);
         bgm_play_vs();
         return;
     default:
@@ -220,13 +258,13 @@ struct Task *menu_ui_spawn_00(void)
     task = obj_create(5, 1, 1, 2);
     if (task != 0) {
         task->live = 1;
-        task->field_03 = 0;
-        task->field_01 = 0;
-        task->field_06 = 128;
-        task->field_11 = 0;
-        task->field_10 = 0;
-        task->field_09 = 0;
-        task->field_08 = 0;
+        task->slot = 0;
+        task->visible = 0;
+        task->flags = 128;
+        task->step2 = 0;
+        task->step = 0;
+        task->sub_state = 0;
+        task->state = 0;
         task->vec_32 = rec_a;
         task->vec_68 = rec_a;
         task->vec_56 = rec_a;
@@ -368,60 +406,151 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
     int t345;
 
     t0 = *(signed char *)g_select_ready_mask;
-    t2 = *(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0));
+    t2 = *(signed char *)((
+        (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) +
+          0xC7F2DF0) +
+         0x5A) +
+        0x0));
     if (t2 != 0) {
         if (t2 == 1) {
             if (((~(signed char)t0) & ((*(signed char *)((a4 + 0x3))) + 0x1)) == 0) {
                 return;
             }
             t4 = *(signed char *)((a4 + 0x3));
-            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t4 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t4 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0))) + 0x1);
+            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t4 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) =
+                ((*(signed char *)((
+                     (((unsigned char)((unsigned short)t4 * (unsigned short)0x78) + 0xC7F2DF0) +
+                      0x5A) +
+                     0x0))) +
+                 0x1);
             (((struct o71EC_uchar *)(a4))->v) = 0x0;
-            { menu_ui_spawn_13((*(signed char *)((a4 + 0x3)))); return; }
+            {
+                menu_ui_spawn_13((*(signed char *)((a4 + 0x3))));
+                return;
+            }
         }
         if (t2 == 2) {
             *(unsigned char *)(((int)stk + 8)) = (*(signed char *)0xC7F4751);
             t8 = *(signed char *)((a4 + 0x3));
             t9 = *(signed char *)(((int)stk + 8));
-            if (((*(int *)((((signed char)((((t8 << 2) << 1) + t8) << 2) + 0xC7F31F0) + 0x8))) & 128) == 0) {
+            if (((*(int *)((((signed char)((((t8 << 2) << 1) + t8) << 2) + 0xC7F31F0) + 0x8))) &
+                 128) == 0) {
                 t12 = *(signed char *)((a4 + 0x3));
-                if (((*(int *)((((signed char)((((t12 << 2) << 1) + t12) << 2) + 0xC7F31F0) + 0x8))) & 64) == 0) {
+                if (((*(int *)((((signed char)((((t12 << 2) << 1) + t12) << 2) + 0xC7F31F0) +
+                                0x8))) &
+                     64) == 0) {
                     t101 = 0x0;
                     t102 = 0x9;
                     t103 = t9;
                 } else {
                     t15 = *(signed char *)((a4 + 0x3));
-                    (((struct o64_uchar *)(((unsigned char)((unsigned short)t15 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t15 * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) - 1);
+                    (((struct o64_uchar *)((
+                          (unsigned char)((unsigned short)t15 * (unsigned short)0x78) + 0xC7F2DF0)))
+                         ->v) =
+                        ((*(signed char *)((
+                             (((unsigned char)((unsigned short)t15 * (unsigned short)0x78) +
+                               0xC7F2DF0) +
+                              0x64) +
+                             0x0))) -
+                         1);
                     switch (t9) {
                     case 0:
-                        if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) >= (int)0x1) {
+                        if ((int)(*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))) >= (int)0x1) {
                         } else {
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x8;
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) = 0x8;
                         }
                         break;
                     case 1:
-                        if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) < 0) {
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x8;
+                        if ((int)(*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))) < 0) {
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) = 0x8;
                         }
                         break;
                     case 2:
-                        if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) >= 0) {
+                        if ((int)(*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))) >= 0) {
                         } else {
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x9;
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) = 0x9;
                         }
                         break;
                     case 3:
                         if ((*(signed char *)0xC7F301C) != 0) {
-                            if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) < 0) {
-                                (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0xA;
+                            if ((int)(*(signed char *)((
+                                    (((unsigned char)((unsigned short)(*(
+                                                          signed char *)((a4 + 0x3))) *
+                                                      (unsigned short)0x78) +
+                                      0xC7F2DF0) +
+                                     0x64) +
+                                    0x0))) < 0) {
+                                (((struct o64_uchar *)((
+                                      (unsigned char)((unsigned short)(*(
+                                                          signed char *)((a4 + 0x3))) *
+                                                      (unsigned short)0x78) +
+                                      0xC7F2DF0)))
+                                     ->v) = 0xA;
                             }
-                            if (((*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) == 10) && (t32 = *(int *)((a4 + 0x1C)), t33 = *(signed char *)((t32 + 0x4)), t33 == 10)) {
+                            if (((*(signed char *)((
+                                     (((unsigned char)((unsigned short)(*(
+                                                           signed char *)((a4 + 0x3))) *
+                                                       (unsigned short)0x78) +
+                                       0xC7F2DF0) +
+                                      0x64) +
+                                     0x0))) == 10) &&
+                                (t32 = *(int *)((a4 + 0x1C)), t33 = *(signed char *)((t32 + 0x4)),
+                                 t33 == 10)) {
                                 t34 = *(signed char *)((a4 + 0x3));
-                                (((struct o64_uchar *)(((unsigned char)((unsigned short)t34 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t34 * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) - 1);
+                                (((struct o64_uchar *)((
+                                      (unsigned char)((unsigned short)t34 * (unsigned short)0x78) +
+                                      0xC7F2DF0)))
+                                     ->v) =
+                                    ((*(signed char *)(((((unsigned char)((unsigned short)t34 *
+                                                                          (unsigned short)0x78) +
+                                                          0xC7F2DF0) +
+                                                         0x64) +
+                                                        0x0))) -
+                                     1);
                             }
                         } else {
-                            if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) < 0) {
-                                (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x9;
+                            if ((int)(*(signed char *)((
+                                    (((unsigned char)((unsigned short)(*(
+                                                          signed char *)((a4 + 0x3))) *
+                                                      (unsigned short)0x78) +
+                                      0xC7F2DF0) +
+                                     0x64) +
+                                    0x0))) < 0) {
+                                (((struct o64_uchar *)((
+                                      (unsigned char)((unsigned short)(*(
+                                                          signed char *)((a4 + 0x3))) *
+                                                      (unsigned short)0x78) +
+                                      0xC7F2DF0)))
+                                     ->v) = 0x9;
                             }
                         }
                         break;
@@ -433,60 +562,160 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
                 t192 = t103;
             } else {
                 t106 = *(signed char *)((a4 + 0x3));
-                (((struct o64_uchar *)(((unsigned char)((unsigned short)t106 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t106 * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) + 0x1);
+                (((struct o64_uchar *)((
+                      (unsigned char)((unsigned short)t106 * (unsigned short)0x78) + 0xC7F2DF0)))
+                     ->v) =
+                    ((*(signed char *)((
+                         (((unsigned char)((unsigned short)t106 * (unsigned short)0x78) +
+                           0xC7F2DF0) +
+                          0x64) +
+                         0x0))) +
+                     0x1);
                 switch (t9) {
                 case 0:
-                    if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) <= (int)0x8) {
+                    if ((int)(*(signed char *)((
+                            (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0) +
+                             0x64) +
+                            0x0))) <= (int)0x8) {
                     } else {
-                        (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x1;
+                        (((struct o64_uchar *)((
+                              (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0)))
+                             ->v) = 0x1;
                     }
                     break;
                 case 1:
-                    if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) <= (int)0x8) {
+                    if ((int)(*(signed char *)((
+                            (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0) +
+                             0x64) +
+                            0x0))) <= (int)0x8) {
                     } else {
-                        (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x0;
+                        (((struct o64_uchar *)((
+                              (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0)))
+                             ->v) = 0x0;
                     }
                     break;
                 case 2:
-                    if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) <= (int)0x9) {
+                    if ((int)(*(signed char *)((
+                            (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0) +
+                             0x64) +
+                            0x0))) <= (int)0x9) {
                     } else {
-                        (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x0;
+                        (((struct o64_uchar *)((
+                              (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                              (unsigned short)0x78) +
+                              0xC7F2DF0)))
+                             ->v) = 0x0;
                     }
                     break;
                 case 3:
                     if ((*(signed char *)0xC7F301C) != 0) {
-                        if (((*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) == 10) && (t115 = *(int *)((a4 + 0x1C)), t116 = *(signed char *)((t115 + 0x4)), t116 == 10)) {
+                        if (((*(signed char *)((
+                                 (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                   (unsigned short)0x78) +
+                                   0xC7F2DF0) +
+                                  0x64) +
+                                 0x0))) == 10) &&
+                            (t115 = *(int *)((a4 + 0x1C)), t116 = *(signed char *)((t115 + 0x4)),
+                             t116 == 10)) {
                             t117 = *(signed char *)((a4 + 0x3));
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)t117 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t117 * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) + 0x1);
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)t117 * (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) =
+                                ((*(signed char *)(((((unsigned char)((unsigned short)t117 *
+                                                                      (unsigned short)0x78) +
+                                                      0xC7F2DF0) +
+                                                     0x64) +
+                                                    0x0))) +
+                                 0x1);
                         }
-                        if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) <= (int)0xA) {
+                        if ((int)(*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))) <= (int)0xA) {
                         } else {
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x0;
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) = 0x0;
                         }
                     } else {
-                        if ((int)(*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))) <= (int)0x9) {
+                        if ((int)(*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))) <= (int)0x9) {
                         } else {
-                            (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x0;
+                            (((struct o64_uchar *)((
+                                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0)))
+                                 ->v) = 0x0;
                         }
                     }
                     break;
                 }
                 snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x41);
             }
-            *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC152619 + (*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))))));
-            if (((((struct o60_short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v)) != 0) {
+            *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((
+                0xC152619 + (*(signed char *)((
+                                (((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                  (unsigned short)0x78) +
+                                  0xC7F2DF0) +
+                                 0x64) +
+                                0x0))))));
+            if (((((struct o60_short *)((
+                       (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                       (unsigned short)0x78) +
+                       0xC7F2DF0)))
+                      ->v)) != 0) {
                 t200 = *(signed char *)((a4 + 0x3));
-                t201 = (((struct o62_short *)(((unsigned char)((unsigned short)t200 * (unsigned short)0x78) + 0xC7F2DF0)))->v);
-                (((struct o62_ushort *)(((unsigned char)((unsigned short)t200 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (t201 - 1);
+                t201 = (((struct o62_short *)((
+                             (unsigned char)((unsigned short)t200 * (unsigned short)0x78) +
+                             0xC7F2DF0)))
+                            ->v);
+                (((struct o62_ushort *)((
+                      (unsigned char)((unsigned short)t200 * (unsigned short)0x78) + 0xC7F2DF0)))
+                     ->v) = (t201 - 1);
                 if ((short)(t201 - 1) == 0) {
-                    (((struct o62_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x3C;
+                    (((struct o62_ushort *)((
+                          (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                          (unsigned short)0x78) +
+                          0xC7F2DF0)))
+                         ->v) = 0x3C;
                     t203 = *(signed char *)((a4 + 0x3));
-                    (((struct o60_ushort *)(((unsigned char)((unsigned short)t203 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (((((struct o60_short *)(((unsigned char)((unsigned short)t203 * (unsigned short)0x78) + 0xC7F2DF0)))->v)) - 1);
+                    (((struct o60_ushort *)((
+                          (unsigned char)((unsigned short)t203 * (unsigned short)0x78) +
+                          0xC7F2DF0)))
+                         ->v) = (((((struct o60_short *)(((unsigned char)((unsigned short)t203 *
+                                                                          (unsigned short)0x78) +
+                                                          0xC7F2DF0)))
+                                       ->v)) -
+                                 1);
                 }
             }
-            *(int *)((int)stk + 4) = (((((struct o60_short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v)));
+            *(int *)((int)stk + 4) =
+                (((((struct o60_short *)((
+                        (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                        (unsigned short)0x78) +
+                        0xC7F2DF0)))
+                       ->v)));
             *(int *)((int)stk + 0) = 0xC152A78;
-            sprintf(0xC7F36B8, 0xC152A78, *(int *)((int)stk + 4));      /* "%2d": the slot's countdown */
+            sprintf(0xC7F36B8, 0xC152A78, *(int *)((int)stk + 4)); /* "%2d": the slot's countdown */
             t220 = 0x190;
             if ((*(signed char *)((a4 + 0x3))) == 0) {
                 t220 = 0xD0;
@@ -494,17 +723,24 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
             ui_draw_text_stub(0xC7F36B8, 0x1, (float)t220, 280.0f, 1.0f, 1.0f);
             t224 = menu_pad_any_button((*(signed char *)((a4 + 0x3))));
             if ((signed char)t224 == 0) {
-                if (((((struct o60_short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v)) != 0) {
+                if (((((struct o60_short *)((
+                           (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                           (unsigned short)0x78) +
+                           0xC7F2DF0)))
+                          ->v)) != 0) {
                     return;
                 }
                 t227 = *(signed char *)((a4 + 0x4));
-                *(unsigned int *)((((t227 << 2) + 0xC7F2F34) + 0x0)) = ((*(int *)((((t227 << 2) + 0xC7F2F34) + 0x0))) + 0x1);
+                *(unsigned int *)((((t227 << 2) + 0xC7F2F34) + 0x0)) =
+                    ((*(int *)((((t227 << 2) + 0xC7F2F34) + 0x0))) + 0x1);
                 snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x42);
                 t231 = *(signed char *)((a4 + 0x3));
-                if ((*(int *)((0xC7F31F8 + (signed char)((((t231 << 2) << 1) + t231) << 2)))) != 2) {
+                if ((*(int *)((0xC7F31F8 + (signed char)((((t231 << 2) << 1) + t231) << 2)))) !=
+                    2) {
                     (((struct o71EC_uchar *)(a4))->v) = 0x1;
                     t272 = *(int *)((a4 + 0x1C));
-                    if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t272 + 0x4)))) && (t237 = *(signed char *)((t272 + 0x71EC)), t237 == 1)) {
+                    if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t272 + 0x4)))) &&
+                        (t237 = *(signed char *)((t272 + 0x71EC)), t237 == 1)) {
                         t240 = *(signed char *)0xC7F3071;
                         if ((unsigned char)t240 != 0) {
                             if (((unsigned char)t240 != 1) && ((unsigned char)t240 != 2)) {
@@ -523,7 +759,8 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
                 } else {
                     (((struct o71EC_uchar *)(a4))->v) = 0x2;
                     t271 = *(int *)((a4 + 0x1C));
-                    if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t271 + 0x4)))) && (t254 = *(signed char *)((t271 + 0x71EC)), t254 == 2)) {
+                    if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t271 + 0x4)))) &&
+                        (t254 = *(signed char *)((t271 + 0x71EC)), t254 == 2)) {
                         t257 = *(signed char *)0xC7F3071;
                         if ((unsigned char)t257 != 0) {
                             if (((unsigned char)t257 != 1) && ((unsigned char)t257 != 2)) {
@@ -540,17 +777,27 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
                     }
                 }
                 t274 = *(signed char *)((a4 + 0x3));
-                (((struct o5A_uchar *)(((unsigned char)((unsigned short)t274 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t274 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0))) + 0x3);
+                (((struct o5A_uchar *)((
+                      (unsigned char)((unsigned short)t274 * (unsigned short)0x78) + 0xC7F2DF0)))
+                     ->v) =
+                    ((*(signed char *)((
+                         (((unsigned char)((unsigned short)t274 * (unsigned short)0x78) +
+                           0xC7F2DF0) +
+                          0x5A) +
+                         0x0))) +
+                     0x3);
                 return;
             }
             t276 = *(signed char *)((a4 + 0x4));
-            *(unsigned int *)((((t276 << 2) + 0xC7F2F34) + 0x0)) = ((*(int *)((((t276 << 2) + 0xC7F2F34) + 0x0))) + 0x1);
+            *(unsigned int *)((((t276 << 2) + 0xC7F2F34) + 0x0)) =
+                ((*(int *)((((t276 << 2) + 0xC7F2F34) + 0x0))) + 0x1);
             snd_play_side_se((*(signed char *)((a4 + 0x3))), 0x42);
             t280 = *(signed char *)((a4 + 0x3));
             if ((*(int *)((0xC7F31F8 + (signed char)((((t280 << 2) << 1) + t280) << 2)))) != 2) {
                 (((struct o71EC_uchar *)(a4))->v) = 0x1;
                 t321 = *(int *)((a4 + 0x1C));
-                if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t321 + 0x4)))) && (t286 = *(signed char *)((t321 + 0x71EC)), t286 == 1)) {
+                if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t321 + 0x4)))) &&
+                    (t286 = *(signed char *)((t321 + 0x71EC)), t286 == 1)) {
                     t289 = *(signed char *)0xC7F3071;
                     if ((unsigned char)t289 != 0) {
                         if (((unsigned char)t289 != 1) && ((unsigned char)t289 != 2)) {
@@ -569,7 +816,8 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
             } else {
                 (((struct o71EC_uchar *)(a4))->v) = 0x2;
                 t320 = *(int *)((a4 + 0x1C));
-                if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t320 + 0x4)))) && (t303 = *(signed char *)((t320 + 0x71EC)), t303 == 2)) {
+                if (((*(signed char *)((a4 + 0x4))) == (*(signed char *)((t320 + 0x4)))) &&
+                    (t303 = *(signed char *)((t320 + 0x71EC)), t303 == 2)) {
                     t306 = *(signed char *)0xC7F3071;
                     if ((unsigned char)t306 != 0) {
                         if (((unsigned char)t306 != 1) && ((unsigned char)t306 != 2)) {
@@ -586,86 +834,205 @@ void menu_player_select_slot_update(int a4, int a5, int a6, int a7)
                 }
             }
             t323 = *(signed char *)((a4 + 0x3));
-            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t323 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t323 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0))) + 0x3);
+            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t323 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) =
+                ((*(signed char *)((
+                     (((unsigned char)((unsigned short)t323 * (unsigned short)0x78) + 0xC7F2DF0) +
+                      0x5A) +
+                     0x0))) +
+                 0x3);
             return;
         }
         if (t2 == 3) {
             t325 = *(signed char *)((a4 + 0x3));
-            t326 = (((struct o62_short *)(((unsigned char)((unsigned short)t325 * (unsigned short)0x78) + 0xC7F2DF0)))->v);
-            (((struct o62_ushort *)(((unsigned char)((unsigned short)t325 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (t326 - 1);
+            t326 = (((struct o62_short *)((
+                         (unsigned char)((unsigned short)t325 * (unsigned short)0x78) + 0xC7F2DF0)))
+                        ->v);
+            (((struct o62_ushort *)(((unsigned char)((unsigned short)t325 * (unsigned short)0x78) +
+                                     0xC7F2DF0)))
+                 ->v) = (t326 - 1);
             if ((int)(short)(t326 - 1) > 0) {
                 return;
             }
             t327 = *(signed char *)((a4 + 0x3));
-            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t327 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t327 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0))) + 0x1);
-            (((struct o60_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x14;
-            (((struct o62_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x3C;
+            (((struct o5A_uchar *)(((unsigned char)((unsigned short)t327 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) =
+                ((*(signed char *)((
+                     (((unsigned char)((unsigned short)t327 * (unsigned short)0x78) + 0xC7F2DF0) +
+                      0x5A) +
+                     0x0))) +
+                 0x1);
+            (((struct o60_ushort *)((
+                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                  (unsigned short)0x78) +
+                  0xC7F2DF0)))
+                 ->v) = 0x14;
+            (((struct o62_ushort *)((
+                  (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                  (unsigned short)0x78) +
+                  0xC7F2DF0)))
+                 ->v) = 0x3C;
             return;
         }
         if (t2 == 4) {
             t331 = *(signed char *)((a4 + 0x3));
-            if (((*(int *)((((signed char)((((t331 << 2) << 1) + t331) << 2) + 0xC7F31F0) + 0x8))) & 240) != 0) {
+            if (((*(int *)((((signed char)((((t331 << 2) << 1) + t331) << 2) + 0xC7F31F0) + 0x8))) &
+                 240) != 0) {
                 t335 = (*(int *)0xC7E4084);
                 for (;;) {
-                    if (((*(int *)((t335 + 0x10))) == 0xC0A80C4) && (t337 = *(signed char *)((t335 + 0x3)), t338 = *(signed char *)((a4 + 0x3)), t337 == t338)) {
+                    if (((*(int *)((t335 + 0x10))) == 0xC0A80C4) &&
+                        (t337 = *(signed char *)((t335 + 0x3)), t338 = *(signed char *)((a4 + 0x3)),
+                         t337 == t338)) {
                         break;
                     }
                     t335 = (*(int *)((t335 + 0x18)));
                 }
-                if (((*(signed char *)((t335 + 0x8))) == 2) && (t345 = *(signed char *)((t335 + 0x9)), t345 == 0)) {
+                if (((*(signed char *)((t335 + 0x8))) == 2) &&
+                    (t345 = *(signed char *)((t335 + 0x9)), t345 == 0)) {
                     t346 = *(signed char *)((a4 + 0x3));
-                    (((struct o5E_uchar *)(((unsigned char)((unsigned short)t346 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t346 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5E) + 0x0))) ^ 0x1);
+                    (((struct o5E_uchar *)((
+                          (unsigned char)((unsigned short)t346 * (unsigned short)0x78) +
+                          0xC7F2DF0)))
+                         ->v) =
+                        ((*(signed char *)((
+                             (((unsigned char)((unsigned short)t346 * (unsigned short)0x78) +
+                               0xC7F2DF0) +
+                              0x5E) +
+                             0x0))) ^
+                         0x1);
                 }
             }
-            if (((((struct o60_short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v)) != 0) {
+            if (((((struct o60_short *)((
+                       (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                       (unsigned short)0x78) +
+                       0xC7F2DF0)))
+                      ->v)) != 0) {
                 t358 = *(signed char *)((a4 + 0x3));
-                t359 = (((struct o62_short *)((0xC7F2DF0 + (unsigned char)((unsigned short)t358 * (unsigned short)0x78))))->v);
-                (((struct o62_ushort *)((0xC7F2DF0 + (unsigned char)((unsigned short)t358 * (unsigned short)0x78))))->v) = (t359 - 1);
+                t359 = (((struct o62_short *)((0xC7F2DF0 + (unsigned char)((unsigned short)t358 *
+                                                                           (unsigned short)0x78))))
+                            ->v);
+                (((struct o62_ushort *)((
+                      0xC7F2DF0 + (unsigned char)((unsigned short)t358 * (unsigned short)0x78))))
+                     ->v) = (t359 - 1);
                 if ((short)(t359 - 1) == 0) {
-                    (((struct o62_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x3C;
+                    (((struct o62_ushort *)((
+                          (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                          (unsigned short)0x78) +
+                          0xC7F2DF0)))
+                         ->v) = 0x3C;
                     t361 = *(signed char *)((a4 + 0x3));
-                    (((struct o60_ushort *)(((unsigned char)((unsigned short)t361 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (((((struct o60_short *)(((unsigned char)((unsigned short)t361 * (unsigned short)0x78) + 0xC7F2DF0)))->v)) - 1);
+                    (((struct o60_ushort *)((
+                          (unsigned char)((unsigned short)t361 * (unsigned short)0x78) +
+                          0xC7F2DF0)))
+                         ->v) = (((((struct o60_short *)(((unsigned char)((unsigned short)t361 *
+                                                                          (unsigned short)0x78) +
+                                                          0xC7F2DF0)))
+                                       ->v)) -
+                                 1);
                 }
             }
-            *(int *)((int)stk + 4) = (((((struct o60_short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v)));
+            *(int *)((int)stk + 4) =
+                (((((struct o60_short *)((
+                        (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                        (unsigned short)0x78) +
+                        0xC7F2DF0)))
+                       ->v)));
             *(int *)((int)stk + 0) = 0xC152A78;
-            sprintf(0xC7F36B8, 0xC152A78, *(int *)((int)stk + 4));      /* "%2d": the slot's countdown */
+            sprintf(0xC7F36B8, 0xC152A78, *(int *)((int)stk + 4)); /* "%2d": the slot's countdown */
             t379 = 0x190;
             if ((*(signed char *)((a4 + 0x3))) == 0) {
                 t379 = 0xF0;
             }
             ui_draw_text_stub(0xC7F36B8, 0x1, (float)t379, 280.0f, 1.0f, 1.0f);
-            if ((signed char)menu_pad_any_button((*(signed char *)((a4 + 0x3)))) != 0 || *(short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x60) == 0)
-                *(unsigned char *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) = *(signed char *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 1;
+            if ((signed char)menu_pad_any_button((*(signed char *)((a4 + 0x3)))) != 0 ||
+                *(short *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                            (unsigned short)0x78) +
+                            0xC7F2DF0) +
+                           0x60) == 0)
+                *(unsigned char *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                    (unsigned short)0x78) +
+                                    0xC7F2DF0) +
+                                   0x5A) =
+                    *(signed char *)(((unsigned char)((unsigned short)(*(
+                                                          signed char *)((a4 + 0x3))) *
+                                                      (unsigned short)0x78) +
+                                      0xC7F2DF0) +
+                                     0x5A) +
+                    1;
             return;
         }
         *(unsigned char *)(0xC7F302C + 73) = t0;
-        *(unsigned char *)(0xC7F302C + 72) = *(signed char *)(0xC7F302C + 72) | (*(signed char *)((a4 + 0x3)) + 1);
-        *(unsigned char *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 73) = *(signed char *)((a4 + 0x4));
+        *(unsigned char *)(0xC7F302C + 72) =
+            *(signed char *)(0xC7F302C + 72) | (*(signed char *)((a4 + 0x3)) + 1);
+        *(unsigned char *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                            (unsigned short)0x78) +
+                            0xC7F2DF0) +
+                           73) = *(signed char *)((a4 + 0x4));
         return;
     }
     t384 = *(signed char *)((a4 + 0x3));
-    (((struct o5A_uchar *)(((unsigned char)((unsigned short)t384 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = ((*(signed char *)(((((unsigned char)((unsigned short)t384 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) + 0x0))) + 0x1);
-    (((struct o60_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x14;
-    (((struct o62_ushort *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = 0x3C;
+    (((struct o5A_uchar *)(((unsigned char)((unsigned short)t384 * (unsigned short)0x78) +
+                            0xC7F2DF0)))
+         ->v) =
+        ((*(signed char *)((
+             (((unsigned char)((unsigned short)t384 * (unsigned short)0x78) + 0xC7F2DF0) + 0x5A) +
+             0x0))) +
+         0x1);
+    (((struct o60_ushort *)((
+          (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) +
+          0xC7F2DF0)))
+         ->v) = 0x14;
+    (((struct o62_ushort *)((
+          (unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) +
+          0xC7F2DF0)))
+         ->v) = 0x3C;
     if (((*(signed char *)g_select_ready_mask) & ((*(signed char *)((a4 + 0x3))) + 0x1)) != 0) {
-        (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (*(signed char *)((0xC152624 + (*(signed char *)((a4 + 0x4))))));
+        (((struct o64_uchar *)(((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                (unsigned short)0x78) +
+                                0xC7F2DF0)))
+             ->v) = (*(signed char *)((0xC152624 + (*(signed char *)((a4 + 0x4))))));
     } else {
-        if ((*(signed char *)((0x4C + ((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0)))) == 0) {
+        if ((*(signed char *)((0x4C +
+                               ((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                                (unsigned short)0x78) +
+                                0xC7F2DF0)))) == 0) {
             t395 = *(signed char *)((a4 + 0x3));
             t396 = 0x8;
             if ((signed char)t395 == 0) {
                 t396 = 0x1;
             }
-            (((struct o64_uchar *)(((unsigned char)((unsigned short)t395 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = t396;
+            (((struct o64_uchar *)(((unsigned char)((unsigned short)t395 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) = t396;
             t398 = *(signed char *)((a4 + 0x3));
-            *(int *)((int)stk + 4) = (((unsigned char)((unsigned short)t398 * (unsigned short)0x78) + 0xC7F2DF0) + 0x55);
-            (((struct o55_uchar *)(((unsigned char)((unsigned short)t398 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (unsigned int)(math_rand_float() * 255.0f) % 8;
+            *(int *)((int)stk + 4) =
+                (((unsigned char)((unsigned short)t398 * (unsigned short)0x78) + 0xC7F2DF0) + 0x55);
+            (((struct o55_uchar *)(((unsigned char)((unsigned short)t398 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) = (unsigned int)(math_rand_float() * 255.0f) % 8;
         } else {
             t405 = *(signed char *)((a4 + 0x3));
-            (((struct o64_uchar *)(((unsigned char)((unsigned short)t405 * (unsigned short)0x78) + 0xC7F2DF0)))->v) = (*(signed char *)((0xC152624 + (*(signed char *)((((unsigned char)((unsigned short)t405 * (unsigned short)0x78) + 0xC7F2DF0) + 0x49))))));
+            (((struct o64_uchar *)(((unsigned char)((unsigned short)t405 * (unsigned short)0x78) +
+                                    0xC7F2DF0)))
+                 ->v) =
+                (*(signed char *)((
+                    0xC152624 +
+                    (*(signed char *)((
+                        ((unsigned char)((unsigned short)t405 * (unsigned short)0x78) + 0xC7F2DF0) +
+                        0x49))))));
         }
     }
-    *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((0xC152619 + (*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) * (unsigned short)0x78) + 0xC7F2DF0) + 0x64) + 0x0))))));
-    { menu_ui_spawn_14((*(signed char *)((a4 + 0x3)))); return; }
+    *(unsigned char *)((a4 + 0x4)) = (*(signed char *)((
+        0xC152619 +
+        (*(signed char *)(((((unsigned char)((unsigned short)(*(signed char *)((a4 + 0x3))) *
+                                             (unsigned short)0x78) +
+                             0xC7F2DF0) +
+                            0x64) +
+                           0x0))))));
+    {
+        menu_ui_spawn_14((*(signed char *)((a4 + 0x3))));
+        return;
+    }
 }

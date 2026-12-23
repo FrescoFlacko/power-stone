@@ -1,12 +1,18 @@
 /* effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx (0c03fd08-0c040260) */
 
-struct o118_int { char p[0x118]; int v; };
-struct o118_uint { char p[0x118]; unsigned int v; };
+struct o118_int {
+    char p[0x118];
+    int v;
+};
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
 int obj_create_beside(int, int, int, int, int);
 int obj_part_set_model(int, int, int);
 extern int _quick_odd_mvn();
 
-void fx_spawn_04015c(int a4)
+void fx_spawn_boss_scatter(int a4)
 {
     int stk[2];
     register int t0;
@@ -24,9 +30,24 @@ void fx_spawn_04015c(int a4)
         *(unsigned short *)((t0 + 0x6)) = 0xF;
         *(unsigned char *)((t0 + 0x5)) = 0x19;
         *(unsigned int *)((t0 + 0x10)) = 0xC0404BA;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20)); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC149AC4); }
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC149AD0); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)((a4 + 0x20));
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x50)) = *(struct mv3 *)(0xC149AC4);
+        }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x2C)) = *(struct mv3 *)(0xC149AD0);
+        }
         (((struct o118_uint *)(t0))->v) = ((((struct o118_int *)(a4))->v));
         *(unsigned int *)((t0 + 0x1C)) = a4;
         *(unsigned int *)(((int)stk + 4)) = (0x2E0 + t0);
@@ -39,8 +60,18 @@ void fx_spawn_04015c(int a4)
             t6 = *(signed char *)((t0 + 0x3));
             obj_part_set_model(t5, ((signed char)((((t6 << 1) + t6) << 2) << 1) + 0xC6002D0), 0x10);
             *(unsigned short *)((t5 + 0x2)) = 0x221;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((t5 + 0x1C)) = *(struct mv3 *)(0xC149AC4); }
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((t5 + 0x10)) = *(struct mv3 *)(0xC149AD0); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((t5 + 0x1C)) = *(struct mv3 *)(0xC149AC4);
+            }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((t5 + 0x10)) = *(struct mv3 *)(0xC149AD0);
+            }
             t3 = (t3 + 0x1);
             if ((int)t3 >= (int)0xA) {
                 break;

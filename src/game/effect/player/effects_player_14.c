@@ -34,7 +34,8 @@ void fx_spawn_jack_projectile(char *shooter, char variant)
     block_off = (unsigned short)(shooter[3] * 29392);
     shooter_base = (char *)(0xC7E40C4 + block_off);
     slot_idx = (signed char)shooter_base[0x71F1];
-    thunk_math_mat_get_translate((int)(shooter_base + 768 + (short)(slot_idx * 3520)), (float *)(proj + 32));
+    thunk_math_mat_get_translate((int)(shooter_base + 768 + (short)(slot_idx * 3520)),
+                                 (float *)(proj + 32));
     amplitude = *(float *)(0xC33C378 + (unsigned char)variant * 4);
     angle = (int)(*(float *)(0xC33C3B8 + (unsigned char)variant * 4) * 65536.0f / 360.0f);
     cos_val = math_cos_angle16(angle + 16384);
@@ -48,7 +49,8 @@ void fx_spawn_jack_projectile(char *shooter, char variant)
     obj_set_record_char(proj, 120);
     two_f = 2.0f;
     for (i = 0; i < 3; i++) {
-        obj_part_set_model(*(int *)(proj + 736 + i * 4), (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), i + 2);
+        obj_part_set_model(*(int *)(proj + 736 + i * 4),
+                           (char *)(0xC6002D0 + (signed char)(shooter[3] * 24)), i + 2);
         *(char *)*(int *)(proj + 736 + i * 4) = 1;
         *(short *)(*(int *)(proj + 736 + i * 4) + 2) = 31;
         *(float *)(*(int *)(proj + 736 + i * 4) + 28) = one_f;

@@ -30,10 +30,10 @@ extern char g_res_syukyaku[];
 extern char g_res_test_tex[];
 extern char g_res_vms_check[];
 int sys_load_file(int, int);
-int FUN_0c0100b0(int, int);
-int FUN_0c0612f4(int, int, int);
-int FUN_0c0dd6c0(int);
-int FUN_0c0dd9e0(int);
+int cache_purge_lines(int, int);
+int res_unpack_rle(int, int, int);
+int nl_model_release_textures(int);
+int nl_texture_set_slot_base(int);
 int nl_sprite_set_register(int, int);
 int nl_sprite_set_release(int, int);
 int nl_model_bind_textures(int, int);
@@ -64,8 +64,11 @@ int res_load_file_unpack(int a4)
     int t5;
 
     t0 = sys_load_file(0xCA00000, a4);
-    t5 = FUN_0c0612f4(0xCA00000, 0xCC00000, (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) + ((((int)0x0 > (int)t0)) ? 1u : 0u))) >> 1));
-    FUN_0c0100b0(0xCC00000, ((0xFFFFFFE0 & (t5 << 1)) + 0x20));
+    t5 = res_unpack_rle(0xCA00000, 0xCC00000,
+                      (((int)((unsigned int)((int)((unsigned int)t0 + (unsigned int)0x0)) +
+                              ((((int)0x0 > (int)t0)) ? 1u : 0u))) >>
+                       1));
+    cache_purge_lines(0xCC00000, ((0xFFFFFFE0 & (t5 << 1)) + 0x20));
     return (t5 << 1);
 }
 
@@ -87,7 +90,7 @@ int res_load_file_raw_d(int a4)
 int res_model_release(int a4)
 {
     if ((*(signed char *)((a4 + 0x0))) != 0) {
-        FUN_0c0dd9e0((*(short *)((a4 + 0x2))));
+        nl_texture_set_slot_base((*(short *)((a4 + 0x2))));
         nl_sprite_set_release((*(int *)((a4 + 0x4))), 0x0);
         *(unsigned char *)((a4 + 0x0)) = 0x0;
     }
@@ -99,13 +102,13 @@ int res_textures_release(int a4)
     register int t3;
 
     if ((*(signed char *)((a4 + 0x0))) != 0) {
-        FUN_0c0dd9e0((*(int *)((a4 + 0x4))));
+        nl_texture_set_slot_base((*(int *)((a4 + 0x4))));
         t3 = 0x0;
         for (;;) {
             if ((int)t3 >= (int)(*(short *)((a4 + 0x2)))) {
                 break;
             }
-            FUN_0c0dd6c0((*(int *)(((t3 << 2) + (*(int *)((a4 + 0x8)))))));
+            nl_model_release_textures((*(int *)(((t3 << 2) + (*(int *)((a4 + 0x8)))))));
             t3 = (t3 + 0x1);
         }
         *(unsigned int *)((a4 + 0xC)) = 0x0;
@@ -117,7 +120,7 @@ int res_textures_release(int a4)
 int res_model_register(int a4)
 {
     if ((*(signed char *)((a4 + 0x0))) == 0) {
-        FUN_0c0dd9e0((*(short *)((a4 + 0x2))));
+        nl_texture_set_slot_base((*(short *)((a4 + 0x2))));
         nl_sprite_set_register((*(int *)((a4 + 0x4))), 0x0);
         *(unsigned char *)((a4 + 0x0)) = 0x1;
     }
@@ -129,13 +132,14 @@ int res_textures_register(int a4)
     register int t3;
 
     if ((*(signed char *)((a4 + 0x0))) == 0) {
-        FUN_0c0dd9e0((*(int *)((a4 + 0x4))));
+        nl_texture_set_slot_base((*(int *)((a4 + 0x4))));
         t3 = 0x0;
         for (;;) {
             if ((int)t3 >= (int)(*(short *)((a4 + 0x2)))) {
                 break;
             }
-            nl_model_bind_textures((*(int *)(((t3 << 2) + (*(int *)((a4 + 0x8)))))), (*(int *)((a4 + 0xC))));
+            nl_model_bind_textures((*(int *)(((t3 << 2) + (*(int *)((a4 + 0x8)))))),
+                                   (*(int *)((a4 + 0xC))));
             t3 = (t3 + 0x1);
         }
         *(unsigned char *)((a4 + 0x0)) = 0x1;
@@ -181,7 +185,9 @@ int res_load_pl_effect(int a4, int a5, int a6, int a7)
     t0 = *(signed char *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 8)) = (t0 << 2);
     t2 = res_load_file_raw_d((*(int *)(((t0 << 2) + 0xC14D9A0))));
-    t8 = memcpy(((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620), 0xCC00000, t2);
+    t8 =
+        memcpy(((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620),
+               0xCC00000, t2);
     t5 = *(signed char *)(((int)stk + 0));
     *(unsigned int *)(((int)stk + 4)) = ((((t5 << 1) + t5) << 2) << 1);
     t9 = 0xC3517A0;
@@ -197,14 +203,21 @@ int res_load_pl_effect(int a4, int a5, int a6, int a7)
         t9 = t12;
         t9 = (t9 + ((short)((short)(signed char)a4 * (short)0x190) + 0xC600300));
         t10 = (t10 + 0x1);
-        *(unsigned int *)((t9 + 0x0)) = ((*(int *)((t12 + t8))) + ((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620));
+        *(unsigned int *)((t9 + 0x0)) =
+            ((*(int *)((t12 + t8))) +
+             ((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620));
     }
-    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x8)) = (0xC600300 + (short)((short)(signed char)a4 * (short)0x190));
+    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x8)) =
+        (0xC600300 + (short)((short)(signed char)a4 * (short)0x190));
     res_load_file_unpack((*(int *)(((*(int *)(((int)stk + 8))) + 0xC14D960))));
     t21 = *(int *)(((int)stk + 4));
-    *(unsigned short *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x2)) = (*(short *)(((t21 + 0xC3517A0) + 0x8)));
-    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0xC)) = (((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620) + (*(int *)(((t21 + 0xC3517A0) + 0xC))));
-    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x4)) = (*(int *)((((signed char)a4 << 2) + 0xC14D958)));
+    *(unsigned short *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x2)) =
+        (*(short *)(((t21 + 0xC3517A0) + 0x8)));
+    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0xC)) =
+        (((((((((signed char)a4 << 1) + (signed char)a4) << 8) << 2) << 2) << 2) + 0xC600620) +
+         (*(int *)(((t21 + 0xC3517A0) + 0xC))));
+    *(unsigned int *)((((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0) + 0x4)) =
+        (*(int *)((((signed char)a4 << 2) + 0xC14D958)));
     return res_textures_register(((signed char)((((a4 << 1) + a4) << 2) << 1) + 0xC6002D0));
 }
 
@@ -237,7 +250,8 @@ int res_cockpit_face_load(int a4)
     *(unsigned char *)(((int)stk + 0)) = a4;
     res_load_file_unpack((*(int *)((((*(signed char *)(((int)stk + 0))) << 2) + 0xC14D9E8))));
     t3 = *(signed char *)(((int)stk + 0));
-    return res_model_register(((unsigned char)(((t3 << 1) + t3) << 2) + ((int)g_res_cockpit_faces)));
+    return res_model_register(
+        ((unsigned char)(((t3 << 1) + t3) << 2) + ((int)g_res_cockpit_faces)));
 }
 
 int res_pl_textures_release(int a4)
@@ -250,7 +264,10 @@ int res_pl_textures_release(int a4)
     for (;;) {
         t3 = 0x0;
         for (;;) {
-            t5 = res_textures_release((((unsigned char)((((t3 << 1) + t3) << 2) << 2) + ((short)((short)(signed char)a4 * (short)0xF0) + ((int)g_res_pl_textures))) + (signed char)((((t0 << 1) + t0) << 2) << 1)));
+            t5 = res_textures_release(
+                (((unsigned char)((((t3 << 1) + t3) << 2) << 2) +
+                  ((short)((short)(signed char)a4 * (short)0xF0) + ((int)g_res_pl_textures))) +
+                 (signed char)((((t0 << 1) + t0) << 2) << 1)));
             t3 = (t3 + 0x1);
             if ((int)t3 >= (int)0x5) {
                 break;

@@ -1,6 +1,8 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bc1ec-0c0bc690) */
 
-typedef struct { int x, y, z; } vec3i;
+typedef struct {
+    int x, y, z;
+} vec3i;
 extern char *obj_create(int, int, int, int);
 extern char g_players[];
 extern char g_spr_bank_player_fx[];
@@ -37,7 +39,8 @@ void fx_spawn_gunrock_spark(char *owner, char mode)
     *(float *)(spark + 84) = 1.0f;
     *(float *)(spark + 80) = 1.0f;
     target = g_players + (unsigned short)((unsigned short)owner[3] * 0x72D0);
-    thunk_math_mat_get_translate(target + 0x300 + (short)(target[0x71F1] * 3520) + 1408, spark + 32);
+    thunk_math_mat_get_translate(target + 0x300 + (short)(target[0x71F1] * 3520) + 1408,
+                                 spark + 32);
     spark[0x101] = 1;
     spark[0x102] = 1;
     obj_set_record_char(spark, 113);
@@ -45,7 +48,8 @@ void fx_spawn_gunrock_spark(char *owner, char mode)
     child[0] = 1;
     child = *(char **)(spark + 0x2E0);
     *(short *)(child + 2) = 15;
-    obj_part_set_model(*(char **)(spark + 0x2E0), g_spr_bank_player_fx + (signed char)(owner[3] * 24), 0);
+    obj_part_set_model(*(char **)(spark + 0x2E0),
+                       g_spr_bank_player_fx + (signed char)(owner[3] * 24), 0);
     *(char **)(spark + 28) = owner;
     *(short *)(spark + 236) = 180;
     spark[8] = mode;
@@ -54,7 +58,8 @@ void fx_spawn_gunrock_spark(char *owner, char mode)
         *(int *)(spark + 44) = (unsigned short)(*(int *)(spark + 44) + 0xF8E4);
     } else if (mode == 1) {
         target = g_players + (unsigned short)((unsigned short)(1 - spark[3]) * 0x72D0);
-        thunk_math_mat_get_translate(target + 0x300 + (short)(target[0x71F1] * 3520), (char *)delta);
+        thunk_math_mat_get_translate(target + 0x300 + (short)(target[0x71F1] * 3520),
+                                     (char *)delta);
         delta[1] = delta[1] - *(float *)(spark + 36);
         delta[0] = delta[0] - *(float *)(spark + 32);
         delta[2] = delta[2] - *(float *)(spark + 40);

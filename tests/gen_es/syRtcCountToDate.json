@@ -3815,6 +3815,13 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 16 new instructions from 0C0E4D5A",
+   "regs": {
+    "r4": "05A39A80",
+    "r5": "0CA10000"
+   }
   }
  ],
  "holdout": [

@@ -1,19 +1,45 @@
 /* ending scene state, groups of ending sprites, staff roll controller (same ending mode) (0c01628c-0c017240) */
 
-struct V { int x, y, z; };
+struct V {
+    int x, y, z;
+};
 extern unsigned char *obj_create(int, int, int, int);
 extern void ending_obj_init_basic(unsigned char *);
 extern void ending_obj_set_sprite(unsigned char *, int);
 extern int ending_tick_vtx_wave(void);
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
 int obj_destroy(int);
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int math_vec3_mul_xyz(int, float, float, float);
 int _quick_odd_mvn(int);
 
@@ -38,7 +64,7 @@ void ending_spawn_vtx_wave(void)
     }
 }
 
-int FUN_0c016ac2(int a4, int a5, int a6, int a7)
+int ending_tick_scene_fade(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register float u0;
@@ -77,7 +103,7 @@ int FUN_0c016ac2(int a4, int a5, int a6, int a7)
     return 0x44;
 }
 
-int FUN_0c016bd2(int a4)
+int ending_tick_falling_group(int a4)
 {
     register int t0;
     register int t1;
@@ -115,7 +141,12 @@ int FUN_0c016bd2(int a4)
         t1 = (t1 + a4);
         t1 = (t1 + (t0 << 2));
         t1 = (*(int *)((t1 + 0x0)));
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t1 + 0x4)) = *(struct mv3 *)((a4 + 0x20)); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t1 + 0x4)) = *(struct mv3 *)((a4 + 0x20));
+        }
         (((struct oC_float *)(t1))->v) = 0.0f;
         u0 = (*(float *)((0xC116BDC + (t0 << 2))));
         math_vec3_mul_xyz((t1 + 0x4), u0, u0, u0);

@@ -609,6 +609,35 @@
     }
    ],
    "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0F0E7C",
+   "poke": {
+    "0C346BDA": "f00c",
+    "0CF0001C": "01"
+   },
+   "calls": [
+    {
+     "r0": "0000000C",
+     "fr0": "3DCCCCCD"
+    },
+    {
+     "r0": "0C900000",
+     "fr0": "40200000"
+    },
+    {
+     "r0": "FFFFFFFF",
+     "fr0": "40200000"
+    },
+    {
+     "r0": "00000003",
+     "fr0": "3DCCCCCD"
+    },
+    {
+     "r0": "0C930100",
+     "fr0": "3F800000"
+    }
+   ]
   }
  ],
  "holdout": [

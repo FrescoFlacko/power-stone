@@ -3,12 +3,42 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 62 new instructions from 0C068024",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000EC": "07",
+    "0CA000EE": "09",
+    "0CA000F0": "02"
+   }
+  },
+  {
+   "about": "directed: 5 new instructions from 0C068046",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000EE": "09"
+   }
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 12 new instructions from 0C0680DA",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0CA000EE": "09",
+    "0CA000F0": "03"
+   }
   }
  ]
 }

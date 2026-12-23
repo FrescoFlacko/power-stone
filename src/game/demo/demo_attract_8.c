@@ -2,39 +2,48 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_syukyaku[];
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
 int obj_create(int, int, int);
 int obj_part_set_model(int, int, int);
 int obj_destroy(int);
 float math_rand_float(void);
 struct Kid {
     char pad0[4];
-    float vel_a;               /* 0x04 */
-    float vel_b;               /* 0x08 */
+    float vel_a; /* 0x04 */
+    float vel_b; /* 0x08 */
     char padc[0x18 - 0xC];
-    int cur;                /* 0x18 */
+    int cur; /* 0x18 */
     char pad1c[0x38 - 0x1C];
-    int base;               /* 0x38 */
-    int step;               /* 0x3C */
+    int base; /* 0x38 */
+    int step; /* 0x3C */
 };
 struct Obj {
     char pad0[6];
-    short flags;            /* 0x06 */
-    signed char state;      /* 0x08 */
+    short flags; /* 0x06 */
+    signed char state; /* 0x08 */
     char pad9[0x60 - 9];
-    float scale[3];         /* 0x60 */
+    float scale[3]; /* 0x60 */
     char pad6c[0xEC - 0x6C];
-    short age;              /* 0xEC */
-    short timer;            /* 0xEE */
+    short age; /* 0xEC */
+    short timer; /* 0xEE */
     char padf0[0x2DC - 0xF0];
-    signed char nkids;      /* 0x2DC */
+    signed char nkids; /* 0x2DC */
     char pad2dd[3];
-    struct Kid *kid[1];     /* 0x2E0 */
+    struct Kid *kid[1]; /* 0x2E0 */
 };
 
-int FUN_0c029ec4(void)
+int demo_spawn_falling_debris(void)
 {
     register int t0;
     register int t2;
@@ -97,15 +106,19 @@ void demo_tick_jitter_sparkle(struct Obj *obj)
             for (idx = 0; idx < obj->nkids; idx++) {
                 child = obj->kid[idx];
                 child->cur = child->base;
-                child->vel_b = (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 3);
-                child->vel_a = (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 2);
+                child->vel_b =
+                    (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 3);
+                child->vel_a =
+                    (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 2);
             }
         } else {
             for (idx = 0; idx < obj->nkids; idx++) {
                 child = obj->kid[idx];
                 child->cur = child->cur + child->step;
-                child->vel_b = (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 3);
-                child->vel_a = (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 2);
+                child->vel_b =
+                    (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 3);
+                child->vel_a =
+                    (float)(obj->age % 3 - 1) * (float)((unsigned)(math_rand_float() * 255.0f) % 2);
             }
         }
     }

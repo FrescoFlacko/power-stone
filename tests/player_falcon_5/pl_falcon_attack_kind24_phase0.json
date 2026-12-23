@@ -1241,6 +1241,20 @@
      }
     }
    ]
+  },
+  {
+   "about": "directed: 61 new instructions from 0C067D5E",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "poke": {
+    "0C7F307C": "07"
+   },
+   "calls": [
+    {
+     "fr0": "4B008081"
+    }
+   ]
   }
  ],
  "holdout": [

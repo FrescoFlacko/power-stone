@@ -3,12 +3,126 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 49 new instructions from 0C09F17E",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10005"
+   }
+  },
+  {
+   "about": "directed: 18 new instructions from 0C09F250",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10003"
+   }
+  },
+  {
+   "about": "directed: 15 new instructions from 0C09F11C",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10006"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09F168",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09F1E2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10001"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000003"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09F1DA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10001"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "000000FF"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 28 new instructions from 0C09F1C2",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10001"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000004"
+    }
+   ]
+  },
+  {
+   "about": "directed: 16 new instructions from 0C09F1F8",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10002"
+   }
+  },
+  {
+   "about": "directed: 12 new instructions from 0C09F196",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10004"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09F1DE",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10001"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C09F192",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "FFFFFFFD"
+   },
+   "calls": [
+    {},
+    {},
+    {},
+    {
+     "fr0": "000000B8"
+    }
+   ]
   }
  ]
 }

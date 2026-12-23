@@ -628,6 +628,25 @@
      "fr0": "42C80000"
     }
    ]
+  },
+  {
+   "about": "directed: 15 new instructions from 0C07176C",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000001"
+    }
+   ]
+  },
+  {
+   "about": "directed: 1 new instructions from 0C07178E",
+   "regs": {
+    "r4": "0CA00000"
+   }
   }
  ],
  "holdout": [
@@ -1294,6 +1313,18 @@
     {
      "r0": "3F800000",
      "fr0": "3DCCCCCD"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C071778",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000001"
     }
    ]
   }

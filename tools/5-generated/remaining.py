@@ -147,7 +147,9 @@ def main():
     undone = [(a, sz, n) for a, sz, n in funcs if not (in_c(a) or n in equivalent or n in verified)]
     sys.path.insert(0, here)
     import classify                                    # a function with no C form is done apart (progress.py counts it so): it is not part of what is left
-    undone = [(a, sz, n) for a, sz, n in undone if not classify.no_c_form(exe, base, a, sz)]
+    hwasm = classify.hand_written_asm()                # the hand-written assembly ledger: no C form too (progress.py, the Matching registry)
+    left_c = classify.hand_written_asm(key='compiled_C_unmatched')          # compiled C, whatever no_c_form() reads in it
+    undone = [(a, sz, n) for a, sz, n in undone if n in left_c or (n not in hwasm and not classify.no_c_form(exe, base, a, sz))]
     out = subprocess.run([sys.executable, os.path.join(here, 'classify.py')] + [n for _, _, n in undone],
                          capture_output=True, text=True).stdout.splitlines()
     cls = {}

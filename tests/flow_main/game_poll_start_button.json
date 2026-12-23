@@ -234,6 +234,12 @@
     "0C7F3034": "05000000",
     "0C7F3038": "0000910c"
    }
+  },
+  {
+   "about": "directed: 6 new instructions from 0C052748",
+   "poke": {
+    "0C7F3071": "03"
+   }
   }
  ],
  "holdout": [

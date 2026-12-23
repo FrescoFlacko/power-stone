@@ -1008,6 +1008,24 @@
      "fr0": "3F000000"
     }
    ]
+  },
+  {
+   "about": "directed: 22 new instructions from 0C0F197A",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000"
+   },
+   "poke": {
+    "0CA00002": "a60c",
+    "0CA00014": "ffffffff",
+    "0CA0004C": "01"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

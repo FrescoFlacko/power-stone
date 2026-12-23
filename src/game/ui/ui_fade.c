@@ -3,13 +3,19 @@
    mode 0 a full-screen quad whose opacity follows the counter, mode 1 a wipe of horizontal bands. */
 #include "game/ui/ui.h"
 
-typedef struct UiWord3 { int w[3]; } UiWord3;            /* a vertex, copied as three words */
-typedef struct UiWord4 { int w[4]; } UiWord4;
+typedef struct UiWord3 {
+    int w[3];
+} UiWord3; /* a vertex, copied as three words */
+typedef struct UiWord4 {
+    int w[4];
+} UiWord4;
 
-#define FADE_OBJ_VERT(n) (*(UiWord3 *)(g_ui_fade_obj + 112 + 32 * (n)))    /* the quad's four vertices in the object */
+#define FADE_OBJ_VERT(n) \
+    (*(UiWord3 *)(g_ui_fade_obj + 112 + 32 * (n))) /* the quad's four vertices in the object */
 #define FADE_OBJ_COLOUR (*(UiWord4 *)(g_ui_fade_obj + 68))
 #define FADE_OBJ_F(off) (*(float *)(g_ui_fade_obj + (off)))
-#define END_OF_STRIP(v) (*(int *)&(v).x = *(int *)&(v).x | 1)             /* a flag the renderer reads in the low bit of x */
+#define END_OF_STRIP(v) \
+    (*(int *)&(v).x = *(int *)&(v).x | 1) /* a flag the renderer reads in the low bit of x */
 #define CHANNEL(c, shift) ((float)(unsigned int)(((c) >> (shift)) & 0xFF))
 #define FADE_PAUSE_A (*(signed char *)((char *)g_game_work + 0x12B))
 #define FADE_PAUSE_B (*(signed char *)((char *)g_game_work + 0x12E))

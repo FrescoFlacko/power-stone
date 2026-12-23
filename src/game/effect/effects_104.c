@@ -2,20 +2,37 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-typedef struct { int x, y, z; } vec3i;
+typedef struct {
+    int x, y, z;
+} vec3i;
 extern char *obj_create(int, int, int, int);
 extern void obj_part_set_model(int owner_id, int b, int c);
 extern int thunk_math_mat_get_translate(int, float *);
 extern float math_rand_float(void);
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_short { char p[0xEE]; short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_short {
+    char p[0xEE];
+    short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
 int obj_destroy(int, int, int, int);
-int FUN_0c06231c(int, int, int);
+int obj_part_change_model(int, int, int);
 
-void fx_spawn_044e38(char owner_id)
+void fx_spawn_joint_glitter(char owner_id)
 {
     char *effect;
     char *player_base;
@@ -46,7 +63,8 @@ void fx_spawn_044e38(char owner_id)
     for (i = 0; i < 8; i++) {
         obj_part_set_model(*(int *)(effect + 736 + i * 4), ((int)g_res_kyoutsuu), 92);
         row = player_base[0x71F1];
-        thunk_math_mat_get_translate((int)(player_base + 768 + (short)(row * 3520) + (short)(block_tbl[i] * 176)), pos);
+        thunk_math_mat_get_translate(
+            (int)(player_base + 768 + (short)(row * 3520) + (short)(block_tbl[i] * 176)), pos);
         pos[0] = pos[0] + ((float)((unsigned)(math_rand_float() * rand_scale) % 30) + jitter_min);
         pos[1] = pos[1] + ((float)((unsigned)(math_rand_float() * rand_scale) % 30) + jitter_min);
         pos[2] = pos[2] + ((float)((unsigned)(math_rand_float() * rand_scale) % 30) + jitter_min);
@@ -57,7 +75,7 @@ void fx_spawn_044e38(char owner_id)
     }
 }
 
-int fx_tick_044e38(int a4, int a5, int a6, int a7)
+int fx_tick_joint_glitter(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -89,7 +107,7 @@ int fx_tick_044e38(int a4, int a5, int a6, int a7)
             for (;;) {
                 t2 = *(int *)((t1 + 0x0));
                 t1 = (t1 + 0x4);
-                FUN_0c06231c(t2, ((int)g_res_kyoutsuu), ((*(signed char *)((a4 + 0xEE))) + 0x5C));
+                obj_part_change_model(t2, ((int)g_res_kyoutsuu), ((*(signed char *)((a4 + 0xEE))) + 0x5C));
                 t0 = (t0 + 0x1);
                 if ((int)(signed char)t0 >= (int)0x8) {
                     break;

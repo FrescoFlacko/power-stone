@@ -431,6 +431,17 @@
      "fr0": "3F800000"
     }
    ]
+  },
+  {
+   "about": "directed: 33 new instructions from 0C069AF6",
+   "regs": {
+    "r4": "0CA00000"
+   },
+   "calls": [
+    {
+     "r0": "00000001"
+    }
+   ]
   }
  ],
  "holdout": [

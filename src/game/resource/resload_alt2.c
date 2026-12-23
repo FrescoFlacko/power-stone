@@ -6,8 +6,24 @@ extern char g_res_font[];
 extern char g_res_font_model[];
 extern char g_res_item[];
 extern char g_res_vms_check[];
-typedef struct { char b0; char b1; short h2; int w4; int w8; int w12; int w16; int w20; } DstRec;
-typedef struct { int w0; short h4; short pad6; int w8; int w12; int w16; } SrcRec;
+typedef struct {
+    char b0;
+    char b1;
+    short h2;
+    int w4;
+    int w8;
+    int w12;
+    int w16;
+    int w20;
+} DstRec;
+typedef struct {
+    int w0;
+    short h4;
+    short pad6;
+    int w8;
+    int w12;
+    int w16;
+} SrcRec;
 extern void res_load_file_unpack(int);
 extern void res_textures_register(DstRec *, char *);
 extern void res_model_register(void *, char *);

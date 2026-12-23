@@ -102,22 +102,22 @@ int vmu_check_select_port(void);
 int vmu_check_create_obj(void);
 int vmu_menu_spawn_message(int);
 int vmu_menu_update_objs(int, int, int, int);
-int FUN_0c020d20(int, int);
+int conv_s16x24_to_f32(int, int);
 int conv_s16x4_to_f32(int, int);
 int conv_s16x7_to_f32(int, int);
 int hit_build_part_shape(int, int);
 int hit_dispatch_shape_pair(int, int, int, int);
-int FUN_0c027c7e(void);
+int stage_clear_lights(void);
 int ui_sprite_queue_reset(void);
-int fx_spawn_036598(int, int);
-int fx_spawn_03d8b0(int, int);
+int fx_spawn_wangtang_atk24_burst(int, int);
+int fx_spawn_kraken_splash(int, int);
 int fx_spawn_burst_slot(int, int, int, int, int, int);
 int obj_create(int, int, int);
-int FUN_0c0593e0(int);
+int obj_update_matrices_class(int);
 int obj_tick_class(int, int, int, int);
 extern int res_switch_scene();
 int sys_load_file_adx(int, int, int);
-int FUN_0c06144e(void);
+int sys_blank_screen_black(void);
 int sys_shutdown_all(void);
 int math_vec3_add(int, int, int);
 int math_vec3_sub(int, int, int);
@@ -137,7 +137,7 @@ int pl_set_velocity_toward_target(int);
 int pl_landed(int);
 int pl_change_state(int, int, int, int, int, int, int, int, int);
 int obj_touched_by_slot(int, int);
-int FUN_0c0c3408(int, int);
+int fx31_set_kind(int, int);
 int game_clear_win_records(void);
 int cam_force_mode(int, int, int);
 int gfx_set_background_color(int, int, int, float);
@@ -145,9 +145,9 @@ float math_signed_sqrt(float);
 float math_cos_angle16(int);
 float math_rand_float(void);
 float math_sin_angle16(int);
-int FUN_0c0dffb0(void);
+int dbg_text_reset_header(void);
 int gfx_set_fog_color(int);
-int FUN_0c0e0820(float);
+int gfx_set_fog_density_float(float);
 int _divls(void);
 int _modlu(void);
 int _quick_odd_mvn(int, float, float, float, float);
@@ -155,12 +155,12 @@ int _slow_mvn(int);
 int gdFsReinit(int);
 int kmCreateTextureSurface(int, int, int, int);
 int kmLoadTexture(int, int, int, int);
-int FUN_0c0fcea0(int, int);
+int kmtex_GetTextureLevel(int, int);
 int kdSetHandler(int, int);
-int FUN_0c1013d8(int);
-int FUN_0c101a22(int, int, int);
+int vmsfs_c_init(int);
+int vmsfs_init(int, int, int);
 int vmsfs_unmount(int);
-int FUN_0c104962(int, int, int);
+int vmsfs_find_file(int, int, int);
 int set_fat(int, int, int);
 int get_fat(int, int);
 int direntry(int, int);
@@ -175,59 +175,59 @@ extern void _builtin_set_imask(int);
 extern float _builtin_sqrtf(float);
 float acosf(float);
 int memset(int, int, int);
-int thunk_FUN_0c0fbcf0(int);
+int thunk_kmSetFogTable(int);
 int fx_spawn_with_params(int a4, float f4, float f5, float f6, float f7);
 int ai_run_script(int a4, int a5, int a6, int a7);
 int pl_garuda_mode04_phase1(int a4);
-int FUN_0c103874(int a4, int a5);
+int vmsfs_drop_file(int a4, int a5);
 int vmu_init(void);
 int hit_get_sphere_entry(int a4, int a5, int a6, int a7);
-int FUN_0c0437fe(int a4, int a5);
-int FUN_0c05f20e(int a4, float f4, float f5);
+int fx_move_part_falling_random_sprites(int a4, int a5);
+int gfx_fog_set_ramp(int a4, float f4, float f5);
 int pl_mode05_enter(int a4);
 int pl_kraken_spawn_random_fx(int a4);
 int cam_reset_shake(int a4, int a5, int a6, int a7);
 int nl_sprite_record_alloc(void);
 int vmu_check_dispatch(int a4, int a5, int a6, int a7);
-int FUN_0c0187a8(int a4);
-int FUN_0c01ac74(int a4);
+int keycfg_spawn_background(int a4);
+int opt_page2_spawn_sound_cursor(int a4);
 int vmu_menu_state_load(int a4, int a5, int a6, int a7);
-int FUN_0c022a5a(int a4, int a5, int a6, int a7);
-int FUN_0c022b08(int a4, int a5, int a6, int a7);
-int FUN_0c02b0dc(void);
-int FUN_0c05f85a(int a4);
+int hit_get_capsule_entry(int a4, int a5, int a6, int a7);
+int hit_get_corner_box_entry(int a4, int a5, int a6, int a7);
+int logo_spawn_wave_background(void);
+int fxslot_tick_moving(int a4);
 int pl_mode15_cls05_07_f1(int a4, int a5, int a6, int a7);
-int FUN_0c0a02d4(int a4, float f4);
-int FUN_0c0a00e4(int a4);
+int pl_snap_to_climb_obj_kind2(int a4, float f4);
+int pl_can_enter_state39_hang(int a4);
 int fx31_mode_two(int a4);
-int FUN_0c0d91d6(int a4);
+int cam_update_throw_camera(int a4);
 int dbg_text_init(void);
-int FUN_0c0f2e9c(int a4, int a5, int a6, int a7);
-int FUN_0c0fae0e(int a4, int a5, int a6, int a7);
-int FUN_0c1040be(int a4, int a5, int a6, int a7);
+int buInit(int a4, int a5, int a6, int a7);
+int kmiDiscardRenderPipeline(int a4, int a5, int a6, int a7);
+int vmsfs_isformat(int a4, int a5, int a6, int a7);
 int vmsfs_fsetparam(int a4, int a5, int a6);
-int FUN_0c109c06(int a4, int a5);
+int kmiFBgetfreememEx(int a4, int a5);
 int hit_find_part_entry(int a4, int a5, int a6, int a7);
-int FUN_0c03e096(int a4);
+int fx_shrink_parts_valgas_debris(int a4);
 int sys_load_file(int a4, int a5);
 int pl_wangtang_attack_kind24_phase1(int a4);
-float FUN_0c0988c6(int a4);
-int FUN_0c097eb6(int a4);
-int FUN_0c0d6fac(int a4);
+float pl_state28_sub3_phase0(int a4);
+int pl_boss_update_walk_motion(int a4);
+int name_entry_update_pad_repeat(int a4);
 int vmsfs_fisexist(int a4, int a5);
-int FUN_0c062cf4(int a4, int a5);
+int hit_load_player_table(int a4, int a5);
 int pl_try_start_pickup_touched(int a4);
 int boot_screens_update(int a4, int a5, int a6, int a7, float f4);
-int FUN_0c0faf30(int a4, int a5);
-int FUN_0c0fd0dc(int a4);
-float FUN_0c1156c8(int a4, int a5, int a6, int a7);
-int FUN_0c0ccf38(int a4, int a5, int a6);
+int kmi_set_default_callback(int a4, int a5);
+int kmtex_calc_small_vq_size(int a4);
+float ADX_GetCoefficient(int a4, int a5, int a6, int a7);
+int pl_get_part_by_type(int a4, int a5, int a6);
 int mpdrv_frame_recv_main(int a4);
 int vmu_get_free_space_mask(void);
 int vmu_get_ready_mask(void);
-int FUN_0c01fd48(int a4);
+int vmu_menu_check_load_card(int a4);
 
-int FUN_0c103874(int a4, int a5)
+int vmsfs_drop_file(int a4, int a5)
 {
     int stk[13];
     register int t0;
@@ -238,7 +238,7 @@ int FUN_0c103874(int a4, int a5)
     register int t6;
 
     *(unsigned int *)(((int)stk + 0)) = a5;
-    t0 = FUN_0c104962(a4, a5, (((int)stk + 0) + 0x8));
+    t0 = vmsfs_find_file(a4, a5, (((int)stk + 0) + 0x8));
     t21 = 0xFFFFFF05;
     if ((int)t0 >= 0) {
         *(unsigned int *)(((int)stk + 4)) = (direntry(a4, t0));
@@ -264,7 +264,7 @@ int FUN_0c103874(int a4, int a5)
     return t21;
 }
 
-int FUN_0c0f2e9c(int a4, int a5, int a6, int a7)
+int buInit(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t2;
@@ -277,8 +277,8 @@ int FUN_0c0f2e9c(int a4, int a5, int a6, int a7)
     (((struct o4_uint *)0xC7FF2B4)->v) = 0x0;
     (((struct o8_uint *)0xC7FF2B4)->v) = 0x0;
     (((struct oC_uint *)0xC7FF2B4)->v) = 0x0;
-    FUN_0c1013d8(a5);
-    t2 = FUN_0c101a22(a4, a5, a6);
+    vmsfs_c_init(a5);
+    t2 = vmsfs_init(a4, a5, a6);
     kdSetHandler((*(int *)0xC15A71C), 0xC0F2FEC);
     if ((t2 == 0) && (a7 != 0)) {
         t5 = ((int (*)(void))(a7))();
@@ -288,7 +288,7 @@ int FUN_0c0f2e9c(int a4, int a5, int a6, int a7)
     return t2;
 }
 
-int FUN_0c0fae0e(int a4, int a5, int a6, int a7)
+int kmiDiscardRenderPipeline(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -334,7 +334,7 @@ int FUN_0c0fae0e(int a4, int a5, int a6, int a7)
     return t0;
 }
 
-int FUN_0c1040be(int a4, int a5, int a6, int a7)
+int vmsfs_isformat(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
@@ -400,7 +400,7 @@ int vmsfs_fsetparam(int a4, int a5, int a6)
     return 0xFFFFFF01;
 }
 
-int FUN_0c109c06(int a4, int a5)
+int kmiFBgetfreememEx(int a4, int a5)
 {
     int t0;
     register int t1;
@@ -505,7 +505,7 @@ int vmsfs_fisexist(int a4, int a5)
             if ((int)t5 < 0) {
                 return 0xFFFFFF03;
             }
-            t7 = FUN_0c104962(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4));
+            t7 = vmsfs_find_file(a4, (*(int *)(((int)stk + 0))), (((int)stk + 0) + 0x4));
             if ((int)t7 >= 0) {
                 return 0x0;
             }
@@ -516,7 +516,7 @@ int vmsfs_fisexist(int a4, int a5)
     return 0xFFFFFF01;
 }
 
-int FUN_0c0faf30(int a4, int a5)
+int kmi_set_default_callback(int a4, int a5)
 {
 
     register int R3;
@@ -581,7 +581,7 @@ int FUN_0c0faf30(int a4, int a5)
     goto L_C0FB03E;
 }
 
-int FUN_0c0fd0dc(int a4)
+int kmtex_calc_small_vq_size(int a4)
 {
     register int t0;
     register int t1;
@@ -597,7 +597,7 @@ int FUN_0c0fd0dc(int a4)
 
     t0 = *(int *)((a4 + 0xC));
     t1 = *(int *)((a4 + 0x10));
-    t2 = FUN_0c0fcea0(t0, t1);
+    t2 = kmtex_GetTextureLevel(t0, t1);
     if (((*(int *)((a4 + 0x18))) & 0x1) != 0) {
         t3 = ((unsigned int)((unsigned int)t1 >> 1) >> 1);
         if ((unsigned int)((unsigned int)((unsigned int)t0 >> 1) >> 1) < (unsigned int)((unsigned int)((unsigned int)t1 >> 1) >> 1)) {
@@ -636,7 +636,7 @@ int FUN_0c0fd0dc(int a4)
     return t4;
 }
 
-float FUN_0c1156c8(int a4, int a5, int a6, int a7)
+float ADX_GetCoefficient(int a4, int a5, int a6, int a7)
 {
     register float u0;
     register float t2;

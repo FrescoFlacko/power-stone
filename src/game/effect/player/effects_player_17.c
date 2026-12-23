@@ -13,7 +13,9 @@ void fx_update_17(void);
 #define I(parent, off) (*(int *)((parent) + (off)))
 #define F(parent, off) (*(float *)((parent) + (off)))
 #define Q(fx) (*(char **)((fx) + 736))
-typedef struct { int x, y, z; } vec3_int;
+typedef struct {
+    int x, y, z;
+} vec3_int;
 
 void fx_spawn_17(char *parent, signed char kind)
 {

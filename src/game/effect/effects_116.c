@@ -2,29 +2,71 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o308_uchar { char p[0x308]; unsigned char v; };
-struct o40_float { char p[0x40]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct oC_float { char p[0xC]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o308_uchar {
+    char p[0x308];
+    unsigned char v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
 int obj_create(int, int, int, int);
 int obj_part_set_model(int, int, int);
 float math_rand_float(void);
 int _modlu(void);
 int _quick_odd_mvn(void);
 
-int fx_spawn_048c18(int a4, int a5, float f4);
+int fx_spawn_impact_burst(int a4, int a5, float f4);
 
-int fx_spawn_048c18(int a4, int a5, float f4)
+int fx_spawn_impact_burst(int a4, int a5, float f4)
 {
     int stk[4];
     register int t80;
@@ -75,7 +117,12 @@ int fx_spawn_048c18(int a4, int a5, float f4)
             *(unsigned char *)((t21 + 0x5)) = 0x1;
             *(unsigned int *)((t21 + 0x10)) = 0xC048EA8;
             *(unsigned char *)((t21 + 0x3)) = 0x2;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)((t21 + 0x20)) = *(struct mv3 *)((*(int *)(((int)stk + 8)))); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)((t21 + 0x20)) = *(struct mv3 *)((*(int *)(((int)stk + 8))));
+            }
             (((struct o118_uint *)(t21))->v) = 0x0;
             *(unsigned int *)((t21 + 0x34)) = 0x0;
             *(unsigned int *)((t21 + 0x30)) = 0x0;
@@ -106,7 +153,8 @@ int fx_spawn_048c18(int a4, int a5, float f4)
                 u37 = (2.14748365e+09f + 2.14748365e+09f);
                 u38 = (((t35 * 255.0f)) - (2.14748365e+09f + 2.14748365e+09f));
             }
-            *(unsigned int *)(((0x18 + t34) + 0x0)) = (((((int)((unsigned int)(int)u38 % (unsigned int)0x10)) << 8) << 2) << 2);
+            *(unsigned int *)(((0x18 + t34) + 0x0)) =
+                (((((int)((unsigned int)(int)u38 % (unsigned int)0x10)) << 8) << 2) << 2);
             (((struct oC_float *)(((((struct o2E0_int *)(t21))->v))))->v) = 100.0f;
             t42 = 0xC048DC4;
             t44 = (0x18 + t34);
@@ -121,7 +169,8 @@ int fx_spawn_048c18(int a4, int a5, float f4)
                 }
                 t46 = t45;
                 t46 = (t46 << 2);
-                t42 = (obj_part_set_model((*(int *)((((0x2E0 + t21) + t46) + 0x0))), 0xC4CFA68, 0x21));
+                t42 = (obj_part_set_model((*(int *)((((0x2E0 + t21) + t46) + 0x0))), 0xC4CFA68,
+                                          0x21));
                 t42 = 0x619;
                 t44 = (*(int *)((((0x2E0 + t21) + t46) + 0x0)));
                 *(unsigned char *)((t44 + 0x0)) = 0x0;
@@ -180,12 +229,12 @@ int fx_spawn_048c18(int a4, int a5, float f4)
     return t80;
 }
 
-int FUN_0c048ea0(int a4, int a5, int a6, int a7)
+int fx_spawn_impact_burst_kind0(int a4, int a5, int a6, int a7)
 {
     return ((int (*)(int, int, int, int))(0xC048C18))(a4, 0x0, a6, a7);
 }
 
-int FUN_0c048ea4(int a4, float f4)
+int fx_spawn_impact_burst_kind1(int a4, float f4)
 {
-    return fx_spawn_048c18(a4, 0x1, f4);
+    return fx_spawn_impact_burst(a4, 0x1, f4);
 }

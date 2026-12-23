@@ -4,7 +4,7 @@ struct E { char p0[32]; float f32; char p1[4]; float f40; char p2[4]; int i48; c
 extern char hit_find_interactable_contact(struct E *e, int n);
 extern float math_cos_angle16(int a);
 extern float math_sin_angle16(int a);
-int FUN_0c0a02d4(struct E *e, float f)
+int pl_snap_to_climb_obj_kind2(struct E *e, float f)
 {
     volatile char vn;
     struct T **q;

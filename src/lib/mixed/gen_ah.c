@@ -105,40 +105,40 @@ int save_reset_all_data(void);
 int vmu_check_show_message(int);
 int vmu_check_run_objects(int, int, int, int);
 int vmu_check_pad_pressed(int);
-int FUN_0c015ba0(int, int, int, int, float, float, float, float, float, float);
-int FUN_0c015fda(int, int, int, int, float, float, float, float, float, float, float);
-int FUN_0c01e2e4(int);
-int FUN_0c01e34a(int);
+int eyecatch_tick_flying_tile(int, int, int, int, float, float, float, float, float, float);
+int eyecatch_tick_title_tile(int, int, int, int, float, float, float, float, float, float, float);
+int continue_menu_tick_label(int);
+int continue_menu_tick_cursor(int);
 int vmu_menu_spawn_message(int);
-int FUN_0c01f9a0(void);
+int vmu_menu_debug_print_stub(void);
 int vmu_menu_poll_confirm_cancel(int);
-extern int FUN_0c0207ca();
-float FUN_0c022dfc(int, int, float);
+extern int hit_check_attacker_vs_list();
+float hit_get_part_scale(int, int, float);
 int ui_sprite_queue_add(int, int, int);
 int ui_draw_text_stub(void);
-int fx_spawn_0318e0(int, int);
-int FUN_0c03d2fc(int, int, int);
-int FUN_0c042256(int, int, int);
+int fx_spawn_falcon_atk57(int, int);
+int fx_part_anim_set_frame(int, int, int);
+int fx_ground_burst_set_frame(int, int, int);
 int fx_spawn_model_effect(int, int, int, int, int, int, int, int, int);
 int item_draw_marker(int, int, int, float, float, float, float);
 int item_init_hold_pose(int);
-int FUN_0c05c3be(int);
-int FUN_0c05c44e(void);
-int FUN_0c0624c4(int, int, int);
-int FUN_0c0634b4(int);
-int FUN_0c0641a0(int, float, float);
-int FUN_0c08b81e(int);
-int FUN_0c08b844(int);
-int FUN_0c08b8b8(int);
-int FUN_0c08b8fc(int);
-int FUN_0c08b9c2(int);
-int FUN_0c08bab6(int);
-int FUN_0c08bb22(int);
-int FUN_0c08bb46(int);
+int item_kind1_held_init(int);
+int item_kind1_held_noop(void);
+int mdl_slot_set_model(int, int, int);
+int pl_held_item_release(int);
+int pl_set_jump_to_opponent(int, float, float);
+int pl_boss_attack9_phase0(int);
+int pl_boss_attack9_phase1(int);
+int pl_boss_attack9_phase2_miss(int);
+int pl_boss_attack9_phase3(int);
+int pl_boss_attack9_phase4(int);
+int pl_boss_attack9_phase5(int);
+int pl_boss_attack9_phase6(int);
+int pl_boss_attack9_phase7(int);
 int pl_inc_owner_combo(int);
-int FUN_0c08dfa4(void);
-int FUN_0c08e980(int);
-int FUN_0c09660c(int);
+int hit_apply_damage(void);
+int pl_drop_power_stones_on_hit(int);
+int pl_state34_climb_by_stick(int);
 int pl_reset_scale(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
@@ -146,12 +146,12 @@ int mot_read_vec3_scaled(int, int);
 int mot_read_vec3_float(int, int);
 int pl_vib_start_preset(int, int);
 int pl_get_held_item_class(int, int, int);
-int FUN_0c09c782(int);
+int pl_can_release_held_item(int);
 int hit_find_contact_direction(int);
 int pl_apply_velocity(int);
 int pl_apply_acceleration(int);
 int pl_angle_to_opponent(int);
-int FUN_0c09e4ac(int, int, int);
+int pl_find_move_input(int, int, int);
 int pl_landed(int);
 int pl_end_action_choose_state(int);
 int pl_change_state(int, int, int);
@@ -162,10 +162,10 @@ int snd_play_se_indexed(int);
 int obj_set_mode_owner(int, int);
 int fx_spawn_06(int);
 int fx_spawn_08(int, int);
-float FUN_0c0d5bc0(void);
-int FUN_0c0d7032(int, int);
-int FUN_0c0d7054(int);
-int FUN_0c0d7076(void);
+float ui_get_text_y_offset(void);
+int entry_start_player(int, int);
+int entry_is_start_pressed(int);
+int entry_count_play(void);
 int cam_set_shake_ramp(int, int);
 float math_signed_sqrt(float);
 int math_atan_angle16(float);
@@ -175,142 +175,142 @@ int syRtcCountToDate(int, int);
 int syRtcGetCountForce(void);
 int syRtcMakeDayOfWeek(int, int);
 int syRtcMakeAgeOfMoon(void);
-int FUN_0c0e6668(int, int, int);
+int snd_stream_header_set_pitch(int, int, int);
 int _divls(void);
 int _modls(void);
 int _quick_odd_mvn(int);
 int _slow_mvn(int);
-int FUN_0c0eb6cc(int, int, int);
-int FUN_0c0ed9c0(int, int, int);
-int FUN_0c0f2464(int);
-int FUN_0c0f2ccc(int);
-int FUN_0c0f2d38(int, int, int);
+int sysinfo_bios_init(int, int, int);
+int syBtFlRead(int, int, int);
+int pd_peripheral_pack_capabilities(int);
+int pdLcdGetDirection(int);
+int pdVmsLcdWrite(int, int, int);
 int ADXT_SetOutVol(int, int);
 int ADXT_SetLpFlg(int, int);
 int gdFsToUpper(int);
 int gdFsSearchName(int, int, int);
 int cache_writeback_range(int, int);
-int FUN_0c0ffdba(void);
-int FUN_0c0ffdfc(void);
+int kd_refresh_device_cache(void);
+int kd_setup_interrupt_state(void);
 int kdGetDevice(int);
 int kdGetDeviceInfo(int);
 int kdDevGetFD(int, int);
 int kdGetDriverMode(int);
-int FUN_0c105a14(int, int, int);
-int FUN_0c111310(int, int, int);
+int syBtCfgSet(int, int, int);
+int mpdrv_init(int, int, int);
 int mpdrv_memset_l(int, int, int);
-int FUN_0c1151b8(int, int, int, int, int);
-int FUN_0c11568c(int, int);
+int mw_rna_snd_copy_to_buffer(int, int, int, int, int);
+int fmcalccrc(int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 int mwRnaErrCallFunc(int);
 int pdVmsLcdIsReady(int);
-int thunk_FUN_0c111b6e(int);
+int thunk_mpdrv_ischanged(int);
 int pl_mode08_09_update_v1(int a4);
 int obj_set_owner_hit_record(int a4, int a5);
-int FUN_0c0fff10(int a4, int a5);
-int FUN_0c1025e0(int a4, int a5, int a6, int a7);
+int kdInitSystem(int a4, int a5);
+int vmsfs_fat_find_in(int a4, int a5, int a6, int a7);
 int search_fat(int a4, int a5, int a6, int a7);
 int ai_calc_gap_to_target(int a4);
-int FUN_0c05e01e(int a4);
-float FUN_0c09b74c(int a4);
+int item_kind12_use_init(int a4);
+float mot_get_root_height(int a4);
 void bgm_play_by_index(int a4);
-int FUN_0c0d708c(int a4, int a5);
-int FUN_0c0e669e(int a4, int a5);
-int FUN_0c0f2486(int a4, int a5);
-void FUN_0c0faee0(void);
-void FUN_0c0ff15c(void);
-int FUN_0c1059ac(int a4, int a5, int a6);
+int entry_try_join(int a4, int a5);
+int snd_stream_header_set_channels(int a4, int a5);
+int pd_peripheral_read_controller_info(int a4, int a5);
+void kmiInitCallback(void);
+void syChainInit(void);
+int kbCfgIni(int a4, int a5, int a6);
 int mpdrv_clear_deviceinfo(int a4);
 int fmMngChkEmptyData(int a4, int a5);
-int FUN_0c020886(int a4, int a5, int a6, int a7);
-int FUN_0c031030(void);
-int FUN_0c05c370(int a4, int a5, int a6, float f4, float f5, float f6, float f7);
-int FUN_0c085870(int a4);
+int hit_list_check_attacks(int a4, int a5, int a6, int a7);
+int ui_draw_corner_logo(void);
+int item_kind1_tick_held(int a4, int a5, int a6, float f4, float f5, float f6, float f7);
+int pl_kraken_turn_to_opponent_slow(int a4);
 int pl_hitreact_start_vibration(int a4);
-int FUN_0c08f71c(int a4);
+int pl_hitreact_start_ground_motion(int a4);
 int pl_angle_to_target_pos(int a4);
 int pl_turn_to_opponent(int a4, int a5);
 int item_director_phase4(void);
 int item_director_roll_variant(int a4);
 void ui_draw_please_wait(int a4);
 int cam_mode_22(int a4, int a5, int a6, int a7);
-int FUN_0c0ddc70(int a4, int a5, int a6, int a7);
+int nl_texture_size_code(int a4, int a5, int a6, int a7);
 int gdFsReopenHn(int a4, int a5, int a6, int a7);
 int syCfgGetSoundMode(int a4, int a5, int a6);
-int FUN_0c0f7e80(int a4);
-int FUN_0c1042ba(int a4, int a5, int a6, int a7);
+int kmiConvertUVnum(int a4);
+int vmsfs_first_used_block(int a4, int a5, int a6, int a7);
 int fmMngNum2Bit(int a4, int a5, int a6);
 int vmu_lcd_refresh(int a4);
 int vmu_check_mode_07(int a4, int a5, int a6, int a7);
-int FUN_0c016238(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
-int FUN_0c01e65e(int a4, int a5, int a6);
-int FUN_0c02f3a6(int a4, int a5);
-int FUN_0c03d33e(int a4, int a5);
-int FUN_0c0422b8(int a4, int a5);
-int FUN_0c063468(int a4);
+int eyecatch_update_tiles(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10);
+int pause_menu_pad_pressed(int a4, int a5, int a6);
+int ui_gauge_break_segment(int a4, int a5);
+int fx_part_anim_tick(int a4, int a5);
+int fx_ground_burst_anim_tick(int a4, int a5);
+int pl_held_item_fire(int a4);
 int pl_mode15_cls14_f0_phase2(int a4, int a5, int a6, int a7);
-int FUN_0c06b5b2(int a4);
+int pl_ryoma_attack_kind3_start_slash(int a4);
 int pl_falcon_attack_kind57_phase0(int a4);
 int pl_gunrock_start_motion_reset_slots(int a4, int a5, int a6);
 int pl_try_start_move(int a4, int a5, int a6);
 int obj_set_record_char(int a4, int a5);
 int pl_check_pickup_input(int a4, int a5, int a6);
 void obj_clear_slot_contact(int a4);
-int FUN_0c0e0210(int a4, int a5);
-int FUN_0c0e67a2(int a4, int a5, int a6);
+int printf_decimal_digits(int a4, int a5);
+int snd_stream_header_set_fx(int a4, int a5, int a6);
 int syRtcGetDate(int a4);
 int gdFsSeek(int a4, int a5, int a6);
 int gdFsStrncmpi(int a4, int a5, int a6);
-int FUN_0c107432(int a4, int a5, int a6, int a7, int a8);
+int mwlRnaTransfer(int a4, int a5, int a6, int a7, int a8);
 void kmiRegisterPhIntHandler(int a4);
 int vmsio_ismount(int a4);
-int FUN_0c115128(int a4, int a5);
+int mw_rna_snd_set_freq(int a4, int a5);
 int keycfg_reset_player_keys(int a4);
-int FUN_0c01e4a0(void);
+int continue_menu_update_elements(void);
 int ai_clear_op_state(void);
 int pl_falcon_attack_kind68_phase5(int a4);
 int pl_wangtang_mode12_phase0(int a4);
 int pl_state34_phase2(int a4);
-int FUN_0c09ca88(int a4, int a5, int a6, int a7);
-int FUN_0c08bb84(int a4);
-int FUN_0c0a1a60(int a4);
-int FUN_0c0ccb60(int a4, int a5, int a6, int a7);
+int hit_find_contact_obj_of_type(int a4, int a5, int a6, int a7);
+int pl_boss_attack9(int a4);
+int pl_start_button_special(int a4);
+int item_director_get_camera_zone(int a4, int a5, int a6, int a7);
 void nlInitMatrix(int a4, int a5);
-int FUN_0c0eaef0(int a4, int a5);
-int FUN_0c0f0cba(int a4, int a5);
-int FUN_0c10077e(int a4, int a5);
+int nl_palette_mark_blocks_used(int a4, int a5);
+int gdFsGetDirInfoG(int a4, int a5);
+int kdDevGetControllerInfo(int a4, int a5);
 int kdDevGetGunInfo(int a4, int a5);
 int vmu_check_mode_09(int a4, int a5, int a6, int a7);
-int FUN_0c01f060(int a4, int a5, int a6, int a7);
+int vmu_menu_step_card_lost_vmgame(int a4, int a5, int a6, int a7);
 int vmu_menu_update_objs(void);
-float FUN_0c022e90(int a4, int a5, int a6, float f4);
-int FUN_0c0302b6(int a4);
+float hit_scale_sphere_by_owner(int a4, int a5, int a6, float f4);
+int ui_hit_counter_play_voice(int a4);
 int fx_spawn_linked_effect(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12);
-int FUN_0c05c4ea(int a4);
-int FUN_0c05c6e0(int a4);
-int FUN_0c08d662(int a4);
+int item_kind1_use_init(int a4);
+int item_kind10_update_flame(int a4);
+int pl_calc_move_heading(int a4);
 int math_angle_between_points_xz(int a4, int a5);
 int testmode_game_config_commit(void);
-int FUN_0c0d5428(void);
+int game_count_play_time(void);
 int cam_mode_17(int a4, int a5, int a6, int a7);
 
-int FUN_0c0fff10(int a4, int a5)
+int kdInitSystem(int a4, int a5)
 {
     register int t0;
     register int t2;
 
     t0 = _builtin_get_imask();
     _builtin_set_imask(0xF);
-    FUN_0c0ffdfc();
-    t2 = FUN_0c111310(a5, 0xC000, a4);
-    FUN_0c0ffdba();
+    kd_setup_interrupt_state();
+    t2 = mpdrv_init(a5, 0xC000, a4);
+    kd_refresh_device_cache();
     *(unsigned int *)0xC805708 = 0x1;
     _builtin_set_imask(((unsigned int)(((t0 & 0xF) << 2) << 2) >> 4));
     return t2;
 }
 
-int FUN_0c1025e0(int a4, int a5, int a6, int a7)
+int vmsfs_fat_find_in(int a4, int a5, int a6, int a7)
 {
     int stk[6];
     register int t0;
@@ -366,7 +366,7 @@ int search_fat(int a4, int a5, int a6, int a7)
     return t9;
 }
 
-int FUN_0c0e669e(int a4, int a5)
+int snd_stream_header_set_channels(int a4, int a5)
 {
     int stk[3];
     register int t0;
@@ -403,7 +403,7 @@ int FUN_0c0e669e(int a4, int a5)
     return t11;
 }
 
-int FUN_0c0f2486(int a4, int a5)
+int pd_peripheral_read_controller_info(int a4, int a5)
 {
     int stk[1];
     register int t2;
@@ -411,14 +411,14 @@ int FUN_0c0f2486(int a4, int a5)
     register int t23;
 
     if (((*(int *)((a5 + 0x0))) & 1) != 0) {
-        t23 = FUN_0c10077e(((int)stk + 0), a5);
+        t23 = kdDevGetControllerInfo(((int)stk + 0), a5);
         if ((int)t23 < 0) {
             *(unsigned int *)((a4 + 0x4)) = 0x0;
             *(unsigned int *)((a4 + 0x0)) = 0x0;
         } else {
             t2 = kdGetDriverMode(0x5);
             if (t2 == 1) {
-                t23 = FUN_0c0f2464((*(int *)(((int)stk + 0))));
+                t23 = pd_peripheral_pack_capabilities((*(int *)(((int)stk + 0))));
                 *(unsigned int *)((a4 + 0x4)) = t23;
             } else {
                 *(unsigned int *)((a4 + 0x4)) = (*(int *)(((int)stk + 0)));
@@ -430,7 +430,7 @@ int FUN_0c0f2486(int a4, int a5)
     } else {
         t15 = kdGetDriverMode(0x5);
         if (t15 == 1) {
-            t23 = FUN_0c0f2464((*(int *)(((int)stk + 0))));
+            t23 = pd_peripheral_pack_capabilities((*(int *)(((int)stk + 0))));
             *(unsigned int *)((a4 + 0x4)) = t23;
         } else {
             *(unsigned int *)((a4 + 0x4)) = (*(int *)(((int)stk + 0)));
@@ -442,7 +442,7 @@ int FUN_0c0f2486(int a4, int a5)
     return t23;
 }
 
-void FUN_0c0faee0(void)
+void kmiInitCallback(void)
 {
     (((struct o34_uint *)0xC817230)->v) = 0x0;
     (((struct o0_uint *)0xC8171F0)->v) = 0xC0FB418;
@@ -465,7 +465,7 @@ void FUN_0c0faee0(void)
     (((struct o4_uint *)0xC817230)->v) = 0x0;
 }
 
-void FUN_0c0ff15c(void)
+void syChainInit(void)
 {
     int stk[1];
     register int t1;
@@ -492,15 +492,15 @@ void FUN_0c0ff15c(void)
     _builtin_set_imask(((unsigned int)((((unsigned short)(*(short *)(((int)stk + 0))) & 0xF) << 2) << 2) >> 4));
 }
 
-int FUN_0c1059ac(int a4, int a5, int a6)
+int kbCfgIni(int a4, int a5, int a6)
 {
     int stk[2];
     register int t1;
     register int t2;
     register int t3;
 
-    *(unsigned int *)(((int)stk + 0)) = (FUN_0c0eb6cc(a4, a5, a6));
-    t1 = FUN_0c0ed9c0(0x1A05E, (((int)stk + 0) + 0x4), 0x2);
+    *(unsigned int *)(((int)stk + 0)) = (sysinfo_bios_init(a4, a5, a6));
+    t1 = syBtFlRead(0x1A05E, (((int)stk + 0) + 0x4), 0x2);
     if ((t1 == 0) && ((t2 = *(signed char *)(((((int)stk + 0) + 0x4) + 0x0)), (unsigned char)t2 != 0xFF) || (t3 = *(signed char *)(((((int)stk + 0) + 0x4) + 0x1)), (unsigned char)t3 != 0xFF))) {
         (((struct o0_uchar *)0x8C000070)->v) = (*(signed char *)(((((int)stk + 0) + 0x4) + 0x0)));
         (((struct o1_uchar *)0x8C000070)->v) = (*(signed char *)(((((int)stk + 0) + 0x4) + 0x1)));
@@ -552,7 +552,7 @@ int fmMngChkEmptyData(int a4, int a5)
         }
         return 0x0;
     }
-    t0 = FUN_0c11568c(0x3E, a5);
+    t0 = fmcalccrc(0x3E, a5);
     t1 = 0x0;
     if ((unsigned short)((((struct o3E_short *)(a5))->v)) == (unsigned short)t0) {
         t0 = 0x40;
@@ -605,7 +605,7 @@ int syCfgGetSoundMode(int a4, int a5, int a6)
         *(unsigned int *)((a4 + 0x0)) = 0x0;
         t0 = *(int *)0xC346C14;
         if (t0 != 0) {
-            t1 = FUN_0c105a14(0x0, t0, a6);
+            t1 = syBtCfgSet(0x0, t0, a6);
             if (t1 != -1) {
                 t0 = *(signed char *)0x8C00007E;
                 if ((signed char)t0 == 0) {
@@ -625,7 +625,7 @@ int syCfgGetSoundMode(int a4, int a5, int a6)
     return 0xFFFFFFFF;
 }
 
-int FUN_0c0f7e80(int a4)
+int kmiConvertUVnum(int a4)
 {
 
     register int R0;
@@ -671,7 +671,7 @@ int FUN_0c0f7e80(int a4)
     goto L_C0F7EFC;
 }
 
-int FUN_0c1042ba(int a4, int a5, int a6, int a7)
+int vmsfs_first_used_block(int a4, int a5, int a6, int a7)
 {
     register int t0;
     register int t7;
@@ -736,7 +736,7 @@ int fmMngNum2Bit(int a4, int a5, int a6)
     return 0x0;
 }
 
-int FUN_0c0e67a2(int a4, int a5, int a6)
+int snd_stream_header_set_fx(int a4, int a5, int a6)
 {
     int stk[5];
     register int t0;
@@ -867,14 +867,14 @@ int gdFsStrncmpi(int a4, int a5, int a6)
     return t0;
 }
 
-int FUN_0c107432(int a4, int a5, int a6, int a7, int a8)
+int mwlRnaTransfer(int a4, int a5, int a6, int a7, int a8)
 {
     register int t1;
 
     if ((int)a8 <= 0) {
         return 0x0;
     }
-    t1 = FUN_0c1151b8(((((struct o40_int *)(a4))->v)), a5, a7, a6, a8);
+    t1 = mw_rna_snd_copy_to_buffer(((((struct o40_int *)(a4))->v)), a5, a7, a6, a8);
     if (t1 != 0) {
         mwRnaErrCallFunc(0xC15B36C);
     }
@@ -908,7 +908,7 @@ int vmsio_ismount(int a4)
     t2 = kdGetDevice(t1);
     t3 = kdGetDeviceInfo(t1);
     if ((*(signed char *)((t2 + 0x0))) != 0) {
-        t2 = thunk_FUN_0c111b6e(t1);
+        t2 = thunk_mpdrv_ischanged(t1);
         if ((t2 == 0) && (t0 = *(int *)((t3 + 0x0)), (t0 & 2) != 0)) {
             return 0x1;
         }
@@ -917,7 +917,7 @@ int vmsio_ismount(int a4)
     return 0x0;
 }
 
-int FUN_0c0f0cba(int a4, int a5)
+int gdFsGetDirInfoG(int a4, int a5)
 {
     register int t2;
     register int t4;
@@ -933,7 +933,7 @@ int FUN_0c0f0cba(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c10077e(int a4, int a5)
+int kdDevGetControllerInfo(int a4, int a5)
 {
     register int t0;
 

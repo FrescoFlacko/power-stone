@@ -3,12 +3,144 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 101 new instructions from 0C052302",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366FAC": "f2cd040c",
+    "0CA071BA": "1f"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 17 new instructions from 0C0523CC",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366FAC": "f2cd040c",
+    "0C3673E8": "8001050c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    },
+    {
+     "r0": "00000007"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C05242A",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "01",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C052434",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "02",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
   }
  ],
  "holdout": [
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: 19 new instructions from 0C052356",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "01",
+    "0C366F6A": "01",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 8 new instructions from 0C05235A",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "05",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 3 new instructions from 0C052458",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "03",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C052366",
+   "regs": {
+    "r4": "0CA00000",
+    "fr4": "00000000"
+   },
+   "poke": {
+    "0C366F40": "04",
+    "0C366FAC": "f2cd040c"
+   },
+   "calls": [
+    {
+     "r0": "00001000"
+    }
+   ]
   }
  ]
 }

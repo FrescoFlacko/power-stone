@@ -47,26 +47,26 @@ struct oF0_short { char p[0xF0]; short v; };
 struct oF0_ushort { char p[0xF0]; unsigned short v; };
 struct oF2_short { char p[0xF2]; short v; };
 struct oF2_ushort { char p[0xF2]; unsigned short v; };
-int fx_spawn_036a6c(int, int);
-int fx_spawn_0375d4(int);
-int fx_spawn_044e38(int);
+int fx_spawn_wangtang_scatter(int, int);
+int fx_spawn_wangtang_trail_puff(int);
+int fx_spawn_joint_glitter(int);
 int item_spawn_pickup_popup(int, int);
-int FUN_0c0555c4(void);
-int FUN_0c0555dc(void);
+int game_is_battle_active(void);
+int game_should_end_effects(void);
 int obj_destroy(int);
-int FUN_0c09375c(int);
+int pl_update_state(int);
 int pl_clear_tint_flag(int);
-int FUN_0c099a92(int);
-int FUN_0c099ac6(int);
-int FUN_0c099ae4(int);
-int FUN_0c099afe(int);
+int pl_set_tint_magenta(int);
+int pl_set_tint_orange(int);
+int pl_set_tint_cyan(int);
+int pl_set_tint_cycle(int);
 int pl_start_motion(int, int, int);
 int pl_get_held_item_class(int);
 int pl_mash_reduce_counter(int, int);
 int pl_get_hit_count_of_opponent(int);
 int pl_check_item_pickup(void);
 int pl_update_camera_side_flag(int);
-int FUN_0c0a0074(int);
+int pl_is_below_wall_kind9(int);
 int obj_set_record_char(int, int);
 int pl_change_state(int, int, int);
 int snd_play_side_se(int, int);
@@ -248,7 +248,7 @@ int fx_update_16(int a4)
     register int t828;
     register int t843;
 
-    t0 = FUN_0c0555dc();
+    t0 = game_should_end_effects();
     if (t0 != 0) {
         *(unsigned char *)((a4 + 0x8)) = 0x8;
     }
@@ -531,7 +531,7 @@ int fx_update_16(int a4)
                                 if (((((struct oF2_short *)(a4))->v)) == 0) {
                                 } else {
                                     snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x31);
-                                    fx_spawn_0375d4(a4);
+                                    fx_spawn_wangtang_trail_puff(a4);
                                     (((struct oEC_ushort *)(a4))->v) = 0x3C;
                                     t369 = *(signed char *)((a4 + 0x8));
                                     *(unsigned char *)((a4 + 0x8)) = (t369 + 0x1);
@@ -540,7 +540,7 @@ int fx_update_16(int a4)
                             }
                         } else {
                             snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x31);
-                            fx_spawn_0375d4(a4);
+                            fx_spawn_wangtang_trail_puff(a4);
                             (((struct oEC_ushort *)(a4))->v) = 0x3C;
                             t383 = *(signed char *)((a4 + 0x8));
                             *(unsigned char *)((a4 + 0x8)) = (t383 + 0x1);
@@ -548,7 +548,7 @@ int fx_update_16(int a4)
                         }
                     } else {
                         snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x31);
-                        fx_spawn_0375d4(a4);
+                        fx_spawn_wangtang_trail_puff(a4);
                         (((struct oEC_ushort *)(a4))->v) = 0x3C;
                         t392 = *(signed char *)((a4 + 0x8));
                         *(unsigned char *)((a4 + 0x8)) = (t392 + 0x1);
@@ -839,12 +839,12 @@ int fx_update_16(int a4)
                     *(unsigned char *)((a4 + 0x1)) = 0x1;
                     obj_set_record_char(a4, 0x79);
                     snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x30);
-                    fx_spawn_036a6c(a4, 0x1);
-                    fx_spawn_036a6c(a4, 0x2);
-                    fx_spawn_036a6c(a4, 0x3);
-                    fx_spawn_036a6c(a4, 0x1);
-                    fx_spawn_036a6c(a4, 0x2);
-                    fx_spawn_036a6c(a4, 0x3);
+                    fx_spawn_wangtang_scatter(a4, 0x1);
+                    fx_spawn_wangtang_scatter(a4, 0x2);
+                    fx_spawn_wangtang_scatter(a4, 0x3);
+                    fx_spawn_wangtang_scatter(a4, 0x1);
+                    fx_spawn_wangtang_scatter(a4, 0x2);
+                    fx_spawn_wangtang_scatter(a4, 0x3);
                     (((struct oEC_ushort *)(a4))->v) = 0xF0;
                     (((struct oEE_ushort *)(a4))->v) = 0x32;
                     (((struct oF0_ushort *)(a4))->v) = 0x0;
@@ -870,12 +870,12 @@ int fx_update_16(int a4)
                 *(unsigned char *)((a4 + 0x1)) = 0x1;
                 obj_set_record_char(a4, 0x79);
                 snd_play_char_voice((*(int *)((a4 + 0x1C))), 0x30);
-                fx_spawn_036a6c(a4, 0x1);
-                fx_spawn_036a6c(a4, 0x2);
-                fx_spawn_036a6c(a4, 0x3);
-                fx_spawn_036a6c(a4, 0x1);
-                fx_spawn_036a6c(a4, 0x2);
-                fx_spawn_036a6c(a4, 0x3);
+                fx_spawn_wangtang_scatter(a4, 0x1);
+                fx_spawn_wangtang_scatter(a4, 0x2);
+                fx_spawn_wangtang_scatter(a4, 0x3);
+                fx_spawn_wangtang_scatter(a4, 0x1);
+                fx_spawn_wangtang_scatter(a4, 0x2);
+                fx_spawn_wangtang_scatter(a4, 0x3);
                 (((struct oEC_ushort *)(a4))->v) = 0xF0;
                 (((struct oEE_ushort *)(a4))->v) = 0x32;
                 (((struct oF0_ushort *)(a4))->v) = 0x0;

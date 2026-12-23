@@ -1,6 +1,8 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bdf9c-0c0be25c) */
 
-typedef struct { int x, y, z; } Vec12;
+typedef struct {
+    int x, y, z;
+} Vec12;
 extern char *obj_create(int, int, int, int);
 extern char g_players[];
 extern char g_spr_bank_player_fx[];
@@ -37,10 +39,12 @@ void fx_spawn_garuda_debris(char *owner, char mode)
     child[0] = 1;
     child = *(char **)(debris + 0x2E0);
     *(short *)(child + 2) = 1055;
-    obj_part_set_model(*(char **)(debris + 0x2E0), g_spr_bank_player_fx + (signed char)(owner[3] * 24), 2);
+    obj_part_set_model(*(char **)(debris + 0x2E0),
+                       g_spr_bank_player_fx + (signed char)(owner[3] * 24), 2);
     pl_base = g_players + (unsigned short)((unsigned short)owner[3] * 0x72D0);
     if (mode == 0) {
-        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 1408, debris + 32);
+        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 1408,
+                                     debris + 32);
         child = *(char **)(debris + 0x2E0);
         *(float *)(child + 36) = 0.699999988f;
         *(float *)(child + 32) = 0.699999988f;
@@ -52,7 +56,8 @@ void fx_spawn_garuda_debris(char *owner, char mode)
         child = *(char **)(debris + 0x2E0);
         *(float *)(child + 4) = *(float *)(child + 4) - 10.0f;
     } else if (mode == 1) {
-        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 2112, debris + 32);
+        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 2112,
+                                     debris + 32);
         child = *(char **)(debris + 0x2E0);
         *(float *)(child + 36) = zero;
         *(float *)(child + 32) = zero;
@@ -64,7 +69,8 @@ void fx_spawn_garuda_debris(char *owner, char mode)
         child = *(char **)(debris + 0x2E0);
         *(float *)(child + 4) = *(float *)(child + 4) + zero;
     } else if (mode == 2) {
-        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 176, debris + 32);
+        thunk_math_mat_get_translate(pl_base + 0x300 + (short)(pl_base[0x71F1] * 3520) + 176,
+                                     debris + 32);
         child = *(char **)(debris + 0x2E0);
         *(float *)(child + 36) = zero;
         *(float *)(child + 32) = zero;

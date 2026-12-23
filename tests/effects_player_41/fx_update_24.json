@@ -1008,6 +1008,21 @@
      "fr0": "3DCCCCCD"
     }
    ]
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0C1ACA",
+   "regs": {
+    "r4": "0CA00000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   },
+   "poke": {
+    "0CA00008": "01",
+    "0CA0001C": "01",
+    "0CA000EE": "07",
+    "0CA002E2": "a50c"
+   }
   }
  ],
  "holdout": [

@@ -2,42 +2,110 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_kyoutsuu[];
-struct o118_uint { char p[0x118]; unsigned int v; };
-struct o24_float { char p[0x24]; float v; };
-struct o308_float { char p[0x308]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o50_float { char p[0x50]; float v; };
-struct o54_float { char p[0x54]; float v; };
-struct o58_float { char p[0x58]; float v; };
-struct o5C_float { char p[0x5C]; float v; };
+struct o118_uint {
+    char p[0x118];
+    unsigned int v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o308_float {
+    char p[0x308];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o50_float {
+    char p[0x50];
+    float v;
+};
+struct o54_float {
+    char p[0x54];
+    float v;
+};
+struct o58_float {
+    char p[0x58];
+    float v;
+};
+struct o5C_float {
+    char p[0x5C];
+    float v;
+};
 int obj_create(int, int, int, int);
 int _quick_odd_mvn(int, int, float);
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o44_float { char p[0x44]; float v; };
-struct o48_float { char p[0x48]; float v; };
-struct o4C_float { char p[0x4C]; float v; };
-struct o98_float { char p[0x98]; float v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o44_float {
+    char p[0x44];
+    float v;
+};
+struct o48_float {
+    char p[0x48];
+    float v;
+};
+struct o4C_float {
+    char p[0x4C];
+    float v;
+};
+struct o98_float {
+    char p[0x98];
+    float v;
+};
 int obj_part_set_model(int, int, int);
 int _modls(void);
-struct o0_float { float v; };
-struct o2E0_int { char p[0x2E0]; int v; };
-struct o304_int { char p[0x304]; int v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int fx_spawn_0446ce(int);
+struct o0_float {
+    float v;
+};
+struct o2E0_int {
+    char p[0x2E0];
+    int v;
+};
+struct o304_int {
+    char p[0x304];
+    int v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int fx_spawn_item_light_column(int);
 int obj_destroy(int, int, int, int);
 
-int FUN_0c0447bc(int a4);
-int FUN_0c044868(int a4, int a5);
-int FUN_0c0448f6(int a4);
-int FUN_0c04492c(int a4);
+int fx_move_rings_item_ring_column(int a4);
+int fx_emit_ring_item_ring_column(int a4, int a5);
+int fx_restart_ring_emitter_item_ring_column(int a4);
+int fx_tick_item_ring_column_sequence(int a4);
 
-int fx_spawn_04463c(int a4)
+int fx_spawn_item_ring_column(int a4)
 {
     register int t0;
     register int t1;
@@ -60,7 +128,12 @@ int fx_spawn_04463c(int a4)
         (((struct o58_float *)(t0))->v) = 1.0f;
         (((struct o54_float *)(t0))->v) = 1.0f;
         (((struct o50_float *)(t0))->v) = 1.0f;
-        { struct mv3 { int w[3]; }; *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4); }
+        {
+            struct mv3 {
+                int w[3];
+            };
+            *(struct mv3 *)((t0 + 0x20)) = *(struct mv3 *)(a4);
+        }
         (((struct o308_float *)(t0))->v) = ((((struct o4_float *)(a4))->v));
         (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 500.0f);
         (((struct o5C_float *)(t0))->v) = 1.0f;
@@ -80,7 +153,7 @@ int fx_spawn_04463c(int a4)
     return t1;
 }
 
-int FUN_0c0447bc(int a4)
+int fx_move_rings_item_ring_column(int a4)
 {
     register float u0;
     register int t1;
@@ -174,7 +247,7 @@ int FUN_0c0447bc(int a4)
     return t1;
 }
 
-int FUN_0c044868(int a4, int a5)
+int fx_emit_ring_item_ring_column(int a4, int a5)
 {
     register int t1;
     register int t2;
@@ -209,14 +282,14 @@ int FUN_0c044868(int a4, int a5)
     return t1;
 }
 
-int FUN_0c0448f6(int a4)
+int fx_restart_ring_emitter_item_ring_column(int a4)
 {
     *(unsigned char *)(((0x308 + a4) + 0x4)) = 0x0;
     *(unsigned char *)(((0x308 + a4) + 0x5)) = 0x1;
-    return FUN_0c044868(a4, (0x308 + a4));
+    return fx_emit_ring_item_ring_column(a4, (0x308 + a4));
 }
 
-int FUN_0c04492c(int a4)
+int fx_tick_item_ring_column_sequence(int a4)
 {
     register int t0;
     register int t1;
@@ -227,11 +300,13 @@ int FUN_0c04492c(int a4)
     if (t0 != 0) {
         if (t0 != 1) {
             if (t0 == 2) {
-                FUN_0c044868(a4, (0x308 + a4));
-                FUN_0c0447bc(a4);
+                fx_emit_ring_item_ring_column(a4, (0x308 + a4));
+                fx_move_rings_item_ring_column(a4);
                 t1 = (((struct o2E0_int *)(a4))->v);
-                (((struct o1C_float *)(t1))->v) = (((((struct o1C_float *)(t1))->v)) + 0.199999988f);
-                (((struct o24_float *)(t1))->v) = (((((struct o24_float *)(t1))->v)) + 0.199999988f);
+                (((struct o1C_float *)(t1))->v) =
+                    (((((struct o1C_float *)(t1))->v)) + 0.199999988f);
+                (((struct o24_float *)(t1))->v) =
+                    (((((struct o24_float *)(t1))->v)) + 0.199999988f);
                 t2 = 0x1C;
                 if (!(((((struct o8_float *)0xC044B68)->v)) > ((((struct o1C_float *)(t1))->v)))) {
                     t1 = *(signed char *)((a4 + 0x9));
@@ -242,11 +317,13 @@ int FUN_0c04492c(int a4)
             } else {
                 t2 = t0;
                 if (t0 == 3) {
-                    FUN_0c044868(a4, (0x308 + a4));
-                    FUN_0c0447bc(a4);
+                    fx_emit_ring_item_ring_column(a4, (0x308 + a4));
+                    fx_move_rings_item_ring_column(a4);
                     t0 = (((struct o2E0_int *)(a4))->v);
-                    (((struct o1C_float *)(t0))->v) = (((((struct o1C_float *)(t0))->v)) + 0.099999994f);
-                    (((struct o24_float *)(t0))->v) = (((((struct o24_float *)(t0))->v)) + 0.099999994f);
+                    (((struct o1C_float *)(t0))->v) =
+                        (((((struct o1C_float *)(t0))->v)) + 0.099999994f);
+                    (((struct o24_float *)(t0))->v) =
+                        (((((struct o24_float *)(t0))->v)) + 0.099999994f);
                     (((struct o44_float *)(t0))->v) = ((((struct o5C_float *)(a4))->v));
                     (((struct o48_float *)(t0))->v) = ((((struct o5C_float *)(a4))->v));
                     (((struct o4C_float *)(t0))->v) = ((((struct o5C_float *)(a4))->v));
@@ -263,8 +340,8 @@ int FUN_0c04492c(int a4)
             }
             t0 = t1;
         } else {
-            FUN_0c044868(a4, (0x308 + a4));
-            FUN_0c0447bc(a4);
+            fx_emit_ring_item_ring_column(a4, (0x308 + a4));
+            fx_move_rings_item_ring_column(a4);
             t1 = (((struct oEC_short *)(a4))->v);
             (((struct oEC_ushort *)(a4))->v) = (t1 - 1);
             t2 = 0xEC;
@@ -304,9 +381,9 @@ int FUN_0c04492c(int a4)
             *(unsigned char *)((a4 + 0x9)) = ((*(signed char *)((a4 + 0x9))) + 0x1);
             *(unsigned char *)((a4 + 0xA)) = 0x0;
             (((struct oEC_ushort *)(a4))->v) = 0x3C;
-            fx_spawn_0446ce(a4);
+            fx_spawn_item_light_column(a4);
             *(unsigned char *)((t0 + 0x0)) = 0x0;
-            return FUN_0c0448f6(a4);
+            return fx_restart_ring_emitter_item_ring_column(a4);
         }
     } else {
         *(unsigned char *)((a4 + 0xA)) = ((*(signed char *)((a4 + 0xA))) + 0x1);
@@ -316,8 +393,10 @@ int FUN_0c04492c(int a4)
         *(unsigned char *)((t0 + 0x0)) = 0x1;
         *(unsigned short *)((t0 + 0x2)) = 0x11;
     }
-    (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
-    (((struct o3C_float *)(a4))->v) = (((((struct o3C_float *)(a4))->v)) + ((((struct o48_float *)(a4))->v)));
+    (((struct o24_float *)(a4))->v) =
+        (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+    (((struct o3C_float *)(a4))->v) =
+        (((((struct o3C_float *)(a4))->v)) + ((((struct o48_float *)(a4))->v)));
     if (((((struct o24_float *)(a4))->v)) > ((((struct o308_float *)(a4))->v))) {
     } else {
         *(unsigned char *)((a4 + 0xA)) = ((*(signed char *)((a4 + 0xA))) + 0x1);
@@ -326,7 +405,7 @@ int FUN_0c04492c(int a4)
     return 0x24;
 }
 
-int fx_tick_04463c(int a4, int a5, int a6, int a7)
+int fx_tick_item_ring_column(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -343,8 +422,8 @@ int fx_tick_04463c(int a4, int a5, int a6, int a7)
             *(unsigned char *)((a4 + 0x8)) = (t0 + 0x1);
             return (t0 + 0x1);
         }
-        return FUN_0c04492c(a4);
+        return fx_tick_item_ring_column_sequence(a4);
     }
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
-    return FUN_0c04492c(a4);
+    return fx_tick_item_ring_column_sequence(a4);
 }

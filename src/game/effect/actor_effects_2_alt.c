@@ -2,10 +2,12 @@
 
 /* named globals (symbols.txt) */
 extern char g_item_state[];
-typedef struct { int x, y, z; } vec3i;
+typedef struct {
+    int x, y, z;
+} vec3i;
 extern void item_init_hold_pose(char *);
 
-void FUN_0c05deec(char *effect)
+void item_kind12_held_init(char *effect)
 {
     char *owner = *(char **)(effect + 28);
     char *game_rec;
@@ -30,7 +32,6 @@ void FUN_0c05deec(char *effect)
     }
 }
 
-void FUN_0c05df96(void)
+void item_kind12_held_noop(void)
 {
-    
 }

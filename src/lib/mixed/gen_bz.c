@@ -31,13 +31,13 @@ struct oEC_short { char p[0xEC]; short v; };
 struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
 struct oEE_ushort { char p[0xEE]; unsigned short v; };
-int FUN_0c08c198(int, int, int, int);
+int pl_boss_state33_run(int, int, int, int);
 int menu_check_start_for_mode(void);
-int FUN_0c0ad1fa(int);
-int FUN_0c0ae4c0(int, int, int, int);
-int FUN_0c0d60e2(int);
-int FUN_0c0d61c0(int);
-int fx_spawn_03adf8(int);
+int stage_type01_free_init(int);
+int stage_type02_break_finish(int, int, int, int);
+int ui_entry_draw_blinking_start_a(int);
+int ui_entry_draw_blinking_start_b(int);
+int fx_spawn_ayame_atk_flash(int);
 int menu_vs_announce_names(void);
 int menu_vs_intro_step(void);
 int obj_destroy(int);
@@ -67,109 +67,109 @@ int stage_type01_init_move_vector(int);
 int stage_type01_reset_anim_from_kind(int);
 int stage_type02_start_thrown(int);
 int ui_draw_please_wait(int);
-int FUN_0c0742a4(int a4);
-int FUN_0c07c32c(int a4);
-int FUN_0c0df210(float f4);
-int FUN_0c07c360(int a4);
-int FUN_0c0a5cb8(int a4, int a5, int a6, int a7);
-int FUN_0c07fc34(int a4);
-int FUN_0c08a06c(int a4);
-int FUN_0c090578(int a4);
-int FUN_0c091566(int a4);
-int FUN_0c066dc8(int a4);
-int FUN_0c0830b4(int a4);
-int FUN_0c083b7e(int a4);
-int FUN_0c08a09c(int a4);
-int FUN_0c08c12e(int a4);
-int FUN_0c090936(int a4);
-int FUN_0c090f9a(int a4);
-int FUN_0c091596(int a4);
-int FUN_0c076674(int a4);
-int FUN_0c0793ee(int a4);
-int FUN_0c07c4c2(int a4);
-int FUN_0c081ad2(int a4);
-int FUN_0c0897e6(int a4);
-int FUN_0c090cf2(int a4);
-int FUN_0c090e12(int a4);
-int FUN_0c0d5c9a(int a4);
-int FUN_0c0d5cc4(int a4);
-int FUN_0c0704f4(int a4);
-int FUN_0c07d63a(int a4);
-int FUN_0c07d788(int a4);
-int FUN_0c0dcc80(float f4, float f5, float f6);
-int FUN_0c079a9c(int a4);
-int FUN_0c07cb1c(int a4);
-int FUN_0c081a20(int a4);
-int FUN_0c081b72(int a4);
-int FUN_0c0914e0(int a4);
-int FUN_0c0916d4(int a4);
-int FUN_0c091a18(int a4);
-int FUN_0c092136(int a4);
-int FUN_0c04a9ae(int a4);
-int FUN_0c0766f0(int a4);
-int FUN_0c084a9e(int a4);
+int pl_jack_mode11_finish(int a4);
+int pl_garuda_attack_kind7_phase3(int a4);
+int math_acos_angle16(float f4);
+int pl_garuda_attack_kind7_phase4(int a4);
+int menu_vs_screen_dispatch(int a4, int a5, int a6, int a7);
+int pl_ayame_state31_phase0(int a4);
+int pl_valgas_victim_phase0(int a4);
+int pl_hitreact_07_phase0(int a4);
+int pl_hitreact_20_phase0(int a4);
+int pl_mode15_cls14_f1_phase1(int a4);
+int pl_rouge_state31_phase0(int a4);
+int pl_rouge_victim_phase1(int a4);
+int pl_valgas_victim_phase1(int a4);
+int pl_boss_state33_phase0(int a4);
+int pl_hitreact_09_phase1(int a4);
+int pl_hitreact_16_phase2(int a4);
+int pl_hitreact_20_phase1(int a4);
+int pl_jack_state12_phase0(int a4);
+int pl_gunrock_state12_phase0(int a4);
+int pl_garuda_state22_phase0(int a4);
+int pl_rouge_attack_kind3_phase1(int a4);
+int pl_valgas_state22_phase0(int a4);
+int pl_hitreact_14_phase1(int a4);
+int pl_hitreact_15_phase2(int a4);
+int ui_entry_draw_empty_slot(int a4);
+int ui_entry_draw_waiting_slot(int a4);
+int pl_wangtang_attack_kind68_phase9(int a4);
+int pl_garuda_special_id6_phase1(int a4);
+int pl_garuda_special_id7_phase1(int a4);
+int nl_set_light_direction_offset(float f4, float f5, float f6);
+int pl_gunrock_special2_phase4(int a4);
+int pl_garuda_special_id2_phase3(int a4);
+int pl_rouge_attack_kind1_phase3(int a4);
+int pl_rouge_attack_kind3_phase3(int a4);
+int pl_hitreact_19_phase3(int a4);
+int pl_hitreact_20_phase4(int a4);
+int pl_hitreact_21_phase3(int a4);
+int pl_hitreact_27_phase2(int a4);
+int fx_stage_model_fade_phase1(int a4);
+int pl_jack_state31_phase0(int a4);
+int pl_kraken_mode07_phase2(int a4);
 int pl_kraken_attack_kind3_phase2(int a4);
-int FUN_0c086606(int a4);
-int FUN_0c089888(int a4);
-int FUN_0c0d5ece(int a4);
-int FUN_0c06d5dc(int a4);
-int FUN_0c077eba(int a4);
-int FUN_0c07946a(int a4);
-int FUN_0c07c89c(int a4);
-int FUN_0c0ae490(int a4, int a5, int a6, int a7);
-int FUN_0c07fc84(int a4);
-int FUN_0c077dd4(int a4, int a5, int a6, int a7);
-int FUN_0c0a5612(void);
-int FUN_0c0ac6cc(int a4, int a5);
-int FUN_0c0ac6f6(int a4, int a5);
-int FUN_0c0ac762(int a4, int a5);
-int FUN_0c05471c(void);
-int FUN_0c07823c(int a4);
-int FUN_0c07b0f2(int a4);
-int FUN_0c0ac714(int a4);
-int FUN_0c0ac72e(int a4);
-int FUN_0c0ad352(int a4, int a5, int a6, int a7);
-int FUN_0c0ad984(int a4, int a5, int a6, int a7);
-int FUN_0c0adb42(int a4, int a5, int a6, int a7);
-int FUN_0c0adcc8(int a4, int a5, int a6, int a7);
-int FUN_0c0ae25c(int a4, int a5, int a6, int a7);
-int FUN_0c0ae712(int a4, int a5, int a6, int a7);
-int FUN_0c0ae4d6(int a4, int a5, int a6, int a7);
-int FUN_0c0af000(int a4);
-int FUN_0c0d407e(void);
-int FUN_0c069414(int a4);
-int FUN_0c076c6c(int a4);
-int FUN_0c083b6c(int a4);
-int FUN_0c083c72(int a4);
-int FUN_0c0ac6ba(int a4);
-int FUN_0c096454(int a4, int a5, int a6, int a7);
-int FUN_0c04a9a0(int a4);
-int FUN_0c054db4(void);
-int FUN_0c054dc2(void);
-int FUN_0c085c16(int a4);
+int pl_kraken_attack_kind78_phase6(int a4);
+int pl_valgas_state31_phase0(int a4);
+int ui_entry_draw_continue_slot(int a4);
+int pl_ryoma_victim_phase0(int a4);
+int pl_gunrock_mode11_update(int a4);
+int pl_gunrock_state31_phase0(int a4);
+int pl_garuda_special_id0_phase3(int a4);
+int stage_type02_mode_01_shake(int a4, int a5, int a6, int a7);
+int pl_ayame_state31_phase1(int a4);
+int pl_gunrock_mode08_09_update(int a4, int a5, int a6, int a7);
+int menu_stage_select_auto_start(void);
+int obj_can_interact_rule1(int a4, int a5);
+int obj_can_interact_rule2(int a4, int a5);
+int obj_can_interact_rule11(int a4, int a5);
+int game_mode5_continue_menu_dispatch(void);
+int pl_gunrock_mode01_03_update(int a4);
+int pl_garuda_mode13_update(int a4);
+int obj_can_interact_rule5(int a4);
+int obj_can_interact_rule6(int a4);
+int stage_type01_mode_00_free(int a4, int a5, int a6, int a7);
+int stage_type01_mode_12(int a4, int a5, int a6, int a7);
+int stage_type01_mode_10(int a4, int a5, int a6, int a7);
+int stage_type01_mode_11(int a4, int a5, int a6, int a7);
+int stage_type02_mode_00_free(int a4, int a5, int a6, int a7);
+int stage_type02_mode_04_dropped(int a4, int a5, int a6, int a7);
+int stage_type02_mode_02_break(int a4, int a5, int a6, int a7);
+int stage_type04_mode_00_spin(int a4);
+int attract_logo_screen_end(void);
+int pl_falcon_victim_phase0(int a4);
+int pl_jack_victim_phase0(int a4);
+int pl_rouge_victim_phase0(int a4);
+int pl_rouge_victim_phase3(int a4);
+int obj_can_interact_rule0(int a4);
+int pl_state33_phase0(int a4, int a5, int a6, int a7);
+int fx_stage_model_fade_phase0(int a4);
+int game_mode6_advance_a(void);
+int game_mode6_advance_b(void);
+int pl_kraken_attack_kind5_phase4(int a4);
 int pl_kraken_attack_kind3_phase3(int a4);
-int FUN_0c08662a(int a4);
-int FUN_0c08bcc8(int a4);
-int FUN_0c08bf1c(int a4);
-int FUN_0c0ac752(int a4);
-int FUN_0c0d3e60(void);
-int FUN_0c0ac748(int a4);
-int FUN_0c04a9d2(int a4);
-int FUN_0c0873ca(int a4);
-int FUN_0c089b14(int a4);
-int FUN_0c096464(int a4);
-int FUN_0c097e70(int a4, int a5, int a6, int a7);
-int FUN_0c0b83fc(int a4);
-int FUN_0c0ac75e(void);
-int FUN_0c0ad75e(void);
-int FUN_0c0ad762(void);
-int FUN_0c0ad79c(void);
-int FUN_0c0ad7a0(void);
-void FUN_0c0ae894(void);
-void FUN_0c0ae9d0(void);
-void FUN_0c0d46e0(void);
+int pl_kraken_attack_kind78_phase7(int a4);
+int pl_boss_attack10_phase2_miss(int a4);
+int pl_boss_attack10_phase7(int a4);
+int obj_can_interact_rule9(int a4);
+int attract_ranking_scene_end(void);
+int obj_can_interact_rule7(int a4);
+int fx_stage_model_fade_phase2(int a4);
+int pl_kraken_special_id3_phase5(int a4);
+int pl_valgas_transform_phase4(int a4);
+int pl_state33_phase1(int a4);
+int pl_boss_state33_step0(int a4, int a5, int a6, int a7);
+int fx08_destroy(int a4);
+int obj_can_interact_rule10(void);
+int stage_type01_mode_06_thrown(void);
+int stage_type01_mode_07_thrown(void);
+int stage_type01_mode_08_thrown(void);
+int stage_type01_mode_09_thrown(void);
+void stage_type12_mode_00_noop(void);
+void stage_type08_mode_00_noop(void);
+void attract_press_start_noop_stub_b(void);
 
-int FUN_0c0742a4(int a4)
+int pl_jack_mode11_finish(int a4)
 {
     register int t2;
 
@@ -183,7 +183,7 @@ int FUN_0c0742a4(int a4)
     return (signed char)t2;
 }
 
-int FUN_0c07c32c(int a4)
+int pl_garuda_attack_kind7_phase3(int a4)
 {
     register int t0;
     register int t1;
@@ -202,7 +202,7 @@ int FUN_0c07c32c(int a4)
     return t1;
 }
 
-int FUN_0c0df210(float f4)
+int math_acos_angle16(float f4)
 {
     register int t0;
 
@@ -213,7 +213,7 @@ int FUN_0c0df210(float f4)
     return (((-t0) + 0x4000) & 0xFFFF);
 }
 
-int FUN_0c07c360(int a4)
+int pl_garuda_attack_kind7_phase4(int a4)
 {
     register int t0;
     register int t1;
@@ -231,7 +231,7 @@ int FUN_0c07c360(int a4)
     return t1;
 }
 
-int FUN_0c0a5cb8(int a4, int a5, int a6, int a7)
+int menu_vs_screen_dispatch(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -249,13 +249,13 @@ int FUN_0c0a5cb8(int a4, int a5, int a6, int a7)
     return menu_check_start_for_mode();
 }
 
-int FUN_0c07fc34(int a4)
+int pl_ayame_state31_phase0(int a4)
 {
     register int t3;
 
     pl_timer_arm_forever(a4);
     pl_start_motion(a4, 0x3, 0x7);
-    fx_spawn_03adf8(a4);
+    fx_spawn_ayame_atk_flash(a4);
     (((struct o71A9_uchar *)(a4))->v) = 0x1;
     (((struct o71A8_uchar *)(a4))->v) = 0x1;
     t3 = *(signed char *)((a4 + 0xB));
@@ -263,7 +263,7 @@ int FUN_0c07fc34(int a4)
     return (t3 + 0x1);
 }
 
-int FUN_0c08a06c(int a4)
+int pl_valgas_victim_phase0(int a4)
 {
     register int t6;
 
@@ -277,7 +277,7 @@ int FUN_0c08a06c(int a4)
     return (unsigned short)t6;
 }
 
-int FUN_0c090578(int a4)
+int pl_hitreact_07_phase0(int a4)
 {
     *(unsigned char *)((a4 + 0xB)) = ((*(signed char *)((a4 + 0xB))) + 0x1);
     (((struct oEC_ushort *)(a4))->v) = 0x78;
@@ -289,7 +289,7 @@ int FUN_0c090578(int a4)
     return 0x102;
 }
 
-int FUN_0c091566(int a4)
+int pl_hitreact_20_phase0(int a4)
 {
     register int t1;
 
@@ -303,7 +303,7 @@ int FUN_0c091566(int a4)
     return (t1 + 0x1);
 }
 
-int FUN_0c066dc8(int a4)
+int pl_mode15_cls14_f1_phase1(int a4)
 {
     register int t0;
     register int t1;
@@ -321,7 +321,7 @@ int FUN_0c066dc8(int a4)
     return t1;
 }
 
-int FUN_0c0830b4(int a4)
+int pl_rouge_state31_phase0(int a4)
 {
     register int t2;
 
@@ -334,7 +334,7 @@ int FUN_0c0830b4(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c083b7e(int a4)
+int pl_rouge_victim_phase1(int a4)
 {
     pl_step_motion_owner(a4);
     pl_apply_motion_translation(a4);
@@ -344,7 +344,7 @@ int FUN_0c083b7e(int a4)
     return 0x71AA;
 }
 
-int FUN_0c08a09c(int a4)
+int pl_valgas_victim_phase1(int a4)
 {
     pl_step_motion_owner(a4);
     pl_apply_motion_translation(a4);
@@ -354,7 +354,7 @@ int FUN_0c08a09c(int a4)
     return 0x71AA;
 }
 
-int FUN_0c08c12e(int a4)
+int pl_boss_state33_phase0(int a4)
 {
     register int t2;
 
@@ -367,7 +367,7 @@ int FUN_0c08c12e(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c090936(int a4)
+int pl_hitreact_09_phase1(int a4)
 {
     register int t1;
 
@@ -380,7 +380,7 @@ int FUN_0c090936(int a4)
     return 0xEC;
 }
 
-int FUN_0c090f9a(int a4)
+int pl_hitreact_16_phase2(int a4)
 {
     pl_apply_motion_translation(a4);
     pl_step_motion(a4);
@@ -390,7 +390,7 @@ int FUN_0c090f9a(int a4)
     return 0x71AA;
 }
 
-int FUN_0c091596(int a4)
+int pl_hitreact_20_phase1(int a4)
 {
     register int t0;
     register int t1;
@@ -408,7 +408,7 @@ int FUN_0c091596(int a4)
     return t1;
 }
 
-int FUN_0c076674(int a4)
+int pl_jack_state12_phase0(int a4)
 {
     register int t2;
 
@@ -420,7 +420,7 @@ int FUN_0c076674(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c0793ee(int a4)
+int pl_gunrock_state12_phase0(int a4)
 {
     register int t2;
 
@@ -432,7 +432,7 @@ int FUN_0c0793ee(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c07c4c2(int a4)
+int pl_garuda_state22_phase0(int a4)
 {
     register int t2;
 
@@ -444,7 +444,7 @@ int FUN_0c07c4c2(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c081ad2(int a4)
+int pl_rouge_attack_kind3_phase1(int a4)
 {
     register int t0;
 
@@ -456,7 +456,7 @@ int FUN_0c081ad2(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0897e6(int a4)
+int pl_valgas_state22_phase0(int a4)
 {
     register int t2;
 
@@ -468,7 +468,7 @@ int FUN_0c0897e6(int a4)
     return (t2 + 0x1);
 }
 
-int FUN_0c090cf2(int a4)
+int pl_hitreact_14_phase1(int a4)
 {
     register int t1;
 
@@ -480,7 +480,7 @@ int FUN_0c090cf2(int a4)
     return (signed char)t1;
 }
 
-int FUN_0c090e12(int a4)
+int pl_hitreact_15_phase2(int a4)
 {
     register int t1;
 
@@ -492,27 +492,27 @@ int FUN_0c090e12(int a4)
     return (signed char)t1;
 }
 
-int FUN_0c0d5c9a(int a4)
+int ui_entry_draw_empty_slot(int a4)
 {
     int t1;
 
     if (((*(signed char *)0xC7F306F) == 0) && (t1 = *(signed char *)0xC7F306E, t1 == 0)) {
-        return FUN_0c0d60e2((*(signed char *)((a4 + 0x9))));
+        return ui_entry_draw_blinking_start_a((*(signed char *)((a4 + 0x9))));
     }
     return ui_draw_please_wait((*(signed char *)((a4 + 0x9))));
 }
 
-int FUN_0c0d5cc4(int a4)
+int ui_entry_draw_waiting_slot(int a4)
 {
     int t1;
 
     if (((*(signed char *)0xC7F306F) == 0) && (t1 = *(signed char *)0xC7F306E, t1 == 0)) {
-        return FUN_0c0d61c0((*(signed char *)((a4 + 0x9))));
+        return ui_entry_draw_blinking_start_b((*(signed char *)((a4 + 0x9))));
     }
     return ui_draw_please_wait((*(signed char *)((a4 + 0x9))));
 }
 
-int FUN_0c0704f4(int a4)
+int pl_wangtang_attack_kind68_phase9(int a4)
 {
     pl_step_motion(a4);
     pl_apply_motion_translation(a4);
@@ -522,7 +522,7 @@ int FUN_0c0704f4(int a4)
     return 0x71AA;
 }
 
-int FUN_0c07d63a(int a4)
+int pl_garuda_special_id6_phase1(int a4)
 {
     pl_step_motion(a4);
     pl_apply_motion_translation(a4);
@@ -532,7 +532,7 @@ int FUN_0c07d63a(int a4)
     return 0x71AA;
 }
 
-int FUN_0c07d788(int a4)
+int pl_garuda_special_id7_phase1(int a4)
 {
     pl_step_motion(a4);
     pl_apply_motion_translation(a4);
@@ -542,7 +542,7 @@ int FUN_0c07d788(int a4)
     return 0x71AA;
 }
 
-int FUN_0c0dcc80(float f4, float f5, float f6)
+int nl_set_light_direction_offset(float f4, float f5, float f6)
 {
     (((struct o10_float *)0xC346880)->v) = (((((struct o0_float *)0xC346880)->v)) + f4);
     (((struct o14_float *)0xC346880)->v) = (((((struct o4_float *)0xC346880)->v)) + f5);
@@ -553,7 +553,7 @@ int FUN_0c0dcc80(float f4, float f5, float f6)
     return 0x8;
 }
 
-int FUN_0c079a9c(int a4)
+int pl_gunrock_special2_phase4(int a4)
 {
     register int t1;
 
@@ -565,7 +565,7 @@ int FUN_0c079a9c(int a4)
     return (signed char)t1;
 }
 
-int FUN_0c07cb1c(int a4)
+int pl_garuda_special_id2_phase3(int a4)
 {
     register int t1;
 
@@ -577,7 +577,7 @@ int FUN_0c07cb1c(int a4)
     return (signed char)t1;
 }
 
-int FUN_0c081a20(int a4)
+int pl_rouge_attack_kind1_phase3(int a4)
 {
     register int t0;
 
@@ -589,7 +589,7 @@ int FUN_0c081a20(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c081b72(int a4)
+int pl_rouge_attack_kind3_phase3(int a4)
 {
     register int t0;
 
@@ -601,7 +601,7 @@ int FUN_0c081b72(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0914e0(int a4)
+int pl_hitreact_19_phase3(int a4)
 {
     register int t0;
 
@@ -612,7 +612,7 @@ int FUN_0c0914e0(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0916d4(int a4)
+int pl_hitreact_20_phase4(int a4)
 {
     register int t0;
 
@@ -623,7 +623,7 @@ int FUN_0c0916d4(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c091a18(int a4)
+int pl_hitreact_21_phase3(int a4)
 {
     register int t0;
 
@@ -634,7 +634,7 @@ int FUN_0c091a18(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c092136(int a4)
+int pl_hitreact_27_phase2(int a4)
 {
     register int t0;
 
@@ -645,7 +645,7 @@ int FUN_0c092136(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c04a9ae(int a4)
+int fx_stage_model_fade_phase1(int a4)
 {
     register int t0;
 
@@ -658,7 +658,7 @@ int FUN_0c04a9ae(int a4)
     return 0x5C;
 }
 
-int FUN_0c0766f0(int a4)
+int pl_jack_state31_phase0(int a4)
 {
     register int t1;
 
@@ -670,7 +670,7 @@ int FUN_0c0766f0(int a4)
     return (t1 + 0x1);
 }
 
-int FUN_0c084a9e(int a4)
+int pl_kraken_mode07_phase2(int a4)
 {
     register int t0;
 
@@ -697,7 +697,7 @@ int pl_kraken_attack_kind3_phase2(int a4)
     return t4;
 }
 
-int FUN_0c086606(int a4)
+int pl_kraken_attack_kind78_phase6(int a4)
 {
     register int t4;
     register int t3;
@@ -713,7 +713,7 @@ int FUN_0c086606(int a4)
     return t4;
 }
 
-int FUN_0c089888(int a4)
+int pl_valgas_state31_phase0(int a4)
 {
     register int t1;
 
@@ -725,7 +725,7 @@ int FUN_0c089888(int a4)
     return (t1 + 0x1);
 }
 
-int FUN_0c0d5ece(int a4)
+int ui_entry_draw_continue_slot(int a4)
 {
     int t1;
 
@@ -735,7 +735,7 @@ int FUN_0c0d5ece(int a4)
     return ui_draw_please_wait((*(signed char *)((a4 + 0x9))));
 }
 
-int FUN_0c06d5dc(int a4)
+int pl_ryoma_victim_phase0(int a4)
 {
     register int t2;
 
@@ -747,7 +747,7 @@ int FUN_0c06d5dc(int a4)
     return t2;
 }
 
-int FUN_0c077eba(int a4)
+int pl_gunrock_mode11_update(int a4)
 {
     register int t0;
 
@@ -764,7 +764,7 @@ int FUN_0c077eba(int a4)
     return pl_gunrock_mode11_phase0(a4);
 }
 
-int FUN_0c07946a(int a4)
+int pl_gunrock_state31_phase0(int a4)
 {
     register int t1;
 
@@ -776,7 +776,7 @@ int FUN_0c07946a(int a4)
     return (t1 + 0x1);
 }
 
-int FUN_0c07c89c(int a4)
+int pl_garuda_special_id0_phase3(int a4)
 {
     register int t0;
 
@@ -787,7 +787,7 @@ int FUN_0c07c89c(int a4)
     return (signed char)t0;
 }
 
-int FUN_0c0ae490(int a4, int a5, int a6, int a7)
+int stage_type02_mode_01_shake(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -804,7 +804,7 @@ int FUN_0c0ae490(int a4, int a5, int a6, int a7)
     return ((int (*)(int, int, int, int))(0xC0AE3E4))(a4, a5, a6, a7);
 }
 
-int FUN_0c07fc84(int a4)
+int pl_ayame_state31_phase1(int a4)
 {
     register int t0;
     register int t1;
@@ -819,7 +819,7 @@ int FUN_0c07fc84(int a4)
     return t1;
 }
 
-int FUN_0c077dd4(int a4, int a5, int a6, int a7)
+int pl_gunrock_mode08_09_update(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -833,7 +833,7 @@ int FUN_0c077dd4(int a4, int a5, int a6, int a7)
     return ((int (*)(int, int, int, int))(0xC077DB2))(a4, a5, a6, a7);
 }
 
-int FUN_0c0a5612(void)
+int menu_stage_select_auto_start(void)
 {
     if ((unsigned char)(*(signed char *)0xC7F2EE7) == 0) {
         (((struct o0_uchar *)0xC7F2EE6)->v) = 0x2;
@@ -844,7 +844,7 @@ int FUN_0c0a5612(void)
     return 0x0;
 }
 
-int FUN_0c0ac6cc(int a4, int a5)
+int obj_can_interact_rule1(int a4, int a5)
 {
     int t1;
 
@@ -854,7 +854,7 @@ int FUN_0c0ac6cc(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c0ac6f6(int a4, int a5)
+int obj_can_interact_rule2(int a4, int a5)
 {
     int t1;
 
@@ -864,7 +864,7 @@ int FUN_0c0ac6f6(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c0ac762(int a4, int a5)
+int obj_can_interact_rule11(int a4, int a5)
 {
     int t1;
 
@@ -874,7 +874,7 @@ int FUN_0c0ac762(int a4, int a5)
     return 0x0;
 }
 
-int FUN_0c05471c(void)
+int game_mode5_continue_menu_dispatch(void)
 {
     register int t0;
 
@@ -888,7 +888,7 @@ int FUN_0c05471c(void)
     return ((int (*)(void))(0xC0546B6))();
 }
 
-int FUN_0c07823c(int a4)
+int pl_gunrock_mode01_03_update(int a4)
 {
     register int t0;
 
@@ -902,7 +902,7 @@ int FUN_0c07823c(int a4)
     return pl_gunrock_mode01_03_update_v0(a4);
 }
 
-int FUN_0c07b0f2(int a4)
+int pl_garuda_mode13_update(int a4)
 {
     register int t0;
 
@@ -916,7 +916,7 @@ int FUN_0c07b0f2(int a4)
     return pl_garuda_mode13_phase0(a4);
 }
 
-int FUN_0c0ac714(int a4)
+int obj_can_interact_rule5(int a4)
 {
     int t1;
     register int t2;
@@ -927,7 +927,7 @@ int FUN_0c0ac714(int a4)
     return 0x0;
 }
 
-int FUN_0c0ac72e(int a4)
+int obj_can_interact_rule6(int a4)
 {
     register int t0;
 
@@ -941,7 +941,7 @@ int FUN_0c0ac72e(int a4)
     return 0x1;
 }
 
-int FUN_0c0ad352(int a4, int a5, int a6, int a7)
+int stage_type01_mode_00_free(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -952,10 +952,10 @@ int FUN_0c0ad352(int a4, int a5, int a6, int a7)
         }
         return ((int (*)(int, int, int, int))(0xC0AD2F2))(a4, a5, a6, a7);
     }
-    return FUN_0c0ad1fa(a4);
+    return stage_type01_free_init(a4);
 }
 
-int FUN_0c0ad984(int a4, int a5, int a6, int a7)
+int stage_type01_mode_12(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -969,7 +969,7 @@ int FUN_0c0ad984(int a4, int a5, int a6, int a7)
     return stage_type01_init_move_vector(a4);
 }
 
-int FUN_0c0adb42(int a4, int a5, int a6, int a7)
+int stage_type01_mode_10(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -983,7 +983,7 @@ int FUN_0c0adb42(int a4, int a5, int a6, int a7)
     return stage_type01_init_kind_row(a4);
 }
 
-int FUN_0c0adcc8(int a4, int a5, int a6, int a7)
+int stage_type01_mode_11(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -997,7 +997,7 @@ int FUN_0c0adcc8(int a4, int a5, int a6, int a7)
     return stage_type01_reset_anim_from_kind(a4);
 }
 
-int FUN_0c0ae25c(int a4, int a5, int a6, int a7)
+int stage_type02_mode_00_free(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -1011,7 +1011,7 @@ int FUN_0c0ae25c(int a4, int a5, int a6, int a7)
     return ((int (*)(int, int, int, int))(0xC0AE224))(a4, a5, a6, a7);
 }
 
-int FUN_0c0ae712(int a4, int a5, int a6, int a7)
+int stage_type02_mode_04_dropped(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -1025,7 +1025,7 @@ int FUN_0c0ae712(int a4, int a5, int a6, int a7)
     return stage_type02_start_thrown(a4);
 }
 
-int FUN_0c0ae4d6(int a4, int a5, int a6, int a7)
+int stage_type02_mode_02_break(int a4, int a5, int a6, int a7)
 {
     register int t0;
 
@@ -1034,12 +1034,12 @@ int FUN_0c0ae4d6(int a4, int a5, int a6, int a7)
         if (t0 != 1) {
             return t0;
         }
-        return FUN_0c0ae4c0(a4, a5, a6, a7);
+        return stage_type02_break_finish(a4, a5, a6, a7);
     }
     return ((int (*)(int, int, int, int))(0xC0AE4B2))(a4, a5, a6, a7);
 }
 
-int FUN_0c0af000(int a4)
+int stage_type04_mode_00_spin(int a4)
 {
     register int t0;
 
@@ -1050,7 +1050,7 @@ int FUN_0c0af000(int a4)
     return t0;
 }
 
-int FUN_0c0d407e(void)
+int attract_logo_screen_end(void)
 {
     (((struct o0_uchar *)0xC7F2EE5)->v) = ((*(signed char *)0xC7F2EE5) + 0x1);
     (((struct o3_uchar *)0xC7F2EE5)->v) = 0x0;
@@ -1059,7 +1059,7 @@ int FUN_0c0d407e(void)
     return 0x0;
 }
 
-int FUN_0c069414(int a4)
+int pl_falcon_victim_phase0(int a4)
 {
     register int t1;
 
@@ -1070,7 +1070,7 @@ int FUN_0c069414(int a4)
     return t1;
 }
 
-int FUN_0c076c6c(int a4)
+int pl_jack_victim_phase0(int a4)
 {
     register int t1;
 
@@ -1081,7 +1081,7 @@ int FUN_0c076c6c(int a4)
     return t1;
 }
 
-int FUN_0c083b6c(int a4)
+int pl_rouge_victim_phase0(int a4)
 {
     register int t1;
 
@@ -1092,7 +1092,7 @@ int FUN_0c083b6c(int a4)
     return t1;
 }
 
-int FUN_0c083c72(int a4)
+int pl_rouge_victim_phase3(int a4)
 {
     register int t1;
 
@@ -1103,7 +1103,7 @@ int FUN_0c083c72(int a4)
     return t1;
 }
 
-int FUN_0c0ac6ba(int a4)
+int obj_can_interact_rule0(int a4)
 {
     if ((*(signed char *)((a4 + 0x2DA))) == 1) {
         return 0x0;
@@ -1111,7 +1111,7 @@ int FUN_0c0ac6ba(int a4)
     return 0x1;
 }
 
-int FUN_0c096454(int a4, int a5, int a6, int a7)
+int pl_state33_phase0(int a4, int a5, int a6, int a7)
 {
     register int t1;
 
@@ -1119,28 +1119,28 @@ int FUN_0c096454(int a4, int a5, int a6, int a7)
     return ((int (*)(int, int, int, int))(t1))(a4, a5, a6, a7);
 }
 
-int FUN_0c04a9a0(int a4)
+int fx_stage_model_fade_phase0(int a4)
 {
     *(unsigned char *)((a4 + 0x8)) = ((*(signed char *)((a4 + 0x8))) + 0x1);
     (((struct oEC_ushort *)(a4))->v) = 0x0;
     return 0xEC;
 }
 
-int FUN_0c054db4(void)
+int game_mode6_advance_a(void)
 {
     (((struct o0_uchar *)0xC7F302D)->v) = ((*(signed char *)0xC7F302D) + 0x1);
     (((struct o1_uchar *)0xC7F302D)->v) = 0x0;
     return 0x0;
 }
 
-int FUN_0c054dc2(void)
+int game_mode6_advance_b(void)
 {
     (((struct o0_uchar *)0xC7F302D)->v) = ((*(signed char *)0xC7F302D) + 0x1);
     (((struct o1_uchar *)0xC7F302D)->v) = 0x0;
     return 0x0;
 }
 
-int FUN_0c085c16(int a4)
+int pl_kraken_attack_kind5_phase4(int a4)
 {
     (((struct o7223_uchar *)(a4))->v) = 0x0;
     return pl_end_action_choose_state(a4);
@@ -1152,30 +1152,30 @@ int pl_kraken_attack_kind3_phase3(int a4)
     return pl_end_action_choose_state(a4);
 }
 
-int FUN_0c08662a(int a4)
+int pl_kraken_attack_kind78_phase7(int a4)
 {
     (((struct o7223_uchar *)(a4))->v) = 0x0;
     return pl_end_action_choose_state(a4);
 }
 
-int FUN_0c08bcc8(int a4)
+int pl_boss_attack10_phase2_miss(int a4)
 {
     (((struct o7223_uchar *)(a4))->v) = 0x0;
     return pl_end_action_reset(a4);
 }
 
-int FUN_0c08bf1c(int a4)
+int pl_boss_attack10_phase7(int a4)
 {
     (((struct o7223_uchar *)(a4))->v) = 0x0;
     return pl_end_action_reset(a4);
 }
 
-int FUN_0c0ac752(int a4)
+int obj_can_interact_rule9(int a4)
 {
     return ((((*(signed char *)((a4 + 0x2D9))) == 0)) ? 1 : 0);
 }
 
-int FUN_0c0d3e60(void)
+int attract_ranking_scene_end(void)
 {
     (((struct o0_uchar *)0xC7F2EE5)->v) = 0x0;
     (((struct o1_uchar *)0xC7F2EE5)->v) = 0x0;
@@ -1183,77 +1183,77 @@ int FUN_0c0d3e60(void)
     return 0x0;
 }
 
-int FUN_0c0ac748(int a4)
+int obj_can_interact_rule7(int a4)
 {
     return ((((*(signed char *)((a4 + 0x4))) == 1)) ? 1 : 0);
 }
 
-int FUN_0c04a9d2(int a4)
+int fx_stage_model_fade_phase2(int a4)
 {
     return obj_destroy(a4);
 }
 
-int FUN_0c0873ca(int a4)
+int pl_kraken_special_id3_phase5(int a4)
 {
     return pl_end_action_choose_state(a4);
 }
 
-int FUN_0c089b14(int a4)
+int pl_valgas_transform_phase4(int a4)
 {
     return pl_step_motion(a4);
 }
 
-int FUN_0c096464(int a4)
+int pl_state33_phase1(int a4)
 {
     return pl_end_action_choose_state(a4);
 }
 
-int FUN_0c097e70(int a4, int a5, int a6, int a7)
+int pl_boss_state33_step0(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c08c198(a4, a5, a6, a7);
+    return pl_boss_state33_run(a4, a5, a6, a7);
 }
 
-int FUN_0c0b83fc(int a4)
+int fx08_destroy(int a4)
 {
     return obj_destroy(a4);
 }
 
-int FUN_0c0ac75e(void)
+int obj_can_interact_rule10(void)
 {
     return 0x1;
 }
 
-int FUN_0c0ad75e(void)
+int stage_type01_mode_06_thrown(void)
 {
     return ((int (*)(void))(0xC0AD744))();
 }
 
-int FUN_0c0ad762(void)
+int stage_type01_mode_07_thrown(void)
 {
     return ((int (*)(void))(0xC0AD744))();
 }
 
-int FUN_0c0ad79c(void)
+int stage_type01_mode_08_thrown(void)
 {
     return ((int (*)(void))(0xC0AD766))();
 }
 
-int FUN_0c0ad7a0(void)
+int stage_type01_mode_09_thrown(void)
 {
     return ((int (*)(void))(0xC0AD766))();
 }
 
-void FUN_0c0ae894(void)
+void stage_type12_mode_00_noop(void)
 {
     
 }
 
-void FUN_0c0ae9d0(void)
+void stage_type08_mode_00_noop(void)
 {
     
 }
 
-void FUN_0c0d46e0(void)
+void attract_press_start_noop_stub_b(void)
 {
     
 }

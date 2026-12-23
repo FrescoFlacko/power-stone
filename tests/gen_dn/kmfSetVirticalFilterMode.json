@@ -1,0 +1,38 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 26 new instructions from 0C0FDC8E",
+   "regs": {
+    "r4": "00000002"
+   },
+   "poke": {
+    "0C816FE4": "fcffffff"
+   }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0FDC96",
+   "regs": {
+    "r4": "00000003"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0FDCE4",
+   "regs": {
+    "r4": "00000002"
+   },
+   "poke": {
+    "0C816FE4": "20"
+   }
+  }
+ ]
+}

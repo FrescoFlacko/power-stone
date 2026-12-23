@@ -1,14 +1,38 @@
 /* player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects (0c0bc1ec-0c0bc690) */
 
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o38_float { char p[0x38]; float v; };
-struct o3C_float { char p[0x3C]; float v; };
-struct o40_float { char p[0x40]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-int FUN_0c0555dc(void);
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o38_float {
+    char p[0x38];
+    float v;
+};
+struct o3C_float {
+    char p[0x3C];
+    float v;
+};
+struct o40_float {
+    char p[0x40];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+int game_should_end_effects(void);
 int obj_destroy(int);
 int pl_get_hit_count_of_opponent(int);
 int snd_play_char_voice(int, int);
@@ -26,7 +50,7 @@ int fx_update_gunrock_spark(int a4)
     register float u0;
     register float u1;
 
-    t2 = FUN_0c0555dc();
+    t2 = game_should_end_effects();
     if (t2 == 1) {
         *(unsigned char *)((a4 + 0x8)) = 0xFFFFFFFF;
     }
@@ -50,10 +74,14 @@ int fx_update_gunrock_spark(int a4)
                 u0 = math_sin_angle16(((-(*(int *)((a4 + 0x30)))) + 0x14000));
                 u1 = (u0 * (math_sin_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))));
                 (((struct o40_float *)(a4))->v) = (u1 * 40.0f);
-                (((struct o3C_float *)(a4))->v) = (-((math_cos_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))) * 40.0f));
-                (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
-                (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
-                (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+                (((struct o3C_float *)(a4))->v) =
+                    (-((math_cos_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))) * 40.0f));
+                (((struct o20_float *)(a4))->v) =
+                    (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
+                (((struct o28_float *)(a4))->v) =
+                    (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
+                (((struct o24_float *)(a4))->v) =
+                    (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
                 if ((signed char)(((((struct oEC_short *)(a4))->v)) & 0x3) == 0) {
                     fx_spawn_20(a4);
                 }
@@ -112,10 +140,14 @@ int fx_update_gunrock_spark(int a4)
         u0 = math_sin_angle16(((-(*(int *)((a4 + 0x30)))) + 0x14000));
         u1 = (u0 * (math_sin_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))));
         (((struct o40_float *)(a4))->v) = (u1 * 40.0f);
-        (((struct o3C_float *)(a4))->v) = (-((math_cos_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))) * 40.0f));
-        (((struct o20_float *)(a4))->v) = (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
-        (((struct o28_float *)(a4))->v) = (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
-        (((struct o24_float *)(a4))->v) = (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
+        (((struct o3C_float *)(a4))->v) =
+            (-((math_cos_angle16(((-(*(int *)((a4 + 0x2C)))) + 0x14000))) * 40.0f));
+        (((struct o20_float *)(a4))->v) =
+            (((((struct o20_float *)(a4))->v)) + ((((struct o38_float *)(a4))->v)));
+        (((struct o28_float *)(a4))->v) =
+            (((((struct o28_float *)(a4))->v)) + ((((struct o40_float *)(a4))->v)));
+        (((struct o24_float *)(a4))->v) =
+            (((((struct o24_float *)(a4))->v)) + ((((struct o3C_float *)(a4))->v)));
         if ((signed char)(((((struct oEC_short *)(a4))->v)) & 0x3) == 0) {
             fx_spawn_20(a4);
         }

@@ -645,6 +645,13 @@
     }
    ],
    "regs": {}
+  },
+  {
+   "about": "directed: 10 new instructions from 0C051170",
+   "poke": {
+    "0C366F40": "01",
+    "0C366F5A": "01"
+   }
   }
  ],
  "holdout": [

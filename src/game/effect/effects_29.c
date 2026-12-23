@@ -4,9 +4,9 @@ extern char *obj_create(int, int, int, int);
 extern char g_spr_bank_player_fx[];
 extern void obj_part_set_model(char *, char *, int);
 extern float math_rand_float(void);
-extern void fx_tick_0375d4(void);
+extern void fx_tick_wangtang_trail_puff(void);
 
-void fx_spawn_0375d4(char *owner)
+void fx_spawn_wangtang_trail_puff(char *owner)
 {
     char *slot, *child;
     int *angle_ptr;
@@ -18,7 +18,7 @@ void fx_spawn_0375d4(char *owner)
     slot[0] = 1;
     slot[1] = 1;
     slot[3] = owner[3];
-    *(void (**)(void))(slot + 16) = fx_tick_0375d4;
+    *(void (**)(void))(slot + 16) = fx_tick_wangtang_trail_puff;
     *(short *)(slot + 6) = 15;
     slot[5] = 25;
     *(char **)(slot + 28) = owner;
@@ -31,7 +31,8 @@ void fx_spawn_0375d4(char *owner)
     *(float *)(slot + 56) = 0.0f;
     *(float *)(slot + 60) = 0.0f;
     *(float *)(slot + 64) = 0.0f;
-    obj_part_set_model(*(char **)(slot + 0x2E0), g_spr_bank_player_fx + (signed char)(owner[3] * 24), 18);
+    obj_part_set_model(*(char **)(slot + 0x2E0),
+                       g_spr_bank_player_fx + (signed char)(owner[3] * 24), 18);
     child = *(char **)(slot + 0x2E0);
     child[0] = 1;
     child = *(char **)(slot + 0x2E0);
@@ -43,10 +44,13 @@ void fx_spawn_0375d4(char *owner)
     child = *(char **)(slot + 0x2E0);
     *(float *)(child + 36) = 0.0f;
     angle_ptr = (int *)(*(char **)(slot + 0x2E0) + 16);
-    *angle_ptr = (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
+    *angle_ptr =
+        (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
     angle_ptr = (int *)(*(char **)(slot + 0x2E0) + 20);
-    *angle_ptr = (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
+    *angle_ptr =
+        (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
     angle_ptr = (int *)(*(char **)(slot + 0x2E0) + 24);
-    *angle_ptr = (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
+    *angle_ptr =
+        (int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f);
     *(float *)(*(char **)(slot + 0x2E0) + 64) = 1.0f;
 }

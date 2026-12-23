@@ -104,7 +104,7 @@ void nlObjPutSetGlobalAmbience(float f4)
     *(float *)0xC7FCC9C = f4;
 }
 
-int FUN_0c0dccb0(int a4, int a5, int a6, int a7)
+int nl_set_light_direction_offset_vector(int a4, int a5, int a6, int a7)
 {
     register float u0;
     register float u1;

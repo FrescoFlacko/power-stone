@@ -4,13 +4,13 @@
 struct o4_float { char p[0x4]; float v; };
 struct o8_float { char p[0x8]; float v; };
 float math_signed_sqrt(float);
-int FUN_0c1070a0(int);
-int FUN_0c10796a(int, int);
+int mwRnaLockCs(int);
+int mwRnaSetPlaySw(int, int);
 int mwRnaErrCallFunc(int, int, int, int);
-int FUN_0c107482(int a4, int a5, int a6, int a7);
+int mwRnaStop(int a4, int a5, int a6, int a7);
 float math_mat_row_length(int a4, int a5);
 
-int FUN_0c107482(int a4, int a5, int a6, int a7)
+int mwRnaStop(int a4, int a5, int a6, int a7)
 {
     int stk[1];
     register int t2;
@@ -22,8 +22,8 @@ int FUN_0c107482(int a4, int a5, int a6, int a7)
     t2 = *(signed char *)((a4 + 0x1));
     t5 = t2;
     if (t2 != 0) {
-        FUN_0c1070a0(((int)stk + 0));
-        t5 = (FUN_0c10796a(a4, 0x0));
+        mwRnaLockCs(((int)stk + 0));
+        t5 = (mwRnaSetPlaySw(a4, 0x0));
     }
     return t5;
 }

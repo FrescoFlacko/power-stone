@@ -1,25 +1,64 @@
 /* attract/demo screen objects (bank SYUKYAKU/DEMO COMN) (0c029bc0-0c029ec4) */
 
-struct o1C_float { char p[0x1C]; float v; };
-struct o20_float { char p[0x20]; float v; };
-struct o24_float { char p[0x24]; float v; };
-struct o28_float { char p[0x28]; float v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
-struct o4_float { char p[0x4]; float v; };
-struct o8_float { char p[0x8]; float v; };
-struct oC_float { char p[0xC]; float v; };
-struct oEC_short { char p[0xEC]; short v; };
-struct oEC_ushort { char p[0xEC]; unsigned short v; };
-struct oEE_ushort { char p[0xEE]; unsigned short v; };
-struct oF0_ushort { char p[0xF0]; unsigned short v; };
+struct o1C_float {
+    char p[0x1C];
+    float v;
+};
+struct o20_float {
+    char p[0x20];
+    float v;
+};
+struct o24_float {
+    char p[0x24];
+    float v;
+};
+struct o28_float {
+    char p[0x28];
+    float v;
+};
+struct o2C_float {
+    char p[0x2C];
+    float v;
+};
+struct o30_float {
+    char p[0x30];
+    float v;
+};
+struct o4_float {
+    char p[0x4];
+    float v;
+};
+struct o8_float {
+    char p[0x8];
+    float v;
+};
+struct oC_float {
+    char p[0xC];
+    float v;
+};
+struct oEC_short {
+    char p[0xEC];
+    short v;
+};
+struct oEC_ushort {
+    char p[0xEC];
+    unsigned short v;
+};
+struct oEE_ushort {
+    char p[0xEE];
+    unsigned short v;
+};
+struct oF0_ushort {
+    char p[0xF0];
+    unsigned short v;
+};
 int obj_destroy(int);
 int math_vec3_add(int, int, int);
 int math_vec3i_add(int, int, int);
 float math_rand_float(void);
 int _modlu(void);
 
-int FUN_0c029bc0(int a4, int a5, float f4)
+int demo_tick_falling_debris(int a4, int a5, float f4)
 {
     register int t0;
     register int t1;
@@ -129,7 +168,8 @@ int FUN_0c029bc0(int a4, int a5, float f4)
                     u0 = (u0 + u0);
                     u1 = (u1 - u0);
                 }
-                *(unsigned int *)((t1 + 0x34)) = (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
+                *(unsigned int *)((t1 + 0x34)) =
+                    (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
                 u2 = (math_rand_float());
                 u1 = u2;
                 u1 = (u1 * 255.0f);
@@ -138,7 +178,8 @@ int FUN_0c029bc0(int a4, int a5, float f4)
                     u0 = (u0 + u0);
                     u1 = (u1 - u0);
                 }
-                *(unsigned int *)((t1 + 0x38)) = (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
+                *(unsigned int *)((t1 + 0x38)) =
+                    (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
                 u2 = (math_rand_float());
                 u1 = u2;
                 u1 = (u1 * 255.0f);
@@ -148,7 +189,8 @@ int FUN_0c029bc0(int a4, int a5, float f4)
                     u1 = (u1 - u0);
                 }
                 t0 = (t0 + 0x1);
-                *(unsigned int *)((t1 + 0x3C)) = (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
+                *(unsigned int *)((t1 + 0x3C)) =
+                    (((((int)((unsigned int)(int)u1 % (unsigned int)0x80)) - 64) << 2) << 1);
                 continue;
             }
             break;

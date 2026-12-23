@@ -5,7 +5,7 @@ int obj_part_set_model(int, int, int);
 int _modls(void);
 int _quick_odd_mvn(void);
 
-int FUN_0c03a12c(int a4, int a5, int a6)
+int fx_spawn_ayame_state22_petals(int a4, int a5, int a6)
 {
     int stk[1];
     register int t3;
@@ -60,15 +60,30 @@ int FUN_0c03a12c(int a4, int a5, int a6)
             t0 = (t0 + 0x2);
             *(unsigned short *)((t8 + t0)) = 0x0;
             t0 = 0xC;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(t1) = *(struct mv3 *)((a4 + 0x20)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(t1) = *(struct mv3 *)((a4 + 0x20));
+            }
             t1 = t8;
             t1 = (t1 + 0x2C);
             t0 = 0xC;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(t1) = *(struct mv3 *)((a4 + 0x2C)); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(t1) = *(struct mv3 *)((a4 + 0x2C));
+            }
             t1 = t8;
             t1 = (t1 + 0x50);
             t0 = 0xC;
-            { struct mv3 { int w[3]; }; *(struct mv3 *)(t1) = *(struct mv3 *)(0xC3216E0); }
+            {
+                struct mv3 {
+                    int w[3];
+                };
+                *(struct mv3 *)(t1) = *(struct mv3 *)(0xC3216E0);
+            }
             t0 = 0x118;
             t2 = 0xC0E6E5C;
             *(unsigned int *)((t8 + t0)) = 0x0;

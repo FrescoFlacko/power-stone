@@ -66,23 +66,23 @@ struct oC_uint { char p[0xC]; unsigned int v; };
 struct oEC_short { char p[0xEC]; short v; };
 struct oEC_ushort { char p[0xEC]; unsigned short v; };
 struct oEE_short { char p[0xEE]; short v; };
-int fx_spawn_0446ce(int);
-int FUN_0c0447bc(int);
-int FUN_0c044868(int, int);
-int FUN_0c0448f6(int);
-int FUN_0c0555dc(void);
+int fx_spawn_item_light_column(int);
+int fx_move_rings_item_ring_column(int);
+int fx_emit_ring_item_ring_column(int, int);
+int fx_restart_ring_emitter_item_ring_column(int);
+int game_should_end_effects(void);
 int obj_destroy(int, int, int, int);
 int obj_part_set_model(int, int, int);
-int FUN_0c08a6e4(int);
-int FUN_0c092894(int);
-int FUN_0c097b10(int);
+int pl_boss_update_limits(int);
+int pl_boss_update_action_f721e(int);
+int pl_boss_update_state(int);
 extern int pl_state_dispatch_720a();
-extern int FUN_0c098b9c();
+extern int pl_state29_update();
 int pl_clear_tint_flag(int);
-int FUN_0c099a92(int);
-int FUN_0c099ac6(int);
-int FUN_0c099ae4(int);
-int FUN_0c099afe(int);
+int pl_set_tint_magenta(int);
+int pl_set_tint_orange(int);
+int pl_set_tint_cyan(int);
+int pl_set_tint_cycle(int);
 int pl_start_motion(int, int, int);
 int pl_step_motion(int);
 int pl_mash_reduce_counter(int, int);
@@ -93,23 +93,23 @@ int pl_landed(int);
 float math_cos_angle16(int);
 float math_sin_angle16(int);
 int _quick_odd_mvn(void);
-int FUN_0c10b7b0(int, int, int, int, int);
+int kmiDMAtoTARequest(int, int, int, int, int);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlanePutColor(int, int, int);
 int kmiBGPlanePutWord(int, int, int);
 int kmiBGPlaneSetPCW(int, int, int);
 int thunk_math_mat_get_translate(int, int);
-int FUN_0c06358e(int a4);
-int FUN_0c09788c(int a4);
-int FUN_0c115d7c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11);
+int pl_mode01_03_update_v1(int a4);
+int pl_boss_update_frame(int a4);
+int ADX_DecodeSte2(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11);
 int kmiProcessVertex_08(int a4);
 int kmiProcessVertex_14(int a4);
-int fx_tick_034dd0(int a4, int a5, int a6, int a7);
-int FUN_0c10d240(void);
-int FUN_0c04492c(int a4);
+int fx_tick_ryoma_owner_flash(int a4, int a5, int a6, int a7);
+int kmi_start_ta_transfer(void);
+int fx_tick_item_ring_column_sequence(int a4);
 int pl_ryoma_attack_kind7(int a4, int a5, int a6, int a7);
 
-int FUN_0c115d7c(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11)
+int ADX_DecodeSte2(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11)
 {
     int stk[18];
     register int t8;
@@ -391,7 +391,7 @@ int kmiProcessVertex_14(int a4)
     return 0x0;
 }
 
-int FUN_0c10d240(void)
+int kmi_start_ta_transfer(void)
 {
     int stk[3];
 
@@ -456,7 +456,7 @@ int FUN_0c10d240(void)
     if (((*(int *)(((v0_6 << 2) + 0xC817388))) == 0)) goto L_C10D314;
     (((struct o4_uint *)0xC81731C)->v) = (((((struct o4_int *)0xC81731C)->v)) | R5);
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_6 = FUN_0c10b7b0(v0_1, (*(int *)((v0_3 + 0xC817338))), ((*(int *)((v0_3 + v0_2))) + 0x20), 0x10, ((int)stk + 4));
+    v0_6 = kmiDMAtoTARequest(v0_1, (*(int *)((v0_3 + 0xC817338))), ((*(int *)((v0_3 + v0_2))) + 0x20), 0x10, ((int)stk + 4));
     v0_2 = (v0_6);
     if ((v0_6 != v0_0)) goto L_C10D314;
     L_C10D4C6:;
@@ -468,7 +468,7 @@ int FUN_0c10d240(void)
     if ((((((struct o0_int *)0xC8173EC)->v)) != 1)) goto L_C10D360;
     *(unsigned int *)((((((struct o4_int *)0xC8173EC)->v)) + 0x0)) = (((*(int *)((((((struct o4_int *)0xC8173EC)->v)) + 0x0))) & R10) | 0x1000000);
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_5 = FUN_0c10b7b0(v0_1, ((((struct o4_int *)0xC8173EC)->v)), ((((struct o8_int *)0xC8173EC)->v)), 0x10, ((int)stk + 4));
+    v0_5 = kmiDMAtoTARequest(v0_1, ((((struct o4_int *)0xC8173EC)->v)), ((((struct o8_int *)0xC8173EC)->v)), 0x10, ((int)stk + 4));
     v0_2 = (v0_5);
     if ((v0_5 != v0_0)) goto L_C10D360;
     goto L_C10D4C6;
@@ -477,7 +477,7 @@ int FUN_0c10d240(void)
     if (((*(int *)((v0_3 + 0xC8173A8))) == 0)) goto L_C10D43A;
     (((struct o4_uint *)0xC81731C)->v) = (((((struct o4_int *)0xC81731C)->v)) | v0_4);
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_4 = FUN_0c10b7b0(v0_1, (*(int *)((v0_3 + 0xC817358))), ((*(int *)((v0_3 + v0_2))) + 0x20), 0x10, ((int)stk + 4));
+    v0_4 = kmiDMAtoTARequest(v0_1, (*(int *)((v0_3 + 0xC817358))), ((*(int *)((v0_3 + v0_2))) + 0x20), 0x10, ((int)stk + 4));
     v0_2 = (v0_4);
     if ((v0_4 == v0_0)) goto L_C10D4C6;
     L_C10D43A:;
@@ -486,19 +486,19 @@ int FUN_0c10d240(void)
     if ((((((struct o0_int *)0xC8173EC)->v)) != 1)) goto L_C10D47E;
     *(unsigned int *)((((((struct o4_int *)0xC8173EC)->v)) + 0x0)) = (((*(int *)((((((struct o4_int *)0xC8173EC)->v)) + 0x0))) & R10) | 0x3000000);
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_4 = FUN_0c10b7b0(v0_1, ((((struct o4_int *)0xC8173EC)->v)), ((((struct o8_int *)0xC8173EC)->v)), 0x10, ((int)stk + 4));
+    v0_4 = kmiDMAtoTARequest(v0_1, ((((struct o4_int *)0xC8173EC)->v)), ((((struct o8_int *)0xC8173EC)->v)), 0x10, ((int)stk + 4));
     v0_2 = (v0_4);
     if ((v0_4 == v0_0)) goto L_C10D4C6;
     L_C10D47E:;
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_4 = FUN_0c10b7b0(v0_1, (*(int *)((v0_3 + 0xC817368))), ((*(int *)((v0_3 + 0xC8173B8))) + 0x20), 0x10, ((int)stk + 4));
+    v0_4 = kmiDMAtoTARequest(v0_1, (*(int *)((v0_3 + 0xC817368))), ((*(int *)((v0_3 + 0xC8173B8))) + 0x20), 0x10, ((int)stk + 4));
     v0_2 = (v0_4);
     if ((v0_4 == v0_0)) goto L_C10D4C6;
     L_C10D49A:;
     if (((*(int *)((v0_3 + 0xC8173C8))) == 0)) goto L_C10D4D4;
     (((struct o4_uint *)0xC81731C)->v) = (((((struct o4_int *)0xC81731C)->v)) | 0x10);
     *(int *)((int)stk + 0) = ((int)stk + 4);
-    v0_0 = (FUN_0c10b7b0(v0_1, (*(int *)((v0_3 + 0xC817378))), ((*(int *)((v0_3 + 0xC8173C8))) + 0x20), 0x10, ((int)stk + 4))) != v0_0;
+    v0_0 = (kmiDMAtoTARequest(v0_1, (*(int *)((v0_3 + 0xC817378))), ((*(int *)((v0_3 + 0xC8173C8))) + 0x20), 0x10, ((int)stk + 4))) != v0_0;
     if (v0_0) goto L_C10D4D4;
     goto L_C10D4C6;
     L_C10D360:;
@@ -508,7 +508,7 @@ int FUN_0c10d240(void)
     v0_2 = (0xC817398);
     v0_6 = ((v0_5 + 0x20));
     v0_7 = (0x10);
-    v0_5 = FUN_0c10b7b0(v0_1, (*(int *)((v0_3 + (v0_2 - 80)))), v0_6, v0_7, *(int *)((int)stk + 0));
+    v0_5 = kmiDMAtoTARequest(v0_1, (*(int *)((v0_3 + (v0_2 - 80)))), v0_6, v0_7, *(int *)((int)stk + 0));
     v0_2 = (v0_5);
     if ((v0_5 == v0_0)) goto L_C10D4C6;
     goto L_C10D410;

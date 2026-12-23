@@ -12,18 +12,18 @@ void game_reset_state_block(void)
     dst->c = *(int *)((char *)tbl + (unsigned char)(g->sel * 12) + 8);
     obj_system_init();
     pl_place_start_positions();
-    FUN_0c041e14(0);
-    FUN_0c041e14(1);
+    fx_spawn_stage_corner_frame(0);
+    fx_spawn_stage_corner_frame(1);
     ui_init_hud();
     ui_disable_hud();
-    FUN_0c02d83c();
-    FUN_0c026c7c();
-    FUN_0c04c0ea();
-    FUN_0c0cc074();
-    FUN_0c05fc00();
+    ui_hud_hide_wins();
+    cmd_input_reset_all();
+    ai_init_slots();
+    item_director_init();
+    fxslot_stop_dim();
     g->b363 = 0;
     if (*(signed char *)0xC7E40C8 == 10)
-        FUN_0c08a6c0();
+        pl_boss_reset();
     if (*(signed char *)0xC7EB398 == 10)
-        FUN_0c08a6c0();
+        pl_boss_reset();
 }

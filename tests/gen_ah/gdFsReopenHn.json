@@ -593,6 +593,15 @@
     "r6": "0000003C",
     "r7": "00000002"
    }
+  },
+  {
+   "about": "directed: 2 new instructions from 0C0F162E",
+   "regs": {
+    "r4": "00000000",
+    "r5": "0CA10000",
+    "r6": "0CA20000",
+    "r7": "0CA30000"
+   }
   }
  ],
  "holdout": [

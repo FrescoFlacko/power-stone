@@ -1,7 +1,11 @@
 /* not identified yet (keep old name) (0c027d50-0c027f90) */
 
-typedef struct { int a, b, c; } Vec12;
-typedef struct { int a, b, c, d; } Vec16;
+typedef struct {
+    int a, b, c;
+} Vec12;
+typedef struct {
+    int a, b, c, d;
+} Vec16;
 extern int nlSelectMatrixStack(int);
 extern void nlUnitMatrix(void);
 extern void math_vec3_add(Vec12 *d, Vec12 *a, Vec12 *b);

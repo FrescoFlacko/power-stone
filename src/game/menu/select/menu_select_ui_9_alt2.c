@@ -2,8 +2,10 @@
 
 /* named globals (symbols.txt) */
 extern char g_res_font[];
-typedef struct { int x, y, z; } Vec12;
-extern int FUN_0c0d5188(void);
+typedef struct {
+    int x, y, z;
+} Vec12;
+extern int game_play_is_state_07(void);
 extern void obj_part_set_model(void *, int, int);
 extern int obj_destroy(void *);
 extern void menu_ui_spawn_37(void);
@@ -19,7 +21,7 @@ void menu_ui_task_33(char *obj)
     int i;
     char *flags;
 
-    if (FUN_0c0d5188() != 0) {
+    if (game_play_is_state_07() != 0) {
         obj_destroy(obj);
         return;
     }

@@ -24,8 +24,8 @@ struct oEC_short { char p[0xEC]; short v; };
 struct oEC_ushort { char p[0xEC]; unsigned short v; };
 int ADXB_GetCof(int);
 int ADXB_GetLpInsNsmpl(int);
-int FUN_0c044868(int, int);
-int fx_spawn_048c18(int, int, float);
+int fx_emit_ring_item_ring_column(int, int);
+int fx_spawn_impact_burst(int, int, float);
 int obj_destroy(int, int, int, int);
 int res_load_file_unpack(int);
 int res_model_register(int);
@@ -59,55 +59,55 @@ int pl_ayame_state22_phase0(int);
 int pl_ayame_state22_phase1(int);
 int pl_ayame_play_motion_sounds(int);
 int pl_rouge_state31_phase1(int);
-int FUN_0c08740a(int);
+int pl_kraken_victim_phase3(int);
 int pl_kraken_state22_phase0(int, int, int);
 int pl_kraken_state22_phase1(int);
 int pl_kraken_state31_phase0(int);
 int pl_kraken_state31_phase1(int);
 int pl_valgas_state31_phase1(int);
-int FUN_0c08bf90(int);
-int FUN_0c08c114(int, int, int, int);
-int FUN_0c08c210(int);
-int FUN_0c08c304(int);
+int pl_boss_win_pose_update(int);
+int pl_boss_state22_run(int, int, int, int);
+int pl_boss_special_id0_phase0(int);
+int pl_boss_special_id0_phase1(int);
 int pl_state35_phase0(int);
 int pl_timer_disable(int);
 int pl_start_motion(int, int, int);
 int pl_change_state(int, int, int, int);
 int obj_set_mode_owner(int, int, int);
 int stage_obj_on_break(int);
-int FUN_0c0d5292(void);
-int FUN_0c0dd9f0(int, int);
+int game_clear_step_counters(void);
+int nl_texture_slot_load_data(int, int);
 float math_cos_float(float);
 float math_floor_float(float);
 float math_ln_float(int, int, int, int, float);
 float math_sin_float(float);
 int nlStoreMatrix(int);
 int nlLoadMatrix(int);
-int FUN_0c0e16c0(void);
+int nl_matrix_multiply_by_previous_entry(void);
 int nlPushMatrix(int);
-int FUN_0c0e1d00(float, float);
-int FUN_0c0e1dc0(float, float);
-int FUN_0c0e1e20(float, float);
+int nl_matrix_rotate_yz_by_sincos(float, float);
+int nl_matrix_rotate_xz_by_sincos(float, float);
+int nl_matrix_rotate_xy_by_sincos(float, float);
 int nlTranslate(float, float, float);
-int FUN_0c0e6834(int, int, int);
-int FUN_0c0eb5c8(int, int);
-int FUN_0c0eb604(int, int);
-int FUN_0c0eb618(int, int);
-int FUN_0c0f0b42(int, int);
-int FUN_0c0f1766(int);
-int FUN_0c0f1c44(int);
+int snd_stream_header_get_param(int, int, int);
+int gdGdcReqCmd(int, int);
+int gdGdcInitSystem(int, int);
+int gdGdcGetDrvStat(int, int);
+int gdFsLoadDirG(int, int);
+int gdFsTell(int);
+int gdFsGetStat(int);
 int ADXT_ExecServer(void);
-int FUN_0c0fae0e(int, int, int, int);
-int FUN_0c0fb042(int, int, int, int);
-int FUN_0c0fb236(int);
-int FUN_0c0fca52(int, int);
-int FUN_0c0fdaca(int, int);
-int FUN_0c0ff02c(void);
-int FUN_0c1080f0(int, int, int, int);
-int FUN_0c108252(int, int, int, int);
-int FUN_0c108304(int, int, int, int);
-int FUN_0c10bce0(void);
-int FUN_0c114584(int, int, int);
+int kmiDiscardRenderPipeline(int, int, int, int);
+int kmiRegisterCallback(int, int, int, int);
+int kmGetCurrentScanline(int);
+int kmGetFreeTextureMem(int, int);
+int kmfSetTimeOutCount(int, int);
+int syCachePurgeAll(void);
+int mwRnaSetFx(int, int, int, int);
+int mwRnaGetFx(int, int, int, int);
+int mwRnaSetFilter(int, int, int, int);
+int kmiResetBoard(void);
+int memcpy2(int, int, int);
 extern float _builtin_sqrtf(float);
 int gdFsOpenG(int, int);
 int kdGetDeviceInfo(int);
@@ -133,8 +133,8 @@ int gdDcfGetDrvStat_(int a4, int a5);
 int gdDcfGetToc_(int a4, int a5);
 int vmsfs_c_setprogresscallback(int a4);
 int vmsfs_c_setcallbackparam(int a4);
-int FUN_0c1068fc(int a4, int a5);
-int FUN_0c1081d6(int a4, int a5, int a6, int a7);
+int ADXSTM_GetGdfsStat(int a4, int a5);
+int mwRnaGetBitPerSmpl(int a4, int a5, int a6, int a7);
 int ai_op26_clear_reg(void);
 int pl_falcon_state12_update(int a4);
 int pl_falcon_state31_update(int a4);
@@ -171,38 +171,38 @@ int pl_hitreact_09_update(int a4, int a5, int a6, int a7);
 int pl_hitreact_11_update(int a4, int a5, int a6, int a7);
 int pl_state07_update(int a4, int a5, int a6, int a7);
 int pl_state33_update(int a4, int a5, int a6, int a7);
-int FUN_0c08c4b0(int a4);
-int FUN_0c097e7a(int a4, int a5, int a6, int a7);
+int pl_boss_special_id0(int a4);
+int pl_boss_state33_update(int a4, int a5, int a6, int a7);
 int pl_state35_update(int a4, int a5, int a6, int a7);
 int nlClearMatrix(void);
-int FUN_0c0e4860(int a4, int a5);
-int FUN_0c0e1a40(void);
+int sys_int_set_vbr_handler(int a4, int a5);
+int nl_matrix_push_identity(void);
 void p2_cache_set(void);
 int gdFsHdlG1DmaEnd(int a4);
-int FUN_0c108358(int a4, int a5, int a6, int a7);
-int FUN_0c02a6ac(int a4, int a5, int a6, int a7);
-int FUN_0c0614fc(int a4, int a5);
-int FUN_0c0df2b0(float f4);
-int FUN_0c0ddb00(void);
-int FUN_0c0ddb20(void);
-int FUN_0c1068e4(int a4);
+int mwRnaGetFilter(int a4, int a5, int a6, int a7);
+int demo_tick_timed_sprite(int a4, int a5, int a6, int a7);
+int sys_gd_error_callback(int a4, int a5);
+int math_asec_angle16(float f4);
+int nl_texture_free_memory_total(void);
+int nl_texture_free_memory_max_block(void);
+int ADXSTM_Tell(int a4);
 int mpdrv_get_version(int a4, int a5);
-int FUN_0c1145cc(int a4, int a5, int a6, int a7);
-int FUN_0c0ae4c0(int a4, int a5, int a6, int a7);
-int FUN_0c0dda50(int a4, int a5, int a6);
+int ADXB_CopyExtraBufMono(int a4, int a5, int a6, int a7);
+int stage_type02_break_finish(int a4, int a5, int a6, int a7);
+int nl_texture_slot_load_list_entry(int a4, int a5, int a6);
 int math_rsqrt_float(float f4);
-int FUN_0c0448f6(int a4);
+int fx_restart_ring_emitter_item_ring_column(int a4);
 int sys_vsync_handler(int a4, int a5, int a6, int a7);
 int pl_enter_state_22(int a4, int a5);
 int pl_enter_state_19(int a4);
-int FUN_0c0de730(void);
+int gfx_get_current_scanline(void);
 int nlSysMetricsCpuPowerEnd(void);
 int nlSysMetricsCpuPowerGet(void);
 int nlTranslateV(int a4);
-int FUN_0c0fc212(int a4, int a5, int a6, int a7);
+int kmResetRenderer(int a4, int a5, int a6, int a7);
 void vmu_menu_tick_message(int a4, int a5, int a6, int a7);
 void vmu_check_message_update(int a4, int a5, int a6, int a7);
-void FUN_0c01f98e(int a4, int a5, int a6, int a7);
+void vmu_menu_tick_destroy_if_closed(int a4, int a5, int a6, int a7);
 int pl_falcon_special_move_dispatch(int a4, int a5, int a6, int a7);
 int pl_ryoma_special_move_dispatch(int a4, int a5, int a6, int a7);
 int pl_wangtang_special_move_dispatch(int a4, int a5, int a6, int a7);
@@ -213,14 +213,14 @@ int pl_rouge_special_move_dispatch(int a4, int a5, int a6, int a7);
 int pl_kraken_special_move_dispatch(int a4, int a5, int a6, int a7);
 int pl_valgas_special_move_dispatch(int a4, int a5, int a6, int a7);
 int pl_enter_state_08(int a4);
-int FUN_0c0dccb0(int a4, int a5, int a6, int a7);
+int nl_set_light_direction_offset_vector(int a4, int a5, int a6, int a7);
 float math_ceil_float(float f4);
-int FUN_0c0f410c(int a4, int a5, int a6, int a7);
-int FUN_0c107fbc(int a4, int a5, int a6, int a7);
-int FUN_0c113d4a(int a4, int a5, int a6);
-int FUN_0c016d7a(int a4);
-int FUN_0c016df2(int a4);
-int FUN_0c043706(int a4, int a5, int a6, int a7);
+int syBtCheckDisc(int a4, int a5, int a6, int a7);
+int mwRnaSetStartSmpl(int a4, int a5, int a6, int a7);
+int adxb_DefAddWr(int a4, int a5, int a6);
+int ending_tick_static_sprite_31(int a4);
+int ending_tick_static_sprite_35(int a4);
+int fx_tick_burst_slot(int a4, int a5, int a6, int a7);
 int res_test_tex_load(int a4, int a5, int a6, int a7);
 int pl_falcon_special2_dispatch(int a4, int a5, int a6, int a7);
 int pl_ryoma_special2_dispatch(int a4, int a5, int a6, int a7);
@@ -240,27 +240,27 @@ int pl_ryoma_frame_hook(int a4);
 int pl_ayame_frame_hook(int a4);
 int pl_kraken_victim_dispatch(int a4);
 int nlSysMetricsCpuPowerStart(void);
-int FUN_0c0df0f0(int a4, int a5);
-int FUN_0c0e16e0(void);
-int FUN_0c0f2758(void);
-int FUN_0c0f26de(void);
+int gfx_set_timeout_count(int a4, int a5);
+int nl_matrix_push_aux_stack_compose(void);
+int pdGunGetFlashColor(void);
+int pdGetOptimize(void);
 int gdDcfInit_(int a4, int a5);
-int FUN_0c0e4950(int a4, int a5);
-int FUN_0c0eb62c(int a4, int a5);
-int FUN_0c0eb67c(int a4, int a5);
-int FUN_0c0eb668(int a4, int a5);
-int FUN_0c0f4f3e(int a4, int a5, int a6, int a7);
-int FUN_0c0f4f56(int a4, int a5, int a6, int a7);
-int FUN_0c0f4f4a(int a4, int a5, int a6, int a7);
-int FUN_0c0f4f62(int a4, int a5, int a6, int a7);
+int sys_int_get_saved_handler(int a4, int a5);
+int gdGdcG1DmaEnd(int a4, int a5);
+int gdGdcReset(int a4, int a5);
+int gdGdcReadAbort(int a4, int a5);
+int ADXT_SetFx(int a4, int a5, int a6, int a7);
+int ADXT_SetFilter(int a4, int a5, int a6, int a7);
+int ADXT_GetFx(int a4, int a5, int a6, int a7);
+int ADXT_GetFilter(int a4, int a5, int a6, int a7);
 void kdGetGunPosition(int a4, int a5);
 int ADXSJD_GetLpInsNsmpl(int a4);
 int ADXSJD_GetCof(int a4);
-int FUN_0c1151a8(int a4, int a5, int a6);
+int mw_rna_snd_header_get_param(int a4, int a5, int a6);
 int game_mode_handler_8(void);
-int FUN_0c0f26b6(int a4);
+int pdGetPeripheralInfo(int a4);
 int vmsfs_getword_big(int a4, int a5);
-int FUN_0c01238c(int a4);
+int vmu_check_copy_state_to_obj(int a4);
 int pl_wangtang_start_motion_3(int a4);
 int pl_wangtang_start_motion_0(int a4);
 int pl_wangtang_start_motion_21(int a4);
@@ -355,37 +355,34 @@ int pl_hitreact_10_update(int a4, int a5, int a6, int a7);
 int gdFsGetGlobalErrG(void);
 int gdFsGetSysHnG(void);
 int gdFsGetWorkHnG(void);
-int FUN_0c0ffd90(void);
+int kdDmaEndHandler1(void);
 int vmsfs_getword_little(int a4, int a5);
 void vmsfs_setword_big(int a4, int a5, int a6);
-int FUN_0c097e64(int a4);
-int FUN_0c097e6a(int a4, int a5, int a6, int a7);
-void FUN_0c0dd7d0(int a4);
-void FUN_0c0dea20(int a4);
-void FUN_0c0df0b0(int a4);
-int FUN_0c0df0d0(void);
-int FUN_0c0df0e0(void);
+int pl_boss_state21_update(int a4);
+int pl_boss_state22_update(int a4, int a5, int a6, int a7);
+void nl_set_palette_source(int a4);
+void gfx_set_display_pending(int a4);
+void gfx_set_alpha_ref(int a4);
+int nl_sys_metrics_get_param_lo(void);
+int nl_sys_metrics_get_param_hi(void);
 void math_set_rand_seed(int a4);
-void FUN_0c0dfeb0(int a4);
+void dbg_text_set_rotated(int a4);
 int syRtcGetStat(void);
-int FUN_0c0e5d82(void);
-void FUN_0c0eafb0(int a4);
+int snd_get_driver_version(void);
+void nl_palette_set_release_disabled(int a4);
 int gdDcfStop_(int a4, int a5);
 int gdDcfSoftReset_(int a4, int a5);
 void kdSetGunCallback(int a4);
 int kdGetSystemInfo(void);
-void FUN_0c108542(int a4, int a5, int a6);
-void FUN_0c108802(int a4, int a5, int a6);
+void SJMEM_EntryErrFunc(int a4, int a5, int a6);
+void SJRBF_EntryErrFunc(int a4, int a5, int a6);
 void vmsfs_setword_little(int a4, int a5, int a6);
-void FUN_0c01b744(void);
-int FUN_0c048ea4(int a4, float f4);
+void opt_page4_tick_static_icon(void);
+int fx_spawn_impact_burst_kind1(int a4, float f4);
 void stage_gimmick_03_04_update(void);
-void FUN_0c0df070(void);
-void FUN_0c0e0f90(void);
-void FUN_0c0e0f4c(void);
-void FUN_0c0e0fe4(void);
-void FUN_0c0e7038(void);
-void FUN_0c0e70d6(void);
+void gfx_fatal_error_ignore(void);
+void _quick_mvn_return(void);
+void _slow_mvn_return(void);
 void kmiNullCallback0(void);
 void kmiNullCallback1(void);
 void kmiNullCallback2(void);
@@ -395,17 +392,17 @@ void kmiNullCallback5(void);
 void kmiNullCallback7(void);
 void kmiNullCallback6(void);
 int gdFsOpenFastG(int a4, int a5);
-void FUN_0c106432(void);
-int FUN_0c0f0c4e(int a4, int a5);
-void FUN_0c1084a4(void);
-int FUN_0c10853e(int a4);
-void FUN_0c108764(void);
-int FUN_0c1087fe(int a4);
+void ADXSTM_Finish(void);
+int gdFsLoadDirFastG(int a4, int a5);
+void SJMEM_Error(void);
+int SJMEM_GetUuid(int a4);
+void SJRBF_Error(void);
+int SJRBF_GetUuid(int a4);
 int kmiProcessVertex_15(void);
 int kmiProcessVertex_16(void);
 int kmiProcessVertex_17(void);
-int FUN_0c114334(int a4);
-int FUN_0c11433e(int a4);
+int ADXB_GetPcmBuf(int a4);
+int ADXB_GetSfreq(int a4);
 
 int nlRotateRX(float f4)
 {
@@ -434,7 +431,7 @@ int nlRotateRY_L(float f4)
 
     t0 = math_cos_float(f4);
     t1 = math_sin_float(f4);
-    return FUN_0c0e1dc0(t1, t0);
+    return nl_matrix_rotate_xz_by_sincos(t1, t0);
 }
 
 int nlRotateRZ_L(float f4)
@@ -454,7 +451,7 @@ int nlRotateRX_L(float f4)
 
     t0 = math_cos_float(f4);
     t1 = math_sin_float(f4);
-    return FUN_0c0e1d00(t1, t0);
+    return nl_matrix_rotate_yz_by_sincos(t1, t0);
 }
 
 int nlRotateRZ(float f4)
@@ -464,18 +461,18 @@ int nlRotateRZ(float f4)
 
     t0 = math_cos_float(f4);
     t1 = math_sin_float(f4);
-    return FUN_0c0e1e20(t1, t0);
+    return nl_matrix_rotate_xy_by_sincos(t1, t0);
 }
 
 int kmSetStripOverRunCallback(int a4, int a5)
 {
-    FUN_0c0fb042((*(int *)0xC347628), 0x4, a4, a5);
+    kmiRegisterCallback((*(int *)0xC347628), 0x4, a4, a5);
     return 0x0;
 }
 
 int kmSetEndOfYUVCallback(int a4, int a5)
 {
-    FUN_0c0fb042((*(int *)0xC347628), 0x6, a4, a5);
+    kmiRegisterCallback((*(int *)0xC347628), 0x6, a4, a5);
     return 0x0;
 }
 
@@ -485,14 +482,14 @@ int gdDcfReqGdRd_(int a4, int a5)
 
     *(unsigned int *)((((int)stk + 0) + 0x0)) = a4;
     *(unsigned int *)((((int)stk + 0) + 0x4)) = a5;
-    return (FUN_0c0eb5c8(0x1C, ((int)stk + 0)));
+    return (gdGdcReqCmd(0x1C, ((int)stk + 0)));
 }
 
 int gdDcfGetDrvStat_(int a4, int a5)
 {
     register int t0;
 
-    t0 = FUN_0c0eb618(a4, a5);
+    t0 = gdGdcGetDrvStat(a4, a5);
     if (t0 == 1) {
         return 0x0;
     }
@@ -505,7 +502,7 @@ int gdDcfGetToc_(int a4, int a5)
 
     *(unsigned int *)((((int)stk + 0) + 0x0)) = a4;
     *(unsigned int *)((((int)stk + 0) + 0x4)) = a5;
-    return (FUN_0c0eb5c8(0x13, ((int)stk + 0)));
+    return (gdGdcReqCmd(0x13, ((int)stk + 0)));
 }
 
 int vmsfs_c_setprogresscallback(int a4)
@@ -538,16 +535,16 @@ int vmsfs_c_setcallbackparam(int a4)
     return 0x7C;
 }
 
-int FUN_0c1068fc(int a4, int a5)
+int ADXSTM_GetGdfsStat(int a4, int a5)
 {
     register int t1;
 
-    t1 = FUN_0c0f1c44((*(int *)((a4 + 0x8))));
+    t1 = gdFsGetStat((*(int *)((a4 + 0x8))));
     *(unsigned int *)((a5 + 0x0)) = t1;
     return t1;
 }
 
-int FUN_0c1081d6(int a4, int a5, int a6, int a7)
+int mwRnaGetBitPerSmpl(int a4, int a5, int a6, int a7)
 {
     if (a4 == 0) {
         mwRnaErrCallFunc(0xC15B31C, a5, a6, a7);
@@ -564,13 +561,13 @@ int nlClearMatrix(void)
     return nlLoadMatrix(0x0);
 }
 
-int FUN_0c0e4860(int a4, int a5)
+int sys_int_set_vbr_handler(int a4, int a5)
 {
     *(unsigned int *)(((((unsigned int)((unsigned int)(*(short *)((((a4 - 4) << 1) + 0xC155B10))) >> 2) >> 1) + (0x1C0 + ((int)_builtin_get_vbr()))) + 0x0)) = a5;
     return 0x1;
 }
 
-int FUN_0c0e1a40(void)
+int nl_matrix_push_identity(void)
 {
     register int t0;
 
@@ -610,10 +607,10 @@ int gdFsHdlG1DmaEnd(int a4)
         t5 = (*(int *)((t0 + 0x2C)));
         t6 = (*(int *)((t0 + 0x30)));
     }
-    return FUN_0c0eb62c(t5, t6);
+    return gdGdcG1DmaEnd(t5, t6);
 }
 
-int FUN_0c108358(int a4, int a5, int a6, int a7)
+int mwRnaGetFilter(int a4, int a5, int a6, int a7)
 {
     if (a4 == 0) {
         return mwRnaErrCallFunc(0xC15B31C, a5, a6, a7);
@@ -623,10 +620,10 @@ int FUN_0c108358(int a4, int a5, int a6, int a7)
     return 0x80;
 }
 
-int FUN_0c1068e4(int a4)
+int ADXSTM_Tell(int a4)
 {
     if ((*(int *)((a4 + 0x8))) != 0) {
-        return FUN_0c0f1766((*(int *)((a4 + 0x8))));
+        return gdFsTell((*(int *)((a4 + 0x8))));
     }
     return 0x0;
 }
@@ -645,9 +642,9 @@ int mpdrv_get_version(int a4, int a5)
     return t5;
 }
 
-int FUN_0c1145cc(int a4, int a5, int a6, int a7)
+int ADXB_CopyExtraBufMono(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c114584(a4, ((a5 << 1) + a4), a7);
+    return memcpy2(a4, ((a5 << 1) + a4), a7);
 }
 
 int nlTranslateV(int a4)
@@ -655,23 +652,23 @@ int nlTranslateV(int a4)
     return nlTranslate((*(float *)((a4 + 0x0))), ((((struct o4_float *)(a4))->v)), ((((struct o8_float *)(a4))->v)));
 }
 
-int FUN_0c0fc212(int a4, int a5, int a6, int a7)
+int kmResetRenderer(int a4, int a5, int a6, int a7)
 {
-    FUN_0c0fae0e(a4, a5, a6, a7);
-    FUN_0c10bce0();
+    kmiDiscardRenderPipeline(a4, a5, a6, a7);
+    kmiResetBoard();
     return 0x0;
 }
 
-int FUN_0c0f410c(int a4, int a5, int a6, int a7)
+int syBtCheckDisc(int a4, int a5, int a6, int a7)
 {
     register int t1;
 
-    FUN_0c0ff02c();
+    syCachePurgeAll();
     t1 = *(int *)0x8C0000E0;
     return ((int (*)(int, int, int, int))(t1))(0x2, a5, a6, a7);
 }
 
-int FUN_0c107fbc(int a4, int a5, int a6, int a7)
+int mwRnaSetStartSmpl(int a4, int a5, int a6, int a7)
 {
     if (a4 == 0) {
         return mwRnaErrCallFunc(0xC15B31C, a5, a6, a7);
@@ -680,42 +677,42 @@ int FUN_0c107fbc(int a4, int a5, int a6, int a7)
     return 0x4C;
 }
 
-int FUN_0c113d4a(int a4, int a5, int a6)
+int adxb_DefAddWr(int a4, int a5, int a6)
 {
     (((struct o9C_uint *)(a4))->v) = (((((struct o9C_int *)(a4))->v)) + a6);
     (((struct o98_uint *)(a4))->v) = (((((struct o98_int *)(a4))->v)) + a6);
     return 0x98;
 }
 
-int FUN_0c0e16e0(void)
+int nl_matrix_push_aux_stack_compose(void)
 {
     nlPushMatrix((*(int *)0xC7FCCD4));
-    return FUN_0c0e16c0();
+    return nl_matrix_multiply_by_previous_entry();
 }
 
-int FUN_0c0f2758(void)
+int pdGunGetFlashColor(void)
 {
     return (kdGetDriverMode(0x9));
 }
 
-int FUN_0c0f26de(void)
+int pdGetOptimize(void)
 {
     return (kdGetDriverMode(0x0));
 }
 
 int gdDcfInit_(int a4, int a5)
 {
-    FUN_0c0eb604(a4, a5);
+    gdGdcInitSystem(a4, a5);
     return 0x1;
 }
 
-int FUN_0c0e4950(int a4, int a5)
+int sys_int_get_saved_handler(int a4, int a5)
 {
     *(unsigned int *)((a5 + 0x0)) = (*(int *)(((a4 << 2) + 0xC7FD068)));
     return 0x1;
 }
 
-int FUN_0c0eb62c(int a4, int a5)
+int gdGdcG1DmaEnd(int a4, int a5)
 {
     register int t0;
 
@@ -723,7 +720,7 @@ int FUN_0c0eb62c(int a4, int a5)
     return ((int (*)(int, int, int, int))(t0))(a4, a5, 0x0, 0x5);
 }
 
-int FUN_0c0eb67c(int a4, int a5)
+int gdGdcReset(int a4, int a5)
 {
     register int t0;
 
@@ -731,7 +728,7 @@ int FUN_0c0eb67c(int a4, int a5)
     return ((int (*)(int, int, int, int))(t0))(a4, a5, 0x0, 0x9);
 }
 
-int FUN_0c0eb668(int a4, int a5)
+int gdGdcReadAbort(int a4, int a5)
 {
     register int t0;
 
@@ -739,24 +736,24 @@ int FUN_0c0eb668(int a4, int a5)
     return ((int (*)(int, int, int, int))(t0))(a4, a5, 0x0, 0x8);
 }
 
-int FUN_0c0f4f3e(int a4, int a5, int a6, int a7)
+int ADXT_SetFx(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c1080f0((*(int *)((a4 + 0xC))), a5, a6, a7);
+    return mwRnaSetFx((*(int *)((a4 + 0xC))), a5, a6, a7);
 }
 
-int FUN_0c0f4f56(int a4, int a5, int a6, int a7)
+int ADXT_SetFilter(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c108304((*(int *)((a4 + 0xC))), a5, a6, a7);
+    return mwRnaSetFilter((*(int *)((a4 + 0xC))), a5, a6, a7);
 }
 
-int FUN_0c0f4f4a(int a4, int a5, int a6, int a7)
+int ADXT_GetFx(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c108252((*(int *)((a4 + 0xC))), a5, a6, a7);
+    return mwRnaGetFx((*(int *)((a4 + 0xC))), a5, a6, a7);
 }
 
-int FUN_0c0f4f62(int a4, int a5, int a6, int a7)
+int ADXT_GetFilter(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c108358((*(int *)((a4 + 0xC))), a5, a6, a7);
+    return mwRnaGetFilter((*(int *)((a4 + 0xC))), a5, a6, a7);
 }
 
 void kdGetGunPosition(int a4, int a5)
@@ -775,15 +772,15 @@ int ADXSJD_GetCof(int a4)
     return ADXB_GetCof((*(int *)((a4 + 0x4))));
 }
 
-int FUN_0c1151a8(int a4, int a5, int a6)
+int mw_rna_snd_header_get_param(int a4, int a5, int a6)
 {
     int stk[1];
 
     *(unsigned char *)(((int)stk + 0)) = a6;
-    return FUN_0c0e6834(a4, a5, (*(signed char *)(((int)stk + 0))));
+    return snd_stream_header_get_param(a4, a5, (*(signed char *)(((int)stk + 0))));
 }
 
-int FUN_0c0f26b6(int a4)
+int pdGetPeripheralInfo(int a4)
 {
     return kdGetDeviceInfo(a4);
 }
@@ -811,7 +808,7 @@ int gdFsGetWorkHnG(void)
     return (*(int *)(((*(int *)0xC346BD8) + 0x1C)));
 }
 
-int FUN_0c0ffd90(void)
+int kdDmaEndHandler1(void)
 {
     *(unsigned int *)0xA05F6900 = 0x1000;
     return 0x1000;
@@ -832,19 +829,19 @@ int syRtcGetStat(void)
     return (*(int *)0xC7FD0CC);
 }
 
-int FUN_0c0e5d82(void)
+int snd_get_driver_version(void)
 {
     return 0xC155C18;
 }
 
 int gdDcfStop_(int a4, int a5)
 {
-    return FUN_0c0eb668(a4, a5);
+    return gdGdcReadAbort(a4, a5);
 }
 
 int gdDcfSoftReset_(int a4, int a5)
 {
-    return FUN_0c0eb67c(a4, a5);
+    return gdGdcReset(a4, a5);
 }
 
 void kdSetGunCallback(int a4)
@@ -857,13 +854,13 @@ int kdGetSystemInfo(void)
     return 0xC805488;
 }
 
-void FUN_0c108542(int a4, int a5, int a6)
+void SJMEM_EntryErrFunc(int a4, int a5, int a6)
 {
     *(unsigned int *)((a4 + 0x1C)) = a5;
     *(unsigned int *)((a4 + 0x20)) = a6;
 }
 
-void FUN_0c108802(int a4, int a5, int a6)
+void SJRBF_EntryErrFunc(int a4, int a5, int a6)
 {
     *(unsigned int *)((a4 + 0x28)) = a5;
     *(unsigned int *)((a4 + 0x2C)) = a6;
@@ -874,27 +871,15 @@ void vmsfs_setword_little(int a4, int a5, int a6)
     *(unsigned short *)(((a4 + a5) + 0x0)) = a6;
 }
 
-void FUN_0c0e0f90(void)
+
+
+
+void _quick_mvn_return(void)
 {
     
 }
 
-void FUN_0c0e0f4c(void)
-{
-    
-}
-
-void FUN_0c0e0fe4(void)
-{
-    
-}
-
-void FUN_0c0e7038(void)
-{
-    
-}
-
-void FUN_0c0e70d6(void)
+void _slow_mvn_return(void)
 {
     
 }
@@ -940,34 +925,34 @@ int gdFsOpenFastG(int a4, int a5)
     return gdFsOpenG(a4, a5);
 }
 
-void FUN_0c106432(void)
+void ADXSTM_Finish(void)
 {
     
 }
 
-int FUN_0c0f0c4e(int a4, int a5)
+int gdFsLoadDirFastG(int a4, int a5)
 {
-    return FUN_0c0f0b42(a4, a5);
+    return gdFsLoadDirG(a4, a5);
 }
 
-void FUN_0c1084a4(void)
+void SJMEM_Error(void)
 {
     for (;;) {
     }
 }
 
-int FUN_0c10853e(int a4)
+int SJMEM_GetUuid(int a4)
 {
     return (*(int *)((a4 + 0x8)));
 }
 
-void FUN_0c108764(void)
+void SJRBF_Error(void)
 {
     for (;;) {
     }
 }
 
-int FUN_0c1087fe(int a4)
+int SJRBF_GetUuid(int a4)
 {
     return (*(int *)((a4 + 0x8)));
 }
@@ -987,12 +972,12 @@ int kmiProcessVertex_17(void)
     return 0xA;
 }
 
-int FUN_0c114334(int a4)
+int ADXB_GetPcmBuf(int a4)
 {
     return (*(int *)((a4 + 0x3C)));
 }
 
-int FUN_0c11433e(int a4)
+int ADXB_GetSfreq(int a4)
 {
     return (*(int *)((a4 + 0x14)));
 }

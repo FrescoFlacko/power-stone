@@ -209,7 +209,7 @@ game_draw_frame: per frame scene render (camera matrices, split screen flag 0c7f
 ui_draw_hud.
 
 ## game_ui (0c027f90-0c028030, 0c02d774-0c031496): src/game/ui/, header ui.h
-In the header form: one C file per original source file, the HUD records in ui.h (HudState g_hud_state with its clock, the
+In the header form: one C file per original source file, the HUD records in include/ps1_ui.h (HudState g_hud_state with its clock, the
 two panels under the gauges, hit counters, gauges with their chips, the lost-bar shards and the win marks; UiSprite, the
 56-byte sprite request). ui_sprite_queue.c (the queue every 2D draw goes through; matching unit), ui_hud_init.c (setup),
 ui_hud_draw.c (text in three fonts, the round clock, the panels: name plate, power stones, power meter, and their state
@@ -253,7 +253,7 @@ update functions with sin/cos and a random helper. Class of the object not ident
 
 ## game_fxslot (0c05eea0-0c05f6d8)
 Eight 144-byte slots at 0xc7f3238 (priority level, animation table, position block). `fxslot_clear_all`, `fxslot_start`
-(fills a slot when the new level >= current). Many menus/screens call FUN_0c05f2d4 / FUN_0c05f952 (not named).
+(fills a slot when the new level >= current). Many menus/screens call fxslot_setup_scene_lights / fxslot_update_all (not named).
 
 ## game_lighting (0c05f6d8-0c05fc50)
 Vector helpers using math_vec3_sub / normalize plus a call to nlObjPutSetGlobalAmbience (draw_set_layer_lighting). Not named.
@@ -261,32 +261,32 @@ Vector helpers using math_vec3_sub / normalize plus a call to nlObjPutSetGlobalA
 ## game_resload (0c05fc50-0c061094, 66 functions)  -- the resource manager
 * 24-byte records (loaded flag, count, handle, texture list). `res_textures_register/release`, `res_model_register/release`.
 * `res_load_file_raw` / `res_load_file_unpack` load a disc file via `sys_load_file` into 0x0cc00000 (unpack goes through a
-  0x0ca00000 buffer and a halfword expander, FUN_0c0612f4).
+  0x0ca00000 buffer and a halfword expander, res_unpack_rle).
 * One `res_<name>_load` / `res_<name>_release` pair per asset group; the names come from the label strings the loaders pass
   (ITEM, COCKPIT, EYECATCH, TEST TEX, FONT, 3D FONT, PSTONE LOGO, CSEL OPEN/KSEL/CSEL/SSEL, SYUKYAKU, DEMO COMN, ENDING,
   END COMN, LOCAEND TEX, OMAKE, OPTION, ART MODEL, ART ART MODEL, KEY CFG, VMS CHECK MODEL, SYSTEM FONT, CAPCOM 3D/LOGO, KYOUTSUU,
   STAGE, SET BRK, PL EFFECT, CKPT FACE).
-* `res_switch_scene(n)` (hand_FUN_0c060c88.c): for scene 0..15 releases the unneeded groups and loads the new scene's groups.
-* Per player: `res_player_load(slot)` = `res_load_pl_models` + `res_load_pl_effect` + `res_load_pl_motion_data` + FUN_0c062cf4;
+* `res_switch_scene(n)` (hand_res_switch_scene.c): for scene 0..15 releases the unneeded groups and loads the new scene's groups.
+* Per player: `res_player_load(slot)` = `res_load_pl_models` + `res_load_pl_effect` + `res_load_pl_motion_data` + hit_load_player_table;
   `res_player_release(slot)` releases the textures and the player entry (g_res_player_entries, 24 bytes per slot).
 * Cockpit (HUD) face models: `res_cockpit_face_load/release(char)` and `..._all` over the 11 characters.
 
 ## game_sys_init (0c061094-0c062050)
 Boot code: `sys_load_file` (file-by-index loader with gd error retry), `sys_init_all` (gdFsInit, RTC, config), `sys_shutdown_all`,
-FUN_0c0616f4 = boot-time state machine that returns the next scene number (pad polling of g361bf0/g361c04, GD-ROM status).
+sys_main_loop_step = boot-time state machine that returns the next scene number (pad polling of g361bf0/g361c04, GD-ROM status).
 Not all named (only high/medium evidence).
 
 ## game_math_vec / game_mdl_util / game_gfx_view (0c062050-0c063318)
 Float vector helpers (`math_vec3_*`, `math_vec2_cos_between`), matrix helpers on top of nlCalcVector/nlCalcPoint/nlGetTranslate
 (`math_mat_*`), integer vector add/sub, node default transforms (5 vec3 at +4,+16,+28,+40,+52 reset from constant tables),
-model-vertex cursor `mdl_vtx_*` (two cursors over 32-byte vertices at 0xc439dc8..0xc439de0). FUN_0c062f10 = view/matrix
+model-vertex cursor `mdl_vtx_*` (two cursors over 32-byte vertices at 0xc439dc8..0xc439de0). pl_sway_update = view/matrix
 computation (invert, transform points) used by effect code.
 
 ## game_pl_state_common (0c063318-0c06734c): shared fighter code
 * Item interaction: 0c063318/36c/3c0 (check nearby item at +0x71c8, set item state 12/11/10), 0c063428/468/4b4 (held item at +0x71cc).
 * Mode (byte +0x721f) handlers, selected by every character's state dispatchers:
   `pl_mode01_03_*`, `pl_mode04_*` ... `pl_mode15_*` (`enter` once, `update` per frame). Mode 5 is the knock-back
-  (velocity from cos/sin of the facing angle), mode 15 sets the pose for the held weapon kind (FUN_0c09c6b8 = held item kind).
+  (velocity from cos/sin of the facing angle), mode 15 sets the pose for the held weapon kind (pl_get_held_item_class = held item kind).
   Modes 0 and 2 are not handled here: they run the character's own action tables.
 * `pl_wait_anim_end*`: animation step, leave state when it ends.
 
@@ -296,8 +296,8 @@ starts an effect, i.e. a grab/throw-like special; `_dispatch` switches on byte 1
 the special table of Falcon/Ryoma/Wang-Tang/Jack, `pl_special_c_dispatch` is slot 1 for Gunrock.
 
 ## game_pl_<character> (Falcon 0c067870, Ryoma 0c069a98, Wang-Tang 0c06dff0, Jack 0c072818, Gunrock 0c077428; next characters in the following region)
-Per-character modules, reached through the char-indexed tables (index = Player.char_id) read by the fighter step FUN_0c093254 /
-FUN_0c09468c. Naming pattern, same for all five:
+Per-character modules, reached through the char-indexed tables (index = Player.char_id) read by the fighter step pl_update_frame /
+pl_state_attack_update. Naming pattern, same for all five:
 * `pl_<c>_frame_hook` (table 0x0c339070), `pl_<c>_motion_sfx` (switch on move code (bank<<8|id) playing frame-triggered sounds).
 * `pl_<c>_state_enter` / `pl_<c>_state_update` (tables 0x0c339468 / 0x0c339180): switch on mode byte; modes 0 and 2 run the
   character action chosen by byte 0x7238 from `pl_<c>_start_action_tbl` / `pl_<c>_update_action_tbl`.
@@ -321,7 +321,7 @@ with suggested names for the lead to add as functions.
 
 All of this is the fighter layer of POWER STONE: one big object per fighter (see NAMES_STRUCTS.md), a numbered state machine and per-character code.
 
-- **Per-character blocks (game_garuda_*, game_ayame_*, game_rouge_*, game_kraken_*, game_valgas_*, tail of game_gunrock_*).** Char ids follow the sound-bank order: 0 Falcon, 1 Ryoma, 2 Wang-Tang-Tang, 3 Jack, 4 Gunrock, 5 Garuda, 6 Ayame, 7 Rouge, 8 Kraken, 9/10 Valgas. Each block holds: a frame hook (entry of g_char_frame_hook_tab), the attack state init/update dispatchers (switch on move class +0x721F; class 0/2 use the per-character move-slot tables indexed by +0x7238, other classes go to shared handlers in 0c063xxx-0c0671xx), the move init/update stubs (each init starts a motion of group 1), per-state update overrides (states 11/12, 21, 22, 31) and a large motion-id sound table that calls FUN_0c0a37da(o, frame, sound).
+- **Per-character blocks (game_garuda_*, game_ayame_*, game_rouge_*, game_kraken_*, game_valgas_*, tail of game_gunrock_*).** Char ids follow the sound-bank order: 0 Falcon, 1 Ryoma, 2 Wang-Tang-Tang, 3 Jack, 4 Gunrock, 5 Garuda, 6 Ayame, 7 Rouge, 8 Kraken, 9/10 Valgas. Each block holds: a frame hook (entry of g_char_frame_hook_tab), the attack state init/update dispatchers (switch on move class +0x721F; class 0/2 use the per-character move-slot tables indexed by +0x7238, other classes go to shared handlers in 0c063xxx-0c0671xx), the move init/update stubs (each init starts a motion of group 1), per-state update overrides (states 11/12, 21, 22, 31) and a large motion-id sound table that calls pl_play_side_se_at_frame(o, frame, sound).
 - **Player state machine (game_player_states, game_player_state_misc).** State id in +0x71BA; g_state_update_tab runs every frame, g_state_init_tab is called from set_state (0xC0A2E26). Identified: 0/1 idle, 2/3/20 walk, 10 attack, 14 fall, 6 landing.
 - **Motion engine (game_player_motion, game_player_motion_math).** pl_start_motion (group, index) loads the key tables of the character (0xC664B50 + char*0xB5EC8), pl_step_motion advances frames, pl_apply_motion_translation applies root motion.
 - **Physics and angles (game_player_move_physics).** velocity/acceleration/gravity, angle to opponent, stick direction and stick zone.
@@ -335,10 +335,10 @@ All of this is the fighter layer of POWER STONE: one big object per fighter (see
 
 # Modules found in 0c09f6a8-0c0c74bc (game layer, 593 functions, ~160 KB)
 
-Common data model: players are 0x72D0-byte objects in g_players[2]; everything else (stage objects, effects, UI) is a "task object" allocated with FUN_0c059132(layer, a, b, c) whose update function pointer is stored at +0x10 and whose state machine runs on o[8]/o[9]; it ends by calling the destroy routine FUN_0c059330. Most code in the region is spawner/update pairs of those objects.
+Common data model: players are 0x72D0-byte objects in g_players[2]; everything else (stage objects, effects, UI) is a "task object" allocated with obj_create(layer, a, b, c) whose update function pointer is stored at +0x10 and whose state machine runs on o[8]/o[9]; it ends by calling the destroy routine obj_destroy. Most code in the region is spawner/update pairs of those objects.
 
 ## game_player_state_enter (0c09f6a8-0c0a18f8) and game_player_state_ctrl (0c0a18f8-0c0a2ee8)
-Entry points `pl_enter_state_NN`: one function per player state, reached through `pl_change_state(o, state, arg)` (0c0a2e26) which saves the previous state (o[0x71BB]), clears per-state scratch bytes, reads flags from table 0xC338D38 and jumps through the enter table 0xC339490[state]. Each enter function writes o[0x71BA]=NN, zeroes or sets velocities, starts a motion with FUN_0c09a808(o, bank, motion), plays voice/se (snd_play_char_voice / snd_play_side_se) and sets timers (o+0xEC). States seen here: 7 (move/dodge with heading), 9 (burst away), 10, 11 (power gauge level), 15..19, 23 (power-up), 24..26, 27/28 (throw: attacker/victim, writes the opponent's state 29), 30..33, 34..42 (stage-object grabbing: 35 and 25 pick an object into o+0x71CC, 42 drops it). Helpers: pl_set_power_form_on/off (o[0x71F1], gauge o[0x71F4]), pl_update_pos_delta, pl_set_velocity_forward, pl_check_pickup_input, pl_try_char_special_move (per-character function table 0xC3393E0).
+Entry points `pl_enter_state_NN`: one function per player state, reached through `pl_change_state(o, state, arg)` (0c0a2e26) which saves the previous state (o[0x71BB]), clears per-state scratch bytes, reads flags from table 0xC338D38 and jumps through the enter table 0xC339490[state]. Each enter function writes o[0x71BA]=NN, zeroes or sets velocities, starts a motion with pl_start_motion(o, bank, motion), plays voice/se (snd_play_char_voice / snd_play_side_se) and sets timers (o+0xEC). States seen here: 7 (move/dodge with heading), 9 (burst away), 10, 11 (power gauge level), 15..19, 23 (power-up), 24..26, 27/28 (throw: attacker/victim, writes the opponent's state 29), 30..33, 34..42 (stage-object grabbing: 35 and 25 pick an object into o+0x71CC, 42 drops it). Helpers: pl_set_power_form_on/off (o[0x71F1], gauge o[0x71F4]), pl_update_pos_delta, pl_set_velocity_forward, pl_check_pickup_input, pl_try_char_special_move (per-character function table 0xC3393E0).
 
 ## game_sound (0c0a2ee8-0c0a41a0)
 `snd_play_se` / `snd_play_side_se` / `snd_play_char_voice` / `snd_play_announcer` / `snd_play_stage_obj_se` wrap the sound trigger snd_send_command with tables of ids (side = slot&1, per-character voices). Two ADX stream handles live at 0xC494048/4C: `snd_init_adx`, `bgm_start_file(slot, id)` (file names come from the id table at 0xC180BD0), `bgm_stop_*`, `bgm_duck/unduck`, and one `bgm_play_*` function per stream: OPEN, DEMO_00, P_SELE, S_SELE, VS, HERE, CONT, OVER, LANK, WIN, DEMO_01, HEN_00/01, CAPCOM, E_STA, DEMO_W/E/M, OMAKE; `bgm_play_stage_theme(i)` picks ST_00..ST_0A.
@@ -356,7 +356,7 @@ Stage object helpers: `stage_obj_load_layout_pos` (position from the per-stage t
 Placement records of type 13/15 are dispatched by `stage_spawn_gimmick_by_kind` through the table 0xC33A09C (kind = record byte 7, 3..41). Each kind has `stage_gimmick_KK_spawn`, `_update` and optional child spawn/update pairs (`_spawn_b`, `_update_b`). Typical behaviour: wait for a player hit (obj_find_hitting_player), play a cue, spawn a break effect, shrink and die.
 
 ## game_fx_impact (0c0b5d60-0c0b7998) and game_fx_player (0c0b7998-0c0c74bc)
-Effect objects: `fx_spawn_NN`/`fx_update_NN` pairs. The first group are position/angle/slot-argument effects (spark and impact style, with random-in-box placement helpers); the second are layer-1 player-bound effects (o+0x1C = owner, effect dies when the owner state changes, e.g. `fx_update_state11_aura`), with joint attachment via FUN_0c062242 (reads the owner's joint block at o+0x300+form*0xDC0). `obj_integrate_motion` (pos += vel, vel += accel) is the shared physics step.
+Effect objects: `fx_spawn_NN`/`fx_update_NN` pairs. The first group are position/angle/slot-argument effects (spark and impact style, with random-in-box placement helpers); the second are layer-1 player-bound effects (o+0x1C = owner, effect dies when the owner state changes, e.g. `fx_update_state11_aura`), with joint attachment via math_mat_get_translate (reads the owner's joint block at o+0x300+form*0xDC0). `obj_integrate_motion` (pos += vel, vel += accel) is the shared physics step.
 
 ## Connections
 Player states call sound, object and FX spawners; stage objects call back into player code through the owner pointer (o+0x1C) and the contact lists (o+0x294 / 0x2AE); menu code only uses the sound module, the task allocator and the sprite binder obj_part_set_model. Unnamed 'FUN_' functions are mostly mode handlers inside the long gimmick/FX update functions and per-character hooks reached through function tables 0xC3393E0/0xC339468/0xC339338 (their code lives in 0c06.. - 0c08..).
@@ -408,7 +408,7 @@ and saves the config); entered after the attract step-3 flag.
 ## game_camera (0c0d80d4-0c0dca60): src/game/camera/, header camera.h
 Converted to the header form (the pilot): one C file per original source file (cam_view.c, cam_request.c, cam_follow.c,
 cam_mode0.c, cam_mode0_v2.c, cam_mode0_v4.c, cam_shake.c, cam_mode19.c), the types CamRecord / CamKey / Fighter in
-camera.h and src/game/game.h, every camera function declared once. Two camera records (g_cam_records, 0x1fc each);
+include/ps1_camera.h and include/ps1_fighter.h, every camera function declared once. Two camera records (g_cam_records, 0x1fc each);
 cam_update_by_mode dispatches on the mode byte (29 modes; mode 0 has 5 variants chosen by cam_select_mode0_variant).
 Gameplay code asks for a mode with cam_request_mode(mode, target, priority) or cam_force_mode. A mode moves the eye and
 the look-at point toward their goals with cam_compute_follow, from the record's own key or a keyframe script

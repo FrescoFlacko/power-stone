@@ -6,13 +6,13 @@ struct o0_uint { unsigned int v; };
 struct o30_int { char p[0x30]; int v; };
 struct oC_int { char p[0xC]; int v; };
 struct oC_uint { char p[0xC]; unsigned int v; };
-int FUN_0c0fffb8(int, int, int, int);
-int FUN_0c0ffc30(int a4, int a5, int a6, int a7);
-int FUN_0c0ffaf8(int a4);
-int FUN_0c0ffb32(int a4);
-int FUN_0c0ffb4c(void);
+int kdSendFrame(int, int, int, int);
+int kdVbInHandler(int a4, int a5, int a6, int a7);
+int syTmrGenSetClock(int a4);
+int syTmrGenSetCount(int a4);
+int syTmrGenGetCount(void);
 
-int FUN_0c0ffc30(int a4, int a5, int a6, int a7)
+int kdVbInHandler(int a4, int a5, int a6, int a7)
 {
     register int t3;
     register int t6;
@@ -26,10 +26,10 @@ int FUN_0c0ffc30(int a4, int a5, int a6, int a7)
         }
         return t6;
     }
-    return FUN_0c0fffb8(a4, a5, a6, a7);
+    return kdSendFrame(a4, a5, a6, a7);
 }
 
-int FUN_0c0ffaf8(int a4)
+int syTmrGenSetClock(int a4)
 {
     register int t1;
     register int t2;
@@ -49,7 +49,7 @@ int FUN_0c0ffaf8(int a4)
     return (t3 & 0xFB);
 }
 
-int FUN_0c0ffb32(int a4)
+int syTmrGenSetCount(int a4)
 {
     register int t0;
     register int t1;
@@ -63,7 +63,7 @@ int FUN_0c0ffb32(int a4)
     return (t1 & 0xFB);
 }
 
-int FUN_0c0ffb4c(void)
+int syTmrGenGetCount(void)
 {
     register int t0;
 
