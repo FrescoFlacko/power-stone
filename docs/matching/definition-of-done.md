@@ -54,7 +54,7 @@ the agent stage with the failure (M5 or M6 usually), or parks it with the reason
 2. **Interfaces.** Byte identity alone can admit dummy parameters and scratch-register
    returns. M6 checks incoming values and actual caller use in the binary. Generated
    reference prototypes often contain four unused placeholder parameters; agreement
-   with those declarations is not a proof. See [signature evidence](signatures.md).
+   with those declarations is not a proof.
 3. **Stale baseline.** The committed `docs/matching/baseline.json` is frozen against
    another worktree's `build.sh`, so `gates.py` fails on `main` without a fresh freeze (M3).
 4. **Stale generated assembly.** `asm/` is gitignored and goes stale when `functions.txt`

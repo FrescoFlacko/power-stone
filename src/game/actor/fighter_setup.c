@@ -1,6 +1,8 @@
 /* @unit 0c099390-0c099c08 @fill 00 -extra=a=400 -macsave=1 */
+/* Set-up of a fighter: record, start of a round, model parts, tint and pose. */
 
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char a[72];
@@ -44,16 +46,19 @@ void pl_setup_noop(Fighter *p);
 void pl_clear_tint_flag(Fighter *p);
 void pl_reset_pose(Fighter *p);
 
+/* Calls res_pl_textures_release */
 void res_pl_textures_release_call(void)
 {
     res_pl_textures_release();
 }
 
+/* Jump thunk to `res_pl_textures_release_all` */
 void thunk_res_pl_textures_release_all(void)
 {
     res_pl_textures_release_all();
 }
 
+/* Loads models, motions and hit tables of both fighters for the debug editors */
 void res_load_players_for_debug(void)
 {
     res_load_pl_models(0);
@@ -64,124 +69,132 @@ void res_load_players_for_debug(void)
     hit_load_player_table(1, g_players[1].chara);
 }
 
+/* Fills the record for a match. Decides who is a CPU fighter, and gives him the other colour when both have the
+   same character. */
 void pl_init_player_record(char slot)
 {
-    Fighter *p = &g_players[slot];
+    Fighter *fighter = &g_players[slot];
 
-    p->opponent = &g_players[1 - (slot & 1)];
+    fighter->opponent = &g_players[1 - (slot & 1)];
     switch (g_select_player_mode) {
     case 0:
         g_players[slot].cpu_controlled = 1;
-        p->pad_no = 1;
-        if (p->chara == p->opponent->chara && p->pad_no == p->opponent->pad_no)
-            p->pad_no = (p->pad_no == 1) ? 2 : 1;
+        fighter->pad_no = 1;
+        if (fighter->chara == fighter->opponent->chara &&
+            fighter->pad_no == fighter->opponent->pad_no)
+            fighter->pad_no = (fighter->pad_no == 1) ? 2 : 1;
         break;
     case 3:
-        p->cpu_controlled = 0;
+        fighter->cpu_controlled = 0;
         break;
     default:
         if (slot != g_select_player_mode - 1) {
-            p->pad_no = 1;
-            if (p->chara == p->opponent->chara && p->pad_no == p->opponent->pad_no)
-                p->pad_no = (p->pad_no == 1) ? 2 : 1;
-            p->cpu_controlled = 1;
+            fighter->pad_no = 1;
+            if (fighter->chara == fighter->opponent->chara &&
+                fighter->pad_no == fighter->opponent->pad_no)
+                fighter->pad_no = (fighter->pad_no == 1) ? 2 : 1;
+            fighter->cpu_controlled = 1;
         } else {
-            p->cpu_controlled = 0;
+            fighter->cpu_controlled = 0;
         }
         break;
     }
-    p->active = 1;
-    p->visible = 1;
-    p->flags = 0;
-    p->prio = p->slot ? 28 : 26;
-    p->slot = slot;
-    p->state = p->ctrl = p->step = p->step2 = p->f0c = p->f0d = 0;
-    p->power_form = 0;
-    p->f7226 = 0;
-    p->f7228 = 0;
-    pl_timer_arm_forever(p);
-    p->f2da = 1;
-    p->held_kind = 0;
-    pl_setup_noop(p);
-    pl_set_spawn_position(p);
-    pl_reset_pose(p);
-    pl_load_gravity(p);
-    pl_init_model_parts(p, k_pl_tex_entries[p->chara][1 - (p->pad_no & 1)].a,
-                 k_pl_tex_entries[p->chara][1 - (p->pad_no & 1)].b);
-    pl_reset_model_parts(p);
-    switch (p->chara) {
-    case 6:
-    case 7:
+    fighter->active = 1;
+    fighter->visible = 1;
+    fighter->flags = 0;
+    fighter->prio = fighter->slot ? 28 : 26;
+    fighter->slot = slot;
+    fighter->state = fighter->ctrl = fighter->step = fighter->step2 = fighter->step3 =
+        fighter->work_b = 0;
+    fighter->power_form = 0;
+    fighter->status_effect = 0;
+    fighter->status_timer = 0;
+    pl_timer_arm_forever(fighter);
+    fighter->slide_off = 1;
+    fighter->held_kind = 0;
+    pl_setup_noop(fighter);
+    pl_set_spawn_position(fighter);
+    pl_reset_pose(fighter);
+    pl_load_gravity(fighter);
+    pl_init_model_parts(fighter, k_pl_tex_entries[fighter->chara][1 - (fighter->pad_no & 1)].a,
+                        k_pl_tex_entries[fighter->chara][1 - (fighter->pad_no & 1)].b);
+    pl_reset_model_parts(fighter);
+    switch (fighter->chara) {
+    case CHARA_AYAME:
+    case CHARA_ROUGE:
         break;
     }
-    pl_reset_for_new_round(p);
+    pl_reset_for_new_round(fighter);
 }
 
+/* Puts a fighter back for a round: normal form, full stun meter, one power stone. Health is filled up, except with an unlocked option where only the loser of the last round starts fresh. (The high nibble of the round result is explained in game_mode_intro.c.) */
 extern Vec3 k_reset_for_new_round_zero;
 extern char *k_pl_part_visibility_by_form[12][2];
 extern float k_pl_tint_cycle_colors[4][3];
-void pl_reset_for_new_round(Fighter *p0)
+void pl_reset_for_new_round(Fighter *player)
 {
-    register Fighter *p;
+    register Fighter *fighter;
     register SaveOptions *opt;
     Vec3 zero;
 
-    opt = &g_save_options, p = p0;
+    opt = &g_save_options, fighter = player;
     zero = k_reset_for_new_round_zero;
-    pl_change_state(p, 0, 0);
-    p->pos.y -= 10.0f;
-    p->vel = zero;
-    p->acc = zero;
-    p->visible = 1;
-    p->power_gauge = 0;
-    p->f71f3 = 0;
-    p->f71f2 = 0;
-    p->power_form = 0;
-    pl_reset_model_parts(p);
-    pl_reset_pose(p);
-    p->f7232 = 0 << p->slot;
-    p->combo_count = 0;
-    p->cmd_a = 0;
-    p->ground_contact = 1.0f;
-    p->combo_flag = 0 << p->slot;
-    p->f7204 = 0 << p->slot;
-    p->f7214 = k_pl_stun_limit_by_char[p->chara];
-    p->held_kind = 0 << p->slot;
-    p->hp_ref = p->hp_display = p->hp;
+    pl_change_state(fighter, PL_STATE_IDLE, 0);
+    fighter->pos.y -= 10.0f;
+    fighter->vel = zero;
+    fighter->acc = zero;
+    fighter->visible = 1;
+    fighter->power_gauge = 0;
+    fighter->power_active = 0;
+    fighter->model_form = 0;
+    fighter->power_form = 0;
+    pl_reset_model_parts(fighter);
+    pl_reset_pose(fighter);
+    fighter->world_freeze = 0 << fighter->slot;
+    fighter->combo_count = 0;
+    fighter->cmd_a = 0;
+    fighter->ground_contact = 1.0f;
+    fighter->combo_flag = 0 << fighter->slot;
+    fighter->shoulder_mode = 0 << fighter->slot;
+    fighter->stun_meter = k_pl_stun_limit_by_char[fighter->chara];
+    fighter->held_kind = 0 << fighter->slot;
+    fighter->hp_ref = fighter->hp_display = fighter->hp;
     if (opt->unlock[5] && opt->option[6] && g_7f304b) {
         char *m = (char *)&g_last_match_result;
         switch (*m & 0xF0) {
         case 0x00:
         case 0x10:
-            if (p->hp < 0)
-                p->hp = p->hp_ref = p->hp_display = 240;
+            if (fighter->hp < 0)
+                fighter->hp = fighter->hp_ref = fighter->hp_display = PL_HP_FULL;
             break;
         case 0x20:
             switch (*m & 0x0F) {
             case 1:
             case 2:
-                if (p->slot != (*m & 0x0F) - 1)
-                    p->hp = p->hp_ref = p->hp_display = 240;
+                if (fighter->slot != (*m & 0x0F) - 1)
+                    fighter->hp = fighter->hp_ref = fighter->hp_display = PL_HP_FULL;
                 break;
             }
             break;
         }
     } else {
-        p->hp = p->hp_ref = p->hp_display = 240;
+        fighter->hp = fighter->hp_ref = fighter->hp_display = PL_HP_FULL;
     }
-    p->hp_regen_timer = 0;
-    if (p->chara != 10) {
-        p->stones = 1;
-        if ((!opt->option[1] || !opt->unlock[5]) && p->opponent->chara != 10 && p->slot)
-            p->stone_bits = 2;
+    fighter->hp_regen_timer = 0;
+    if (fighter->chara != CHARA_VALGAS_BOSS) {
+        fighter->stones = 1;
+        if ((!opt->option[1] || !opt->unlock[5]) && fighter->opponent->chara != CHARA_VALGAS_BOSS &&
+            fighter->slot)
+            fighter->stone_bits = 2;
         else
-            p->stone_bits = 1;
+            fighter->stone_bits = 1;
     } else {
-        p->stones = 0;
-        p->stone_bits = 0;
+        fighter->stones = 0;
+        fighter->stone_bits = 0;
     }
 }
 
+/* Puts both on the start positions of the stage, looking at each other. */
 void pl_place_start_positions(void)
 {
     g_players[0].pos = g_start_pos_tab[0][((unsigned char)g_game_state.stage)];
@@ -192,167 +205,185 @@ void pl_place_start_positions(void)
     g_players[1].rot.y = pl_angle_to_opponent(&g_players[1]);
 }
 
-void pl_for_each_part_slot(Fighter *p, char start, char end, void (*fn)(Joint *))
+/* Calls a function for every model part of the groups `start` to `end`: 0 body, 1 face, 2 and 3 hands, 4 extra. */
+void pl_for_each_part_slot(Fighter *fighter, char start, char end, void (*callback)(Joint *))
 {
-    char c[3];
+    char index[3];
     Joint *part;
-    char mode = p->power_form;
+    char mode = fighter->power_form;
 
-    for (c[1] = start; c[1] <= end; c[1]++) {
-        switch (c[1]) {
+    for (index[1] = start; index[1] <= end; index[1]++) {
+        switch (index[1]) {
         case 0:
-            part = p->body[mode];
-            c[2] = 20;
+            part = fighter->body[mode];
+            index[2] = 20;
             break;
         case 1:
-            part = p->face[mode];
-            c[2] = 30;
+            part = fighter->face[mode];
+            index[2] = 30;
             break;
         case 2:
-            part = p->hand_r[mode];
-            c[2] = 10;
+            part = fighter->hand_r[mode];
+            index[2] = 10;
             break;
         case 3:
-            part = p->hand_l[mode];
-            c[2] = 10;
+            part = fighter->hand_l[mode];
+            index[2] = 10;
             break;
         case 4:
-            part = p->extra[mode];
-            c[2] = 10;
+            part = fighter->extra[mode];
+            index[2] = 10;
             break;
         }
-        for (c[0] = 0; c[0] < c[2]; part++, c[0]++)
-            fn(part);
+        for (index[0] = 0; index[0] < index[2]; part++, index[0]++)
+            callback(part);
     }
 }
 
-void pl_set_spawn_position(Fighter *p)
+/* Puts a fighter on its place for the screens without a stage. */
+void pl_set_spawn_position(Fighter *fighter)
 {
-    p->pos.x = g_spawn_pos_tab[p->slot].x;
-    p->pos.y = g_spawn_pos_tab[p->slot].y;
-    p->pos.z = g_spawn_pos_tab[p->slot].z;
-    p->rot.x = k_set_spawn_position_rot[p->slot].x;
-    p->rot.y = k_set_spawn_position_rot[p->slot].y;
-    p->rot.z = k_set_spawn_position_rot[p->slot].z;
+    fighter->pos.x = g_spawn_pos_tab[fighter->slot].x;
+    fighter->pos.y = g_spawn_pos_tab[fighter->slot].y;
+    fighter->pos.z = g_spawn_pos_tab[fighter->slot].z;
+    fighter->rot.x = k_set_spawn_position_rot[fighter->slot].x;
+    fighter->rot.y = k_set_spawn_position_rot[fighter->slot].y;
+    fighter->rot.z = k_set_spawn_position_rot[fighter->slot].z;
 }
 
-void obj_node_scale_one(Joint *s)
+/* Resets the scale of a part. */
+void obj_node_scale_one(Joint *joint)
 {
-    s->scale.x = s->scale.y = s->scale.z = 1.0f;
+    joint->scale.x = joint->scale.y = joint->scale.z = 1.0f;
 }
 
-void pl_reset_scale(Fighter *p)
+/* Sets the size of the character and resets the scale of all parts. */
+void pl_reset_scale(Fighter *fighter)
 {
-    p->body_scale = p->scale.x = p->scale.y = p->scale.z =
-        g_model_scale_tab[p->chara][p->power_form];
-    pl_for_each_part_slot(p, 0, 4, obj_node_scale_one);
+    fighter->body_scale = fighter->scale.x = fighter->scale.y = fighter->scale.z =
+        g_model_scale_tab[fighter->chara][fighter->power_form];
+    pl_for_each_part_slot(fighter, 0, 4, obj_node_scale_one);
 }
 
-void obj_set_flag_40(Joint *s)
+/* Shows a part. */
+void obj_set_flag_40(Joint *joint)
 {
-    s->active = 1;
+    joint->active = 1;
 }
 
-void pl_init_part_visibility(Fighter *p)
+/* Shows the model parts listed for the current form and hides the others */
+void pl_init_part_visibility(Fighter *fighter)
 {
-    char *t;
+    char *hidden;
     Joint *part;
 
-    p->visible = 1;
-    pl_for_each_part_slot(p, 0, 4, obj_set_flag_40);
-    t = k_pl_part_visibility_by_form[p->chara][p->power_form];
-    while (*t != -1) {
-        part = pl_get_part_by_type(p, t[0], t[1]);
+    fighter->visible = 1;
+    pl_for_each_part_slot(fighter, 0, 4, obj_set_flag_40);
+    hidden = k_pl_part_visibility_by_form[fighter->chara][fighter->power_form];
+    while (*hidden != -1) {
+        part = pl_get_part_by_type(fighter, hidden[0], hidden[1]);
         if (part)
             part->active = 0;
-        t += 2;
+        hidden += 2;
     }
 }
 
-void pl_part_copy_pose_vectors(Joint *s)
+/* Puts a part back to its rest pose and its parent. */
+void pl_part_copy_pose_vectors(Joint *joint)
 {
-    s->parent_set = s->f44;
-    s->parent_index = s->f45;
-    s->pos = s->rest_pos;
-    (*(Vec3 *)&s->rot) = s->rest_scale;
+    joint->parent_set = joint->rest_parent_set;
+    joint->parent_index = joint->rest_parent_index;
+    joint->pos = joint->rest_pos;
+    (*(Vec3 *)&joint->rot) = joint->rest_scale;
 }
 
-void pl_copy_part_poses(Fighter *p)
+/* Copies the pose vectors of all model parts */
+void pl_copy_part_poses(Fighter *fighter)
 {
-    pl_for_each_part_slot(p, 1, 4, pl_part_copy_pose_vectors);
+    pl_for_each_part_slot(fighter, 1, 4, pl_part_copy_pose_vectors);
 }
 
-void pl_reset_model_parts(Fighter *p)
+/* Everything that a change of the model needs: sway, tint, visible parts, scale, light. The head keeps its angle. */
+void pl_reset_model_parts(Fighter *fighter)
 {
-    pl_sway_reset(p);
-    pl_reset_model_parts_noop_hook(p);
-    pl_clear_tint_flag(p);
-    pl_init_part_visibility(p);
-    pl_reset_scale(p);
-    fxslot_start_player_light(p->slot);
-    (*(Vec3 *)&p->body[p->power_form][4].rot) = (*(Vec3 *)&p->body[1 - p->power_form][4].rot);
+    pl_sway_reset(fighter);
+    pl_reset_model_parts_noop_hook(fighter);
+    pl_clear_tint_flag(fighter);
+    pl_init_part_visibility(fighter);
+    pl_reset_scale(fighter);
+    fxslot_start_player_light(fighter->slot);
+    (*(Vec3 *)&fighter->body[fighter->power_form][4].rot) =
+        (*(Vec3 *)&fighter->body[1 - fighter->power_form][4].rot);
 }
 
-void pl_setup_noop(Fighter *p)
+/* Left empty. */
+void pl_setup_noop(Fighter *fighter)
 {
 }
 
-void pl_clear_tint_flag(Fighter *p)
+/* Ends the tint. */
+void pl_clear_tint_flag(Fighter *fighter)
 {
-    (*(unsigned short *)&p->flags) &= ~0x200;
+    (*(unsigned short *)&fighter->flags) &= ~0x200;
 }
 
-void pl_set_tint_magenta(Fighter *p)
+/* Tints a fighter magenta (status 32) */
+void pl_set_tint_magenta(Fighter *fighter)
 {
-    (*(unsigned short *)&p->flags) |= 0x200;
-    p->tint.x = 1.0f;
-    p->tint.y = 0.0f;
-    p->tint.z = 1.0f;
+    (*(unsigned short *)&fighter->flags) |= 0x200;
+    fighter->tint.x = 1.0f;
+    fighter->tint.y = 0.0f;
+    fighter->tint.z = 1.0f;
 }
 
-void pl_set_tint_magenta_plain(Fighter *p)
+/* Tints a fighter magenta, without the pulse. */
+void pl_set_tint_magenta_plain(Fighter *fighter)
 {
-    (*(unsigned short *)&p->flags) |= 0x200;
-    p->tint.x = 1.0f;
-    p->tint.y = 0.0f;
-    p->tint.z = 1.0f;
+    (*(unsigned short *)&fighter->flags) |= 0x200;
+    fighter->tint.x = 1.0f;
+    fighter->tint.y = 0.0f;
+    fighter->tint.z = 1.0f;
 }
 
-void pl_set_tint_orange(Fighter *p)
+/* Tints a fighter orange (status 64) */
+void pl_set_tint_orange(Fighter *fighter)
 {
-    (*(unsigned short *)&p->flags) |= 0x200;
-    p->tint.x = 1.0f;
-    p->tint.y = 0.29999998f;
-    p->tint.z = 0.0f;
+    (*(unsigned short *)&fighter->flags) |= 0x200;
+    fighter->tint.x = 1.0f;
+    fighter->tint.y = 0.29999998f;
+    fighter->tint.z = 0.0f;
 }
 
-void pl_set_tint_cyan(Fighter *p)
+/* Tints a fighter cyan (status 128) */
+void pl_set_tint_cyan(Fighter *fighter)
 {
-    (*(unsigned short *)&p->flags) |= 0x200;
-    p->tint.x = 0.0f;
-    p->tint.y = 1.0f;
-    p->tint.z = 1.0f;
+    (*(unsigned short *)&fighter->flags) |= 0x200;
+    fighter->tint.x = 0.0f;
+    fighter->tint.y = 1.0f;
+    fighter->tint.z = 1.0f;
 }
 
-void pl_set_tint_cycle(Fighter *p)
+/* Cycles the tint colours of a fighter (status 96) */
+void pl_set_tint_cycle(Fighter *fighter)
 {
-    float *c;
+    float *color;
 
-    (*(unsigned short *)&p->flags) |= 0x200;
-    c = k_pl_tint_cycle_colors[(g_frame_counter & 6) >> 1];
-    p->tint.x = *c++;
-    p->tint.y = *c++;
-    p->tint.z = *c;
+    (*(unsigned short *)&fighter->flags) |= 0x200;
+    color = k_pl_tint_cycle_colors[(g_frame_counter & 6) >> 1];
+    fighter->tint.x = *color++;
+    fighter->tint.y = *color++;
+    fighter->tint.z = *color;
 }
 
-void pl_reset_pose(Fighter *p)
+/* Rest pose with the normal hands. */
+void pl_reset_pose(Fighter *fighter)
 {
-    pl_reset_scale(p);
-    pl_init_part_visibility(p);
-    pl_copy_part_poses(p);
-    p->rot.x = p->rot.z = 0;
-    p->pose_offset.x = p->pose_offset.y = p->pose_offset.z = 0.0f;
-    p->effect_flag_a = k_pl_effect_flags_by_form[p->chara][p->power_form][0];
-    p->effect_flag_b = k_pl_effect_flags_by_form[p->chara][p->power_form][1];
-    p->effect_flag_c = k_pl_effect_flags_by_form[p->chara][p->power_form][2];
+    pl_reset_scale(fighter);
+    pl_init_part_visibility(fighter);
+    pl_copy_part_poses(fighter);
+    fighter->rot.x = fighter->rot.z = 0;
+    fighter->pose_offset.x = fighter->pose_offset.y = fighter->pose_offset.z = 0.0f;
+    fighter->effect_flag_a = k_pl_effect_flags_by_form[fighter->chara][fighter->power_form][0];
+    fighter->effect_flag_b = k_pl_effect_flags_by_form[fighter->chara][fighter->power_form][1];
+    fighter->effect_flag_c = k_pl_effect_flags_by_form[fighter->chara][fighter->power_form][2];
 }

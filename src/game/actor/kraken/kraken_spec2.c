@@ -1,4 +1,5 @@
 /* @unit 0c086a04-0c086d98 -extra=a=400 -macsave=1 */
+/* Kraken: throw 2. */
 
 #define OWN_pl_spawn_floor_impact
 #define OWN_snd_play_hit_se
@@ -15,6 +16,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter g_players[2];
 
@@ -31,126 +33,135 @@ extern void obj_set_owner_hit_record(Fighter *p, int id);
 extern void pl_spawn_floor_impact(void *);
 extern void obj_force_owner_state27(Fighter *p, int id);
 
-void pl_kraken_special_id2_phase0(Fighter *p)
+/* Kraken throw 2, phase 0: grabs the opponent */
+void pl_kraken_special_id2_phase0(Fighter *fighter)
 {
-    pl_start_motion(p, 4, 2);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    switch (p->opponent->chara) {
-    case 4:
-    case 5:
-    case 8:
-    case 9:
-        pl_start_motion_owner(p->opponent, 4, 54);
+    pl_start_motion(fighter, MOT_BANK_POWER, 2);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    switch (fighter->opponent->chara) {
+    case CHARA_GUNROCK:
+    case CHARA_GARUDA:
+    case CHARA_KRAKEN:
+    case CHARA_VALGAS:
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 54);
         break;
     default:
-        pl_start_motion_owner(p->opponent, 4, 53);
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 53);
         break;
     }
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    if (!p->opponent->power_form) {
-        p->opponent->effect_flag_a = 1;
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    if (!fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
-    obj_place_linked_ahead(p, 0, 70.0f);
-    p->opponent->step = 1;
-    p->vel.x = p->vel.y = p->vel.z = p->acc.x = p->acc.y = p->acc.z = 0.0f;
-    p->timer = 0;
-    p->count_a = 0;
-    p->step++;
+    obj_place_linked_ahead(fighter, 0, 70.0f);
+    fighter->opponent->step = 1;
+    fighter->vel.x = fighter->vel.y = fighter->vel.z = fighter->acc.x = fighter->acc.y =
+        fighter->acc.z = 0.0f;
+    fighter->timer = 0;
+    fighter->count_a = 0;
+    fighter->step++;
 }
 
-void pl_kraken_special_id2_phase1(Fighter *p)
+/* Kraken throw 2, phase 1: lifts the opponent */
+void pl_kraken_special_id2_phase1(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    pl_step_motion_owner(p->opponent);
-    pl_apply_motion_translation(p->opponent);
-    if (p->motion_frame == 20) {
-        p->vel.y = 0.0f;
-        p->acc.y = -1.5f;
-        p->step++;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    pl_step_motion_owner(fighter->opponent);
+    pl_apply_motion_translation(fighter->opponent);
+    if (fighter->motion_frame == 20) {
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = -1.5f;
+        fighter->step++;
         return;
     }
-    if (!p->count_a) {
-        p->count_a++;
-        thunk_math_mat_get_translate(
-            &g_players[p->opponent->slot].body[g_players[p->opponent->slot].power_form][1], &pos);
-        fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-        snd_play_hit_se(-p->slot + 1, 0);
+    if (!fighter->count_a) {
+        fighter->count_a++;
+        thunk_math_mat_get_translate(&g_players[fighter->opponent->slot]
+                                          .body[g_players[fighter->opponent->slot].power_form][1],
+                                     &pos);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+        snd_play_hit_se(-fighter->slot + 1, 0);
     }
 }
 
-void pl_kraken_special_id2_phase2(Fighter *p)
+/* Kraken throw 2, phase 2: falls with the opponent */
+void pl_kraken_special_id2_phase2(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    pl_step_motion_owner(p->opponent);
-    pl_apply_motion_translation(p->opponent);
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    obj_place_linked_ahead(p, 0, 70.0f);
-    p->opponent->pos.y = p->pos.y;
-    if (pl_landed(p, 0.0f)) {
-        pl_start_motion(p, 4, 6);
-        pl_start_motion_owner(p->opponent, 4, 52);
-        p->step++;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    pl_step_motion_owner(fighter->opponent);
+    pl_apply_motion_translation(fighter->opponent);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    obj_place_linked_ahead(fighter, 0, 70.0f);
+    fighter->opponent->pos.y = fighter->pos.y;
+    if (pl_landed(fighter, 0.0f)) {
+        pl_start_motion(fighter, MOT_BANK_POWER, 6);
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 52);
+        fighter->step++;
     }
 }
 
-void pl_kraken_special_id2_phase3(Fighter *p)
+/* Kraken throw 2, phase 3: impact and damage */
+void pl_kraken_special_id2_phase3(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    pl_step_motion_owner(p->opponent);
-    pl_apply_motion_translation(p->opponent);
-    if (p->motion_frame == 4) {
-        obj_set_owner_hit_record(p, 50);
-        pl_spawn_floor_impact(p);
-        fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
-        fx_spawn_falling_sprite_kind85(&p->opponent->pos, p->opponent->rot.y);
-        thunk_math_mat_get_translate(
-            &g_players[p->opponent->slot].body[g_players[p->opponent->slot].power_form][1], &pos);
-        fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-        snd_play_hit_se(-p->slot + 1, 3);
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    pl_step_motion_owner(fighter->opponent);
+    pl_apply_motion_translation(fighter->opponent);
+    if (fighter->motion_frame == 4) {
+        obj_set_owner_hit_record(fighter, 50);
+        pl_spawn_floor_impact(fighter);
+        fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
+        fx_spawn_falling_sprite_kind85(&fighter->opponent->pos, fighter->opponent->rot.y);
+        thunk_math_mat_get_translate(&g_players[fighter->opponent->slot]
+                                          .body[g_players[fighter->opponent->slot].power_form][1],
+                                     &pos);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+        snd_play_hit_se(-fighter->slot + 1, 3);
     }
-    if (p->motion_frame == 10) {
-        obj_force_owner_state27(p, 50);
-        p->step++;
-    }
-}
-
-void pl_kraken_special_id2_phase4(Fighter *p)
-{
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (p->key_flags) {
-        pl_end_action_choose_state(p);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    if (fighter->motion_frame == 10) {
+        obj_force_owner_state27(fighter, 50);
+        fighter->step++;
     }
 }
 
-void pl_kraken_special_id2(Fighter *p)
+/* Kraken throw 2, phase 4: waits for the end of the motion */
+void pl_kraken_special_id2_phase4(Fighter *fighter)
 {
-    switch (p->step) {
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state(fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    }
+}
+
+/* Throw 2: phase dispatcher. */
+void pl_kraken_special_id2(Fighter *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_kraken_special_id2_phase0(p);
+        pl_kraken_special_id2_phase0(fighter);
         break;
     case 1:
-        pl_kraken_special_id2_phase1(p);
+        pl_kraken_special_id2_phase1(fighter);
         break;
     case 2:
-        pl_kraken_special_id2_phase2(p);
+        pl_kraken_special_id2_phase2(fighter);
         break;
     case 3:
-        pl_kraken_special_id2_phase3(p);
+        pl_kraken_special_id2_phase3(fighter);
         break;
     case 4:
-        pl_kraken_special_id2_phase4(p);
+        pl_kraken_special_id2_phase4(fighter);
         break;
     }
 }

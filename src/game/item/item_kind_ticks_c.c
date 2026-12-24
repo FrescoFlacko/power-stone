@@ -3,6 +3,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     signed char on; /* 0x00 */
@@ -19,9 +20,9 @@ typedef struct {
     char _02;
     signed char side; /* 0x03 */
     char _04[4];
-    signed char step; /* 0x08 */
+    signed char state; /* 0x08 */
     char _09[2];
-    signed char fb; /* 0x0B */
+    signed char step2; /* 0x0B */
     char _0C;
     signed char slot; /* 0x0D */
     char _0E[0x1C - 0xE];
@@ -31,39 +32,40 @@ typedef struct {
     Vec3 vel; /* 0x38 */
     Vec3 acc; /* 0x44 */
     char _50[0xEC - 0x50];
-    short frame; /* 0xEC */
-    short burst; /* 0xEE */
-    short tex; /* 0xF0 */
-    short left; /* 0xF2 */
+    short timer; /* 0xEC */
+    short count_a; /* 0xEE */
+    short count_b; /* 0xF0 */
+    short count_c; /* 0xF2 */
     char _F4[0x105 - 0xF4];
     signed char f105; /* 0x105 */
     char _106;
     signed char held; /* 0x107 */
     char _108[0x118 - 0x108];
-    void *hold; /* 0x118 */
+    void *attach_mtx; /* 0x118 */
     char _11C[0x274 - 0x11C];
-    float ground; /* 0x274 */
+    float ground_contact; /* 0x274 */
     char _278[0x2E0 - 0x278];
     Model *part[6]; /* 0x2E0 */
     char _2F8[0x30D - 0x2F8];
     signed char mode; /* 0x30D */
     char _30E[2];
-    signed char f310[2]; /* 0x310 */
+    signed char touched[2]; /* 0x310 */
 } Effect;
 
 extern void mdl_slot_set_model(char *tex, char *res, char no);
 
 /* a quarter of the way per frame between two entries of a key table */
-#define LERP(a, b) ((a) + ((b) - (a)) / 4.0f * (float)r)
+#define LERP(a, b) ((a) + ((b) - (a)) / 4.0f * (float)tween)
 #define PATH(m)                                                                                  \
-    k = t / 4;                                                                                   \
-    r = t % 4;                                                                                   \
-    (m)->x = LERP(k_item_gun_recoil_pos[k].x, k_item_gun_recoil_pos[k + 1].x);                                   \
-    (m)->y = LERP(k_item_gun_recoil_pos[k].y, k_item_gun_recoil_pos[k + 1].y);                                   \
-    (m)->z = LERP(k_item_gun_recoil_pos[k].z, k_item_gun_recoil_pos[k + 1].z);                                   \
-    (m)->rx =                                                                                    \
-        (int)(LERP(*(k_item_gun_recoil_angles + k), *(k_item_gun_recoil_angles + k + 1)) * 65536.0f / 360.0f + 0.5f) & \
-        0xFFFF
+    k = phase / 4;                                                                               \
+    tween = phase % 4;                                                                           \
+    (m)->x = LERP(k_item_gun_recoil_pos[k].x, k_item_gun_recoil_pos[k + 1].x);                   \
+    (m)->y = LERP(k_item_gun_recoil_pos[k].y, k_item_gun_recoil_pos[k + 1].y);                   \
+    (m)->z = LERP(k_item_gun_recoil_pos[k].z, k_item_gun_recoil_pos[k + 1].z);                   \
+    (m)->rx = (int)(LERP(*(k_item_gun_recoil_angles + k), *(k_item_gun_recoil_angles + k + 1)) * \
+                        ANGLE_TURN / DEGREES_TURN +                                              \
+                    0.5f) &                                                                      \
+              ANGLE_MASK
 
 static void idle(Effect *e);
 void item_gun_free_init(Effect *e);
@@ -76,283 +78,298 @@ void item_gun_firing_init(Effect *e);
 void item_gun_firing_step(Effect *e);
 void item_gun_tick_thrown(Effect *e);
 
-void item_gun_tick(Effect *e)
+/* Tick of the gun item (kind 13) */
+void item_gun_tick(Effect *effect)
 {
     int i;
 
     if (game_should_end_effects()) {
-        snd_play_side_se(e->side, 50);
-        obj_destroy((GameObject *)e);
+        snd_play_side_se(effect->side, 50);
+        obj_destroy((GameObject *)effect);
         return;
     }
-    if (e->mode != 14) {
+    if (effect->mode != ITEM_MODE_FIRE) {
         for (i = 2; i < 6; i++)
-            e->part[i]->on = 0;
+            effect->part[i]->on = 0;
     }
-    if (e->mode == 5 || e->mode == 14)
-        item_draw_marker((GameObject *)e);
-    if (e->mode == 16 || e->mode == 0)
-        g_item_player_flags[e->slot] = 1;
-    switch (e->mode) {
-    case 16:
-        item_tick_falling((GameObject *)e);
+    if (effect->mode == ITEM_MODE_HELD || effect->mode == ITEM_MODE_FIRE)
+        item_draw_marker((GameObject *)effect);
+    if (effect->mode == ITEM_MODE_FALLING || effect->mode == ITEM_MODE_FREE)
+        g_item_player_flags[effect->slot] = 1;
+    switch (effect->mode) {
+    case ITEM_MODE_FALLING:
+        item_tick_falling((GameObject *)effect);
         break;
-    case 0:
-        idle(e);
+    case ITEM_MODE_FREE:
+        idle(effect);
         break;
-    case 4:
-        item_gun_tick_thrown(e);
+    case ITEM_MODE_THROWN:
+        item_gun_tick_thrown(effect);
         break;
-    case 5:
-        item_gun_tick_held(e);
+    case ITEM_MODE_HELD:
+        item_gun_tick_held(effect);
         break;
-    case 14:
-        item_gun_tick_firing(e);
+    case ITEM_MODE_FIRE:
+        item_gun_tick_firing(effect);
         break;
     default:
-        obj_destroy((GameObject *)e);
+        obj_destroy((GameObject *)effect);
         break;
     }
 }
 
-static void idle(Effect *e)
+/* Gun: free mode dispatcher. */
+static void idle(Effect *effect)
 {
-    switch (e->step) {
+    switch (effect->state) {
     case 0:
-        item_gun_free_init(e);
+        item_gun_free_init(effect);
         break;
     case 1:
-        item_gun_free_idle(e);
+        item_gun_free_idle(effect);
         break;
     }
 }
 
-void item_gun_free_init(Effect *e)
+/* Gun: starts lying on the ground */
+void item_gun_free_init(Effect *effect)
 {
-    e->step++;
-    e->burst = 0;
-    e->rot[0] = 0;
-    e->rot[2] = 0;
-    e->vel = k_item_gun_free_vel;
-    e->acc = k_item_gun_free_acc;
-    e->f105 = 1;
-    e->held = 0;
+    effect->state++;
+    effect->count_a = 0;
+    effect->rot[0] = 0;
+    effect->rot[2] = 0;
+    effect->vel = k_item_gun_free_vel;
+    effect->acc = k_item_gun_free_acc;
+    effect->f105 = 1;
+    effect->held = 0;
 }
 
-void item_gun_free_idle(Effect *e)
+/* Gun: lying on the ground */
+void item_gun_free_idle(Effect *effect)
 {
-    e->frame++;
-    e->part[0]->y =
-        math_sin_angle16((int)(e->frame * 6 * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
-    e->part[0]->ry += 182;
-    e->part[1]->y = e->part[0]->y;
-    e->part[1]->ry = e->part[0]->ry;
-    if (e->frame % 30 == math_rand_next() % 30)
-        fx_spawn_item_sparkle(&e->pos);
-    if (e->ground > 0.0f)
-        e->vel.y = 0.0f;
-    if (!e->f310[0] && !e->f310[1]) {
-        if (++e->burst >= 300) {
-            if (e->burst >= 360) {
-                g_item_state.f315 = e->slot;
-                g_item_state.f316 = 1;
-                obj_set_mode_owner((GameObject *)e, 3, 2);
+    effect->timer++;
+    effect->part[0]->y =
+        math_sin_angle16((int)(effect->timer * 6 * ANGLE_TURN / DEGREES_TURN + 0.5f) & ANGLE_MASK) *
+        10.0f;
+    effect->part[0]->ry += ANGLE_1;
+    effect->part[1]->y = effect->part[0]->y;
+    effect->part[1]->ry = effect->part[0]->ry;
+    if (effect->timer % 30 == math_rand_next() % 30)
+        fx_spawn_item_sparkle(&effect->pos);
+    if (effect->ground_contact > 0.0f)
+        effect->vel.y = 0.0f;
+    if (!effect->touched[0] && !effect->touched[1]) {
+        if (++effect->count_a >= 300) {
+            if (effect->count_a >= 360) {
+                g_item_state.last_spot = effect->slot;
+                g_item_state.spot_used = 1;
+                obj_set_mode_owner((GameObject *)effect, ITEM_MODE_GONE, SLOT_NONE);
                 return;
             }
-            e->visible = e->frame % 2;
+            effect->visible = effect->timer % 2;
         }
     } else {
-        e->visible = 1;
-        e->burst = 0;
+        effect->visible = 1;
+        effect->count_a = 0;
     }
-    math_vec3_accumulate(&e->pos, &e->vel);
-    math_vec3_accumulate(&e->vel, &e->acc);
+    math_vec3_accumulate(&effect->pos, &effect->vel);
+    math_vec3_accumulate(&effect->vel, &effect->acc);
 }
 
-void item_gun_tick_held(Effect *e)
+/* Gun: held mode dispatcher */
+void item_gun_tick_held(Effect *effect)
 {
-    Fighter *p = e->owner;
+    Fighter *fighter = effect->owner;
 
-    snd_play_side_se(e->side, 50);
-    if (p->held_kind == 0) {
-        obj_set_mode_owner((GameObject *)e, 4, e->side);
+    snd_play_side_se(effect->side, 50);
+    if (fighter->held_kind == 0) {
+        obj_set_mode_owner((GameObject *)effect, ITEM_MODE_THROWN, effect->side);
         return;
     }
-    switch (e->step) {
+    switch (effect->state) {
     case 0:
-        item_gun_held_init(e);
+        item_gun_held_init(effect);
         break;
     case 1:
-        item_gun_held_noop(e);
+        item_gun_held_noop(effect);
         break;
     }
-    p->held_obj = (GameObject *)e;
+    fighter->held_obj = (GameObject *)effect;
 }
 
-void item_gun_held_init(Effect *e)
+/* Gun: starts the held mode */
+void item_gun_held_init(Effect *effect)
 {
-    Fighter *p = e->owner;
+    Fighter *fighter = effect->owner;
     int i;
 
-    e->step++;
-    e->side = e->owner->slot;
-    e->visible = 1;
-    e->f105 = 1;
-    e->held = 1;
-    item_init_hold_pose((GameObject *)e);
+    effect->state++;
+    effect->side = effect->owner->slot;
+    effect->visible = 1;
+    effect->f105 = 1;
+    effect->held = 1;
+    item_init_hold_pose((GameObject *)effect);
     for (i = 0; i < 2; i++) {
-        *(Vec3 *)&e->part[i]->x = k_item_gun_free_vel;
-        *(Rot3 *)&e->part[i]->rx = k_item_gun_held_rot;
+        *(Vec3 *)&effect->part[i]->x = k_item_gun_free_vel;
+        *(Rot3 *)&effect->part[i]->rx = k_item_gun_held_rot;
     }
     for (i = 2; i < 6; i++)
-        e->part[i]->on = 0;
-    e->hold = &p->body[p->power_form][8];
-    if (e->fb == 0) {
-        g_item_state.f315 = e->slot;
-        g_item_state.f316 = 1;
-        e->fb = 1;
+        effect->part[i]->on = 0;
+    effect->attach_mtx = &fighter->body[fighter->power_form][8];
+    if (effect->step2 == 0) {
+        g_item_state.last_spot = effect->slot;
+        g_item_state.spot_used = 1;
+        effect->step2 = 1;
     }
 }
 
-void item_gun_held_noop(Effect *e)
+/* Gun: empty held step */
+void item_gun_held_noop(Effect *effect)
 {
 }
 
-void item_gun_tick_firing(Effect *e)
+/* Gun: firing mode dispatcher */
+void item_gun_tick_firing(Effect *effect)
 {
-    Fighter *p = e->owner;
+    Fighter *fighter = effect->owner;
 
-    if (p->held_kind == 0) {
-        obj_set_mode_owner((GameObject *)e, 4, e->side);
+    if (fighter->held_kind == 0) {
+        obj_set_mode_owner((GameObject *)effect, ITEM_MODE_THROWN, effect->side);
         return;
     }
-    switch (e->step) {
+    switch (effect->state) {
     case 0:
-        item_gun_firing_init(e);
+        item_gun_firing_init(effect);
         break;
     case 1:
-        item_gun_firing_step(e);
+        item_gun_firing_step(effect);
         break;
     }
-    p->held_obj = (GameObject *)e;
+    fighter->held_obj = (GameObject *)effect;
 }
 
-void item_gun_firing_init(Effect *e)
+/* Gun: starts firing */
+void item_gun_firing_init(Effect *effect)
 {
     int i;
 
-    e->step++;
-    e->frame = 0;
-    e->burst = 0;
-    e->tex = 0;
+    effect->state++;
+    effect->timer = 0;
+    effect->count_a = 0;
+    effect->count_b = 0;
     for (i = 2; i < 5; i++)
-        e->part[i]->on = 1;
-    snd_play_side_se(e->side, 49);
+        effect->part[i]->on = 1;
+    snd_play_side_se(effect->side, 49);
 }
 
-void item_gun_firing_step(Effect *e)
+/* Gun: fires shots and counts the ammunition */
+void item_gun_firing_step(Effect *effect)
 {
-    Fighter *p = e->owner;
+    Fighter *fighter = effect->owner;
     Vec3 pos;
-    float s;
-    int k, r, t;
+    float body_scale;
+    int k, tween, phase;
 
-    e->part[1]->rz += 10923;
+    effect->part[1]->rz += 10923;
     if (g_frame_counter & 1) {
-        mdl_slot_set_model(e->part[5]->tex, ((char *)&g_res_item), e->tex + 25);
-        if (++e->tex >= 4)
-            e->tex = 0;
-        e->part[5]->on = 1;
-        e->part[5]->rz = math_rand_next() % 0x10000;
+        mdl_slot_set_model(effect->part[5]->tex, ((char *)&g_res_item), effect->count_b + 25);
+        if (++effect->count_b >= 4)
+            effect->count_b = 0;
+        effect->part[5]->on = 1;
+        effect->part[5]->rz = math_rand_next() % ANGLE_360;
     } else {
-        e->part[5]->on = 0;
+        effect->part[5]->on = 0;
     }
-    if (++e->frame >= 20)
-        e->frame = 0;
-    t = e->frame;
-    PATH(e->part[2]);
-    t = (e->frame + 7) % 20;
-    PATH(e->part[3]);
-    t = (e->frame + 14) % 20;
-    PATH(e->part[4]);
-    if (e->burst == 0) {
-        s = p->body_scale;
-        pos = p->pos;
-        pos.x += s * (math_cos_angle16(0x14000 - p->rot.y) * 185.0f -
-                      math_cos_angle16(0x10000 - p->rot.y) * 13.0f);
-        pos.z += s * (math_sin_angle16(0x14000 - p->rot.y) * 185.0f -
-                      math_sin_angle16(0x10000 - p->rot.y) * 13.0f);
-        if (p->ground_mode != 2)
-            pos.y += 80.0f * s;
+    if (++effect->timer >= 20)
+        effect->timer = 0;
+    phase = effect->timer;
+    PATH(effect->part[2]);
+    phase = (effect->timer + 7) % 20;
+    PATH(effect->part[3]);
+    phase = (effect->timer + 14) % 20;
+    PATH(effect->part[4]);
+    if (effect->count_a == 0) {
+        body_scale = fighter->body_scale;
+        pos = fighter->pos;
+        pos.x += body_scale * (math_cos_angle16(HEADING_BASE - fighter->rot.y) * 185.0f -
+                               math_cos_angle16(ANGLE_360 - fighter->rot.y) * 13.0f);
+        pos.z += body_scale * (math_sin_angle16(HEADING_BASE - fighter->rot.y) * 185.0f -
+                               math_sin_angle16(ANGLE_360 - fighter->rot.y) * 13.0f);
+        if (fighter->ground_mode != GROUND_AIR)
+            pos.y += 80.0f * body_scale;
         else
-            pos.y += 92.0f * s;
-        fx_spawn_07(&pos, p->rot.y, p->slot);
-        e->left--;
-        if (e->left < 0) {
-            e->left = 0;
-            obj_set_mode_owner((GameObject *)e, 4, e->side);
+            pos.y += 92.0f * body_scale;
+        fx_spawn_07(&pos, fighter->rot.y, fighter->slot);
+        effect->count_c--;
+        if (effect->count_c < 0) {
+            effect->count_c = 0;
+            obj_set_mode_owner((GameObject *)effect, ITEM_MODE_THROWN, effect->side);
             return;
         }
     }
-    if (++e->burst >= 5)
-        e->burst = 0;
+    if (++effect->count_a >= 5)
+        effect->count_a = 0;
 }
 
 static void throw_start(Effect *e);
 static void throw_fall(Effect *e);
 static void throw_blink(Effect *e);
 
-void item_gun_tick_thrown(Effect *e)
+/* Gun: thrown flight */
+void item_gun_tick_thrown(Effect *effect)
 {
-    snd_play_side_se(e->side, 50);
-    switch (e->step) {
+    snd_play_side_se(effect->side, 50);
+    switch (effect->state) {
     case 0:
-        throw_start(e);
+        throw_start(effect);
         break;
     case 1:
-        throw_fall(e);
+        throw_fall(effect);
         break;
     case 2:
-        throw_blink(e);
+        throw_blink(effect);
         break;
     }
 }
 
-static void throw_start(Effect *e)
+/* Gun: thrown over the shoulder of the owner when it is empty or dropped. */
+static void throw_start(Effect *effect)
 {
-    Fighter *p = e->owner;
+    Fighter *fighter = effect->owner;
 
-    e->side = 2;
-    e->step++;
-    e->pos = p->pos;
-    e->pos.y += 180.0f;
-    e->vel.x = -(math_cos_angle16(0x14000 - p->rot.y) * 5.0f);
-    e->vel.y = 10.0f;
-    e->vel.z = -(math_sin_angle16(0x14000 - p->rot.y) * 5.0f);
-    e->acc.x = -e->vel.x / 180.0f;
-    e->acc.y = -2.0f;
-    e->acc.z = -e->vel.z / 180.0f;
-    e->hold = 0;
-    e->held = 0;
+    effect->side = 2;
+    effect->state++;
+    effect->pos = fighter->pos;
+    effect->pos.y += 180.0f;
+    effect->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 5.0f);
+    effect->vel.y = 10.0f;
+    effect->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 5.0f);
+    effect->acc.x = -effect->vel.x / 180.0f;
+    effect->acc.y = -2.0f;
+    effect->acc.z = -effect->vel.z / 180.0f;
+    effect->attach_mtx = 0;
+    effect->held = 0;
 }
 
-static void throw_fall(Effect *e)
+/* Gun: tumbles until it touches the ground; the second part turns with it. */
+static void throw_fall(Effect *effect)
 {
-    if (e->ground > 0.0f) {
-        e->step++;
-        e->frame = 0;
+    if (effect->ground_contact > 0.0f) {
+        effect->state++;
+        effect->timer = 0;
         return;
     }
-    math_vec3_accumulate(&e->pos, &e->vel);
-    math_vec3_accumulate(&e->vel, &e->acc);
-    e->part[0]->rx += 182;
-    e->part[0]->ry += 364;
-    *(Rot3 *)&e->part[1]->rx = *(Rot3 *)&e->part[0]->rx;
+    math_vec3_accumulate(&effect->pos, &effect->vel);
+    math_vec3_accumulate(&effect->vel, &effect->acc);
+    effect->part[0]->rx += ANGLE_1;
+    effect->part[0]->ry += ANGLE_2;
+    *(Rot3 *)&effect->part[1]->rx = *(Rot3 *)&effect->part[0]->rx;
 }
 
-static void throw_blink(Effect *e)
+/* Gun: blinks for 30 frames and is gone. */
+static void throw_blink(Effect *effect)
 {
-    e->visible = e->frame % 2;
-    if (++e->frame > 30)
-        obj_destroy((GameObject *)e);
+    effect->visible = effect->timer % 2;
+    if (++effect->timer > 30)
+        obj_destroy((GameObject *)effect);
 }

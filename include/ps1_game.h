@@ -8,37 +8,37 @@ struct GameWork {
     unsigned char scene; /* 0x000 what the main loop runs */
     char _pad001[0x4 - 0x1];
     unsigned char step[10]; /* 0x004 mode, phase, step, substep... of the scene */
-    short f0e; /* 0x00E */
+    short finish_frames; /* 0x00E frames since the character select closed */
     short wait; /* 0x010 */
     short timer; /* 0x012 */
-    short f14; /* 0x014 */
+    short step_timer; /* 0x014 frame count of the current step */
     char _pad016[0x18 - 0x16];
-    short f18; /* 0x018 */
-    short f1a; /* 0x01A */
+    short rank_row; /* 0x018 ranking screens: row that slides in next */
+    short rank_row_timer; /* 0x01A */
     char _pad01C[0x22 - 0x1C];
     signed char f22; /* 0x022 */
-    signed char f23; /* 0x023 */
-    signed char f24; /* 0x024 */
-    signed char f25; /* 0x025 */
-    signed char f26; /* 0x026 */
+    signed char attract_active; /* 0x023 which scene runs (sys_main_loop_step) */
+    signed char menu_active; /* 0x024 */
+    signed char boot_active; /* 0x025 */
+    signed char card_screen_active; /* 0x026 */
     char _pad027[0x28 - 0x27];
     unsigned char region; /* 0x028 */
     unsigned char coin_mode; /* 0x029 */
     unsigned char chuter; /* 0x02A */
     signed char freeplay; /* 0x02B */
     signed char demo_sound; /* 0x02C */
-    signed char f2d; /* 0x02D */
+    signed char continue_on; /* 0x02D the continue screen is allowed */
     signed char sound_mode; /* 0x02E */
     signed char f2f; /* 0x02F */
     signed char f30; /* 0x030 */
-    signed char f31; /* 0x031 */
-    signed char f32; /* 0x032 */
+    signed char difficulty; /* 0x031 */
+    signed char damage_level; /* 0x032 */
     signed char f33; /* 0x033 */
-    signed char f34; /* 0x034 */
-    signed char f35; /* 0x035 */
+    signed char rounds_1p; /* 0x034 rounds to win - 1, against the CPU */
+    signed char rounds_vs; /* 0x035 the same between players */
     signed char f36; /* 0x036 */
-    signed char f37; /* 0x037 */
-    signed char f38; /* 0x038 */
+    signed char single_entry; /* 0x037 the menu enters one player, 0 = both */
+    signed char round_time; /* 0x038 index of k_round_time_by_setting, 4 = no limit */
     signed char vib_disabled; /* 0x039 */
     char _pad03A[0x3C - 0x3A];
     unsigned int play_time; /* 0x03C */
@@ -53,19 +53,20 @@ struct GameWork {
     int stage_counts[9]; /* 0x0D8 */
     int ffc[11]; /* 0x0FC */
     char _pad128[0x12B - 0x128];
-    signed char f12b; /* 0x12B */
-    signed char f12c; /* 0x12C */
-    signed char f12d; /* 0x12D */
-    signed char f12e; /* 0x12E */
+    signed char debug_pause; /* 0x12B stops the updates and the HUD */
+    signed char pause_latched; /* 0x12C */
+    signed char slow_rate; /* 0x12D */
+    signed char update_off; /* 0x12E the same as debug_pause */
     char _pad12F[0x134 - 0x12F];
     int frame; /* 0x134 */
-    signed char f138; /* 0x138 */
-    signed char f139; /* 0x139 */
+    signed char ranking_shown; /* 0x138 attract loop: 0 time, 1 wins in a row */
+    signed char
+        name_entered; /* 0x139 a name was entered: the attract loop starts at ATTRACT_SCREEN_ADX */
     char _pad13A[0x13C - 0x13A];
-    signed char f13c; /* 0x13C */
-    signed char f13d; /* 0x13D */
-    signed char f13e; /* 0x13E */
-    signed char f13f; /* 0x13F */
+    signed char versus_mode; /* 0x13C chosen in the title menu */
+    signed char card_check_done; /* 0x13D */
+    signed char ending_viewer; /* 0x13E an ending runs out of the options gallery */
+    signed char title_waiting; /* 0x13F no choice in the title menu yet */
     int boot_state; /* 0x140 */
     int running; /* 0x144 */
     int paused; /* 0x148 */
@@ -86,16 +87,16 @@ struct GameState {
     short f1a; /* 0x01A */
     short f1c; /* 0x01C */
     char _pad01E[0x1F - 0x1E];
-    signed char f1f; /* 0x01F */
+    signed char round; /* 0x01F */
     signed char rounds; /* 0x020 */
     signed char clock; /* 0x021 */
     signed char f22; /* 0x022 */
     signed char winner; /* 0x023 */
-    signed char f24; /* 0x024 */
+    signed char move_ok; /* 0x024 debug "MV OK": 0 nobody moves, 2 the fight is on */
     signed char stage; /* 0x025 0..9 */
     signed char area; /* 0x026 */
-    signed char f27; /* 0x027 */
-    signed char f28; /* 0x028 */
+    signed char round_result; /* 0x027 */
+    signed char match_result; /* 0x028 */
     signed char f29; /* 0x029 */
     char _pad02A[0x2B - 0x2A];
     signed char f2b; /* 0x02B */
@@ -103,22 +104,22 @@ struct GameState {
     unsigned char cpu[2]; /* 0x030 by player slot */
     char _pad032[0x40 - 0x32];
     signed char score[2]; /* 0x040 */
-    signed char f42; /* 0x042 */
-    signed char f43; /* 0x043 */
+    signed char join_locked; /* 0x042 nobody can join */
+    signed char join_locked_b; /* 0x043 */
     signed char f44; /* 0x044 */
     unsigned char vs_mode; /* 0x045 */
-    signed char f46; /* 0x046 */
-    unsigned char vs_kind; /* 0x047 3 = both slots on one side */
-    signed char f48; /* 0x048 */
-    signed char f49; /* 0x049 */
-    signed char f4a; /* 0x04A */
-    signed char f4b; /* 0x04B */
-    signed char f4c; /* 0x04C */
+    signed char prev_vs_mode; /* 0x046 vs_mode as the last match left it */
+    unsigned char vs_kind; /* 0x047 3 = people play both slots */
+    signed char last_vs_mode; /* 0x048 the same; in the character select, who has chosen */
+    signed char older_vs_mode; /* 0x049 */
+    signed char challenger; /* 0x04A side that joined + 1 */
+    signed char first_hit_side; /* 0x04B side that hit first (0 = nobody yet, stored as side + 1) */
+    signed char world_mode; /* 0x04C WORLD_* */
     char _pad04D[0x50 - 0x4D];
     int frame; /* 0x050 */
     signed char f54; /* 0x054 */
     signed char ending; /* 0x055 */
-    signed char f56; /* 0x056 */
+    signed char eyecatch_on; /* 0x056 */
     signed char time_chara[10]; /* 0x057 ranking by time */
     char time_name[10][4]; /* 0x061 */
     char _pad089[0x8A - 0x89];
@@ -129,15 +130,15 @@ struct GameState {
     signed char win_chara[10]; /* 0x120 ranking by wins in a row */
     char win_name[10][4]; /* 0x12A */
     short win[10]; /* 0x152 */
-    signed char f166; /* 0x166 */
+    signed char freeze_mask; /* 0x166 fighters with world_freeze set */
     char _pad167[0x168 - 0x167];
-    short f168; /* 0x168 */
-    signed char f16a; /* 0x16A */
-    signed char f16b; /* 0x16B */
+    short freeze_timer; /* 0x168 */
+    signed char power_bgm_on; /* 0x16A */
+    signed char burst_count; /* 0x16B impact bursts alive, at most 4 */
     signed char f16c; /* 0x16C */
     signed char f16d; /* 0x16D */
     char _pad16E[0x16F - 0x16E];
-    signed char f16f; /* 0x16F */
+    signed char boss_event_seen; /* 0x16F */
     char _pad170[0x171 - 0x170];
     signed char f171; /* 0x171 */
     signed char f172; /* 0x172 */
@@ -149,7 +150,8 @@ struct GameState {
 typedef struct WinRecord WinRecord;
 struct WinRecord {
     char _pad000[0x1 - 0x0];
-    signed char f01[4]; /* 0x001 */
+    signed char
+        step[4]; /* 0x001 [0] ENTRY_*, [1] its step, [2] letter position, [3] NAME_LETTER_* */
     signed char rank[3]; /* 0x005 */
     char _pad008[0x9 - 0x8];
     signed char side; /* 0x009 */
@@ -162,11 +164,11 @@ struct WinRecord {
     short streak; /* 0x044 */
     signed char max_combo; /* 0x046 */
     char _pad047[0x49 - 0x47];
-    signed char f49; /* 0x049 */
+    signed char last_chara; /* 0x049 */
     signed char count[2]; /* 0x04A */
-    signed char f4c; /* 0x04C */
-    signed char f4d; /* 0x04D */
-    signed char f4e; /* 0x04E */
+    signed char continued; /* 0x04C */
+    signed char rejoined; /* 0x04D */
+    signed char lost; /* 0x04E lost or drew the match */
     signed char wins; /* 0x04F */
     signed char result[5]; /* 0x050 */
     signed char chara; /* 0x055 character chosen */

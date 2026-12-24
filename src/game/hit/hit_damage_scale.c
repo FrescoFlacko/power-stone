@@ -1,12 +1,14 @@
 /* @unit 0c059718-0c05986c -macsave=1 -extra=a=400 */
+/* Damage of a hit after the settings, and the CPU level at the start of the game. */
 #define OWN_g_game_state
 #define OWN_g_player_win_records
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p00[4];
-    unsigned char f4;
+    unsigned char kind;
 } SubF8;
 
 typedef struct {
@@ -19,50 +21,56 @@ extern Opt2f11 g_2f11;
 extern WinRecord g_player_win_records[2];
 extern unsigned char t1_e138[8][9];
 
-float hit_calc_damage(Fighter *f, float dmg)
+/* Damage that `fighter` takes from a hit of `damage`, at least 1. The damage setting and the CPU level always count;
+   an attack record of kind 2 ignores the scales for character, combo and remaining health.
+   Three table names say something else than their index: k_hit_char_attack_scale goes by the character that is hit,
+   k_hit_form_attack_scale by the length of the combo and k_hit_form_defense_scale by the health left (steps of 10). */
+float hit_calc_damage(Fighter *fighter, float damage)
 {
-    float a;
-    float b;
-    float c;
-    float d;
-    float e;
-    signed char idx1;
-    short idx2;
+    float cpu_attack;
+    float cpu_defense;
+    float chara_scale;
+    float combo_scale;
+    float health_scale;
+    signed char combo_index;
+    short health_index;
 
-    if (f->opponent->cpu_controlled) {
-        a = k_hit_cpu_attack_scale[g_game_state.cpu[0]];
+    if (fighter->opponent->cpu_controlled) {
+        cpu_attack = k_hit_cpu_attack_scale[g_game_state.cpu[0]];
     } else {
-        a = 1.0f;
+        cpu_attack = 1.0f;
     }
-    if (f->cpu_controlled) {
-        b = k_hit_cpu_defense_scale[g_game_state.cpu[0]];
+    if (fighter->cpu_controlled) {
+        cpu_defense = k_hit_cpu_defense_scale[g_game_state.cpu[0]];
     } else {
-        b = 1.0f;
+        cpu_defense = 1.0f;
     }
-    c = k_hit_char_attack_scale[f->chara];
-    if (f->opponent->combo_count < 15) {
-        idx1 = f->opponent->combo_count;
+    chara_scale = k_hit_char_attack_scale[fighter->chara];
+    if (fighter->opponent->combo_count < 15) {
+        combo_index = fighter->opponent->combo_count;
     } else {
-        idx1 = 15;
+        combo_index = 15;
     }
-    d = k_hit_form_attack_scale[idx1];
-    if (f->hp < 200) {
-        idx2 = f->hp / 10;
+    combo_scale = k_hit_form_attack_scale[combo_index];
+    if (fighter->hp < 200) {
+        health_index = fighter->hp / 10;
     } else {
-        idx2 = 20;
+        health_index = 20;
     }
-    e = k_hit_form_defense_scale[idx2];
-    if (((SubF8 *)f->recv_rec)->f4 != 2) {
-        dmg = (dmg * k_hit_damage_setting_scale[g_2f11.b] * a) * (c * d * e / b);
+    health_scale = k_hit_form_defense_scale[health_index];
+    if (((SubF8 *)fighter->recv_rec)->kind != 2) {
+        damage = (damage * k_hit_damage_setting_scale[g_2f11.b] * cpu_attack) *
+                 (chara_scale * combo_scale * health_scale / cpu_defense);
     } else {
-        dmg *= k_hit_damage_setting_scale[g_2f11.b] * a / b;
+        damage *= k_hit_damage_setting_scale[g_2f11.b] * cpu_attack / cpu_defense;
     }
-    if (dmg < 1.0f) {
-        dmg = 1.0f;
+    if (damage < 1.0f) {
+        damage = 1.0f;
     }
-    return dmg;
+    return damage;
 }
 
+/* Sets the starting CPU level from the options */
 void game_init_cpu_level(void)
 {
     int kind;
@@ -70,13 +78,13 @@ void game_init_cpu_level(void)
 
     k = kind = g_game_state.vs_mode;
     (void)&kind;
-    if (k == 3) {
+    if (k == SLOT_MASK_BOTH) {
         return;
     }
     if (kind == 0) {
-        k = 1;
+        k = SLOT_MASK_P1;
     }
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         g_game_state.cpu[0] = 0;
     }
     g_game_state.cpu[0] = t1_e138[g_2f11.a][g_player_win_records[(unsigned char)(k - 1)].level];

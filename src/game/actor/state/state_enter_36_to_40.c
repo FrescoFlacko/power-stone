@@ -1,8 +1,10 @@
 /* @unit 0c0a07e4-0c0a0b78 -extra=a=400 */
+/* Start of the states 36 to 40. */
 
 #define OWN_pl_start_motion
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     Vec3 pos;
@@ -12,126 +14,132 @@ typedef struct {
 extern void pl_start_motion(Fighter *p, signed char bank, short id);
 extern signed char hit_find_wall_entry_by_kind(Fighter *p, int kind);
 
-void pl_enter_state_36(Fighter *p, signed char mode)
+/* Hang from an edge; mode 1 comes back from an attack and hangs at once. */
+void pl_enter_state_36(Fighter *fighter, signed char mode)
 {
     HitBox box;
     signed char idx;
 
-    p->state_id = 36;
-    p->ground_mode = 2;
-    pl_timer_disable(p);
-    p->vel.y = 0.0f;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
+    fighter->state_id = PL_STATE_HANG;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_disable(fighter);
+    fighter->vel.y = 0.0f;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
     if (mode != 1) {
-        pl_start_motion(p, 2, 207);
-        snd_play_char_voice(p, 15);
-        snd_play_side_se(p->slot, 14);
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_GRAB);
+        snd_play_char_voice(fighter, VOICE_GRAB);
+        snd_play_side_se(fighter->slot, SE_GRAB);
     } else {
-        pl_start_motion(p, 2, 208);
-        p->step = 1;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->step = 1;
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     if (mode != 2) {
-        if ((idx = hit_find_wall_entry_by_kind(p, 9)) != 0) {
-            box = *((HitBox **)p->wall_vol)[idx - 1];
-            p->pos.y = box.pos.y - box.size.y - hit_get_body_height(p) + 3.0f;
+        if ((idx = hit_find_wall_entry_by_kind(fighter, 9)) != 0) {
+            box = *((HitBox **)fighter->wall_vol)[idx - 1];
+            fighter->pos.y = box.pos.y - box.size.y - hit_get_body_height(fighter) + 3.0f;
         }
     } else {
-        p->pos.y = p->f729c + 3.0f;
+        fighter->pos.y = fighter->hang_y + 3.0f;
     }
 }
 
-void pl_enter_state_37(Fighter *p, signed char mode)
+/* Throw try. The motion takes 10 frames; against an opponent on the ground, or with a mode, the throw is tested in
+   the next frame. */
+void pl_enter_state_37(Fighter *fighter, signed char mode)
 {
-    p->state_id = 37;
-    p->ground_mode = 0;
-    pl_timer_disable(p);
-    p->held_kind = 0;
-    p->f7244 = pl_angle_to_opponent(p);
-    if (p->opponent->state_id == 15) {
-        p->timer = 1;
-        p->f720a = 0;
+    fighter->state_id = PL_STATE_THROW_TRY;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_disable(fighter);
+    fighter->held_kind = 0;
+    fighter->aim_angle = pl_angle_to_opponent(fighter);
+    if (fighter->opponent->state_id == PL_STATE_DOWN) {
+        fighter->timer = 1;
+        fighter->throw_kind = THROW_KIND_MOVE;
         return;
     }
     if (!mode) {
-        p->timer = 10;
-        p->f720a = 0;
-        pl_start_motion(p, 1, 84);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+        fighter->timer = 10;
+        fighter->throw_kind = THROW_KIND_MOVE;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_THROW_TRY);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     } else {
-        p->timer = 1;
-        p->f720a = 0;
-        p->cmd_a = 1;
+        fighter->timer = 1;
+        fighter->throw_kind = THROW_KIND_MOVE;
+        fighter->cmd_a = 1;
     }
 }
 
-void pl_enter_state_38(Fighter *p, signed char dir)
+/* Wall jump: turns to the wall `dir` for 8 frames. */
+void pl_enter_state_38(Fighter *fighter, signed char dir)
 {
-    p->state_id = 38;
-    p->ground_mode = 2;
-    pl_timer_disable(p);
-    p->f721a++;
-    p->vel.x = p->vel.z = p->vel.y = 0.0f;
-    pl_start_motion(p, 2, 206);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->rot.y = (dir - 4) * 0x4000;
-    p->timer = 8;
+    fighter->state_id = PL_STATE_WALL_JUMP;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_disable(fighter);
+    fighter->f721a++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_WALL_JUMP);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->rot.y = (dir - 4) * ANGLE_90;
+    fighter->timer = 8;
 }
 
-void pl_enter_state_39(Fighter *p, signed char mode)
+/* Hang from a bar; other modes than 0 hang at once. */
+void pl_enter_state_39(Fighter *fighter, signed char mode)
 {
     HitBox box;
     signed char idx;
 
-    p->state_id = 39;
-    p->ground_mode = 2;
-    pl_timer_disable(p);
-    p->f721c = 0;
-    p->vel.y = 0.0f;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
+    fighter->state_id = PL_STATE_HANG_BAR;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_disable(fighter);
+    fighter->air_attack_count = 0;
+    fighter->vel.y = 0.0f;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
     if (mode == 0) {
-        pl_start_motion(p, 2, 207);
-        snd_play_side_se(p->slot, 14);
-        snd_play_char_voice(p, 15);
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_GRAB);
+        snd_play_side_se(fighter->slot, SE_GRAB);
+        snd_play_char_voice(fighter, VOICE_GRAB);
     } else {
-        pl_start_motion(p, 2, 208);
-        p->step = 1;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->step = 1;
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    idx = hit_find_wall_entry_by_kind(p, 10);
-    box = *((HitBox **)p->wall_vol)[idx - 1];
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    idx = hit_find_wall_entry_by_kind(fighter, 10);
+    box = *((HitBox **)fighter->wall_vol)[idx - 1];
     if (box.size.x > box.size.z) {
-        p->pos.z = box.pos.z;
+        fighter->pos.z = box.pos.z;
     } else {
-        p->pos.x = box.pos.x;
+        fighter->pos.x = box.pos.x;
     }
-    p->pos.y = box.pos.y - box.size.y - hit_get_body_height(p) + 3.0f;
+    fighter->pos.y = box.pos.y - box.size.y - hit_get_body_height(fighter) + 3.0f;
 }
 
-void pl_enter_state_40(Fighter *p, signed char mode)
+/* State 40: turns on the spot (0) or aims (1). */
+void pl_enter_state_40(Fighter *fighter, signed char mode)
 {
-    p->state_id = 40;
-    p->ground_mode = 0;
-    pl_timer_arm_forever(p);
+    fighter->state_id = 40;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_arm_forever(fighter);
     switch (mode) {
     case 0:
-        pl_start_motion(p, 0, 0);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->timer = 60;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_IDLE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->timer = 60;
         break;
     case 1:
     default:
-        pl_start_motion(p, 1, 63);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step = 1;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 63);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step = 1;
         break;
     }
 }

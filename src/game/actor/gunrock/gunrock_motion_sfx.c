@@ -1,406 +1,412 @@
 /* @unit 0c07a1e4-0c07ac0c */
+/* Gunrock: sounds that follow the motions. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void pl_gunrock_play_motion_sounds(Fighter *p)
+/* Plays the sound effects, then the voices, of the running motion. The key is bank * 256 + motion id, and each
+   call names the frame at which its sound starts. In throw motions it also switches the hands and extra parts of both fighters. The sounds all fighters share come first. */
+void pl_gunrock_play_motion_sounds(Fighter *fighter)
 {
-    if (p->sfx_off == 1) {
+    if (fighter->sfx_off == 1) {
         return;
     }
-    pl_play_common_motion_sounds(p);
-    pl_play_common_motion_voices(p);
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x110:
-        pl_play_side_se_at_frame(p, 5, 7);
+    pl_play_common_motion_sounds(fighter);
+    pl_play_common_motion_voices(fighter);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_ATTACK, 16):
+        pl_play_side_se_at_frame(fighter, 5, 7);
         break;
-    case 0x113:
-        pl_play_side_se_at_frame(p, 12, 8);
+    case MOTION(MOT_BANK_ATTACK, 19):
+        pl_play_side_se_at_frame(fighter, 12, 8);
         break;
-    case 0x114:
-        pl_play_side_se_at_frame(p, 16, 9);
+    case MOTION(MOT_BANK_ATTACK, 20):
+        pl_play_side_se_at_frame(fighter, 16, 9);
         break;
-    case 0x111:
-        pl_play_side_se_at_frame(p, 8, 9);
+    case MOTION(MOT_BANK_ATTACK, 17):
+        pl_play_side_se_at_frame(fighter, 8, 9);
         break;
-    case 0x112:
-        pl_play_side_se_at_frame(p, 19, 10);
+    case MOTION(MOT_BANK_ATTACK, 18):
+        pl_play_side_se_at_frame(fighter, 19, 10);
         break;
-    case 0x10F:
-        pl_play_side_se_at_frame(p, 14, 10);
+    case MOTION(MOT_BANK_ATTACK, 15):
+        pl_play_side_se_at_frame(fighter, 14, 10);
         break;
-    case 0x118:
-        pl_play_side_se_at_frame(p, 8, 7);
+    case MOTION(MOT_BANK_ATTACK, 24):
+        pl_play_side_se_at_frame(fighter, 8, 7);
         break;
-    case 0x119:
-        pl_play_side_se_at_frame(p, 12, 8);
+    case MOTION(MOT_BANK_ATTACK, 25):
+        pl_play_side_se_at_frame(fighter, 12, 8);
         break;
-    case 0x101:
-        pl_play_side_se_at_frame(p, 15, 9);
+    case MOTION(MOT_BANK_ATTACK, 1):
+        pl_play_side_se_at_frame(fighter, 15, 9);
         break;
-    case 0x11A:
-        pl_play_side_se_at_frame(p, 19, 9);
+    case MOTION(MOT_BANK_ATTACK, 26):
+        pl_play_side_se_at_frame(fighter, 19, 9);
         break;
-    case 0x11C:
-        pl_play_side_se_at_frame(p, 13, 10);
+    case MOTION(MOT_BANK_ATTACK, 28):
+        pl_play_side_se_at_frame(fighter, 13, 10);
         break;
-    case 0x10E:
-        pl_play_side_se_at_frame(p, 1, 7);
-        pl_play_side_se_at_frame(p, 12, 7);
-        pl_play_side_se_at_frame(p, 23, 7);
-        pl_play_side_se_at_frame(p, 30, 7);
+    case MOTION(MOT_BANK_ATTACK, 14):
+        pl_play_side_se_at_frame(fighter, 1, 7);
+        pl_play_side_se_at_frame(fighter, 12, 7);
+        pl_play_side_se_at_frame(fighter, 23, 7);
+        pl_play_side_se_at_frame(fighter, 30, 7);
         break;
-    case 0x10A:
-        pl_play_side_se_at_frame(p, 3, 7);
+    case MOTION(MOT_BANK_ATTACK, 10):
+        pl_play_side_se_at_frame(fighter, 3, 7);
         break;
-    case 0x10C:
-        pl_play_side_se_at_frame(p, 6, 8);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_side_se_at_frame(fighter, 6, 8);
         break;
-    case 0x14A:
-        pl_play_side_se_at_frame(p, 14, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_X):
+        pl_play_side_se_at_frame(fighter, 14, 9);
         break;
-    case 0x139:
-        pl_play_side_se_at_frame(p, 14, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_Y):
+        pl_play_side_se_at_frame(fighter, 14, 9);
         break;
-    case 0x19D:
-        pl_play_side_se_at_frame(p, 4, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_RUN):
+        pl_play_side_se_at_frame(fighter, 4, 10);
         break;
-    case 0x1A0:
-        pl_play_side_se_at_frame(p, 0, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR):
+        pl_play_side_se_at_frame(fighter, 0, 10);
         break;
-    case 0x197:
-        pl_play_side_se_at_frame(p, 4, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP):
+        pl_play_side_se_at_frame(fighter, 4, 10);
         break;
-    case 0x147:
-        pl_play_side_se_at_frame(p, 2, 7);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_KICK):
+        pl_play_side_se_at_frame(fighter, 2, 7);
         break;
-    case 0x1A2:
-        pl_play_side_se_at_frame(p, 13, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_START):
+        pl_play_side_se_at_frame(fighter, 13, 9);
         break;
-    case 0x403:
-        pl_play_side_se_at_frame(p, 10, 12);
-        pl_play_side_se_at_frame(p, 80, 24);
+    case MOTION(MOT_BANK_POWER, 3):
+        pl_play_side_se_at_frame(fighter, 10, 12);
+        pl_play_side_se_at_frame(fighter, 80, SE_THROW);
         break;
-    case 0x402:
-        pl_play_side_se_at_frame(p, 65, 10);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_side_se_at_frame(fighter, 65, 10);
         break;
-    case 0x407:
-        pl_play_side_se_at_frame(p, 10, 12);
+    case MOTION(MOT_BANK_POWER, 7):
+        pl_play_side_se_at_frame(fighter, 10, 12);
         break;
-    case 0x437:
-        pl_play_side_se_at_frame(p, 58, 12);
-        break;
-    }
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x110:
-        pl_play_voice_at_frame(p, 5, 3);
-        break;
-    case 0x118:
-        pl_play_voice_at_frame(p, 8, 3);
-        break;
-    case 0x113:
-        pl_play_voice_at_frame(p, 12, 4);
-        break;
-    case 0x119:
-        pl_play_voice_at_frame(p, 12, 4);
-        break;
-    case 0x101:
-        pl_play_voice_at_frame(p, 15, 5);
-        break;
-    case 0x111:
-        pl_play_voice_at_frame(p, 8, 5);
-        break;
-    case 0x114:
-        pl_play_voice_at_frame(p, 16, 6);
-        break;
-    case 0x10F:
-        pl_play_voice_at_frame(p, 14, 6);
-        break;
-    case 0x11C:
-        pl_play_voice_at_frame(p, 13, 6);
-        break;
-    case 0x11A:
-        pl_play_voice_at_frame(p, 19, 6);
-        break;
-    case 0x112:
-        pl_play_voice_at_frame(p, 19, 6);
-        break;
-    case 0x10E:
-        pl_play_voice_at_frame(p, 27, 4);
-        break;
-    case 0x10A:
-        pl_play_voice_at_frame(p, 3, 3);
-        break;
-    case 0x10C:
-        pl_play_voice_at_frame(p, 6, 4);
-        break;
-    case 0x14A:
-        pl_play_voice_at_frame(p, 14, 4);
-        break;
-    case 0x139:
-        pl_play_voice_at_frame(p, 14, 3);
-        break;
-    case 0x19D:
-        pl_play_voice_at_frame(p, 4, 4);
-        break;
-    case 0x1A0:
-        pl_play_voice_at_frame(p, 0, 5);
-        break;
-    case 0x197:
-        pl_play_voice_at_frame(p, 4, 4);
-        break;
-    case 0x147:
-        pl_play_voice_at_frame(p, 2, 3);
-        break;
-    case 0x1A2:
-        pl_play_voice_at_frame(p, 13, 5);
-        break;
-    case 0x14:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x29:
-        pl_play_voice_at_frame(p, 0, 16);
-        break;
-    case 0x37:
-        pl_play_voice_at_frame(p, 10, 3);
-        break;
-    case 0x403:
-        pl_play_voice_at_frame(p, 0, 7);
-        break;
-    case 0x405:
-        pl_play_voice_at_frame(p, 5, 7);
-        pl_play_voice_at_frame(p, 50, 4);
-        break;
-    case 0x407:
-        pl_play_voice_at_frame(p, 26, 7);
-        break;
-    case 0x402:
-        pl_play_voice_at_frame(p, 0, 3);
-        pl_play_voice_at_frame(p, 60, 7);
-        break;
-    case 0x300:
-        pl_play_voice_at_frame(p, 0, 0);
-        break;
-    case 0x301:
-        pl_play_voice_at_frame(p, 0, 29);
-        break;
-    case 0x302:
-        pl_play_voice_at_frame(p, 0, 19);
-        break;
-    case 0x303:
-        pl_play_voice_at_frame(p, 0, 20);
+    case MOTION(MOT_BANK_POWER, 55):
+        pl_play_side_se_at_frame(fighter, 58, 12);
         break;
     }
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x6:
-    case 0x8:
-    case 0xA:
-    case 0xD:
-    case 0x10:
-    case 0x29:
-    case 0x37:
-    case 0x152:
-    case 0x153:
-    case 0x154:
-    case 0x155:
-        pl_set_effect_at_frame(p, 0, 2, 2);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_ATTACK, 16):
+        pl_play_voice_at_frame(fighter, 5, 3);
         break;
-    case 0x38:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 40, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 24):
+        pl_play_voice_at_frame(fighter, 8, 3);
         break;
-    case 0x10A:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 6, 2, 0);
-        pl_set_effect_at_frame(p, 25, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 19):
+        pl_play_voice_at_frame(fighter, 12, 4);
         break;
-    case 0x10C:
-        pl_set_effect_at_frame(p, 0, 2, 2);
+    case MOTION(MOT_BANK_ATTACK, 25):
+        pl_play_voice_at_frame(fighter, 12, 4);
         break;
-    case 0x10E:
-        pl_set_effect_at_frame(p, 0, 1, 2);
+    case MOTION(MOT_BANK_ATTACK, 1):
+        pl_play_voice_at_frame(fighter, 15, 5);
         break;
-    case 0x10F:
-        pl_set_effect_at_frame(p, 14, 0, 1);
-        pl_set_effect_at_frame(p, 26, 0, 0);
+    case MOTION(MOT_BANK_ATTACK, 17):
+        pl_play_voice_at_frame(fighter, 8, 5);
         break;
-    case 0x112:
-        pl_set_effect_at_frame(p, 0, 0, 2);
-        pl_set_effect_at_frame(p, 0, 1, 1);
-        pl_set_effect_at_frame(p, 18, 0, 0);
-        pl_set_effect_at_frame(p, 18, 1, 2);
-        pl_set_effect_at_frame(p, 40, 1, 0);
+    case MOTION(MOT_BANK_ATTACK, 20):
+        pl_play_voice_at_frame(fighter, 16, 6);
         break;
-    case 0x113:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 33, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 15):
+        pl_play_voice_at_frame(fighter, 14, 6);
         break;
-    case 0x114:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 21, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 28):
+        pl_play_voice_at_frame(fighter, 13, 6);
         break;
-    case 0x118:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 29, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 26):
+        pl_play_voice_at_frame(fighter, 19, 6);
         break;
-    case 0x11A:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 48, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 18):
+        pl_play_voice_at_frame(fighter, 19, 6);
         break;
-    case 0x136:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 14):
+        pl_play_voice_at_frame(fighter, 27, 4);
         break;
-    case 0x137:
-        pl_set_effect_at_frame(p, 0, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 10):
+        pl_play_voice_at_frame(fighter, 3, 3);
         break;
-    case 0x138:
-        pl_set_effect_at_frame(p, 0, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_voice_at_frame(fighter, 6, 4);
         break;
-    case 0x139:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 44, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_X):
+        pl_play_voice_at_frame(fighter, 14, 4);
         break;
-    case 0x13B:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 30, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_Y):
+        pl_play_voice_at_frame(fighter, 14, 3);
         break;
-    case 0x13C:
-        pl_set_effect_at_frame(p, 0, 2, 2);
-        pl_set_effect_at_frame(p, 31, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_RUN):
+        pl_play_voice_at_frame(fighter, 4, 4);
         break;
-    case 0x14E:
-        pl_set_effect_at_frame(p, 0, 2, 3);
-        pl_set_effect_at_frame(p, 19, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR):
+        pl_play_voice_at_frame(fighter, 0, 5);
         break;
-    case 0x160:
-        pl_set_effect_at_frame(p, 53, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP):
+        pl_play_voice_at_frame(fighter, 4, 4);
         break;
-    case 0x161:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 11, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_KICK):
+        pl_play_voice_at_frame(fighter, 2, 3);
         break;
-    case 0x163:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_START):
+        pl_play_voice_at_frame(fighter, 13, 5);
         break;
-    case 0x164:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_A):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_B):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_C):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_D):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_CIRCLE):
+        pl_play_voice_at_frame(fighter, 0, VOICE_EVADE_JUMP);
         break;
-    case 0x165:
-        pl_set_effect_at_frame(p, 0, 2, 0);
+    case MOTION(MOT_BANK_BASIC, MOT_THROW_COUNTER):
+        pl_play_voice_at_frame(fighter, 10, 3);
         break;
-    case 0x166:
-        pl_set_effect_at_frame(p, 4, 1, 2);
-        pl_set_effect_at_frame(p, 12, 1, 0);
-        pl_set_effect_at_frame(p, 16, 0, 2);
-        pl_set_effect_at_frame(p, 23, 0, 0);
+    case MOTION(MOT_BANK_POWER, 3):
+        pl_play_voice_at_frame(fighter, 0, 7);
         break;
-    case 0x168:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_POWER, 5):
+        pl_play_voice_at_frame(fighter, 5, 7);
+        pl_play_voice_at_frame(fighter, 50, 4);
         break;
-    case 0x169:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 76, 2, 0);
+    case MOTION(MOT_BANK_POWER, 7):
+        pl_play_voice_at_frame(fighter, 26, 7);
         break;
-    case 0x196:
-        pl_set_effect_at_frame(p, 0, 2, 2);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_voice_at_frame(fighter, 0, 3);
+        pl_play_voice_at_frame(fighter, 60, 7);
         break;
-    case 0x197:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_A):
+        pl_play_voice_at_frame(fighter, 0, 0);
         break;
-    case 0x198:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 24, 2, 0);
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_B):
+        pl_play_voice_at_frame(fighter, 0, 29);
         break;
-    case 0x199:
-        pl_set_effect_at_frame(p, 0, 2, 3);
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_A):
+        pl_play_voice_at_frame(fighter, 0, 19);
         break;
-    case 0x19A:
-        pl_set_effect_at_frame(p, 0, 2, 3);
-        pl_set_effect_at_frame(p, 17, 2, 0);
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_B):
+        pl_play_voice_at_frame(fighter, 0, 20);
         break;
-    case 0x19D:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 71, 2, 0);
+    }
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_BASIC, MOT_FALL):
+    case MOTION(MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE):
+    case MOTION(MOT_BANK_BASIC, MOT_JUMP_UP):
+    case MOTION(MOT_BANK_BASIC, MOT_JUMP_AHEAD):
+    case MOTION(MOT_BANK_BASIC, MOT_JUMP_BACK):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_CIRCLE):
+    case MOTION(MOT_BANK_BASIC, MOT_THROW_COUNTER):
+    case MOTION(MOT_BANK_ATTACK, MOT_BREAK_FREE):
+    case MOTION(MOT_BANK_ATTACK, MOT_THROW_ESCAPE):
+    case MOTION(MOT_BANK_ATTACK, MOT_THROW_TRY):
+    case MOTION(MOT_BANK_ATTACK, 85):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
         break;
-    case 0x1A0:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_BASIC, MOT_THROW_COUNTERED):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 40, 2, 0);
         break;
-    case 0x1A1:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 24, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 10):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 6, 2, 0);
+        pl_set_effect_at_frame(fighter, 25, 2, 1);
         break;
-    case 0x1A2:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
         break;
-    case 0x300:
-        pl_set_effect_at_frame(p, 59, 2, 1);
-        pl_set_effect_at_frame(p, 117, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 14):
+        pl_set_effect_at_frame(fighter, 0, 1, 2);
         break;
-    case 0x301:
-        pl_set_effect_at_frame(p, 48, 1, 1);
-        pl_set_effect_at_frame(p, 116, 1, 0);
+    case MOTION(MOT_BANK_ATTACK, 15):
+        pl_set_effect_at_frame(fighter, 14, 0, 1);
+        pl_set_effect_at_frame(fighter, 26, 0, 0);
         break;
-    case 0x302:
-        pl_set_effect_at_frame(p, 51, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 18):
+        pl_set_effect_at_frame(fighter, 0, 0, 2);
+        pl_set_effect_at_frame(fighter, 0, 1, 1);
+        pl_set_effect_at_frame(fighter, 18, 0, 0);
+        pl_set_effect_at_frame(fighter, 18, 1, 2);
+        pl_set_effect_at_frame(fighter, 40, 1, 0);
         break;
-    case 0x303:
-        pl_set_effect_at_frame(p, 133, 2, 1);
-        pl_set_effect_at_frame(p, 206, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 19):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 33, 2, 0);
         break;
-    case 0x308:
-        pl_set_effect_at_frame(p, 0, 2, 1);
-        pl_set_effect_at_frame(p, 75, 2, 0);
+    case MOTION(MOT_BANK_ATTACK, 20):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 21, 2, 0);
         break;
-    case 0x309:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 24):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 29, 2, 0);
         break;
-    case 0x30B:
-        pl_set_effect_at_frame(p, 0, 2, 1);
+    case MOTION(MOT_BANK_ATTACK, 26):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 48, 2, 0);
         break;
-    case 0x402:
-        pl_set_effect_at_frame(p, 66, 2, 2);
+    case MOTION(MOT_BANK_ATTACK, MOT_DIVE):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
         break;
-    case 0x403:
-        pl_set_effect_at_frame(p, 0, 0, 2);
-        pl_set_effect_at_frame(p, 26, 2, 2);
+    case MOTION(MOT_BANK_ATTACK, MOT_DIVE_NEXT):
+        pl_set_effect_at_frame(fighter, 0, 2, 0);
         break;
-    case 0x405:
-        pl_set_effect_at_frame(p, 52, 2, 2);
-        pl_set_effect_at_frame(p, 60, 3, 0);
+    case MOTION(MOT_BANK_ATTACK, MOT_DIVE_END):
+        pl_set_effect_at_frame(fighter, 0, 2, 0);
         break;
-    case 0x407:
-        pl_set_effect_at_frame(p, 63, 2, 2);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_Y):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 44, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_KICK_OBJECT):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 30, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_THROW_OBJECT):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        pl_set_effect_at_frame(fighter, 31, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_KICK_OBJECT_AHEAD):
+        pl_set_effect_at_frame(fighter, 0, 2, 3);
+        pl_set_effect_at_frame(fighter, 19, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 96):
+        pl_set_effect_at_frame(fighter, 53, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 97):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 11, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 99):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 100):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 101):
+        pl_set_effect_at_frame(fighter, 0, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 102):
+        pl_set_effect_at_frame(fighter, 4, 1, 2);
+        pl_set_effect_at_frame(fighter, 12, 1, 0);
+        pl_set_effect_at_frame(fighter, 16, 0, 2);
+        pl_set_effect_at_frame(fighter, 23, 0, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 104):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, 105):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 76, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP_START):
+        pl_set_effect_at_frame(fighter, 0, 2, 2);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP_END):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 24, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_KICK_OBJECT_BEHIND):
+        pl_set_effect_at_frame(fighter, 0, 2, 3);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_KICK_OBJECT_BEHIND_END):
+        pl_set_effect_at_frame(fighter, 0, 2, 3);
+        pl_set_effect_at_frame(fighter, 17, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_RUN):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 71, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR_END):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 24, 2, 0);
+        break;
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_START):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_A):
+        pl_set_effect_at_frame(fighter, 59, 2, 1);
+        pl_set_effect_at_frame(fighter, 117, 2, 0);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_B):
+        pl_set_effect_at_frame(fighter, 48, 1, 1);
+        pl_set_effect_at_frame(fighter, 116, 1, 0);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_A):
+        pl_set_effect_at_frame(fighter, 51, 2, 1);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_B):
+        pl_set_effect_at_frame(fighter, 133, 2, 1);
+        pl_set_effect_at_frame(fighter, 206, 2, 0);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_POWER_ON):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        pl_set_effect_at_frame(fighter, 75, 2, 0);
+        break;
+    case MOTION(MOT_BANK_SCENE, MOT_POWER_OFF):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_SCENE, 11):
+        pl_set_effect_at_frame(fighter, 0, 2, 1);
+        break;
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_set_effect_at_frame(fighter, 66, 2, 2);
+        break;
+    case MOTION(MOT_BANK_POWER, 3):
+        pl_set_effect_at_frame(fighter, 0, 0, 2);
+        pl_set_effect_at_frame(fighter, 26, 2, 2);
+        break;
+    case MOTION(MOT_BANK_POWER, 5):
+        pl_set_effect_at_frame(fighter, 52, 2, 2);
+        pl_set_effect_at_frame(fighter, 60, 3, 0);
+        break;
+    case MOTION(MOT_BANK_POWER, 7):
+        pl_set_effect_at_frame(fighter, 63, 2, 2);
         break;
     }
 }
 
-void pl_set_effect_at_frame(Fighter *p, unsigned char frame, signed char kind, signed char on)
+/* Switches a hand or the extra part of the model at a motion frame. kind: 0 = left hand, 1 = the extra part, 2 = both, 3 = both of the opponent, 4 = right hand, 5 = right hand of the opponent (the last two only outside the power form). */
+void pl_set_effect_at_frame(Fighter *fighter, unsigned char frame, signed char kind,
+                            signed char value)
 {
-    if (p->motion_frame == frame) {
+    if (fighter->motion_frame == frame) {
         switch (kind) {
         case 0:
-            p->effect_flag_b = on;
+            fighter->effect_flag_b = value;
             break;
         case 1:
-            p->effect_flag_c = on;
+            fighter->effect_flag_c = value;
             break;
         case 2:
-            p->effect_flag_b = on;
-            p->effect_flag_c = on;
+            fighter->effect_flag_b = value;
+            fighter->effect_flag_c = value;
             break;
         case 3:
-            p->opponent->effect_flag_b = on;
-            p->opponent->effect_flag_c = on;
+            fighter->opponent->effect_flag_b = value;
+            fighter->opponent->effect_flag_c = value;
             break;
         case 4:
-            if (p->power_form == 0) {
-                p->effect_flag_a = on;
+            if (fighter->power_form == 0) {
+                fighter->effect_flag_a = value;
             }
             break;
         case 5:
-            if (!p->opponent->power_form) {
-                p->opponent->effect_flag_a = on;
+            if (!fighter->opponent->power_form) {
+                fighter->opponent->effect_flag_a = value;
             }
             break;
         }

@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -21,74 +22,77 @@ struct Obj {
     Vec3 acc;
     Vec3 scale;
     char p5c[0x6C - 0x5C];
-    char f6c[0xEC - 0x6C];
-    short fec, fee;
+    char mtx[0xEC - 0x6C];
+    short timer, fee;
     char pf0[0x118 - 0xF0];
-    void *f118;
+    void *attach_mtx;
     char p11c[0x2E0 - 0x11C];
     ObjPart *part[1];
     char p2e4[0x71BA - 0x2E4];
-    signed char f71ba;
+    signed char state_id;
 };
 
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 void fx_tick_valgas_muzzle_flash(Obj *o);
 
+/* Attaches a flat transparent flash to Valgas's matrix, up and in front of him. */
 void fx_spawn_valgas_muzzle_flash(Obj *owner)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
 
-    if ((o = (Obj *)obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->id = owner->id;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_valgas_muzzle_flash;
-        o->pos = k_valgas_muzzle_flash_pos;
-        o->scale.x = o->scale.y = o->scale.z = 0.5f;
-        o->rot = k_valgas_muzzle_flash_rot;
-        o->f118 = owner->f6c;
-        o->owner = owner;
-        p = o->part[0];
-        p->active = 1;
-        obj_part_set_model(p, SPR(owner->id), 3);
-        p->flags = 0x41F;
-        p->scale.x = p->scale.y = 0.75f;
-        p->scale.z = 0.0f;
-        p->pos.z = 200.0f;
-        p->pos.y = 230.0f;
-        p->rot.x = -5461;
-        p->color.a = 1.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_valgas_muzzle_flash;
+        obj->pos = k_valgas_muzzle_flash_pos;
+        obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
+        obj->rot = k_valgas_muzzle_flash_rot;
+        obj->attach_mtx = owner->mtx;
+        obj->owner = owner;
+        part = obj->part[0];
+        part->active = 1;
+        obj_part_set_model(part, SPR(owner->id), 3);
+        part->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        part->scale.x = part->scale.y = 0.75f;
+        part->scale.z = 0.0f;
+        part->pos.z = 200.0f;
+        part->pos.y = 230.0f;
+        part->rot.x = -5461;
+        part->color.a = 1.0f;
     }
 }
 
-void fx_tick_valgas_muzzle_flash(Obj *o)
+/* Stretches the flash forwards every frame and fades it out after four. It ends with the special
+   move. */
+void fx_tick_valgas_muzzle_flash(Obj *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    p = o->part[0];
-    p->scale.z += 0.5f;
-    if (o->owner->f71ba != 11) {
-        o->phase = 3;
+    part = obj->part[0];
+    part->scale.z += 0.5f;
+    if (obj->owner->state_id != PL_STATE_SPECIAL) {
+        obj->phase = 3;
     }
-    switch (o->phase) {
+    switch (obj->phase) {
     case 0:
-        o->phase++;
-        o->fec = 4;
+        obj->phase++;
+        obj->timer = 4;
     case 1:
-        if (--o->fec == 0) {
-            o->phase++;
+        if (--obj->timer == 0) {
+            obj->phase++;
         }
         break;
     case 2:
-        if ((p->color.a -= 0.125f) <= 0.0f) {
-            o->phase++;
+        if ((part->color.a -= 0.125f) <= 0.0f) {
+            obj->phase++;
         }
         break;
     case 3:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

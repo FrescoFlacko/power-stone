@@ -18,9 +18,8 @@ extern const Float k_adx_float_steps_low[256];
 
 #define BIG_HALF(w) ((((w) >> 8) & 0xff) | (((w) << 8) & ~0xff))
 
-Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl,
-                          Sint16 *delayl, Sint16 *obufr, Sint16 *delayr,
-                          Sint16 k0, Sint16 k1)
+Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *delayl, Sint16 *obufr,
+                          Sint16 *delayr, Sint16 k0, Sint16 k1)
 {
 
     int blk;

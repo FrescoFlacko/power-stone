@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char pad[0x840];
@@ -18,50 +19,52 @@ typedef struct {
 } FighterView;
 
 
-void fx_spawn_item_model_flash(FighterView *f)
+/* Attaches an item flash to joint block 11 of the fighter's placement tables. */
+void fx_spawn_item_model_flash(FighterView *fighter)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->flags = 0x20F;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->pos = t335f70[11];
-        o->rot = ((Rot3 *)t336048)[11];
-        o->scale = k_item_model_flash_scale;
-        o->tint.x = 1.0f;
-        o->tint.y = 1.0f;
-        o->tint.z = 1.0f;
-        o->attach_mtx = f->blocks[f->block_idx].mat;
-        o->update = fx_tick_item_model_flash;
-        part = o->part[0];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT | DRAW_TINT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->pos = t335f70[11];
+        obj->rot = ((Rot3 *)t336048)[11];
+        obj->scale = k_item_model_flash_scale;
+        obj->tint.x = 1.0f;
+        obj->tint.y = 1.0f;
+        obj->tint.z = 1.0f;
+        obj->attach_mtx = fighter->blocks[fighter->block_idx].mat;
+        obj->update = fx_tick_item_model_flash;
+        part = obj->part[0];
         part->active = 1;
-        part->flags = 1;
+        part->flags = DRAW_POS;
     }
 }
 
-void fx_tick_item_model_flash(GameObject *o)
+/* Shows a different item model each frame for ten frames, darkening it from the seventh. */
+void fx_tick_item_model_flash(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        obj_part_set_model(o->part[0], ((char *)&g_res_item), k_item_flash_models[o->timer]);
-        if (o->timer >= 6) {
-            o->tint.x -= 0.199999988f;
-            o->tint.y -= 0.199999988f;
-            o->tint.z -= 0.199999988f;
+        obj_part_set_model(obj->part[0], ((char *)&g_res_item), k_item_flash_models[obj->timer]);
+        if (obj->timer >= 6) {
+            obj->tint.x -= 0.199999988f;
+            obj->tint.y -= 0.199999988f;
+            obj->tint.z -= 0.199999988f;
         }
-        if (++o->timer >= 10) {
-            o->state++;
+        if (++obj->timer >= 10) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

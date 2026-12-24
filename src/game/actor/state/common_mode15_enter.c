@@ -1,144 +1,149 @@
 /* @unit 0c0658b8-0c065cb4 -extra=a=400 */
+/* Attack with a held item: start. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern void pl_set_hand_face_by_char(Fighter *f, char *p);
 
-void pl_mode15_enter(Fighter *f)
+/* Mode 15: starts the motion for the class of the held item. step keeps the class, step2 is 0 on the ground and 1
+   in the air, timer the frames in which the fighter turns to the opponent. Weapons that shoot also set the recoil
+   here, and the ones that fire without pause slow the fall. */
+void pl_mode15_enter(Fighter *fighter)
 {
     float dist_limit;
 
-    switch (f->step = pl_get_held_item_class(f)) {
-    case 11:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 1, 60);
-            f->timer = 8;
-            f->step2 = 0;
+    switch (fighter->step = pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_BIG_BOMB:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_THROW_OBJECT);
+            fighter->timer = 8;
+            fighter->step2 = 0;
         } else {
-            pl_start_motion(f, 2, 225);
-            f->timer = 8;
-            f->step2 = 1;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_THROW_AIR);
+            fighter->timer = 8;
+            fighter->step2 = 1;
         }
         break;
-    case 2:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 243);
-            f->timer = 10;
-            f->count_b = 9;
-            f->vel.x = -4.0f;
-            f->acc.x = -f->vel.x / f->count_b;
-            f->acc.y = 0.0f;
-            f->vel.y = 0.0f;
-            f->step2 = 0;
+    case ITEM_CLASS_RECOIL_GUN:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_RECOIL_GUN_USE);
+            fighter->timer = 10;
+            fighter->count_b = 9;
+            fighter->vel.x = -4.0f;
+            fighter->acc.x = -fighter->vel.x / fighter->count_b;
+            fighter->acc.y = 0.0f;
+            fighter->vel.y = 0.0f;
+            fighter->step2 = 0;
         } else {
-            pl_start_motion(f, 2, 244);
-            f->timer = 10;
-            f->count_b = 20;
-            f->vel.x = -4.0f;
-            f->acc.x = -f->vel.x / f->count_b;
-            f->vel.y = 10.0f;
-            f->step2 = 1;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_RECOIL_GUN_USE_AIR);
+            fighter->timer = 10;
+            fighter->count_b = 20;
+            fighter->vel.x = -4.0f;
+            fighter->acc.x = -fighter->vel.x / fighter->count_b;
+            fighter->vel.y = 10.0f;
+            fighter->step2 = 1;
         }
         break;
-    case 3:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 245);
-            pl_held_item_fire(f);
-            f->timer = 10;
-            f->count_a = 0;
-            f->count_c = 30;
-            f->step2 = 0;
+    case ITEM_CLASS_STREAM_GUN:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STREAM_GUN_USE);
+            pl_held_item_fire(fighter);
+            fighter->timer = 10;
+            fighter->count_a = 0;
+            fighter->count_c = 30;
+            fighter->step2 = 0;
         } else {
-            pl_start_motion(f, 2, 246);
-            pl_held_item_fire(f);
-            f->vel.x = f->vel.z = f->acc.x = f->acc.z = 0.0f;
-            f->vel.y /= 8.0f;
-            f->f728c = f->acc.y;
-            f->acc.y /= 16.0f;
-            f->timer = 7;
-            f->count_a = 0;
-            f->count_b = 50;
-            f->count_c = 30;
-            f->step2 = 1;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STREAM_GUN_USE_AIR);
+            pl_held_item_fire(fighter);
+            fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->vel.y /= 8.0f;
+            fighter->saved_acc_y = fighter->acc.y;
+            fighter->acc.y /= 16.0f;
+            fighter->timer = 7;
+            fighter->count_a = 0;
+            fighter->count_b = 50;
+            fighter->count_c = 30;
+            fighter->step2 = 1;
         }
         break;
-    case 4:
-    case 16:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 86);
-            pl_set_hand_face_by_char(f, k_mode15_enter_hand_faces);
-            f->timer = 10;
-            f->count_a = 0;
-            f->step2 = 0;
+    case ITEM_CLASS_BURST_GUN_A:
+    case ITEM_CLASS_BURST_GUN_B:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_USE);
+            pl_set_hand_face_by_char(fighter, k_mode15_enter_hand_faces);
+            fighter->timer = 10;
+            fighter->count_a = 0;
+            fighter->step2 = 0;
         } else {
-            pl_start_motion(f, 2, 88);
-            pl_set_hand_face_by_char(f, k_mode15_enter_hand_faces);
-            f->timer = 10;
-            f->count_a = 0;
-            f->step2 = 1;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_USE_AIR);
+            pl_set_hand_face_by_char(fighter, k_mode15_enter_hand_faces);
+            fighter->timer = 10;
+            fighter->count_a = 0;
+            fighter->step2 = 1;
         }
         break;
-    case 15:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 119);
-            f->timer = 10;
-            f->count_a = 0;
-            f->count_b = 30;
-            f->step2 = 0;
+    case ITEM_CLASS_AUTO_GUN:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_USE);
+            fighter->timer = 10;
+            fighter->count_a = 0;
+            fighter->count_b = 30;
+            fighter->step2 = 0;
         } else {
-            pl_start_motion(f, 2, 121);
-            f->timer = 10;
-            f->count_a = 0;
-            f->count_b = 30;
-            f->vel.x = f->vel.z = f->acc.x = f->acc.z = 0.0f;
-            f->vel.y /= 8.0f;
-            f->f728c = f->acc.y;
-            f->acc.y /= 16.0f;
-            f->step2 = 1;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_USE_AIR);
+            fighter->timer = 10;
+            fighter->count_a = 0;
+            fighter->count_b = 30;
+            fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->vel.y /= 8.0f;
+            fighter->saved_acc_y = fighter->acc.y;
+            fighter->acc.y /= 16.0f;
+            fighter->step2 = 1;
         }
         break;
-    case 5:
-    case 6:
-    case 7:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 197);
-            f->timer = 13;
-            f->count_a = 13;
-            f->step2 = 0;
-            f->f0c = 0;
-            if (f->step == 6) {
-                obj_set_record_char((GameObject *)f, 98);
+    case ITEM_CLASS_SWING_A:
+    case ITEM_CLASS_SWING_B:
+    case ITEM_CLASS_SWING_C:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_USE);
+            fighter->timer = 13;
+            fighter->count_a = 13;
+            fighter->step2 = 0;
+            fighter->step3 = 0;
+            if (fighter->step == 6) {
+                obj_set_record_char((GameObject *)fighter, 98);
             }
-            if (f->step == 7) {
-                obj_set_record_char((GameObject *)f, 100);
+            if (fighter->step == 7) {
+                obj_set_record_char((GameObject *)fighter, 100);
             }
         } else {
-            pl_start_motion(f, 2, 201);
-            f->timer = 13;
-            f->count_a = 13;
-            f->step2 = 1;
-            f->f0c = 0;
-            if (f->step == 6) {
-                obj_set_record_char((GameObject *)f, 99);
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_USE_AIR);
+            fighter->timer = 13;
+            fighter->count_a = 13;
+            fighter->step2 = 1;
+            fighter->step3 = 0;
+            if (fighter->step == 6) {
+                obj_set_record_char((GameObject *)fighter, 99);
             }
-            if (f->step == 7) {
-                obj_set_record_char((GameObject *)f, 101);
+            if (fighter->step == 7) {
+                obj_set_record_char((GameObject *)fighter, 101);
             }
         }
         break;
-    case 14:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 74);
-            f->timer = 10;
-            f->count_a = 13;
-            f->step2 = 0;
-            f->f0c = 0;
+    case ITEM_CLASS_STRETCH:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_USE);
+            fighter->timer = 10;
+            fighter->count_a = 13;
+            fighter->step2 = 0;
+            fighter->step3 = 0;
         } else {
-            pl_start_motion(f, 2, 101);
-            f->timer = 10;
-            f->count_a = 13;
-            f->step2 = 1;
-            f->f0c = 0;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_USE_AIR);
+            fighter->timer = 10;
+            fighter->count_a = 13;
+            fighter->step2 = 1;
+            fighter->step3 = 0;
             dist_limit = g_fighter_distance;
             if (200.0f > dist_limit) {
                 dist_limit = 200.0f;
@@ -146,42 +151,42 @@ void pl_mode15_enter(Fighter *f)
             if (dist_limit == 0.0f) {
                 dist_limit = 1.0e-4f;
             }
-            f->move_speed = f->pos.y - f->opponent->pos.y + -50.0f;
-            f->rot.x = math_atan_angle16(f->move_speed / dist_limit);
+            fighter->move_speed = fighter->pos.y - fighter->opponent->pos.y + -50.0f;
+            fighter->rot.x = math_atan_angle16(fighter->move_speed / dist_limit);
         }
         break;
-    case 8:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 253);
-            f->timer = 20;
-            f->step2 = 0;
-            f->f0c = 0;
+    case ITEM_CLASS_GROUND_STRIKE:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_USE);
+            fighter->timer = 20;
+            fighter->step2 = 0;
+            fighter->step3 = 0;
         } else {
-            pl_start_motion(f, 2, 254);
-            f->timer = 20;
-            f->step2 = 1;
-            f->f0c = 0;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_USE_AIR);
+            fighter->timer = 20;
+            fighter->step2 = 1;
+            fighter->step3 = 0;
         }
         break;
-    case 9:
-    case 10:
-    case 12:
-        if (f->ground_mode != 2) {
-            pl_start_motion(f, 2, 235);
-            f->timer = 8;
-            f->count_a = 10;
-            f->step2 = 0;
-            f->f0c = 0;
+    case ITEM_CLASS_BOMB_A:
+    case ITEM_CLASS_BOMB_B:
+    case ITEM_CLASS_BOTTLE:
+        if (fighter->ground_mode != GROUND_AIR) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_USE);
+            fighter->timer = 8;
+            fighter->count_a = 10;
+            fighter->step2 = 0;
+            fighter->step3 = 0;
             break;
         } else {
-            pl_start_motion(f, 2, 236);
-            f->timer = 8;
-            if (0U) {
-                f->timer = 20;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_USE_AIR);
+            fighter->timer = 8;
+            if (0U) { /* no effect: steers SHC's registers */
+                fighter->timer = 20;
             }
-            f->count_a = 10;
-            f->step2 = 1;
-            f->f0c = 0;
+            fighter->count_a = 10;
+            fighter->step2 = 1;
+            fighter->step3 = 0;
         }
         break;
     default:

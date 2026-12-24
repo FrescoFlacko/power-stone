@@ -1,6 +1,7 @@
 /* @unit 0c0355cc-0c0357e0 -macsave=1 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Player {
     unsigned char f0, active, f2;
@@ -11,44 +12,47 @@ typedef struct Player {
     char p38[0x21F0 - 0x38];
     char mat0[0x3690 - 0x21F0];
     char mat1[0x7198 - 0x3690];
-    short f7198;
+    short motion_base;
     char p719a[0x71BA - 0x719A];
-    signed char f71ba;
+    signed char state_id;
     char p71bb[0x71F1 - 0x71BB];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x72D0 - 0x71F2];
 } Player;
 #define PLAYER(n) ((Player *)(((char *)g_players) + (unsigned short)((n)*0x72D0)))
 
+/* Spawns the two-part prop of Ryoma's victory pose: one part stays on his body and the other is
+   thrown into the air in front of him. */
 void fx_spawn_ryoma_st11_rising(Player *owner)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
     int i;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->id;
-        o->visible = 1;
-        o->flags = 15;
-        o->owner = (GameObject *)owner;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->owner = (GameObject *)owner;
         if (owner->id) {
-            o->prio = 4;
+            obj->prio = LIGHT_P2;
         } else {
-            o->prio = 2;
+            obj->prio = LIGHT_P1;
         }
-        o->update = fx_tick_ryoma_st11_rising;
-        o->rot = owner->rot;
-        o->pos = owner->pos;
-        o->count_b = owner->f7198;
-        for (i = 0; i < o->nparts; i++) {
-            part = o->part[i];
+        obj->update = fx_tick_ryoma_st11_rising;
+        obj->rot = owner->rot;
+        obj->pos = owner->pos;
+        obj->count_b = owner->motion_base;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
             part->active = 1;
-            part->flags = 15;
-            obj_part_set_model(part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * 24),
-                               k_ryoma_rising_models[i]);
+            part->flags = DRAW_POS_ROT;
+            obj_part_set_model(
+                part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * SPR_BANK_SIZE),
+                k_ryoma_rising_models[i]);
             if (i == 0) {
-                if (!owner->f71f1) {
+                if (!owner->power_form) {
                     part->mtx_ptr = owner->mat0;
                 } else {
                     part->mtx_ptr = owner->mat1;
@@ -63,31 +67,33 @@ void fx_spawn_ryoma_st11_rising(Player *owner)
     }
 }
 
-void fx_tick_ryoma_st11_rising(GameObject *o)
+/* Throws the second part up with gravity while it spins. It ends when the pose or its motion
+   changes, or the fighter is no longer active. */
+void fx_tick_ryoma_st11_rising(GameObject *obj)
 {
     ObjPart *part;
 
-    if (((Player *)o->owner)->f71ba != 21) {
-        obj_destroy(o);
+    if (((Player *)obj->owner)->state_id != PL_STATE_RESULT_POSE) {
+        obj_destroy(obj);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
     case 1:
-        part = o->part[1];
+        part = obj->part[1];
         math_vec3_add(&part->pos, &part->pos, &part->vel);
-        o->part[1]->rot.x += 0x2000;
-        o->part[1]->vel.y -= 1.0f;
-        if (o->count_b != PLAYER(o->slot)->f7198) {
-            o->state++;
+        obj->part[1]->rot.x += ANGLE_45;
+        obj->part[1]->vel.y -= 1.0f;
+        if (obj->count_b != PLAYER(obj->slot)->motion_base) {
+            obj->state++;
         }
-        if (PLAYER(o->slot)->active == 0) {
-            o->state++;
+        if (PLAYER(obj->slot)->active == 0) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

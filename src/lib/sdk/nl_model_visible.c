@@ -1,8 +1,21 @@
 /* @unit 0c0dce80-0c0dd0d0 @fill 00:0009 -align16 */
-typedef struct { float x, y, z; } Vec3;
-typedef struct { int a, b, c, d; } Quad;
-typedef struct { float pad[9]; float near_z; float far_z; } ViewClip;
-typedef struct { int type; int val; int pad[17]; int size; } Mesh;
+typedef struct {
+    float x, y, z;
+} Vec3;
+typedef struct {
+    int a, b, c, d;
+} Quad;
+typedef struct {
+    float pad[9];
+    float near_z;
+    float far_z;
+} ViewClip;
+typedef struct {
+    int type;
+    int val;
+    int pad[17];
+    int size;
+} Mesh;
 extern Quad *g_kamui_list_write_ptrs;
 extern Quad g_nl_list_counter_snapshot;
 extern float g_d648;
@@ -22,9 +35,13 @@ extern void nlPopMatrix(int);
 
 void nl_select_vtxcol_draw_mode(int mode)
 {
-    if (mode == 0) g_nl_vtxcol_draw_func = 0;
-    else if (mode == 1) g_nl_vtxcol_draw_func = (void *)((char *)nl_objasm_draw_obj_spd + 10); /* 0c0e94ca: the entry after ten bytes of lead-in */
-    else if (mode == 2) g_nl_vtxcol_draw_func = (void *)nl_objasm_draw_obj_spd_ofst;
+    if (mode == 0)
+        g_nl_vtxcol_draw_func = 0;
+    else if (mode == 1)
+        g_nl_vtxcol_draw_func = (void *)((char *)nl_objasm_draw_obj_spd +
+                                         10); /* 0c0e94ca: the entry after ten bytes of lead-in */
+    else if (mode == 2)
+        g_nl_vtxcol_draw_func = (void *)nl_objasm_draw_obj_spd_ofst;
 }
 
 void nl_vertex_usage_begin(void)
@@ -54,13 +71,18 @@ int nl_model_is_visible(void *obj)
     nlCalcPoint((char *)obj + 8, &pt);
     nlPopMatrix(1);
     x = pt.x;
-    if (x + r < g_cca4) return 0;
+    if (x + r < g_cca4)
+        return 0;
     k = r * g_cf68;
-    if (pt.y <= -k) return 0;
+    if (pt.y <= -k)
+        return 0;
     z = pt.z;
-    if (z <= -(r * g_cf68)) return 0;
-    if (g_6ac4 * x + r * g_cf68 <= pt.y) return 0;
-    if (g_6ac8 * x + r * g_cf68 <= z) return 0;
+    if (z <= -(r * g_cf68))
+        return 0;
+    if (g_6ac4 * x + r * g_cf68 <= pt.y)
+        return 0;
+    if (g_6ac8 * x + r * g_cf68 <= z)
+        return 0;
     return 1;
 }
 
@@ -75,28 +97,36 @@ int nl_model_is_visible_near_far(void *obj)
     nlCalcPoint((char *)obj + 8, &pt);
     nlPopMatrix(1);
     x = pt.x;
-    if (x + r < g_cc80.near_z) return 0;
-    if (x - r > g_cc80.far_z) return 0;
+    if (x + r < g_cc80.near_z)
+        return 0;
+    if (x - r > g_cc80.far_z)
+        return 0;
     k = r * g_cf68;
-    if (pt.y <= -k) return 0;
+    if (pt.y <= -k)
+        return 0;
     z = pt.z;
-    if (z <= -(r * g_cf68)) return 0;
-    if (g_6ac4 * x + r * g_cf68 <= pt.y) return 0;
-    if (g_6ac8 * x + r * g_cf68 <= z) return 0;
+    if (z <= -(r * g_cf68))
+        return 0;
+    if (g_6ac4 * x + r * g_cf68 <= pt.y)
+        return 0;
+    if (g_6ac8 * x + r * g_cf68 <= z)
+        return 0;
     return 1;
 }
 
 int nl_model_get_trailer_value(int *p)
 {
     int t;
-    if (*p < 0 || p[6] == 0) return 0;
+    if (*p < 0 || p[6] == 0)
+        return 0;
     p += 6;
     for (;;) {
         Mesh *q = (Mesh *)p;
         p = (int *)((char *)p + 80);
         p = (int *)((char *)p + q->size);
         t = *p;
-        if (t == 0) break;
+        if (t == 0)
+            break;
     }
     return p[1];
 }

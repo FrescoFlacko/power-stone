@@ -2,51 +2,54 @@
 #define OWN_game_should_end_effects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct Q {
     char pad0[16];
     int i16;
     int i20;
     int i24;
-    float f28;
-    float f32;
-    float f36;
+    float scale_x;
+    float scale_y;
+    float scale_z;
     char pad40[24];
-    float f64;
+    float alpha;
 } Q;
 typedef Fighter *P;
 int game_should_end_effects(P);
 
-void fx_update_state11_aura(P p)
+/* Fades the aura in over five frames, then spins and shrinks it away. It never hits anything and
+   ends when the owner leaves the special-move state. */
+void fx_update_state11_aura(P aura)
 {
-    float t;
-    char *s;
-    Q *q;
-    if (game_should_end_effects(p) == 1)
-        p->state = -1;
-    if (p->opponent->state_id != 11)
-        p->state = -1;
-    s = (char *)&p->hit_on[0];
-    s[0] = s[1] = s[2] = 2;
-    switch (p->state) {
+    float unused_t;
+    char *hit_on;
+    Q *scale;
+    if (game_should_end_effects(aura) == 1)
+        aura->state = -1;
+    if (aura->opponent->state_id != PL_STATE_SPECIAL)
+        aura->state = -1;
+    hit_on = (char *)&aura->hit_on[0];
+    hit_on[0] = hit_on[1] = hit_on[2] = 2;
+    switch (aura->state) {
     case 0:
-        if ((((Q *)p->held_prev)->f64 = (float)p->count_a / 5.0f) >= 1.0f)
-            ((Q *)p->held_prev)->f64 = 1.0f;
-        p->count_a++;
-        ((Q *)p->held_prev)->i16 += 0x1000;
-        ((Q *)p->held_prev)->i20 += 0x1000;
-        ((Q *)p->held_prev)->i24 += 0x1000;
-        if (((Q *)p->held_prev)->f28 > 0.0f) {
-            ((Q *)p->held_prev)->f28 -= 0.03333333f;
-            ((Q *)p->held_prev)->f32 -= 0.03333333f;
-            ((Q *)p->held_prev)->f36 -= 0.03333333f;
+        if ((((Q *)aura->held_prev)->alpha = (float)aura->count_a / 5.0f) >= 1.0f)
+            ((Q *)aura->held_prev)->alpha = 1.0f;
+        aura->count_a++;
+        ((Q *)aura->held_prev)->i16 += 0x1000;
+        ((Q *)aura->held_prev)->i20 += 0x1000;
+        ((Q *)aura->held_prev)->i24 += 0x1000;
+        if (((Q *)aura->held_prev)->scale_x > 0.0f) {
+            ((Q *)aura->held_prev)->scale_x -= 0.03333333f;
+            ((Q *)aura->held_prev)->scale_y -= 0.03333333f;
+            ((Q *)aura->held_prev)->scale_z -= 0.03333333f;
         } else {
-            q = (Q *)p->held_prev;
-            q->f28 = q->f32 = q->f36 = 0.0f;
-            p->state++;
+            scale = (Q *)aura->held_prev;
+            scale->scale_x = scale->scale_y = scale->scale_z = 0.0f;
+            aura->state++;
         }
         break;
     default:
-        obj_destroy((GameObject *)p);
+        obj_destroy((GameObject *)aura);
     }
 }

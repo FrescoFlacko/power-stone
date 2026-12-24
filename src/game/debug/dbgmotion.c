@@ -5,6 +5,17 @@
 #define OWN_g_pad_state
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* Rows of the motion viewer */
+#define MOTION_ROW_CHARA 0
+#define MOTION_ROW_FORM 1
+#define MOTION_ROW_BANK 2
+#define MOTION_ROW_MOTION 3
+#define MOTION_ROW_POS_X 4
+#define MOTION_ROW_EFFECT_A 5
+#define MOTION_ROW_EFFECT_B 6
+#define MOTION_ROW_EFFECT_C 7
 
 typedef struct {
     signed char step[4]; /* 0x00 */
@@ -53,54 +64,54 @@ extern void dbg_set_text_color(int color);
 extern void dbg_set_cursor_cell(int x, int y);
 extern void dbg_printf(char *, ...);
 
-void dbgmotion_select_text_color(int a, int b)
+void dbgmotion_select_text_color(int row, int cursor)
 {
-    if ((char)a == (char)b)
+    if ((char)row == (char)cursor)
         dbg_set_text_color(0xffff7f00);
     else
         dbg_set_text_color(-1);
 }
 
-void dbgmotion_draw_info(DbgMotion *m, char id)
+void dbgmotion_draw_info(DbgMotion *motion, char slot)
 {
-    Fighter *p = &g_players[id];
+    Fighter *fighter = &g_players[slot];
 
-    if (!m->hidden) {
-        dbgmotion_select_text_color(m->cursor, 0);
-        dbg_set_cursor_cell(id * 30 + 10, 1);
-        dbg_printf(k_fmt_player_no_02x, m->pl_no);
-        dbgmotion_select_text_color(m->cursor, 1);
-        dbg_set_cursor_cell(id * 30 + 10, 2);
-        dbg_printf(k_fmt_metamor_no_02x, m->metamor);
-        dbgmotion_select_text_color(m->cursor, 2);
-        dbg_set_cursor_cell(id * 30 + 10, 3);
-        dbg_printf(k_fmt_motion_kind_02x, m->kind);
-        dbgmotion_select_text_color(m->cursor, 3);
-        dbg_set_cursor_cell(id * 30 + 10, 4);
-        dbg_printf(k_fmt_motion_no_02x, m->motion_no);
-        dbgmotion_select_text_color(m->cursor, 4);
-        dbg_set_cursor_cell(id * 30 + 10, 5);
-        dbg_printf(k_fmt_position_f, p->pos.x);
-        dbgmotion_select_text_color(m->cursor, 5);
-        dbg_set_cursor_cell(id * 30 + 10, 6);
-        dbg_printf(k_fmt_head_d, p->effect_flag_a);
-        dbgmotion_select_text_color(m->cursor, 6);
-        dbg_set_cursor_cell(id * 30 + 10, 7);
-        dbg_printf(k_fmt_r_hand_d, p->effect_flag_b);
-        dbgmotion_select_text_color(m->cursor, 7);
-        dbg_set_cursor_cell(id * 30 + 10, 8);
-        dbg_printf(k_fmt_l_hand_d, p->effect_flag_c);
+    if (!motion->hidden) {
+        dbgmotion_select_text_color(motion->cursor, 0);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 1);
+        dbg_printf(k_fmt_player_no_02x, motion->pl_no);
+        dbgmotion_select_text_color(motion->cursor, 1);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 2);
+        dbg_printf(k_fmt_metamor_no_02x, motion->metamor);
+        dbgmotion_select_text_color(motion->cursor, 2);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 3);
+        dbg_printf(k_fmt_motion_kind_02x, motion->kind);
+        dbgmotion_select_text_color(motion->cursor, 3);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 4);
+        dbg_printf(k_fmt_motion_no_02x, motion->motion_no);
+        dbgmotion_select_text_color(motion->cursor, 4);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 5);
+        dbg_printf(k_fmt_position_f, fighter->pos.x);
+        dbgmotion_select_text_color(motion->cursor, 5);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 6);
+        dbg_printf(k_fmt_head_d, fighter->effect_flag_a);
+        dbgmotion_select_text_color(motion->cursor, 6);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 7);
+        dbg_printf(k_fmt_r_hand_d, fighter->effect_flag_b);
+        dbgmotion_select_text_color(motion->cursor, 7);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 8);
+        dbg_printf(k_fmt_l_hand_d, fighter->effect_flag_c);
         dbg_set_text_color(-1);
-        dbg_set_cursor_cell(id * 30 + 10, 9);
-        dbg_printf(k_fmt_key_frame_no_d, ((unsigned char)p->key_index));
-        dbg_set_cursor_cell(id * 30 + 10, 13);
-        dbg_printf(k_fmt_hokan_no_d, ((unsigned char)p->key_frames_left));
-        dbg_set_cursor_cell(id * 30 + 10, 14);
-        dbg_printf(k_fmt_total_frame_d, m->total);
-        dbg_set_cursor_cell(id * 30 + 10, 15);
-        dbg_printf(k_fmt_slow_speed_d, m->slow);
-        dbg_set_cursor_cell(id * 30 + 10, 16);
-        dbg_printf(k_fmt_angle_08x, p->rot.y);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 9);
+        dbg_printf(k_fmt_key_frame_no_d, ((unsigned char)fighter->key_index));
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 13);
+        dbg_printf(k_fmt_hokan_no_d, ((unsigned char)fighter->key_frames_left));
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 14);
+        dbg_printf(k_fmt_total_frame_d, motion->total);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 15);
+        dbg_printf(k_fmt_slow_speed_d, motion->slow);
+        dbg_set_cursor_cell(slot * DBG_PANEL_COLS + 10, 16);
+        dbg_printf(k_fmt_angle_08x, fighter->rot.y);
     }
 }
 
@@ -108,7 +119,7 @@ void dbgmotion_update_camera(void)
 {
     Vec3 eye, look;
 
-    if (g_pad_state[0].trig & 1) {
+    if (g_pad_state[0].trig & BTN_C) {
         if (++g_dbgmotion_blink_count > 4)
             g_dbgmotion_blink_count = 0;
     }
@@ -162,10 +173,10 @@ void dbgmotion_update_camera(void)
     g_cam_records[0].look[1] = look;
 }
 
-void dbgmotion_set_start_positions(Fighter *p)
+void dbgmotion_set_start_positions(Fighter *fighter)
 {
-    *(Vec3 *)&p->pos.x = g_dbgmotion_pos[p->slot];
-    *(Rot3 *)&p->rot.x = g_dbgmotion_rot[p->slot];
+    *(Vec3 *)&fighter->pos.x = g_dbgmotion_pos[fighter->slot];
+    *(Rot3 *)&fighter->rot.x = g_dbgmotion_rot[fighter->slot];
 }
 
 void dbgmotion_update(void)
@@ -174,7 +185,7 @@ void dbgmotion_update(void)
 
     gfx_set_background_color(0xFF404040, 0xFF404040, 0xFF404040);
     dbgmotion_update_camera();
-    fxslot_setup_scene_lights(0, 0);
+    fxslot_setup_scene_lights(SCENE_LIGHTS_DEBUG, 0);
     switch (g_debug_scene_step[0]) {
     case 0:
         res_pl_textures_release_all();
@@ -200,193 +211,201 @@ void dbgmotion_update(void)
     fxslot_update_all();
 }
 
-void dbgmotion_update_pad_repeat(DbgMotion *m, char side)
+/* Motion viewer: repeats a held button after 30 frames */
+void dbgmotion_update_pad_repeat(DbgMotion *motion, char side)
 {
     if (g_pad_state[side].held == g_pad_state[side].prev)
-        m->hold = m->hold + 1;
+        motion->hold = motion->hold + 1;
     else
-        m->hold = 0;
-    if (m->hold > 30) {
-        m->hold = 30;
+        motion->hold = 0;
+    if (motion->hold > 30) {
+        motion->hold = 30;
         g_pad_state[side].trig = g_pad_state[side].held;
     }
 }
 
-void dbgmotion_step_motion(Fighter *p, DbgMotion *m)
+/* Motion viewer: steps the motion and counts its frames */
+void dbgmotion_step_motion(Fighter *fighter, DbgMotion *motion)
 {
-    if (!m->ended) {
-        if (pl_step_motion(p) == 64)
-            m->ended = 1;
-        m->total++;
-        pl_apply_motion_translation(p);
+    if (!motion->ended) {
+        if (pl_step_motion(fighter) == 64)
+            motion->ended = 1;
+        motion->total++;
+        pl_apply_motion_translation(fighter);
     }
 }
 
+/* Runs the motion viewer for one player. On the first frame it loads the character and starts its
+   motion. After that up/down picks one of eight rows and left/right changes it: character, power
+   form, motion bank, motion number, X position and the three effect flags. A restarts the motion,
+   X pauses, Y steps one frame while paused, B turns the fighter an eighth of a turn and START
+   cycles the display. */
 void dbgmotion_update_player(char side)
 {
-    Fighter *p = &g_players[side];
-    DbgMotion *m = &g_dbgmotion_work[side];
+    Fighter *fighter = &g_players[side];
+    DbgMotion *motion = &g_dbgmotion_work[side];
     int dir;
 
-    dbgmotion_update_pad_repeat(m, side);
-    switch (m->step[0]) {
+    dbgmotion_update_pad_repeat(motion, side);
+    switch (motion->step[0]) {
     case 0:
-        m->step[0]++;
-        m->pl_no = 0;
-        m->metamor = 0;
-        m->kind = 0;
-        m->motion_no = 0;
-        m->total = 0;
-        m->cursor = 0;
-        m->slow = 0;
-        m->pause = 0;
-        m->ended = 0;
-        m->wait = 0;
-        m->_0D = 0;
-        m->hidden = 0;
-        m->pl_no = p->chara;
+        motion->step[0]++;
+        motion->pl_no = 0;
+        motion->metamor = 0;
+        motion->kind = 0;
+        motion->motion_no = 0;
+        motion->total = 0;
+        motion->cursor = 0;
+        motion->slow = 0;
+        motion->pause = 0;
+        motion->ended = 0;
+        motion->wait = 0;
+        motion->_0D = 0;
+        motion->hidden = 0;
+        motion->pl_no = fighter->chara;
         g_select_player_mode = 3;
-        p->pad_no = (char)(side + 1);
+        fighter->pad_no = (char)(side + 1);
         thunk_res_pl_textures_release_all();
         res_load_players_for_debug();
         pl_init_player_record(side);
-        dbgmotion_set_start_positions(p);
-        pl_start_motion(p, m->kind, m->motion_no);
-        p->aim_timer_on = 1;
-        p->key_data_older = p->key_data;
-        p->key_data_prev = p->key_data;
+        dbgmotion_set_start_positions(fighter);
+        pl_start_motion(fighter, motion->kind, motion->motion_no);
+        fighter->aim_timer_on = 1;
+        fighter->key_data_older = fighter->key_data;
+        fighter->key_data_prev = fighter->key_data;
     case 1:
-        if (g_pad_state[side].trig & 0xC0) {
-            if (g_pad_state[side].trig & 0x40)
+        if (g_pad_state[side].trig & BTN_LEFT_RIGHT) {
+            if (g_pad_state[side].trig & BTN_LEFT)
                 dir = -1;
             else
                 dir = 1;
-            switch (m->cursor) {
-            case 0:
-                m->total = 0;
-                m->ended = 0;
-                m->pl_no += dir;
-                if (m->pl_no < 0)
-                    m->pl_no = 10;
-                if (m->pl_no > 10)
-                    m->pl_no = 0;
-                p->chara = m->pl_no;
+            switch (motion->cursor) {
+            case MOTION_ROW_CHARA:
+                motion->total = 0;
+                motion->ended = 0;
+                motion->pl_no += dir;
+                if (motion->pl_no < 0)
+                    motion->pl_no = CHARA_VALGAS_BOSS;
+                if (motion->pl_no > CHARA_VALGAS_BOSS)
+                    motion->pl_no = 0;
+                fighter->chara = motion->pl_no;
                 g_select_player_mode = 3;
-                p->pad_no = (char)(side + 1);
+                fighter->pad_no = (char)(side + 1);
                 thunk_res_pl_textures_release_all();
                 res_load_players_for_debug();
                 pl_init_player_record(side);
-                m->metamor = 0;
-                dbgmotion_set_start_positions(p);
-                pl_start_motion(p, m->kind, m->motion_no);
-                p->aim_timer_on = 1;
+                motion->metamor = 0;
+                dbgmotion_set_start_positions(fighter);
+                pl_start_motion(fighter, motion->kind, motion->motion_no);
+                fighter->aim_timer_on = 1;
                 break;
-            case 1:
-                m->total = 0;
-                m->ended = 0;
-                m->metamor += dir;
-                m->metamor &= 1;
-                p->power_form = m->metamor;
-                pl_reset_model_parts(p);
+            case MOTION_ROW_FORM:
+                motion->total = 0;
+                motion->ended = 0;
+                motion->metamor += dir;
+                motion->metamor &= 1;
+                fighter->power_form = motion->metamor;
+                pl_reset_model_parts(fighter);
                 break;
-            case 2:
-                m->total = 0;
-                m->ended = 0;
-                m->kind += dir;
-                if (m->kind < 0)
-                    m->kind = 4;
-                if (m->kind > 4)
-                    m->kind = 0;
-                pl_start_motion(p, m->kind, m->motion_no);
-                p->aim_timer_on = 1;
-                p->motion_dirty_b = 1;
-                p->motion_dirty_a = 1;
-                dbgmotion_set_start_positions(p);
+            case MOTION_ROW_BANK:
+                motion->total = 0;
+                motion->ended = 0;
+                motion->kind += dir;
+                if (motion->kind < 0)
+                    motion->kind = 4;
+                if (motion->kind > 4)
+                    motion->kind = 0;
+                pl_start_motion(fighter, motion->kind, motion->motion_no);
+                fighter->aim_timer_on = 1;
+                fighter->motion_dirty_b = 1;
+                fighter->motion_dirty_a = 1;
+                dbgmotion_set_start_positions(fighter);
                 break;
-            case 3:
-                m->total = 0;
-                m->ended = 0;
-                m->motion_no += dir;
-                m->motion_no &= 255;
-                pl_start_motion(p, m->kind, m->motion_no);
-                p->aim_timer_on = 1;
-                p->motion_dirty_b = 1;
-                p->motion_dirty_a = 1;
-                dbgmotion_set_start_positions(p);
+            case MOTION_ROW_MOTION:
+                motion->total = 0;
+                motion->ended = 0;
+                motion->motion_no += dir;
+                motion->motion_no &= 255;
+                pl_start_motion(fighter, motion->kind, motion->motion_no);
+                fighter->aim_timer_on = 1;
+                fighter->motion_dirty_b = 1;
+                fighter->motion_dirty_a = 1;
+                dbgmotion_set_start_positions(fighter);
                 break;
-            case 4:
-                p->pos.x += (float)dir;
-                g_dbgmotion_pos[p->slot].x += (float)dir;
+            case MOTION_ROW_POS_X:
+                fighter->pos.x += (float)dir;
+                g_dbgmotion_pos[fighter->slot].x += (float)dir;
                 break;
-            case 5:
-                p->effect_flag_a += dir;
-                if (p->effect_flag_a < 0)
-                    p->effect_flag_a = 1;
-                if (p->effect_flag_a > 1)
-                    p->effect_flag_a = 0;
+            case MOTION_ROW_EFFECT_A:
+                fighter->effect_flag_a += dir;
+                if (fighter->effect_flag_a < 0)
+                    fighter->effect_flag_a = 1;
+                if (fighter->effect_flag_a > 1)
+                    fighter->effect_flag_a = 0;
                 break;
-            case 6:
-                p->effect_flag_b += dir;
-                if (p->effect_flag_b < 0)
-                    p->effect_flag_b = 3;
-                if (p->effect_flag_b > 3)
-                    p->effect_flag_b = 0;
+            case MOTION_ROW_EFFECT_B:
+                fighter->effect_flag_b += dir;
+                if (fighter->effect_flag_b < 0)
+                    fighter->effect_flag_b = 3;
+                if (fighter->effect_flag_b > 3)
+                    fighter->effect_flag_b = 0;
                 break;
-            case 7:
-                p->effect_flag_c += dir;
-                if (p->effect_flag_c < 0)
-                    p->effect_flag_c = 3;
-                if (p->effect_flag_c > 3)
-                    p->effect_flag_c = 0;
+            case MOTION_ROW_EFFECT_C:
+                fighter->effect_flag_c += dir;
+                if (fighter->effect_flag_c < 0)
+                    fighter->effect_flag_c = 3;
+                if (fighter->effect_flag_c > 3)
+                    fighter->effect_flag_c = 0;
                 break;
             }
         } else {
-            if (g_pad_state[side].trig == 16 && !(g_pad_state[side].held & 0xC0)) {
-                if (--m->cursor < 0)
-                    m->cursor = 7;
+            if (g_pad_state[side].trig == BTN_UP && !(g_pad_state[side].held & BTN_LEFT_RIGHT)) {
+                if (--motion->cursor < 0)
+                    motion->cursor = 7;
             }
-            if (g_pad_state[side].trig == 32 && !(g_pad_state[side].held & 0xC0)) {
-                if (++m->cursor > 7)
-                    m->cursor = 0;
+            if (g_pad_state[side].trig == BTN_DOWN && !(g_pad_state[side].held & BTN_LEFT_RIGHT)) {
+                if (++motion->cursor > 7)
+                    motion->cursor = 0;
             }
         }
-        if (g_pad_state[side].trig & 4) {
-            m->total = 0;
-            m->ended = 0;
-            pl_start_motion(p, m->kind, m->motion_no);
-            p->aim_timer_on = 1;
-            p->motion_dirty_b = 1;
-            p->motion_dirty_a = 1;
-            dbgmotion_set_start_positions(p);
+        if (g_pad_state[side].trig & BTN_A) {
+            motion->total = 0;
+            motion->ended = 0;
+            pl_start_motion(fighter, motion->kind, motion->motion_no);
+            fighter->aim_timer_on = 1;
+            fighter->motion_dirty_b = 1;
+            fighter->motion_dirty_a = 1;
+            dbgmotion_set_start_positions(fighter);
         }
-        if (g_pad_state[side].trig & 0x400) {
-            m->pause++;
-            m->pause &= 1;
+        if (g_pad_state[side].trig & BTN_X) {
+            motion->pause++;
+            motion->pause &= 1;
         }
         if (g_pad_state[side].trig & 0) {
-            m->slow++;
-            m->slow &= 3;
+            motion->slow++;
+            motion->slow &= 3;
         }
-        if (g_pad_state[side].trig & 2) {
-            g_dbgmotion_rot[p->slot].y = (unsigned short)(g_dbgmotion_rot[p->slot].y + 0x2000);
-            p->rot.y = g_dbgmotion_rot[p->slot].y;
+        if (g_pad_state[side].trig & BTN_B) {
+            g_dbgmotion_rot[fighter->slot].y =
+                (unsigned short)(g_dbgmotion_rot[fighter->slot].y + 0x2000);
+            fighter->rot.y = g_dbgmotion_rot[fighter->slot].y;
         }
-        if (g_pad_state[side].trig & 8) {
-            if (++m->hidden > 2)
-                m->hidden = 0;
-            if (m->hidden == 2)
-                p->visible = 0;
+        if (g_pad_state[side].trig & BTN_START) {
+            if (++motion->hidden > 2)
+                motion->hidden = 0;
+            if (motion->hidden == 2)
+                fighter->visible = 0;
             else
-                p->visible = 1;
+                fighter->visible = 1;
         }
-        dbgmotion_draw_info(m, side);
-        if (m->pause) {
-            if (g_pad_state[side].trig & 0x200)
-                dbgmotion_step_motion(p, m);
+        dbgmotion_draw_info(motion, side);
+        if (motion->pause) {
+            if (g_pad_state[side].trig & BTN_Y)
+                dbgmotion_step_motion(fighter, motion);
         } else {
-            if (++m->wait > m->slow) {
-                m->wait = 0;
-                dbgmotion_step_motion(p, m);
+            if (++motion->wait > motion->slow) {
+                motion->wait = 0;
+                dbgmotion_step_motion(fighter, motion);
             }
         }
         break;

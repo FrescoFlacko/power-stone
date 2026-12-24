@@ -117,7 +117,8 @@ void nl_set_virtual_screen(float w, float h);
 void nl_sprite_record_build(SpriteRec *rec, int slot_id);
 int nl_sprite_record_alloc(void);
 void nl_sprite_record_free(int rec_idx);
-void nl_sprite_rotate_corners(SpriteDraw *sp, float *out_x, float *out_y, float hw, float hh, float sn, float cs);
+void nl_sprite_rotate_corners(SpriteDraw *sp, float *out_x, float *out_y, float hw, float hh,
+                              float sn, float cs);
 unsigned int nl_sprite_pack_argb(float a, float r, float g, float b);
 
 void nl_sprite_tables_init(void *buf, int max_sprites, int max_ids)
@@ -496,7 +497,8 @@ void nl_sprite_draw(SpriteDraw *sp)
         sq += 8;
         _builtin_prefetch(sq);
         sq += 8;
-        g_kamui_list_write_ptrs[list_idx] = (g_kamui_list_write_ptrs[list_idx] & 0xfc000000) | ((unsigned int)sq & 0x03ffffff);
+        g_kamui_list_write_ptrs[list_idx] =
+            (g_kamui_list_write_ptrs[list_idx] & 0xfc000000) | ((unsigned int)sq & 0x03ffffff);
     }
 }
 
@@ -553,7 +555,8 @@ int nl_material_set_palette(TexDesc *list, int *pal_list, int index, int new_pal
     return old_pal;
 }
 
-void nl_sprite_rotate_corners(SpriteDraw *sp, float *out_x, float *out_y, float hw, float hh, float sn, float cs)
+void nl_sprite_rotate_corners(SpriteDraw *sp, float *out_x, float *out_y, float hw, float hh,
+                              float sn, float cs)
 {
     register float hw_cs = hw * cs;
     register float hh_sn = hh * sn;
@@ -612,14 +615,22 @@ unsigned int nl_sprite_pack_argb(float a, float r, float g, float b)
     ir = (unsigned int)r;
     ig = (unsigned int)g;
     ib = (unsigned int)b;
-    if (ia < 0) ia = 0;
-    if (ia > 255) ia = 255;
-    if (ir < 0) ir = 0;
-    if (ir > 255) ir = 255;
-    if (ig < 0) ig = 0;
-    if (ig > 255) ig = 255;
-    if (ib < 0) ib = 0;
-    if (ib > 255) ib = 255;
+    if (ia < 0)
+        ia = 0;
+    if (ia > 255)
+        ia = 255;
+    if (ir < 0)
+        ir = 0;
+    if (ir > 255)
+        ir = 255;
+    if (ig < 0)
+        ig = 0;
+    if (ig > 255)
+        ig = 255;
+    if (ib < 0)
+        ib = 0;
+    if (ib > 255)
+        ib = 255;
     ia <<= 8;
     ia |= ir;
     ia <<= 8;

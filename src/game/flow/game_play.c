@@ -8,6 +8,8 @@
 #define OWN_g_player_win_records
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     unsigned char m[4]; /* 0x000: mode, sub-mode, argument */
@@ -35,16 +37,16 @@ typedef struct {
 
 typedef struct {
     signed char st[37]; /* 0x000 */
-    signed char f25; /* 0x025 */
+    signed char stage; /* 0x025 */
     char p26[66 - 38];
-    signed char f42; /* 0x042 */
+    signed char join_locked; /* 0x042 */
     char p43;
     signed char f44; /* 0x044 */
-    signed char side_mask; /* 0x045 */
+    signed char vs_mode; /* 0x045 */
     signed char prev_mask; /* 0x046 */
     char p47;
-    signed char f48; /* 0x048 */
-    signed char f49; /* 0x049 */
+    signed char last_vs_mode; /* 0x048 */
+    signed char older_vs_mode; /* 0x049 */
     signed char f4a; /* 0x04A */
     char p4b[84 - 75];
     signed char f54; /* 0x054 */
@@ -63,7 +65,7 @@ typedef struct {
 
 typedef struct {
     int m[2]; /* now, last frame */
-    int lost, found; /* pads unplugged / plugged in since the last frame */
+    int appeared, gone; /* pads plugged in / unplugged since the last frame */
 } PadMask;
 
 extern GameWorkView g_game_work;
@@ -145,6 +147,7 @@ void game_count_play_time(void);
 void game_clear_omake_mode_flags(void);
 void game_world_tick(void);
 
+/* Fills the time and win rankings with the name CAP. */
 void rank_init_default_entries(void)
 {
     int i;
@@ -163,12 +166,14 @@ void rank_init_default_entries(void)
     }
 }
 
+/* Clears the match state and the rankings. */
 void savedata_reset_default(void)
 {
     memset(&g_game_state, 0, sizeof(GameStateView));
     rank_init_default_entries();
 }
 
+/* Returns the active extra game mode (1, 2 or 0) */
 int game_get_omake_mode(void)
 {
     if (g_save_options.option[4])
@@ -178,29 +183,33 @@ int game_get_omake_mode(void)
     return 0;
 }
 
+/* Prints the wins in a row on the player's side. */
 void ui_draw_win_count(int id)
 {
-    WinRecord *r = &g_player_win_records[id];
+    WinRecord *record = &g_player_win_records[id];
 
-    if (r->streak > 1)
-        sprintf(g_dbg_text_buf, !r->side ? k_fmt_d_wins_a : k_fmt_d_wins_b, r->streak);
+    if (record->streak > 1)
+        sprintf(g_dbg_text_buf, !record->side ? k_fmt_d_wins_a : k_fmt_d_wins_b, record->streak);
     else
-        sprintf(g_dbg_text_buf, !r->side ? k_fmt_d_win_a : k_fmt_d_win_b, r->streak);
-    ui_draw_text_stub(g_dbg_text_buf, (r->side * 19 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0, 1.0f,
-                      1.0f);
+        sprintf(g_dbg_text_buf, !record->side ? k_fmt_d_win_a : k_fmt_d_win_b, record->streak);
+    ui_draw_text_stub(g_dbg_text_buf, (record->side * 19 + 1) * 16.0f,
+                      ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
 }
 
+/* Prints them for both sides. */
 void ui_draw_win_counts_both(void)
 {
     ui_draw_win_count(0);
     ui_draw_win_count(1);
 }
 
+/* Requests the extras page (new unlocks) after the game over screen */
 void game_play_request_omake_page(void)
 {
     g_omake_page_requested = 1;
 }
 
+/* Ports with a pad: bit 0 player 1, bit 1 player 2. */
 int input_get_active_pads_mask(void)
 {
     if (g_pad_state[0].connected && g_pad_state[1].connected)
@@ -212,26 +221,30 @@ int input_get_active_pads_mask(void)
     return 0;
 }
 
+/* Port on which Start was pressed, 0 for none. */
 int input_get_start_pressed_pad(void)
 {
-    if (g_pad_state[0].trig & 8)
+    if (g_pad_state[0].trig & BTN_START)
         return 1;
-    else if (g_pad_state[1].trig & 8)
+    else if (g_pad_state[1].trig & BTN_START)
         return 2;
     return 0;
 }
 
+/* Stops the vibration and lowers the music for the pause */
 void game_pause_vibration_and_music(void)
 {
     vib_stop_all();
     bgm_duck();
 }
 
+/* Jump thunk to `bgm_unduck` */
 void thunk_bgm_unduck(void)
 {
     bgm_unduck();
 }
 
+/* Leaves the play state with a next scene number */
 void game_play_request_exit(int sub)
 {
     g_game_work.m[0] = 4;
@@ -239,30 +252,35 @@ void game_play_request_exit(int sub)
     g_game_work.st.a[1] = sub;
 }
 
+/* Main step of the game, once per frame. It first compares the connected pads with those of the last frame. m[0]
+   is the state: 0 sets everything up, 1 plays, 2 is paused, 3 waits because a player's pad was pulled out, the
+   rest leaves the game. In state 1 the play screen runs (game_play_dispatch_state) before cameras, lights and
+   drawing. Start or a missing pad stops only a fight that is running. In state 3 the missing pads must be back for
+   30 frames before the pause menu returns. */
 void game_play_step(void)
 {
     int *now = &g_game_play_pad_mask.m[0];
     int *prev = &g_game_play_pad_mask.m[1];
     int mask;
-    int n;
+    int pads;
 
     *prev = *now;
     *now = input_get_active_pads_mask();
-    if (0U) {
-        snd_play_side_se(0, 77);
+    if (0U) { /* no effect: steers SHC's registers */
+        snd_play_side_se(0, SE_MENU_CONFIRM);
     }
-    g_game_play_pad_mask.lost = *now & ~*prev;
-    g_game_play_pad_mask.found = *prev & ~*now;
-    mask = (unsigned char)g_game_state.side_mask;
+    g_game_play_pad_mask.appeared = *now & ~*prev;
+    g_game_play_pad_mask.gone = *prev & ~*now;
+    mask = (unsigned char)g_game_state.vs_mode;
     switch (g_game_work.m[0]) {
     case 0:
         g_game_work.m[0] = 1;
         g_game_work.st.a[0] = g_game_work.st.a[1] = g_game_work.st.a[2] = g_game_work.st.a[3] =
             g_game_work.st.a[4] = g_game_work.st.a[5] = g_game_work.st.a[6] = g_game_work.st.a[7] =
                 g_game_work.st.a[8] = g_game_work.st.a[9] = 0;
-        g_game_state.f49 = 0;
-        g_game_state.f48 = 0;
-        g_game_state.f25 = 0;
+        g_game_state.older_vs_mode = 0;
+        g_game_state.last_vs_mode = 0;
+        g_game_state.stage = 0;
         game_reset_objects();
         thunk_hit_load_object_table();
         cam_init_records();
@@ -282,26 +300,26 @@ void game_play_step(void)
             }
         }
         g_game_work.paused = 0;
-        if (g_game_work.st.a[0] == 4 && game_is_battle_active() &&
+        if (g_game_work.st.a[0] == PLAY_MATCH && game_is_battle_active() &&
             (g_select_player_mode & g_game_play_pad_mask.m[0]) != g_select_player_mode) {
             g_game_work.m[0] = 3;
             g_game_work.m[1] = 0;
             game_pause_vibration_and_music();
         } else {
-            n = input_get_start_pressed_pad();
-            if (((unsigned char)g_game_state.side_mask & n) && g_boot_screen_step[0] == 4 &&
-                game_is_battle_active()) {
+            pads = input_get_start_pressed_pad();
+            if (((unsigned char)g_game_state.vs_mode & pads) &&
+                g_boot_screen_step[0] == PLAY_MATCH && game_is_battle_active()) {
                 g_game_work.m[0]++;
                 g_game_work.m[1] = 0;
-                g_game_work.m[2] = n;
+                g_game_work.m[2] = pads;
                 game_pause_vibration_and_music();
             }
         }
         game_draw_frame();
         return;
     case 2:
-        mask = (unsigned char)g_game_state.side_mask;
-        if (0U) {
+        mask = (unsigned char)g_game_state.vs_mode;
+        if (0U) { /* no effect: steers SHC's registers */
             prev = 0;
         }
         if ((g_game_play_pad_mask.m[0] & mask) != mask) {
@@ -311,13 +329,13 @@ void game_play_step(void)
             switch (g_game_work.m[1]) {
             case 0:
                 g_game_work.m[1]++;
-                snd_play_side_se(0, 77);
+                snd_play_side_se(0, SE_MENU_CONFIRM);
                 pause_menu_init(g_game_work.m[2] - 1 ? 1 : 0);
                 g_game_work.paused = 1;
                 break;
             }
-            if (0U) {
-                n++;
+            if (0U) { /* no effect: steers SHC's registers */
+                pads++;
             }
             switch (pause_menu_update()) {
             case 0:
@@ -326,9 +344,9 @@ void game_play_step(void)
                 g_game_work.m[0]--;
                 g_game_work.m[1] = 0;
                 thunk_bgm_unduck();
-                if (0U) {
+                if (0U) { /* no effect: steers SHC's registers */
                 }
-                snd_play_side_se(0, 77);
+                snd_play_side_se(0, SE_MENU_CONFIRM);
                 break;
             case 2:
                 game_play_request_exit(1);
@@ -342,7 +360,7 @@ void game_play_step(void)
         switch (g_game_work.m[1]) {
         case 0:
             g_game_work.m[1]++;
-            snd_play_side_se(0, 77);
+            snd_play_side_se(0, SE_MENU_CONFIRM);
             pause_pad_lost_reset();
             g_game_work.paused = 1;
             /* fall through */
@@ -353,25 +371,27 @@ void game_play_step(void)
         case 2:
             if (++g_game_work.wait >= 30)
                 g_game_work.m[1]++;
-            if (g_game_work.st.a[0] == 4 && game_is_battle_active() &&
+            if (g_game_work.st.a[0] == PLAY_MATCH && game_is_battle_active() &&
                 (g_select_player_mode & g_game_play_pad_mask.m[0]) != g_select_player_mode)
                 g_game_work.m[1] = 1;
-            if (g_game_play_pad_mask.lost) {
-                if ((g_game_play_pad_mask.lost & (unsigned char)g_game_state.side_mask) == 3)
+            if (g_game_play_pad_mask.appeared) {
+                if ((g_game_play_pad_mask.appeared & (unsigned char)g_game_state.vs_mode) ==
+                    SLOT_MASK_BOTH)
                     g_game_work.m[2] = 1;
                 else
-                    g_game_work.m[2] = g_game_state.side_mask & g_game_play_pad_mask.lost;
+                    g_game_work.m[2] = g_game_state.vs_mode & g_game_play_pad_mask.appeared;
             }
             break;
         default:
             if ((g_game_play_pad_mask.m[0] & mask) == mask) {
                 g_game_work.m[0]--;
                 g_game_work.m[1] = 0;
-                if (g_game_play_pad_mask.lost) {
-                    if ((g_game_play_pad_mask.lost & (unsigned char)g_game_state.side_mask) == 3)
+                if (g_game_play_pad_mask.appeared) {
+                    if ((g_game_play_pad_mask.appeared & (unsigned char)g_game_state.vs_mode) ==
+                        SLOT_MASK_BOTH)
                         g_game_work.m[2] = 1;
                     else
-                        g_game_work.m[2] = g_game_state.side_mask & g_game_play_pad_mask.lost;
+                        g_game_work.m[2] = g_game_state.vs_mode & g_game_play_pad_mask.appeared;
                 }
             }
             break;
@@ -396,9 +416,10 @@ void game_play_step(void)
                 game_request_exit(g_game_work.st.a[1]);
                 break;
             case 3:
-                n = game_get_omake_mode();
+                /* a menu page, not pads: SHC keeps it in the register of `pads` */
+                pads = game_get_omake_mode();
                 game_request_exit(1);
-                menu_option_open_page(n - 1);
+                menu_option_open_page(pads - 1);
                 break;
             }
             break;
@@ -407,78 +428,81 @@ void game_play_step(void)
     }
 }
 
+/* Handles a second player who joins. From the title it opens the menu or the character select; during a match the
+   running game ends and the challenger is announced (state 7). Does nothing while joining is locked. */
 void game_check_player_join(void)
 {
     unsigned char prev = g_game_state.prev_mask;
-    unsigned int now = (unsigned char)g_game_state.side_mask;
+    unsigned int now = (unsigned char)g_game_state.vs_mode;
 
-    if ((now & ~prev) && g_game_state.f42 == 0 && g_boot_screen_step[0] >= 1) {
-        if (0U) {
-            g_game_state.f42 = g_game_state.side_mask;
+    if ((now & ~prev) && g_game_state.join_locked == 0 && g_boot_screen_step[0] >= 1) {
+        if (0U) { /* no effect: steers SHC's registers */
+            g_game_state.join_locked = g_game_state.vs_mode;
         }
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
             g_select_player_mode++;
         }
         if (!prev && g_select_player_mode) {
             switch (now) {
             case 1:
             case 2:
-                if (g_player_win_records[(unsigned char)(g_game_state.side_mask - 1)].f4c) {
-                    g_game_work.st.a[0] = 2;
+                if (g_player_win_records[(unsigned char)(g_game_state.vs_mode - 1)].continued) {
+                    g_game_work.st.a[0] = PLAY_CHARA_SELECT;
                     g_game_work.st.a[1] = 1;
                 } else {
-                    g_game_work.st.a[0] = 1;
+                    g_game_work.st.a[0] = PLAY_MENU;
                     g_game_work.st.a[1] = 0;
                 }
                 break;
             case 0:
             case 3:
-                g_game_work.st.a[0] = 2;
+                g_game_work.st.a[0] = PLAY_CHARA_SELECT;
                 g_game_work.st.a[1] = 1;
                 break;
             }
-        } else if (g_game_work.st.a[0] > 2 ||
-                   g_game_work.st.a[0] == 2 && g_game_work.st.a[1] >= 3) {
-            g_game_work.st.a[0] = 7;
+        } else if (g_game_work.st.a[0] > PLAY_CHARA_SELECT ||
+                   g_game_work.st.a[0] == PLAY_CHARA_SELECT && g_game_work.st.a[1] >= 3) {
+            g_game_work.st.a[0] = PLAY_GAME_OVER;
             g_game_state.f4a = g_game_state.prev_mask ^ 3;
             g_game_work.st.a[1] = 0;
         }
-        g_game_state.prev_mask = g_game_state.side_mask;
+        g_game_state.prev_mask = g_game_state.vs_mode;
     }
 }
 
+/* Runs the screen of the play state (PLAY_*). */
 void game_play_dispatch_state(void)
 {
     game_check_player_join();
     switch (g_boot_screen_step[0]) {
-    case 0:
+    case PLAY_RESET:
         game_play_state_00();
         break;
-    case 1:
+    case PLAY_MENU:
         game_play_state_01();
         break;
-    case 2:
+    case PLAY_CHARA_SELECT:
         game_play_state_02();
         break;
-    case 3:
+    case PLAY_STAGE_SELECT:
         game_play_state_03();
         break;
-    case 4:
+    case PLAY_MATCH:
         game_play_state_04();
         break;
-    case 5:
+    case PLAY_AFTER_MATCH:
         game_play_state_05();
         break;
-    case 6:
+    case PLAY_GAME_OVER_START:
         game_play_state_06();
         break;
-    case 7:
+    case PLAY_GAME_OVER:
         game_play_state_07();
         break;
-    case 8:
+    case PLAY_ENDING:
         ending_main();
         break;
-    case 9:
+    case PLAY_ENDING_SCENE:
         ending_scene_main();
         break;
     case 10:
@@ -489,47 +513,53 @@ void game_play_dispatch_state(void)
     game_count_play_time();
 }
 
+/* PLAY_RESET: clears the objects and the flags, then the menu follows. */
 void game_play_state_00(void)
 {
     game_reset_objects();
-    g_boot_screen_step[0] = 1;
-    g_game_state.f42 = 0;
+    g_boot_screen_step[0] = PLAY_MENU;
+    g_game_state.join_locked = 0;
     g_game_state.f44 = 0;
     g_game_state.f54 = 0;
     game_clear_omake_mode_flags();
     g_screen_fade_rgb[0] = g_screen_fade_rgb[1] = g_screen_fade_rgb[2] = 0;
 }
 
+/* PLAY_MENU. */
 void game_play_state_01(void)
 {
     game_clear_omake_mode_flags();
     menu_scene1_update();
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
-    obj_tick_class(6);
-    obj_update_matrices_class(6);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_DELAYED);
 }
 
+/* PLAY_CHARA_SELECT. */
 void game_play_state_02(void)
 {
     game_clear_omake_mode_flags();
     menu_player_select_scene_update();
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
-    obj_tick_class(6);
-    obj_update_matrices_class(6);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_DELAYED);
 }
 
+/* PLAY_STAGE_SELECT. */
 void game_play_state_03(void)
 {
     game_clear_omake_mode_flags();
     menu_stage_select_scene_update();
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
-    obj_tick_class(6);
-    obj_update_matrices_class(6);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_DELAYED);
 }
 
+/* PLAY_MATCH: takes over the option for the extra view (option 4 on one screen, 5 on the split screen) and runs
+   the match. */
 void game_play_state_04(void)
 {
     game_clear_omake_mode_flags();
@@ -540,13 +570,15 @@ void game_play_state_04(void)
     game_frame_update();
 }
 
+/* PLAY_AFTER_MATCH: goes on to game over. */
 void game_play_state_05(void)
 {
     game_clear_omake_mode_flags();
-    g_game_work.st.a[0] = 6;
+    g_game_work.st.a[0] = PLAY_GAME_OVER_START;
     g_game_work.st.a[1] = 0;
 }
 
+/* Game over: stops the music, plays the jingle and shows the banner. */
 void game_play_start_game_over(void)
 {
     game_clear_omake_mode_flags();
@@ -555,29 +587,30 @@ void game_play_start_game_over(void)
     ui_fade_reset();
     bgm_stop_streams();
     bgm_play_game_over();
-    snd_play_se_indexed(30);
+    snd_play_se_indexed(CALL_GAME_OVER);
     if (g_the_end_banner_off == 0)
         fx_spawn_banner_the_end();
 }
 
+/* Waits 300 frames and until no ranking entry is open, then leaves for the extras page (new unlocks) or the title. */
 void game_play_game_over_update(void)
 {
-    unsigned char *ps = &g_game_work.st.a[2];
-    short *t;
+    unsigned char *step = &g_game_work.st.a[2];
+    short *timer;
 
-    switch (*ps) {
+    switch (*step) {
     case 0:
-        (*ps)++;
+        (*step)++;
         g_game_work.timer = 300;
         g_entry_blocked = 1;
         /* fall through */
     case 1:
-        t = &g_game_work.timer;
-        if (*t)
-            (*t)--;
+        timer = &g_game_work.timer;
+        if (*timer)
+            (*timer)--;
         if (g_game_work.timer <= 0 &&
-            (g_player_win_records[0].f01[0] > 4 || g_player_win_records[0].f01[0] <= 1) &&
-            (g_player_win_records[1].f01[0] > 4 || g_player_win_records[1].f01[0] <= 1)) {
+            (g_player_win_records[0].step[0] > 4 || g_player_win_records[0].step[0] <= 1) &&
+            (g_player_win_records[1].step[0] > 4 || g_player_win_records[1].step[0] <= 1)) {
             if (g_omake_page_requested != 0) {
                 game_play_request_exit(2);
                 g_omake_page_requested = 0;
@@ -589,39 +622,42 @@ void game_play_game_over_update(void)
     }
 }
 
+/* The world without a match, behind the game over screen. The order is that of game_frame_update_inner: fighters,
+   items and objects, matrices, collisions, matrices again, then effects. */
 void game_world_tick(void)
 {
     g_frame_counter.v++;
     game_update_fighters();
     item_director_tick();
-    obj_tick_class(2);
-    obj_tick_class(3);
-    obj_tick_class(4);
-    obj_tick_class(1);
+    obj_tick_class(OBJ_CLASS_STAGE);
+    obj_tick_class(OBJ_CLASS_SHOT);
+    obj_tick_class(OBJ_CLASS_GIMMICK);
+    obj_tick_class(OBJ_CLASS_FIGHTER_FX);
     pl_build_model_matrix(&g_players[0]);
     pl_build_model_matrix(&g_players[1]);
-    obj_update_matrices_class(2);
-    obj_update_matrices_class(3);
-    obj_update_matrices_class(4);
-    obj_update_matrices_class(1);
+    obj_update_matrices_class(OBJ_CLASS_STAGE);
+    obj_update_matrices_class(OBJ_CLASS_SHOT);
+    obj_update_matrices_class(OBJ_CLASS_GIMMICK);
+    obj_update_matrices_class(OBJ_CLASS_FIGHTER_FX);
     hit_world_step();
     pl_build_model_matrix(&g_players[0]);
     pl_build_model_matrix(&g_players[1]);
     pl_sway_update(&g_players[0]);
     pl_sway_update(&g_players[1]);
-    obj_update_matrices_displaced(2);
-    obj_update_matrices_displaced(3);
-    obj_update_matrices_displaced(4);
-    obj_update_matrices_displaced(1);
-    obj_tick_class(5);
-    obj_tick_class(7);
-    obj_update_matrices_class(5);
-    obj_update_matrices_class(7);
-    obj_tick_class(6);
-    obj_update_matrices_class(6);
+    obj_update_matrices_displaced(OBJ_CLASS_STAGE);
+    obj_update_matrices_displaced(OBJ_CLASS_SHOT);
+    obj_update_matrices_displaced(OBJ_CLASS_GIMMICK);
+    obj_update_matrices_displaced(OBJ_CLASS_FIGHTER_FX);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_FX_LATE);
+    obj_update_matrices_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX_LATE);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_DELAYED);
     stage_update_object_culling();
 }
 
+/* PLAY_GAME_OVER_START: the game over screen. */
 void game_play_state_06(void)
 {
     switch (g_game_over_step[0]) {
@@ -635,11 +671,13 @@ void game_play_state_06(void)
     game_world_tick();
 }
 
+/* Tests if the play state is 7 */
 int game_play_is_state_07(void)
 {
-    return g_boot_screen_step[0] == 7 ? 1 : 0;
+    return g_boot_screen_step[0] == PLAY_GAME_OVER ? 1 : 0;
 }
 
+/* Play state 7: stops effects and starts the challenger music */
 void game_play_state_07_start(void)
 {
     g_game_work.st.a[1]++;
@@ -650,33 +688,35 @@ void game_play_state_07_start(void)
     bgm_play_here();
     snd_play_se_indexed(29);
     fx_spawn_banner_new_challenger();
-    g_player_win_records[0].f4e = 0;
-    g_player_win_records[1].f4e = 0;
+    g_player_win_records[0].lost = 0;
+    g_player_win_records[1].lost = 0;
     fxslot_start_long_dim();
     cam_reset_shake(0, 0, 99, 0);
 }
 
+/* Play state 7: waits 100 frames, then goes to the character select */
 void game_play_state_07_wait(void)
 {
-    unsigned char *ps = &g_game_work.st.a[2];
+    unsigned char *step = &g_game_work.st.a[2];
 
-    switch (*ps) {
+    switch (*step) {
     case 0:
-        (*ps)++;
+        (*step)++;
         g_game_work.timer = 100;
     case 1:
         if (--g_game_work.timer <= 0) {
-            g_game_work.st.a[0] = 2;
+            g_game_work.st.a[0] = PLAY_CHARA_SELECT;
             g_game_work.st.a[1] = 1;
             g_game_work.st.a[2] = g_game_work.st.a[3] = 0;
             fxslot_stop_long_dim();
         }
         break;
     }
-    obj_tick_class(6);
-    obj_update_matrices_class(6);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_DELAYED);
 }
 
+/* PLAY_GAME_OVER: a challenger has come. */
 void game_play_state_07(void)
 {
     switch (g_game_work.st.a[1]) {
@@ -689,6 +729,7 @@ void game_play_state_07(void)
     }
 }
 
+/* Clears the ten step counters of the game state */
 void game_clear_step_counters(void)
 {
     int i;
@@ -698,46 +739,49 @@ void game_clear_step_counters(void)
     }
 }
 
+/* Play state 10: empty handler */
 void game_play_state_10_noop(void)
 {
 }
 
+/* Prints play time and records on the debug screen */
 void dbg_print_play_records(void)
 {
-    short t[3];
+    short time[3];
     int mode = g_select_player_mode;
     int id = mode - 1;
     float y;
 
     if (mode == 1 || mode == 2) {
-        t[0] = g_player_win_records[id].time[0][0];
-        t[1] = g_player_win_records[id].time[0][1];
-        t[2] = g_player_win_records[id].time[0][2];
-        t[2] += g_player_win_records[id].time[1][2];
-        if (t[2] >= 60) {
-            t[2] -= 60;
-            t[1]++;
+        time[0] = g_player_win_records[id].time[0][0];
+        time[1] = g_player_win_records[id].time[0][1];
+        time[2] = g_player_win_records[id].time[0][2];
+        time[2] += g_player_win_records[id].time[1][2];
+        if (time[2] >= 60) {
+            time[2] -= 60;
+            time[1]++;
         }
-        t[1] += g_player_win_records[id].time[1][1];
-        if (t[1] >= 60) {
-            t[1] -= 60;
-            t[0]++;
+        time[1] += g_player_win_records[id].time[1][1];
+        if (time[1] >= 60) {
+            time[1] -= 60;
+            time[0]++;
         }
-        t[0] += g_player_win_records[id].time[1][0];
-        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, t[0]);
+        time[0] += g_player_win_records[id].time[1][0];
+        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, time[0]);
         dbg_print_at(g_dbg_text_buf, 240.0f, 40.0f, 7, 8.0f, 8.0f);
-        if (0U)
+        if (0U) /* no effect: steers SHC's registers */
             if (y > 40.0f)
                 mode = 0;
         dbg_print_at(k_txt_play_record_comma, 256.0f, 40.0f, 7, 8.0f, 8.0f);
-        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, t[1]);
+        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, time[1]);
         dbg_print_at(g_dbg_text_buf, 264.0f, 40.0f, 7, 8.0f, 8.0f);
         dbg_print_at(k_txt_play_record_comma, 280.0f, 40.0f, 7, 8.0f, 8.0f);
-        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, t[2]);
+        sprintf(g_dbg_text_buf, k_fmt_play_record_2d, time[2]);
         dbg_print_at(g_dbg_text_buf, 288.0f, 40.0f, 7, 8.0f, 8.0f);
     }
 }
 
+/* Counts the play time in frames, seconds, minutes and hours */
 void game_count_play_time(void)
 {
     g_game_work.play_time[3]++;
@@ -755,6 +799,7 @@ void game_count_play_time(void)
     }
 }
 
+/* Clears both extra game mode flags */
 void game_clear_omake_mode_flags(void)
 {
     g_game_state.f172 = 0;

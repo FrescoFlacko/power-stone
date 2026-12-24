@@ -1,6 +1,7 @@
 /* @unit 0c049408-0c0496f0 -extra=a=400 */
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -16,89 +17,96 @@ extern float math_rand_float(void);
 extern void obj_part_change_model(ObjPart *, void *, int);
 #define ROW(p) ((Row *)&(p)->rot)
 
-void fx_init_perturbed_rows(ObjPart *p)
+/* Restarts one particle: picks its position from the row's table with a random offset, gives it a
+   random roll and resets its size, alpha and animation timer. */
+void fx_init_perturbed_rows(ObjPart *part)
 {
     Row *row;
     float *out;
-    float *t;
-    float s;
+    float *param;
+    float spread;
     int i;
 
-    p->active = 0;
-    row = ROW(p);
-    obj_part_change_model(p, &g_res_kyoutsuu, row->frame + 33);
-    t = &k_perturbed_row_defs[row->kind * 6];
-    out = &p->pos.x;
+    part->active = 0;
+    row = ROW(part);
+    obj_part_change_model(part, &g_res_kyoutsuu, row->frame + 33);
+    param = &k_perturbed_row_defs[row->kind * 6];
+    out = &part->pos.x;
     for (i = 0; i < 3; i++) {
-        *out = *t++;
-        s = *t++;
-        if (s) {
-            s /= 5.0f;
-            *out = *out + s * (float)(row->index % 5);
-            *out += (float)((unsigned int)(math_rand_float() * 255.0f) % (int)s);
+        *out = *param++;
+        spread = *param++;
+        if (spread) {
+            spread /= 5.0f;
+            *out = *out + spread * (float)(row->index % 5);
+            *out += (float)((unsigned int)(math_rand_float() * RAND_SPAN) % (int)spread);
         }
         out++;
     }
-    p->color.a = 1.0f;
-    p->scale.x = p->scale.y = p->scale.z = 2.0f;
-    p->rot.z = (unsigned int)(math_rand_float() * 255.0f) % 16U << 12;
-    p->active = 1;
+    part->color.a = 1.0f;
+    part->scale.x = part->scale.y = part->scale.z = 2.0f;
+    part->rot.z = (unsigned int)(math_rand_float() * RAND_SPAN) % 16U << 12;
+    part->active = 1;
     row->wait = 0;
     row->timer = 3;
 }
 
-void fx_tick_perturbed_rows(register GameObject *o)
+/* Runs ten rising particles in two groups of five. Each plays 16 models at three frames each,
+   grows slightly, fades over the last four models and then restarts, so the effect runs until
+   something else stops it. */
+void fx_tick_perturbed_rows(register GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     Row *row;
     int i;
-    ObjPart **pp;
+    ObjPart **part_slot;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         for (i = 0; i < 10; i++) {
-            p = o->part[i];
-            row = ROW(p);
-            row->kind = o->kind;
+            part = obj->part[i];
+            row = ROW(part);
+            row->kind = obj->kind;
             row->index = i;
             row->frame = i / 5 * 8;
-            fx_init_perturbed_rows(p);
+            fx_init_perturbed_rows(part);
         }
     case 1:
-        pp = o->part;
+        part_slot = obj->part;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
         }
         for (i = 0; i < 10; i++) {
-            p = *pp++;
-            row = ROW(p);
+            part = *part_slot++;
+            row = ROW(part);
             if (row->wait) {
-                p->active = 0;
+                part->active = 0;
                 if (--row->wait == 0) {
-                    p->active = 1;
+                    part->active = 1;
                 }
             } else {
-                p->scale.x += 0.00199999986f;
-                p->scale.y += 0.00199999986f;
-                p->scale.z += 0.00199999986f;
-                p->pos.y += 0.399999976f;
+                part->scale.x += 0.00199999986f;
+                part->scale.y += 0.00199999986f;
+                part->scale.z += 0.00199999986f;
+                part->pos.y += 0.399999976f;
                 if (--row->timer == 0) {
                     row->timer = 3;
                     if (++row->frame >= 16) {
                         row->frame = 0;
-                        fx_init_perturbed_rows(p);
+                        fx_init_perturbed_rows(part);
                     } else {
-                        obj_part_change_model(p, &g_res_kyoutsuu, row->frame + 33);
+                        obj_part_change_model(part, &g_res_kyoutsuu, row->frame + 33);
                     }
                 }
-                if (p->active && row->frame >= 12) {
-                    p->color.a = ((float)row->timer + (15.0f - (float)row->frame) * 3.0f) / 12.0f;
+                if (part->active && row->frame >= 12) {
+                    part->color.a =
+                        ((float)row->timer + (15.0f - (float)row->frame) * 3.0f) / 12.0f;
                 }
             }
         }
         break;
     case 2:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

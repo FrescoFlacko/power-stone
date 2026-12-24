@@ -1,5 +1,7 @@
 /* @unit 0c06231c-0c062a7e -macsave=1 -extra=a=400 */
+/* Assigns models to object parts and walks a model's vertices */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p0[2];
@@ -7,8 +9,8 @@ typedef struct {
     int f4;
     void **list; /* 0x08 */
     int fc;
-    Vec3 *f10; /* 0x10 */
-    Vec3 *f14; /* 0x14 */
+    Vec3 *pos; /* 0x10 */
+    Vec3 *rot; /* 0x14 */
 } Table;
 typedef struct {
     void *cur; /* 0x00 */
@@ -27,11 +29,11 @@ typedef struct {
 } Pair;
 typedef struct {
     char p00[0x28];
-    Vec3 *f28; /* 0x28 */
-    Vec3 *f2c; /* 0x2C */
-    Vec3 *f30; /* 0x30 */
-    int f34; /* 0x34 */
-    Pair *f38; /* 0x38 */
+    Vec3 *body_pos; /* 0x28 */
+    Vec3 *face_pos; /* 0x2C */
+    Vec3 *face_rot; /* 0x30 */
+    int nface; /* 0x34 */
+    Pair *face_parents; /* 0x38 */
 } Info;
 typedef struct {
     char p0[8];
@@ -53,106 +55,112 @@ extern Joint *pl_get_part_by_type(Fighter *p, int kind, int idx);
 void mdl_slot_set_model(Slot *s, Table *t, unsigned char i);
 int obj_part_set_model_only(ObjPart *p, Table *t, unsigned char i);
 
-int obj_part_change_model(ObjPart *p, Table *t, unsigned char i)
+/* Changes the model of an object part */
+int obj_part_change_model(ObjPart *part, Table *table, unsigned char i)
 {
-    mdl_slot_set_model((Slot *)&p->model, t, i);
-    if (!(*(Slot *)&p->model).cur) {
+    mdl_slot_set_model((Slot *)&part->model, table, i);
+    if (!(*(Slot *)&part->model).cur) {
         return 1;
     }
     return 0;
 }
 
-int obj_part_set_model(ObjPart *p, Table *t, unsigned char i)
+int obj_part_set_model(ObjPart *part, Table *table, unsigned char i)
 {
-    mdl_slot_set_model((Slot *)&p->model, t, i);
-    if (!(*(Slot *)&p->model).cur) {
+    mdl_slot_set_model((Slot *)&part->model, table, i);
+    if (!(*(Slot *)&part->model).cur) {
         return 1;
     }
-    p->pos = k_obj_part_set_model_pos;
-    p->scale = k_obj_part_set_model_scale;
-    p->vel = k_obj_part_set_model_pos;
-    (*(Vec3 *)&p->rot) = k_obj_part_zero_rot;
-    (*(Vec3 *)&p->rvel) = k_obj_part_zero_rot;
-    p->mtx_ptr = 0;
+    part->pos = k_obj_part_set_model_pos;
+    part->scale = k_obj_part_set_model_scale;
+    part->vel = k_obj_part_set_model_pos;
+    (*(Vec3 *)&part->rot) = k_obj_part_zero_rot;
+    (*(Vec3 *)&part->rvel) = k_obj_part_zero_rot;
+    part->mtx_ptr = 0;
     return 0;
 }
 
-int obj_part_set_model_with_pose(ObjPart *p, Table *t, unsigned char i)
+/* Sets the model of an object part and keeps its pose */
+int obj_part_set_model_with_pose(ObjPart *part, Table *table, unsigned char i)
 {
-    mdl_slot_set_model((Slot *)&p->model, t, i);
-    if (!(*(Slot *)&p->model).cur) {
+    mdl_slot_set_model((Slot *)&part->model, table, i);
+    if (!(*(Slot *)&part->model).cur) {
         return 1;
     }
-    if (t->f10) {
-        p->pos = t->f10[i];
+    if (table->pos) {
+        part->pos = table->pos[i];
     }
-    if (t->f14) {
-        (*(Vec3 *)&p->rot) = t->f14[i];
+    if (table->rot) {
+        (*(Vec3 *)&part->rot) = table->rot[i];
     }
-    p->scale = k_obj_part_set_model_scale;
-    p->vel = k_obj_part_set_model_pos;
-    (*(Vec3 *)&p->rvel) = k_obj_part_zero_rot;
-    p->mtx_ptr = 0;
+    part->scale = k_obj_part_set_model_scale;
+    part->vel = k_obj_part_set_model_pos;
+    (*(Vec3 *)&part->rvel) = k_obj_part_zero_rot;
+    part->mtx_ptr = 0;
     return 0;
 }
 
-int obj_part_set_model_only(ObjPart *p, Table *t, unsigned char i)
+/* Sets only the model pointer of an object part */
+int obj_part_set_model_only(ObjPart *part, Table *table, unsigned char i)
 {
-    mdl_slot_set_model((Slot *)&p->model, t, i);
+    mdl_slot_set_model((Slot *)&part->model, table, i);
     return 0;
 }
 
-int obj_part_set_model_reset_pose(ObjPart *p, Table *t, unsigned char i)
+/* Sets the model of an object part and resets its pose */
+int obj_part_set_model_reset_pose(ObjPart *part, Table *table, unsigned char i)
 {
-    if (obj_part_set_model_only(p, t, i)) {
+    if (obj_part_set_model_only(part, table, i)) {
         return 1;
     }
-    p->pos = k_obj_part_set_model_pos;
-    p->scale = k_obj_part_set_model_scale;
-    p->vel = k_obj_part_set_model_pos;
-    (*(Vec3 *)&p->rot) = k_obj_part_zero_rot;
-    (*(Vec3 *)&p->rvel) = k_obj_part_zero_rot;
-    p->mtx_ptr = 0;
+    part->pos = k_obj_part_set_model_pos;
+    part->scale = k_obj_part_set_model_scale;
+    part->vel = k_obj_part_set_model_pos;
+    (*(Vec3 *)&part->rot) = k_obj_part_zero_rot;
+    (*(Vec3 *)&part->rvel) = k_obj_part_zero_rot;
+    part->mtx_ptr = 0;
     return 0;
 }
 
-void mdl_slot_set_model(Slot *s, Table *t, unsigned char i)
+/* Sets the model of a model slot */
+void mdl_slot_set_model(Slot *slot, Table *table, unsigned char i)
 {
-    if (i < t->count)
-        s->cur = t->list[i];
+    if (i < table->count)
+        slot->cur = table->list[i];
     else
-        s->cur = 0;
+        slot->cur = 0;
 }
 
-void mdl_part_link_set(Link *l, void *t, int id)
+void mdl_part_link_set(Link *link, void *table, int model_id)
 {
-    l->table = t;
-    l->id = id;
+    link->table = table;
+    link->id = model_id;
 }
 
 #define PLTEX(p, a) \
     ((PlTex *)((char *)g_res_pl_textures + (short)((p)->slot * 240) + (signed char)((a)*24)))
 
-void pl_init_model_parts(Fighter *p, Info *c0, Info *c1)
+/* Initialises the model parts of a fighter */
+void pl_init_model_parts(Fighter *fighter, Info *info0, Info *info1)
 {
-    int a;
+    int form;
     int i;
     register Joint *j;
     Joint *par;
     Info *info;
 
-    p->nbody[0] = p->nbody[1] = 19;
-    p->nhand_r[0] = p->nhand_r[1] = 2;
-    p->nhand_l[0] = p->nhand_l[1] = 4;
-    p->nextra[0] = p->nextra[1] = 4;
+    fighter->nbody[0] = fighter->nbody[1] = 19;
+    fighter->nhand_r[0] = fighter->nhand_r[1] = 2;
+    fighter->nhand_l[0] = fighter->nhand_l[1] = 4;
+    fighter->nextra[0] = fighter->nextra[1] = 4;
 
-    info = c0;
-    for (a = 0; a < 2; a++) {
+    info = info0;
+    for (form = 0; form < 2; form++) {
         for (i = 0; i < 19; i++) {
             int k;
             int parent;
-            j = &p->body[a][i];
-            if (p->chara != 10) {
+            j = &fighter->body[form][i];
+            if (fighter->chara != CHARA_VALGAS_BOSS) {
                 parent = k_pl_joint_parents[i];
             } else {
                 parent = k_pl_power_joint_parents[i];
@@ -163,52 +171,52 @@ void pl_init_model_parts(Fighter *p, Info *c0, Info *c1)
             } else {
                 k = 0;
             }
-            j->f44 = j->parent_set = k;
-            j->f45 = j->parent_index = parent;
-            j->node = PLTEX(p, a)->e0[0].list[i];
-            j->rest_pos = j->pos = info->f28[i];
+            j->rest_parent_set = j->parent_set = k;
+            j->rest_parent_index = j->parent_index = parent;
+            j->node = PLTEX(fighter, form)->e0[0].list[i];
+            j->rest_pos = j->pos = info->body_pos[i];
             j->rest_scale = (*(Vec3 *)&j->rot) = k_pl_joint_zero_scale;
         }
-        p->nface[a] = info->f34;
-        for (i = 0; i < info->f34; i++) {
-            j = &p->face[a][i];
-            j->f44 = j->parent_set = info->f38[i].a;
-            j->f45 = j->parent_index = info->f38[i].b;
-            j->node = PLTEX(p, a)->e1[0].list[i];
-            j->rest_pos = j->pos = info->f2c[i];
-            j->rest_scale = (*(Vec3 *)&j->rot) = info->f30[i];
+        fighter->nface[form] = info->nface;
+        for (i = 0; i < info->nface; i++) {
+            j = &fighter->face[form][i];
+            j->rest_parent_set = j->parent_set = info->face_parents[i].a;
+            j->rest_parent_index = j->parent_index = info->face_parents[i].b;
+            j->node = PLTEX(fighter, form)->e1[0].list[i];
+            j->rest_pos = j->pos = info->face_pos[i];
+            j->rest_scale = (*(Vec3 *)&j->rot) = info->face_rot[i];
         }
         for (i = 0; i < 2; i++) {
-            j = &p->hand_r[a][i];
-            j->f44 = j->parent_set = 0;
-            j->f45 = j->parent_index = 4;
-            j->node = PLTEX(p, a)->e2[0].list[i];
+            j = &fighter->hand_r[form][i];
+            j->rest_parent_set = j->parent_set = 0;
+            j->rest_parent_index = j->parent_index = 4;
+            j->node = PLTEX(fighter, form)->e2[0].list[i];
             j->rest_pos = j->pos = k_pl_joint_zero_pos;
             j->rest_scale = (*(Vec3 *)&j->rot) = k_pl_joint_zero_scale;
         }
         for (i = 0; i < 4; i++) {
-            j = &p->hand_l[a][i];
-            j->f44 = j->parent_set = 0;
-            j->f45 = j->parent_index = 8;
-            j->node = PLTEX(p, a)->e3[0].list[i];
+            j = &fighter->hand_l[form][i];
+            j->rest_parent_set = j->parent_set = 0;
+            j->rest_parent_index = j->parent_index = 8;
+            j->node = PLTEX(fighter, form)->e3[0].list[i];
             j->rest_pos = j->pos = k_pl_joint_zero_pos;
             j->rest_scale = (*(Vec3 *)&j->rot) = k_pl_joint_zero_scale;
         }
         for (i = 0; i < 4; i++) {
-            j = &p->extra[a][i];
-            j->f44 = j->parent_set = 0;
-            j->f45 = j->parent_index = 12;
-            j->node = PLTEX(p, a)->e4[0].list[i];
+            j = &fighter->extra[form][i];
+            j->rest_parent_set = j->parent_set = 0;
+            j->rest_parent_index = j->parent_index = 12;
+            j->node = PLTEX(fighter, form)->e4[0].list[i];
             j->rest_pos = j->pos = k_pl_joint_zero_pos;
             j->rest_scale = (*(Vec3 *)&j->rot) = k_pl_joint_zero_scale;
         }
-        info = c1;
+        info = info1;
     }
 
-    for (a = 0; a < 2; a++) {
-        p->power_form = a;
-        j = p->face[a];
-        for (i = 0; i < p->nface[a]; i++, j++) {
+    for (form = 0; form < 2; form++) {
+        fighter->power_form = form;
+        j = fighter->face[form];
+        for (i = 0; i < fighter->nface[form]; i++, j++) {
             par = j;
             while (1) {
                 if (par->parent_set == -1) {
@@ -231,18 +239,18 @@ void pl_init_model_parts(Fighter *p, Info *c0, Info *c1)
                     j->sub = par->parent_index;
                     break;
                 }
-                par = pl_get_part_by_type(p, par->parent_set, par->parent_index);
+                par = pl_get_part_by_type(fighter, par->parent_set, par->parent_index);
             }
         }
     }
-    p->power_form = 0;
+    fighter->power_form = 0;
 }
 
-int mdl_vtx_iter_begin(int *src, int *dst)
+int mdl_vtx_iter_begin(int *source, int *dest)
 {
-    g_mdl_vtx_src_cursor = src;
+    g_mdl_vtx_src_cursor = source;
     g_mdl_vtx_src_cursor += 6;
-    g_mdl_vtx_dst_cursor = dst;
+    g_mdl_vtx_dst_cursor = dest;
     g_mdl_vtx_dst_cursor += 6;
     g_mdl_vtx_src_save = g_mdl_vtx_src_cursor;
     g_mdl_vtx_dst_save = g_mdl_vtx_dst_cursor;

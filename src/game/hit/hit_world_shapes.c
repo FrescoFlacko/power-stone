@@ -1,5 +1,9 @@
 /* @unit 0c0203d0-0c025958 @fill 00 -extra=a=400 -macsave=1 */
+/* Collision shapes and attacks. Each frame hit_world_step pushes the objects out of the stage and of each other,
+   and hit_attack_step finds the attack spheres that touch a body. The shapes of an object come from the hit tables
+   of its model file; after them follow the tests for every pair of shapes and the debug drawing of all shapes. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x, y, z;
@@ -97,7 +101,7 @@ typedef struct Obj Obj;
 struct Obj {
     unsigned char active, visible;
     signed char cls; /* 0x002 */
-    signed char id; /* 0x003 */
+    signed char slot; /* 0x003 */
     char p04[0x14 - 0x04];
     Obj *prev; /* 0x014 */
     Obj *next; /* 0x018 */
@@ -110,12 +114,12 @@ struct Obj {
     char pac[0xFC - 0xAC];
     Obj *hit_by; /* 0x0FC */
     char p100;
-    signed char f101, f102; /* 0x101 */
+    signed char hit_a, hit_b; /* 0x101 */
     char p103[2];
-    signed char f105, f106; /* 0x105 */
-    signed char f107; /* 0x107 */
+    signed char hit_on0, hit_on1; /* 0x105 */
+    signed char hit_on2; /* 0x107 */
     char p108[2];
-    signed char f10a; /* 0x10A */
+    signed char hit_effect_on; /* 0x10A */
     char p10b;
     Vec3View hit_pos; /* 0x10C */
     char p118[0x11C - 0x118];
@@ -125,30 +129,30 @@ struct Obj {
     HitSph sph[4]; /* 0x148 */
     HitSph body[8]; /* 0x188 */
     char p208[0x248 - 0x208];
-    signed char f248; /* 0x248 */
+    signed char shape; /* 0x248 */
     char p249[3];
-    float f24c[6]; /* 0x24C */
-    short f264[6]; /* 0x264 */
+    float volume[6]; /* 0x24C */
+    short local_volume[6]; /* 0x264 */
     Vec3View delta; /* 0x270 */
-    signed char f27c; /* 0x27C */
+    signed char surface_type; /* 0x27C */
     char p27d[3];
-    int f280[5]; /* 0x280 */
-    int f294[5]; /* 0x294 */
-    signed char f2a8; /* 0x2A8 */
-    signed char f2a9[5]; /* 0x2A9 */
-    signed char f2ae[5]; /* 0x2AE */
-    signed char f2b3[5]; /* 0x2B3 */
-    signed char f2b8[5]; /* 0x2B8 */
+    int contact_vol[5]; /* 0x280 */
+    int contacts[5]; /* 0x294 */
+    signed char ncontacts; /* 0x2A8 */
+    signed char contact_shape[5]; /* 0x2A9 */
+    signed char wall_type[5]; /* 0x2AE */
+    signed char wall_part_type[5]; /* 0x2B3 */
+    signed char wall_shape[5]; /* 0x2B8 */
     char p2bd[3];
-    int f2c0[5]; /* 0x2C0 */
-    float ground; /* 0x2D4 */
-    signed char f2d8; /* 0x2D8 */
-    char f2d9; /* 0x2D9 */
-    char f2da; /* 0x2DA */
+    int wall_vol[5]; /* 0x2C0 */
+    float ground_height; /* 0x2D4 */
+    signed char nwalls; /* 0x2D8 */
+    char special_flag; /* 0x2D9 */
+    char slide_off; /* 0x2DA */
     char p2db[0x300 - 0x2DB];
     Mat mats[8][20]; /* 0x300 */
     char p7100[0x71F1 - 0x7100];
-    signed char form; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char p71f2[0x72D0 - 0x71F2];
 };
 #define SQ(x) ((x) * (x))
@@ -159,58 +163,64 @@ struct Obj {
 #define MIN(x, y) (((x) < (y)) ? (x) : (y))
 #define MAX(x, y) (((x) > (y)) ? (x) : (y))
 #define ABSDIFF(a, b) (0.0f > (a) - (b) ? (b) - (a) : (a) - (b))
-#define PUSH_X                                                        \
-    if (a->f2d9) {                                                    \
-        b->pos.x += (p->pos.x > q->pos.x ? -d.x : d.x);               \
-    } else if (b->f2d9) {                                             \
-        a->pos.x += (p->pos.x < q->pos.x ? -d.x : d.x);               \
-    } else {                                                          \
-        a->pos.x += (p->pos.x < q->pos.x ? -d.x / 2.0f : d.x / 2.0f); \
-        b->pos.x += (p->pos.x > q->pos.x ? -d.x / 2.0f : d.x / 2.0f); \
+#define PUSH_X(shape_a, shape_b)                                                          \
+    if (obj_a->special_flag) {                                                            \
+        obj_b->pos.x += ((shape_a)->pos.x > (shape_b)->pos.x ? -overlap.x : overlap.x);   \
+    } else if (obj_b->special_flag) {                                                     \
+        obj_a->pos.x += ((shape_a)->pos.x < (shape_b)->pos.x ? -overlap.x : overlap.x);   \
+    } else {                                                                              \
+        obj_a->pos.x +=                                                                   \
+            ((shape_a)->pos.x < (shape_b)->pos.x ? -overlap.x / 2.0f : overlap.x / 2.0f); \
+        obj_b->pos.x +=                                                                   \
+            ((shape_a)->pos.x > (shape_b)->pos.x ? -overlap.x / 2.0f : overlap.x / 2.0f); \
     }
-#define PUSH_Z                                                        \
-    if (a->f2d9) {                                                    \
-        b->pos.z += (p->pos.z > q->pos.z ? -d.z : d.z);               \
-    } else if (b->f2d9) {                                             \
-        a->pos.z += (p->pos.z < q->pos.z ? -d.z : d.z);               \
-    } else {                                                          \
-        a->pos.z += (p->pos.z < q->pos.z ? -d.z / 2.0f : d.z / 2.0f); \
-        b->pos.z += (p->pos.z > q->pos.z ? -d.z / 2.0f : d.z / 2.0f); \
+#define PUSH_Z(shape_a, shape_b)                                                          \
+    if (obj_a->special_flag) {                                                            \
+        obj_b->pos.z += ((shape_a)->pos.z > (shape_b)->pos.z ? -overlap.z : overlap.z);   \
+    } else if (obj_b->special_flag) {                                                     \
+        obj_a->pos.z += ((shape_a)->pos.z < (shape_b)->pos.z ? -overlap.z : overlap.z);   \
+    } else {                                                                              \
+        obj_a->pos.z +=                                                                   \
+            ((shape_a)->pos.z < (shape_b)->pos.z ? -overlap.z / 2.0f : overlap.z / 2.0f); \
+        obj_b->pos.z +=                                                                   \
+            ((shape_a)->pos.z > (shape_b)->pos.z ? -overlap.z / 2.0f : overlap.z / 2.0f); \
     }
-#define PUSH_DIR(v)                        \
-    if (a->f2d9) {                         \
-        b->pos.x += -(dir.x * (v));        \
-        b->pos.z += -(dir.z * (v));        \
-    } else if (b->f2d9) {                  \
-        a->pos.x += dir.x * (v);           \
-        a->pos.z += dir.z * (v);           \
-    } else {                               \
-        a->pos.x += dir.x * (v) / 2.0f;    \
-        a->pos.z += dir.z * (v) / 2.0f;    \
-        b->pos.x += -(dir.x * (v)) / 2.0f; \
-        b->pos.z += -(dir.z * (v)) / 2.0f; \
+#define PUSH_DIR(v)                            \
+    if (obj_a->special_flag) {                 \
+        obj_b->pos.x += -(dir.x * (v));        \
+        obj_b->pos.z += -(dir.z * (v));        \
+    } else if (obj_b->special_flag) {          \
+        obj_a->pos.x += dir.x * (v);           \
+        obj_a->pos.z += dir.z * (v);           \
+    } else {                                   \
+        obj_a->pos.x += dir.x * (v) / 2.0f;    \
+        obj_a->pos.z += dir.z * (v) / 2.0f;    \
+        obj_b->pos.x += -(dir.x * (v)) / 2.0f; \
+        obj_b->pos.z += -(dir.z * (v)) / 2.0f; \
     }
-#define PUSH_BOX_DIR_X                                                \
-    if (a->f2d9) {                                                    \
-        b->pos.x += dir.x * d.x;                                      \
-        b->pos.z += dir.z * d.x;                                      \
-    } else if (b->f2d9) {                                             \
-        a->pos.x += (p->pos.x < q->pos.x ? -d.x : d.x);               \
-    } else {                                                          \
-        a->pos.x += (p->pos.x < q->pos.x ? -d.x / 2.0f : d.x / 2.0f); \
-        b->pos.x += dir.x * d.x / 2.0f;                               \
-        b->pos.z += dir.z * d.x / 2.0f;                               \
+#define PUSH_BOX_DIR_X(shape_a, shape_b)                                                  \
+    if (obj_a->special_flag) {                                                            \
+        obj_b->pos.x += dir.x * overlap.x;                                                \
+        obj_b->pos.z += dir.z * overlap.x;                                                \
+    } else if (obj_b->special_flag) {                                                     \
+        obj_a->pos.x += ((shape_a)->pos.x < (shape_b)->pos.x ? -overlap.x : overlap.x);   \
+    } else {                                                                              \
+        obj_a->pos.x +=                                                                   \
+            ((shape_a)->pos.x < (shape_b)->pos.x ? -overlap.x / 2.0f : overlap.x / 2.0f); \
+        obj_b->pos.x += dir.x * overlap.x / 2.0f;                                         \
+        obj_b->pos.z += dir.z * overlap.x / 2.0f;                                         \
     }
-#define PUSH_BOX_DIR_Z                                                \
-    if (a->f2d9) {                                                    \
-        b->pos.x += dir.x * d.z;                                      \
-        b->pos.z += dir.z * d.z;                                      \
-    } else if (b->f2d9) {                                             \
-        a->pos.z += (p->pos.z < q->pos.z ? -d.z : d.z);               \
-    } else {                                                          \
-        a->pos.z += (p->pos.z < q->pos.z ? -d.z / 2.0f : d.z / 2.0f); \
-        b->pos.x += dir.x * d.z / 2.0f;                               \
-        b->pos.z += dir.z * d.z / 2.0f;                               \
+#define PUSH_BOX_DIR_Z(shape_a, shape_b)                                                  \
+    if (obj_a->special_flag) {                                                            \
+        obj_b->pos.x += dir.x * overlap.z;                                                \
+        obj_b->pos.z += dir.z * overlap.z;                                                \
+    } else if (obj_b->special_flag) {                                                     \
+        obj_a->pos.z += ((shape_a)->pos.z < (shape_b)->pos.z ? -overlap.z : overlap.z);   \
+    } else {                                                                              \
+        obj_a->pos.z +=                                                                   \
+            ((shape_a)->pos.z < (shape_b)->pos.z ? -overlap.z / 2.0f : overlap.z / 2.0f); \
+        obj_b->pos.x += dir.x * overlap.z / 2.0f;                                         \
+        obj_b->pos.z += dir.z * overlap.z / 2.0f;                                         \
     }
 #undef ABS
 #define ABS(x) ((x) < 0.0f ? -(x) : (x))
@@ -306,7 +316,8 @@ extern Cyl *k_stage_cylinder_volumes[];
 extern Sphere *k_stage_sphere_volumes[];
 extern short k_debug_point_marker_sprite;
 extern char g_res_cockpit[];
-extern char k_debug_box_model[], k_debug_cylinder_model[], k_debug_sphere_model[], k_debug_shape_tex_ids[];
+extern char k_debug_box_model[], k_debug_cylinder_model[], k_debug_sphere_model[],
+    k_debug_shape_tex_ids[];
 extern void ui_sprite_queue_add(Sprite *, void *, int, int, int, int);
 extern void nl_model_bind_textures(void *, void *);
 extern void nlUnitMatrix(void);
@@ -322,11 +333,14 @@ void hit_debug_draw_object_list(Obj *o);
 void hit_list_load_body_volumes(Obj *o);
 extern StageRef *k_stage_cylinder_refs[], *k_stage_box_refs[], *k_stage_sphere_refs[];
 
+/* Jump thunk to `hit_load_object_table` */
 void thunk_hit_load_object_table(void)
 {
     hit_load_object_table();
 }
 
+/* Body collisions of one frame: collect the volumes, push out of the stage, push the objects apart, note the
+   overlaps, then work out how far each object moved. */
 void hit_world_step(void)
 {
     hit_world_reset();
@@ -336,286 +350,315 @@ void hit_world_step(void)
     hit_world_calc_displacement();
 }
 
+/* Builds the hit spheres of all fighters and objects, tests attacks and applies the hits */
 void hit_attack_step(void)
 {
     hit_build_all_spheres();
     hit_list_check_attacks(&g_players[0]);
-    hit_list_check_attacks(g_obj_class_head[1]);
-    hit_list_check_attacks(g_obj_class_head[2]);
+    hit_list_check_attacks(g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_list_check_attacks(g_obj_class_head[OBJ_CLASS_STAGE]);
     hit_list_apply_hits(&g_players[0]);
-    hit_list_apply_hits(g_obj_class_head[1]);
-    hit_list_apply_hits(g_obj_class_head[2]);
+    hit_list_apply_hits(g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_list_apply_hits(g_obj_class_head[OBJ_CLASS_STAGE]);
 }
 
-void vec3f_to_vec3s(float *s, short *d)
+/* Packs a vector into 16-bit integers. */
+void vec3f_to_vec3s(float *src, short *dst)
 {
-    d[0] = (short)s[0];
-    d[1] = (short)s[1];
-    d[2] = (short)s[2];
+    dst[0] = (short)src[0];
+    dst[1] = (short)src[1];
+    dst[2] = (short)src[2];
 }
 
-void vec3s_to_vec3f(short *s, float *d)
+/* Unpacks a 16-bit vector. */
+void vec3s_to_vec3f(short *src, float *dst)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
 }
 
-void hit_store_obj_translation(Obj *o)
+/* Writes the object position into its matrix */
+void hit_store_obj_translation(Obj *obj)
 {
-    nlPushMatrix(o->mtx);
-    nlSetTranslate(&o->pos);
-    nlStoreMatrix(o->mtx);
+    nlPushMatrix(obj->mtx);
+    nlSetTranslate(&obj->pos);
+    nlStoreMatrix(obj->mtx);
     nlPopMatrix(1);
 }
 
-void hit_transform_point_s16(Obj *o, short *v, signed char idx)
+/* Transforms a 16-bit point by the matrix of an object or model part */
+void hit_transform_point_s16(Obj *obj, short *vec, signed char idx)
 {
-    Vec3View b;
-    Vec3View a;
+    Vec3View origin;
+    Vec3View pos;
 
-    vec3s_to_vec3f(v, (float *)&a);
-    if (o->cls == 0 && idx != -1) {
-        math_mat_get_translate(&o->mats[o->form][idx], &b);
-        math_mat_transform_vector(&a, &o->mats[o->form][idx]);
+    vec3s_to_vec3f(vec, (float *)&pos);
+    if (obj->cls == OBJ_CLASS_FIGHTER && idx != -1) {
+        math_mat_get_translate(&obj->mats[obj->power_form][idx], &origin);
+        math_mat_transform_vector(&pos, &obj->mats[obj->power_form][idx]);
     } else {
-        math_mat_get_translate(o->mtx, &b);
-        math_mat_transform_vector(&a, o->mtx);
+        math_mat_get_translate(obj->mtx, &origin);
+        math_mat_transform_vector(&pos, obj->mtx);
     }
-    a.x += b.x;
-    a.y += b.y;
-    a.z += b.z;
-    vec3f_to_vec3s((float *)&a, v);
+    pos.x += origin.x;
+    pos.y += origin.y;
+    pos.z += origin.z;
+    vec3f_to_vec3s((float *)&pos, vec);
 }
 
-void hit_rotate_vector_s16(Obj *o, short *v, signed char idx)
+/* Rotates a 16-bit vector by the matrix of an object or model part */
+void hit_rotate_vector_s16(Obj *obj, short *vec, signed char idx)
 {
-    Vec3View a;
+    Vec3View pos;
 
-    vec3s_to_vec3f(v, (float *)&a);
-    if (o->cls == 0 && idx != -1) {
-        math_mat_transform_vector(&a, &o->mats[o->form][idx]);
+    vec3s_to_vec3f(vec, (float *)&pos);
+    if (obj->cls == OBJ_CLASS_FIGHTER && idx != -1) {
+        math_mat_transform_vector(&pos, &obj->mats[obj->power_form][idx]);
     } else {
-        math_mat_transform_vector(&a, o->mtx);
+        math_mat_transform_vector(&pos, obj->mtx);
     }
-    vec3f_to_vec3s((float *)&a, v);
+    vec3f_to_vec3s((float *)&pos, vec);
 }
 
-Vec3View vec3s_midpoint_to_vec3f(short *a, short *b)
+/* Middle between two 16-bit points. */
+Vec3View vec3s_midpoint_to_vec3f(short *pos_a, short *pos_b)
 {
     Vec3View mid;
 
-    mid.x = (a[0] + b[0]) / 2;
-    mid.y = (a[1] + b[1]) / 2;
-    mid.z = (a[2] + b[2]) / 2;
+    mid.x = (pos_a[0] + pos_b[0]) / 2;
+    mid.y = (pos_a[1] + pos_b[1]) / 2;
+    mid.z = (pos_a[2] + pos_b[2]) / 2;
     return mid;
 }
 
-void vec3f_midpoint(Vec3View *a, Vec3View *b, Vec3View *out)
+/* Middle between two points. */
+void vec3f_midpoint(Vec3View *pos_a, Vec3View *pos_b, Vec3View *out)
 {
-    out->x = (a->x + b->x) / 2.0f;
-    out->y = (a->y + b->y) / 2.0f;
-    out->z = (a->z + b->z) / 2.0f;
+    out->x = (pos_a->x + pos_b->x) / 2.0f;
+    out->y = (pos_a->y + pos_b->y) / 2.0f;
+    out->z = (pos_a->z + pos_b->z) / 2.0f;
 }
 
-void hit_list_build_spheres(Obj *o)
+/* Builds the world attack and body spheres of every object in a list */
+void hit_list_build_spheres(Obj *obj)
 {
-    HitSph tmp;
-    HitEntry *e;
+    HitSph local;
+    HitEntry *part;
     int i;
 
-    for (; o != 0; o = o->next) {
-        hit_find_part_entry(o, 1, o->f102, 0);
-        for (i = 0; i < k_hit_part_counts_by_class[o->cls][0]; i++) {
-            e = hit_find_part_entry(o, 0, o->f101, i);
-            hit_get_attack_sphere_entry(o, e->idx, &tmp);
-            hit_offset_point_by_owner(o, &tmp, ((HitRef *)e)->part);
-            hit_scale_sphere_by_owner(o, &tmp, ((HitRef *)e)->part);
-            o->sph[i] = tmp;
+    for (; obj != 0; obj = obj->next) {
+        hit_find_part_entry(obj, 1, obj->hit_b, 0);
+        for (i = 0; i < k_hit_part_counts_by_class[obj->cls][0]; i++) {
+            part = hit_find_part_entry(obj, 0, obj->hit_a, i);
+            hit_get_attack_sphere_entry(obj, part->idx, &local);
+            hit_offset_point_by_owner(obj, &local, ((HitRef *)part)->part);
+            hit_scale_sphere_by_owner(obj, &local, ((HitRef *)part)->part);
+            obj->sph[i] = local;
         }
-        for (i = 1; i < k_hit_part_counts_by_class[o->cls][1]; i++) {
-            e = hit_find_part_entry(o, 1, o->f102, i);
-            hit_get_attack_sphere_entry(o, e->idx, &tmp);
-            hit_offset_point_by_owner(o, &tmp, ((HitRef *)e)->part);
-            hit_scale_sphere_by_owner(o, &tmp, ((HitRef *)e)->part);
-            o->body[i] = tmp;
+        for (i = 1; i < k_hit_part_counts_by_class[obj->cls][1]; i++) {
+            part = hit_find_part_entry(obj, 1, obj->hit_b, i);
+            hit_get_attack_sphere_entry(obj, part->idx, &local);
+            hit_offset_point_by_owner(obj, &local, ((HitRef *)part)->part);
+            hit_scale_sphere_by_owner(obj, &local, ((HitRef *)part)->part);
+            obj->body[i] = local;
         }
     }
 }
 
+/* Builds the hit spheres of the fighters and of object classes 1 and 2 */
 void hit_build_all_spheres(void)
 {
     hit_list_build_spheres(g_players);
-    hit_list_build_spheres(g_obj_class_head[1]);
-    hit_list_build_spheres(g_obj_class_head[2]);
+    hit_list_build_spheres(g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_list_build_spheres(g_obj_class_head[OBJ_CLASS_STAGE]);
 }
 
-int hit_is_new_target(Obj *a, Obj *b)
+/* Tests that a target is not yet in the attacker's hit list */
+int hit_is_new_target(Obj *obj_a, Obj *obj_b)
 {
     int i;
 
-    for (i = 0; i < a->nhits; i++) {
-        if (a->hits[i] == b) {
+    for (i = 0; i < obj_a->nhits; i++) {
+        if (obj_a->hits[i] == obj_b) {
             return 0;
         }
     }
     return 1;
 }
 
-void hit_check_attacker_vs_list(Obj *a, Obj *b)
+/* Tests one attacker against a list and records new hits */
+void hit_check_attacker_vs_list(Obj *obj_a, Obj *obj_b)
 {
-    for (; b != 0; b = b->next) {
-        if (a != b && !b->hit_by && !b->f106 &&
-            (a->id == 2 || b->id == 2 || a->id == 3 || b->id == 3 || a->id != b->id) &&
-            hit_is_new_target(a, b) && hit_any_part_pair_overlap(a, b)) {
-            if (a->nhits < 10) {
-                b->hit_by = a;
-                a->hits[a->nhits++] = b;
+    for (; obj_b != 0; obj_b = obj_b->next) {
+        if (obj_a != obj_b && !obj_b->hit_by && !obj_b->hit_on1 &&
+            (obj_a->slot == SLOT_NONE || obj_b->slot == SLOT_NONE || obj_a->slot == 3 ||
+             obj_b->slot == 3 || obj_a->slot != obj_b->slot) &&
+            hit_is_new_target(obj_a, obj_b) && hit_any_part_pair_overlap(obj_a, obj_b)) {
+            if (obj_a->nhits < 10) {
+                obj_b->hit_by = obj_a;
+                obj_a->hits[obj_a->nhits++] = obj_b;
             }
         }
     }
 }
 
-void hit_list_check_attacks(Obj *o)
+/* Tests every attacking object of a list against all targets */
+void hit_list_check_attacks(Obj *obj)
 {
-    for (; o != 0; o = o->next) {
-        if (o->f101 && !o->f105) {
-            hit_check_attacker_vs_list(o, &g_players[0]);
-            hit_check_attacker_vs_list(o, g_obj_class_head[1]);
-            hit_check_attacker_vs_list(o, g_obj_class_head[2]);
+    for (; obj != 0; obj = obj->next) {
+        if (obj->hit_a && !obj->hit_on0) {
+            hit_check_attacker_vs_list(obj, &g_players[0]);
+            hit_check_attacker_vs_list(obj, g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+            hit_check_attacker_vs_list(obj, g_obj_class_head[OBJ_CLASS_STAGE]);
         }
     }
 }
 
-void hit_apply_pair(Obj *a, Obj *b)
+/* Applies a hit according to the class of the target */
+void hit_apply_pair(Obj *obj_a, Obj *obj_b)
 {
-    switch (b->cls) {
-    case 0:
-        switch (a->cls) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            hit_apply_to_player(a, b);
+    switch (obj_b->cls) {
+    case OBJ_CLASS_FIGHTER:
+        switch (obj_a->cls) {
+        case OBJ_CLASS_FIGHTER:
+        case OBJ_CLASS_FIGHTER_FX:
+        case OBJ_CLASS_STAGE:
+        case OBJ_CLASS_SHOT:
+        case OBJ_CLASS_GIMMICK:
+            hit_apply_to_player(obj_a, obj_b);
             break;
         }
         break;
-    case 1:
-        switch (a->cls) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            hit_apply_hitstop_only(a, b);
+    case OBJ_CLASS_FIGHTER_FX:
+        switch (obj_a->cls) {
+        case OBJ_CLASS_FIGHTER:
+        case OBJ_CLASS_FIGHTER_FX:
+        case OBJ_CLASS_STAGE:
+        case OBJ_CLASS_SHOT:
+        case OBJ_CLASS_GIMMICK:
+            hit_apply_hitstop_only(obj_a, obj_b);
             break;
         }
         break;
-    case 2:
-    case 3:
-    case 4:
-        switch (a->cls) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            hit_apply_hitstop_only(a, b);
-            hit_apply_to_object(a, b);
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
+        switch (obj_a->cls) {
+        case OBJ_CLASS_FIGHTER:
+        case OBJ_CLASS_FIGHTER_FX:
+        case OBJ_CLASS_STAGE:
+        case OBJ_CLASS_SHOT:
+        case OBJ_CLASS_GIMMICK:
+            hit_apply_hitstop_only(obj_a, obj_b);
+            hit_apply_to_object(obj_a, obj_b);
             break;
         }
         break;
     }
 }
 
-void hit_list_apply_hits(Obj *o)
+/* Applies the recorded hits of every object in a list */
+void hit_list_apply_hits(Obj *obj)
 {
-    for (; o != 0; o = o->next) {
-        if (o->hit_by) {
-            hit_apply_pair(o->hit_by, o);
+    for (; obj != 0; obj = obj->next) {
+        if (obj->hit_by) {
+            hit_apply_pair(obj->hit_by, obj);
         }
     }
 }
 
-int hit_is_within_range_of_owner(float r, Obj *o)
+/* Tests whether the body cylinders of an object and its owner are closer than a distance */
+int hit_is_within_range_of_owner(float range, Obj *obj)
 {
-    HitCyl a;
-    HitCyl b;
-    HitEntry *e;
-    HitEntry *f;
-    Obj *p = o;
-    Obj *q = o->owner;
-    float d;
+    HitCyl own_cyl;
+    HitCyl opp_cyl;
+    HitEntry *own_entry;
+    HitEntry *opp_entry;
+    Obj *own = obj;
+    Obj *opp = obj->owner;
+    float margin;
 
-    e = hit_find_part_entry(p, 1, p->f102, 0);
-    f = hit_find_part_entry(q, 1, q->f102, 0);
-    hit_load_part_cylinder_world(p, &a, e);
-    hit_load_part_cylinder_world(q, &b, f);
-    d = r + b.r - DIST(a, b);
-    if (d > 0.0f) {
+    own_entry = hit_find_part_entry(own, 1, own->hit_b, 0);
+    opp_entry = hit_find_part_entry(opp, 1, opp->hit_b, 0);
+    hit_load_part_cylinder_world(own, &own_cyl, own_entry);
+    hit_load_part_cylinder_world(opp, &opp_cyl, opp_entry);
+    margin = range + opp_cyl.r - DIST(own_cyl, opp_cyl);
+    if (margin > 0.0f) {
         return 1;
     }
     return 0;
 }
 
-float pl_opponent_dist_to_body_sphere(float r, Obj *o)
+/* How far the distance to the opponent is from `range`, measured from the centre of the own body to the surface of
+   the other one. */
+float pl_opponent_dist_to_body_sphere(float range, Obj *obj)
 {
-    HitCyl a;
-    HitCyl b;
-    HitEntry *e;
-    HitEntry *f;
-    Obj *p = o;
-    Obj *q = o->owner;
-    float d;
+    HitCyl own_cyl;
+    HitCyl opp_cyl;
+    HitEntry *own_entry;
+    HitEntry *opp_entry;
+    Obj *own = obj;
+    Obj *opp = obj->owner;
+    float dist;
 
-    e = hit_find_part_entry(p, 1, p->f102, 0);
-    f = hit_find_part_entry(q, 1, q->f102, 0);
-    hit_load_part_cylinder_world(p, &a, e);
-    hit_load_part_cylinder_world(q, &b, f);
-    d = ABS(r + b.r - DIST(a, b));
-    return d;
+    own_entry = hit_find_part_entry(own, 1, own->hit_b, 0);
+    opp_entry = hit_find_part_entry(opp, 1, opp->hit_b, 0);
+    hit_load_part_cylinder_world(own, &own_cyl, own_entry);
+    hit_load_part_cylinder_world(opp, &opp_cyl, opp_entry);
+    dist = ABS(range + opp_cyl.r - DIST(own_cyl, opp_cyl));
+    return dist;
 }
 
-void hit_list_save_positions(Obj *o)
+/* Starts a frame for a list: clears all contacts and keeps the position for hit_list_calc_displacement. */
+void hit_list_save_positions(Obj *obj)
 {
-    for (; o != 0; o = o->next) {
-        o->hit_by = 0;
-        o->f10a = 0;
-        o->ground = -500.0f;
-        o->delta.x = o->pos.x;
-        o->delta.y = o->pos.y;
-        o->delta.z = o->pos.z;
-        o->f2a8 = 0;
-        o->f2a9[0] = o->f2a9[1] = o->f2a9[2] = o->f2a9[3] = o->f2a9[4] = 0;
-        o->f280[0] = o->f280[1] = o->f280[2] = o->f280[3] = o->f280[4] = 0;
-        o->f294[0] = o->f294[1] = o->f294[2] = o->f294[3] = o->f294[4] = 0;
-        o->f2d8 = 0;
-        o->f2ae[0] = o->f2ae[1] = o->f2ae[2] = o->f2ae[3] = o->f2ae[4] = 0;
-        o->f2b8[0] = o->f2b8[1] = o->f2b8[2] = o->f2b8[3] = o->f2b8[4] = 0;
-        o->f2c0[0] = o->f2c0[1] = o->f2c0[2] = o->f2c0[3] = o->f2c0[4] = 0;
+    for (; obj != 0; obj = obj->next) {
+        obj->hit_by = 0;
+        obj->hit_effect_on = 0;
+        obj->ground_height = -500.0f;
+        obj->delta.x = obj->pos.x;
+        obj->delta.y = obj->pos.y;
+        obj->delta.z = obj->pos.z;
+        obj->ncontacts = 0;
+        obj->contact_shape[0] = obj->contact_shape[1] = obj->contact_shape[2] =
+            obj->contact_shape[3] = obj->contact_shape[4] = 0;
+        obj->contact_vol[0] = obj->contact_vol[1] = obj->contact_vol[2] = obj->contact_vol[3] =
+            obj->contact_vol[4] = 0;
+        obj->contacts[0] = obj->contacts[1] = obj->contacts[2] = obj->contacts[3] =
+            obj->contacts[4] = 0;
+        obj->nwalls = 0;
+        obj->wall_type[0] = obj->wall_type[1] = obj->wall_type[2] = obj->wall_type[3] =
+            obj->wall_type[4] = 0;
+        obj->wall_shape[0] = obj->wall_shape[1] = obj->wall_shape[2] = obj->wall_shape[3] =
+            obj->wall_shape[4] = 0;
+        obj->wall_vol[0] = obj->wall_vol[1] = obj->wall_vol[2] = obj->wall_vol[3] =
+            obj->wall_vol[4] = 0;
     }
 }
 
-void hit_list_calc_displacement(Obj *o)
+/* Turns the kept position into the way moved in this frame. */
+void hit_list_calc_displacement(Obj *obj)
 {
-    for (; o != 0; o = o->next) {
-        o->delta.x = o->pos.x - o->delta.x;
-        o->delta.y = o->pos.y - o->delta.y;
-        o->delta.z = o->pos.z - o->delta.z;
+    for (; obj != 0; obj = obj->next) {
+        obj->delta.x = obj->pos.x - obj->delta.x;
+        obj->delta.y = obj->pos.y - obj->delta.y;
+        obj->delta.z = obj->pos.z - obj->delta.z;
     }
 }
 
-void conv_s16x6_to_f32(float *d, short *s)
+/* Unpacks a box: centre and half sizes. */
+void conv_s16x6_to_f32(float *dst, short *src)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-    d[4] = s[4];
-    d[5] = s[5];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
 }
 
+/* Converts 24 shorts (an eight-corner box) to floats */
 void conv_s16x24_to_f32(BoxF *out, BoxS *in)
 {
     out->f00 = in->f00;
@@ -644,206 +687,225 @@ void conv_s16x24_to_f32(BoxF *out, BoxS *in)
     out->f5c = in->f2e;
 }
 
-void conv_s16x5_to_f32(float *d, short *s)
+/* Unpacks a cylinder: centre, radius and half height. */
+void conv_s16x5_to_f32(float *dst, short *src)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[4] = s[4];
-    d[3] = s[3];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[4] = src[4];
+    dst[3] = src[3];
 }
 
-void conv_s16x4_to_f32(float *d, short *s)
+/* Unpacks a sphere: centre and radius. */
+void conv_s16x4_to_f32(float *dst, short *src)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
 }
 
-void conv_s16x4_to_f32_b(float *d, short *s)
+/* The same once more, for the attack spheres. */
+void conv_s16x4_to_f32_b(float *dst, short *src)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
 }
 
-void conv_s16x7_to_f32(float *d, short *s)
+/* Unpacks a capsule: two points and the radius. */
+void conv_s16x7_to_f32(float *dst, short *src)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-    d[4] = s[4];
-    d[5] = s[5];
-    d[6] = s[6];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
 }
 
-void hit_load_box_world_dup(Obj *obj, HitBox *dst, HitBox *src)
+/* Second copy of hit_load_box_world. */
+void hit_load_box_world_dup(Obj *obj, HitBox *world, HitBox *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->sx = src->sx * obj->scale.x;
-    dst->sy = src->sy * obj->scale.y;
-    dst->sz = src->sz * obj->scale.z;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->sx = local->sx * obj->scale.x;
+    world->sy = local->sy * obj->scale.y;
+    world->sz = local->sz * obj->scale.z;
 }
 
-void hit_load_cylinder_world_dup(Obj *obj, HitCyl *dst, HitCyl *src)
+/* Second copy of hit_load_cylinder_world. */
+void hit_load_cylinder_world_dup(Obj *obj, HitCyl *world, HitCyl *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->r = src->r * obj->scale.x;
-    dst->h = src->h * obj->scale.y;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->r = local->r * obj->scale.x;
+    world->h = local->h * obj->scale.y;
 }
 
-void hit_load_sphere_world_dup(Obj *obj, HitSph *dst, HitSph *src)
+/* Second copy of hit_load_sphere_world. */
+void hit_load_sphere_world_dup(Obj *obj, HitSph *world, HitSph *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->r = src->r * obj->scale.x;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->r = local->r * obj->scale.x;
 }
 
-void hit_load_box_world(Obj *obj, HitBox *dst, HitBox *src)
+/* Moves a box into the world with the matrix and the scale of its object. The box itself does not turn. */
+void hit_load_box_world(Obj *obj, HitBox *world, HitBox *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->sx = src->sx * obj->scale.x;
-    dst->sy = src->sy * obj->scale.y;
-    dst->sz = src->sz * obj->scale.z;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->sx = local->sx * obj->scale.x;
+    world->sy = local->sy * obj->scale.y;
+    world->sz = local->sz * obj->scale.z;
 }
 
-void hit_load_cylinder_world(Obj *obj, HitCyl *dst, HitCyl *src)
+/* The same for a cylinder, which stays upright. */
+void hit_load_cylinder_world(Obj *obj, HitCyl *world, HitCyl *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->r = src->r * obj->scale.x;
-    dst->h = src->h * obj->scale.y;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->r = local->r * obj->scale.x;
+    world->h = local->h * obj->scale.y;
 }
 
-void hit_load_sphere_world(Obj *obj, HitSph *dst, HitSph *src)
+/* The same for a sphere; the X scale counts. */
+void hit_load_sphere_world(Obj *obj, HitSph *world, HitSph *local)
 {
-    math_mat_transform_point(&src->pos, obj->mtx);
-    dst->pos = src->pos;
-    dst->r = src->r * obj->scale.x;
+    math_mat_transform_point(&local->pos, obj->mtx);
+    world->pos = local->pos;
+    world->r = local->r * obj->scale.x;
 }
 
-void hit_load_part_box_world(Obj *obj, HitBox *dst, HitEntry *e)
+/* Loads the world box of a hit part */
+void hit_load_part_box_world(Obj *obj, HitBox *world, HitEntry *part)
 {
-    HitBox tmp;
+    HitBox local;
 
-    hit_get_box_entry(obj, e->idx, &tmp);
-    hit_load_box_world(obj, dst, &tmp);
+    hit_get_box_entry(obj, part->idx, &local);
+    hit_load_box_world(obj, world, &local);
 }
 
-void hit_load_part_cylinder_world(Obj *obj, HitCyl *dst, HitEntry *e)
+/* Loads the world cylinder of a hit part */
+void hit_load_part_cylinder_world(Obj *obj, HitCyl *world, HitEntry *part)
 {
-    HitCyl tmp;
+    HitCyl local;
 
-    hit_get_cylinder_entry(obj, e->idx, &tmp);
-    hit_load_cylinder_world(obj, dst, &tmp);
+    hit_get_cylinder_entry(obj, part->idx, &local);
+    hit_load_cylinder_world(obj, world, &local);
 }
 
-void hit_load_part_sphere_world(Obj *obj, HitSph *dst, HitEntry *e)
+/* Loads the world sphere of a hit part */
+void hit_load_part_sphere_world(Obj *obj, HitSph *world, HitEntry *part)
 {
-    HitSph tmp;
+    HitSph local;
 
-    hit_get_sphere_entry(obj, e->idx, &tmp);
-    hit_load_sphere_world(obj, dst, &tmp);
+    hit_get_sphere_entry(obj, part->idx, &local);
+    hit_load_sphere_world(obj, world, &local);
 }
 
-void math_dir_xz_normalized(float ax, float az, float bx, float bz, Vec3View *d)
+/* Unit direction on the ground from a to b. Two equal points give a diagonal instead of a division by zero. */
+void math_dir_xz_normalized(float from_x, float from_z, float to_x, float to_z, Vec3View *out)
 {
-    d->x = bx - ax;
-    d->y = 0.0f;
-    d->z = bz - az;
-    if (d->x == 0.0f && d->z == 0.0f) {
-        d->x = d->z = 9.9999994e-5f;
+    out->x = to_x - from_x;
+    out->y = 0.0f;
+    out->z = to_z - from_z;
+    if (out->x == 0.0f && out->z == 0.0f) {
+        out->x = out->z = 9.9999994e-5f;
     }
-    math_vec3_normalize_fast(d);
+    math_vec3_normalize_fast(out);
 }
 
-void math_dir_xyz_normalized(Vec3View *d, Vec3View a, Vec3View b)
+/* Unit direction from `from` to `to` in space, with the same care for equal points. */
+void math_dir_xyz_normalized(Vec3View *out, Vec3View from, Vec3View to)
 {
-    d->x = b.x - a.x;
-    d->y = b.y - a.y;
-    d->z = b.z - a.z;
-    if (d->x == 0.0f && d->z == 0.0f && d->y == 0.0f) {
-        d->x = d->z = d->y = 9.9999994e-5f;
+    out->x = to.x - from.x;
+    out->y = to.y - from.y;
+    out->z = to.z - from.z;
+    if (out->x == 0.0f && out->z == 0.0f && out->y == 0.0f) {
+        out->x = out->z = out->y = 9.9999994e-5f;
     }
-    math_vec3_normalize_fast(d);
+    math_vec3_normalize_fast(out);
 }
 
-float math_interval_overlap(float a, float b, float c, float d)
+/* Overlap of two height ranges, negative when there is a gap. If one range lies inside the other, it is the
+   shortest way out. */
+float math_interval_overlap(float top_a, float bottom_a, float top_b, float bottom_b)
 {
-    float r;
-    if (a > c && d > b) {
-        float t1 = a - c;
-        float t2 = d - b;
-        r = MIN(t1, t2) + c - d;
-    } else if (a < c && b > d) {
-        float t1 = c - a;
-        float t2 = b - d;
-        r = MIN(t1, t2) + a - b;
+    float overlap;
+    if (top_a > top_b && bottom_b > bottom_a) {
+        float top_diff = top_a - top_b;
+        float bottom_diff = bottom_b - bottom_a;
+        overlap = MIN(top_diff, bottom_diff) + top_b - bottom_b;
+    } else if (top_a < top_b && bottom_a > bottom_b) {
+        float top_diff = top_b - top_a;
+        float bottom_diff = bottom_a - bottom_b;
+        overlap = MIN(top_diff, bottom_diff) + top_a - bottom_a;
     } else {
-        float mx = (a >= c) ? a : c;
-        float mn = (d >= b) ? b : d;
-        r = a - b + c - d - mx + mn;
+        float top = (top_a >= top_b) ? top_a : top_b;
+        float bottom = (bottom_b >= bottom_a) ? bottom_a : bottom_b;
+        overlap = top_a - bottom_a + top_b - bottom_b - top + bottom;
     }
-    return r;
+    return overlap;
 }
 
-int hit_push_apart_box_box(Obj *a, Obj *b, HitBox *p, HitBox *q)
+/* Pushes two overlapping boxes apart along the smallest overlap */
+int hit_push_apart_box_box(Obj *obj_a, Obj *obj_b, HitBox *box_a, HitBox *box_b)
 {
-    Vec3View d;
+    Vec3View overlap;
 
-    d.x = p->sx + q->sx - ABSDIFF(p->pos.x, q->pos.x);
-    d.y = p->sy + q->sy - ABSDIFF(p->pos.y, q->pos.y);
-    d.z = p->sz + q->sz - ABSDIFF(p->pos.z, q->pos.z);
-    if (d.x >= 0.0f && d.z >= 0.0f && d.y >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 == 1 && b->f2d9 == 1)) {
+    overlap.x = box_a->sx + box_b->sx - ABSDIFF(box_a->pos.x, box_b->pos.x);
+    overlap.y = box_a->sy + box_b->sy - ABSDIFF(box_a->pos.y, box_b->pos.y);
+    overlap.z = box_a->sz + box_b->sz - ABSDIFF(box_a->pos.z, box_b->pos.z);
+    if (overlap.x >= 0.0f && overlap.z >= 0.0f && overlap.y >= 0.0f) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag == PUSH_FIXED && obj_b->special_flag == PUSH_FIXED)) {
             return 1;
         }
-        if (d.x <= d.y && d.x <= d.z) {
-            PUSH_X
-        } else if (d.z < d.x && d.z < d.y) {
-            PUSH_Z
-        } else if (d.y <= d.x && d.y <= d.z) {
-            if (p->pos.y > q->pos.y) {
-                if (b->f2da) {
-                    if (d.z > d.x) {
-                        if (d.x > 5.0f) {
-                            d.x = 5.0f;
+        if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+            PUSH_X(box_a, box_b)
+        } else if (overlap.z < overlap.x && overlap.z < overlap.y) {
+            PUSH_Z(box_a, box_b)
+        } else if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+            if (box_a->pos.y > box_b->pos.y) {
+                if (obj_b->slide_off) {
+                    if (overlap.z > overlap.x) {
+                        if (overlap.x > 5.0f) {
+                            overlap.x = 5.0f;
                         }
-                        PUSH_X
+                        PUSH_X(box_a, box_b)
                     } else {
-                        if (d.z > 5.0f) {
-                            d.z = 5.0f;
+                        if (overlap.z > 5.0f) {
+                            overlap.z = 5.0f;
                         }
-                        PUSH_Z
+                        PUSH_Z(box_a, box_b)
                     }
-                } else if (a->f2d9) {
-                    b->pos.y -= d.y;
+                } else if (obj_a->special_flag) {
+                    obj_b->pos.y -= overlap.y;
                 } else {
-                    a->pos.y += d.y;
+                    obj_a->pos.y += overlap.y;
                 }
             } else {
-                if (a->f2da) {
-                    if (d.z > d.x) {
-                        if (d.x > 5.0f) {
-                            d.x = 5.0f;
+                if (obj_a->slide_off) {
+                    if (overlap.z > overlap.x) {
+                        if (overlap.x > 5.0f) {
+                            overlap.x = 5.0f;
                         }
-                        PUSH_X
+                        PUSH_X(box_a, box_b)
                     } else {
-                        if (d.z > 5.0f) {
-                            d.z = 5.0f;
+                        if (overlap.z > 5.0f) {
+                            overlap.z = 5.0f;
                         }
-                        PUSH_Z
+                        PUSH_Z(box_a, box_b)
                     }
-                } else if (b->f2d9) {
-                    a->pos.y -= d.y;
+                } else if (obj_b->special_flag) {
+                    obj_a->pos.y -= overlap.y;
                 } else {
-                    b->pos.y += d.y;
+                    obj_b->pos.y += overlap.y;
                 }
             }
         }
@@ -852,47 +914,52 @@ int hit_push_apart_box_box(Obj *a, Obj *b, HitBox *p, HitBox *q)
     return 0;
 }
 
-int hit_push_apart_cylinder_cylinder(Obj *a, Obj *b, HitCyl *ca, HitCyl *cb)
+/* Pushes two overlapping cylinders apart */
+int hit_push_apart_cylinder_cylinder(Obj *obj_a, Obj *obj_b, HitCyl *cyl_a, HitCyl *cyl_b)
 {
     Vec3View dir;
     float pen, pen_y;
     float dx, dz;
-    float ah, ay, bh, by;
+    float half_a, y_a, half_b, y_b;
 
-    pen = ca->r + cb->r -
-          math_signed_sqrt((dx = ca->pos.x - cb->pos.x) * dx + (dz = ca->pos.z - cb->pos.z) * dz);
-    pen_y = math_interval_overlap(ah + ay, (ay = ca->pos.y) - (ah = ca->h), bh + by,
-                                  (by = cb->pos.y) - (bh = cb->h));
+    pen = cyl_a->r + cyl_b->r -
+          math_signed_sqrt((dx = cyl_a->pos.x - cyl_b->pos.x) * dx +
+                           (dz = cyl_a->pos.z - cyl_b->pos.z) * dz);
+    pen_y = math_interval_overlap(half_a + y_a, (y_a = cyl_a->pos.y) - (half_a = cyl_a->h),
+                                  half_b + y_b, (y_b = cyl_b->pos.y) - (half_b = cyl_b->h));
     if (pen >= 0.0f && pen_y >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 && b->f2d9)) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag && obj_b->special_flag)) {
             return 1;
         }
         if (pen_y > pen) {
-            math_dir_xz_normalized(cb->pos.x, cb->pos.z, ca->pos.x, ca->pos.z, &dir);
+            math_dir_xz_normalized(cyl_b->pos.x, cyl_b->pos.z, cyl_a->pos.x, cyl_a->pos.z, &dir);
             PUSH_DIR(pen)
-        } else if (ca->pos.y > cb->pos.y) {
-            if (b->f2da) {
-                math_dir_xz_normalized(cb->pos.x, cb->pos.z, ca->pos.x, ca->pos.z, &dir);
+        } else if (cyl_a->pos.y > cyl_b->pos.y) {
+            if (obj_b->slide_off) {
+                math_dir_xz_normalized(cyl_b->pos.x, cyl_b->pos.z, cyl_a->pos.x, cyl_a->pos.z,
+                                       &dir);
                 if (pen > 5.0f) {
                     pen = 5.0f;
                 }
                 PUSH_DIR(pen)
-            } else if (a->f2d9) {
-                b->pos.y -= pen_y;
+            } else if (obj_a->special_flag) {
+                obj_b->pos.y -= pen_y;
             } else {
-                a->pos.y += pen_y;
+                obj_a->pos.y += pen_y;
             }
         } else {
-            if (a->f2da) {
-                math_dir_xz_normalized(cb->pos.x, cb->pos.z, ca->pos.x, ca->pos.z, &dir);
+            if (obj_a->slide_off) {
+                math_dir_xz_normalized(cyl_b->pos.x, cyl_b->pos.z, cyl_a->pos.x, cyl_a->pos.z,
+                                       &dir);
                 if (pen > 5.0f) {
                     pen = 5.0f;
                 }
                 PUSH_DIR(pen)
-            } else if (b->f2d9) {
-                a->pos.y -= pen_y;
+            } else if (obj_b->special_flag) {
+                obj_a->pos.y -= pen_y;
             } else {
-                b->pos.y += pen_y;
+                obj_b->pos.y += pen_y;
             }
         }
         return 1;
@@ -900,61 +967,64 @@ int hit_push_apart_cylinder_cylinder(Obj *a, Obj *b, HitCyl *ca, HitCyl *cb)
     return 0;
 }
 
-int hit_push_apart_box_cylinder(Obj *a, Obj *b, HitBox *p, HitCyl *q)
+/* Pushes an overlapping box and cylinder apart */
+int hit_push_apart_box_cylinder(Obj *obj_a, Obj *obj_b, HitBox *box, HitCyl *cylinder)
 {
-    Vec3View d;
+    Vec3View overlap;
     Vec3View dir;
-    float ah, ay, bh, by;
+    float half_a, y_a, half_b, y_b;
 
-    d.x = p->sx + q->r - ABSDIFF(p->pos.x, q->pos.x);
-    d.z = p->sz + q->r - ABSDIFF(p->pos.z, q->pos.z);
-    d.y = math_interval_overlap(ah + ay, (ay = p->pos.y) - (ah = p->sy), bh + by,
-                                (by = q->pos.y) - (bh = q->h));
-    if (d.x >= 0.0f && d.z >= 0.0f && d.y >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 && b->f2d9)) {
+    overlap.x = box->sx + cylinder->r - ABSDIFF(box->pos.x, cylinder->pos.x);
+    overlap.z = box->sz + cylinder->r - ABSDIFF(box->pos.z, cylinder->pos.z);
+    overlap.y =
+        math_interval_overlap(half_a + y_a, (y_a = box->pos.y) - (half_a = box->sy), half_b + y_b,
+                              (y_b = cylinder->pos.y) - (half_b = cylinder->h));
+    if (overlap.x >= 0.0f && overlap.z >= 0.0f && overlap.y >= 0.0f) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag && obj_b->special_flag)) {
             return 1;
         }
-        math_dir_xz_normalized(p->pos.x, p->pos.z, q->pos.x, q->pos.z, &dir);
-        if (d.x <= d.y && d.x <= d.z) {
-            PUSH_X
-        } else if (d.z < d.x && d.z < d.y) {
-            PUSH_Z
-        } else if (d.y <= d.x && d.y <= d.z) {
-            if (p->pos.y > q->pos.y) {
-                if (b->f2da) {
-                    if (d.z > d.x) {
-                        if (d.x > 5.0f) {
-                            d.x = 5.0f;
+        math_dir_xz_normalized(box->pos.x, box->pos.z, cylinder->pos.x, cylinder->pos.z, &dir);
+        if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+            PUSH_X(box, cylinder)
+        } else if (overlap.z < overlap.x && overlap.z < overlap.y) {
+            PUSH_Z(box, cylinder)
+        } else if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+            if (box->pos.y > cylinder->pos.y) {
+                if (obj_b->slide_off) {
+                    if (overlap.z > overlap.x) {
+                        if (overlap.x > 5.0f) {
+                            overlap.x = 5.0f;
                         }
-                        PUSH_BOX_DIR_X
+                        PUSH_BOX_DIR_X(box, cylinder)
                     } else {
-                        if (d.z > 5.0f) {
-                            d.z = 5.0f;
+                        if (overlap.z > 5.0f) {
+                            overlap.z = 5.0f;
                         }
-                        PUSH_BOX_DIR_Z
+                        PUSH_BOX_DIR_Z(box, cylinder)
                     }
-                } else if (a->f2d9) {
-                    b->pos.y -= d.y;
+                } else if (obj_a->special_flag) {
+                    obj_b->pos.y -= overlap.y;
                 } else {
-                    a->pos.y += d.y;
+                    obj_a->pos.y += overlap.y;
                 }
             } else {
-                if (a->f2da) {
-                    if (d.z > d.x) {
-                        if (d.x > 5.0f) {
-                            d.x = 5.0f;
+                if (obj_a->slide_off) {
+                    if (overlap.z > overlap.x) {
+                        if (overlap.x > 5.0f) {
+                            overlap.x = 5.0f;
                         }
-                        PUSH_BOX_DIR_X
+                        PUSH_BOX_DIR_X(box, cylinder)
                     } else {
-                        if (d.z > 5.0f) {
-                            d.z = 5.0f;
+                        if (overlap.z > 5.0f) {
+                            overlap.z = 5.0f;
                         }
-                        PUSH_BOX_DIR_Z
+                        PUSH_BOX_DIR_Z(box, cylinder)
                     }
-                } else if (b->f2d9) {
-                    a->pos.y -= d.y;
+                } else if (obj_b->special_flag) {
+                    obj_a->pos.y -= overlap.y;
                 } else {
-                    b->pos.y += d.y;
+                    obj_b->pos.y += overlap.y;
                 }
             }
         }
@@ -963,73 +1033,79 @@ int hit_push_apart_box_cylinder(Obj *a, Obj *b, HitBox *p, HitCyl *q)
     return 0;
 }
 
-int hit_push_apart_spheres(Obj *a, Obj *b, HitSph *sa, HitSph *sb)
+/* Pushes two overlapping spheres apart along the line between their centres. special_flag 1 marks an object that
+   cannot be moved, 2 one that never pushes. */
+int hit_push_apart_spheres(Obj *obj_a, Obj *obj_b, HitSph *sphere_a, HitSph *sphere_b)
 {
     Vec3View dir;
     float pen;
     float dx, dy, dz;
 
-    pen = sa->r + sb->r -
-          math_signed_sqrt((dx = sa->pos.x - sb->pos.x) * dx + (dy = sa->pos.y - sb->pos.y) * dy +
-                           (dz = sa->pos.z - sb->pos.z) * dz);
+    pen = sphere_a->r + sphere_b->r -
+          math_signed_sqrt((dx = sphere_a->pos.x - sphere_b->pos.x) * dx +
+                           (dy = sphere_a->pos.y - sphere_b->pos.y) * dy +
+                           (dz = sphere_a->pos.z - sphere_b->pos.z) * dz);
     if (pen >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 && b->f2d9)) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag && obj_b->special_flag)) {
             return 1;
         }
-        math_dir_xyz_normalized(&dir, sb->pos, sa->pos);
+        math_dir_xyz_normalized(&dir, sphere_b->pos, sphere_a->pos);
         PUSH_DIR(pen)
         return 1;
     }
     return 0;
 }
 
-int hit_push_apart_box_sphere(Obj *a, Obj *b, HitBox *p, HitSph *q)
+/* Pushes an overlapping box and sphere apart */
+int hit_push_apart_box_sphere(Obj *obj_a, Obj *obj_b, HitBox *box, HitSph *sphere)
 {
-    Vec3View d;
+    Vec3View overlap;
     Vec3View dir;
 
-    d.x = p->sx + q->r - ABSDIFF(p->pos.x, q->pos.x);
-    d.z = p->sz + q->r - ABSDIFF(p->pos.z, q->pos.z);
-    d.y = p->sy + q->r - ABSDIFF(p->pos.y, q->pos.y);
-    if (d.x >= 0.0f && d.z >= 0.0f && d.y >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 && b->f2d9)) {
+    overlap.x = box->sx + sphere->r - ABSDIFF(box->pos.x, sphere->pos.x);
+    overlap.z = box->sz + sphere->r - ABSDIFF(box->pos.z, sphere->pos.z);
+    overlap.y = box->sy + sphere->r - ABSDIFF(box->pos.y, sphere->pos.y);
+    if (overlap.x >= 0.0f && overlap.z >= 0.0f && overlap.y >= 0.0f) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag && obj_b->special_flag)) {
             return 1;
         }
-        math_dir_xz_normalized(p->pos.x, p->pos.z, q->pos.x, q->pos.z, &dir);
-        if (d.x <= d.y && d.x <= d.z) {
-            PUSH_BOX_DIR_X
-        } else if (d.z < d.x && d.z < d.y) {
-            PUSH_BOX_DIR_Z
-        } else if (d.y <= d.x && d.y <= d.z) {
-            if (p->pos.y > q->pos.y) {
-                if (a->f2d9) {
-                    b->pos.y -= d.y;
-                } else if (b->f2d9) {
-                    a->pos.x += -(dir.x * MIN(d.x, d.z));
-                    a->pos.z += -(dir.z * MIN(d.x, d.z));
+        math_dir_xz_normalized(box->pos.x, box->pos.z, sphere->pos.x, sphere->pos.z, &dir);
+        if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+            PUSH_BOX_DIR_X(box, sphere)
+        } else if (overlap.z < overlap.x && overlap.z < overlap.y) {
+            PUSH_BOX_DIR_Z(box, sphere)
+        } else if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+            if (box->pos.y > sphere->pos.y) {
+                if (obj_a->special_flag) {
+                    obj_b->pos.y -= overlap.y;
+                } else if (obj_b->special_flag) {
+                    obj_a->pos.x += -(dir.x * MIN(overlap.x, overlap.z));
+                    obj_a->pos.z += -(dir.z * MIN(overlap.x, overlap.z));
                 } else {
-                    a->pos.x += -(dir.x * MIN(d.x, d.z)) / 2.0f;
-                    a->pos.z += -(dir.z * MIN(d.x, d.z)) / 2.0f;
-                    b->pos.x += dir.x * MIN(d.x, d.z) / 2.0f;
-                    b->pos.z += dir.z * MIN(d.x, d.z) / 2.0f;
+                    obj_a->pos.x += -(dir.x * MIN(overlap.x, overlap.z)) / 2.0f;
+                    obj_a->pos.z += -(dir.z * MIN(overlap.x, overlap.z)) / 2.0f;
+                    obj_b->pos.x += dir.x * MIN(overlap.x, overlap.z) / 2.0f;
+                    obj_b->pos.z += dir.z * MIN(overlap.x, overlap.z) / 2.0f;
                 }
             } else {
-                if (b->f2d9) {
-                    a->pos.y -= d.y;
-                } else if (a->f2da) {
-                    if (d.z > d.x) {
-                        if (d.x > 5.0f) {
-                            d.x = 5.0f;
+                if (obj_b->special_flag) {
+                    obj_a->pos.y -= overlap.y;
+                } else if (obj_a->slide_off) {
+                    if (overlap.z > overlap.x) {
+                        if (overlap.x > 5.0f) {
+                            overlap.x = 5.0f;
                         }
-                        PUSH_BOX_DIR_X
+                        PUSH_BOX_DIR_X(box, sphere)
                     } else {
-                        if (d.z > 5.0f) {
-                            d.z = 5.0f;
+                        if (overlap.z > 5.0f) {
+                            overlap.z = 5.0f;
                         }
-                        PUSH_BOX_DIR_Z
+                        PUSH_BOX_DIR_Z(box, sphere)
                     }
                 } else {
-                    b->pos.y += d.y;
+                    obj_b->pos.y += overlap.y;
                 }
             }
         }
@@ -1038,82 +1114,90 @@ int hit_push_apart_box_sphere(Obj *a, Obj *b, HitBox *p, HitSph *q)
     return 0;
 }
 
-int hit_push_apart_boxes(Obj *a, Obj *b, HitBox2228 *ba, HitBox2228 *bb)
+/* Pushes two upright capsules apart (the name says boxes, but only a radius and a height are used). If the overlap
+   is smaller on the ground than in height, they part sideways. Otherwise the upper one is lifted onto the lower
+   one, or slides off its round end when it must not stand there. Objects with special_flag stay where they are and
+   the other one takes the whole push. */
+int hit_push_apart_boxes(Obj *obj_a, Obj *obj_b, HitBox2228 *box_a, HitBox2228 *box_b)
 {
     Vec3View dir;
-    Sphere s;
+    Sphere sphere;
     float pen, pen_y, cap;
     float dx, dz;
-    float bh, ar, ay, by;
-    float ux, uz, uy;
-    float wx, wy, wz;
+    float half_b, half_a, y_a, y_b;
+    float cap_dx, cap_dz, cap_dy;
+    float push_dx, push_dy, push_dz;
 
-    pen = ba->r + bb->r -
-          math_signed_sqrt((dx = ba->c.x - bb->c.x) * dx + (dz = ba->c.z - bb->c.z) * dz);
-    pen_y = math_interval_overlap(ar + ay, (ay = ba->c.y) - (ar = ba->r), by + bh,
-                                  (by = bb->c.y) - (bh = bb->h));
+    pen =
+        box_a->r + box_b->r -
+        math_signed_sqrt((dx = box_a->c.x - box_b->c.x) * dx + (dz = box_a->c.z - box_b->c.z) * dz);
+    pen_y = math_interval_overlap(half_a + y_a, (y_a = box_a->c.y) - (half_a = box_a->r),
+                                  y_b + half_b, (y_b = box_b->c.y) - (half_b = box_b->h));
     if (pen >= 0.0f && pen_y >= 0.0f) {
-        if (a->f2d9 == 2 || b->f2d9 == 2 || (a->f2d9 && b->f2d9)) {
+        if (obj_a->special_flag == PUSH_OFF || obj_b->special_flag == PUSH_OFF ||
+            (obj_a->special_flag && obj_b->special_flag)) {
             return 1;
         }
-        math_dir_xyz_normalized(&dir, bb->c, ba->c);
+        math_dir_xyz_normalized(&dir, box_b->c, box_a->c);
         if (pen_y > pen) {
-            if (a->f2d9) {
-                b->pos.x += -(dir.x * pen);
-                b->pos.z += -(dir.z * pen);
-            } else if (b->f2d9) {
-                a->pos.x += dir.x * pen;
-                a->pos.z += dir.z * pen;
+            if (obj_a->special_flag) {
+                obj_b->pos.x += -(dir.x * pen);
+                obj_b->pos.z += -(dir.z * pen);
+            } else if (obj_b->special_flag) {
+                obj_a->pos.x += dir.x * pen;
+                obj_a->pos.z += dir.z * pen;
             } else {
-                a->pos.x += dir.x * pen / 2.0f;
-                a->pos.z += dir.z * pen / 2.0f;
-                b->pos.x += -(dir.x * pen) / 2.0f;
-                b->pos.z += -(dir.z * pen) / 2.0f;
+                obj_a->pos.x += dir.x * pen / 2.0f;
+                obj_a->pos.z += dir.z * pen / 2.0f;
+                obj_b->pos.x += -(dir.x * pen) / 2.0f;
+                obj_b->pos.z += -(dir.z * pen) / 2.0f;
             }
-        } else if (ba->c.y > bb->c.y) {
-            s.c.x = bb->c.x;
-            s.c.y = bb->c.y + bb->h - bb->r;
-            s.c.z = bb->c.z;
-            s.r = bb->r;
-            cap = s.r + bb->r -
-                  math_signed_sqrt((ux = s.c.x - bb->c.x) * ux + (uy = s.c.y - bb->c.y) * uy +
-                                   (uz = s.c.z - bb->c.z) * uz);
-            if (a->f2d9) {
-                b->pos.y -= pen_y;
-            } else if (b->f2da) {
-                if (a->f2d9) {
-                    b->pos.x += -(dir.x * cap);
-                    b->pos.z += -(dir.z * cap);
-                } else if (b->f2d9) {
-                    a->pos.x += dir.x * cap;
-                    a->pos.z += dir.z * cap;
+        } else if (box_a->c.y > box_b->c.y) {
+            sphere.c.x = box_b->c.x;
+            sphere.c.y = box_b->c.y + box_b->h - box_b->r;
+            sphere.c.z = box_b->c.z;
+            sphere.r = box_b->r;
+            cap = sphere.r + box_b->r -
+                  math_signed_sqrt((cap_dx = sphere.c.x - box_b->c.x) * cap_dx +
+                                   (cap_dy = sphere.c.y - box_b->c.y) * cap_dy +
+                                   (cap_dz = sphere.c.z - box_b->c.z) * cap_dz);
+            if (obj_a->special_flag) {
+                obj_b->pos.y -= pen_y;
+            } else if (obj_b->slide_off) {
+                if (obj_a->special_flag) {
+                    obj_b->pos.x += -(dir.x * cap);
+                    obj_b->pos.z += -(dir.z * cap);
+                } else if (obj_b->special_flag) {
+                    obj_a->pos.x += dir.x * cap;
+                    obj_a->pos.z += dir.z * cap;
                 } else {
-                    a->pos.x += dir.x * cap / 2.0f;
-                    a->pos.z += dir.z * cap / 2.0f;
-                    b->pos.x += -(dir.x * cap) / 2.0f;
-                    b->pos.z += -(dir.z * cap) / 2.0f;
+                    obj_a->pos.x += dir.x * cap / 2.0f;
+                    obj_a->pos.z += dir.z * cap / 2.0f;
+                    obj_b->pos.x += -(dir.x * cap) / 2.0f;
+                    obj_b->pos.z += -(dir.z * cap) / 2.0f;
                 }
             } else {
-                a->pos.y += pen_y;
+                obj_a->pos.y += pen_y;
             }
         } else {
-            s.c.x = bb->c.x;
-            s.c.y = bb->c.y - bb->h + bb->r;
-            s.c.z = bb->c.z;
-            s.r = bb->r;
-            cap = s.r + bb->r -
-                  math_signed_sqrt((wx = s.c.x - bb->c.x) * wx + (wy = s.c.y - bb->c.y) * wy +
-                                   (wz = s.c.z - bb->c.z) * wz);
-            if (b->f2d9) {
-                a->pos.y -= pen_y;
-            } else if (a->f2d9) {
-                b->pos.x += -(dir.x * cap);
-                b->pos.z += -(dir.z * cap);
+            sphere.c.x = box_b->c.x;
+            sphere.c.y = box_b->c.y - box_b->h + box_b->r;
+            sphere.c.z = box_b->c.z;
+            sphere.r = box_b->r;
+            cap = sphere.r + box_b->r -
+                  math_signed_sqrt((push_dx = sphere.c.x - box_b->c.x) * push_dx +
+                                   (push_dy = sphere.c.y - box_b->c.y) * push_dy +
+                                   (push_dz = sphere.c.z - box_b->c.z) * push_dz);
+            if (obj_b->special_flag) {
+                obj_a->pos.y -= pen_y;
+            } else if (obj_a->special_flag) {
+                obj_b->pos.x += -(dir.x * cap);
+                obj_b->pos.z += -(dir.z * cap);
             } else {
-                a->pos.x += dir.x * cap / 2.0f;
-                a->pos.z += dir.z * cap / 2.0f;
-                b->pos.x += -(dir.x * cap) / 2.0f;
-                b->pos.z += -(dir.z * cap) / 2.0f;
+                obj_a->pos.x += dir.x * cap / 2.0f;
+                obj_a->pos.z += dir.z * cap / 2.0f;
+                obj_b->pos.x += -(dir.x * cap) / 2.0f;
+                obj_b->pos.z += -(dir.z * cap) / 2.0f;
             }
         }
         return 1;
@@ -1121,122 +1205,148 @@ int hit_push_apart_boxes(Obj *a, Obj *b, HitBox2228 *ba, HitBox2228 *bb)
     return 0;
 }
 
-int hit_boxes_overlap(Obj *a, Obj *b, HitBox2228 *ba, HitBox2228 *bb)
+/* Tests two boxes for overlap */
+int hit_boxes_overlap(Obj *obj_a, Obj *obj_b, HitBox2228 *box_a, HitBox2228 *box_b)
 {
-    Vec3View v;
+    Vec3View overlap;
 
-    v.x = ba->r + bb->r - (ba->c.x - bb->c.x < 0.0f ? bb->c.x - ba->c.x : ba->c.x - bb->c.x);
-    v.y = ba->h + bb->h - (ba->c.y - bb->c.y < 0.0f ? bb->c.y - ba->c.y : ba->c.y - bb->c.y);
-    v.z = ba->d + bb->d - (ba->c.z - bb->c.z < 0.0f ? bb->c.z - ba->c.z : ba->c.z - bb->c.z);
-    return !(v.x < 0.0f) && !(v.z < 0.0f) && !(v.y < 0.0f);
+    overlap.x =
+        box_a->r + box_b->r -
+        (box_a->c.x - box_b->c.x < 0.0f ? box_b->c.x - box_a->c.x : box_a->c.x - box_b->c.x);
+    overlap.y =
+        box_a->h + box_b->h -
+        (box_a->c.y - box_b->c.y < 0.0f ? box_b->c.y - box_a->c.y : box_a->c.y - box_b->c.y);
+    overlap.z =
+        box_a->d + box_b->d -
+        (box_a->c.z - box_b->c.z < 0.0f ? box_b->c.z - box_a->c.z : box_a->c.z - box_b->c.z);
+    return !(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f);
 }
 
-int hit_cylinders_overlap(int unused1, int unused2, CylinderVolume *a, CylinderVolume *b)
+/* Tests two upright cylinders for overlap. */
+int hit_cylinders_overlap(int unused1, int unused2, CylinderVolume *cylinder_a,
+                          CylinderVolume *cylinder_b)
 {
     float depth, height;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((a->centre.x - b->centre.x) * (a->centre.x - b->centre.x) +
-                             (a->centre.z - b->centre.z) * (a->centre.z - b->centre.z));
-    height = math_interval_overlap(a->centre.y + a->height, a->centre.y - a->height,
-                                   b->centre.y + b->height, b->centre.y - b->height);
+    depth = cylinder_a->radius + cylinder_b->radius -
+            math_signed_sqrt((cylinder_a->centre.x - cylinder_b->centre.x) *
+                                 (cylinder_a->centre.x - cylinder_b->centre.x) +
+                             (cylinder_a->centre.z - cylinder_b->centre.z) *
+                                 (cylinder_a->centre.z - cylinder_b->centre.z));
+    height = math_interval_overlap(
+        cylinder_a->centre.y + cylinder_a->height, cylinder_a->centre.y - cylinder_a->height,
+        cylinder_b->centre.y + cylinder_b->height, cylinder_b->centre.y - cylinder_b->height);
     if (!(depth < 0.0f || height < 0.0f)) {
         return 1;
     }
     return 0;
 }
 
-int hit_box_cylinder_overlap(int unused1, int unused2, BoxVolume2634 *a, CylinderVolume *b)
+/* Tests a box and a cylinder for overlap */
+int hit_box_cylinder_overlap(int unused1, int unused2, BoxVolume2634 *box, CylinderVolume *cylinder)
 {
     Vec3View overlap;
 
-    overlap.x = a->half.x + b->radius - ABS(a->centre.x - b->centre.x);
-    overlap.z = a->half.z + b->radius - ABS(a->centre.z - b->centre.z);
-    overlap.y = math_interval_overlap(a->centre.y + a->half.y, a->centre.y - a->half.y,
-                                      b->centre.y + b->height, b->centre.y - b->height);
+    overlap.x = box->half.x + cylinder->radius - ABS(box->centre.x - cylinder->centre.x);
+    overlap.z = box->half.z + cylinder->radius - ABS(box->centre.z - cylinder->centre.z);
+    overlap.y = math_interval_overlap(box->centre.y + box->half.y, box->centre.y - box->half.y,
+                                      cylinder->centre.y + cylinder->height,
+                                      cylinder->centre.y - cylinder->height);
     if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
         return 1;
     }
     return 0;
 }
 
-int hit_spheres_overlap(int unused1, int unused2, SphereVolume *a, SphereVolume *b)
+/* Tests two spheres for overlap */
+int hit_spheres_overlap(int unused1, int unused2, SphereVolume *sphere_a, SphereVolume *sphere_b)
 {
     float depth;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((a->centre.x - b->centre.x) * (a->centre.x - b->centre.x) +
-                             (a->centre.y - b->centre.y) * (a->centre.y - b->centre.y) +
-                             (a->centre.z - b->centre.z) * (a->centre.z - b->centre.z));
+    depth =
+        sphere_a->radius + sphere_b->radius -
+        math_signed_sqrt(
+            (sphere_a->centre.x - sphere_b->centre.x) * (sphere_a->centre.x - sphere_b->centre.x) +
+            (sphere_a->centre.y - sphere_b->centre.y) * (sphere_a->centre.y - sphere_b->centre.y) +
+            (sphere_a->centre.z - sphere_b->centre.z) * (sphere_a->centre.z - sphere_b->centre.z));
     if (!(0.0f > depth)) {
         return 1;
     }
     return 0;
 }
 
-int hit_box_sphere_overlap(int unused1, int unused2, BoxVolume2634 *a, SphereVolume *b)
+/* Tests a box and a sphere for overlap */
+int hit_box_sphere_overlap(int unused1, int unused2, BoxVolume2634 *box, SphereVolume *sphere)
 {
     Vec3View overlap;
 
-    overlap.x = a->half.x + b->radius - ABS(a->centre.x - b->centre.x);
-    overlap.z = a->half.z + b->radius - ABS(a->centre.z - b->centre.z);
-    overlap.y = a->half.y + b->radius - ABS(a->centre.y - b->centre.y);
+    overlap.x = box->half.x + sphere->radius - ABS(box->centre.x - sphere->centre.x);
+    overlap.z = box->half.z + sphere->radius - ABS(box->centre.z - sphere->centre.z);
+    overlap.y = box->half.y + sphere->radius - ABS(box->centre.y - sphere->centre.y);
     if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
         return 1;
     }
     return 0;
 }
 
-int hit_sphere_cylinder_overlap(int unused1, int unused2, SphereVolume *a, CylinderVolume *b)
+/* Tests a sphere and a cylinder for overlap */
+int hit_sphere_cylinder_overlap(int unused1, int unused2, SphereVolume *sphere,
+                                CylinderVolume *cylinder)
 {
     float depth, height;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((a->centre.x - b->centre.x) * (a->centre.x - b->centre.x) +
-                             (a->centre.z - b->centre.z) * (a->centre.z - b->centre.z));
-    height = math_interval_overlap(a->centre.y + a->radius, a->centre.y - a->radius,
-                                   b->centre.y + b->height, b->centre.y - b->height);
+    depth = sphere->radius + cylinder->radius -
+            math_signed_sqrt(
+                (sphere->centre.x - cylinder->centre.x) * (sphere->centre.x - cylinder->centre.x) +
+                (sphere->centre.z - cylinder->centre.z) * (sphere->centre.z - cylinder->centre.z));
+    height = math_interval_overlap(
+        sphere->centre.y + sphere->radius, sphere->centre.y - sphere->radius,
+        cylinder->centre.y + cylinder->height, cylinder->centre.y - cylinder->height);
     if (!(depth < 0.0f || height < 0.0f)) {
         return 1;
     }
     return 0;
 }
 
+/* Finds an entry of the hit tables: set 0 holds the attack spheres, set 1 the body. Each fighter and its
+   projectiles have their own tables, stage objects share table 4. */
 HitEntry *hit_find_part_entry(Obj *obj, signed char set, unsigned char part, int index)
 {
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
-    return (HitEntry *)(g_hit_table_desc[table][set] + part * k_hit_part_counts_by_class[obj->cls][set] + index);
+    return (HitEntry *)(g_hit_table_desc[table][set] +
+                        part * k_hit_part_counts_by_class[obj->cls][set] + index);
 }
 
+/* Reads an attack sphere from the hit table of an object */
 void hit_get_attack_sphere_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry8 entry;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
@@ -1244,21 +1354,22 @@ void hit_get_attack_sphere_entry(Obj *obj, unsigned short index, void *out)
     conv_s16x4_to_f32_b((float *)out, entry.v);
 }
 
+/* Reads a two-point capsule from the hit table of an object */
 void hit_get_capsule_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry14 entry;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
@@ -1266,21 +1377,22 @@ void hit_get_capsule_entry(Obj *obj, unsigned short index, void *out)
     conv_s16x7_to_f32((float *)out, entry.v);
 }
 
+/* Reads an eight-corner box from the hit table of an object */
 void hit_get_corner_box_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry48 entry;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
@@ -1288,88 +1400,92 @@ void hit_get_corner_box_entry(Obj *obj, unsigned short index, void *out)
     conv_s16x24_to_f32((BoxF *)out, (BoxS *)&entry);
 }
 
+/* Reads a body sphere from the hit table of an object. */
 Entry8 *hit_get_sphere_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry8 entry;
-    Entry8 *ptr;
+    Entry8 *source;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
-    ptr = &((Entry8 *)g_hit_table_desc[table][3])[index];
-    entry = *ptr;
+    source = &((Entry8 *)g_hit_table_desc[table][3])[index];
+    entry = *source;
     conv_s16x4_to_f32((float *)out, entry.v);
-    return ptr;
+    return source;
 }
 
+/* Reads a body cylinder. */
 Entry10 *hit_get_cylinder_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry10 entry;
-    Entry10 *ptr;
+    Entry10 *source;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
-    ptr = &((Entry10 *)g_hit_table_desc[table][4])[index];
-    entry = *ptr;
+    source = &((Entry10 *)g_hit_table_desc[table][4])[index];
+    entry = *source;
     conv_s16x5_to_f32((float *)out, entry.v);
-    return ptr;
+    return source;
 }
 
+/* Reads a body box. */
 Entry12 *hit_get_box_entry(Obj *obj, unsigned short index, void *out)
 {
     Entry12 entry;
-    Entry12 *ptr;
+    Entry12 *source;
     int table = 0;
 
     switch (obj->cls) {
-    case 0:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2;
+    case OBJ_CLASS_FIGHTER:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2;
         break;
-    case 1:
-        table = (obj->id >= 2 ? obj->id - 2 : obj->id) * 2 + 1;
+    case OBJ_CLASS_FIGHTER_FX:
+        table = (obj->slot >= 2 ? obj->slot - 2 : obj->slot) * 2 + 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case OBJ_CLASS_STAGE:
+    case OBJ_CLASS_SHOT:
+    case OBJ_CLASS_GIMMICK:
         table = 4;
         break;
     }
-    ptr = &((Entry12 *)g_hit_table_desc[table][5])[index];
-    entry = *ptr;
+    source = &((Entry12 *)g_hit_table_desc[table][5])[index];
+    entry = *source;
     conv_s16x6_to_f32((float *)out, entry.v);
-    return ptr;
+    return source;
 }
 
+/* Moves a point into the world: with the joint `part` of a fighter, or with the object matrix. */
 void hit_offset_point_by_owner(Obj *obj, void *vec, signed char part)
 {
     Vec3View offset;
 
-    if (obj->cls == 0 && part != -1) {
-        math_mat_get_translate(&obj->mats[obj->form][part], &offset);
-        math_mat_transform_vector(vec, &obj->mats[obj->form][part]);
+    if (obj->cls == OBJ_CLASS_FIGHTER && part != -1) {
+        math_mat_get_translate(&obj->mats[obj->power_form][part], &offset);
+        math_mat_transform_vector(vec, &obj->mats[obj->power_form][part]);
     } else {
         math_mat_get_translate(obj->mtx, &offset);
         math_mat_transform_vector(vec, obj->mtx);
@@ -1379,23 +1495,26 @@ void hit_offset_point_by_owner(Obj *obj, void *vec, signed char part)
     ((Vec3View *)vec)->z += offset.z;
 }
 
+/* Returns the scale of a fighter model part */
 float hit_get_part_scale(Obj *obj, signed char part)
 {
     float scale;
 
-    if (obj->cls == 0) {
-        scale = math_signed_sqrt(obj->mats[obj->form][part].m[0] * obj->mats[obj->form][part].m[0] +
-                                 obj->mats[obj->form][part].m[1] * obj->mats[obj->form][part].m[1] +
-                                 obj->mats[obj->form][part].m[2] * obj->mats[obj->form][part].m[2]);
+    if (obj->cls == OBJ_CLASS_FIGHTER) {
+        scale = math_signed_sqrt(
+            obj->mats[obj->power_form][part].m[0] * obj->mats[obj->power_form][part].m[0] +
+            obj->mats[obj->power_form][part].m[1] * obj->mats[obj->power_form][part].m[1] +
+            obj->mats[obj->power_form][part].m[2] * obj->mats[obj->power_form][part].m[2]);
     } else {
         scale = 1.0f;
     }
     return scale;
 }
 
+/* Scales a sphere radius by the part or object scale */
 void hit_scale_sphere_by_owner(Obj *obj, void *vol, signed char part)
 {
-    if (obj->cls == 0) {
+    if (obj->cls == OBJ_CLASS_FIGHTER) {
         if (part != -1) {
             ((SphereVolume *)vol)->radius *= hit_get_part_scale(obj, part);
         }
@@ -1404,191 +1523,204 @@ void hit_scale_sphere_by_owner(Obj *obj, void *vol, signed char part)
     }
 }
 
-int hit_calc_sphere_contact_point(Obj *a, Obj *b, HitRef *ha, HitRef *hb, Vec3View *out)
+/* Tests two part spheres and returns the contact point */
+int hit_calc_sphere_contact_point(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b,
+                                  Vec3View *out)
 {
-    SphereVolume sa;
-    SphereVolume sb;
-    Vec3View n;
+    SphereVolume sphere_a;
+    SphereVolume sphere_b;
+    Vec3View dir;
     float dx, dy, dz;
     float depth;
 
-    hit_get_attack_sphere_entry(a, ha->index, &sa);
-    hit_get_attack_sphere_entry(b, hb->index, &sb);
-    hit_offset_point_by_owner(a, &sa.centre, ha->part);
-    hit_offset_point_by_owner(b, &sb.centre, hb->part);
-    hit_scale_sphere_by_owner(a, &sa, ha->part);
-    hit_scale_sphere_by_owner(b, &sb, hb->part);
-    if (sa.radius != 0.0f && sb.radius != 0.0f) {
-        depth = sa.radius + sb.radius -
-                math_signed_sqrt((dx = sa.centre.x - sb.centre.x) * dx +
-                                 (dy = sa.centre.y - sb.centre.y) * dy +
-                                 (dz = sa.centre.z - sb.centre.z) * dz);
+    hit_get_attack_sphere_entry(obj_a, part_a->index, &sphere_a);
+    hit_get_attack_sphere_entry(obj_b, part_b->index, &sphere_b);
+    hit_offset_point_by_owner(obj_a, &sphere_a.centre, part_a->part);
+    hit_offset_point_by_owner(obj_b, &sphere_b.centre, part_b->part);
+    hit_scale_sphere_by_owner(obj_a, &sphere_a, part_a->part);
+    hit_scale_sphere_by_owner(obj_b, &sphere_b, part_b->part);
+    if (sphere_a.radius != 0.0f && sphere_b.radius != 0.0f) {
+        depth = sphere_a.radius + sphere_b.radius -
+                math_signed_sqrt((dx = sphere_a.centre.x - sphere_b.centre.x) * dx +
+                                 (dy = sphere_a.centre.y - sphere_b.centre.y) * dy +
+                                 (dz = sphere_a.centre.z - sphere_b.centre.z) * dz);
         if (depth > 0.0f) {
-            n.x = sb.centre.x - sa.centre.x;
-            n.y = sb.centre.y - sa.centre.y;
-            n.z = sb.centre.z - sa.centre.z;
-            if (n.x == 0.0f && n.z == 0.0f) {
-                n.x = n.z = 0.0001f;
+            dir.x = sphere_b.centre.x - sphere_a.centre.x;
+            dir.y = sphere_b.centre.y - sphere_a.centre.y;
+            dir.z = sphere_b.centre.z - sphere_a.centre.z;
+            if (dir.x == 0.0f && dir.z == 0.0f) {
+                dir.x = dir.z = 0.0001f;
             }
-            math_vec3_normalize_fast(&n);
-            out->x = sa.centre.x + (sa.radius - depth / 2.0f) * n.x;
-            out->y = sa.centre.y + (sa.radius - depth / 2.0f) * n.y;
-            out->z = sa.centre.z + (sa.radius - depth / 2.0f) * n.z;
+            math_vec3_normalize_fast(&dir);
+            out->x = sphere_a.centre.x + (sphere_a.radius - depth / 2.0f) * dir.x;
+            out->y = sphere_a.centre.y + (sphere_a.radius - depth / 2.0f) * dir.y;
+            out->z = sphere_a.centre.z + (sphere_a.radius - depth / 2.0f) * dir.z;
             return 1;
         }
     }
     return 0;
 }
 
-int hit_test_sphere_corner_box_unused(Obj *a, Obj *b, HitRef *ha, HitRef *hb)
+/* Transforms a sphere and an eight-corner box but always returns no hit */
+int hit_test_sphere_corner_box_unused(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b)
 {
     SphereVolume sphere;
     BoxVolume box;
 
-    hit_get_attack_sphere_entry(a, ha->index, &sphere);
-    hit_get_corner_box_entry(b, hb->index, &box);
-    hit_offset_point_by_owner(a, &sphere.centre, ha->part);
-    hit_offset_point_by_owner(b, &box.p0, hb->part);
-    hit_offset_point_by_owner(b, &box.p1, hb->part);
-    hit_offset_point_by_owner(b, &box.p2, hb->part);
-    hit_offset_point_by_owner(b, &box.p3, hb->part);
-    hit_offset_point_by_owner(b, &box.p4, hb->part);
-    hit_offset_point_by_owner(b, &box.p5, hb->part);
-    hit_offset_point_by_owner(b, &box.p6, hb->part);
-    hit_offset_point_by_owner(b, &box.p7, hb->part);
+    hit_get_attack_sphere_entry(obj_a, part_a->index, &sphere);
+    hit_get_corner_box_entry(obj_b, part_b->index, &box);
+    hit_offset_point_by_owner(obj_a, &sphere.centre, part_a->part);
+    hit_offset_point_by_owner(obj_b, &box.p0, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p1, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p2, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p3, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p4, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p5, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p6, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box.p7, part_b->part);
     return 0;
 }
 
-int hit_test_sphere_capsule_unused(Obj *a, Obj *b, HitRef *ha, HitRef *hb)
+/* Transforms a sphere and a capsule but always returns no hit */
+int hit_test_sphere_capsule_unused(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b)
 {
     SphereVolume sphere;
     CapsuleVolume capsule;
 
-    hit_get_attack_sphere_entry(a, ha->index, &sphere);
-    hit_get_capsule_entry(b, hb->index, &capsule);
-    hit_offset_point_by_owner(a, &sphere.centre, ha->part);
-    hit_offset_point_by_owner(b, &capsule.p0, hb->part);
-    hit_offset_point_by_owner(b, &capsule.p1, hb->part);
+    hit_get_attack_sphere_entry(obj_a, part_a->index, &sphere);
+    hit_get_capsule_entry(obj_b, part_b->index, &capsule);
+    hit_offset_point_by_owner(obj_a, &sphere.centre, part_a->part);
+    hit_offset_point_by_owner(obj_b, &capsule.p0, part_b->part);
+    hit_offset_point_by_owner(obj_b, &capsule.p1, part_b->part);
     return 0;
 }
 
-int hit_test_corner_boxes_unused(Obj *a, Obj *b, HitRef *ha, HitRef *hb)
+/* Transforms two eight-corner boxes but always returns no hit */
+int hit_test_corner_boxes_unused(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b)
 {
-    BoxVolume ba;
-    BoxVolume bb;
+    BoxVolume box_a;
+    BoxVolume box_b;
 
-    hit_get_corner_box_entry(a, ha->index, &ba);
-    hit_get_corner_box_entry(b, hb->index, &bb);
-    hit_offset_point_by_owner(a, &ba.p0, ha->part);
-    hit_offset_point_by_owner(a, &ba.p1, ha->part);
-    hit_offset_point_by_owner(a, &ba.p2, ha->part);
-    hit_offset_point_by_owner(a, &ba.p3, ha->part);
-    hit_offset_point_by_owner(a, &ba.p4, ha->part);
-    hit_offset_point_by_owner(a, &ba.p5, ha->part);
-    hit_offset_point_by_owner(a, &ba.p6, ha->part);
-    hit_offset_point_by_owner(a, &ba.p7, ha->part);
-    hit_offset_point_by_owner(b, &bb.p0, hb->part);
-    hit_offset_point_by_owner(b, &bb.p1, hb->part);
-    hit_offset_point_by_owner(b, &bb.p2, hb->part);
-    hit_offset_point_by_owner(b, &bb.p3, hb->part);
-    hit_offset_point_by_owner(b, &bb.p4, hb->part);
-    hit_offset_point_by_owner(b, &bb.p5, hb->part);
-    hit_offset_point_by_owner(b, &bb.p6, hb->part);
-    hit_offset_point_by_owner(b, &bb.p7, hb->part);
+    hit_get_corner_box_entry(obj_a, part_a->index, &box_a);
+    hit_get_corner_box_entry(obj_b, part_b->index, &box_b);
+    hit_offset_point_by_owner(obj_a, &box_a.p0, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p1, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p2, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p3, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p4, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p5, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p6, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box_a.p7, part_a->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p0, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p1, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p2, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p3, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p4, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p5, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p6, part_b->part);
+    hit_offset_point_by_owner(obj_b, &box_b.p7, part_b->part);
     return 0;
 }
 
-int hit_test_corner_box_capsule_unused(Obj *a, Obj *b, HitRef *ha, HitRef *hb)
+/* Transforms an eight-corner box and a capsule but always returns no hit */
+int hit_test_corner_box_capsule_unused(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b)
 {
     BoxVolume box;
     CapsuleVolume capsule;
 
-    hit_get_corner_box_entry(a, ha->index, &box);
-    hit_get_capsule_entry(b, hb->index, &capsule);
-    hit_offset_point_by_owner(a, &box.p0, ha->part);
-    hit_offset_point_by_owner(a, &box.p1, ha->part);
-    hit_offset_point_by_owner(a, &box.p2, ha->part);
-    hit_offset_point_by_owner(a, &box.p3, ha->part);
-    hit_offset_point_by_owner(a, &box.p4, ha->part);
-    hit_offset_point_by_owner(a, &box.p5, ha->part);
-    hit_offset_point_by_owner(a, &box.p6, ha->part);
-    hit_offset_point_by_owner(a, &box.p7, ha->part);
-    hit_offset_point_by_owner(b, &capsule.p0, hb->part);
-    hit_offset_point_by_owner(b, &capsule.p1, hb->part);
+    hit_get_corner_box_entry(obj_a, part_a->index, &box);
+    hit_get_capsule_entry(obj_b, part_b->index, &capsule);
+    hit_offset_point_by_owner(obj_a, &box.p0, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p1, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p2, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p3, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p4, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p5, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p6, part_a->part);
+    hit_offset_point_by_owner(obj_a, &box.p7, part_a->part);
+    hit_offset_point_by_owner(obj_b, &capsule.p0, part_b->part);
+    hit_offset_point_by_owner(obj_b, &capsule.p1, part_b->part);
     return 0;
 }
 
-int hit_test_capsules_unused(Obj *a, Obj *b, HitRef *ha, HitRef *hb)
+/* Transforms two capsules but always returns no hit */
+int hit_test_capsules_unused(Obj *obj_a, Obj *obj_b, HitRef *part_a, HitRef *part_b)
 {
-    CapsuleVolume ca;
-    CapsuleVolume cb;
+    CapsuleVolume capsule_a;
+    CapsuleVolume capsule_b;
 
-    hit_get_capsule_entry(a, ha->index, &ca);
-    hit_get_capsule_entry(b, hb->index, &cb);
-    hit_offset_point_by_owner(a, &ca.p0, ha->part);
-    hit_offset_point_by_owner(a, &ca.p1, ha->part);
-    hit_offset_point_by_owner(b, &cb.p0, hb->part);
-    hit_offset_point_by_owner(b, &cb.p1, hb->part);
+    hit_get_capsule_entry(obj_a, part_a->index, &capsule_a);
+    hit_get_capsule_entry(obj_b, part_b->index, &capsule_b);
+    hit_offset_point_by_owner(obj_a, &capsule_a.p0, part_a->part);
+    hit_offset_point_by_owner(obj_a, &capsule_a.p1, part_a->part);
+    hit_offset_point_by_owner(obj_b, &capsule_b.p0, part_b->part);
+    hit_offset_point_by_owner(obj_b, &capsule_b.p1, part_b->part);
     return 0;
 }
 
-int hit_part_pair_overlap(SphereVolume *a, SphereVolume *b, Vec3View *out)
+/* Tests an attack sphere against a body sphere. On a hit, `out` becomes the middle of the overlap. */
+int hit_part_pair_overlap(SphereVolume *sphere_a, SphereVolume *sphere_b, Vec3View *out)
 {
-    Vec3View n;
+    Vec3View dir;
     float dx, dy, dz;
     float depth;
 
-    if (a->radius != 0.0f && b->radius != 0.0f) {
-        depth = a->radius + b->radius -
-                math_signed_sqrt((dx = a->centre.x - b->centre.x) * dx +
-                                 (dy = a->centre.y - b->centre.y) * dy +
-                                 (dz = a->centre.z - b->centre.z) * dz);
+    if (sphere_a->radius != 0.0f && sphere_b->radius != 0.0f) {
+        depth = sphere_a->radius + sphere_b->radius -
+                math_signed_sqrt((dx = sphere_a->centre.x - sphere_b->centre.x) * dx +
+                                 (dy = sphere_a->centre.y - sphere_b->centre.y) * dy +
+                                 (dz = sphere_a->centre.z - sphere_b->centre.z) * dz);
         if (depth > 0.0f) {
-            n.x = b->centre.x - a->centre.x;
-            n.y = b->centre.y - a->centre.y;
-            n.z = b->centre.z - a->centre.z;
-            if (n.x == 0.0f && n.z == 0.0f) {
-                n.x = n.z = 0.0001f;
+            dir.x = sphere_b->centre.x - sphere_a->centre.x;
+            dir.y = sphere_b->centre.y - sphere_a->centre.y;
+            dir.z = sphere_b->centre.z - sphere_a->centre.z;
+            if (dir.x == 0.0f && dir.z == 0.0f) {
+                dir.x = dir.z = 0.0001f;
             }
-            math_vec3_normalize_fast(&n);
-            out->x = a->centre.x + (a->radius - depth / 2.0f) * n.x;
-            out->y = a->centre.y + (a->radius - depth / 2.0f) * n.y;
-            out->z = a->centre.z + (a->radius - depth / 2.0f) * n.z;
+            math_vec3_normalize_fast(&dir);
+            out->x = sphere_a->centre.x + (sphere_a->radius - depth / 2.0f) * dir.x;
+            out->y = sphere_a->centre.y + (sphere_a->radius - depth / 2.0f) * dir.y;
+            out->z = sphere_a->centre.z + (sphere_a->radius - depth / 2.0f) * dir.z;
             return 1;
         }
     }
     return 0;
 }
 
-int hit_any_part_pair_overlap(Obj *a, Obj *b)
+/* Tests all attack spheres of `obj_a` against the body spheres of `obj_b`, and stores where the first pair touches. Body
+   part 0 is the volume for pushing and is left out. */
+int hit_any_part_pair_overlap(Obj *obj_a, Obj *obj_b)
 {
     int i, j;
     float unused[8];
 
-    for (i = 0; i < k_hit_part_counts_by_class[a->cls][0]; i++) {
-        for (j = 1; j < k_hit_part_counts_by_class[b->cls][1]; j++) {
-            if (hit_part_pair_overlap((SphereVolume *)&a->sph[i], (SphereVolume *)&b->body[j],
-                                      &b->hit_pos))
+    for (i = 0; i < k_hit_part_counts_by_class[obj_a->cls][0]; i++) {
+        for (j = 1; j < k_hit_part_counts_by_class[obj_b->cls][1]; j++) {
+            if (hit_part_pair_overlap((SphereVolume *)&obj_a->sph[i],
+                                      (SphereVolume *)&obj_b->body[j], &obj_b->hit_pos))
                 return 1;
         }
     }
     return 0;
 }
 
+/* Loads the world body cylinder of an object */
 void hit_get_body_cylinder_world(Obj *obj, void *arg)
 {
-    hit_load_part_cylinder_world(obj, (HitCyl *)arg, hit_find_part_entry(obj, 1, obj->f102, 0));
+    hit_load_part_cylinder_world(obj, (HitCyl *)arg, hit_find_part_entry(obj, 1, obj->hit_b, 0));
 }
 
+/* Second version of hit_get_body_cylinder_world that converts in place */
 void hit_get_body_cylinder_world_direct(Obj *obj, void *out)
 {
     HitRef *ref;
 
-    ref = (HitRef *)hit_find_part_entry(obj, 1, obj->f102, 0);
+    ref = (HitRef *)hit_find_part_entry(obj, 1, obj->hit_b, 0);
     hit_get_cylinder_entry(obj, ref->index, out);
     hit_load_cylinder_world_dup(obj, (HitCyl *)out, (HitCyl *)out);
 }
 
+/* Loads the body volume of an object and returns its shape. */
 signed char hit_build_part_shape(Obj *obj, void *arg)
 {
     SphereVolume sphere;
@@ -1596,17 +1728,17 @@ signed char hit_build_part_shape(Obj *obj, void *arg)
     CylinderVolume cylinder;
     HitRef *ref;
 
-    ref = (HitRef *)hit_find_part_entry(obj, 1, obj->f102, 0);
+    ref = (HitRef *)hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (ref->type & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         hit_get_sphere_entry(obj, ref->index, &sphere);
         hit_load_sphere_world(obj, (HitSph *)arg, (HitSph *)&sphere);
         break;
-    case 1:
+    case SHAPE_CYLINDER:
         hit_get_cylinder_entry(obj, ref->index, &cylinder);
         hit_load_cylinder_world(obj, (HitCyl *)arg, (HitCyl *)&cylinder);
         break;
-    case 2:
+    case SHAPE_BOX:
         hit_get_box_entry(obj, ref->index, &box);
         hit_load_box_world(obj, (HitBox *)arg, (HitBox *)&box);
         break;
@@ -1614,198 +1746,220 @@ signed char hit_build_part_shape(Obj *obj, void *arg)
     return ref->type & 15;
 }
 
+/* Contact side of two spheres (always 8, radial) */
 int hit_side_sphere_sphere(void)
 {
     return 8;
 }
 
-int hit_side_sphere_cylinder(SphereVolume *a, CylinderVolume *b)
+/* Contact side of a sphere against a cylinder */
+int hit_side_sphere_cylinder(SphereVolume *sphere, CylinderVolume *cylinder)
 {
     float dx, dz;
     float depth;
-    float h;
+    float overlap_y;
     int result;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((dx = a->centre.x - b->centre.x) * dx +
-                             (dz = a->centre.z - b->centre.z) * dz);
-    h = math_interval_overlap(a->centre.y + a->radius, a->centre.y - a->radius,
-                              b->centre.y + b->height, b->centre.y - b->height);
-    if (h > depth) {
+    depth = sphere->radius + cylinder->radius -
+            math_signed_sqrt((dx = sphere->centre.x - cylinder->centre.x) * dx +
+                             (dz = sphere->centre.z - cylinder->centre.z) * dz);
+    overlap_y = math_interval_overlap(
+        sphere->centre.y + sphere->radius, sphere->centre.y - sphere->radius,
+        cylinder->centre.y + cylinder->height, cylinder->centre.y - cylinder->height);
+    if (overlap_y > depth) {
         result = 8;
     } else {
-        result = a->centre.y < b->centre.y ? 3 : 2;
+        result = sphere->centre.y < cylinder->centre.y ? 3 : 2;
     }
     return result;
 }
 
-int hit_side_sphere_box(HitBox3680 *a, HitBox3680 *b)
+/* Contact side of a sphere against a box */
+int hit_side_sphere_box(HitBox3680 *sphere, HitBox3680 *box)
 {
-    Vec3View v;
-    int r;
+    Vec3View overlap;
+    int side;
 
-    v.x = a->w + b->w - ABS(a->x - b->x);
-    v.z = a->w + b->d - ABS(a->z - b->z);
-    v.y = a->w + b->h - ABS(a->y - b->y);
-    if (v.x <= v.y && v.x <= v.z) {
-        r = a->x < b->x ? 5 : 7;
-    } else if (v.x > v.z && v.y > v.z) {
-        r = a->z < b->z ? 4 : 6;
+    overlap.x = sphere->w + box->w - ABS(sphere->x - box->x);
+    overlap.z = sphere->w + box->d - ABS(sphere->z - box->z);
+    overlap.y = sphere->w + box->h - ABS(sphere->y - box->y);
+    if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+        side = sphere->x < box->x ? 5 : 7;
+    } else if (overlap.x > overlap.z && overlap.y > overlap.z) {
+        side = sphere->z < box->z ? 4 : 6;
     } else {
-        r = a->y < b->y ? 3 : 2;
+        side = sphere->y < box->y ? 3 : 2;
     }
-    return r;
+    return side;
 }
 
-int hit_side_cylinder_sphere(CylinderVolume *a, SphereVolume *b)
+/* Contact side of a cylinder against a sphere */
+int hit_side_cylinder_sphere(CylinderVolume *cylinder, SphereVolume *sphere)
 {
     float dx, dz;
     float depth;
-    float h;
+    float overlap_y;
     int result;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((dx = a->centre.x - b->centre.x) * dx +
-                             (dz = a->centre.z - b->centre.z) * dz);
-    h = math_interval_overlap(b->centre.y + b->radius, b->centre.y - b->radius,
-                              a->centre.y + a->height, a->centre.y - a->height);
-    if (h > depth) {
+    depth = cylinder->radius + sphere->radius -
+            math_signed_sqrt((dx = cylinder->centre.x - sphere->centre.x) * dx +
+                             (dz = cylinder->centre.z - sphere->centre.z) * dz);
+    overlap_y = math_interval_overlap(
+        sphere->centre.y + sphere->radius, sphere->centre.y - sphere->radius,
+        cylinder->centre.y + cylinder->height, cylinder->centre.y - cylinder->height);
+    if (overlap_y > depth) {
         result = 8;
     } else {
-        result = a->centre.y < b->centre.y ? 3 : 2;
+        result = cylinder->centre.y < sphere->centre.y ? 3 : 2;
     }
     return result;
 }
 
-int hit_side_cylinder_cylinder(CylinderVolume *a, CylinderVolume *b)
+/* Contact side of two cylinders */
+int hit_side_cylinder_cylinder(CylinderVolume *cylinder_a, CylinderVolume *cylinder_b)
 {
     float depth, height;
     int res;
 
-    depth = a->radius + b->radius -
-            math_signed_sqrt((a->centre.x - b->centre.x) * (a->centre.x - b->centre.x) +
-                             (a->centre.z - b->centre.z) * (a->centre.z - b->centre.z));
-    height = math_interval_overlap(a->centre.y + a->height, a->centre.y - a->height,
-                                   b->centre.y + b->height, b->centre.y - b->height);
+    depth = cylinder_a->radius + cylinder_b->radius -
+            math_signed_sqrt((cylinder_a->centre.x - cylinder_b->centre.x) *
+                                 (cylinder_a->centre.x - cylinder_b->centre.x) +
+                             (cylinder_a->centre.z - cylinder_b->centre.z) *
+                                 (cylinder_a->centre.z - cylinder_b->centre.z));
+    height = math_interval_overlap(
+        cylinder_a->centre.y + cylinder_a->height, cylinder_a->centre.y - cylinder_a->height,
+        cylinder_b->centre.y + cylinder_b->height, cylinder_b->centre.y - cylinder_b->height);
     if (height > depth) {
         res = 8;
     } else {
-        res = (a->centre.y < b->centre.y) ? 3 : 2;
+        res = (cylinder_a->centre.y < cylinder_b->centre.y) ? 3 : 2;
     }
     return res;
 }
 
-int hit_side_cylinder_box(CylinderVolume *a, BoxVolume_2 *b)
+/* Contact side of a cylinder against a box */
+int hit_side_cylinder_box(CylinderVolume *cylinder, BoxVolume_2 *box)
 {
     Vec3View overlap;
     int res;
 
-    overlap.x = b->half.x + a->radius - ABS(a->centre.x - b->centre.x);
-    overlap.z = b->half.z + a->radius - ABS(a->centre.z - b->centre.z);
-    overlap.y = math_interval_overlap(b->centre.y + b->half.y, b->centre.y - b->half.y,
-                                      a->centre.y + a->height, a->centre.y - a->height);
+    overlap.x = box->half.x + cylinder->radius - ABS(cylinder->centre.x - box->centre.x);
+    overlap.z = box->half.z + cylinder->radius - ABS(cylinder->centre.z - box->centre.z);
+    overlap.y = math_interval_overlap(box->centre.y + box->half.y, box->centre.y - box->half.y,
+                                      cylinder->centre.y + cylinder->height,
+                                      cylinder->centre.y - cylinder->height);
     if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
-        res = (a->centre.x < b->centre.x) ? 5 : 7;
+        res = (cylinder->centre.x < box->centre.x) ? 5 : 7;
     } else if (overlap.z < overlap.x && overlap.z < overlap.y) {
-        res = (a->centre.z < b->centre.z) ? 4 : 6;
+        res = (cylinder->centre.z < box->centre.z) ? 4 : 6;
     } else {
-        res = (a->centre.y < b->centre.y) ? 3 : 2;
+        res = (cylinder->centre.y < box->centre.y) ? 3 : 2;
     }
     return res;
 }
 
-int hit_side_box_sphere(BoxVolume_2 *a, SphereVolume *b)
+/* Contact side of a box against a sphere */
+int hit_side_box_sphere(BoxVolume_2 *box, SphereVolume *sphere)
 {
     Vec3View overlap;
     int res;
 
-    overlap.x = a->half.x + b->radius - ABS(a->centre.x - b->centre.x);
-    overlap.z = a->half.z + b->radius - ABS(a->centre.z - b->centre.z);
-    overlap.y = a->half.y + b->radius - ABS(a->centre.y - b->centre.y);
+    overlap.x = box->half.x + sphere->radius - ABS(box->centre.x - sphere->centre.x);
+    overlap.z = box->half.z + sphere->radius - ABS(box->centre.z - sphere->centre.z);
+    overlap.y = box->half.y + sphere->radius - ABS(box->centre.y - sphere->centre.y);
     if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
-        res = (a->centre.y < b->centre.y) ? 3 : 2;
+        res = (box->centre.y < sphere->centre.y) ? 3 : 2;
     } else {
         res = 8;
     }
     return res;
 }
 
-int hit_side_box_cylinder(BoxVolume_2 *a, CylinderVolume *b)
+/* Contact side of a box against a cylinder */
+int hit_side_box_cylinder(BoxVolume_2 *box, CylinderVolume *cylinder)
 {
     Vec3View overlap;
     int res;
 
-    overlap.x = a->half.x + b->radius - ABS(a->centre.x - b->centre.x);
-    overlap.z = a->half.z + b->radius - ABS(a->centre.z - b->centre.z);
-    overlap.y = math_interval_overlap(a->centre.y + a->half.y, a->centre.y - a->half.y,
-                                      b->centre.y + b->height, b->centre.y - b->height);
+    overlap.x = box->half.x + cylinder->radius - ABS(box->centre.x - cylinder->centre.x);
+    overlap.z = box->half.z + cylinder->radius - ABS(box->centre.z - cylinder->centre.z);
+    overlap.y = math_interval_overlap(box->centre.y + box->half.y, box->centre.y - box->half.y,
+                                      cylinder->centre.y + cylinder->height,
+                                      cylinder->centre.y - cylinder->height);
     if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
-        res = (a->centre.y < b->centre.y) ? 3 : 2;
+        res = (box->centre.y < cylinder->centre.y) ? 3 : 2;
     } else {
         res = 8;
     }
     return res;
 }
 
-int hit_side_box_box(BoxVolume_2 *a, BoxVolume_2 *b)
+/* Contact side of two boxes */
+int hit_side_box_box(BoxVolume_2 *box_a, BoxVolume_2 *box_b)
 {
     Vec3View overlap;
     int res;
 
-    overlap.x = a->half.x + b->half.x - ABS(a->centre.x - b->centre.x);
-    overlap.y = a->half.y + b->half.y - ABS(a->centre.y - b->centre.y);
-    overlap.z = a->half.z + b->half.z - ABS(a->centre.z - b->centre.z);
+    overlap.x = box_a->half.x + box_b->half.x - ABS(box_a->centre.x - box_b->centre.x);
+    overlap.y = box_a->half.y + box_b->half.y - ABS(box_a->centre.y - box_b->centre.y);
+    overlap.z = box_a->half.z + box_b->half.z - ABS(box_a->centre.z - box_b->centre.z);
     if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
-        res = (a->centre.x < b->centre.x) ? 5 : 7;
+        res = (box_a->centre.x < box_b->centre.x) ? 5 : 7;
     } else if (overlap.z < overlap.x && overlap.z < overlap.y) {
-        res = (a->centre.z < b->centre.z) ? 4 : 6;
+        res = (box_a->centre.z < box_b->centre.z) ? 4 : 6;
     } else {
-        res = (a->centre.y < b->centre.y) ? 3 : 2;
+        res = (box_a->centre.y < box_b->centre.y) ? 3 : 2;
     }
     return res;
 }
 
-int hit_update_ground_from_box(Obj_3 *o, HitBox_3 *b)
+/* Raises the ground height of an object to the top of a box below it */
+int hit_update_ground_from_box(Obj_3 *obj, HitBox_3 *box)
 {
-    if (b->pos.x - b->half.x > o->pos.x || o->pos.x > b->pos.x + b->half.x ||
-        b->pos.z - b->half.z > o->pos.z || o->pos.z > b->pos.z + b->half.z)
+    if (box->pos.x - box->half.x > obj->pos.x || obj->pos.x > box->pos.x + box->half.x ||
+        box->pos.z - box->half.z > obj->pos.z || obj->pos.z > box->pos.z + box->half.z)
         return 0;
-    if (!(b->pos.y + b->half.y > o->pos.y + 1.0f) && HIT_TOP_LIVE(b) > o->ground) {
-        o->ground = b->pos.y + b->half.y;
+    if (!(box->pos.y + box->half.y > obj->pos.y + 1.0f) && HIT_TOP_LIVE(box) > obj->ground) {
+        obj->ground = box->pos.y + box->half.y;
         return 1;
     }
     return 0;
 }
 
-int hit_update_ground_from_cylinder(Obj_3 *o, HitBox_3 *b)
+/* Raises the ground height of an object to the top of a cylinder below it */
+int hit_update_ground_from_cylinder(Obj_3 *obj, HitBox_3 *cylinder)
 {
-    float dx, dz, d;
+    float dx, dz, depth;
 
-    d = b->half.x -
-        math_signed_sqrt((dx = b->pos.x - o->pos.x) * dx + (dz = b->pos.z - o->pos.z) * dz);
-    if (!(d < 0.0f) && !(b->pos.y + b->half.y > o->pos.y + 1.0f) && HIT_TOP_LIVE(b) > o->ground) {
-        o->ground = b->pos.y + b->half.y;
+    depth = cylinder->half.x - math_signed_sqrt((dx = cylinder->pos.x - obj->pos.x) * dx +
+                                                (dz = cylinder->pos.z - obj->pos.z) * dz);
+    if (!(depth < 0.0f) && !(cylinder->pos.y + cylinder->half.y > obj->pos.y + 1.0f) &&
+        HIT_TOP_LIVE(cylinder) > obj->ground) {
+        obj->ground = cylinder->pos.y + cylinder->half.y;
         return 1;
     }
     return 0;
 }
 
-int hit_update_ground_from_sphere(Obj *o, Sphere *s)
+/* Raises the ground height of an object to the top of a sphere below it */
+int hit_update_ground_from_sphere(Obj *obj, Sphere *sphere)
 {
-    float d;
+    float depth;
 
-    d = s->r - math_signed_sqrt((s->c.x - o->pos.x) * (s->c.x - o->pos.x) +
-                                (s->c.z - o->pos.z) * (s->c.z - o->pos.z));
-    if (!(d < 0.0f) && !(s->c.y + s->r > o->pos.y + 1.0f) && s->c.y + s->r > o->ground) {
-        o->ground = s->c.y + s->r;
+    depth = sphere->r - math_signed_sqrt((sphere->c.x - obj->pos.x) * (sphere->c.x - obj->pos.x) +
+                                         (sphere->c.z - obj->pos.z) * (sphere->c.z - obj->pos.z));
+    if (!(depth < 0.0f) && !(sphere->c.y + sphere->r > obj->pos.y + 1.0f) &&
+        sphere->c.y + sphere->r > obj->ground_height) {
+        obj->ground_height = sphere->c.y + sphere->r;
         return 1;
     }
     return 0;
 }
 
+/* Draws the collision boxes, cylinders and spheres of the stage */
 void hit_debug_draw_stage_shapes(void)
 {
-    Sphere sph;
+    Sphere sphere;
     Box box;
     Cyl cyl;
     int i;
@@ -1819,147 +1973,152 @@ void hit_debug_draw_stage_shapes(void)
         hit_debug_draw_cylinder(&cyl.c, cyl.h, cyl.r, 1.0f, 0.0f, 1.0f);
     }
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].nsph; i++) {
-        sph = k_stage_sphere_volumes[g_game_state.stage][i];
-        hit_debug_draw_sphere(&sph.c, sph.r, 1.0f, 0.0f, 1.0f);
+        sphere = k_stage_sphere_volumes[g_game_state.stage][i];
+        hit_debug_draw_sphere(&sphere.c, sphere.r, 1.0f, 0.0f, 1.0f);
     }
 }
 
+/* Draws a marker sprite at a position */
 void hit_debug_draw_point_marker(Vec3View *pos)
 {
-    Sprite s;
+    Sprite sprite;
 
-    s.f28 = 0;
-    s.f34 = 10;
-    s.f2c = 1.0f;
-    s.head = k_debug_point_marker_sprite;
-    s.sx = 10.0f;
-    s.sy = 10.0f;
-    s.pos = *pos;
-    ui_sprite_queue_add(&s, g_res_cockpit, 3, 0, 0, 2);
+    sprite.f28 = 0;
+    sprite.f34 = 10;
+    sprite.f2c = 1.0f;
+    sprite.head = k_debug_point_marker_sprite;
+    sprite.sx = 10.0f;
+    sprite.sy = 10.0f;
+    sprite.pos = *pos;
+    ui_sprite_queue_add(&sprite, g_res_cockpit, 3, 0, 0, 2);
 }
 
-void hit_debug_draw_object_parts(Obj *o)
+/* Draws the active shapes of an object: attack spheres in red, the body volume in blue and the body spheres that
+   can be hit. hit_on0 to hit_on2 are switches where 0 means on. */
+void hit_debug_draw_object_parts(Obj *obj)
 {
-    Sphere sph;
+    Sphere body;
     Box box;
     Cyl cyl;
-    Sphere s;
+    Sphere attack;
     HitRef *part;
     int i;
 
-    hit_debug_draw_point_marker(&o->pos);
-    if (o->f105 == 0) {
-        for (i = 0; i < k_hit_part_counts_by_class[o->cls][0]; i++) {
-            part = (HitRef *)hit_find_part_entry(o, 0, o->f101, i);
+    hit_debug_draw_point_marker(&obj->pos);
+    if (obj->hit_on0 == 0) {
+        for (i = 0; i < k_hit_part_counts_by_class[obj->cls][0]; i++) {
+            part = (HitRef *)hit_find_part_entry(obj, 0, obj->hit_a, i);
             switch (part->type) {
-            case 0:
-                hit_get_attack_sphere_entry(o, part->index, &s);
-                hit_offset_point_by_owner(o, &s, part->part);
-                hit_scale_sphere_by_owner(o, &s, part->part);
-                hit_debug_draw_sphere(&s.c, s.r, 1.0f, 0.0f, 0.0f);
+            case SHAPE_SPHERE:
+                hit_get_attack_sphere_entry(obj, part->index, &attack);
+                hit_offset_point_by_owner(obj, &attack, part->part);
+                hit_scale_sphere_by_owner(obj, &attack, part->part);
+                hit_debug_draw_sphere(&attack.c, attack.r, 1.0f, 0.0f, 0.0f);
                 break;
-            case 1:
+            case SHAPE_CYLINDER:
                 break;
-            case 2:
+            case SHAPE_BOX:
                 break;
             }
         }
     }
-    for (i = 0; i < k_hit_part_counts_by_class[o->cls][1]; i++) {
-        part = (HitRef *)hit_find_part_entry(o, 1, o->f102, i);
+    for (i = 0; i < k_hit_part_counts_by_class[obj->cls][1]; i++) {
+        part = (HitRef *)hit_find_part_entry(obj, 1, obj->hit_b, i);
         if (i == 0) {
-            if (o->f107 == 0) {
+            if (obj->hit_on2 == 0) {
                 switch (part->type & 15) {
-                case 0:
-                    hit_load_part_sphere_world(o, (HitSph *)&sph, (HitEntry *)part);
-                    hit_debug_draw_sphere(&sph.c, sph.r, 0.0f, 0.0f, 1.0f);
+                case SHAPE_SPHERE:
+                    hit_load_part_sphere_world(obj, (HitSph *)&body, (HitEntry *)part);
+                    hit_debug_draw_sphere(&body.c, body.r, 0.0f, 0.0f, 1.0f);
                     break;
-                case 1:
-                    hit_load_part_cylinder_world(o, (HitCyl *)&cyl, (HitEntry *)part);
+                case SHAPE_CYLINDER:
+                    hit_load_part_cylinder_world(obj, (HitCyl *)&cyl, (HitEntry *)part);
                     hit_debug_draw_cylinder(&cyl.c, cyl.h, cyl.r, 0.0f, 0.0f, 1.0f);
                     break;
-                case 2:
-                    hit_load_part_box_world(o, (HitBox *)&box, (HitEntry *)part);
+                case SHAPE_BOX:
+                    hit_load_part_box_world(obj, (HitBox *)&box, (HitEntry *)part);
                     hit_debug_draw_box(&box.c, &box.half, 0.0f, 0.0f, 1.0f);
                     break;
                 }
             }
-        } else if (o->f106 == 0) {
+        } else if (obj->hit_on1 == 0) {
             switch (part->type) {
-            case 0:
-                hit_get_attack_sphere_entry(o, part->index, &s);
-                hit_offset_point_by_owner(o, &s, part->part);
-                hit_scale_sphere_by_owner(o, &s, part->part);
-                hit_debug_draw_sphere(&s.c, s.r, 0.0f, 1.0f, 0.0f);
+            case SHAPE_SPHERE:
+                hit_get_attack_sphere_entry(obj, part->index, &attack);
+                hit_offset_point_by_owner(obj, &attack, part->part);
+                hit_scale_sphere_by_owner(obj, &attack, part->part);
+                hit_debug_draw_sphere(&attack.c, attack.r, 0.0f, 1.0f, 0.0f);
                 break;
-            case 1:
+            case SHAPE_CYLINDER:
                 break;
-            case 2:
+            case SHAPE_BOX:
                 break;
             }
         }
     }
 }
 
-void hit_debug_draw_part_sets(Obj *o, char a, char b)
+/* Draws the hit parts of an object for two given part sets */
+void hit_debug_draw_part_sets(Obj *obj, char attack_set, char body_set)
 {
-    Sphere sph;
+    Sphere body;
     Box box;
     Cyl cyl;
-    Sphere s;
+    Sphere attack;
     HitRef *part;
     int i;
 
-    hit_debug_draw_point_marker(&o->pos);
-    for (i = 0; i < k_hit_part_counts_by_class[o->cls][0]; i++) {
-        part = (HitRef *)hit_find_part_entry(o, 0, a, i);
+    hit_debug_draw_point_marker(&obj->pos);
+    for (i = 0; i < k_hit_part_counts_by_class[obj->cls][0]; i++) {
+        part = (HitRef *)hit_find_part_entry(obj, 0, attack_set, i);
         switch (part->type) {
-        case 0:
-            hit_get_attack_sphere_entry(o, part->index, &s);
-            hit_offset_point_by_owner(o, &s, part->part);
-            hit_scale_sphere_by_owner(o, &s, part->part);
-            hit_debug_draw_sphere(&s.c, s.r, 1.0f, 0.0f, 0.0f);
+        case SHAPE_SPHERE:
+            hit_get_attack_sphere_entry(obj, part->index, &attack);
+            hit_offset_point_by_owner(obj, &attack, part->part);
+            hit_scale_sphere_by_owner(obj, &attack, part->part);
+            hit_debug_draw_sphere(&attack.c, attack.r, 1.0f, 0.0f, 0.0f);
             break;
-        case 1:
+        case SHAPE_CYLINDER:
             break;
-        case 2:
+        case SHAPE_BOX:
             break;
         }
     }
-    for (i = 0; i < k_hit_part_counts_by_class[o->cls][1]; i++) {
-        part = (HitRef *)hit_find_part_entry(o, 1, b, i);
+    for (i = 0; i < k_hit_part_counts_by_class[obj->cls][1]; i++) {
+        part = (HitRef *)hit_find_part_entry(obj, 1, body_set, i);
         if (i == 0) {
             switch (part->type & 15) {
-            case 0:
-                hit_load_part_sphere_world(o, (HitSph *)&sph, (HitEntry *)part);
-                hit_debug_draw_sphere(&sph.c, sph.r, 0.0f, 0.0f, 1.0f);
+            case SHAPE_SPHERE:
+                hit_load_part_sphere_world(obj, (HitSph *)&body, (HitEntry *)part);
+                hit_debug_draw_sphere(&body.c, body.r, 0.0f, 0.0f, 1.0f);
                 break;
-            case 1:
-                hit_load_part_cylinder_world(o, (HitCyl *)&cyl, (HitEntry *)part);
+            case SHAPE_CYLINDER:
+                hit_load_part_cylinder_world(obj, (HitCyl *)&cyl, (HitEntry *)part);
                 hit_debug_draw_cylinder(&cyl.c, cyl.h, cyl.r, 0.0f, 0.0f, 1.0f);
                 break;
-            case 2:
-                hit_load_part_box_world(o, (HitBox *)&box, (HitEntry *)part);
+            case SHAPE_BOX:
+                hit_load_part_box_world(obj, (HitBox *)&box, (HitEntry *)part);
                 hit_debug_draw_box(&box.c, &box.half, 0.0f, 0.0f, 1.0f);
                 break;
             }
         } else {
             switch (part->type) {
-            case 0:
-                hit_get_attack_sphere_entry(o, part->index, &s);
-                hit_offset_point_by_owner(o, &s, part->part);
-                hit_scale_sphere_by_owner(o, &s, part->part);
-                hit_debug_draw_sphere(&s.c, s.r, 0.0f, 1.0f, 0.0f);
+            case SHAPE_SPHERE:
+                hit_get_attack_sphere_entry(obj, part->index, &attack);
+                hit_offset_point_by_owner(obj, &attack, part->part);
+                hit_scale_sphere_by_owner(obj, &attack, part->part);
+                hit_debug_draw_sphere(&attack.c, attack.r, 0.0f, 1.0f, 0.0f);
                 break;
-            case 1:
+            case SHAPE_CYLINDER:
                 break;
-            case 2:
+            case SHAPE_BOX:
                 break;
             }
         }
     }
 }
 
+/* Binds the texture of the three debug shape models */
 void hit_debug_bind_shape_textures(void)
 {
     nl_model_bind_textures(k_debug_box_model, k_debug_shape_tex_ids);
@@ -1967,206 +2126,225 @@ void hit_debug_bind_shape_textures(void)
     nl_model_bind_textures(k_debug_sphere_model, k_debug_shape_tex_ids);
 }
 
-void hit_debug_draw_cylinder(Vec3View *c, float h, float r, float cr, float cg, float cb)
+/* Draws a coloured debug cylinder */
+void hit_debug_draw_cylinder(Vec3View *centre, float height, float radius, float red, float green,
+                             float blue)
 {
     nlPushMatrix(0);
     nlUnitMatrix();
-    nlTranslateV(c);
-    nlScale(r, h, r);
-    nlSetLightColor(cr, cg, cb);
+    nlTranslateV(centre);
+    nlScale(radius, height, radius);
+    nlSetLightColor(red, green, blue);
     nlObjPutUseViewMatrix(k_debug_cylinder_model);
     nlSetLightColor(1.0f, 1.0f, 1.0f);
     nlPopMatrix(1);
 }
 
-void hit_debug_draw_sphere(Vec3View *c, float r, float cr, float cg, float cb)
+/* Draws a coloured debug sphere */
+void hit_debug_draw_sphere(Vec3View *centre, float radius, float red, float green, float blue)
 {
     nlPushMatrix(0);
     nlUnitMatrix();
-    nlTranslateV(c);
-    nlScale(r, r, r);
-    nlSetLightColor(cr, cg, cb);
+    nlTranslateV(centre);
+    nlScale(radius, radius, radius);
+    nlSetLightColor(red, green, blue);
     nlObjPutUseViewMatrix(k_debug_sphere_model);
     nlSetLightColor(1.0f, 1.0f, 1.0f);
     nlPopMatrix(1);
 }
 
-void hit_debug_draw_box(Vec3View *c, Vec3View *half, float cr, float cg, float cb)
+/* Draws a coloured debug box */
+void hit_debug_draw_box(Vec3View *centre, Vec3View *half, float red, float green, float blue)
 {
     nlPushMatrix(0);
     nlUnitMatrix();
-    nlTranslateV(c);
+    nlTranslateV(centre);
     nlScaleV(half);
-    nlSetLightColor(cr, cg, cb);
+    nlSetLightColor(red, green, blue);
     nlObjPutUseViewMatrix(k_debug_box_model);
     nlSetLightColor(1.0f, 1.0f, 1.0f);
     nlPopMatrix(1);
 }
 
-void hit_debug_draw_object_list(Obj *o)
+/* Draws the hit parts of every object in a list */
+void hit_debug_draw_object_list(Obj *obj)
 {
-    while (o != 0) {
-        hit_debug_draw_object_parts(o);
-        o = o->next;
+    while (obj != 0) {
+        hit_debug_draw_object_parts(obj);
+        obj = obj->next;
     }
 }
 
+/* Draws the hit parts of the fighters and of object classes 1 to 4 */
 void hit_debug_draw_all_objects(void)
 {
     hit_debug_draw_object_list(&g_players[0]);
-    hit_debug_draw_object_list(g_obj_class_head[1]);
-    hit_debug_draw_object_list(g_obj_class_head[2]);
-    hit_debug_draw_object_list(g_obj_class_head[3]);
-    hit_debug_draw_object_list(g_obj_class_head[4]);
+    hit_debug_draw_object_list(g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_debug_draw_object_list(g_obj_class_head[OBJ_CLASS_STAGE]);
+    hit_debug_draw_object_list(g_obj_class_head[OBJ_CLASS_SHOT]);
+    hit_debug_draw_object_list(g_obj_class_head[OBJ_CLASS_GIMMICK]);
 }
 
-void hit_list_load_body_volumes(Obj *o)
+/* Loads the local and world body volume of every object in a list */
+void hit_list_load_body_volumes(Obj *obj)
 {
-    Sphere sph;
+    Sphere sphere;
     Box box;
     Cyl cyl;
     HitRef *part;
 
-    while (o != 0) {
-        part = (HitRef *)hit_find_part_entry(o, 1, o->f102, 0);
+    while (obj != 0) {
+        part = (HitRef *)hit_find_part_entry(obj, 1, obj->hit_b, 0);
         switch (part->type & 15) {
-        case 0:
-            hit_get_sphere_entry(o, part->index, &sph);
-            o->f264[0] = sph.c.x;
-            o->f264[1] = sph.c.y;
-            o->f264[2] = sph.c.z;
-            o->f264[3] = sph.r;
-            hit_load_sphere_world(o, (HitSph *)&sph, (HitSph *)&sph);
-            o->f24c[0] = sph.c.x;
-            o->f24c[1] = sph.c.y;
-            o->f24c[2] = sph.c.z;
-            o->f24c[3] = sph.r;
+        case SHAPE_SPHERE:
+            hit_get_sphere_entry(obj, part->index, &sphere);
+            obj->local_volume[0] = sphere.c.x;
+            obj->local_volume[1] = sphere.c.y;
+            obj->local_volume[2] = sphere.c.z;
+            obj->local_volume[3] = sphere.r;
+            hit_load_sphere_world(obj, (HitSph *)&sphere, (HitSph *)&sphere);
+            obj->volume[0] = sphere.c.x;
+            obj->volume[1] = sphere.c.y;
+            obj->volume[2] = sphere.c.z;
+            obj->volume[3] = sphere.r;
             break;
-        case 1:
-            hit_get_cylinder_entry(o, part->index, &cyl);
-            o->f264[0] = cyl.c.x;
-            o->f264[1] = cyl.c.y;
-            o->f264[2] = cyl.c.z;
-            o->f264[3] = cyl.r;
-            o->f264[4] = cyl.h;
-            hit_load_cylinder_world(o, (HitCyl *)&cyl, (HitCyl *)&cyl);
-            o->f24c[0] = cyl.c.x;
-            o->f24c[1] = cyl.c.y;
-            o->f24c[2] = cyl.c.z;
-            o->f24c[3] = cyl.r;
-            o->f24c[4] = cyl.h;
+        case SHAPE_CYLINDER:
+            hit_get_cylinder_entry(obj, part->index, &cyl);
+            obj->local_volume[0] = cyl.c.x;
+            obj->local_volume[1] = cyl.c.y;
+            obj->local_volume[2] = cyl.c.z;
+            obj->local_volume[3] = cyl.r;
+            obj->local_volume[4] = cyl.h;
+            hit_load_cylinder_world(obj, (HitCyl *)&cyl, (HitCyl *)&cyl);
+            obj->volume[0] = cyl.c.x;
+            obj->volume[1] = cyl.c.y;
+            obj->volume[2] = cyl.c.z;
+            obj->volume[3] = cyl.r;
+            obj->volume[4] = cyl.h;
             break;
-        case 2:
-            hit_get_box_entry(o, part->index, &box);
-            o->f264[0] = box.c.x;
-            o->f264[1] = box.c.y;
-            o->f264[2] = box.c.z;
-            o->f264[3] = box.half.x;
-            o->f264[4] = box.half.y;
-            o->f264[5] = box.half.z;
-            hit_load_box_world(o, (HitBox *)&box, (HitBox *)&box);
-            o->f24c[0] = box.c.x;
-            o->f24c[1] = box.c.y;
-            o->f24c[2] = box.c.z;
-            o->f24c[3] = box.half.x;
-            o->f24c[4] = box.half.y;
-            o->f24c[5] = box.half.z;
+        case SHAPE_BOX:
+            hit_get_box_entry(obj, part->index, &box);
+            obj->local_volume[0] = box.c.x;
+            obj->local_volume[1] = box.c.y;
+            obj->local_volume[2] = box.c.z;
+            obj->local_volume[3] = box.half.x;
+            obj->local_volume[4] = box.half.y;
+            obj->local_volume[5] = box.half.z;
+            hit_load_box_world(obj, (HitBox *)&box, (HitBox *)&box);
+            obj->volume[0] = box.c.x;
+            obj->volume[1] = box.c.y;
+            obj->volume[2] = box.c.z;
+            obj->volume[3] = box.half.x;
+            obj->volume[4] = box.half.y;
+            obj->volume[5] = box.half.z;
             break;
         }
-        o->f248 = part->type & 15;
-        o = o->next;
+        obj->shape = part->type & 15;
+        obj = obj->next;
     }
 }
 
-void hit_list_reset(Obj *o)
+/* Prepares the objects of a list for the frame. */
+void hit_list_reset(Obj *obj)
 {
-    hit_list_save_positions(o);
-    hit_list_load_body_volumes(o);
+    hit_list_save_positions(obj);
+    hit_list_load_body_volumes(obj);
 }
 
+/* Links both fighters into a list of their own and prepares all lists for the frame. */
 void hit_world_reset(void)
 {
     g_players[0].prev = 0;
     g_players[0].next = &g_players[1];
     g_players[1].prev = &g_players[0];
     g_players[1].next = 0;
-    g_players[0].f27c = 0;
-    g_players[1].f27c = 0;
+    g_players[0].surface_type = 0;
+    g_players[1].surface_type = 0;
     hit_list_reset(&g_players[0]);
-    hit_list_reset(g_obj_class_head[1]);
-    hit_list_reset(g_obj_class_head[2]);
-    hit_list_reset(g_obj_class_head[3]);
-    hit_list_reset(g_obj_class_head[4]);
+    hit_list_reset(g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_list_reset(g_obj_class_head[OBJ_CLASS_STAGE]);
+    hit_list_reset(g_obj_class_head[OBJ_CLASS_SHOT]);
+    hit_list_reset(g_obj_class_head[OBJ_CLASS_GIMMICK]);
 }
 
-void hit_refresh_body_volume(Obj *o)
+/* Recomputes the world body volume from the local volume */
+void hit_refresh_body_volume(Obj *obj)
 {
-    Sphere sph;
+    Sphere sphere;
     Box box;
     Cyl cyl;
 
-    switch (o->f248) {
-    case 0:
-        conv_s16x4_to_f32((float *)&sph, o->f264);
-        hit_load_sphere_world(o, (HitSph *)o->f24c, (HitSph *)&sph);
+    switch (obj->shape) {
+    case SHAPE_SPHERE:
+        conv_s16x4_to_f32((float *)&sphere, obj->local_volume);
+        hit_load_sphere_world(obj, (HitSph *)obj->volume, (HitSph *)&sphere);
         break;
-    case 1:
-        conv_s16x5_to_f32((float *)&cyl, o->f264);
-        hit_load_cylinder_world(o, (HitCyl *)o->f24c, (HitCyl *)&cyl);
+    case SHAPE_CYLINDER:
+        conv_s16x5_to_f32((float *)&cyl, obj->local_volume);
+        hit_load_cylinder_world(obj, (HitCyl *)obj->volume, (HitCyl *)&cyl);
         break;
-    case 2:
-        conv_s16x6_to_f32((float *)&box, o->f264);
-        hit_load_box_world(o, (HitBox *)o->f24c, (HitBox *)&box);
+    case SHAPE_BOX:
+        conv_s16x6_to_f32((float *)&box, obj->local_volume);
+        hit_load_box_world(obj, (HitBox *)obj->volume, (HitBox *)&box);
         break;
     }
 }
 
-void hit_record_stage_contact(Obj *o, HitRef *part, char c, int d)
+/* Recomputes the body volume and records a contact with a stage shape */
+void hit_record_stage_contact(Obj *obj, HitRef *part, char shape, int volume)
 {
-    hit_refresh_body_volume(o);
-    if (o->f2d8 < 5) {
-        o->f2ae[o->f2d8] = part->part;
-        o->f2b3[o->f2d8] = part->type;
-        o->f2b8[o->f2d8] = c;
-        o->f2c0[o->f2d8++] = d;
+    hit_refresh_body_volume(obj);
+    if (obj->nwalls < 5) {
+        obj->wall_type[obj->nwalls] = part->part;
+        obj->wall_part_type[obj->nwalls] = part->type;
+        obj->wall_shape[obj->nwalls] = shape;
+        obj->wall_vol[obj->nwalls++] = volume;
     }
 }
 
-void hit_set_ground_type(Obj *o, char v)
+/* Stores the ground type under an object */
+void hit_set_ground_type(Obj *obj, char type)
 {
-    o->f27c = v;
+    obj->surface_type = type;
 }
 
-int hit_box_vs_box_side(Box *a, Obj *o, Box *b)
+/* Pushes the box `box_b` of object `obj` out of the stage box `box_a` over the shortest way, and returns the side. */
+int hit_box_vs_box_side(Box *box_a, Obj *obj, Box *box_b)
 {
-    Vec3View ov;
-    float y, d, e;
+    Vec3View overlap;
+    float y, unused_a, unused_b;
 
-    ov.x = a->half.x + b->half.x - ABSL(a->c.x - b->c.x);
-    ov.y = a->half.y + b->half.y - ABSL(a->c.y - b->c.y);
-    ov.z = a->half.z + b->half.z - ABSL(a->c.z - b->c.z);
-    if (!(ov.x < 0.0f) && !(ov.z < 0.0f) && !(ov.y < 0.0f)) {
-        if (o->f2d9 == 0) {
-            if (ov.x <= ov.y && ov.x <= ov.z) {
-                o->pos.x = a->c.x > b->c.x ? a->c.x - a->half.x - b->half.x - b->c.x + o->pos.x
-                                           : a->c.x + a->half.x + b->half.x - b->c.x + o->pos.x;
-                if (a->c.x > b->c.x) {
+    overlap.x = box_a->half.x + box_b->half.x - ABSL(box_a->c.x - box_b->c.x);
+    overlap.y = box_a->half.y + box_b->half.y - ABSL(box_a->c.y - box_b->c.y);
+    overlap.z = box_a->half.z + box_b->half.z - ABSL(box_a->c.z - box_b->c.z);
+    if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
+        if (obj->special_flag == PUSH_NORMAL) {
+            if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+                obj->pos.x =
+                    box_a->c.x > box_b->c.x
+                        ? box_a->c.x - box_a->half.x - box_b->half.x - box_b->c.x + obj->pos.x
+                        : box_a->c.x + box_a->half.x + box_b->half.x - box_b->c.x + obj->pos.x;
+                if (box_a->c.x > box_b->c.x) {
                     return 5;
                 }
                 return 7;
             }
-            if (ov.z <= ov.x && ov.z <= ov.y) {
-                o->pos.z = a->c.z > b->c.z ? a->c.z - a->half.z - b->half.z - b->c.z + o->pos.z
-                                           : a->c.z + a->half.z + b->half.z - b->c.z + o->pos.z;
-                if (a->c.z > b->c.z) {
+            if (overlap.z <= overlap.x && overlap.z <= overlap.y) {
+                obj->pos.z =
+                    box_a->c.z > box_b->c.z
+                        ? box_a->c.z - box_a->half.z - box_b->half.z - box_b->c.z + obj->pos.z
+                        : box_a->c.z + box_a->half.z + box_b->half.z - box_b->c.z + obj->pos.z;
+                if (box_a->c.z > box_b->c.z) {
                     return 4;
                 }
                 return 6;
             }
-            if (ov.y <= ov.x && ov.y <= ov.z) {
-                o->pos.y = a->c.y > b->c.y ? a->c.y - a->half.y - b->half.y - b->c.y + o->pos.y
-                                           : a->c.y + a->half.y + b->half.y - b->c.y + o->pos.y;
-                if (a->c.y > b->c.y) {
+            if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+                obj->pos.y =
+                    box_a->c.y > box_b->c.y
+                        ? box_a->c.y - box_a->half.y - box_b->half.y - box_b->c.y + obj->pos.y
+                        : box_a->c.y + box_a->half.y + box_b->half.y - box_b->c.y + obj->pos.y;
+                if (box_a->c.y > box_b->c.y) {
                     return 3;
                 }
                 return 2;
@@ -2177,37 +2355,44 @@ int hit_box_vs_box_side(Box *a, Obj *o, Box *b)
     return 0;
 }
 
-int hit_box_vs_cylinder_side(Box *a, Obj *o, Cyl *b)
+/* Pushes an object cylinder out of a stage box and returns the side */
+int hit_box_vs_cylinder_side(Box *box, Obj *obj, Cyl *cylinder)
 {
-    Vec3View ov;
-    float ah, ay, bh, by;
+    Vec3View overlap;
+    float half_a, y_a, half_b, y_b;
 
-    ov.x = a->half.x + b->r - ABSL(a->c.x - b->c.x);
-    ov.z = a->half.z + b->r - ABSL(a->c.z - b->c.z);
-    ov.y = math_interval_overlap(ay + ah, (ay = a->c.y) - (ah = a->half.y), by + bh,
-                                 (by = b->c.y) - (bh = b->h));
-    if (!(ov.x < 0.0f) && !(ov.z < 0.0f) && !(ov.y < 0.0f)) {
-        if (o->f2d9 == 0) {
-            if (ov.x <= ov.y && ov.x <= ov.z) {
-                o->pos.x = a->c.x > b->c.x ? a->c.x - a->half.x - b->r - b->c.x + o->pos.x
-                                           : a->c.x + a->half.x + b->r - b->c.x + o->pos.x;
-                if (a->c.x > b->c.x) {
+    overlap.x = box->half.x + cylinder->r - ABSL(box->c.x - cylinder->c.x);
+    overlap.z = box->half.z + cylinder->r - ABSL(box->c.z - cylinder->c.z);
+    overlap.y = math_interval_overlap(y_a + half_a, (y_a = box->c.y) - (half_a = box->half.y),
+                                      y_b + half_b, (y_b = cylinder->c.y) - (half_b = cylinder->h));
+    if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
+        if (obj->special_flag == PUSH_NORMAL) {
+            if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+                obj->pos.x =
+                    box->c.x > cylinder->c.x
+                        ? box->c.x - box->half.x - cylinder->r - cylinder->c.x + obj->pos.x
+                        : box->c.x + box->half.x + cylinder->r - cylinder->c.x + obj->pos.x;
+                if (box->c.x > cylinder->c.x) {
                     return 5;
                 }
                 return 7;
             }
-            if (ov.z < ov.x && ov.z < ov.y) {
-                o->pos.z = a->c.z > b->c.z ? a->c.z - a->half.z - b->r - b->c.z + o->pos.z
-                                           : a->c.z + a->half.z + b->r - b->c.z + o->pos.z;
-                if (a->c.z > b->c.z) {
+            if (overlap.z < overlap.x && overlap.z < overlap.y) {
+                obj->pos.z =
+                    box->c.z > cylinder->c.z
+                        ? box->c.z - box->half.z - cylinder->r - cylinder->c.z + obj->pos.z
+                        : box->c.z + box->half.z + cylinder->r - cylinder->c.z + obj->pos.z;
+                if (box->c.z > cylinder->c.z) {
                     return 4;
                 }
                 return 6;
             }
-            if (ov.y <= ov.x && ov.y <= ov.z) {
-                o->pos.y = a->c.y > b->c.y ? a->c.y - a->half.y - b->h - b->c.y + o->pos.y
-                                           : a->c.y + a->half.y + b->h - b->c.y + o->pos.y;
-                if (a->c.y > b->c.y) {
+            if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+                obj->pos.y =
+                    box->c.y > cylinder->c.y
+                        ? box->c.y - box->half.y - cylinder->h - cylinder->c.y + obj->pos.y
+                        : box->c.y + box->half.y + cylinder->h - cylinder->c.y + obj->pos.y;
+                if (box->c.y > cylinder->c.y) {
                     return 3;
                 }
                 return 2;
@@ -2218,35 +2403,39 @@ int hit_box_vs_cylinder_side(Box *a, Obj *o, Cyl *b)
     return 0;
 }
 
-int hit_box_vs_sphere_side(Box *a, Obj *o, Sphere *b)
+/* Pushes an object sphere out of a stage box and returns the side */
+int hit_box_vs_sphere_side(Box *box, Obj *obj, Sphere *sphere)
 {
-    Vec3View ov;
+    Vec3View overlap;
 
-    ov.x = a->half.x + b->r - ABSL(a->c.x - b->c.x);
-    ov.z = a->half.z + b->r - ABSL(a->c.z - b->c.z);
-    ov.y = a->half.y + b->r - ABSL(a->c.y - b->c.y);
-    if (!(ov.x < 0.0f) && !(ov.z < 0.0f) && !(ov.y < 0.0f)) {
-        if (o->f2d9 == 0) {
-            if (ov.x <= ov.y && ov.x <= ov.z) {
-                o->pos.x = a->c.x > b->c.x ? a->c.x - a->half.x - b->r - b->c.x + o->pos.x
-                                           : a->c.x + a->half.x + b->r - b->c.x + o->pos.x;
-                if (a->c.x > b->c.x) {
+    overlap.x = box->half.x + sphere->r - ABSL(box->c.x - sphere->c.x);
+    overlap.z = box->half.z + sphere->r - ABSL(box->c.z - sphere->c.z);
+    overlap.y = box->half.y + sphere->r - ABSL(box->c.y - sphere->c.y);
+    if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
+        if (obj->special_flag == PUSH_NORMAL) {
+            if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+                obj->pos.x = box->c.x > sphere->c.x
+                                 ? box->c.x - box->half.x - sphere->r - sphere->c.x + obj->pos.x
+                                 : box->c.x + box->half.x + sphere->r - sphere->c.x + obj->pos.x;
+                if (box->c.x > sphere->c.x) {
                     return 5;
                 }
                 return 7;
             }
-            if (ov.z < ov.x && ov.z < ov.y) {
-                o->pos.z = a->c.z > b->c.z ? a->c.z - a->half.z - b->r - b->c.z + o->pos.z
-                                           : a->c.z + a->half.z + b->r - b->c.z + o->pos.z;
-                if (a->c.z > b->c.z) {
+            if (overlap.z < overlap.x && overlap.z < overlap.y) {
+                obj->pos.z = box->c.z > sphere->c.z
+                                 ? box->c.z - box->half.z - sphere->r - sphere->c.z + obj->pos.z
+                                 : box->c.z + box->half.z + sphere->r - sphere->c.z + obj->pos.z;
+                if (box->c.z > sphere->c.z) {
                     return 4;
                 }
                 return 6;
             }
-            if (ov.y <= ov.x && ov.y <= ov.z) {
-                o->pos.y = a->c.y > b->c.y ? a->c.y - a->half.y - b->r - b->c.y + o->pos.y
-                                           : a->c.y + a->half.y + b->r - b->c.y + o->pos.y;
-                if (a->c.y > b->c.y) {
+            if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+                obj->pos.y = box->c.y > sphere->c.y
+                                 ? box->c.y - box->half.y - sphere->r - sphere->c.y + obj->pos.y
+                                 : box->c.y + box->half.y + sphere->r - sphere->c.y + obj->pos.y;
+                if (box->c.y > sphere->c.y) {
                     return 3;
                 }
                 return 2;
@@ -2257,33 +2446,36 @@ int hit_box_vs_sphere_side(Box *a, Obj *o, Sphere *b)
     return 0;
 }
 
-int hit_box_vs_box_push(Cyl *a, Obj *o, Box *b)
+/* Pushes a box out of a stage cylinder. On the ground it moves along the line between the centres. */
+int hit_box_vs_box_push(Cyl *cylinder, Obj *obj, Box *box)
 {
-    Vec3View ov;
+    Vec3View overlap;
     Vec3View dir;
-    float ah, ay, bh, by;
+    float half_a, y_a, half_b, y_b;
 
-    ov.x = b->half.x + a->r - ABSL(a->c.x - b->c.x);
-    ov.z = b->half.z + a->r - ABSL(a->c.z - b->c.z);
-    ov.y = math_interval_overlap(ay + ah, (ay = b->c.y) - (ah = b->half.y), by + bh,
-                                 (by = a->c.y) - (bh = a->h));
-    if (!(ov.x < 0.0f) && !(ov.z < 0.0f) && !(ov.y < 0.0f)) {
-        if (o->f2d9 == 0) {
-            math_dir_xz_normalized(a->c.x, a->c.z, b->c.x, b->c.z, &dir);
-            if (ov.x <= ov.y && ov.x <= ov.z) {
-                o->pos.x += dir.x * ov.x;
-                o->pos.z += dir.z * ov.x;
+    overlap.x = box->half.x + cylinder->r - ABSL(cylinder->c.x - box->c.x);
+    overlap.z = box->half.z + cylinder->r - ABSL(cylinder->c.z - box->c.z);
+    overlap.y = math_interval_overlap(y_a + half_a, (y_a = box->c.y) - (half_a = box->half.y),
+                                      y_b + half_b, (y_b = cylinder->c.y) - (half_b = cylinder->h));
+    if (!(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f)) {
+        if (obj->special_flag == PUSH_NORMAL) {
+            math_dir_xz_normalized(cylinder->c.x, cylinder->c.z, box->c.x, box->c.z, &dir);
+            if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+                obj->pos.x += dir.x * overlap.x;
+                obj->pos.z += dir.z * overlap.x;
                 return 8;
             }
-            if (ov.z < ov.x && ov.z < ov.y) {
-                o->pos.x += dir.x * ov.z;
-                o->pos.z += dir.z * ov.z;
+            if (overlap.z < overlap.x && overlap.z < overlap.y) {
+                obj->pos.x += dir.x * overlap.z;
+                obj->pos.z += dir.z * overlap.z;
                 return 8;
             }
-            if (ov.y <= ov.x && ov.y <= ov.z) {
-                o->pos.y = a->c.y > b->c.y ? a->c.y - a->h - b->half.y - b->c.y + o->pos.y
-                                           : a->c.y + a->h + b->half.y - b->c.y + o->pos.y;
-                if (a->c.y > b->c.y) {
+            if (overlap.y <= overlap.x && overlap.y <= overlap.z) {
+                obj->pos.y =
+                    cylinder->c.y > box->c.y
+                        ? cylinder->c.y - cylinder->h - box->half.y - box->c.y + obj->pos.y
+                        : cylinder->c.y + cylinder->h + box->half.y - box->c.y + obj->pos.y;
+                if (cylinder->c.y > box->c.y) {
                     return 3;
                 }
                 return 2;
@@ -2294,28 +2486,32 @@ int hit_box_vs_box_push(Cyl *a, Obj *o, Box *b)
     return 0;
 }
 
-int hit_cylinder_vs_cylinder_push(Cyl *a, Obj *o, Cyl *b)
+/* Pushes an object cylinder out of a stage cylinder and returns the side */
+int hit_cylinder_vs_cylinder_push(Cyl *cyl_a, Obj *obj, Cyl *cyl_b)
 {
     Vec3View dir;
     float pen_r;
     float pen_y;
 
-    pen_r = (a->r + b->r) - math_signed_sqrt((a->c.x - b->c.x) * (a->c.x - b->c.x) +
-                                             (a->c.z - b->c.z) * (a->c.z - b->c.z));
-    pen_y = math_interval_overlap(a->c.y + a->h, a->c.y - a->h, b->c.y + b->h, b->c.y - b->h);
+    pen_r = (cyl_a->r + cyl_b->r) -
+            math_signed_sqrt((cyl_a->c.x - cyl_b->c.x) * (cyl_a->c.x - cyl_b->c.x) +
+                             (cyl_a->c.z - cyl_b->c.z) * (cyl_a->c.z - cyl_b->c.z));
+    pen_y = math_interval_overlap(cyl_a->c.y + cyl_a->h, cyl_a->c.y - cyl_a->h,
+                                  cyl_b->c.y + cyl_b->h, cyl_b->c.y - cyl_b->h);
     if (pen_r >= 0.0f && pen_y >= 0.0f) {
-        if (o->f2d9 != 0) {
+        if (obj->special_flag != PUSH_NORMAL) {
             return 1;
         }
         if (pen_y > pen_r) {
-            math_dir_xz_normalized(b->c.x, b->c.z, a->c.x, a->c.z, &dir);
-            o->pos.x += -(dir.x * pen_r);
-            o->pos.z += -(dir.z * pen_r);
+            math_dir_xz_normalized(cyl_b->c.x, cyl_b->c.z, cyl_a->c.x, cyl_a->c.z, &dir);
+            obj->pos.x += -(dir.x * pen_r);
+            obj->pos.z += -(dir.z * pen_r);
             return 8;
         } else {
-            o->pos.y = (a->c.y > b->c.y ? a->c.y - a->h - b->h - b->c.y + o->pos.y
-                                        : a->c.y + a->h + b->h - b->c.y + o->pos.y);
-            if (a->c.y > b->c.y) {
+            obj->pos.y = (cyl_a->c.y > cyl_b->c.y
+                              ? cyl_a->c.y - cyl_a->h - cyl_b->h - cyl_b->c.y + obj->pos.y
+                              : cyl_a->c.y + cyl_a->h + cyl_b->h - cyl_b->c.y + obj->pos.y);
+            if (cyl_a->c.y > cyl_b->c.y) {
                 return 3;
             }
             return 2;
@@ -2324,28 +2520,32 @@ int hit_cylinder_vs_cylinder_push(Cyl *a, Obj *o, Cyl *b)
     return 0;
 }
 
-int hit_cylinder_vs_sphere_push(Cyl *a, Obj *o, Sphere *b)
+/* Pushes an object sphere out of a stage cylinder and returns the side */
+int hit_cylinder_vs_sphere_push(Cyl *cylinder, Obj *obj, Sphere *sphere)
 {
     Vec3View dir;
     float pen_r;
     float pen_y;
 
-    pen_r = (a->r + b->r) - math_signed_sqrt((a->c.x - b->c.x) * (a->c.x - b->c.x) +
-                                             (a->c.z - b->c.z) * (a->c.z - b->c.z));
-    pen_y = math_interval_overlap(b->c.y + b->r, b->c.y - b->r, a->c.y + a->h, a->c.y - a->h);
+    pen_r = (cylinder->r + sphere->r) -
+            math_signed_sqrt((cylinder->c.x - sphere->c.x) * (cylinder->c.x - sphere->c.x) +
+                             (cylinder->c.z - sphere->c.z) * (cylinder->c.z - sphere->c.z));
+    pen_y = math_interval_overlap(sphere->c.y + sphere->r, sphere->c.y - sphere->r,
+                                  cylinder->c.y + cylinder->h, cylinder->c.y - cylinder->h);
     if (pen_r >= 0.0f && pen_y >= 0.0f) {
-        if (o->f2d9 != 0) {
+        if (obj->special_flag != PUSH_NORMAL) {
             return 1;
         }
-        math_dir_xz_normalized(b->c.x, b->c.z, a->c.x, a->c.z, &dir);
+        math_dir_xz_normalized(sphere->c.x, sphere->c.z, cylinder->c.x, cylinder->c.z, &dir);
         if (pen_y > pen_r) {
-            o->pos.x += -(dir.x * pen_r);
-            o->pos.z += -(dir.z * pen_r);
+            obj->pos.x += -(dir.x * pen_r);
+            obj->pos.z += -(dir.z * pen_r);
             return 8;
         } else {
-            o->pos.y = (a->c.y > b->c.y ? a->c.y - a->h - b->r - b->c.y + o->pos.y
-                                        : a->c.y + a->h + b->r - b->c.y + o->pos.y);
-            if (a->c.y > b->c.y) {
+            obj->pos.y = (cylinder->c.y > sphere->c.y
+                              ? cylinder->c.y - cylinder->h - sphere->r - sphere->c.y + obj->pos.y
+                              : cylinder->c.y + cylinder->h + sphere->r - sphere->c.y + obj->pos.y);
+            if (cylinder->c.y > sphere->c.y) {
                 return 3;
             }
             return 2;
@@ -2354,42 +2554,48 @@ int hit_cylinder_vs_sphere_push(Cyl *a, Obj *o, Sphere *b)
     return 0;
 }
 
-int hit_sphere_vs_box_push(Sphere *a, Obj *o, Box *b)
+/* Pushes an object box out of a stage sphere and returns the side */
+int hit_sphere_vs_box_push(Sphere *sphere, Obj *obj, Box *box)
 {
     Vec3View pen;
     Vec3View dir;
 
-    pen.x = (b->half.x + a->r) - ((b->c.x - a->c.x) < 0.0f ? (a->c.x - b->c.x) : (b->c.x - a->c.x));
-    pen.z = (b->half.z + a->r) - ((b->c.z - a->c.z) < 0.0f ? (a->c.z - b->c.z) : (b->c.z - a->c.z));
-    pen.y = (b->half.y + a->r) - ((b->c.y - a->c.y) < 0.0f ? (a->c.y - b->c.y) : (b->c.y - a->c.y));
+    pen.x = (box->half.x + sphere->r) -
+            ((box->c.x - sphere->c.x) < 0.0f ? (sphere->c.x - box->c.x) : (box->c.x - sphere->c.x));
+    pen.z = (box->half.z + sphere->r) -
+            ((box->c.z - sphere->c.z) < 0.0f ? (sphere->c.z - box->c.z) : (box->c.z - sphere->c.z));
+    pen.y = (box->half.y + sphere->r) -
+            ((box->c.y - sphere->c.y) < 0.0f ? (sphere->c.y - box->c.y) : (box->c.y - sphere->c.y));
     if (pen.x >= 0.0f && pen.z >= 0.0f && pen.y >= 0.0f) {
-        if (o->f2d9 != 0) {
+        if (obj->special_flag != PUSH_NORMAL) {
             return 1;
         }
-        math_dir_xz_normalized(a->c.x, a->c.z, b->c.x, b->c.z, &dir);
+        math_dir_xz_normalized(sphere->c.x, sphere->c.z, box->c.x, box->c.z, &dir);
         if (pen.x <= pen.y && pen.x <= pen.z) {
-            o->pos.x = (a->c.x > b->c.x ? a->c.x - a->r - b->half.x - b->c.x + o->pos.x
-                                        : a->c.x + a->r + b->half.x - b->c.x + o->pos.x);
-            if (a->c.x > b->c.x) {
+            obj->pos.x = (sphere->c.x > box->c.x
+                              ? sphere->c.x - sphere->r - box->half.x - box->c.x + obj->pos.x
+                              : sphere->c.x + sphere->r + box->half.x - box->c.x + obj->pos.x);
+            if (sphere->c.x > box->c.x) {
                 return 5;
             }
             return 7;
         }
         if (pen.z < pen.x && pen.z < pen.y) {
-            o->pos.z = (a->c.z > b->c.z ? a->c.z - a->r - b->half.z - b->c.z + o->pos.z
-                                        : a->c.z + a->r + b->half.z - b->c.z + o->pos.z);
-            if (a->c.z > b->c.z) {
+            obj->pos.z = (sphere->c.z > box->c.z
+                              ? sphere->c.z - sphere->r - box->half.z - box->c.z + obj->pos.z
+                              : sphere->c.z + sphere->r + box->half.z - box->c.z + obj->pos.z);
+            if (sphere->c.z > box->c.z) {
                 return 4;
             }
             return 6;
         }
         if (pen.y <= pen.x && pen.y <= pen.z) {
-            if (a->c.y > b->c.y) {
-                o->pos.y = (a->c.y - a->r - b->half.y - b->c.y) + o->pos.y;
+            if (sphere->c.y > box->c.y) {
+                obj->pos.y = (sphere->c.y - sphere->r - box->half.y - box->c.y) + obj->pos.y;
                 return 2;
             }
-            o->pos.x += dir.x * (pen.z > pen.x ? pen.x : pen.z);
-            o->pos.z += dir.z * (pen.z > pen.x ? pen.x : pen.z);
+            obj->pos.x += dir.x * (pen.z > pen.x ? pen.x : pen.z);
+            obj->pos.z += dir.z * (pen.z > pen.x ? pen.x : pen.z);
             return 8;
         }
         return 1;
@@ -2397,192 +2603,202 @@ int hit_sphere_vs_box_push(Sphere *a, Obj *o, Box *b)
     return 0;
 }
 
-int hit_sphere_vs_cylinder_push(Sphere *a, Obj *o, Cyl *b)
+/* Pushes an object cylinder out of a stage sphere and returns the side */
+int hit_sphere_vs_cylinder_push(Sphere *sphere, Obj *obj, Cyl *cylinder)
 {
     Vec3View dir;
     float pen_r, pen_y;
     float dx, dz;
-    float ah, ay, bh, by;
+    float half_a, y_a, half_b, y_b;
 
-    pen_r =
-        a->r + b->r - math_signed_sqrt((dx = a->c.x - b->c.x) * dx + (dz = a->c.z - b->c.z) * dz);
-    pen_y = math_interval_overlap(ay + ah, (ay = a->c.y) - (ah = a->r), by + bh,
-                                  (by = b->c.y) - (bh = b->h));
+    pen_r = sphere->r + cylinder->r -
+            math_signed_sqrt((dx = sphere->c.x - cylinder->c.x) * dx +
+                             (dz = sphere->c.z - cylinder->c.z) * dz);
+    pen_y = math_interval_overlap(y_a + half_a, (y_a = sphere->c.y) - (half_a = sphere->r),
+                                  y_b + half_b, (y_b = cylinder->c.y) - (half_b = cylinder->h));
     if (pen_r >= 0.0f && pen_y >= 0.0f) {
-        if (o->f2d9) {
+        if (obj->special_flag) {
             return 1;
         }
-        math_dir_xz_normalized(a->c.x, a->c.z, b->c.x, b->c.z, &dir);
-        if (pen_y <= pen_r && a->c.y > b->c.y) {
-            o->pos.y = a->c.y - a->r - b->h - b->c.y + o->pos.y;
+        math_dir_xz_normalized(sphere->c.x, sphere->c.z, cylinder->c.x, cylinder->c.z, &dir);
+        if (pen_y <= pen_r && sphere->c.y > cylinder->c.y) {
+            obj->pos.y = sphere->c.y - sphere->r - cylinder->h - cylinder->c.y + obj->pos.y;
             return 3;
         }
-        o->pos.x += -(dir.x * pen_r);
-        o->pos.z += -(dir.z * pen_r);
+        obj->pos.x += -(dir.x * pen_r);
+        obj->pos.z += -(dir.z * pen_r);
         return 8;
     }
     return 0;
 }
 
-int hit_sphere_vs_sphere_push(Sphere *a, Obj *o, Sphere *b)
+/* Pushes an object sphere out of a stage sphere and returns the side */
+int hit_sphere_vs_sphere_push(Sphere *sphere_a, Obj *obj, Sphere *sphere_b)
 {
     Vec3View dir;
     float pen;
     float dx, dz;
 
-    pen = a->r + b->r - math_signed_sqrt((dx = a->c.x - b->c.x) * dx + (dz = a->c.z - b->c.z) * dz);
+    pen = sphere_a->r + sphere_b->r -
+          math_signed_sqrt((dx = sphere_a->c.x - sphere_b->c.x) * dx +
+                           (dz = sphere_a->c.z - sphere_b->c.z) * dz);
     if (pen >= 0.0f) {
-        if (o->f2d9) {
+        if (obj->special_flag) {
             return 1;
         }
-        math_dir_xz_normalized(a->c.x, a->c.z, b->c.x, b->c.z, &dir);
-        o->pos.x += -(dir.x * pen);
-        o->pos.z += -(dir.z * pen);
+        math_dir_xz_normalized(sphere_a->c.x, sphere_a->c.z, sphere_b->c.x, sphere_b->c.z, &dir);
+        obj->pos.x += -(dir.x * pen);
+        obj->pos.z += -(dir.z * pen);
         return 8;
     }
     return 0;
 }
 
-void hit_update_object_list(StageRef *ref, Box *v, Obj *o)
+/* Collides one stage box with every object of a list, and notes the ground below them. */
+void hit_update_object_list(StageRef *ref, Box *volume, Obj *obj)
 {
     int res;
 
-    for (; o != 0; o = o->next) {
-        if (o->f107 == 0) {
-            switch (o->f248) {
-            case 2:
-                if (res = hit_box_vs_box_side(v, o, (Box *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 2, (int)v);
+    for (; obj != 0; obj = obj->next) {
+        if (obj->hit_on2 == 0) {
+            switch (obj->shape) {
+            case SHAPE_BOX:
+                if (res = hit_box_vs_box_side(volume, obj, (Box *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 2, (int)volume);
                 }
                 break;
-            case 1:
-                if (res = hit_box_vs_cylinder_side(v, o, (Cyl *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 2, (int)v);
+            case SHAPE_CYLINDER:
+                if (res = hit_box_vs_cylinder_side(volume, obj, (Cyl *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 2, (int)volume);
                 }
                 break;
-            case 0:
-                if (res = hit_box_vs_sphere_side(v, o, (Sphere *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 2, (int)v);
+            case SHAPE_SPHERE:
+                if (res = hit_box_vs_sphere_side(volume, obj, (Sphere *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 2, (int)volume);
                 }
                 break;
             }
-            hit_update_ground_from_box((Obj_3 *)o, (HitBox_3 *)v);
+            hit_update_ground_from_box((Obj_3 *)obj, (HitBox_3 *)volume);
             if (res == 2) {
-                hit_set_ground_type(o, ref->type);
+                hit_set_ground_type(obj, ref->type);
             }
         }
     }
 }
 
-void hit_stage_cylinder_vs_list(StageRef *ref, Cyl *v, Obj *o)
+/* Collides one stage cylinder with every object in a list */
+void hit_stage_cylinder_vs_list(StageRef *ref, Cyl *volume, Obj *obj)
 {
     int res;
 
-    for (; o != 0; o = o->next) {
-        if (o->f107 == 0) {
-            switch (o->f248) {
-            case 2:
-                if (res = hit_box_vs_box_push(v, o, (Box *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 1, (int)v);
+    for (; obj != 0; obj = obj->next) {
+        if (obj->hit_on2 == 0) {
+            switch (obj->shape) {
+            case SHAPE_BOX:
+                if (res = hit_box_vs_box_push(volume, obj, (Box *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 1, (int)volume);
                 }
                 break;
-            case 1:
-                if (res = hit_cylinder_vs_cylinder_push(v, o, (Cyl *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 1, (int)v);
+            case SHAPE_CYLINDER:
+                if (res = hit_cylinder_vs_cylinder_push(volume, obj, (Cyl *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 1, (int)volume);
                 }
                 break;
-            case 0:
-                if (res = hit_cylinder_vs_sphere_push(v, o, (Sphere *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 1, (int)v);
+            case SHAPE_SPHERE:
+                if (res = hit_cylinder_vs_sphere_push(volume, obj, (Sphere *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 1, (int)volume);
                 }
                 break;
             }
-            hit_update_ground_from_cylinder((Obj_3 *)o, (HitBox_3 *)v);
+            hit_update_ground_from_cylinder((Obj_3 *)obj, (HitBox_3 *)volume);
             if (res == 2) {
-                hit_set_ground_type(o, ref->type);
+                hit_set_ground_type(obj, ref->type);
             }
         }
     }
 }
 
-void hit_stage_sphere_vs_list(StageRef *ref, Sphere *v, Obj *o)
+/* Collides one stage sphere with every object in a list */
+void hit_stage_sphere_vs_list(StageRef *ref, Sphere *volume, Obj *obj)
 {
     int res;
 
-    for (; o != 0; o = o->next) {
-        if (o->f107 == 0) {
-            switch (o->f248) {
-            case 2:
-                if (res = hit_sphere_vs_box_push(v, o, (Box *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 0, (int)v);
+    for (; obj != 0; obj = obj->next) {
+        if (obj->hit_on2 == 0) {
+            switch (obj->shape) {
+            case SHAPE_BOX:
+                if (res = hit_sphere_vs_box_push(volume, obj, (Box *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 0, (int)volume);
                 }
                 break;
-            case 1:
-                if (res = hit_sphere_vs_cylinder_push(v, o, (Cyl *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 0, (int)v);
+            case SHAPE_CYLINDER:
+                if (res = hit_sphere_vs_cylinder_push(volume, obj, (Cyl *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 0, (int)volume);
                 }
                 break;
-            case 0:
-                if (res = hit_sphere_vs_sphere_push(v, o, (Sphere *)o->f24c)) {
-                    hit_store_obj_translation(o);
-                    hit_record_stage_contact(o, (HitRef *)ref, 0, (int)v);
+            case SHAPE_SPHERE:
+                if (res = hit_sphere_vs_sphere_push(volume, obj, (Sphere *)obj->volume)) {
+                    hit_store_obj_translation(obj);
+                    hit_record_stage_contact(obj, (HitRef *)ref, 0, (int)volume);
                 }
                 break;
             }
-            hit_update_ground_from_sphere(o, v);
+            hit_update_ground_from_sphere(obj, volume);
             if (res == 2) {
-                hit_set_ground_type(o, ref->type);
+                hit_set_ground_type(obj, ref->type);
             }
         }
     }
 }
 
+/* Collides every stage shape with the fighters and object classes 1 to 3 */
 void hit_stage_shapes_step(void)
 {
     int i;
     StageRef *ref;
-    void *v;
+    void *volume;
 
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].nbox; i++) {
-        v = &k_stage_box_volumes[g_game_state.stage][i];
+        volume = &k_stage_box_volumes[g_game_state.stage][i];
         ref = &k_stage_box_refs[g_game_state.stage][i];
-        hit_update_object_list(ref, v, g_obj_class_head[3]);
-        hit_update_object_list(ref, v, g_obj_class_head[2]);
-        hit_update_object_list(ref, v, g_obj_class_head[1]);
-        hit_update_object_list(ref, v, &g_players[0]);
+        hit_update_object_list(ref, volume, g_obj_class_head[OBJ_CLASS_SHOT]);
+        hit_update_object_list(ref, volume, g_obj_class_head[OBJ_CLASS_STAGE]);
+        hit_update_object_list(ref, volume, g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+        hit_update_object_list(ref, volume, &g_players[0]);
     }
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].ncyl; i++) {
-        v = &k_stage_cylinder_volumes[g_game_state.stage][i];
+        volume = &k_stage_cylinder_volumes[g_game_state.stage][i];
         ref = &k_stage_cylinder_refs[g_game_state.stage][i];
-        hit_stage_cylinder_vs_list(ref, v, g_obj_class_head[3]);
-        hit_stage_cylinder_vs_list(ref, v, g_obj_class_head[2]);
-        hit_stage_cylinder_vs_list(ref, v, g_obj_class_head[1]);
-        hit_stage_cylinder_vs_list(ref, v, &g_players[0]);
+        hit_stage_cylinder_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_SHOT]);
+        hit_stage_cylinder_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_STAGE]);
+        hit_stage_cylinder_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+        hit_stage_cylinder_vs_list(ref, volume, &g_players[0]);
     }
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].nsph; i++) {
-        v = &k_stage_sphere_volumes[g_game_state.stage][i];
+        volume = &k_stage_sphere_volumes[g_game_state.stage][i];
         ref = &k_stage_sphere_refs[g_game_state.stage][i];
-        hit_stage_sphere_vs_list(ref, v, g_obj_class_head[3]);
-        hit_stage_sphere_vs_list(ref, v, g_obj_class_head[2]);
-        hit_stage_sphere_vs_list(ref, v, g_obj_class_head[1]);
-        hit_stage_sphere_vs_list(ref, v, &g_players[0]);
+        hit_stage_sphere_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_SHOT]);
+        hit_stage_sphere_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_STAGE]);
+        hit_stage_sphere_vs_list(ref, volume, g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+        hit_stage_sphere_vs_list(ref, volume, &g_players[0]);
     }
 }
 
-int hit_boxes_overlap_raw(Box *a, Box *b)
+/* Tests two boxes given by centre and half size */
+int hit_boxes_overlap_raw(Box *box_a, Box *box_b)
 {
-    Vec3View ov;
+    Vec3View overlap;
 
-    ov.x = a->half.x + b->half.x - ABSL(a->c.x - b->c.x);
-    ov.y = a->half.y + b->half.y - ABSL(a->c.y - b->c.y);
-    ov.z = a->half.z + b->half.z - ABSL(a->c.z - b->c.z);
-    return !(ov.x < 0.0f) && !(ov.z < 0.0f) && !(ov.y < 0.0f);
+    overlap.x = box_a->half.x + box_b->half.x - ABSL(box_a->c.x - box_b->c.x);
+    overlap.y = box_a->half.y + box_b->half.y - ABSL(box_a->c.y - box_b->c.y);
+    overlap.z = box_a->half.z + box_b->half.z - ABSL(box_a->c.z - box_b->c.z);
+    return !(overlap.x < 0.0f) && !(overlap.z < 0.0f) && !(overlap.y < 0.0f);
 }

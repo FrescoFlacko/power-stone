@@ -1,6 +1,7 @@
 /* @unit 0c033ba8-0c033cd0 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -32,9 +33,9 @@ struct Obj {
     Vec3 tint; /* 0x060 */
     char p6c[0xEC - 0x6C];
     short timer; /* 0x0EC */
-    short fee;
-    short ff0;
-    short ff2;
+    short count_a;
+    short count_b;
+    short count_c;
     char pf4[0x101 - 0xF4];
     signed char f101, f102, f103, f104, f105, f106, f107, f108, f109, f10a;
     char p10b[0x118 - 0x10B];
@@ -52,38 +53,40 @@ struct Obj {
     ObjPart *part[10]; /* 0x2E0 */
     signed char f308[20]; /* 0x308 */
 };
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern void fx_tick_ryoma_blade_trail(Obj *o);
 
-void fx_spawn_ryoma_blade_trail(Obj *owner, int a, int b)
+/* Spawns the power gathering at Ryoma's blade: one core and nine hidden streaks. delay is how many
+   frames the core stays at the joint and duration how many it takes to reach the blade. */
+void fx_spawn_ryoma_blade_trail(Obj *owner, int delay, int duration)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
     int i;
 
-    if ((o = (Obj *)obj_create(5, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->id = owner->id;
-        o->visible = 0;
-        o->flags = 0x41F;
-        o->prio = 25;
-        o->update = fx_tick_ryoma_blade_trail;
-        o->pos = owner->pos;
-        o->scale.x = o->scale.y = o->scale.z = 0.0f;
-        o->alpha = 1.0f;
-        o->fee = a;
-        o->ff0 = o->ff2 = b;
-        o->step = 0;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        obj_part_set_model(o->part[0], SPR(o->id), 7);
-        for (i = 1; i < o->nparts; i++) {
-            p = o->part[i];
-            p->active = 0;
-            p->flags = 0x41F;
-            obj_part_set_model(p, SPR(o->id), 8);
-            p->scale.y = 0.0f;
-            p->color.a = 1.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 0;
+        obj->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_ryoma_blade_trail;
+        obj->pos = owner->pos;
+        obj->scale.x = obj->scale.y = obj->scale.z = 0.0f;
+        obj->alpha = 1.0f;
+        obj->count_a = delay;
+        obj->count_b = obj->count_c = duration;
+        obj->step = 0;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_set_model(obj->part[0], SPR(obj->id), 7);
+        for (i = 1; i < obj->nparts; i++) {
+            part = obj->part[i];
+            part->active = 0;
+            part->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+            obj_part_set_model(part, SPR(obj->id), 8);
+            part->scale.y = 0.0f;
+            part->color.a = 1.0f;
         }
     }
 }

@@ -16,61 +16,63 @@ typedef struct {
 extern CamRecord g_cam_records[1];
 extern Fighter g_players[2];
 
-void fx_tick_hud_enable_mover(GameObject *o)
+/* Drives the four-quadrant position marker. It turns with the camera, works out which quarter of
+   the arena each player stands in and resets the four tints, until the HUD is switched off. */
+void fx_tick_hud_enable_mover(GameObject *obj)
 {
     int i;
-    int q;
-    FxQuad *fq = &(*(FxQuad *)&o->rec);
-    ObjPart **pp;
-    signed char *mp;
+    int quad;
+    FxQuad *work = &(*(FxQuad *)&obj->rec);
+    ObjPart **part_slot;
+    signed char *side_mask;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
         if (!game_is_battle_active()) {
             break;
         }
-        o->visible = 1;
-        o->state++;
-        o->timer = 20;
-        o->count_a = 0;
+        obj->visible = 1;
+        obj->state++;
+        obj->timer = 20;
+        obj->count_a = 0;
     case 1:
-        o->rot.z = -g_cam_records[0].yaw[1] + 0x10000;
-        if (--o->timer == 0) {
-            o->timer = 20;
-            o->count_a ^= 1;
+        obj->rot.z = -g_cam_records[0].yaw[1] + 0x10000;
+        if (--obj->timer == 0) {
+            obj->timer = 20;
+            obj->count_a ^= 1;
         }
-        fq->mask.all = 0;
+        work->mask.all = 0;
         for (i = 0; i < 2; ++i) {
-            Fighter *p = &g_players[i];
-            q = 0;
-            if (p->pos.x < 0.0f) {
-                q = 2;
+            Fighter *fighter = &g_players[i];
+            quad = 0;
+            if (fighter->pos.x < 0.0f) {
+                quad = 2;
             }
-            if (p->pos.z < 0.0f) {
-                q += 1;
+            if (fighter->pos.z < 0.0f) {
+                quad += 1;
             }
-            fq->quad[i] = q;
-            fq->mask.b[q] |= (1 << i);
+            work->quad[i] = quad;
+            work->mask.b[quad] |= (1 << i);
         }
         i = 0;
-        pp = o->part;
-        mp = fq->mask.b;
+        part_slot = obj->part;
+        side_mask = work->mask.b;
         do {
-            if (*mp == 3) {
+            if (*side_mask == 3) {
             }
-            (*(Vec3 *)&(*pp)->color.r) = k_hud_mover_color;
-            pp = pp + 1;
-            mp = mp + 1;
+            (*(Vec3 *)&(*part_slot)->color.r) = k_hud_mover_color;
+            part_slot = part_slot + 1;
+            side_mask = side_mask + 1;
             i++;
         } while (i < 4);
         if (!ui_hud_enabled()) {
-            o->state++;
+            obj->state++;
         }
         break;
     case 2:
-        o->state++;
+        obj->state++;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

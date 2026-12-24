@@ -33,11 +33,12 @@ void _div64(short *exp, unsigned char *x, short e2, unsigned char *y)
     }
     for (i = 0; i < 2; i++)
         rsft(q, 16);
-    if (a[0] || a[1] || a[2] || a[3] || a[4] || a[5] || a[6] || a[7] || a[8] || a[9] || a[10] || a[11])
+    if (a[0] || a[1] || a[2] || a[3] || a[4] || a[5] || a[6] || a[7] || a[8] || a[9] || a[10] ||
+        a[11])
         q[12] |= 0x20;
     *exp = e2 - *exp;
     if (q[4] || q[5] || q[6] || q[7] || q[8] || q[9] || q[10] || q[11] || q[12]) {
-        for (p = &q[4]; !(*p & 0x80); ) {
+        for (p = &q[4]; !(*p & 0x80);) {
             lsft(p, 9);
             (*exp)--;
         }

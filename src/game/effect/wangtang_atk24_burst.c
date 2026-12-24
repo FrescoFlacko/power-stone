@@ -1,5 +1,6 @@
 /* @unit 0c036598-0c0367e4 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -8,83 +9,88 @@ extern int game_should_end_effects(void);
 extern float math_rand_float(void);
 extern void fx_tick_wangtang_atk24_burst(GameObject *o);
 
+/* Spawns a spinning burst model on Wang-Tang; kind picks the model. */
 void fx_spawn_wangtang_atk24_burst(GameObject *owner, signed char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->update = fx_tick_wangtang_atk24_burst;
-        o->owner = owner;
-        o->flags = 15;
-        o->prio = 25;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y;
-        o->pos.z = owner->pos.z;
-        o->rot.x = 0;
-        o->rot.y = 0;
-        o->rot.z = 0;
-        o->count_c = (unsigned char)kind;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_tick_wangtang_atk24_burst;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = 0;
+        obj->rot.y = 0;
+        obj->rot.z = 0;
+        obj->count_c = (unsigned char)kind;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
         obj_part_set_model(
-            o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), kind + 1);
+            obj->part[0],
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), kind + 1);
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
-            o->visible = 1;
+            obj->visible = 1;
     }
 }
 
-void fx_tick_wangtang_atk24_burst(GameObject *o)
+/* Follows Wang-Tang while the burst spins. It widens over ten frames, holds until the special move
+   is past step 2 or over, then narrows over ten more. Kind 3 flickers in width while it holds. */
+void fx_tick_wangtang_atk24_burst(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->state = 5;
+        obj->state = 5;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->part[0]->scale.x = 0.0f;
-        o->part[0]->scale.y = 1.0f;
-        o->part[0]->scale.z = 0.0f;
-        o->timer = 10;
-        o->state++;
+        obj->part[0]->scale.x = 0.0f;
+        obj->part[0]->scale.y = 1.0f;
+        obj->part[0]->scale.z = 0.0f;
+        obj->timer = 10;
+        obj->state++;
     case 1:
-        o->part[0]->scale.x = o->part[0]->scale.z += 0.099999994f;
-        o->pos.x = o->owner->pos.x;
-        o->pos.y = o->owner->pos.y;
-        o->pos.z = o->owner->pos.z;
-        o->rot.y += 0x182D;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->scale.x = obj->part[0]->scale.z += 0.099999994f;
+        obj->pos.x = obj->owner->pos.x;
+        obj->pos.y = obj->owner->pos.y;
+        obj->pos.z = obj->owner->pos.z;
+        obj->rot.y += 0x182D;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 2:
-        if (o->count_c == 3) {
-            o->part[0]->scale.x = o->part[0]->scale.z =
-                (float)((unsigned int)(math_rand_float() * 255.0f) % 60) / 100.0f + 0.7f;
+        if (obj->count_c == 3) {
+            obj->part[0]->scale.x = obj->part[0]->scale.z =
+                (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 60) / 100.0f + 0.7f;
         }
-        o->pos.x = o->owner->pos.x;
-        o->pos.y = o->owner->pos.y;
-        o->pos.z = o->owner->pos.z;
-        o->rot.y += 0x182D;
-        if (o->owner->step2 > 2 || ((signed char *)o->owner)[0x71BA] != 11) {
-            o->timer = 10;
-            o->state++;
+        obj->pos.x = obj->owner->pos.x;
+        obj->pos.y = obj->owner->pos.y;
+        obj->pos.z = obj->owner->pos.z;
+        obj->rot.y += 0x182D;
+        if (obj->owner->step2 > 2 || ((signed char *)obj->owner)[0x71BA] != 11) {
+            obj->timer = 10;
+            obj->state++;
         }
         break;
     case 3:
-        o->part[0]->scale.x = o->part[0]->scale.z -= 0.099999994f;
-        o->pos.x = o->owner->pos.x;
-        o->pos.y = o->owner->pos.y;
-        o->pos.z = o->owner->pos.z;
-        o->rot.y += 0x182D;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->scale.x = obj->part[0]->scale.z -= 0.099999994f;
+        obj->pos.x = obj->owner->pos.x;
+        obj->pos.y = obj->owner->pos.y;
+        obj->pos.z = obj->owner->pos.z;
+        obj->rot.y += 0x182D;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 4:
     case 5:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

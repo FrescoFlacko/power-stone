@@ -1,5 +1,7 @@
 /* @unit 0c094a58-0c094fb8 */
+/* The states fall (14), down (15) and get up (16). */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x, y, z;
@@ -25,14 +27,14 @@ typedef struct {
 typedef struct Pl Pl;
 struct Pl {
     char p0000[0x3 - 0x0];
-    signed char id; /* 0x0003 */
-    signed char kind; /* 0x0004 */
+    signed char slot; /* 0x0003 */
+    signed char chara; /* 0x0004 */
     char p0005[0x8 - 0x5];
     signed char state; /* 0x0008 */
-    signed char sub; /* 0x0009 */
+    signed char ctrl; /* 0x0009 */
     signed char step; /* 0x000A */
-    signed char phase; /* 0x000B */
-    signed char fc; /* 0x000C */
+    signed char step2; /* 0x000B */
+    signed char f0c; /* 0x000C */
     char p000d[0x1C - 0xD];
     Pl *opponent; /* 0x001C */
     Vec3View pos; /* 0x0020 */
@@ -43,25 +45,25 @@ struct Pl {
     float alpha; /* 0x005C */
     char p0060[0xEC - 0x60];
     short timer; /* 0x00EC */
-    short fee; /* 0x00EE */
-    short ff0; /* 0x00F0 */
-    short ff2; /* 0x00F2 */
+    short count_a; /* 0x00EE */
+    short count_b; /* 0x00F0 */
+    short count_c; /* 0x00F2 */
     char p00f4[0xF8 - 0xF4];
-    Hit *hit; /* 0x00F8 */
+    Hit *recv_rec; /* 0x00F8 */
     char p00fc[0x106 - 0xFC];
     signed char f106; /* 0x0106 */
     signed char f107; /* 0x0107 */
-    signed char f108; /* 0x0108 */
+    signed char hit_count; /* 0x0108 */
     char p0109[0x10B - 0x109];
-    signed char f10b; /* 0x010B */
+    signed char hitstop; /* 0x010B */
     char p010c[0x274 - 0x10C];
-    float f274; /* 0x0274 */
+    float ground_contact; /* 0x0274 */
     char p0278[0x27C - 0x278];
-    signed char f27c; /* 0x027C */
+    signed char surface_type; /* 0x027C */
     char p027d[0x2D4 - 0x27D];
-    float ground; /* 0x02D4 */
+    float ground_height; /* 0x02D4 */
     char p02d8[0x2D9 - 0x2D8];
-    signed char f2d9; /* 0x02D9 */
+    signed char special_flag; /* 0x02D9 */
     char p02da[0x2DC - 0x2DA];
     int held; /* 0x02DC */
     char p02e0[0x2E4 - 0x2E0];
@@ -71,57 +73,57 @@ struct Pl {
     unsigned short f2fe; /* 0x02FE */
     Mat mats[8][20]; /* 0x0300 */
     char p7100[0x7198 - 0x7100];
-    unsigned short f7198; /* 0x7198 */
+    unsigned short motion_base; /* 0x7198 */
     char p719a[0x719C - 0x719A];
-    signed char f719c; /* 0x719C */
+    signed char key_index; /* 0x719C */
     char p719d[0x719E - 0x719D];
     unsigned short motion_frame; /* 0x719E */
     char p71a0[0x71A4 - 0x71A0];
-    signed char f71a4; /* 0x71A4 */
-    unsigned char f71a5; /* 0x71A5 */
+    signed char motion_bank; /* 0x71A4 */
+    unsigned char motion_id; /* 0x71A5 */
     char p71a6[0x71A8 - 0x71A6];
-    signed char f71a8; /* 0x71A8 */
-    signed char f71a9; /* 0x71A9 */
+    signed char motion_dirty_a; /* 0x71A8 */
+    signed char motion_dirty_b; /* 0x71A9 */
     char p71aa[0x71BA - 0x71AA];
     signed char state_id; /* 0x71BA */
     char p71bb[0x71BC - 0x71BB];
-    signed char f71bc; /* 0x71BC */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71D4 - 0x71BD];
-    short f71d4; /* 0x71D4 */
+    short hp; /* 0x71D4 */
     char p71d6[0x71E0 - 0x71D6];
-    float f71e0; /* 0x71E0 */
-    float f71e4; /* 0x71E4 */
-    float f71e8; /* 0x71E8 */
+    float jump_start_y; /* 0x71E0 */
+    float gravity; /* 0x71E4 */
+    float fall_speed; /* 0x71E8 */
     char p71ec[0x71ED - 0x71EC];
-    signed char f71ed; /* 0x71ED */
+    signed char cpu_controlled; /* 0x71ED */
     char p71ee[0x71EF - 0x71EE];
-    signed char f71ef; /* 0x71EF */
+    signed char jump_stick_zone; /* 0x71EF */
     char p71f0[0x71F1 - 0x71F0];
-    signed char form; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char p71f2[0x7204 - 0x71F2];
     signed char f7204; /* 0x7204 */
-    signed char f7205; /* 0x7205 */
+    signed char hit_side; /* 0x7205 */
     char p7206[0x720C - 0x7206];
-    short f720c; /* 0x720C */
+    short throw_protect_timer; /* 0x720C */
     char p720e[0x7214 - 0x720E];
-    signed char f7214; /* 0x7214 */
+    signed char stun_meter; /* 0x7214 */
     char p7215[0x7219 - 0x7215];
-    signed char f7219; /* 0x7219 */
+    signed char air_jump_count; /* 0x7219 */
     char p721a[0x721B - 0x721A];
-    signed char f721b; /* 0x721B */
-    signed char f721c; /* 0x721C */
+    signed char jump_kind; /* 0x721B */
+    signed char air_attack_count; /* 0x721C */
     char p721d[0x721E - 0x721D];
-    signed char f721e; /* 0x721E */
+    signed char attack_button; /* 0x721E */
     char p721f[0x7236 - 0x721F];
-    signed char f7236; /* 0x7236 */
+    signed char held_kind; /* 0x7236 */
     char p7237[0x7243 - 0x7237];
-    signed char f7243; /* 0x7243 */
+    signed char turn_frames; /* 0x7243 */
     char p7244[0x7248 - 0x7244];
-    int turn; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char p724c[0x7254 - 0x724C];
-    float speed; /* 0x7254 */
+    float move_speed; /* 0x7254 */
     char p7258[0x729C - 0x7258];
-    float f729c; /* 0x729C */
+    float hang_y; /* 0x729C */
     char p72a0[0x72BC - 0x72A0];
     ScaleScript script; /* 0x72BC */
     char p72c9[0x72D0 - 0x72C9];
@@ -142,201 +144,211 @@ extern signed char pl_try_dual_button_action(Pl *pl);
 extern float math_cos_angle16(int a);
 extern float math_sin_angle16(int a);
 extern int g_cam_yaw16;
-#define NORM16(a)        \
-    if (a & 0x8000) {    \
-        a |= 0xFFFF0000; \
+#define NORM16(a)            \
+    if (a & ANGLE_SIGN) {    \
+        a |= ANGLE_SIGN_EXT; \
     }
 
-void pl_state_fall_update(Pl *pl)
+/* Fall: until the landing. */
+void pl_state_fall_update(Pl *fighter)
 {
-    pl_apply_gravity(pl);
-    pl_apply_velocity(pl);
-    pl_step_motion(pl);
-    if (pl->vel.y < 0.0f && pl_landed(pl, 0.0f)) {
-        pl_change_state(pl, 6, 0);
+    pl_apply_gravity(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_change_state(fighter, PL_STATE_LAND, 0);
     }
 }
 
-void pl_state15_update(Pl *pl)
+/* Down: lies until the time is up. A defeated fighter stays there. */
+void pl_state15_update(Pl *fighter)
 {
-    pl->f106 = 1;
-    if (pl_no_ground(pl)) {
-        pl->pos.y += pl->vel.y;
-        pl->vel.y += pl->acc.y;
+    fighter->f106 = 1;
+    if (pl_no_ground(fighter)) {
+        fighter->pos.y += fighter->vel.y;
+        fighter->vel.y += fighter->acc.y;
     } else {
-        pl->vel.y = 0.0f;
+        fighter->vel.y = 0.0f;
     }
-    if (pl->f71d4 >= 0 && --pl->timer <= 0) {
-        pl_change_state(pl, 16, 0);
+    if (fighter->hp >= 0 && --fighter->timer <= 0) {
+        pl_change_state(fighter, PL_STATE_GET_UP, 0);
         return;
     }
-    pl_step_motion(pl);
+    pl_step_motion(fighter);
 }
 
-void pl_state16_turn_and_wait(Pl *pl)
+/* State 16: turns to the opponent and waits on the ground */
+void pl_state16_turn_and_wait(Pl *fighter)
 {
-    int a;
+    int diff;
 
-    if (pl->timer <= 16) {
-        a = (pl->rot.y - pl_angle_to_opponent(pl)) & 0xFFFF;
-        NORM16(a)
-        if (a <= -1820 || a >= 1820) {
-            if (a < 0) {
-                pl->rot.y += 1820;
+    if (fighter->timer <= 16) {
+        diff = (fighter->rot.y - pl_angle_to_opponent(fighter)) & ANGLE_MASK;
+        NORM16(diff)
+        if (diff <= -ANGLE_10 || diff >= ANGLE_10) {
+            if (diff < 0) {
+                fighter->rot.y += ANGLE_10;
             } else {
-                pl->rot.y -= 1820;
+                fighter->rot.y -= ANGLE_10;
             }
-            pl->rot.y &= 0xFFFF;
+            fighter->rot.y &= ANGLE_MASK;
         }
     }
-    if (!pl->fee && pl_step_motion(pl)) {
-        pl_start_motion(pl, 0, 0);
-        pl->f71a8 = 0;
-        pl->f71a9 = pl->timer;
-        pl->fee = 1;
+    if (!fighter->count_a && pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_IDLE);
+        fighter->motion_dirty_a = 0;
+        fighter->motion_dirty_b = fighter->timer;
+        fighter->count_a = 1;
     }
-    if (--pl->timer <= 0 || (pl->pressed & 4)) {
-        if (pl->f7214) {
-            pl->f71bc = 0;
-            pl_end_action_choose_state(pl);
+    if (--fighter->timer <= 0 || (fighter->pressed & BTN_A)) {
+        if (fighter->stun_meter) {
+            fighter->ground_mode = GROUND_STAND;
+            pl_end_action_choose_state(fighter);
         } else {
-            pl_change_state(pl, 13, 0);
+            pl_change_state(fighter, PL_STATE_STUN, 0);
         }
     }
 }
 
-signed char pl_state16_walk_step(Pl *pl)
+/* Get up: crawls toward the stick, over steps up to 60 units. Returns 1 when that ended the state. */
+signed char pl_state16_walk_step(Pl *fighter)
 {
     float speed;
-    int a;
+    int diff;
 
-    if (hit_probe_step_max(pl, 60.0f, &pl->speed) == 2) {
-        if (--pl->f7243 == 0) {
-            pl->pos.y += pl->speed;
-            pl->f7243 = 4;
+    if (hit_probe_step_max(fighter, 60.0f, &fighter->move_speed) == 2) {
+        if (--fighter->turn_frames == 0) {
+            fighter->pos.y += fighter->move_speed;
+            fighter->turn_frames = 4;
         }
     } else {
-        pl->f7243 = 4;
+        fighter->turn_frames = 4;
     }
-    if ((pl->held & 0xF0) || pl->fee) {
-        if (pl->fee == 0) {
-            a = pl_stick_dir_angle(pl) + g_cam_yaw16;
-            a = (a - pl->rot.y) & 0xFFFF;
-            NORM16(a)
-            if (a <= -1456) {
-                pl->rot.y -= 1456;
-            } else if (a >= 1456) {
-                pl->rot.y += 1456;
+    if ((fighter->held & BTN_DIRS) || fighter->count_a) {
+        if (fighter->count_a == 0) {
+            diff = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+            diff = (diff - fighter->rot.y) & ANGLE_MASK;
+            NORM16(diff)
+            if (diff <= -1456) {
+                fighter->rot.y -= 1456;
+            } else if (diff >= 1456) {
+                fighter->rot.y += 1456;
             } else {
-                pl->rot.y += a / 2;
+                fighter->rot.y += diff / 2;
             }
-            pl->rot.y &= 0xFFFF;
+            fighter->rot.y &= ANGLE_MASK;
         }
-        if (pl->phase == 0) {
+        if (fighter->step2 == 0) {
             speed = 12.0f;
         } else {
             speed = 8.0f;
         }
-        pl->vel.x = math_cos_angle16(0x14000 - pl->rot.y) * speed;
-        pl->vel.z = math_sin_angle16(0x14000 - pl->rot.y) * speed;
-        pl_apply_velocity(pl);
-        pl->ff0 = 4;
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * speed;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * speed;
+        pl_apply_velocity(fighter);
+        fighter->count_b = 4;
     } else {
-        if (--pl->ff0 <= 0) {
-            pl_start_motion(pl, 2, 159);
-            pl->f71a8 = pl->f71a9 = 1;
-            pl->phase = 2;
+        if (--fighter->count_b <= 0) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CRAWL_END);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->step2 = 2;
             return 1;
         }
     }
-    if (pl->fee) {
-        pl->fee--;
+    if (fighter->count_a) {
+        fighter->count_a--;
     }
     return 0;
 }
 
-void pl_state16_phase0(Pl *pl)
+/* Get up, crawling, phase 0: starts the crawl motion. */
+void pl_state16_phase0(Pl *fighter)
 {
-    if (!pl_state16_walk_step(pl) && pl_step_motion(pl)) {
-        pl_start_motion(pl, 2, 158);
-        pl->phase++;
+    if (!pl_state16_walk_step(fighter) && pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CRAWL);
+        fighter->step2++;
     }
 }
 
-void pl_state16_phase1(Pl *pl)
+/* Get up, crawling, phase 1: until the time is up or an attack button is pressed; jump leaves at once. */
+void pl_state16_phase1(Pl *fighter)
 {
-    if (!pl_state16_walk_step(pl)) {
-        pl_step_motion(pl);
-        if (--pl->timer == 0 || (pl->pressed & 0x600)) {
-            pl_start_motion(pl, 2, 159);
-            pl->f71a8 = pl->f71a9 = 1;
-            pl->timer = 10;
-            pl->phase++;
+    if (!pl_state16_walk_step(fighter)) {
+        pl_step_motion(fighter);
+        if (--fighter->timer == 0 || (fighter->pressed & BTN_XY)) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CRAWL_END);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->timer = 10;
+            fighter->step2++;
             return;
         }
-        if (pl->pressed & 4) {
-            pl_change_state(pl, 5, 0);
+        if (fighter->pressed & BTN_A) {
+            pl_change_state(fighter, PL_STATE_JUMP, JUMP_NORMAL);
         }
     }
 }
 
-void pl_state16_phase2(Pl *pl)
+/* State 16, phase 2: moves, turns and gets up */
+void pl_state16_phase2(Pl *fighter)
 {
-    int a;
+    int diff;
 
-    if (pl->timer) {
-        a = pl_angle_to_opponent(pl) - pl->rot.y;
-        NORM16(a)
-        a /= pl->timer;
-        pl->rot.y = (pl->rot.y + a) & 0xFFFF;
-        pl->timer--;
+    if (fighter->timer) {
+        diff = pl_angle_to_opponent(fighter) - fighter->rot.y;
+        NORM16(diff)
+        diff /= fighter->timer;
+        fighter->rot.y = (fighter->rot.y + diff) & ANGLE_MASK;
+        fighter->timer--;
     }
-    pl_apply_velocity(pl);
-    if (pl_step_motion(pl)) {
-        pl->f71bc = 0;
-        pl_end_action_choose_state(pl);
+    pl_apply_velocity(fighter);
+    if (pl_step_motion(fighter)) {
+        fighter->ground_mode = GROUND_STAND;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_state16_phase_dispatch(Pl *pl)
+/* Get up, crawling: gravity and phase dispatcher. Two buttons can start a throw from here. */
+void pl_state16_phase_dispatch(Pl *fighter)
 {
-    if (pl_check_dual_button_input(pl) && pl_try_dual_button_action(pl)) {
+    if (pl_check_dual_button_input(fighter) && pl_try_dual_button_action(fighter)) {
         return;
     }
-    if (pl->f71bc != 2 && !(pl->f274 > 0.0f) && pl->f2d9 != 2) {
-        pl->f71e8 += pl->f71e4;
-        pl->pos.y += pl->f71e8;
-        if (++pl->ff2 > 10) {
-            pl_change_state(pl, 5, 6);
+    if (fighter->ground_mode != GROUND_AIR && !(fighter->ground_contact > 0.0f) &&
+        fighter->special_flag != PUSH_OFF) {
+        fighter->fall_speed += fighter->gravity;
+        fighter->pos.y += fighter->fall_speed;
+        if (++fighter->count_c > 10) {
+            pl_change_state(fighter, PL_STATE_JUMP, JUMP_FALL);
             return;
         }
     } else {
-        pl->f71e8 = 0.0f;
-        pl->ff2 = 0;
+        fighter->fall_speed = 0.0f;
+        fighter->count_c = 0;
     }
-    switch (pl->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_state16_phase0(pl);
+        pl_state16_phase0(fighter);
         break;
     case 1:
-        pl_state16_phase1(pl);
+        pl_state16_phase1(fighter);
         break;
     case 2:
-        pl_state16_phase2(pl);
+        pl_state16_phase2(fighter);
         break;
     }
 }
 
-void pl_state16_update(Pl *pl)
+/* Get up: 0 on the spot, 1 crawling. The fighter cannot be hit or thrown. */
+void pl_state16_update(Pl *fighter)
 {
-    pl->f106 = 1;
-    pl->f720c = 5;
-    switch (pl->step) {
+    fighter->f106 = 1;
+    fighter->throw_protect_timer = 5;
+    switch (fighter->step) {
     case 0:
-        pl_state16_turn_and_wait(pl);
+        pl_state16_turn_and_wait(fighter);
         break;
     case 1:
-        pl_state16_phase_dispatch(pl);
+        pl_state16_phase_dispatch(fighter);
         break;
     }
 }

@@ -2,42 +2,46 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
+/* Spawns one of Valgas's lightning bursts with attack record 122. It cannot hit until it has been
+   placed. */
 void fx_burst_create(GameObject *owner, unsigned char arg1)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(1, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 33;
-        o->prio = 25;
-        o->update = fx_burst_update;
-        o->pos = owner->pos;
-        o->rot = owner->rot;
-        o->scale = k_fx_burst_scale;
-        o->special_flag = 2;
-        o->owner = owner;
-        o->count_c = arg1;
-        o->hit_a = 0;
-        o->hit_b = 0;
-        obj_set_record_char(o, 122);
-        o->hit_on[0] = 1;
-        o->hit_on[1] = 1;
-        o->hit_on[2] = 1;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS | DRAW_BILLBOARD;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_burst_update;
+        obj->pos = owner->pos;
+        obj->rot = owner->rot;
+        obj->scale = k_fx_burst_scale;
+        obj->special_flag = 2;
+        obj->owner = owner;
+        obj->count_c = arg1;
+        obj->hit_a = 0;
+        obj->hit_b = 0;
+        obj_set_record_char(obj, 122);
+        obj->hit_on[0] = 1;
+        obj->hit_on[1] = 1;
+        obj->hit_on[2] = 1;
         for (i = 0; i < 2; i++) {
-            obj_part_set_model(o->part[i],
-                               ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24), 33);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 0x21f;
-            o->part[i]->pos = k_fx_burst_pos;
-            o->part[i]->rot = k_fx_burst_rot;
-            o->part[i]->scale = k_fx_burst_scale;
-            (*(Vec3 *)&o->part[i]->color.r) = k_fx_burst_scale;
-            o->part[i]->color.r = o->part[i]->color.b = o->part[i]->color.g = 1.0f;
+            obj_part_set_model(
+                obj->part[i],
+                ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE), 33);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            obj->part[i]->pos = k_fx_burst_pos;
+            obj->part[i]->rot = k_fx_burst_rot;
+            obj->part[i]->scale = k_fx_burst_scale;
+            (*(Vec3 *)&obj->part[i]->color.r) = k_fx_burst_scale;
+            obj->part[i]->color.r = obj->part[i]->color.b = obj->part[i]->color.g = 1.0f;
         }
     }
 }

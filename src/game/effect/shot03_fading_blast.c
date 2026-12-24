@@ -2,71 +2,76 @@
 #define OWN_fx_spawn_03
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
-void fx_spawn_03(Vec3 *pos, char id, char rec, float size)
+/* Sets off a blast (shot 3) at pos with the given hit record. size sets how large it grows: the
+   model stops at two thirds of it. */
+void fx_spawn_03(Vec3 *pos, char slot, char rec, float size)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
 
-    if ((o = obj_create(2, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = id;
-        o->flags = 1055;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->step = 0;
-        o->step2 = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->alpha = 1.0f;
-        o->acc.x = size * 2.0f / 3.0f;
-        o->pos = *pos;
-        o->rot = k_fx_spawn_03_rot;
-        o->scale = k_fx_spawn_03_scale;
-        o->hit_a = 9;
-        o->hit_b = 0;
-        obj_set_record(o, rec);
-        o->attach_mtx = 0;
-        o->update = fx_update_03;
-        p = o->part[0];
-        obj_part_set_model(p, g_res_kyoutsuu, 88);
-        p->active = 1;
-        p->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_STAGE, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = slot;
+        obj->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->step = 0;
+        obj->step2 = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->alpha = 1.0f;
+        obj->acc.x = size * 2.0f / 3.0f;
+        obj->pos = *pos;
+        obj->rot = k_fx_spawn_03_rot;
+        obj->scale = k_fx_spawn_03_scale;
+        obj->hit_a = 9;
+        obj->hit_b = 0;
+        obj_set_record(obj, rec);
+        obj->attach_mtx = 0;
+        obj->update = fx_update_03;
+        part = obj->part[0];
+        obj_part_set_model(part, g_res_kyoutsuu, 88);
+        part->active = 1;
+        part->flags = DRAW_POS_ROT;
     }
 }
 
-void fx_update_03(GameObject *o)
+/* Plays the small or large blast sound, grows the blast to full size and then fades it out over 16
+   frames. After ten frames it can no longer hit fighters. */
+void fx_update_03(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->acc.y = o->acc.x / 5.0f;
-        snd_play_side_se(o->slot, o->acc.x <= 0.29999998f ? 33 : 34);
-        o->timer = 10;
+        obj->state++;
+        obj->acc.y = obj->acc.x / 5.0f;
+        snd_play_side_se(obj->slot, obj->acc.x <= 0.29999998f ? 33 : 34);
+        obj->timer = 10;
     case 1:
-        o->rot.y += 109;
-        o->scale.x += o->acc.y;
-        o->scale.y += o->acc.y;
-        o->scale.z += o->acc.y;
-        if (!--o->timer)
-            o->hit_on[0] = 1;
-        switch (o->sub) {
+        obj->rot.y += 109;
+        obj->scale.x += obj->acc.y;
+        obj->scale.y += obj->acc.y;
+        obj->scale.z += obj->acc.y;
+        if (!--obj->timer)
+            obj->hit_on[0] = 1;
+        switch (obj->sub) {
         case 0:
-            if (o->scale.x >= o->acc.x)
-                o->sub++;
+            if (obj->scale.x >= obj->acc.x)
+                obj->sub++;
             break;
         case 1:
-            if ((o->alpha -= 0.0625f) <= 0.0f)
-                o->state++;
+            if ((obj->alpha -= 0.0625f) <= 0.0f)
+                obj->state++;
             break;
         }
         break;
     case 2:
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

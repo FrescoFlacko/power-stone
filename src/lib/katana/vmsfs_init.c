@@ -100,7 +100,9 @@ long vmsfs_resetwork(long drive);
 void vmsfs_dpf(char *format, ...)
 {
     va_list arguments;
-    (void)((arguments)=(int)((char *) &(format)+sizeof(format))%4u?(char *) &(format)+sizeof(format)+(4u-(sizeof(format)%4u)):(char *) &(format)+sizeof(format));
+    (void)((arguments) = (int)((char *)&(format) + sizeof(format)) % 4u
+                             ? (char *)&(format) + sizeof(format) + (4u - (sizeof(format) % 4u))
+                             : (char *)&(format) + sizeof(format));
     vsprintf(g_vmsfs_dpf_buf, format, arguments);
     if (g_vms_print) {
         g_vms_print(g_vmsfs_dpf_buf);
@@ -153,7 +155,7 @@ long vmsfs_init(long capacity, long enabled_drives, void *workspace)
 }
 
 long vmsfs_init_work_new(capacity)
-    long capacity;
+long capacity;
 {
     switch (capacity) {
     case 15:
@@ -174,8 +176,7 @@ long vmsfs_init_work_new(capacity)
     return 0;
 }
 
-long vmsfs_init_work_normal(long capacity, long enabled_drives,
-                              void *workspace)
+long vmsfs_init_work_normal(long capacity, long enabled_drives, void *workspace)
 {
     long drive;
     unsigned char *cursor;
@@ -223,8 +224,7 @@ long vmsfs_init_work_normal(long capacity, long enabled_drives,
         record->guard = cursor;
         record->system_cache = cursor + 32;
         record->fat_cache = cursor + 512 + 32;
-        record->directory_cache =
-            cursor + ((fat_blocks + 1) * 512) + 32;
+        record->directory_cache = cursor + ((fat_blocks + 1) * 512) + 32;
         record->mounted = 0;
         record->connected = 0;
         record->system_capacity = 1;

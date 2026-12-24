@@ -3,51 +3,55 @@
 #define OWN_game_should_end_effects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 extern int game_should_end_effects(GameObject *o);
 
+/* Leaves a copy of the owner's model at the owner's position, turned a quarter turn around X. */
 void fx_spawn_boss_spinning_debris(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_tick_boss_spinning_debris;
-        o->pos = owner->pos;
-        o->rot = owner->rot;
-        o->vel.x = o->vel.y = o->vel.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        obj_part_set_model(o->part[0],
-                           ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 0);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 0x41f;
-        o->part[0]->color.a = 1.0f;
-        o->part[0]->rot.x += 0x4000;
-        o->owner = owner;
-        o->state = 0;
-        o->count_a = 4;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_boss_spinning_debris;
+        obj->pos = owner->pos;
+        obj->rot = owner->rot;
+        obj->vel.x = obj->vel.y = obj->vel.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj_part_set_model(
+            obj->part[0],
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 0);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        obj->part[0]->color.a = 1.0f;
+        obj->part[0]->rot.x += ANGLE_90;
+        obj->owner = owner;
+        obj->state = 0;
+        obj->count_a = 4;
     }
 }
 
-void fx_tick_boss_spinning_debris(GameObject *o)
+/* Fades the copy out over four frames and destroys it. */
+void fx_tick_boss_spinning_debris(GameObject *obj)
 {
-    if (game_should_end_effects(o) == 1) {
-        o->state = -1;
+    if (game_should_end_effects(obj) == 1) {
+        obj->state = -1;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if ((o->part[0]->color.a = (float)o->count_a / 4.0f) <= 0.0f) {
-            o->part[0]->color.a = 0.0f;
-            o->state++;
+        if ((obj->part[0]->color.a = (float)obj->count_a / 4.0f) <= 0.0f) {
+            obj->part[0]->color.a = 0.0f;
+            obj->state++;
         }
-        o->count_a--;
+        obj->count_a--;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

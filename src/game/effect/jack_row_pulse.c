@@ -2,91 +2,96 @@
 #define OWN_game_should_end_effects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 extern int game_should_end_effects(GameObject *o);
 
+/* Spawns the pulse model that belongs to Jack's model row, at zero size. */
 void fx_spawn_jack_row_pulse(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->update = fx_tick_jack_row_pulse;
-        o->owner = owner;
-        o->flags = 15;
-        o->prio = 25;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y;
-        o->pos.z = owner->pos.z;
-        o->rot.x = owner->rot.x;
-        o->rot.y = owner->rot.y;
-        o->rot.z = owner->rot.z;
-        o->scale.x = owner->scale.x;
-        o->scale.y = owner->scale.y;
-        o->scale.z = owner->scale.z;
-        obj_part_set_model(o->part[0],
-                           ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 10);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        o->part[0]->pos.x = 0.0f;
-        o->part[0]->pos.y = 0.0f;
-        o->part[0]->pos.z = 0.0f;
-        o->part[0]->scale.x = 0.0f;
-        o->part[0]->scale.y = 0.0f;
-        o->part[0]->scale.z = 0.0f;
-        o->part[0]->rot.x = 0;
-        o->part[0]->rot.y = 0;
-        o->part[0]->rot.z = 0;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_tick_jack_row_pulse;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
+        obj->scale.x = owner->scale.x;
+        obj->scale.y = owner->scale.y;
+        obj->scale.z = owner->scale.z;
+        obj_part_set_model(
+            obj->part[0],
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 10);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj->part[0]->pos.x = 0.0f;
+        obj->part[0]->pos.y = 0.0f;
+        obj->part[0]->pos.z = 0.0f;
+        obj->part[0]->scale.x = 0.0f;
+        obj->part[0]->scale.y = 0.0f;
+        obj->part[0]->scale.z = 0.0f;
+        obj->part[0]->rot.x = 0;
+        obj->part[0]->rot.y = 0;
+        obj->part[0]->rot.z = 0;
     }
 }
 
-void fx_tick_jack_row_pulse(GameObject *o)
+/* Raises the pulse as a thin column, flattens it outwards, then turns it slowly until the model
+   row starts to fade and lowers it into the ground. */
+void fx_tick_jack_row_pulse(GameObject *obj)
 {
-    if (game_should_end_effects(o)) {
-        o->state = 6;
+    if (game_should_end_effects(obj)) {
+        obj->state = 6;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->part[0]->scale.x += 0.01f;
-        o->part[0]->scale.z += 0.01f;
-        o->timer = 20;
-        o->state++;
+        obj->part[0]->scale.x += 0.01f;
+        obj->part[0]->scale.z += 0.01f;
+        obj->timer = 20;
+        obj->state++;
         break;
     case 1:
-        o->part[0]->scale.y += 0.099999994f;
-        if (--o->timer == 0) {
-            o->timer = 10;
-            o->state++;
+        obj->part[0]->scale.y += 0.099999994f;
+        if (--obj->timer == 0) {
+            obj->timer = 10;
+            obj->state++;
         }
         break;
     case 2:
-        o->part[0]->scale.x += 0.099999994f;
-        o->part[0]->scale.y -= 0.14999999f;
-        o->part[0]->scale.z += 0.099999994f;
-        o->part[0]->rot.y += 182;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->scale.x += 0.099999994f;
+        obj->part[0]->scale.y -= 0.14999999f;
+        obj->part[0]->scale.z += 0.099999994f;
+        obj->part[0]->rot.y += 182;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 3:
-        o->part[0]->rot.y += 182;
-        if (o->owner->state > 3) {
-            o->timer = 10;
-            o->state++;
+        obj->part[0]->rot.y += 182;
+        if (obj->owner->state > 3) {
+            obj->timer = 10;
+            obj->state++;
         }
         break;
     case 4:
-        o->part[0]->rot.y += 182;
-        o->part[0]->scale.y -= 0.049999997f;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->rot.y += 182;
+        obj->part[0]->scale.y -= 0.049999997f;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 5:
     case 6:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

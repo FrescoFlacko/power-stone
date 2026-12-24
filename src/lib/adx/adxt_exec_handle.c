@@ -214,7 +214,7 @@ void adxt_set_outpan(ADXT adxt)
 void adxt_stat_decinfo(ADXT adxt)
 {
     ADXSJD sjd = adxt->sjd;
-    
+
     Sint32 sctsize = ADXT_SCT_SIZE;
     Sint32 stat;
     Sint32 sfreq;
@@ -223,7 +223,7 @@ void adxt_stat_decinfo(ADXT adxt)
     Sint32 lpeofst;
     Sint32 nch;
     Sint32 total;
-    
+
     Sint32 eossct;
     Sint32 bps;
     Sint32 loopend;
@@ -247,7 +247,7 @@ void adxt_stat_decinfo(ADXT adxt)
             adxt->lp_skiplen = 0;
         } else {
             lpeofst = ADXSJD_GetLpEndOfst(sjd);
-            
+
             adxt->lp_skiplen = sctsize - (lpeofst % sctsize);
             adxt->lp_skiplen %= sctsize;
             eossct = (lpeofst + sctsize - 1) / sctsize;
@@ -290,7 +290,7 @@ void adxt_stat_prep(ADXT adxt)
 
     ndata = ADXRNA_GetNumData(rna);
     nroom = ADXRNA_GetNumRoom(rna);
-    
+
     if (ndata >= adxt->maxdecsmpl || nroom <= ADXSJD_GetBlkSmpl(sjd)) {
         if (adxt->pstwait_flag == 0) {
             ADXRNA_SetPlaySw(rna, 1);
@@ -356,7 +356,7 @@ void adxt_RcvrReplay(ADXT adxt)
 
 void ADXT_ExecErrChk(ADXT adxt)
 {
-    
+
     Sint32 stat = adxt->stat;
     Sint32 pos;
     Sint32 ndata;
@@ -373,9 +373,8 @@ void ADXT_ExecErrChk(ADXT adxt)
         }
         adxt->edecpos = pos;
         if (adxt->ercode != ADXT_ERR_OK) {
-            
-            if (adxt->autorcvr == ADXT_RMODE_STOP ||
-                adxt->autorcvr == ADXT_RMODE_REPLAY) {
+
+            if (adxt->autorcvr == ADXT_RMODE_STOP || adxt->autorcvr == ADXT_RMODE_REPLAY) {
                 ADXT_Stop(adxt);
             }
             if (adxt->autorcvr != ADXT_RMODE_NOACT) {
@@ -386,12 +385,12 @@ void ADXT_ExecErrChk(ADXT adxt)
     } else {
         adxt->edeccnt = 0;
     }
-    
+
     if (stat >= ADXT_STAT_DECINFO && stat <= ADXT_STAT_PLAYING) {
         if (adxt->sji != NULL) {
             ndata = adxt->sji->vtbl->GetNumData(adxt->sji, SJ_LIN_DATA);
         } else {
-            
+
             ndata = adxt->stat * 0;
         }
         if (ndata < ADXT_MIN_BUFDATA) {
@@ -422,7 +421,7 @@ void ADXT_ExecErrChk(ADXT adxt)
     } else {
         adxt->eshrtcnt = 0;
     }
-    
+
     if (adxt->stm != NULL) {
         if (ADXSTM_GetStat(adxt->stm) == ADXSTM_STAT_ERROR) {
             if (adxt->autorcvr == ADXT_RMODE_STOP) {

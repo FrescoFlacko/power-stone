@@ -1,58 +1,62 @@
 /* @unit 0c0b0710-0c0b08a8 -extra=a=400 */
+/* Gimmick 15: four animated decorations. */
 
 #define OWN_obj_part_change_model
 #define OWN_g_res_stage_b
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern int g_res_stage_b;
 extern void obj_part_change_model(ObjPart *p, void *res, signed char id);
 
 
+/* Gimmick 15: creates the four parts. */
 void stage_gimmick_15_spawn(void)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 4, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->update = stage_gimmick_15_update;
-        o->kind = 13;
-        o->rot = k_gimmick_15_rot_a;
-        o->scale = k_gimmick_15_scale;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 4, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->update = stage_gimmick_15_update;
+        obj->kind = 13;
+        obj->rot = k_gimmick_15_rot_a;
+        obj->scale = k_gimmick_15_scale;
         for (i = 0; i < 4; i++) {
-            obj_part_set_model(o->part[i], &g_res_stage_b, 30);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
-            o->part[i]->pos = k_gimmick_15_pos[i];
-            o->part[i]->rot.y = k_gimmick_15_rot_b[i];
+            obj_part_set_model(obj->part[i], &g_res_stage_b, 30);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
+            obj->part[i]->pos = k_gimmick_15_pos[i];
+            obj->part[i]->rot.y = k_gimmick_15_rot_b[i];
         }
     }
 }
 
-void stage_gimmick_15_update(GameObject *o)
+/* Gimmick 15: next of four models every 6 frames. */
+void stage_gimmick_15_update(GameObject *obj)
 {
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 1;
-        o->count_a = 0;
+        obj->state++;
+        obj->timer = 1;
+        obj->count_a = 0;
     case 1:
-        if (--o->timer == 0) {
-            o->timer = 6;
-            o->count_a = (o->count_a + 1) % 4;
+        if (--obj->timer == 0) {
+            obj->timer = 6;
+            obj->count_a = (obj->count_a + 1) % 4;
             for (i = 0; i < 4; i++) {
-                ObjPart *p = o->part[i];
-                obj_part_change_model(p, &g_res_stage_b, o->count_a + 30);
+                ObjPart *part = obj->part[i];
+                obj_part_change_model(part, &g_res_stage_b, obj->count_a + 30);
             }
         }
         break;

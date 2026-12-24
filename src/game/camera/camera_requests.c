@@ -1,11 +1,14 @@
 /* @unit 0c0d8f10-0c0d9288 -macsave=1 -extra=a=400 */
+/* Camera requests: how game code changes the camera mode, and the throw camera. A request only wins against a mode
+   of the same or a lower priority; the force functions always win. */
 #define OWN_g_cam_records
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter g_players[2];
 extern float math_rand_float(void);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 typedef struct {
     signed char index;
     signed char st[6];
@@ -18,53 +21,57 @@ typedef struct {
 } Cam;
 extern CamRecord g_cam_records[];
 
+/* Starts a mode whatever runs now. The camera then follows `target` and the other fighter. */
 void cam_force_mode(char mode, char target, char priority)
 {
-    Cam *c = ((Cam *)g_cam_records);
+    Cam *cam = ((Cam *)g_cam_records);
 
-    c->st[1] = mode;
-    c->st[2] = c->st[3] = c->st[4] = 0;
-    c->st[5] = 0;
-    c->priority = priority;
-    c->target = target;
-    c->target_a = &g_players[target].pos;
-    c->target_b = &g_players[!target].pos;
+    cam->st[1] = mode;
+    cam->st[2] = cam->st[3] = cam->st[4] = 0;
+    cam->st[5] = 0;
+    cam->priority = priority;
+    cam->target = target;
+    cam->target_a = &g_players[target].pos;
+    cam->target_b = &g_players[!target].pos;
 }
 
+/* A second copy of cam_force_mode. */
 void cam_force_mode_dup(char mode, char target, char priority)
 {
-    Cam *c = ((Cam *)g_cam_records);
+    Cam *cam = ((Cam *)g_cam_records);
 
-    c->st[1] = mode;
-    c->st[2] = c->st[3] = c->st[4] = 0;
-    c->st[5] = 0;
-    c->priority = priority;
-    c->target = target;
-    c->target_a = &g_players[target].pos;
-    c->target_b = &g_players[!target].pos;
+    cam->st[1] = mode;
+    cam->st[2] = cam->st[3] = cam->st[4] = 0;
+    cam->st[5] = 0;
+    cam->priority = priority;
+    cam->target = target;
+    cam->target_a = &g_players[target].pos;
+    cam->target_b = &g_players[!target].pos;
 }
 
-int cam_request_mode_with_args(char mode, unsigned char priority, Vec3 *a, Vec3 *b)
+/* Requests a mode for two given points instead of the fighters; returns 1 when it was accepted. */
+int cam_request_mode_with_args(char mode, unsigned char priority, Vec3 *target_a, Vec3 *target_b)
 {
-    Cam *c = ((Cam *)g_cam_records);
+    Cam *cam = ((Cam *)g_cam_records);
 
-    if (priority >= c->priority) {
-        c->st[1] = mode;
-        c->st[2] = c->st[3] = c->st[4] = 0;
-        c->st[5] = 0;
-        c->priority = priority;
-        c->target_a = a;
-        c->target_b = b;
+    if (priority >= cam->priority) {
+        cam->st[1] = mode;
+        cam->st[2] = cam->st[3] = cam->st[4] = 0;
+        cam->st[5] = 0;
+        cam->priority = priority;
+        cam->target_a = target_a;
+        cam->target_b = target_b;
         return 1;
     }
     return 0;
 }
 
+/* Requests the script `arg` of mode 25, but not while both fighters are being hit. */
 void cam_request_mode_25(char target, char arg)
 {
-    Fighter *pl = g_players;
+    Fighter *fighter = g_players;
 
-    if (pl[0].ctrl == 1 && pl[1].ctrl == 1)
+    if (fighter[0].ctrl == PL_CTRL_HIT && fighter[1].ctrl == PL_CTRL_HIT)
         return;
     if (((Cam *)g_cam_records)[0].priority <= 80) {
         ((Cam *)g_cam_records)[0].st[1] = 25;
@@ -82,55 +89,57 @@ void cam_nop(void)
 {
 }
 
-void cam_start_throw_camera(Cam *c)
+/* Starts the throw camera of the throwing fighter */
+void cam_start_throw_camera(Cam *cam)
 {
-    Fighter *q;
+    Fighter *thrower;
 
-    if ((g_players[0].ctrl == 2 && g_players[0].special_cam) ||
-        (g_players[1].ctrl == 2 && g_players[1].special_cam)) {
-        q = g_players[0].ctrl == 2 ? &g_players[0] : &g_players[1];
-        if (q->special_cam == 2) {
-            if (q->step2 == 3)
+    if ((g_players[0].ctrl == PL_CTRL_THROWING && g_players[0].special_cam) ||
+        (g_players[1].ctrl == PL_CTRL_THROWING && g_players[1].special_cam)) {
+        thrower = g_players[0].ctrl == PL_CTRL_THROWING ? &g_players[0] : &g_players[1];
+        if (thrower->special_cam == 2) {
+            if (thrower->step2 == 3)
                 return;
             if (((Cam *)g_cam_records)[0].priority <= 96) {
-                c->priority = 96;
-                c->st[1] = 3;
-                c->st[3] = 0;
-                c->st[4] = 0;
-                c->st[5] = 0;
-                c->target = q->slot;
-                c->target_a = &g_players[q->slot].pos;
-                c->target_b = &g_players[!q->slot].pos;
-                c->st[2] = 16;
+                cam->priority = 96;
+                cam->st[1] = 3;
+                cam->st[3] = 0;
+                cam->st[4] = 0;
+                cam->st[5] = 0;
+                cam->target = thrower->slot;
+                cam->target_a = &g_players[thrower->slot].pos;
+                cam->target_b = &g_players[!thrower->slot].pos;
+                cam->st[2] = 16;
             }
         } else if (((Cam *)g_cam_records)[0].priority <= 96) {
-            c->priority = 96;
-            c->st[1] = 3;
-            c->st[3] = 0;
-            c->st[4] = 0;
-            c->st[5] = 0;
-            c->target = q->slot;
-            c->target_a = &g_players[q->slot].pos;
-            c->target_b = &g_players[!q->slot].pos;
-            c->st[2] = g_cam_special_args[q->chara][q->special_index][RAND(4)];
+            cam->priority = 96;
+            cam->st[1] = 3;
+            cam->st[3] = 0;
+            cam->st[4] = 0;
+            cam->st[5] = 0;
+            cam->target = thrower->slot;
+            cam->target_a = &g_players[thrower->slot].pos;
+            cam->target_b = &g_players[!thrower->slot].pos;
+            cam->st[2] = g_cam_special_args[thrower->chara][thrower->special_index][RAND(4)];
         }
     }
 }
 
-void cam_update_throw_camera(Cam *c)
+/* Ends the throw camera or switches its step */
+void cam_update_throw_camera(Cam *cam)
 {
-    Fighter *q;
+    Fighter *thrower;
 
-    if (g_players[0].ctrl != 2 && g_players[1].ctrl != 2) {
+    if (g_players[0].ctrl != PL_CTRL_THROWING && g_players[1].ctrl != PL_CTRL_THROWING) {
         cam_force_mode(0, 0, 64);
         return;
     }
-    q = g_players[0].ctrl == 2 ? &g_players[0] : &g_players[1];
-    if (c->st[2] != 17 && q->special_cam == 2 && q->step2 == 3) {
-        c->st[2] = 17;
-        c->st[3] = c->st[4] = c->st[5] = 0;
-        c->target = q->slot;
-        c->target_a = &g_players[q->slot].pos;
-        c->target_b = &g_players[!q->slot].pos;
+    thrower = g_players[0].ctrl == PL_CTRL_THROWING ? &g_players[0] : &g_players[1];
+    if (cam->st[2] != 17 && thrower->special_cam == 2 && thrower->step2 == 3) {
+        cam->st[2] = 17;
+        cam->st[3] = cam->st[4] = cam->st[5] = 0;
+        cam->target = thrower->slot;
+        cam->target_a = &g_players[thrower->slot].pos;
+        cam->target_b = &g_players[!thrower->slot].pos;
     }
 }

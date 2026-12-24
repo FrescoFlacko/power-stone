@@ -26,7 +26,7 @@ typedef struct {
 } BUS_BACKUPFILEHEADER;
 long buMakeBackupFileImage(void *buffer, const BUS_BACKUPFILEHEADER *header);
 long buCalcBackupFileSize(unsigned long icon_num, unsigned long visual_type,
-                            unsigned long save_size);
+                          unsigned long save_size);
 long buAnalyzeBackupFileImage(BUS_BACKUPFILEHEADER *header, void *buffer);
 unsigned short buCalcCRC(const void *buffer, unsigned long size);
 typedef struct {
@@ -49,12 +49,10 @@ typedef struct {
     unsigned short headerofs;
     BUS_TIME time;
 } BUS_FILEINFO;
-typedef long (*BU_COMPLETECALLBACK)(long drive, long operation,
-                                      long result, unsigned long argument);
-typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation,
-                                      long done, long total);
-long buInit(long capacity, long drives, void *workspace,
-              void (*initialized)(void));
+typedef long (*BU_COMPLETECALLBACK)(long drive, long operation, long result,
+                                    unsigned long argument);
+typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation, long done, long total);
+long buInit(long capacity, long drives, void *workspace, void (*initialized)(void));
 long buExit(void);
 long buExitForce(void);
 void buExecServer(void);
@@ -66,24 +64,24 @@ long buIsReady(long drive);
 long is_multi_bank(long drive);
 long buMount(long drive);
 long buRemount(long drive);
-long buFormatDisk(long drive, const unsigned char *label, long icon,
-                    const BUS_TIME *time, unsigned long flags);
+long buFormatDisk(long drive, const unsigned char *label, long icon, const BUS_TIME *time,
+                  unsigned long flags);
 long buDeleteFile(long drive, const char *name);
 long buDeleteFileEx(long drive, const char **names, long count);
 long buSetFileAttr(long drive, const char *name, unsigned short header, unsigned char copy);
 long buRenameFile(long drive, const char *name, const char *new_name);
 long buDefragDisk(long drive, void *workspace);
 long buLoadFile(long drive, const char *name, void *buffer, unsigned long blocks);
-long buSaveFile(long drive, const char *name, const void *buffer,
-                  unsigned long blocks, BUS_TIME *time, unsigned long flags);
-long buSaveExecFile(long drive, const char *name, const void *buffer,
-                      unsigned long blocks, BUS_TIME *time, unsigned long flags);
+long buSaveFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                BUS_TIME *time, unsigned long flags);
+long buSaveExecFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                    BUS_TIME *time, unsigned long flags);
 long buLoadFileEx(long drive, const char *name, void *buffer, unsigned long first,
-                    unsigned long blocks);
-long buRewriteExecFile(long drive, const char *name, const void *buffer,
-                         unsigned long first, unsigned long blocks);
-long buRewriteFile(long drive, const char *name, const void *buffer,
-                     unsigned long first, unsigned long blocks);
+                  unsigned long blocks);
+long buRewriteExecFile(long drive, const char *name, const void *buffer, unsigned long first,
+                       unsigned long blocks);
+long buRewriteFile(long drive, const char *name, const void *buffer, unsigned long first,
+                   unsigned long blocks);
 long buGetBankInfo(long drive, long *current, long *locked);
 long buChangeBank(long drive, long bank);
 long buLockBank(long drive, long locked);
@@ -201,16 +199,14 @@ long vmsio_block_read(long drive, long block, void *buffer);
 long vmsio_block_write(long drive, long block, const void *buffer);
 long vmsio_bank_change(long drive, long bank);
 long vmsio_bank_lock(long drive, long locked);
-long vmsio_bank_info(long drive, long *current, long *locked,
-                       long *count);
+long vmsio_bank_info(long drive, long *current, long *locked, long *count);
 long vmsfs_setretry(long count);
 long vmsfs_mediainfo_retry(long drive, VMS_MEDIA *media);
 long vmsfs_read_retry(long drive, long block, void *buffer);
 long vmsfs_write_retry(long drive, long block, const void *buffer);
 long vmsfs_bank_change_retry(long drive, long bank);
 long vmsfs_bank_lock_retry(long drive, long locked);
-long vmsfs_bank_info_retry(long drive, long *current, long *locked,
-                             long *count);
+long vmsfs_bank_info_retry(long drive, long *current, long *locked, long *count);
 extern void (*_vmsfs_dbg_out)(const char *message);
 long vmsfs_init(long capacity, long enabled_drives, void *workspace);
 long vmsfs_setwork(long drive, void *workspace, long size);
@@ -221,8 +217,8 @@ long vmsfs_mount(long drive);
 long vmsfs_connect(long drive);
 long vmsfs_unmount(long drive);
 long vmsfs_isformat(long drive);
-long vmsfs_format(long drive, const char *label, long icon,
-                    const BUS_TIME *timestamp, long erase_blocks);
+long vmsfs_format(long drive, const char *label, long icon, const BUS_TIME *timestamp,
+                  long erase_blocks);
 long vmsfs_getinfo(long drive, BUS_DISKINFO *output);
 long vmsfs_diskfree(long drive, long kind);
 long vmsfs_fgetinfo(long drive, const char *name, BUS_FILEINFO *output);
@@ -234,38 +230,32 @@ long vmsfs_findfirst_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_findnext_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_xfind(long drive, char *name);
 long vmsfs_fsetattr(long drive, const char *name, unsigned short header_offset,
-                      unsigned char copy_flag);
+                    unsigned char copy_flag);
 long vmsfs_frename(long drive, const char *old_name, const char *new_name);
 long vmsfs_fdelete(long drive, const char *name);
 long vmsfs_fdelete_ex(long drive, const char **names, long count);
 long vmsfs_xdefrag(long drive, void *buffer);
 long vmsfs_fopen(long drive, const char *name, BU_FILE **output);
-long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
-long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
+long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
+long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
 long vmsfs_fsetparam(BU_FILE *file, unsigned short header_offset, unsigned char copy_flag);
 long vmsfs_fclose(BU_FILE *file, long report_progress);
 long vmsfs_fread(BU_FILE *file, void *buffer, long count);
 long vmsfs_fwrite(BU_FILE *file, const void *buffer, long count);
 long vmsfs_read_disk_image(long drive, void *buffer);
 long vmsfs_write_disk_image(long drive, const void *buffer);
-long vmsfs_load_file(long drive, const char *name, void *buffer,
-                       unsigned long block_count);
-long vmsfs_load_file_ex(long drive, const char *name, void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_save_file(long drive, const char *name, const void *buffer,
-                       unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_load_file(long drive, const char *name, void *buffer, unsigned long block_count);
+long vmsfs_load_file_ex(long drive, const char *name, void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_save_file(long drive, const char *name, const void *buffer, unsigned long block_count,
+                     BUS_TIME *timestamp, long flags);
 long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
-                            unsigned long block_count, BUS_TIME *timestamp,
-                            long flags);
-long vmsfs_rewrite_exec_file(long drive, const char *name,
-                               const void *buffer, unsigned long first_block,
-                               unsigned long block_count);
-long vmsfs_rewrite_file(long drive, const char *name, const void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_getbankinfo(long drive, long *current, long *locked,
-                         long *count);
+                          unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_rewrite_exec_file(long drive, const char *name, const void *buffer,
+                             unsigned long first_block, unsigned long block_count);
+long vmsfs_rewrite_file(long drive, const char *name, const void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_getbankinfo(long drive, long *current, long *locked, long *count);
 long vmsfs_changebank(long drive, long bank);
 long vmsfs_lockbank(long drive, long locked);
 typedef struct {
@@ -289,23 +279,22 @@ long vmsfs_c_init(long drives);
 long vmsfs_c_exit(void);
 void vmsfs_c_synch(void);
 void vmsfs_c_execcallback(long drive, long operation, long result);
-void vmsfs_c_progress(long drive, long operation, long done,
-                      long total);
+void vmsfs_c_progress(long drive, long operation, long done, long total);
 void vmsfs_c_setcompletecallback(BU_COMPLETECALLBACK callback);
 void vmsfs_c_setprogresscallback(BU_PROGRESSCALLBACK callback);
 void vmsfs_c_setcallbackparam(unsigned long argument);
 long vmsfs_c_getstate(long drive);
 void vmsfs_c_setfunc(long drive, long operation);
-void vmsfs_c_setparam(long drive, long param0, long param1, long param2,
-                      long param3, long param4, long param5);
+void vmsfs_c_setparam(long drive, long param0, long param1, long param2, long param3, long param4,
+                      long param5);
 void vmsfs_c_setvolume(long drive, const unsigned char *label);
 void vmsfs_c_setfname(long drive, const char *name, const char *new_name);
 void vmsfs_c_settime(long drive, const BUS_TIME *time);
 typedef struct bu_fbr_server BU_FBR_SERVER;
 void buFbrInit(void);
 BU_FBR_SERVER *buFbrCreateServer(long fibers);
-long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void),
-                        unsigned long *stack, unsigned long size);
+long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void), unsigned long *stack,
+                      unsigned long size);
 void buFbrDestroyServer(BU_FBR_SERVER *server);
 void buFbrEndFiber(void);
 void buFbrSleepVFiber(void);
@@ -332,8 +321,7 @@ struct dir_entry {
     unsigned char pad_1c[4];
 };
 long vmsfs_fat_find_system(long drive, unsigned short value);
-long vmsfs_fat_find_in(long drive, unsigned short value, long first,
-                          long last);
+long vmsfs_fat_find_in(long drive, unsigned short value, long first, long last);
 long vmsfs_drop_file(long drive, const char *name);
 long vmsfs_first_used_block(long drive);
 long vmsfs_last_free_block(long drive, long first);
@@ -362,7 +350,7 @@ unsigned short vmsfs_fat_fetch(long drive, long index);
 long vmsfs_load_caches(long drive);
 VMS_DIRENTRY *vmsfs_dir_slot(long drive, long index);
 void vmsfs_dir_mark_unsaved(long drive, long index);
-BU_FILE * vmsfs_alloc_file();
+BU_FILE *vmsfs_alloc_file();
 void vmsfs_free_file(BU_FILE *file);
 long vmsfs_check_name();
 long vmsfs_check_chain(long drive, const char *name);
@@ -378,8 +366,7 @@ extern void (*_vmsfs_dbg_out)(const char *message);
 void vmsfs_dpf(char *format, ...);
 void vmsfs_setdevicetype(long byte_order);
 long vmsfs_init_work_new();
-long vmsfs_init_work_normal(long capacity, long enabled_drives,
-                              void *workspace);
+long vmsfs_init_work_normal(long capacity, long enabled_drives, void *workspace);
 long vmsfs_resetwork(long drive);
 long vmsfs_mount2(long drive);
 long vmsfs_stat(void);
@@ -394,12 +381,10 @@ long vmsfs_fwrite1(BU_FILE *file, const void *buffer);
 long vmsfs_xwrite1(BU_FILE *file, const void *buffer);
 long vmsfs_scanfile(long drive, const char *name, unsigned short *chain);
 long vmsfs_fseek();
-long vmsfs_save_file_verify(long drive, const char *name,
-                              const void *buffer, unsigned long block_count,
-                              BUS_TIME *timestamp, long flags);
-long vmsfs_save_exec_file_verify(long drive, const char *name,
-                                   const void *buffer, unsigned long block_count,
-                                   BUS_TIME *timestamp, long flags);
+long vmsfs_save_file_verify(long drive, const char *name, const void *buffer,
+                            unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_save_exec_file_verify(long drive, const char *name, const void *buffer,
+                                 unsigned long block_count, BUS_TIME *timestamp, long flags);
 extern const long buRealFree;
 extern const unsigned long buEnableHeaderOffset;
 extern long k_vmsfs_fat_block_counts[];
@@ -452,8 +437,7 @@ long vmsfs_setwork(long drive, void *workspace, long size)
     default:
         return ((long)0xffffff00);
     }
-    needed =
-        ((fat_blocks + directory_blocks + 1) * 512) + 32;
+    needed = ((fat_blocks + directory_blocks + 1) * 512) + 32;
     if (needed > size) {
         return ((long)0xffffff00);
     }
@@ -467,8 +451,7 @@ long vmsfs_setwork(long drive, void *workspace, long size)
     record->guard = cursor;
     record->system_cache = cursor + 32;
     record->fat_cache = cursor + 512 + 32;
-    record->directory_cache =
-        cursor + ((fat_blocks + 1) * 512) + 32;
+    record->directory_cache = cursor + ((fat_blocks + 1) * 512) + 32;
     record->system_capacity = 1;
     record->fat_capacity = fat_blocks;
     record->directory_capacity = directory_blocks;

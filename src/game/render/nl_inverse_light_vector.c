@@ -1,4 +1,5 @@
 /* @unit 0c0dd0d0-0c0dd1b0 @fill 00 -align16 */
+/* Brings the light vector into the space of the model */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -19,29 +20,29 @@ extern RenderSharedScratch g_cc80;
 
 void nlInvLightVector(void)
 {
-    Vec4 *m;
+    Vec4 *light;
     nlTransposeMatrix();
-    m = g_cc80.light;
-    TRANSFORM_VEC(&nl_light_vector, &m[1]);
-    TRANSFORM_VEC(&nl_light_target, m);
-    math_vec3_resize((float *)m, (const float *)m, 436.5f);
+    light = g_cc80.light;
+    TRANSFORM_VEC(&nl_light_vector, &light[1]);
+    TRANSFORM_VEC(&nl_light_target, light);
+    math_vec3_resize((float *)light, (const float *)light, 436.5f);
     nlTransposeMatrix();
 }
 
 void nlInvLightVectorUseViewMatrix(void)
 {
-    Vec4 *m;
+    Vec4 *light;
     nlSelectMatrixStack(2);
     nlTransposeMatrix();
-    TRANSFORM_VEC(&nl_light_direction, (m = g_cc80.light));
+    TRANSFORM_VEC(&nl_light_direction, (light = g_cc80.light));
     nlTransposeMatrix();
     nlSelectMatrixStack(1);
     nlTransposeMatrix();
-    TRANSFORM_VEC(&nl_light_vector, &m[1]);
-    m->x += nl_light_vector.x;
-    m->y += nl_light_vector.y;
-    m->z += nl_light_vector.z;
-    TRANSFORM_VEC(m, m);
-    math_vec3_resize((float *)m, (const float *)m, 436.5f);
+    TRANSFORM_VEC(&nl_light_vector, &light[1]);
+    light->x += nl_light_vector.x;
+    light->y += nl_light_vector.y;
+    light->z += nl_light_vector.z;
+    TRANSFORM_VEC(light, light);
+    math_vec3_resize((float *)light, (const float *)light, 436.5f);
     nlTransposeMatrix();
 }

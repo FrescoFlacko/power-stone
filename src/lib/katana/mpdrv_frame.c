@@ -70,7 +70,9 @@ struct mp_context {
     Sint32 send_size;
     Sint32 next_seq;
     Uint32 tag_radr;
-    struct { Uint32 *d[24]; } recv_data[2];
+    struct {
+        Uint32 *d[24];
+    } recv_data[2];
     Uint8 *send_frame[2];
     void *last_send;
     Sint32 recv_side;
@@ -116,7 +118,7 @@ extern int vsprintf(char *s, const char *format, va_list arg);
 extern void (*k_mpdrv_print)(const char *text);
 extern const char k_txt_fatal_error_cannot_get_b[];
 extern char g_mpdrv_dpf_buf[256];
-typedef const struct maple_device * sa2_c_maple_device_p1;
+typedef const struct maple_device *sa2_c_maple_device_p1;
 long mpdrv_init(void *sendbuf, long send_bytes, void *recvbuf);
 long mpdrv_init_ex(long *devmap, void **recvbuf, void *sendbuf, long num);
 long mpdrv_frame_make(void);
@@ -304,8 +306,7 @@ long mpdrv_frame_send(void)
     }
     mpdrv_frame_make();
     mpdrv_work->last_send = mpdrv_work->send_frame[mpdrv_work->send_side];
-    mpdrv_work->reg[1] =
-        (Sint32)mpdrv_v2p(mpdrv_work->send_frame[mpdrv_work->send_side]);
+    mpdrv_work->reg[1] = (Sint32)mpdrv_v2p(mpdrv_work->send_frame[mpdrv_work->send_side]);
     mpdrv_work->reg[6] = 1;
     mpdrv_work->last_cmd_words = 0;
     mpdrv_work->send_side ^= 1;
@@ -359,8 +360,7 @@ long mpdrv_frame_recv_main(void)
         mpdrv_check_port(port);
         for (socket = 0; socket < (24 / 4); socket++) {
             if (mpdrv_work->enable[(port * (24 / 4)) + socket]) {
-                mpdrv_make_devicedata((port * (24 / 4)) + socket,
-                                      port);
+                mpdrv_make_devicedata((port * (24 / 4)) + socket, port);
             }
         }
     }
@@ -394,7 +394,10 @@ void mpdrv_dpf(const char *format, ...)
 {
     va_list args;
     if (mpdrv_work->debugmode) {
-        ((void)((args) = ((int)(((char *)&(format)) + (sizeof(format))) % 4U ? ((char *)&(format)) + (sizeof(format)) + (4U - ((sizeof(format)) % 4U)) : ((char *)&(format)) + (sizeof(format)))));
+        ((void)((args) =
+                    ((int)(((char *)&(format)) + (sizeof(format))) % 4U
+                         ? ((char *)&(format)) + (sizeof(format)) + (4U - ((sizeof(format)) % 4U))
+                         : ((char *)&(format)) + (sizeof(format)))));
         vsprintf(g_mpdrv_dpf_buf, format, args);
         if (k_mpdrv_print != ((void *)0)) {
             k_mpdrv_print(g_mpdrv_dpf_buf);
@@ -543,4 +546,3 @@ long mpdrv_gunmode(void)
 {
     return mpdrv_work->active_gunmode;
 }
-

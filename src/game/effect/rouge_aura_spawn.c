@@ -1,6 +1,7 @@
 /* @unit 0c03cb28-0c03cc48 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     unsigned char active; /* 0x00 */
@@ -15,48 +16,50 @@ typedef struct {
     float mtx[16]; /* 0x50 */
     void *f90; /* 0x90 */
     char p94[0x9C - 0x94];
-    void *f9c; /* 0x9C */
+    void *model; /* 0x9C */
     int fa0;
 } ObjPartView;
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern void fx_tick_rouge_aura(GameObject *o);
 extern void obj_part_set_model_only(ObjPartView *part, void *res, int id);
 
+/* Spawns Rouge's aura at the owner; kinds 0 and 1 start slightly larger. The model is copied
+   behind the part, aligned to eight bytes, so that the tick function can change its vertices. */
 void fx_spawn_rouge_aura(GameObject *owner, int kind)
 {
-    GameObject *o;
-    ObjPartView *p;
-    float s;
+    GameObject *obj;
+    ObjPartView *part;
+    float scale;
 
-    if ((o = obj_create(5, 1, 1, 1)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 32;
-        o->update = fx_tick_rouge_aura;
-        o->pos = owner->pos;
-        o->slot = owner->slot;
-        o->kind = kind;
-        o->rot = owner->rot;
-        s = 0.099999994f;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 1)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHT_STEADY;
+        obj->update = fx_tick_rouge_aura;
+        obj->pos = owner->pos;
+        obj->slot = owner->slot;
+        obj->kind = kind;
+        obj->rot = owner->rot;
+        scale = 0.099999994f;
         switch (kind) {
         case 0:
         case 1:
-            o->scale.x = o->scale.y = o->scale.z = 0.14999999f;
+            obj->scale.x = obj->scale.y = obj->scale.z = 0.14999999f;
             break;
         case 2:
         case 3:
         default:
-            o->scale.x = o->scale.y = o->scale.z = s;
+            obj->scale.x = obj->scale.y = obj->scale.z = scale;
             break;
         }
-        o->owner = owner;
-        p = ((ObjPartView **)o->part)[0];
-        p->active = 1;
-        p->flags = 31;
-        obj_part_set_model_only(p, SPR(owner->slot), 0);
-        memcpy((void *)(((int)&p[1] + 4) & ~7), p->f9c, 0x698);
-        p->f9c = (void *)(((int)&p[1] + 4) & ~7);
-        p->scale.x = p->scale.y = p->scale.z = 1.0f;
+        obj->owner = owner;
+        part = ((ObjPartView **)obj->part)[0];
+        part->active = 1;
+        part->flags = DRAW_POS_ROT_SCALE;
+        obj_part_set_model_only(part, SPR(owner->slot), 0);
+        memcpy((void *)(((int)&part[1] + 4) & ~7), part->model, 0x698);
+        part->model = (void *)(((int)&part[1] + 4) & ~7);
+        part->scale.x = part->scale.y = part->scale.z = 1.0f;
     }
 }

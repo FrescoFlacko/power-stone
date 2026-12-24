@@ -1,5 +1,6 @@
 /* @unit 0c04aa24-0c04add0 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char active;
@@ -19,9 +20,11 @@ extern void obj_part_set_model(ObjPart *, void *, int);
 
 void fx_tick_hit_freeze_sprites(GameObject *o);
 
-void fx_spawn_hit_freeze_sprites(GameObject *src, signed char kind)
+/* Spawns an expanding shock ring at the source. Kind 0 adds a pair of flat spinning rings to the
+   two billboards. */
+void fx_spawn_hit_freeze_sprites(GameObject *source, signed char kind)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPartView *part;
     int count;
 
@@ -30,44 +33,44 @@ void fx_spawn_hit_freeze_sprites(GameObject *src, signed char kind)
     } else {
         count = 4;
     }
-    if ((o = obj_create(6, 1, count, 0))) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->state = 0;
-        o->timer = 0;
-        o->kind = kind;
-        o->flags = 1;
-        o->prio = 25;
-        o->update = fx_tick_hit_freeze_sprites;
-        o->attach_mtx = 0;
-        o->pos = src->pos;
-        part = ((ObjPartView **)o->part)[0];
+    if ((obj = obj_create(OBJ_CLASS_DELAYED, 1, count, 0))) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = 2;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->kind = kind;
+        obj->flags = DRAW_POS;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_hit_freeze_sprites;
+        obj->attach_mtx = 0;
+        obj->pos = source->pos;
+        part = ((ObjPartView **)obj->part)[0];
         obj_part_set_model((ObjPart *)part, &g_res_kyoutsuu, 96);
         part->active = 1;
-        part->flags = 0x231;
+        part->flags = DRAW_POS | DRAW_SCALE | DRAW_BILLBOARD | DRAW_TINT;
         part->g = 1.0f;
         part->b = 1.0f;
         part->a = 1.0f;
-        part = ((ObjPartView **)o->part)[1];
+        part = ((ObjPartView **)obj->part)[1];
         obj_part_set_model((ObjPart *)part, &g_res_kyoutsuu, 96);
         part->active = 0;
-        part->flags = 0x231;
+        part->flags = DRAW_POS | DRAW_SCALE | DRAW_BILLBOARD | DRAW_TINT;
         part->g = 1.0f;
         part->b = 1.0f;
         part->a = 1.0f;
         if (kind == 0) {
-            part = ((ObjPartView **)o->part)[2];
+            part = ((ObjPartView **)obj->part)[2];
             obj_part_set_model((ObjPart *)part, &g_res_kyoutsuu, 97);
             part->active = 1;
-            part->flags = 0x214;
+            part->flags = DRAW_ROT_Y | DRAW_SCALE | DRAW_TINT;
             part->g = 1.0f;
             part->b = 1.0f;
             part->a = 1.0f;
-            part = ((ObjPartView **)o->part)[3];
+            part = ((ObjPartView **)obj->part)[3];
             obj_part_set_model((ObjPart *)part, &g_res_kyoutsuu, 97);
             part->active = 0;
-            part->flags = 0x214;
+            part->flags = DRAW_ROT_Y | DRAW_SCALE | DRAW_TINT;
             part->g = 1.0f;
             part->b = 1.0f;
             part->a = 1.0f;
@@ -75,26 +78,28 @@ void fx_spawn_hit_freeze_sprites(GameObject *src, signed char kind)
     }
 }
 
-void fx_tick_hit_freeze_sprites(GameObject *o)
+/* Expands the rings for 30 frames. The second of each pair starts ten frames after the first, and
+   each darkens ten frames after it appears; the flat rings also sink as they spin. */
+void fx_tick_hit_freeze_sprites(GameObject *obj)
 {
     int i;
     int count;
     ObjPartView *part;
 
-    if (o->kind != 0) {
+    if (obj->kind != 0) {
         count = 2;
     } else {
         count = 4;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
         for (i = 0; i < count; i++) {
-            part = ((ObjPartView **)o->part)[i];
+            part = ((ObjPartView **)obj->part)[i];
             switch (i) {
             case 0:
                 part->scale.x += 2.0f;
                 part->scale.y += 2.0f;
-                if (o->timer > 10) {
+                if (obj->timer > 10) {
                     part->g -= 0.099999994f;
                     part->b -= 0.099999994f;
                     part->a -= 0.099999994f;
@@ -108,16 +113,16 @@ void fx_tick_hit_freeze_sprites(GameObject *o)
                         part->a = 0.0f;
                     }
                 }
-                if (o->timer > 20) {
+                if (obj->timer > 20) {
                     part->active = 0;
                 }
                 break;
             case 1:
-                if (o->timer > 10) {
+                if (obj->timer > 10) {
                     part->active = 1;
                     part->scale.x += 2.0f;
                     part->scale.y += 2.0f;
-                    if (o->timer > 20) {
+                    if (obj->timer > 20) {
                         part->g -= 0.099999994f;
                         part->b -= 0.099999994f;
                         part->a -= 0.099999994f;
@@ -138,7 +143,7 @@ void fx_tick_hit_freeze_sprites(GameObject *o)
                 part->scale.x += 0.199999988f;
                 part->scale.y -= 0.049999997f;
                 part->scale.z += 0.199999988f;
-                if (o->timer > 10) {
+                if (obj->timer > 10) {
                     part->g -= 0.099999994f;
                     part->b -= 0.099999994f;
                     part->a -= 0.099999994f;
@@ -157,13 +162,13 @@ void fx_tick_hit_freeze_sprites(GameObject *o)
                 }
                 break;
             case 3:
-                if (o->timer > 10) {
+                if (obj->timer > 10) {
                     part->active = 1;
                     part->rot.y -= 0xE39;
                     part->scale.x += 0.199999988f;
                     part->scale.y -= 0.049999997f;
                     part->scale.z += 0.199999988f;
-                    if (o->timer > 20) {
+                    if (obj->timer > 20) {
                         part->g -= 0.099999994f;
                         part->b -= 0.099999994f;
                         part->a -= 0.099999994f;
@@ -184,12 +189,12 @@ void fx_tick_hit_freeze_sprites(GameObject *o)
                 break;
             }
         }
-        if (++o->timer >= 30) {
-            o->state++;
+        if (++obj->timer >= 30) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

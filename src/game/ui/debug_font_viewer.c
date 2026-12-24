@@ -1,7 +1,9 @@
 /* @unit 0c05876c-0c0588d8 -macsave=1 -extra=a=400 */
+/* Debug viewer of the font sprites */
 #define OWN_g_res_font
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p0[12];
@@ -9,47 +11,47 @@ typedef struct {
 } PadStateView;
 extern int g_res_font;
 
-void fx_tick_debug_font_viewer(GameObject *o)
+void fx_tick_debug_font_viewer(GameObject *obj)
 {
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 60;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
+        obj->state++;
+        obj->timer = 60;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
         for (i = 0; i < 2; i++) {
-            obj_part_set_model(o->part[i], &g_res_font, o->kind + i);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 287;
+            obj_part_set_model(obj->part[i], &g_res_font, obj->kind + i);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
         }
     case 1:
-        if (g_pad_state[0].trig & 0x40) {
-            o->kind += 2;
-            if (o->kind > 88) {
-                o->kind = 0;
+        if (g_pad_state[0].trig & BTN_LEFT) {
+            obj->kind += 2;
+            if (obj->kind > 88) {
+                obj->kind = 0;
             }
             for (i = 0; i < 2; i++) {
-                obj_part_set_model(o->part[i], &g_res_font, o->kind + i);
-                o->part[i]->active = 1;
-                o->part[i]->flags = 287;
+                obj_part_set_model(obj->part[i], &g_res_font, obj->kind + i);
+                obj->part[i]->active = 1;
+                obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
             }
-        } else if (g_pad_state[0].trig & 0x80) {
-            o->kind -= 2;
-            if (o->kind < 0) {
-                o->kind = 88;
+        } else if (g_pad_state[0].trig & BTN_RIGHT) {
+            obj->kind -= 2;
+            if (obj->kind < 0) {
+                obj->kind = 88;
             }
             for (i = 0; i < 2; i++) {
-                obj_part_set_model(o->part[i], &g_res_font, o->kind + i);
-                o->part[i]->active = 1;
-                o->part[i]->flags = 287;
+                obj_part_set_model(obj->part[i], &g_res_font, obj->kind + i);
+                obj->part[i]->active = 1;
+                obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
             }
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

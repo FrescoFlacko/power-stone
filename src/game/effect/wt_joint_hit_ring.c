@@ -4,16 +4,17 @@
 #define OWN_obj_part_set_model
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
-    unsigned char f0;
-    unsigned char f1;
+    unsigned char active;
+    unsigned char visible;
     unsigned char f2;
     signed char id;
     signed char f4;
-    unsigned char f5;
-    short f6;
+    unsigned char prio;
+    short flags;
     signed char phase;
     char pad09[0x10 - 9];
     void (*update)(Obj *);
@@ -24,18 +25,18 @@ struct Obj {
     char pad38[0xEC - 0x38];
     short timer;
     char padee[0xF2 - 0xEE];
-    short ff2;
+    short count_c;
     char padf4[0x2E0 - 0xF4];
     ObjPart *part[2];
     char pad2e8[0x71BA - 0x2E8];
-    signed char f71ba;
+    signed char state_id;
 };
 
 typedef struct {
     char p0[0x300];
     Joint mats[8][20];
     char pad[0x71F1 - 0x300 - 8 * 20 * 0xB0];
-    signed char f71f1;
+    signed char power_form;
 } Pl;
 
 extern char g_players[];
@@ -44,79 +45,85 @@ extern void obj_part_set_model(ObjPart *, void *, char);
 
 void obj_tick_wt_joint_hit_ring(Obj *o);
 
+/* Spawns two models for Wang-Tang's strike, both at zero size. */
 void obj_spawn_wt_joint_hit_ring(Obj *owner)
 {
-    Obj *o;
+    Obj *obj;
     int i;
 
-    if ((o = (Obj *)obj_create(1, 1, 2, 0)) != 0) {
-        o->f0 = 1;
-        o->f1 = 1;
-        o->id = owner->id;
-        o->update = obj_tick_wt_joint_hit_ring;
-        o->owner = owner;
-        o->f6 = 15;
-        o->f5 = 25;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y;
-        o->pos.z = owner->pos.z;
-        o->rot.x = owner->rot.x;
-        o->rot.y = owner->rot.y;
-        o->rot.z = owner->rot.z;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->id = owner->id;
+        obj->update = obj_tick_wt_joint_hit_ring;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
         for (i = 0; i < 2; i++) {
             obj_part_set_model(
-                o->part[i], ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * 24), i + 20);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 31;
-            o->part[i]->scale.x = 0.0f;
-            o->part[i]->scale.y = 0.0f;
-            o->part[i]->scale.z = 0.0f;
+                obj->part[i],
+                ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * SPR_BANK_SIZE), i + 20);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE;
+            obj->part[i]->scale.x = 0.0f;
+            obj->part[i]->scale.y = 0.0f;
+            obj->part[i]->scale.z = 0.0f;
         }
     }
 }
 
-void obj_tick_wt_joint_hit_ring(Obj *o)
+/* Follows Wang-Tang's joint 4, on the ground plane after the first frame, while part 1 stretches
+   forwards for 18 frames. It ends early when the owner's count_c is 1 or the special move is over.
+   */
+void obj_tick_wt_joint_hit_ring(Obj *obj)
 {
-    Vec3 v;
+    Vec3 joint_pos;
 
     if (game_should_end_effects()) {
-        o->phase = 4;
+        obj->phase = 4;
     }
-    switch (o->phase) {
+    switch (obj->phase) {
     case 0:
-        o->phase++;
+        obj->phase++;
         break;
     case 1:
-        thunk_math_mat_get_translate(&PLAYER(o->owner->id)->mats[PLAYER(o->owner->id)->f71f1][4],
-                                     &v);
-        o->pos.x = v.x;
-        o->pos.y = v.y;
-        o->pos.z = v.z;
-        o->part[0]->scale.x = 1.0f;
-        o->part[0]->scale.y = 1.0f;
-        o->part[0]->scale.z = 1.0f;
-        o->part[1]->scale.x = 1.0f;
-        o->part[1]->scale.y = 1.0f;
-        o->part[1]->scale.z = 0.0f;
-        o->timer = 18;
-        o->phase++;
+        thunk_math_mat_get_translate(
+            &PLAYER(obj->owner->id)->mats[PLAYER(obj->owner->id)->power_form][4], &joint_pos);
+        obj->pos.x = joint_pos.x;
+        obj->pos.y = joint_pos.y;
+        obj->pos.z = joint_pos.z;
+        obj->part[0]->scale.x = 1.0f;
+        obj->part[0]->scale.y = 1.0f;
+        obj->part[0]->scale.z = 1.0f;
+        obj->part[1]->scale.x = 1.0f;
+        obj->part[1]->scale.y = 1.0f;
+        obj->part[1]->scale.z = 0.0f;
+        obj->timer = 18;
+        obj->phase++;
         break;
     case 2:
-        if (--o->timer == 0 || o->owner->ff2 == 1 || o->owner->f71ba != 11) {
-            o->phase++;
+        if (--obj->timer == 0 || obj->owner->count_c == 1 ||
+            obj->owner->state_id != PL_STATE_SPECIAL) {
+            obj->phase++;
             return;
         }
-        thunk_math_mat_get_translate(&PLAYER(o->owner->id)->mats[PLAYER(o->owner->id)->f71f1][4],
-                                     &v);
-        o->pos.x = v.x;
-        o->pos.z = v.z;
-        o->part[1]->scale.z += 0.5f;
+        thunk_math_mat_get_translate(
+            &PLAYER(obj->owner->id)->mats[PLAYER(obj->owner->id)->power_form][4], &joint_pos);
+        obj->pos.x = joint_pos.x;
+        obj->pos.z = joint_pos.z;
+        obj->part[1]->scale.z += 0.5f;
         break;
     case 3:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     case 4:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     default:
         break;

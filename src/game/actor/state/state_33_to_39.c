@@ -1,8 +1,11 @@
 /* @unit 0c096454-0c0975c8 -extra=a=400 -macsave=1 */
+/* The states 33 to 39 and 26: character action, climbing, picking up, hanging, the start of a throw and the jump
+   off a wall. The functions keep the numbers of the states. */
 #define OWN_pl_snap_to_climb_obj_kind1
 #define OWN_g_cam_yaw16
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x0, y0, z0;
@@ -26,60 +29,66 @@ extern signed char pl_snap_to_climb_obj_kind1(Fighter *p, float k);
 extern signed char pl_snap_to_climb_obj_kind2(Fighter *p, float k);
 extern signed char pl_can_enter_state36_hang(Fighter *p);
 
-void pl_state33_phase0(Fighter *p)
+/* State 33, phase 0: runs the character handler */
+void pl_state33_phase0(Fighter *fighter)
 {
-    g_char_state31_update_tab[p->chara](p);
+    g_char_state31_update_tab[fighter->chara](fighter);
 }
 
-void pl_state33_phase1(Fighter *p)
+/* State 33, phase 1: ends the action */
+void pl_state33_phase1(Fighter *fighter)
 {
-    pl_end_action_choose_state(p);
+    pl_end_action_choose_state(fighter);
 }
 
-void pl_state33_update(Fighter *p)
+/* Character action: step dispatcher. */
+void pl_state33_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state33_phase0(p);
+        pl_state33_phase0(fighter);
         break;
     case 1:
-        pl_state33_phase1(p);
+        pl_state33_phase1(fighter);
         break;
     }
 }
 
-void pl_state34_phase0(Fighter *p)
+/* Climb, phase 0: holds on. Left and right turn the fighter around the pole; an opponent on the same pole within
+   150 units is in the way. */
+void pl_state34_phase0(Fighter *fighter)
 {
-    int t;
-    int a;
+    int turn;
+    int diff;
 
-    if (pl_step_motion(p))
-        pl_start_motion(p, 2, 212);
-    if (p->held & 0x30) {
-        p->f7237 = 99;
-        p->step = 2;
+    if (pl_step_motion(fighter))
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_HOLD);
+    if (fighter->held & BTN_UP_DOWN) {
+        fighter->move_dir = 99;
+        fighter->step = 2;
     }
-    if (p->held & 0x40)
-        t = 910;
-    else if (p->held & 0x80)
-        t = -910;
+    if (fighter->held & BTN_LEFT)
+        turn = ANGLE_5;
+    else if (fighter->held & BTN_RIGHT)
+        turn = -ANGLE_5;
     else
-        t = 0;
-    if (p->opponent->state_id == 34) {
-        if (ABS(p->pos.y - p->opponent->pos.y) <= 150.0f) {
-            if (((Fighter *)p->near_obj)) {
-                if (((Fighter *)p->opponent->near_obj)) {
-                    if (((Fighter *)p->near_obj) == ((Fighter *)p->opponent->near_obj)) {
-                        a = (unsigned short)(p->rot.y + t - p->opponent->rot.y);
-                        if (a & 0x8000)
-                            a |= 0xFFFF0000;
-                        if (a <= 14563 && a >= -14563) {
-                            t = 0;
-                            if (a <= 13653 && a >= -13653) {
-                                if (a > 0)
-                                    t = 910;
+        turn = 0;
+    if (fighter->opponent->state_id == PL_STATE_CLIMB) {
+        if (ABS(fighter->pos.y - fighter->opponent->pos.y) <= 150.0f) {
+            if (((Fighter *)fighter->near_obj)) {
+                if (((Fighter *)fighter->opponent->near_obj)) {
+                    if (((Fighter *)fighter->near_obj) ==
+                        ((Fighter *)fighter->opponent->near_obj)) {
+                        diff = (unsigned short)(fighter->rot.y + turn - fighter->opponent->rot.y);
+                        if (diff & ANGLE_SIGN)
+                            diff |= ANGLE_SIGN_EXT;
+                        if (diff <= 14563 && diff >= -14563) {
+                            turn = 0;
+                            if (diff <= ANGLE_75 && diff >= -ANGLE_75) {
+                                if (diff > 0)
+                                    turn = ANGLE_5;
                                 else
-                                    t = -910;
+                                    turn = -ANGLE_5;
                             }
                         }
                     }
@@ -87,567 +96,600 @@ void pl_state34_phase0(Fighter *p)
             }
         }
     }
-    p->rot.y = (unsigned short)(p->rot.y + t);
+    fighter->rot.y = (unsigned short)(fighter->rot.y + turn);
 }
 
-void pl_state34_phase1(Fighter *p)
+/* Climb, phase 1: turns to the opponent. */
+void pl_state34_phase1(Fighter *fighter)
 {
-    int d;
+    int diff;
 
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 2, 212);
-        p->step = 0;
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_HOLD);
+        fighter->step = 0;
         return;
     }
-    if (p->timer) {
-        d = (unsigned short)(pl_angle_to_opponent(p) - p->rot.y);
-        if (d & 0x8000)
-            d |= 0xFFFF0000;
-        p->rot.y = (unsigned short)(p->rot.y + d / p->timer--);
+    if (fighter->timer) {
+        diff = (unsigned short)(pl_angle_to_opponent(fighter) - fighter->rot.y);
+        if (diff & ANGLE_SIGN)
+            diff |= ANGLE_SIGN_EXT;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + diff / fighter->timer--);
     }
 }
 
-signed char pl_state34_climb_by_stick(Fighter *p)
+/* State 34: climbs up or down a climbable object of kind 1 */
+signed char pl_state34_climb_by_stick(Fighter *fighter)
 {
-    if (p->held & 0x10) {
-        if (p->f7237 != 0) {
-            if (p->state_id == 34)
-                pl_start_motion(p, 2, 213);
-            p->f7237 = 0;
+    if (fighter->held & BTN_UP) {
+        if (fighter->move_dir != 0) {
+            if (fighter->state_id == PL_STATE_CLIMB)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_UP);
+            fighter->move_dir = 0;
         }
         {
-            signed char n;
+            signed char contact;
 
-            if (n = hit_find_interactable_contact(p, 1)) {
-                p->vel.y = hit_get_body_top_or_bottom(p->contacts[n - 1], 0) > hit_get_body_top_or_bottom(p, 0) ? 5.0f : 0.0f;
+            if (contact = hit_find_interactable_contact(fighter, INTERACT_CLIMB)) {
+                fighter->vel.y = hit_get_body_top_or_bottom(fighter->contacts[contact - 1], 0) >
+                                         hit_get_body_top_or_bottom(fighter, 0)
+                                     ? 5.0f
+                                     : 0.0f;
             }
         }
-    } else if (p->held & 0x20) {
-        if (p->f7237 != 1) {
-            if (p->state_id == 34)
-                pl_start_motion(p, 2, 214);
-            p->f7237 = 1;
+    } else if (fighter->held & BTN_DOWN) {
+        if (fighter->move_dir != 1) {
+            if (fighter->state_id == PL_STATE_CLIMB)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_DOWN);
+            fighter->move_dir = 1;
         }
         {
-            signed char n;
+            signed char contact;
 
-            if (n = hit_find_interactable_contact(p, 1)) {
-                if (p->contacts[n - 1]->pos.y < 300.0f) {
-                    if (hit_get_body_top_or_bottom(p->contacts[n - 1], 1) >= p->pos.y + -11.709999f) {
-                        p->pos.y = p->ground_height + -1.0f;
-                        p->ground_contact = 1.0f;
-                        p->vel.y = 0.0f;
+            if (contact = hit_find_interactable_contact(fighter, INTERACT_CLIMB)) {
+                if (fighter->contacts[contact - 1]->pos.y < 300.0f) {
+                    if (hit_get_body_top_or_bottom(fighter->contacts[contact - 1], 1) >=
+                        fighter->pos.y + -11.709999f) {
+                        fighter->pos.y = fighter->ground_height + -1.0f;
+                        fighter->ground_contact = 1.0f;
+                        fighter->vel.y = 0.0f;
                         return 1;
                     }
                 }
-                p->vel.y = -11.709999f;
+                fighter->vel.y = -11.709999f;
             }
         }
     }
     return 0;
 }
 
-void pl_state34_phase2(Fighter *p)
+/* Climb, phase 2: moves up or down while the stick is held. */
+void pl_state34_phase2(Fighter *fighter)
 {
-    if (p->held & 0x30) {
-        if (pl_state34_climb_by_stick(p)) {
-            pl_change_state(p, 6, 0);
+    if (fighter->held & BTN_UP_DOWN) {
+        if (pl_state34_climb_by_stick(fighter)) {
+            pl_change_state(fighter, PL_STATE_LAND, 0);
             return;
         }
     } else {
-        pl_start_motion(p, 2, 212);
-        p->step = 0;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_HOLD);
+        fighter->step = 0;
         return;
     }
-    pl_step_motion(p);
-    pl_apply_velocity(p);
+    pl_step_motion(fighter);
+    pl_apply_velocity(fighter);
 }
 
-void pl_state34_shift_off_object(Fighter *p)
+/* State 34: moves the fighter off the climbed object toward the stick */
+void pl_state34_shift_off_object(Fighter *fighter)
 {
-    signed char n;
-    short b[2];
-    short a[2];
-    float r1;
-    float r2;
-    float r;
-    int t;
-    int ang;
+    signed char contact;
+    short obj_entry[2];
+    short own_entry[2];
+    float own_radius;
+    float obj_radius;
+    float gap;
+    int yaw;
+    int heading;
 
-    n = hit_find_contact_obj_of_type(p, 2);
-    hit_get_body_entry_and_shape(p, (void **)a);
-    hit_get_body_entry_and_shape(p->contacts[n - 1], (void **)b);
-    r1 = hit_get_raw_cylinder_radius(*(void **)a, p);
-    r2 = hit_get_raw_cylinder_radius(*(void **)b, p->contacts[n - 1]);
-    t = pl_stick_dir_angle(p) + g_cam_yaw16;
-    r = r1 + r2 + 1.0f;
-    ang = (unsigned short)t;
-    if (pl_is_wall_along_z(p)) {
-        if (ang < 0x4000 || ang > 0xC000)
-            p->pos.z += r;
+    contact = hit_find_contact_obj_of_type(fighter, 2);
+    hit_get_body_entry_and_shape(fighter, (void **)own_entry);
+    hit_get_body_entry_and_shape(fighter->contacts[contact - 1], (void **)obj_entry);
+    own_radius = hit_get_raw_cylinder_radius(*(void **)own_entry, fighter);
+    obj_radius = hit_get_raw_cylinder_radius(*(void **)obj_entry, fighter->contacts[contact - 1]);
+    yaw = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+    gap = own_radius + obj_radius + 1.0f;
+    heading = (unsigned short)yaw;
+    if (pl_is_wall_along_z(fighter)) {
+        if (heading < ANGLE_90 || heading > ANGLE_270)
+            fighter->pos.z += gap;
         else
-            p->pos.z -= r;
+            fighter->pos.z -= gap;
     } else {
-        if (ang < 0x8000)
-            p->pos.x += r;
+        if (heading < ANGLE_180)
+            fighter->pos.x += gap;
         else
-            p->pos.x -= r;
+            fighter->pos.x -= gap;
     }
 }
 
-void pl_state34_update(Fighter *p)
+/* Climb: jump goes off toward the stick (or to the side), an attack button starts mode 7, left or right can change
+   to a bar. Then the phase. */
+void pl_state34_update(Fighter *fighter)
 {
-    if (pl_button_jump_pressed(p)) {
-        if (p->held & 0xF0) {
-            p->target_yaw = pl_stick_dir_angle(p) + g_cam_yaw16;
-        } else if (p->mirror) {
-            p->target_yaw = p->rot.y + 0x4000;
+    if (pl_button_jump_pressed(fighter)) {
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+        } else if (fighter->mirror) {
+            fighter->target_yaw = fighter->rot.y + ANGLE_90;
         } else {
-            p->target_yaw = p->rot.y + 0xC000;
+            fighter->target_yaw = fighter->rot.y + ANGLE_270;
         }
-        p->target_yaw &= 0xFFFF;
-        p->pos.x += math_cos_angle16(0x5000 - p->target_yaw) * 50.0f;
-        p->pos.z += math_sin_angle16(0x14000 - p->target_yaw) * 50.0f;
-        pl_change_state(p, 5, 0);
+        fighter->target_yaw &= ANGLE_MASK;
+        fighter->pos.x += math_cos_angle16(0x5000 - fighter->target_yaw) * 50.0f;
+        fighter->pos.z += math_sin_angle16(HEADING_BASE - fighter->target_yaw) * 50.0f;
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_NORMAL);
         return;
     }
-    if (pl_try_start_basic_attack(p)) {
-        pl_change_state(p, 10, 7);
+    if (pl_try_start_basic_attack(fighter)) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_POLE_JUMP);
         return;
     }
-    if ((p->pressed & 0xC0) && pl_can_enter_state39_hang(p)) {
-        pl_change_state(p, 39, 0);
-        pl_state34_shift_off_object(p);
+    if ((fighter->pressed & BTN_LEFT_RIGHT) && pl_can_enter_state39_hang(fighter)) {
+        pl_change_state(fighter, PL_STATE_HANG_BAR, 0);
+        pl_state34_shift_off_object(fighter);
         return;
     }
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state34_phase0(p);
+        pl_state34_phase0(fighter);
         break;
     case 1:
-        pl_state34_phase1(p);
+        pl_state34_phase1(fighter);
         break;
     case 2:
-        pl_state34_phase2(p);
+        pl_state34_phase2(fighter);
         break;
     }
-    if (p->state_id == 34 && pl_snap_to_climb_obj_kind1(p, 15.0f)) {
-        pl_change_state(p, 14, 0);
+    if (fighter->state_id == PL_STATE_CLIMB && pl_snap_to_climb_obj_kind1(fighter, 15.0f)) {
+        pl_change_state(fighter, PL_STATE_FALL, 0);
         return;
     }
 }
 
-void pl_state26_phase0(Fighter *p)
+/* Climb on a front, phase 0: holds on. */
+void pl_state26_phase0(Fighter *fighter)
 {
-    if (pl_step_motion(p))
-        pl_start_motion(p, 2, 216);
-    if (p->held & 0x30) {
-        p->f7237 = 99;
-        p->step = 2;
-        p->count_c = 0;
+    if (pl_step_motion(fighter))
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_FRONT_HOLD);
+    if (fighter->held & BTN_UP_DOWN) {
+        fighter->move_dir = 99;
+        fighter->step = 2;
+        fighter->count_c = 0;
     }
 }
 
-void pl_state26_phase1(Fighter *p)
+/* Climb on a front, phase 1: waits for the motion. */
+void pl_state26_phase1(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 2, 216);
-        p->step = 0;
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_FRONT_HOLD);
+        fighter->step = 0;
     }
 }
 
-signed char pl_state26_climb_by_stick(Fighter *p)
+/* State 26: climbs up or down a climbable object of kind 2 */
+signed char pl_state26_climb_by_stick(Fighter *fighter)
 {
-    if (p->held & 0x10) {
-        if (p->f7237 != 0) {
-            if (p->state_id == 26)
-                pl_start_motion(p, 2, 217);
-            p->f7237 = 0;
+    if (fighter->held & BTN_UP) {
+        if (fighter->move_dir != 0) {
+            if (fighter->state_id == PL_STATE_CLIMB_FRONT)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_FRONT_UP);
+            fighter->move_dir = 0;
         }
         {
-            signed char n;
+            signed char contact;
 
-            if (n = hit_find_interactable_contact(p, 2)) {
-                if (hit_get_body_top_or_bottom(p->contacts[n - 1], 0) > hit_get_body_top_or_bottom(p, 0)) {
-                    p->vel.y = 5.0f;
+            if (contact = hit_find_interactable_contact(fighter, INTERACT_CLIMB_FRONT)) {
+                if (hit_get_body_top_or_bottom(fighter->contacts[contact - 1], 0) >
+                    hit_get_body_top_or_bottom(fighter, 0)) {
+                    fighter->vel.y = 5.0f;
                 } else {
-                    p->vel.y = 0.0f;
+                    fighter->vel.y = 0.0f;
                     return 2;
                 }
             }
         }
-    } else if (p->held & 0x20) {
-        if (p->f7237 != 1) {
-            if (p->state_id == 26)
-                pl_start_motion(p, 2, 218);
-            p->f7237 = 1;
+    } else if (fighter->held & BTN_DOWN) {
+        if (fighter->move_dir != 1) {
+            if (fighter->state_id == PL_STATE_CLIMB_FRONT)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_FRONT_DOWN);
+            fighter->move_dir = 1;
         }
         {
-            signed char n;
+            signed char contact;
 
-            if (n = hit_find_interactable_contact(p, 2)) {
-                if (p->contacts[n - 1]->pos.y < 300.0f) {
-                    if (hit_get_body_top_or_bottom(p->contacts[n - 1], 1) >= p->pos.y + -5.0f) {
-                        p->pos.y = p->ground_height + -1.0f;
-                        p->ground_contact = 1.0f;
-                        p->vel.y = 0.0f;
+            if (contact = hit_find_interactable_contact(fighter, INTERACT_CLIMB_FRONT)) {
+                if (fighter->contacts[contact - 1]->pos.y < 300.0f) {
+                    if (hit_get_body_top_or_bottom(fighter->contacts[contact - 1], 1) >=
+                        fighter->pos.y + -5.0f) {
+                        fighter->pos.y = fighter->ground_height + -1.0f;
+                        fighter->ground_contact = 1.0f;
+                        fighter->vel.y = 0.0f;
                         return 1;
                     }
                 }
-                p->vel.y = -5.0f;
+                fighter->vel.y = -5.0f;
             }
         }
     }
     return 0;
 }
 
-void pl_state26_phase2(Fighter *p)
+/* Climb on a front, phase 2: moves up or down; at the top it hops onto the edge. */
+void pl_state26_phase2(Fighter *fighter)
 {
-    if (p->held & 0x30) {
-        switch (pl_state26_climb_by_stick(p)) {
+    if (fighter->held & BTN_UP_DOWN) {
+        switch (pl_state26_climb_by_stick(fighter)) {
         case 1:
-            pl_change_state(p, 6, 0);
+            pl_change_state(fighter, PL_STATE_LAND, 0);
             return;
         case 2:
-            p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-            pl_change_state(p, 5, 5);
+            fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+            pl_change_state(fighter, PL_STATE_JUMP, JUMP_OVER_TOP);
             return;
         }
     } else {
-        pl_start_motion(p, 2, 216);
-        p->step = 0;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CLIMB_FRONT_HOLD);
+        fighter->step = 0;
         return;
     }
-    pl_step_motion(p);
-    pl_apply_velocity(p);
-    if (p->count_c == 0) {
-        snd_play_floor_footstep_se(p->slot, p->surface_type, 0);
-        p->count_c = 24;
+    pl_step_motion(fighter);
+    pl_apply_velocity(fighter);
+    if (fighter->count_c == 0) {
+        snd_play_floor_footstep_se(fighter->slot, fighter->surface_type, 0);
+        fighter->count_c = 24;
     }
-    if (p->count_c == 12)
-        snd_play_floor_footstep_se(p->slot, p->surface_type, 1);
-    p->count_c--;
+    if (fighter->count_c == 12)
+        snd_play_floor_footstep_se(fighter->slot, fighter->surface_type, 1);
+    fighter->count_c--;
 }
 
-void pl_state26_update(Fighter *p)
+/* Climb on a front: jump, attack (mode 12), then the phase. */
+void pl_state26_update(Fighter *fighter)
 {
-    if (pl_button_jump_pressed(p)) {
-        if (p->held & 0xF0) {
-            p->target_yaw = pl_stick_dir_angle(p) + g_cam_yaw16;
-        } else if (p->mirror) {
-            p->target_yaw = p->rot.y + 0x4000;
+    if (pl_button_jump_pressed(fighter)) {
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+        } else if (fighter->mirror) {
+            fighter->target_yaw = fighter->rot.y + ANGLE_90;
         } else {
-            p->target_yaw = p->rot.y + 0xC000;
+            fighter->target_yaw = fighter->rot.y + ANGLE_270;
         }
-        p->target_yaw &= 0xFFFF;
-        p->pos.x += math_cos_angle16(0x5000 - p->target_yaw) * 50.0f;
-        p->pos.z += math_sin_angle16(0x14000 - p->target_yaw) * 50.0f;
-        pl_change_state(p, 5, 0);
+        fighter->target_yaw &= ANGLE_MASK;
+        fighter->pos.x += math_cos_angle16(0x5000 - fighter->target_yaw) * 50.0f;
+        fighter->pos.z += math_sin_angle16(HEADING_BASE - fighter->target_yaw) * 50.0f;
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_NORMAL);
         return;
     }
-    if (pl_try_start_basic_attack(p)) {
-        pl_change_state(p, 10, 12);
+    if (pl_try_start_basic_attack(fighter)) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_WALL_AIR);
         return;
     }
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state26_phase0(p);
+        pl_state26_phase0(fighter);
         break;
     case 1:
-        pl_state26_phase1(p);
+        pl_state26_phase1(fighter);
         break;
     case 2:
-        pl_state26_phase2(p);
+        pl_state26_phase2(fighter);
         break;
     }
-    if (p->state_id == 26 && pl_snap_to_climb_obj_kind2(p, 15.0f)) {
-        pl_change_state(p, 14, 0);
+    if (fighter->state_id == PL_STATE_CLIMB_FRONT && pl_snap_to_climb_obj_kind2(fighter, 15.0f)) {
+        pl_change_state(fighter, PL_STATE_FALL, 0);
         return;
     }
 }
 
-void pl_state35_phase0(Fighter *p)
+/* Pick up, phase 0: ends with the motion. */
+void pl_state35_phase0(Fighter *fighter)
 {
-    if (pl_step_motion(p))
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter))
+        pl_end_action_choose_state(fighter);
 }
 
-void pl_state35_phase1(Fighter *p)
+/* State 35, phase 1: turns to the near object and picks it up */
+void pl_state35_phase1(Fighter *fighter)
 {
-    Fighter *o = (Fighter *)p->near_obj;
-    int d;
+    Fighter *obj = (Fighter *)fighter->near_obj;
+    int diff;
 
-    if (o) {
-        d = math_angle_between_points_xz(&p->pos, &o->pos);
-        d = (unsigned short)(d - p->rot.y);
-        if (d & 0x8000)
-            d |= 0xFFFF0000;
-        p->rot.y = (unsigned short)(p->rot.y + d / p->timer);
-        if (--p->timer <= 0) {
-            p->step = 0;
-            if (obj_touched_by_slot((GameObject *)o, p->slot)) {
-                obj_set_mode_owner((GameObject *)o, 5, p->slot);
-                p->held_obj = (GameObject *)o;
+    if (obj) {
+        diff = math_angle_between_points_xz(&fighter->pos, &obj->pos);
+        diff = (unsigned short)(diff - fighter->rot.y);
+        if (diff & ANGLE_SIGN)
+            diff |= ANGLE_SIGN_EXT;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + diff / fighter->timer);
+        if (--fighter->timer <= 0) {
+            fighter->step = 0;
+            if (obj_touched_by_slot((GameObject *)obj, fighter->slot)) {
+                obj_set_mode_owner((GameObject *)obj, OBJ_MODE_HELD, fighter->slot);
+                fighter->held_obj = (GameObject *)obj;
             }
-            pl_set_item_carry_motion(p, 0);
+            pl_set_item_carry_motion(fighter, 0);
         }
     } else {
-        pl_end_action_choose_state(p);
+        pl_end_action_choose_state(fighter);
     }
-    pl_step_motion(p);
+    pl_step_motion(fighter);
 }
 
-void pl_state35_update(Fighter *p)
+/* Pick up: phase dispatcher. */
+void pl_state35_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state35_phase0(p);
+        pl_state35_phase0(fighter);
         break;
     case 1:
-        pl_state35_phase1(p);
+        pl_state35_phase1(fighter);
         break;
     }
 }
 
-void pl_state36_phase0(Fighter *p)
+/* Hang, phase 0: takes hold. */
+void pl_state36_phase0(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 2, 208);
-        p->step++;
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->step++;
     }
 }
 
-void pl_state36_phase1(Fighter *p)
+/* Hang, phase 1: hangs still until a direction is held. */
+void pl_state36_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->held & 0xF0) {
-        p->rot.y = pl_stick_dir_angle(p) + g_cam_yaw16;
-        p->rot.y &= 0xFFFF;
-        pl_start_motion(p, 2, 209);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step++;
+    pl_step_motion(fighter);
+    if (fighter->held & BTN_DIRS) {
+        fighter->rot.y = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+        fighter->rot.y &= ANGLE_MASK;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_MOVE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
     }
 }
 
-void pl_state36_phase2(Fighter *p)
+/* State 36, phase 2: moves while hanging */
+void pl_state36_phase2(Fighter *fighter)
 {
-    int d;
+    int diff;
 
-    if (!(p->held & 0xF0)) {
-        pl_start_motion(p, 2, 208);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step = 1;
+    if (!(fighter->held & BTN_DIRS)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step = 1;
         return;
     }
-    d = pl_stick_dir_angle(p) + g_cam_yaw16;
-    d -= p->rot.y;
-    d = (unsigned short)d;
-    if (d & 0x8000)
-        d |= 0xFFFF0000;
-    if (d <= -1820)
-        p->rot.y -= 1820;
-    else if (d >= 1820)
-        p->rot.y += 1820;
+    diff = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+    diff -= fighter->rot.y;
+    diff = (unsigned short)diff;
+    if (diff & ANGLE_SIGN)
+        diff |= ANGLE_SIGN_EXT;
+    if (diff <= -ANGLE_10)
+        fighter->rot.y -= ANGLE_10;
+    else if (diff >= ANGLE_10)
+        fighter->rot.y += ANGLE_10;
     else
-        p->rot.y += d / 2;
-    p->rot.y &= 0xFFFF;
-    pl_set_run_velocity(p);
-    pl_step_motion(p);
-    pl_apply_velocity(p);
-    switch (p->motion_frame) {
+        fighter->rot.y += diff / 2;
+    fighter->rot.y &= ANGLE_MASK;
+    pl_set_run_velocity(fighter);
+    pl_step_motion(fighter);
+    pl_apply_velocity(fighter);
+    switch (fighter->motion_frame) {
     case 19:
     case 39:
-        snd_play_side_se(p->slot, 14);
+        snd_play_side_se(fighter->slot, SE_GRAB);
         break;
     }
 }
 
-void pl_state36_update(Fighter *p)
+/* Hang from an edge: jump lets go, two buttons start the dive, one button mode 8. On stage 1 it can only hop off. */
+void pl_state36_update(Fighter *fighter)
 {
     if (g_stage_id == 1) {
-        if (p->state_prev != 27 && pl_can_enter_state36_hang(p) != 1) {
-            pl_change_state(p, 30, 0);
+        if (fighter->state_prev != PL_STATE_HIT && pl_can_enter_state36_hang(fighter) != 1) {
+            pl_change_state(fighter, PL_STATE_HANG_HOP, 0);
             return;
         }
     }
-    if (pl_button_jump_pressed(p) || !pl_can_enter_state36_hang(p)) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        pl_change_state(p, 5, 6);
-        p->pos.y -= 0.0099999998f;
-        p->f729c = 0.0f;
+    if (pl_button_jump_pressed(fighter) || !pl_can_enter_state36_hang(fighter)) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_FALL);
+        fighter->pos.y -= 0.0099999998f;
+        fighter->hang_y = 0.0f;
         return;
     }
-    p->pos.y += 1.0f;
-    if (p->step != 0 && pl_check_dual_button_input(p) != 0 && p->f7204 != 1 &&
-        pl_is_airborne(p) != 0) {
-        pl_change_state(p, 10, 4);
+    fighter->pos.y += 1.0f;
+    if (fighter->step != 0 && pl_check_dual_button_input(fighter) != 0 &&
+        fighter->shoulder_mode != 1 && pl_is_airborne(fighter) != 0) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_DIVE);
         return;
     }
-    if (pl_try_start_move(p) != 0) {
-        pl_change_state(p, 10, 8);
+    if (pl_try_start_move(fighter) != 0) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_EDGE);
         return;
     }
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state36_phase0(p);
+        pl_state36_phase0(fighter);
         break;
     case 1:
-        pl_state36_phase1(p);
+        pl_state36_phase1(fighter);
         break;
     case 2:
-        pl_state36_phase2(p);
+        pl_state36_phase2(fighter);
         break;
     }
 }
 
-void pl_state37_update(Fighter *p)
+/* Throw try: turns to the opponent; when the timer ends cmd_a = 1 lets the throw be tested. */
+void pl_state37_update(Fighter *fighter)
 {
-    int d;
+    int diff;
 
-    if (p->timer) {
-        d = (unsigned short)((*(short *)&p->f7244) - p->rot.y);
-        if (d & 0x8000)
-            d |= 0xFFFF0000;
-        d /= p->timer;
-        p->rot.y = (unsigned short)(p->rot.y + d);
+    if (fighter->timer) {
+        diff = (unsigned short)((*(short *)&fighter->aim_angle) - fighter->rot.y);
+        if (diff & ANGLE_SIGN)
+            diff |= ANGLE_SIGN_EXT;
+        diff /= fighter->timer;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + diff);
     }
-    if (--p->timer == 0)
-        p->cmd_a = 1;
-    if (pl_no_ground(p)) {
-        pl_change_state(p, 14, 0);
+    if (--fighter->timer == 0)
+        fighter->cmd_a = 1;
+    if (pl_no_ground(fighter)) {
+        pl_change_state(fighter, PL_STATE_FALL, 0);
         return;
     }
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
         return;
     }
-    pl_apply_motion_translation(p);
+    pl_apply_motion_translation(fighter);
 }
 
-void pl_state38_update(Fighter *p)
+/* Wall jump: jumps off after 8 frames, or attacks. */
+void pl_state38_update(Fighter *fighter)
 {
-    if (--p->timer == 0) {
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_change_state(p, 5, 3);
+    if (--fighter->timer == 0) {
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_OFF_WALL);
     } else {
-        if (!pl_try_start_basic_attack(p))
+        if (!pl_try_start_basic_attack(fighter))
             return;
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_change_state(p, 10, 1);
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_AIR);
     }
 }
 
-void pl_state39_phase0(Fighter *p)
+/* Hang from a bar, phase 0: takes hold. */
+void pl_state39_phase0(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 2, 208);
-        p->step++;
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->step++;
     }
 }
 
-void pl_state39_phase1(Fighter *p)
+/* Hang from a bar, phase 1: hangs still until a direction is held. */
+void pl_state39_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->held & 0xF0) {
-        p->rot.y = pl_stick_dir_angle(p) + g_cam_yaw16;
-        p->rot.y &= 0xFFFF;
-        pl_start_motion(p, 2, 209);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step++;
+    pl_step_motion(fighter);
+    if (fighter->held & BTN_DIRS) {
+        fighter->rot.y = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+        fighter->rot.y &= ANGLE_MASK;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_MOVE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
     }
 }
 
-int pl_is_wall_along_z(Fighter *p)
+/* Tests if the touched wall of kind 10 runs along the Z axis */
+int pl_is_wall_along_z(Fighter *fighter)
 {
-    signed char n = hit_find_wall_entry_by_kind(p, 10);
-    WallEnt w;
+    signed char contact = hit_find_wall_entry_by_kind(fighter, 10);
+    WallEnt wall;
 
-    w = *((WallEnt **)p->wall_vol)[n - 1];
-    if (w.x1 > w.z1)
+    wall = *((WallEnt **)fighter->wall_vol)[contact - 1];
+    if (wall.x1 > wall.z1)
         return 0;
     return 1;
 }
 
-void pl_state39_phase2(Fighter *p)
+/* Hang from a bar, phase 2: moves along the bar, in whichever of its two directions is nearer to the stick. */
+void pl_state39_phase2(Fighter *fighter)
 {
-    int t;
-    int a;
-    signed char n;
-    WallEnt w;
+    int yaw;
+    int heading;
+    signed char wall;
+    WallEnt entry;
 
-    if (!(p->held & 0xF0)) {
-        pl_start_motion(p, 2, 208);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step = 1;
+    if (!(fighter->held & BTN_DIRS)) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step = 1;
         return;
     }
-    t = pl_stick_dir_angle(p) + g_cam_yaw16;
-    a = (unsigned short)t;
-    if (pl_is_wall_along_z(p)) {
-        if (a < 0x4000 || a > 0xC000)
-            a = 0;
+    yaw = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+    heading = (unsigned short)yaw;
+    if (pl_is_wall_along_z(fighter)) {
+        if (heading < ANGLE_90 || heading > ANGLE_270)
+            heading = 0;
         else
-            a = 0x8000;
+            heading = ANGLE_180;
     } else {
-        if (a < 0x8000)
-            a = 0x4000;
+        if (heading < ANGLE_180)
+            heading = ANGLE_90;
         else
-            a = 0xC000;
+            heading = ANGLE_270;
     }
-    p->rot.y &= 0xFFFF;
-    p->move_speed = g_pl_char_param_tbl[p->chara][p->power_form].speed;
-    p->vel.x = math_cos_angle16(0x14000 - a) * p->move_speed;
-    p->vel.z = math_sin_angle16(0x14000 - a) * p->move_speed;
-    n = hit_find_wall_entry_by_kind(p, 10);
-    w = *((WallEnt **)p->wall_vol)[n - 1];
-    if (w.x1 > w.z1)
-        p->pos.z = w.z0;
+    fighter->rot.y &= ANGLE_MASK;
+    fighter->move_speed = g_pl_char_param_tbl[fighter->chara][fighter->power_form].speed;
+    fighter->vel.x = math_cos_angle16(HEADING_BASE - heading) * fighter->move_speed;
+    fighter->vel.z = math_sin_angle16(HEADING_BASE - heading) * fighter->move_speed;
+    wall = hit_find_wall_entry_by_kind(fighter, 10);
+    entry = *((WallEnt **)fighter->wall_vol)[wall - 1];
+    if (entry.x1 > entry.z1)
+        fighter->pos.z = entry.z0;
     else
-        p->pos.x = w.x0;
-    p->pos.y = w.y0 - w.y1 - hit_get_body_height(p) + 1.0f;
-    pl_step_motion(p);
-    pl_apply_velocity(p);
-    switch (p->motion_frame) {
+        fighter->pos.x = entry.x0;
+    fighter->pos.y = entry.y0 - entry.y1 - hit_get_body_height(fighter) + 1.0f;
+    pl_step_motion(fighter);
+    pl_apply_velocity(fighter);
+    switch (fighter->motion_frame) {
     case 19:
     case 39:
-        snd_play_side_se(p->slot, 14);
+        snd_play_side_se(fighter->slot, SE_GRAB);
         break;
     }
 }
 
-void pl_state39_update(Fighter *p)
+/* Hang from a bar: two buttons start the dive, one button mode 9, a pole in reach is climbed, jump lets go. Then
+   the phase. */
+void pl_state39_update(Fighter *fighter)
 {
-    signed char n;
+    signed char contact;
 
-    if (p->step != 0 && pl_check_dual_button_input(p) != 0 && pl_is_airborne(p) != 0) {
-        pl_change_state(p, 10, 4);
+    if (fighter->step != 0 && pl_check_dual_button_input(fighter) != 0 &&
+        pl_is_airborne(fighter) != 0) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_DIVE);
         return;
     }
-    if (pl_try_start_move(p) != 0) {
-        pl_change_state(p, 10, 9);
+    if (pl_try_start_move(fighter) != 0) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_BAR);
         return;
     }
-    if (n = hit_find_contact_obj_of_type(p, 2)) {
-        p->near_obj = (GameObject *)(p->contacts[n - 1]);
-        pl_change_state(p, 34, 0);
+    if (contact = hit_find_contact_obj_of_type(fighter, 2)) {
+        fighter->near_obj = (GameObject *)(fighter->contacts[contact - 1]);
+        pl_change_state(fighter, PL_STATE_CLIMB, 0);
         return;
     }
-    if (pl_button_jump_pressed(p) || !pl_can_enter_state39_hang(p)) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->pos.y -= 1.0f;
-        pl_change_state(p, 5, 6);
+    if (pl_button_jump_pressed(fighter) || !pl_can_enter_state39_hang(fighter)) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->pos.y -= 1.0f;
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_FALL);
         return;
     }
-    p->pos.y += 1.0f;
-    switch (p->step) {
+    fighter->pos.y += 1.0f;
+    switch (fighter->step) {
     case 0:
-        pl_state39_phase0(p);
+        pl_state39_phase0(fighter);
         break;
     case 1:
-        pl_state39_phase1(p);
+        pl_state39_phase1(fighter);
         break;
     case 2:
-        pl_state39_phase2(p);
+        pl_state39_phase2(fighter);
         break;
     }
 }

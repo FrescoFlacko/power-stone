@@ -1,5 +1,7 @@
 /* @unit 0c0dcdb0-0c0dce00 @fill 00:NOP -align16 */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern Vec3 nl_color_scale;
 extern Vec3 nl_color_scale_secondary;
 extern unsigned int g_nl_color_clamp_bits;

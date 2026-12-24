@@ -1,5 +1,6 @@
 /* @unit 0c0d9288-0c0dbe30 -extra=a=400 -macsave=1 */
 /* Follow camera: moves a record toward its key, runs keyframe scripts, simple modes. */
+#include "../include/ps1_constants.h"
 typedef struct {
     float x, y, z;
 } Vec3;
@@ -118,13 +119,13 @@ typedef struct {
     signed char power_form; /* 0x71F1 */
     char p71f2[0x72D0 - 0x71F2];
 } Fighter;
-#define DEG(v) (int)((float)(v)*65536.0f / 360.0f)
+#define DEG(v) (int)((float)(v)*ANGLE_TURN / DEGREES_TURN)
 #define SQ(v) ((v) * (v))
 #define ABSD(a, b) (0.0f > (a) - (b) ? (b) - (a) : (a) - (b))
 typedef struct {
-    unsigned int bits; /* 0x00 */
-    int f4;
-    int kind; /* 0x08 4 for an arcade stick */
+    unsigned int cur; /* 0x00 */
+    int prev;
+    int press; /* 0x08 buttons pressed this frame */
     char p0c[0x24 - 0xC];
 } PadButtons;
 typedef struct {
@@ -169,7 +170,7 @@ extern void cam_force_mode(int mode, int target, int priority);
 extern signed char cam_request_mode(int mode, int target, int priority);
 typedef struct {
     char p0[8];
-    unsigned short hold;
+    unsigned short held;
     char p0a[10];
 } PadState;
 extern PadState g_pad_state[4];
@@ -209,345 +210,352 @@ extern CamKey g_cam_script_mode22[];
 extern CamKey g_cam_script_mode26[];
 
 /* moves the record one frame toward the goals of key k */
-void cam_compute_follow(CamRecord *c, CamKey *k)
+void cam_compute_follow(CamRecord *cam, CamKey *k)
 {
-    Vec3 v;
-    int b;
-    Fighter *pl;
-    float h2;
+    Vec3 diff;
+    int turn;
+    Fighter *fighter;
+    float unused;
     float snap;
-    int r6;
+    int side_angle;
     float flat;
-    float h;
+    float flat_dist;
     float z;
-    int a;
+    int heading;
 
-    switch (c->key_sub) {
+    switch (cam->key_sub) {
     case 0:
-        c->key_sub++;
-        c->eye[CAM_START] = c->eye[CAM_CUR];
-        c->look[CAM_START] = c->look[CAM_CUR];
-        c->yaw[CAM_START] = c->yaw[CAM_CUR];
-        c->roll[CAM_START] = c->roll[CAM_CUR];
-        c->dist[CAM_START] = c->dist[CAM_CUR];
-        c->pitch[CAM_START] = c->pitch[CAM_CUR];
-        c->elev[CAM_START] = c->elev[CAM_CUR];
+        cam->key_sub++;
+        cam->eye[CAM_START] = cam->eye[CAM_CUR];
+        cam->look[CAM_START] = cam->look[CAM_CUR];
+        cam->yaw[CAM_START] = cam->yaw[CAM_CUR];
+        cam->roll[CAM_START] = cam->roll[CAM_CUR];
+        cam->dist[CAM_START] = cam->dist[CAM_CUR];
+        cam->pitch[CAM_START] = cam->pitch[CAM_CUR];
+        cam->elev[CAM_START] = cam->elev[CAM_CUR];
     }
     switch (k->flags & 0xF000) {
     case 0x1000:
         switch (k->select & 15) {
         case 0:
         default:
-            c->look[CAM_GOAL].x = (float)k->u.point.look[0];
-            c->look[CAM_GOAL].y = (float)k->u.point.look[1];
-            c->look[CAM_GOAL].z = (float)k->u.point.look[2];
+            cam->look[CAM_GOAL].x = (float)k->u.point.look[0];
+            cam->look[CAM_GOAL].y = (float)k->u.point.look[1];
+            cam->look[CAM_GOAL].z = (float)k->u.point.look[2];
             break;
         case 1:
-            c->look[CAM_GOAL].x = c->target_a->x + (float)k->u.point.look[0];
-            c->look[CAM_GOAL].y = c->target_a->y + (float)k->u.point.look[1];
-            c->look[CAM_GOAL].z = c->target_a->z + (float)k->u.point.look[2];
+            cam->look[CAM_GOAL].x = cam->target_a->x + (float)k->u.point.look[0];
+            cam->look[CAM_GOAL].y = cam->target_a->y + (float)k->u.point.look[1];
+            cam->look[CAM_GOAL].z = cam->target_a->z + (float)k->u.point.look[2];
             break;
         case 2:
-            c->look[CAM_GOAL].x = c->target_b->x + (float)k->u.point.look[0];
-            c->look[CAM_GOAL].y = c->target_b->y + (float)k->u.point.look[1];
-            c->look[CAM_GOAL].z = c->target_b->z + (float)k->u.point.look[2];
+            cam->look[CAM_GOAL].x = cam->target_b->x + (float)k->u.point.look[0];
+            cam->look[CAM_GOAL].y = cam->target_b->y + (float)k->u.point.look[1];
+            cam->look[CAM_GOAL].z = cam->target_b->z + (float)k->u.point.look[2];
             break;
         case 3: /* the original stores the y midpoint over x too and leaves +0xE4 as it was */
-            c->look[CAM_GOAL].x = (c->target_a->x + c->target_b->x) / 2.0f;
-            c->look[CAM_GOAL].x = (c->target_a->y + c->target_b->y) / 2.0f;
-            c->look[CAM_GOAL].z = (c->target_a->z + c->target_b->z) / 2.0f;
+            cam->look[CAM_GOAL].x = (cam->target_a->x + cam->target_b->x) / 2.0f;
+            cam->look[CAM_GOAL].x = (cam->target_a->y + cam->target_b->y) / 2.0f;
+            cam->look[CAM_GOAL].z = (cam->target_a->z + cam->target_b->z) / 2.0f;
             break;
         case 4:
-            c->look[CAM_GOAL].x = c->look[CAM_CUR].x;
-            c->look[CAM_GOAL].y = c->look[CAM_CUR].y;
-            c->look[CAM_GOAL].z = c->look[CAM_CUR].z;
+            cam->look[CAM_GOAL].x = cam->look[CAM_CUR].x;
+            cam->look[CAM_GOAL].y = cam->look[CAM_CUR].y;
+            cam->look[CAM_GOAL].z = cam->look[CAM_CUR].z;
             break;
         }
         switch (k->select & 0xF0) {
         case 0:
         default:
-            c->eye[CAM_GOAL].x = (float)k->u.point.eye[0];
-            c->eye[CAM_GOAL].y = (float)k->u.point.eye[1];
-            c->eye[CAM_GOAL].z = (float)k->u.point.eye[2];
+            cam->eye[CAM_GOAL].x = (float)k->u.point.eye[0];
+            cam->eye[CAM_GOAL].y = (float)k->u.point.eye[1];
+            cam->eye[CAM_GOAL].z = (float)k->u.point.eye[2];
             break;
         case 16:
-            c->eye[CAM_GOAL].x = c->target_a->x + (float)k->u.point.eye[0];
-            c->eye[CAM_GOAL].y = c->target_a->y + (float)k->u.point.eye[1];
-            c->eye[CAM_GOAL].z = c->target_a->z + (float)k->u.point.eye[2];
+            cam->eye[CAM_GOAL].x = cam->target_a->x + (float)k->u.point.eye[0];
+            cam->eye[CAM_GOAL].y = cam->target_a->y + (float)k->u.point.eye[1];
+            cam->eye[CAM_GOAL].z = cam->target_a->z + (float)k->u.point.eye[2];
             break;
         case 32:
-            c->eye[CAM_GOAL].x = c->target_b->x + (float)k->u.point.eye[0];
-            c->eye[CAM_GOAL].y = c->target_b->y + (float)k->u.point.eye[1];
-            c->eye[CAM_GOAL].z = c->target_b->z + (float)k->u.point.eye[2];
+            cam->eye[CAM_GOAL].x = cam->target_b->x + (float)k->u.point.eye[0];
+            cam->eye[CAM_GOAL].y = cam->target_b->y + (float)k->u.point.eye[1];
+            cam->eye[CAM_GOAL].z = cam->target_b->z + (float)k->u.point.eye[2];
             break;
         case 3:
-            c->eye[CAM_GOAL].x = (c->target_a->x + c->target_b->x) / 2.0f;
-            c->eye[CAM_GOAL].x = (c->target_a->y + c->target_b->y) / 2.0f;
-            c->eye[CAM_GOAL].z = (c->target_a->z + c->target_b->z) / 2.0f;
+            cam->eye[CAM_GOAL].x = (cam->target_a->x + cam->target_b->x) / 2.0f;
+            cam->eye[CAM_GOAL].x = (cam->target_a->y + cam->target_b->y) / 2.0f;
+            cam->eye[CAM_GOAL].z = (cam->target_a->z + cam->target_b->z) / 2.0f;
             break;
         case 64:
-            c->eye[CAM_GOAL].x = c->eye[CAM_CUR].x;
-            c->eye[CAM_GOAL].y = c->eye[CAM_CUR].y;
-            c->eye[CAM_GOAL].z = c->eye[CAM_CUR].z;
+            cam->eye[CAM_GOAL].x = cam->eye[CAM_CUR].x;
+            cam->eye[CAM_GOAL].y = cam->eye[CAM_CUR].y;
+            cam->eye[CAM_GOAL].z = cam->eye[CAM_CUR].z;
             break;
         }
-        c->roll[CAM_GOAL] = DEG(k->roll);
+        cam->roll[CAM_GOAL] = DEG(k->roll);
         switch (k->flags & 15) {
         case 0:
-            c->look[CAM_CUR].x +=
-                (c->look[CAM_GOAL].x - c->look[CAM_CUR].x) / (float)k->u.point.look_div[0];
-            c->look[CAM_CUR].y +=
-                (c->look[CAM_GOAL].y - c->look[CAM_CUR].y) / (float)k->u.point.look_div[1];
-            c->look[CAM_CUR].z +=
-                (c->look[CAM_GOAL].z - c->look[CAM_CUR].z) / (float)k->u.point.look_div[2];
-            c->eye[CAM_CUR].x +=
-                (c->eye[CAM_GOAL].x - c->eye[CAM_CUR].x) / (float)k->u.point.eye_div[0];
-            c->eye[CAM_CUR].y +=
-                (c->eye[CAM_GOAL].y - c->eye[CAM_CUR].y) / (float)k->u.point.eye_div[1];
-            c->eye[CAM_CUR].z +=
-                (c->eye[CAM_GOAL].z - c->eye[CAM_CUR].z) / (float)k->u.point.eye_div[2];
-            c->roll[CAM_CUR] += (short)(c->roll[CAM_GOAL] - c->roll[CAM_CUR]) / 10;
+            cam->look[CAM_CUR].x +=
+                (cam->look[CAM_GOAL].x - cam->look[CAM_CUR].x) / (float)k->u.point.look_div[0];
+            cam->look[CAM_CUR].y +=
+                (cam->look[CAM_GOAL].y - cam->look[CAM_CUR].y) / (float)k->u.point.look_div[1];
+            cam->look[CAM_CUR].z +=
+                (cam->look[CAM_GOAL].z - cam->look[CAM_CUR].z) / (float)k->u.point.look_div[2];
+            cam->eye[CAM_CUR].x +=
+                (cam->eye[CAM_GOAL].x - cam->eye[CAM_CUR].x) / (float)k->u.point.eye_div[0];
+            cam->eye[CAM_CUR].y +=
+                (cam->eye[CAM_GOAL].y - cam->eye[CAM_CUR].y) / (float)k->u.point.eye_div[1];
+            cam->eye[CAM_CUR].z +=
+                (cam->eye[CAM_GOAL].z - cam->eye[CAM_CUR].z) / (float)k->u.point.eye_div[2];
+            cam->roll[CAM_CUR] += (short)(cam->roll[CAM_GOAL] - cam->roll[CAM_CUR]) / 10;
             break;
         case 1:
-            c->look[CAM_CUR].x = c->look[CAM_GOAL].x;
-            c->look[CAM_CUR].y = c->look[CAM_GOAL].y;
-            c->look[CAM_CUR].z = c->look[CAM_GOAL].z;
-            c->eye[CAM_CUR].x = c->eye[CAM_GOAL].x;
-            c->eye[CAM_CUR].y = c->eye[CAM_GOAL].y;
-            c->eye[CAM_CUR].z = c->eye[CAM_GOAL].z;
-            c->roll[CAM_CUR] = c->roll[CAM_GOAL];
+            cam->look[CAM_CUR].x = cam->look[CAM_GOAL].x;
+            cam->look[CAM_CUR].y = cam->look[CAM_GOAL].y;
+            cam->look[CAM_CUR].z = cam->look[CAM_GOAL].z;
+            cam->eye[CAM_CUR].x = cam->eye[CAM_GOAL].x;
+            cam->eye[CAM_CUR].y = cam->eye[CAM_GOAL].y;
+            cam->eye[CAM_CUR].z = cam->eye[CAM_GOAL].z;
+            cam->roll[CAM_CUR] = cam->roll[CAM_GOAL];
             break;
         case 2:
-            c->look[CAM_CUR].x +=
-                (c->look[CAM_GOAL].x - c->look[CAM_START].x) / (float)k->u.point.look_div[0];
-            c->look[CAM_CUR].y +=
-                (c->look[CAM_GOAL].y - c->look[CAM_START].y) / (float)k->u.point.look_div[1];
-            c->look[CAM_CUR].z +=
-                (c->look[CAM_GOAL].z - c->look[CAM_START].z) / (float)k->u.point.look_div[2];
-            c->eye[CAM_CUR].x +=
-                (c->eye[CAM_GOAL].x - c->eye[CAM_START].x) / (float)k->u.point.eye_div[0];
-            c->eye[CAM_CUR].y +=
-                (c->eye[CAM_GOAL].y - c->eye[CAM_START].y) / (float)k->u.point.eye_div[1];
-            c->eye[CAM_CUR].z +=
-                (c->eye[CAM_GOAL].z - c->eye[CAM_START].z) / (float)k->u.point.eye_div[2];
-            c->roll[CAM_CUR] += (short)(c->roll[CAM_GOAL] - c->roll[CAM_START]) / k->frames;
+            cam->look[CAM_CUR].x +=
+                (cam->look[CAM_GOAL].x - cam->look[CAM_START].x) / (float)k->u.point.look_div[0];
+            cam->look[CAM_CUR].y +=
+                (cam->look[CAM_GOAL].y - cam->look[CAM_START].y) / (float)k->u.point.look_div[1];
+            cam->look[CAM_CUR].z +=
+                (cam->look[CAM_GOAL].z - cam->look[CAM_START].z) / (float)k->u.point.look_div[2];
+            cam->eye[CAM_CUR].x +=
+                (cam->eye[CAM_GOAL].x - cam->eye[CAM_START].x) / (float)k->u.point.eye_div[0];
+            cam->eye[CAM_CUR].y +=
+                (cam->eye[CAM_GOAL].y - cam->eye[CAM_START].y) / (float)k->u.point.eye_div[1];
+            cam->eye[CAM_CUR].z +=
+                (cam->eye[CAM_GOAL].z - cam->eye[CAM_START].z) / (float)k->u.point.eye_div[2];
+            cam->roll[CAM_CUR] += (short)(cam->roll[CAM_GOAL] - cam->roll[CAM_START]) / k->frames;
             break;
         }
-        v.x = c->eye[CAM_CUR].x - c->look[CAM_CUR].x;
-        v.z = c->eye[CAM_CUR].z - c->look[CAM_CUR].z;
-        if (v.z == 0.0f)
-            v.z = 9.99999997e-07f;
-        c->yaw[CAM_CUR] = math_atan2_angle16(v.x, v.z);
-        c->yaw[CAM_CUR] = (unsigned short)c->yaw[CAM_CUR];
-        c->dist[CAM_CUR] = math_signed_sqrt(SQ(c->look[CAM_CUR].x - c->eye[CAM_CUR].x) +
-                                            SQ(c->look[CAM_CUR].y - c->eye[CAM_CUR].y) +
-                                            SQ(c->look[CAM_CUR].z - c->eye[CAM_CUR].z));
-        h = math_signed_sqrt(SQ(c->look[CAM_CUR].x - c->eye[CAM_CUR].x) +
-                             SQ(c->look[CAM_CUR].z - c->eye[CAM_CUR].z));
-        if (h == 0.0f) {
-            h = 9.99999997e-07f;
+        diff.x = cam->eye[CAM_CUR].x - cam->look[CAM_CUR].x;
+        diff.z = cam->eye[CAM_CUR].z - cam->look[CAM_CUR].z;
+        if (diff.z == 0.0f)
+            diff.z = 9.99999997e-07f;
+        cam->yaw[CAM_CUR] = math_atan2_angle16(diff.x, diff.z);
+        cam->yaw[CAM_CUR] = (unsigned short)cam->yaw[CAM_CUR];
+        cam->dist[CAM_CUR] = math_signed_sqrt(SQ(cam->look[CAM_CUR].x - cam->eye[CAM_CUR].x) +
+                                              SQ(cam->look[CAM_CUR].y - cam->eye[CAM_CUR].y) +
+                                              SQ(cam->look[CAM_CUR].z - cam->eye[CAM_CUR].z));
+        flat_dist = math_signed_sqrt(SQ(cam->look[CAM_CUR].x - cam->eye[CAM_CUR].x) +
+                                     SQ(cam->look[CAM_CUR].z - cam->eye[CAM_CUR].z));
+        if (flat_dist == 0.0f) {
+            flat_dist = 9.99999997e-07f;
         }
-        c->pitch[CAM_CUR] = math_atan2_angle16(c->look[CAM_CUR].y, h);
-        c->elev[CAM_CUR] = math_atan2_angle16(c->eye[CAM_CUR].y - c->look[CAM_CUR].y, h);
+        cam->pitch[CAM_CUR] = math_atan2_angle16(cam->look[CAM_CUR].y, flat_dist);
+        cam->elev[CAM_CUR] =
+            math_atan2_angle16(cam->eye[CAM_CUR].y - cam->look[CAM_CUR].y, flat_dist);
         break;
     case 0:
-        c->pitch[CAM_GOAL] = DEG(k->u.orbit.pitch);
-        c->elev[CAM_GOAL] = DEG(k->u.orbit.elev);
-        c->yaw[CAM_GOAL] = DEG(k->u.orbit.yaw);
-        v.x = c->target_b->x - c->target_a->x;
-        v.z = c->target_b->z - c->target_a->z;
-        v.y = ABSD(c->target_a->y, c->target_b->y) + 170.0f;
+        cam->pitch[CAM_GOAL] = DEG(k->u.orbit.pitch);
+        cam->elev[CAM_GOAL] = DEG(k->u.orbit.elev);
+        cam->yaw[CAM_GOAL] = DEG(k->u.orbit.yaw);
+        diff.x = cam->target_b->x - cam->target_a->x;
+        diff.z = cam->target_b->z - cam->target_a->z;
+        diff.y = ABSD(cam->target_a->y, cam->target_b->y) + 170.0f;
         if (k->u.orbit.dist == -1) {
-            c->dist[CAM_GOAL] = math_signed_sqrt(SQ(v.x) + SQ(v.z));
-            z = c->dist[CAM_GOAL] * 0.100000024f / 1500.0f + 0.899999976f;
+            cam->dist[CAM_GOAL] = math_signed_sqrt(SQ(diff.x) + SQ(diff.z));
+            z = cam->dist[CAM_GOAL] * 0.100000024f / 1500.0f + 0.899999976f;
             if (z > 1.0f)
                 z = 1.0f;
-            c->dist[CAM_GOAL] = c->dist[CAM_GOAL] / 2.0f * c->screen_w / (c->view_w / 2.0f * z);
-            z = v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.799999952f);
-            if (z > c->dist[CAM_GOAL])
-                c->dist[CAM_GOAL] = z;
-            if (600.0f > c->dist[CAM_GOAL])
-                c->dist[CAM_GOAL] = 600.0f;
+            cam->dist[CAM_GOAL] =
+                cam->dist[CAM_GOAL] / 2.0f * cam->screen_w / (cam->view_w / 2.0f * z);
+            z = diff.y / 2.0f * cam->screen_w / (cam->view_h / 2.0f * 0.799999952f);
+            if (z > cam->dist[CAM_GOAL])
+                cam->dist[CAM_GOAL] = z;
+            if (600.0f > cam->dist[CAM_GOAL])
+                cam->dist[CAM_GOAL] = 600.0f;
         } else {
-            c->dist[CAM_GOAL] = (float)k->u.orbit.dist;
+            cam->dist[CAM_GOAL] = (float)k->u.orbit.dist;
         }
         if (k->flags & 0x30) {
-            if (ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) >
-                ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1))
-                c->dist[CAM_CUR] +=
-                    (c->dist[CAM_GOAL] - c->dist[CAM_START]) / (float)(k->u.orbit.dist_div + 1);
+            if (ABSD(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) >
+                ABSD(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1))
+                cam->dist[CAM_CUR] +=
+                    (cam->dist[CAM_GOAL] - cam->dist[CAM_START]) / (float)(k->u.orbit.dist_div + 1);
             else
-                c->dist[CAM_CUR] = c->dist[CAM_GOAL];
-        } else if (!(c->dist[CAM_CUR] == c->dist[CAM_GOAL])) {
-            if (ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) >
-                ABSD(c->dist[CAM_GOAL], c->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1))
-                c->dist[CAM_CUR] +=
-                    (c->dist[CAM_GOAL] - c->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1);
+                cam->dist[CAM_CUR] = cam->dist[CAM_GOAL];
+        } else if (!(cam->dist[CAM_CUR] == cam->dist[CAM_GOAL])) {
+            if (ABSD(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) >
+                ABSD(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1))
+                cam->dist[CAM_CUR] +=
+                    (cam->dist[CAM_GOAL] - cam->dist[CAM_CUR]) / (float)(k->u.orbit.dist_div + 1);
             else
-                c->dist[CAM_CUR] = c->dist[CAM_GOAL];
+                cam->dist[CAM_CUR] = cam->dist[CAM_GOAL];
         }
         switch (k->select & 0xF0) {
         case 0:
-            c->yaw[CAM_GOAL] = c->yaw[CAM_START] + c->yaw[CAM_GOAL];
+            cam->yaw[CAM_GOAL] = cam->yaw[CAM_START] + cam->yaw[CAM_GOAL];
             break;
         case 32:
-            if (v.z == 0.0f)
-                v.z = 9.99999997e-07f;
-            c->yaw[CAM_GOAL] += math_atan2_angle16(v.x, v.z);
+            if (diff.z == 0.0f)
+                diff.z = 9.99999997e-07f;
+            cam->yaw[CAM_GOAL] += math_atan2_angle16(diff.x, diff.z);
             break;
         case 48:
-            if (v.z == 0.0f)
-                v.z = 9.99999997e-07f;
-            b = a = math_atan2_angle16(v.x, v.z);
-            b = c->yaw[CAM_CUR] - b;
-            b = (unsigned short)b;
-            if (b > 0x8000) {
-                c->yaw[CAM_GOAL] = 0x10000 - c->yaw[CAM_GOAL];
+            if (diff.z == 0.0f)
+                diff.z = 9.99999997e-07f;
+            turn = heading = math_atan2_angle16(diff.x, diff.z);
+            turn = cam->yaw[CAM_CUR] - turn;
+            turn = (unsigned short)turn;
+            if (turn > ANGLE_180) {
+                cam->yaw[CAM_GOAL] = ANGLE_360 - cam->yaw[CAM_GOAL];
             }
-            c->yaw[CAM_GOAL] += a;
+            cam->yaw[CAM_GOAL] += heading;
             break;
         case 144:
-            if (v.z == 0.0f)
-                v.z = 9.99999997e-07f;
-            a = math_atan2_angle16(v.x, v.z);
-            r6 = (unsigned short)(a - c->yaw[CAM_CUR] + 0x4000);
-            if (r6 < 0x4000 || r6 > 0xC000) {
-                r6 = a + 0x4000;
+            if (diff.z == 0.0f)
+                diff.z = 9.99999997e-07f;
+            heading = math_atan2_angle16(diff.x, diff.z);
+            side_angle = (unsigned short)(heading - cam->yaw[CAM_CUR] + ANGLE_90);
+            if (side_angle < ANGLE_90 || side_angle > ANGLE_270) {
+                side_angle = heading + ANGLE_90;
             } else {
-                r6 = a + 0xC000;
+                side_angle = heading + ANGLE_270;
             }
-            c->yaw[CAM_GOAL] += r6;
+            cam->yaw[CAM_GOAL] += side_angle;
             break;
         case 64:
             switch (k->select & 15) {
             case 1:
             case 4:
-                c->yaw[CAM_GOAL] = (pl = &g_players[1 - c->target])->yaw + c->yaw[CAM_GOAL];
+                cam->yaw[CAM_GOAL] =
+                    (fighter = &g_players[1 - cam->target])->yaw + cam->yaw[CAM_GOAL];
                 break;
             default:
-                c->yaw[CAM_GOAL] = g_players[c->target].yaw + c->yaw[CAM_GOAL];
+                cam->yaw[CAM_GOAL] = g_players[cam->target].yaw + cam->yaw[CAM_GOAL];
                 break;
             }
             break;
         case 16:
             break;
         }
-        if (c->yaw[CAM_GOAL] - c->yaw[CAM_CUR] > 0x8000)
-            c->yaw[CAM_GOAL] -= 0x10000;
-        if (c->yaw[CAM_GOAL] - c->yaw[CAM_CUR] < -32768)
-            c->yaw[CAM_GOAL] += 0x10000;
+        if (cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR] > ANGLE_180)
+            cam->yaw[CAM_GOAL] -= ANGLE_360;
+        if (cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR] < -ANGLE_180)
+            cam->yaw[CAM_GOAL] += ANGLE_360;
         if (k->flags & 16)
-            c->yaw[CAM_CUR] += (short)(c->yaw[CAM_GOAL] - c->yaw[CAM_START]) / k->u.orbit.yaw_div;
+            cam->yaw[CAM_CUR] +=
+                (short)(cam->yaw[CAM_GOAL] - cam->yaw[CAM_START]) / k->u.orbit.yaw_div;
         else
-            c->yaw[CAM_CUR] += (short)(c->yaw[CAM_GOAL] - c->yaw[CAM_CUR]) / k->u.orbit.yaw_div;
-        c->yaw[CAM_CUR] = (unsigned short)c->yaw[CAM_CUR];
+            cam->yaw[CAM_CUR] +=
+                (short)(cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR]) / k->u.orbit.yaw_div;
+        cam->yaw[CAM_CUR] = (unsigned short)cam->yaw[CAM_CUR];
         switch (k->select & 0xF00) {
         case 0x100:
-            flat = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);
+            flat = cam->dist[CAM_CUR] * math_cos_angle16(cam->elev[CAM_CUR]);
             break;
         default:
             if (k->flags & 15) {
-                flat = c->dist[CAM_GOAL] * math_cos_angle16(c->elev[CAM_GOAL]);
+                flat = cam->dist[CAM_GOAL] * math_cos_angle16(cam->elev[CAM_GOAL]);
             } else {
-                c->elev[CAM_CUR] +=
-                    (short)(c->elev[CAM_GOAL] - c->elev[CAM_CUR]) / k->u.orbit.elev_div;
-                flat = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);
+                cam->elev[CAM_CUR] +=
+                    (short)(cam->elev[CAM_GOAL] - cam->elev[CAM_CUR]) / k->u.orbit.elev_div;
+                flat = cam->dist[CAM_CUR] * math_cos_angle16(cam->elev[CAM_CUR]);
             }
             break;
         }
         switch (k->select & 15) {
         case 0:
-            c->look[CAM_GOAL].x = c->target_a->x;
-            c->look[CAM_GOAL].y = c->target_a->y;
-            c->look[CAM_GOAL].z = c->target_a->z;
-            c->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
+            cam->look[CAM_GOAL].x = cam->target_a->x;
+            cam->look[CAM_GOAL].y = cam->target_a->y;
+            cam->look[CAM_GOAL].z = cam->target_a->z;
+            cam->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
             break;
         case 1:;
-            c->look[CAM_GOAL].x = c->target_b->x;
-            c->look[CAM_GOAL].y = c->target_b->y;
-            c->look[CAM_GOAL].z = c->target_b->z;
-            c->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
+            cam->look[CAM_GOAL].x = cam->target_b->x;
+            cam->look[CAM_GOAL].y = cam->target_b->y;
+            cam->look[CAM_GOAL].z = cam->target_b->z;
+            cam->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
             break;
         case 2:
-            c->look[CAM_GOAL].x = (c->target_a->x + c->target_b->x) / 2.0f;
-            c->look[CAM_GOAL].y = (c->target_a->y + c->target_b->y) / 2.0f;
-            c->look[CAM_GOAL].z = (c->target_a->z + c->target_b->z) / 2.0f;
-            c->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
+            cam->look[CAM_GOAL].x = (cam->target_a->x + cam->target_b->x) / 2.0f;
+            cam->look[CAM_GOAL].y = (cam->target_a->y + cam->target_b->y) / 2.0f;
+            cam->look[CAM_GOAL].z = (cam->target_a->z + cam->target_b->z) / 2.0f;
+            cam->look[CAM_GOAL].y += (float)k->u.orbit.pitch;
             break;
         case 3:
-            c->look[CAM_GOAL].x = c->target_a->x;
-            c->look[CAM_GOAL].z = c->target_a->z;
+            cam->look[CAM_GOAL].x = cam->target_a->x;
+            cam->look[CAM_GOAL].z = cam->target_a->z;
             if (k->flags & 15) {
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_GOAL]);
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_GOAL]);
             } else {
-                c->pitch[CAM_CUR] +=
-                    (short)(c->pitch[CAM_GOAL] - c->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_CUR]);
+                cam->pitch[CAM_CUR] +=
+                    (short)(cam->pitch[CAM_GOAL] - cam->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_CUR]);
             }
             break;
         case 4:
-            c->look[CAM_GOAL].x = c->target_b->x;
-            c->look[CAM_GOAL].z = c->target_b->z;
+            cam->look[CAM_GOAL].x = cam->target_b->x;
+            cam->look[CAM_GOAL].z = cam->target_b->z;
             if (k->flags & 15) {
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_GOAL]);
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_GOAL]);
             } else {
-                c->pitch[CAM_CUR] +=
-                    (short)(c->pitch[CAM_GOAL] - c->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_CUR]);
+                cam->pitch[CAM_CUR] +=
+                    (short)(cam->pitch[CAM_GOAL] - cam->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_CUR]);
             }
             break;
         case 5:
-            c->look[CAM_GOAL].x = (c->target_a->x + c->target_b->x) / 2.0f;
-            c->look[CAM_GOAL].z = (c->target_a->z + c->target_b->z) / 2.0f;
+            cam->look[CAM_GOAL].x = (cam->target_a->x + cam->target_b->x) / 2.0f;
+            cam->look[CAM_GOAL].z = (cam->target_a->z + cam->target_b->z) / 2.0f;
             if (k->flags & 15) {
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_GOAL]);
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_GOAL]);
             } else {
-                c->pitch[CAM_CUR] +=
-                    (short)(c->pitch[CAM_GOAL] - c->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
-                c->look[CAM_GOAL].y = flat * math_tan_angle16(c->pitch[CAM_CUR]);
+                cam->pitch[CAM_CUR] +=
+                    (short)(cam->pitch[CAM_GOAL] - cam->pitch[CAM_CUR]) / k->u.orbit.pitch_div;
+                cam->look[CAM_GOAL].y = flat * math_tan_angle16(cam->pitch[CAM_CUR]);
             }
             break;
         case 7:
-            thunk_math_mat_get_translate(
-                &(pl = &g_players[c->target])->form[pl->power_form].joint[k->u.orbit.pitch],
-                &c->look[CAM_GOAL]);
+            thunk_math_mat_get_translate(&(fighter = &g_players[cam->target])
+                                              ->form[fighter->power_form]
+                                              .joint[k->u.orbit.pitch],
+                                         &cam->look[CAM_GOAL]);
             break;
         case 8:
-            thunk_math_mat_get_translate(
-                &(pl = &g_players[1 - c->target])->form[pl->power_form].joint[k->u.orbit.pitch],
-                &c->look[CAM_GOAL]);
+            thunk_math_mat_get_translate(&(fighter = &g_players[1 - cam->target])
+                                              ->form[fighter->power_form]
+                                              .joint[k->u.orbit.pitch],
+                                         &cam->look[CAM_GOAL]);
             break;
         case 6:
-            c->look[CAM_GOAL] = c->look[CAM_CUR];
+            cam->look[CAM_GOAL] = cam->look[CAM_CUR];
             break;
         }
-        c->look[CAM_CUR].x += (float)((short)(int)(c->look[CAM_GOAL].x - c->look[CAM_CUR].x) /
-                                      (k->u.orbit.look_div + 1));
-        c->look[CAM_CUR].y += (float)((short)(int)(c->look[CAM_GOAL].y - c->look[CAM_CUR].y) /
-                                      (k->u.orbit.look_div + 1));
-        c->look[CAM_CUR].z += (float)((short)(int)(c->look[CAM_GOAL].z - c->look[CAM_CUR].z) /
-                                      (k->u.orbit.look_div + 1));
-        c->look[CAM_CUR] = c->look[CAM_GOAL];
-        c->eye[CAM_CUR].x = c->look[CAM_CUR].x + flat * math_sin_angle16(c->yaw[CAM_CUR]);
-        c->eye[CAM_CUR].z = c->look[CAM_CUR].z + flat * math_cos_angle16(c->yaw[CAM_CUR]);
-        c->eye[CAM_CUR].y =
-            c->look[CAM_CUR].y + math_sin_angle16(c->elev[CAM_CUR]) * c->dist[CAM_CUR];
-        c->roll[CAM_GOAL] = DEG(k->roll);
+        cam->look[CAM_CUR].x += (float)((short)(int)(cam->look[CAM_GOAL].x - cam->look[CAM_CUR].x) /
+                                        (k->u.orbit.look_div + 1));
+        cam->look[CAM_CUR].y += (float)((short)(int)(cam->look[CAM_GOAL].y - cam->look[CAM_CUR].y) /
+                                        (k->u.orbit.look_div + 1));
+        cam->look[CAM_CUR].z += (float)((short)(int)(cam->look[CAM_GOAL].z - cam->look[CAM_CUR].z) /
+                                        (k->u.orbit.look_div + 1));
+        cam->look[CAM_CUR] = cam->look[CAM_GOAL];
+        cam->eye[CAM_CUR].x = cam->look[CAM_CUR].x + flat * math_sin_angle16(cam->yaw[CAM_CUR]);
+        cam->eye[CAM_CUR].z = cam->look[CAM_CUR].z + flat * math_cos_angle16(cam->yaw[CAM_CUR]);
+        cam->eye[CAM_CUR].y =
+            cam->look[CAM_CUR].y + math_sin_angle16(cam->elev[CAM_CUR]) * cam->dist[CAM_CUR];
+        cam->roll[CAM_GOAL] = DEG(k->roll);
         if (k->flags & 32)
-            c->roll[CAM_CUR] += (short)(c->roll[CAM_GOAL] - c->roll[CAM_START]) / k->frames;
+            cam->roll[CAM_CUR] += (short)(cam->roll[CAM_GOAL] - cam->roll[CAM_START]) / k->frames;
         else
-            c->roll[CAM_CUR] += (short)(c->roll[CAM_GOAL] - c->roll[CAM_CUR]) / 10;
+            cam->roll[CAM_CUR] += (short)(cam->roll[CAM_GOAL] - cam->roll[CAM_CUR]) / 10;
         if (k->flags & 1) {
-            c->yaw[CAM_CUR] = c->yaw[CAM_GOAL];
-            c->elev[CAM_CUR] = c->elev[CAM_GOAL];
-            c->dist[CAM_CUR] = c->dist[CAM_GOAL];
-            snap = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);
-            c->look[CAM_CUR] = c->look[CAM_GOAL];
-            c->roll[CAM_CUR] = c->roll[CAM_GOAL];
-            c->eye[CAM_CUR].x = c->look[CAM_CUR].x + snap * math_sin_angle16(c->yaw[CAM_CUR]);
-            c->eye[CAM_CUR].z = c->look[CAM_CUR].z + snap * math_cos_angle16(c->yaw[CAM_CUR]);
-            c->eye[CAM_CUR].y =
-                c->look[CAM_CUR].y + c->dist[CAM_CUR] * math_sin_angle16(c->elev[CAM_CUR]);
+            cam->yaw[CAM_CUR] = cam->yaw[CAM_GOAL];
+            cam->elev[CAM_CUR] = cam->elev[CAM_GOAL];
+            cam->dist[CAM_CUR] = cam->dist[CAM_GOAL];
+            snap = cam->dist[CAM_CUR] * math_cos_angle16(cam->elev[CAM_CUR]);
+            cam->look[CAM_CUR] = cam->look[CAM_GOAL];
+            cam->roll[CAM_CUR] = cam->roll[CAM_GOAL];
+            cam->eye[CAM_CUR].x = cam->look[CAM_CUR].x + snap * math_sin_angle16(cam->yaw[CAM_CUR]);
+            cam->eye[CAM_CUR].z = cam->look[CAM_CUR].z + snap * math_cos_angle16(cam->yaw[CAM_CUR]);
+            cam->eye[CAM_CUR].y =
+                cam->look[CAM_CUR].y + cam->dist[CAM_CUR] * math_sin_angle16(cam->elev[CAM_CUR]);
         }
         break;
     }
@@ -555,50 +563,50 @@ void cam_compute_follow(CamRecord *c, CamKey *k)
 
 /* runs a keyframe script: returns 1 on the frame a -2 key jumped, 2 once the script ended (the default camera comes back),
    3 after a -3 key (the script holds its last key) */
-int cam_step_keyframe_script(CamRecord *c, CamKey *script)
+int cam_step_keyframe_script(CamRecord *cam, CamKey *script)
 {
     int jumped = 0;
 
-    switch (c->key_step) {
+    switch (cam->key_step) {
     case 0:
-        c->key_step++;
-        c->key_sub = 0;
-        c->key_ptr = script;
-        c->key_frames = c->key_ptr->frames;
+        cam->key_step++;
+        cam->key_sub = 0;
+        cam->key_ptr = script;
+        cam->key_frames = cam->key_ptr->frames;
 
     case 1:
-        cam_compute_follow(c, c->key_ptr);
-        if (--c->key_frames == 0 ||
-            ((c->key_ptr->select & 0xF00) != 0 && cam_near_goal(c, 5) != 0)) {
+        cam_compute_follow(cam, cam->key_ptr);
+        if (--cam->key_frames == 0 ||
+            ((cam->key_ptr->select & 0xF00) != 0 && cam_near_goal(cam, 5) != 0)) {
         } else {
             break;
         }
-        if (c->key_ptr->flags & 0x100)
-            CAM_COPY_SLOT(c, CAM_SAVED, CAM_CUR);
-        else if (c->key_ptr->flags & 0x200)
-            CAM_COPY_SLOT(c, CAM_CUR, CAM_SAVED);
-        c->key_ptr = c->key_ptr + 1;
-        c->key_sub = 0;
-        switch (c->key_ptr->frames) {
+        if (cam->key_ptr->flags & 0x100)
+            CAM_COPY_SLOT(cam, CAM_SAVED, CAM_CUR);
+        else if (cam->key_ptr->flags & 0x200)
+            CAM_COPY_SLOT(cam, CAM_CUR, CAM_SAVED);
+        cam->key_ptr = cam->key_ptr + 1;
+        cam->key_sub = 0;
+        switch (cam->key_ptr->frames) {
         case -1:
-            c->key_step++;
+            cam->key_step++;
             return 0;
             break;
         case -2:
-            c->key_ptr = script + c->key_ptr->flags;
+            cam->key_ptr = script + cam->key_ptr->flags;
             jumped = 1;
             break;
         case -3:
-            c->key_step += 2;
+            cam->key_step += 2;
         }
-        c->key_frames = c->key_ptr->frames;
-        c->eye[CAM_START] = c->eye[CAM_CUR];
-        c->look[CAM_START] = c->look[CAM_CUR];
-        c->yaw[CAM_START] = c->yaw[CAM_CUR];
-        c->roll[CAM_START] = c->roll[CAM_CUR];
-        c->dist[CAM_START] = c->dist[CAM_CUR];
-        c->pitch[CAM_START] = c->pitch[CAM_CUR];
-        c->elev[CAM_START] = c->elev[CAM_CUR];
+        cam->key_frames = cam->key_ptr->frames;
+        cam->eye[CAM_START] = cam->eye[CAM_CUR];
+        cam->look[CAM_START] = cam->look[CAM_CUR];
+        cam->yaw[CAM_START] = cam->yaw[CAM_CUR];
+        cam->roll[CAM_START] = cam->roll[CAM_CUR];
+        cam->dist[CAM_START] = cam->dist[CAM_CUR];
+        cam->pitch[CAM_START] = cam->pitch[CAM_CUR];
+        cam->elev[CAM_START] = cam->elev[CAM_CUR];
         break;
     case 2:
         cam_force_mode(0, 0, 64);
@@ -613,55 +621,59 @@ end:
     return jumped;
 }
 
-void cam_mode_default(CamRecord *c)
+/* Any mode without a handler: follows with the default key. */
+void cam_mode_default(CamRecord *cam)
 {
-    cam_compute_follow(c, &g_cam_key_default);
+    cam_compute_follow(cam, &g_cam_key_default);
 }
 
-void cam_mode_28(CamRecord *c)
+/* Follows with one fixed key. */
+void cam_mode_28(CamRecord *cam)
 {
-    cam_compute_follow(c, &g_cam_key_mode28);
+    cam_compute_follow(cam, &g_cam_key_mode28);
 }
 
 /* a slow turn round the target */
-void cam_mode_16(CamRecord *c)
+void cam_mode_16(CamRecord *cam)
 {
-    signed char *p;
+    signed char *steps;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        p = (signed char *)c + 1;
-        p[5] = 0;
-        p[4] = 0;
-        c->key = g_cam_key_mode16;
+        cam->step++;
+        steps = (signed char *)cam + 1;
+        steps[5] = 0;
+        steps[4] = 0;
+        cam->key = g_cam_key_mode16;
 
     case 1:
-        if (++c->key.u.orbit.yaw > 360)
-            c->key.u.orbit.yaw = 0;
+        if (++cam->key.u.orbit.yaw > 360)
+            cam->key.u.orbit.yaw = 0;
         break;
     }
-    cam_compute_follow(c, &c->key);
+    cam_compute_follow(cam, &cam->key);
 }
 
+/* Modes 1, 2, 5, 6, 7 and 18: each request picks one keyframe script, at priority 0x80. */
 void cam_request_mode_01(char script)
 {
     if (cam_request_mode(1, 0, 0x80))
         g_cam_records[0].script = script;
 }
 
-void cam_mode_01(CamRecord *c)
+/* Runs its script; the first frame resets the script state. */
+void cam_mode_01(CamRecord *cam)
 {
-    signed char *p;
+    signed char *steps;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        p = (signed char *)c + 1;
-        p[4] = p[5] = 0;
+        cam->step++;
+        steps = (signed char *)cam + 1;
+        steps[4] = steps[5] = 0;
 
     case 1:
-        cam_step_keyframe_script(c, g_cam_scripts_mode01[c->script]);
+        cam_step_keyframe_script(cam, g_cam_scripts_mode01[cam->script]);
         break;
     }
 }
@@ -672,9 +684,9 @@ void cam_request_mode_02(char arg)
         g_cam_records[0].step = arg;
 }
 
-void cam_mode_02(CamRecord *c)
+void cam_mode_02(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode02[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode02[cam->step]);
 }
 
 void cam_request_mode_05(char arg, int target)
@@ -683,9 +695,9 @@ void cam_request_mode_05(char arg, int target)
         g_cam_records[0].step = arg;
 }
 
-void cam_mode_05(CamRecord *c)
+void cam_mode_05(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode05[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode05[cam->step]);
 }
 
 void cam_request_mode_06(char arg, int target)
@@ -694,19 +706,20 @@ void cam_request_mode_06(char arg, int target)
         g_cam_records[0].step = arg;
 }
 
-/* the pad of the target fighter's slot is an arcade stick */
-int cam_is_target_pad_kind4(CamRecord *c)
+/* Tests if the player of the target slot pressed A and nothing else on this frame. The name comes from an old
+   reading of the field as a kind of pad. */
+int cam_is_target_pad_kind4(CamRecord *cam)
 {
     switch (g_cam_focus_player) {
     case 1:
     case 2:
-        if (c->target == g_cam_focus_player - 1) {
-            if (g_pad_buttons[g_cam_focus_player - 1].kind == 4)
+        if (cam->target == g_cam_focus_player - 1) {
+            if (g_pad_buttons[g_cam_focus_player - 1].press == BTN_A)
                 return 1;
         }
         break;
     case 3:
-        if (g_pad_buttons[c->target].kind == 4)
+        if (g_pad_buttons[cam->target].press == BTN_A)
             return 1;
         break;
     case 0:
@@ -717,51 +730,51 @@ int cam_is_target_pad_kind4(CamRecord *c)
 }
 
 /* mode 6: a script, then the player turns and zooms the camera with the pad */
-void cam_mode_06(CamRecord *c)
+void cam_mode_06(CamRecord *cam)
 {
-    float ang;
+    float angle;
 
-    switch (c->arg) {
+    switch (cam->arg) {
     case 0:
-        cam_step_keyframe_script(c, g_cam_scripts_mode06[c->step]);
-        if (!cam_is_target_pad_kind4(c))
+        cam_step_keyframe_script(cam, g_cam_scripts_mode06[cam->step]);
+        if (!cam_is_target_pad_kind4(cam))
             break;
-        c->arg++;
-        c->key = *g_cam_key_mode06[0];
-        c->key.u.orbit.elev = (float)c->elev[CAM_CUR] * 360.0f / 65536.0f;
-        ang = c->yaw[CAM_CUR] - g_players[c->target].yaw;
-        if (ang > 32768.0f)
-            ang = ang + -65536.0f;
-        c->key.u.orbit.yaw = ang * 360.0f / 65536.0f;
-        c->key.u.orbit.dist = c->dist[CAM_CUR];
+        cam->arg++;
+        cam->key = *g_cam_key_mode06[0];
+        cam->key.u.orbit.elev = (float)cam->elev[CAM_CUR] * DEGREES_TURN / ANGLE_TURN;
+        angle = cam->yaw[CAM_CUR] - g_players[cam->target].yaw;
+        if (angle > 32768.0f)
+            angle = angle + -65536.0f;
+        cam->key.u.orbit.yaw = angle * DEGREES_TURN / ANGLE_TURN;
+        cam->key.u.orbit.dist = cam->dist[CAM_CUR];
         break;
     case 1:
-        if (g_pad_buttons[c->target].bits & 0x40) {
-            if (c->key.u.orbit.yaw < 30)
-                c->key.u.orbit.yaw = c->key.u.orbit.yaw + c->key.u.orbit.pitch_div;
-        } else if (g_pad_buttons[c->target].bits & 0x80) {
-            if (c->key.u.orbit.yaw > -30)
-                c->key.u.orbit.yaw = c->key.u.orbit.yaw - c->key.u.orbit.pitch_div;
+        if (g_pad_buttons[cam->target].cur & BTN_LEFT) {
+            if (cam->key.u.orbit.yaw < 30)
+                cam->key.u.orbit.yaw = cam->key.u.orbit.yaw + cam->key.u.orbit.pitch_div;
+        } else if (g_pad_buttons[cam->target].cur & BTN_RIGHT) {
+            if (cam->key.u.orbit.yaw > -30)
+                cam->key.u.orbit.yaw = cam->key.u.orbit.yaw - cam->key.u.orbit.pitch_div;
         }
-        if (g_pad_buttons[c->target].bits & 0x10) {
-            if (c->key.u.orbit.elev < g_cam_key_mode06[0]->u.orbit.elev + 60)
-                c->key.u.orbit.elev = c->key.u.orbit.elev + c->key.u.orbit.elev_div;
-        } else if (g_pad_buttons[c->target].bits & 0x20) {
-            if (c->key.u.orbit.elev > g_cam_key_mode06[0]->u.orbit.elev - 30)
-                c->key.u.orbit.elev = c->key.u.orbit.elev - c->key.u.orbit.elev_div;
+        if (g_pad_buttons[cam->target].cur & BTN_UP) {
+            if (cam->key.u.orbit.elev < g_cam_key_mode06[0]->u.orbit.elev + 60)
+                cam->key.u.orbit.elev = cam->key.u.orbit.elev + cam->key.u.orbit.elev_div;
+        } else if (g_pad_buttons[cam->target].cur & BTN_DOWN) {
+            if (cam->key.u.orbit.elev > g_cam_key_mode06[0]->u.orbit.elev - 30)
+                cam->key.u.orbit.elev = cam->key.u.orbit.elev - cam->key.u.orbit.elev_div;
         }
-        if (g_pad_buttons[c->target].bits & 0x604) {
-            if (c->key.u.orbit.dist > g_cam_key_mode06[0]->u.orbit.look_div) {
-                short *dist = &c->key.u.orbit.dist;
+        if (g_pad_buttons[cam->target].cur & (BTN_A | BTN_XY)) {
+            if (cam->key.u.orbit.dist > g_cam_key_mode06[0]->u.orbit.look_div) {
+                short *dist = &cam->key.u.orbit.dist;
                 *dist -= dist[1];
             }
         } else {
-            if (c->key.u.orbit.dist < g_cam_key_mode06[0]->u.orbit.dist) {
-                short *dist = &c->key.u.orbit.dist;
+            if (cam->key.u.orbit.dist < g_cam_key_mode06[0]->u.orbit.dist) {
+                short *dist = &cam->key.u.orbit.dist;
                 *dist += dist[1];
             }
         }
-        cam_compute_follow(c, &c->key);
+        cam_compute_follow(cam, &cam->key);
         break;
     }
 }
@@ -772,14 +785,15 @@ void cam_request_mode_07(char arg, int target)
         g_cam_records[0].step = arg;
 }
 
-void cam_mode_07(CamRecord *c)
+void cam_mode_07(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode07[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode07[cam->step]);
 }
 
-void cam_mode_13(CamRecord *c)
+/* Runs its only script, like modes 14, 20, 21, 22 and 26. */
+void cam_mode_13(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_script_mode13);
+    cam_step_keyframe_script(cam, g_cam_script_mode13);
 }
 
 void cam_request_mode_18(char arg, int target)
@@ -788,63 +802,68 @@ void cam_request_mode_18(char arg, int target)
         g_cam_records[0].step = arg;
 }
 
-void cam_mode_18(CamRecord *c)
+void cam_mode_18(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode18[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode18[cam->step]);
 }
 
-void cam_update_orbit_spin(CamRecord *c)
+/* Turns the camera around the scene and slowly moves it closer */
+void cam_update_orbit_spin(CamRecord *cam)
 {
-    signed char *p;
+    signed char *steps;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        p = (signed char *)c + 1;
-        p[4] = p[5] = 0;
-        c->key = g_cam_key_spin[0];
+        cam->step++;
+        steps = (signed char *)cam + 1;
+        steps[4] = steps[5] = 0;
+        cam->key = g_cam_key_spin[0];
     case 1:
-        if ((c->key.u.orbit.yaw = c->key.u.orbit.yaw + 1) > 360)
-            c->key.u.orbit.yaw = 0;
-        if (c->key.u.orbit.dist > 256)
-            c->key.u.orbit.dist--;
-        if (c->key.u.orbit.elev > -5)
-            c->key.u.orbit.elev--;
+        if ((cam->key.u.orbit.yaw = cam->key.u.orbit.yaw + 1) > 360)
+            cam->key.u.orbit.yaw = 0;
+        if (cam->key.u.orbit.dist > 256)
+            cam->key.u.orbit.dist--;
+        if (cam->key.u.orbit.elev > -5)
+            cam->key.u.orbit.elev--;
         break;
     }
-    cam_compute_follow(c, &c->key);
+    cam_compute_follow(cam, &cam->key);
 }
 
-void cam_force_mode_14(char target, char a, char b)
+/* Mode 14 with its two arguments. */
+void cam_force_mode_14(char target, char arg, char step)
 {
-    g_cam_records[0].arg = a;
-    g_cam_records[0].step = b;
+    g_cam_records[0].arg = arg;
+    g_cam_records[0].step = step;
     cam_force_mode(14, target, 64);
 }
 
-void cam_mode_14(CamRecord *c)
+void cam_mode_14(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_script_mode14);
+    cam_step_keyframe_script(cam, g_cam_script_mode14);
 }
 
-void cam_request_mode_19(Fighter *f, char variant)
+/* Starts the throw camera of a fighter with one of four shots by chance, from a table by character and throw. */
+void cam_request_mode_19(Fighter *fighter, char variant)
 {
-    register CamRecord *c = g_cam_records;
+    register CamRecord *cam = g_cam_records;
 
-    if (c->priority > 96)
+    if (cam->priority > 96)
         return;
-    c->priority = 96;
-    c->mode = 19;
-    c->step = 0;
-    c->key_step = 0;
-    c->key_sub = 0;
-    c->target = f->slot;
-    c->target_a = &g_players[f->slot].pos;
-    c->target_b = &g_players[f->slot == 0].pos;
-    c->arg = g_cam_special_args[f->chara][variant][(unsigned int)(math_rand_float() * 255.0f) % 4];
+    cam->priority = 96;
+    cam->mode = 19;
+    cam->step = 0;
+    cam->key_step = 0;
+    cam->key_sub = 0;
+    cam->target = fighter->slot;
+    cam->target_a = &g_players[fighter->slot].pos;
+    cam->target_b = &g_players[fighter->slot == 0].pos;
+    cam->arg = g_cam_special_args[fighter->chara][variant]
+                                 [(unsigned int)(math_rand_float() * RAND_SPAN) % 4];
 }
 
-void cam_request_mode_20(Fighter *f)
+/* Starts the camera of the throw shared by all fighters. */
+void cam_request_mode_20(Fighter *fighter)
 {
 
     if (g_cam_records[0].priority <= 0x60) {
@@ -853,19 +872,21 @@ void cam_request_mode_20(Fighter *f)
         g_cam_records[0].step = 0;
         g_cam_records[0].key_step = 0;
         g_cam_records[0].key_sub = 0;
-        g_cam_records[0].target = f->slot;
-        g_cam_records[0].target_a = &g_players[f->slot].pos;
-        g_cam_records[0].target_b = &g_players[f->slot == 0].pos;
+        g_cam_records[0].target = fighter->slot;
+        g_cam_records[0].target_a = &g_players[fighter->slot].pos;
+        g_cam_records[0].target_b = &g_players[fighter->slot == 0].pos;
     }
 }
 
-void cam_mode_20(CamRecord *c)
+/* Runs its script until neither fighter is throwing. */
+void cam_mode_20(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_script_mode20);
-    if (g_players[0].ctrl != 2 && g_players[1].ctrl != 2)
+    cam_step_keyframe_script(cam, g_cam_script_mode20);
+    if (g_players[0].ctrl != PL_CTRL_THROWING && g_players[1].ctrl != PL_CTRL_THROWING)
         cam_force_mode(0, 0, 0x40);
 }
 
+/* Requests one of the scripts for an attack. */
 int cam_request_mode_03(char arg, int target)
 {
     if (cam_request_mode(3, target, 0x60)) {
@@ -875,24 +896,27 @@ int cam_request_mode_03(char arg, int target)
     return 0;
 }
 
-void cam_mode_03(CamRecord *c)
+/* Runs its script. If the attacker is hit himself, the fight camera returns. */
+void cam_mode_03(CamRecord *cam)
 {
-    if (g_players[c->target].ctrl == 1) {
+    if (g_players[cam->target].ctrl == PL_CTRL_HIT) {
         cam_force_mode(0, 0, 0x40);
         return;
     }
-    cam_step_keyframe_script(c, g_cam_scripts_mode03[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode03[cam->step]);
 }
 
-int cam_request_mode_04_step(char arg, Vec3 *a, Vec3 *b)
+/* Requests camera mode 4 with a start step */
+int cam_request_mode_04_step(char arg, Vec3 *target_a, Vec3 *target_b)
 {
-    if (cam_request_mode_with_args(96, 4, a, b)) {
+    if (cam_request_mode_with_args(96, 4, target_a, target_b)) {
         g_cam_records[0].step = arg;
         return 1;
     }
     return 0;
 }
 
+/* Requests one of the scripts for a hit (hit_cam_id of the attack record). */
 int cam_request_mode_04(char arg, int target)
 {
     if (cam_request_mode(4, target, 0x60)) {
@@ -902,252 +926,268 @@ int cam_request_mode_04(char arg, int target)
     return 0;
 }
 
-void cam_mode_04(CamRecord *c)
+void cam_mode_04(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode04[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode04[cam->step]);
 }
 
-void cam_request_mode_17(Fighter *f)
+/* Close shot during a hit stop: the key lasts as long as the stop. */
+void cam_request_mode_17(Fighter *fighter)
 {
     g_cam_records[0].key = g_cam_key_mode17[0];
-    g_cam_records[0].key.frames = f->hitstop;
-    cam_request_mode(17, f->slot, 80);
+    g_cam_records[0].key.frames = fighter->hitstop;
+    cam_request_mode(17, fighter->slot, 80);
 }
 
-void cam_mode_17(CamRecord *c)
+/* Holds the close key, then runs the script that leads back. */
+void cam_mode_17(CamRecord *cam)
 {
-    signed char *p;
+    signed char *steps;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        if (--c->key.frames == 0) {
-            c->step++;
-            p = (signed char *)c + 1;
-            p[4] = p[5] = 0;
+        if (--cam->key.frames == 0) {
+            cam->step++;
+            steps = (signed char *)cam + 1;
+            steps[4] = steps[5] = 0;
         }
-        cam_compute_follow(c, &c->key);
+        cam_compute_follow(cam, &cam->key);
         return;
     case 1:
-        cam_step_keyframe_script(c, g_cam_script_mode17);
+        cam_step_keyframe_script(cam, g_cam_script_mode17);
         return;
     }
 }
 
+/* Starts the debug camera at the stage centre, with a priority that nothing can beat. */
 void cam_enter_debug_free(void)
 {
-    CamRecord *c = g_cam_records;
-    signed char *p;
+    CamRecord *cam = g_cam_records;
+    signed char *steps;
 
-    c->mode = 27;
-    p = (signed char *)c + 1;
-    p[2] = p[3] = p[4] = p[5] = 0;
-    c->priority = 0xFF;
+    cam->mode = 27;
+    steps = (signed char *)cam + 1;
+    steps[2] = steps[3] = steps[4] = steps[5] = 0;
+    cam->priority = 0xFF;
     g_cam_debug_point_a.x = 0.0f;
     g_cam_debug_point_a.y = 0.0f;
     g_cam_debug_point_a.z = 0.0f;
-    c->target = 0;
-    c->target_a = &g_cam_debug_point_a;
-    c->target_b = &g_cam_debug_point_b;
+    cam->target = 0;
+    cam->target_a = &g_cam_debug_point_a;
+    cam->target_b = &g_cam_debug_point_b;
 }
 
+/* Enters or leaves the debug camera when its switch changes. */
 void cam_update_debug_free(void)
 {
-    CamRecord *c = g_cam_records;
+    CamRecord *cam = g_cam_records;
 
     if (g_cam_debug_free_on[0]) {
-        if (c->mode != 27)
+        if (cam->mode != 27)
             cam_enter_debug_free();
-    } else if (c->mode == 27) {
+    } else if (cam->mode == 27) {
         cam_force_mode(0, 0, 64);
     }
 }
 
-void cam_mode_27_debug_free(CamRecord *c)
+/* Debug camera on the pad of port 4. With X held the pad moves the look-at point: left and right across the view,
+   up and down in height, A and B along the view. Without X it moves the eye around that point: the directions
+   change yaw and elevation by 4 degrees, A and B the distance by 20. */
+void cam_mode_27_debug_free(CamRecord *cam)
 {
-    Vec3 d;
-    short *q;
+    Vec3 diff;
+    short *angle;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        c->key = g_cam_key_debug_free[0];
+        cam->step++;
+        cam->key = g_cam_key_debug_free[0];
     case 1:
-        if (g_pad_state[3].hold & 0x400) {
-            d.x = c->look[CAM_CUR].x - c->eye[CAM_CUR].x;
-            d.y = c->look[CAM_CUR].y - c->eye[CAM_CUR].y;
-            d.z = c->look[CAM_CUR].z - c->eye[CAM_CUR].z;
-            if (d.x == 0.0f && d.z == 0.0f) {
-                d.x = d.z = 0.0001f;
+        if (g_pad_state[3].held & BTN_X) {
+            diff.x = cam->look[CAM_CUR].x - cam->eye[CAM_CUR].x;
+            diff.y = cam->look[CAM_CUR].y - cam->eye[CAM_CUR].y;
+            diff.z = cam->look[CAM_CUR].z - cam->eye[CAM_CUR].z;
+            if (diff.x == 0.0f && diff.z == 0.0f) {
+                diff.x = diff.z = 0.0001f;
             }
-            math_vec3_normalize_fast(&d);
-            if (g_pad_state[3].hold & 0x40) {
-                g_cam_debug_point_a.x += d.z * 10.0f;
-                g_cam_debug_point_a.z += -(d.x * 10.0f);
-            } else if (g_pad_state[3].hold & 0x80) {
-                g_cam_debug_point_a.x -= d.z * 10.0f;
-                g_cam_debug_point_a.z -= -(d.x * 10.0f);
+            math_vec3_normalize_fast(&diff);
+            if (g_pad_state[3].held & BTN_LEFT) {
+                g_cam_debug_point_a.x += diff.z * 10.0f;
+                g_cam_debug_point_a.z += -(diff.x * 10.0f);
+            } else if (g_pad_state[3].held & BTN_RIGHT) {
+                g_cam_debug_point_a.x -= diff.z * 10.0f;
+                g_cam_debug_point_a.z -= -(diff.x * 10.0f);
             }
-            if (g_pad_state[3].hold & 0x10) {
+            if (g_pad_state[3].held & BTN_UP) {
                 g_cam_debug_point_a.y += 10.0f;
-            } else if (g_pad_state[3].hold & 0x20) {
+            } else if (g_pad_state[3].held & BTN_DOWN) {
                 g_cam_debug_point_a.y -= 10.0f;
             }
-            if (g_pad_state[3].hold & 4) {
-                g_cam_debug_point_a.x += d.x * 10.0f;
-                g_cam_debug_point_a.y += d.y * 10.0f;
-                g_cam_debug_point_a.z += d.z * 10.0f;
-            } else if (g_pad_state[3].hold & 2) {
-                g_cam_debug_point_a.x -= d.x * 10.0f;
-                g_cam_debug_point_a.y -= d.y * 10.0f;
-                g_cam_debug_point_a.z -= d.z * 10.0f;
+            if (g_pad_state[3].held & BTN_A) {
+                g_cam_debug_point_a.x += diff.x * 10.0f;
+                g_cam_debug_point_a.y += diff.y * 10.0f;
+                g_cam_debug_point_a.z += diff.z * 10.0f;
+            } else if (g_pad_state[3].held & BTN_B) {
+                g_cam_debug_point_a.x -= diff.x * 10.0f;
+                g_cam_debug_point_a.y -= diff.y * 10.0f;
+                g_cam_debug_point_a.z -= diff.z * 10.0f;
             }
         } else {
-            if (g_pad_state[3].hold & 0x40) {
-                c->key.u.orbit.yaw += 4;
-            } else if (g_pad_state[3].hold & 0x80) {
-                c->key.u.orbit.yaw -= 4;
+            if (g_pad_state[3].held & BTN_LEFT) {
+                cam->key.u.orbit.yaw += 4;
+            } else if (g_pad_state[3].held & BTN_RIGHT) {
+                cam->key.u.orbit.yaw -= 4;
             }
-            if (c->key.u.orbit.yaw < 0) {
-                q = &c->key.u.arg[2];
-                *q += 360;
+            if (cam->key.u.orbit.yaw < 0) {
+                angle = &cam->key.u.arg[2];
+                *angle += 360;
             }
-            if (c->key.u.orbit.yaw > 360) {
-                q = &c->key.u.arg[2];
-                *q += -360;
+            if (cam->key.u.orbit.yaw > 360) {
+                angle = &cam->key.u.arg[2];
+                *angle += -360;
             }
-            if (g_pad_state[3].hold & 0x10) {
-                c->key.u.orbit.elev += 4;
-            } else if (g_pad_state[3].hold & 0x20) {
-                c->key.u.orbit.elev -= 4;
+            if (g_pad_state[3].held & BTN_UP) {
+                cam->key.u.orbit.elev += 4;
+            } else if (g_pad_state[3].held & BTN_DOWN) {
+                cam->key.u.orbit.elev -= 4;
             }
-            if (c->key.u.orbit.elev < 0) {
-                q = &c->key.u.arg[1];
-                *q += 360;
+            if (cam->key.u.orbit.elev < 0) {
+                angle = &cam->key.u.arg[1];
+                *angle += 360;
             }
-            if (c->key.u.orbit.elev > 360) {
-                q = &c->key.u.arg[1];
-                *q = -360 + *q;
+            if (cam->key.u.orbit.elev > 360) {
+                angle = &cam->key.u.arg[1];
+                *angle = -360 + *angle;
             }
-            if (g_pad_state[3].hold & 4) {
-                c->key.u.orbit.dist -= 20;
-                if (c->key.u.orbit.dist < 1) {
-                    c->key.u.orbit.dist = 1;
+            if (g_pad_state[3].held & BTN_A) {
+                cam->key.u.orbit.dist -= 20;
+                if (cam->key.u.orbit.dist < 1) {
+                    cam->key.u.orbit.dist = 1;
                 }
-            } else if (g_pad_state[3].hold & 2) {
-                c->key.u.orbit.dist += 20;
+            } else if (g_pad_state[3].held & BTN_B) {
+                cam->key.u.orbit.dist += 20;
             }
         }
-        cam_compute_follow(c, &c->key);
+        cam_compute_follow(cam, &cam->key);
         break;
     case 2:
         break;
     }
 }
 
-void cam_mode_15(CamRecord *c)
+/* Circles the scene one degree per frame while it sinks and comes closer. */
+void cam_mode_15(CamRecord *cam)
 {
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        c->key = g_cam_key_mode15;
+        cam->step++;
+        cam->key = g_cam_key_mode15;
     case 1:
-        if (++c->key.u.orbit.yaw > 360)
-            c->key.u.orbit.yaw = 0;
-        if (c->key.u.orbit.dist > 256)
-            c->key.u.orbit.dist--;
-        if (c->key.u.orbit.elev > -5)
-            c->key.u.orbit.elev--;
+        if (++cam->key.u.orbit.yaw > 360)
+            cam->key.u.orbit.yaw = 0;
+        if (cam->key.u.orbit.dist > 256)
+            cam->key.u.orbit.dist--;
+        if (cam->key.u.orbit.elev > -5)
+            cam->key.u.orbit.elev--;
         break;
     }
-    cam_compute_follow(c, &c->key);
+    cam_compute_follow(cam, &cam->key);
 }
 
-void cam_mode_08_09(CamRecord *c)
+/* Runs one script for both modes. */
+void cam_mode_08_09(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_script_mode08);
+    cam_step_keyframe_script(cam, g_cam_script_mode08);
 }
 
+/* Starts script `arg` of mode 10. */
 void cam_force_mode_10(char arg, int target)
 {
     cam_force_mode(10, target, 0x80);
     g_cam_records[0].step = arg;
 }
 
-void cam_mode_10(CamRecord *c)
+/* Restarts itself whenever the wanted script changes. */
+void cam_mode_10(CamRecord *cam)
 {
-    if (g_cam_mode10_arg[0] != c->step)
-        cam_force_mode_10(g_cam_mode10_arg[0], c->target);
-    cam_step_keyframe_script(c, g_cam_scripts_mode10[c->step]);
+    if (g_cam_mode10_arg[0] != cam->step)
+        cam_force_mode_10(g_cam_mode10_arg[0], cam->target);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode10[cam->step]);
 }
 
-void cam_mode_21(CamRecord *c)
+/* Power change: runs its script until the state is over. */
+void cam_mode_21(CamRecord *cam)
 {
-    if (g_players[c->target].state_id != 23) {
+    if (g_players[cam->target].state_id != PL_STATE_POWER_CHANGE) {
         cam_reset_to_default();
         return;
     }
-    cam_step_keyframe_script(c, g_cam_script_mode21);
+    cam_step_keyframe_script(cam, g_cam_script_mode21);
 }
 
-void cam_mode_22(CamRecord *c)
+/* Follows a hit fighter until it lies down or can move again. */
+void cam_mode_22(CamRecord *cam)
 {
-    Fighter *f;
+    Fighter *fighter;
 
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
-        c->counter = 0;
+        cam->step++;
+        cam->counter = 0;
     case 1:
-        f = &g_players[c->target];
-        if (f->state_id == 15 || f->ctrl == 0) {
+        fighter = &g_players[cam->target];
+        if (fighter->state_id == PL_STATE_DOWN || fighter->ctrl == PL_CTRL_SELF) {
             cam_force_mode(0, 0, 64);
         } else {
-            cam_step_keyframe_script(c, g_cam_script_mode22);
+            cam_step_keyframe_script(cam, g_cam_script_mode22);
         }
         break;
     }
 }
 
+/* Starts script `arg` of mode 23. */
 void cam_force_mode_23(char arg)
 {
     cam_force_mode(23, 0, 0x40);
     g_cam_records[0].step = arg;
 }
 
-void cam_mode_23(CamRecord *c)
+void cam_mode_23(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode23[c->step]);
+    cam_step_keyframe_script(cam, g_cam_scripts_mode23[cam->step]);
 }
 
-void cam_mode_24_stage_select(CamRecord *c)
+/* Stage select: writes the place of the chosen stage into the key, then flies there. */
+void cam_mode_24_stage_select(CamRecord *cam)
 {
     CamStageViews views;
-    short(*v)[2] = (short(*)[2]) & views;
+    short(*view_table)[2] = (short(*)[2]) & views;
 
     views = g_cam_stage_view;
-    switch (c->step) {
+    switch (cam->step) {
     case 0:
-        c->step++;
+        cam->step++;
         g_cam_script_mode24.u.point.look[0] = g_cam_script_mode24.u.point.eye[0] =
-            v[g_game_state.stage][0];
+            view_table[g_game_state.stage][0];
         g_cam_script_mode24.u.point.look[2] = g_cam_script_mode24.u.point.eye[2] =
-            v[g_game_state.stage][1];
+            view_table[g_game_state.stage][1];
     case 1:
-        cam_step_keyframe_script(c, &g_cam_script_mode24);
+        cam_step_keyframe_script(cam, &g_cam_script_mode24);
         break;
     }
 }
 
-void cam_mode_25(CamRecord *c)
+/* Runs its script until both fighters are being hit. */
+void cam_mode_25(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_scripts_mode25[c->step]);
-    if (g_players[0].ctrl == 1 && g_players[1].ctrl == 1)
+    cam_step_keyframe_script(cam, g_cam_scripts_mode25[cam->step]);
+    if (g_players[0].ctrl == PL_CTRL_HIT && g_players[1].ctrl == PL_CTRL_HIT)
         cam_force_mode(0, 0, 0x40);
 }
 
-void cam_mode_26(CamRecord *c)
+void cam_mode_26(CamRecord *cam)
 {
-    cam_step_keyframe_script(c, g_cam_script_mode26);
+    cam_step_keyframe_script(cam, g_cam_script_mode26);
 }
 
 extern struct {
@@ -1162,254 +1202,263 @@ extern float math_vec2_cos_between(float ax, float az, float bx, float bz);
 extern void cam_publish_heading(CamRecord *c);
 
 
-void cam_mode_00_variant0(CamRecord *c)
+/* The normal fight camera. It keeps both fighters in the picture from a side that the stage allows. Step 0 takes
+   the yaw toward the middle between the fighters and clamps it to the free ranges of g_cam_yaw_limits. Step 1 runs
+   every frame: the distance goal is the larger of what the width and the height of the pair need, and grows when
+   they stand in line with the view; yaw, distance, elevation, look-at point and eye each move a fraction of the
+   way to their goals. The eye stays below 500, except on stages 1 and 8 when both are up there. After 20 frames
+   with the eye outside of the arena step 0 runs again. */
+void cam_mode_00_variant0(CamRecord *cam)
 {
-    Vec3 v;
-    Vec3 w;
-    Vec3 a;
-    Vec3 b;
-    signed char cnt[1];
+    Vec3 diff;
+    Vec3 view;
+    Vec3 to_a;
+    Vec3 to_b;
+    signed char pass[1];
     int *lim;
     float ground;
-    float sx;
-    float d;
-    float f1;
-    float f2;
+    float aspect;
+    float dist;
+    float cos_a;
+    float cos_b;
     float k;
-    int g;
+    int turn;
 
     lim = g_cam_yaw_limits[g_stage_id.v];
-    switch (CAM_ST(c)[3]) {
+    switch (CAM_ST(cam)[3]) {
     case 0:
-        CAM_ST(c)[3]++;
-        CAM_ST(c)[4] = CAM_ST(c)[5] = 0;
-        v.x = g_players[1].pos.x - g_players[0].pos.x;
-        v.z = g_players[1].pos.z - g_players[0].pos.z;
-        v.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
-        v.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
-        v.y = 0.0f;
-        v.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
-        if (v.z == 0.0f)
-            v.z = 9.99999997e-07f;
-        c->yaw[0] = math_atan2_angle16(v.x, v.z);
-        c->yaw[0] &= 0xFFFF;
-        for (cnt[0] = 0; cnt[0] < 5; cnt[0]++) {
-            if (c->yaw[0] >= *lim) {
+        CAM_ST(cam)[3]++;
+        CAM_ST(cam)[4] = CAM_ST(cam)[5] = 0;
+        diff.x = g_players[1].pos.x - g_players[0].pos.x;
+        diff.z = g_players[1].pos.z - g_players[0].pos.z;
+        diff.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
+        diff.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
+        diff.y = 0.0f;
+        diff.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
+        if (diff.z == 0.0f)
+            diff.z = 9.99999997e-07f;
+        cam->yaw[0] = math_atan2_angle16(diff.x, diff.z);
+        cam->yaw[0] &= ANGLE_MASK;
+        for (pass[0] = 0; pass[0] < 5; pass[0]++) {
+            if (cam->yaw[0] >= *lim) {
                 lim++;
-                c->yaw[0] = *lim;
+                cam->yaw[0] = *lim;
                 break;
             } else
                 lim += 2;
         }
-        c->yaw[2] = 0;
+        cam->yaw[2] = 0;
         g_cam_stray_frames = 0;
     case 1:
-        c->yaw[1] &= 0xFFFF;
-        g = c->yaw[0] - c->yaw[1];
-        g &= 0xFFFF;
-        if (g > 0x8000)
-            g -= 0x10000;
-        else if (g < -0x8000)
-            g += 0x10000;
-        c->yaw[1] += g / 10;
-        c->yaw[1] &= 0xFFFF;
-        v.x = g_players[1].pos.x - g_players[0].pos.x;
-        v.z = g_players[1].pos.z - g_players[0].pos.z;
-        v.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
-        c->dist[0] = math_signed_sqrt(v.x * v.x + v.z * v.z);
-        c->dist[0] += (float)(g_cam_chara_radius[g_players[0].chara] +
-                              g_cam_chara_radius[g_players[1].chara]);
-        c->dist[0] += 300.0f;
-        sx = 1.0f;
-        c->dist[0] = c->dist[0] / 2.0f * c->screen_w / (c->view_w / 2.0f * sx);
-        d = v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.799999952f);
-        if (d > c->dist[0])
-            c->dist[0] = d;
-        if (600.0f > c->dist[0])
-            c->dist[0] = 600.0f;
-        c->elev[0] = 2730;
-        w.x = g_players[1].pos.x - g_players[0].pos.x;
-        w.y = g_players[1].ground_height - g_players[0].ground_height;
-        w.z = g_players[1].pos.z - g_players[0].pos.z;
-        ground = math_signed_sqrt(w.x * w.x + w.z * w.z);
-        w.x = c->eye[1].x - c->look[1].x;
-        w.y = 0.0f;
-        w.z = c->eye[1].z - c->look[1].z;
-        a.x = g_players[0].pos.x - c->look[1].x;
-        a.y = 0.0f;
-        a.z = g_players[0].pos.z - c->look[1].z;
-        b.x = g_players[1].pos.x - c->look[1].x;
-        b.y = 0.0f;
-        b.z = g_players[1].pos.z - c->look[1].z;
-        f1 = math_vec2_cos_between(w.x, w.z, a.x, a.z);
-        f2 = math_vec2_cos_between(w.x, w.z, b.x, b.z);
-        if (0.0f > f1)
-            f1 *= -1.0f;
-        if (0.0f > f2)
-            f2 *= -1.0f;
-        if (f1 > f2)
-            f1 = f2;
-        if (f1 >= 0.785398066f) {
-            c->dist[0] += c->dist[0] * f1 * 0.149999991f;
+        cam->yaw[1] &= ANGLE_MASK;
+        turn = cam->yaw[0] - cam->yaw[1];
+        turn &= ANGLE_MASK;
+        if (turn > ANGLE_180)
+            turn -= ANGLE_360;
+        else if (turn < -ANGLE_180)
+            turn += ANGLE_360;
+        cam->yaw[1] += turn / 10;
+        cam->yaw[1] &= ANGLE_MASK;
+        diff.x = g_players[1].pos.x - g_players[0].pos.x;
+        diff.z = g_players[1].pos.z - g_players[0].pos.z;
+        diff.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
+        cam->dist[0] = math_signed_sqrt(diff.x * diff.x + diff.z * diff.z);
+        cam->dist[0] += (float)(g_cam_chara_radius[g_players[0].chara] +
+                                g_cam_chara_radius[g_players[1].chara]);
+        cam->dist[0] += 300.0f;
+        aspect = 1.0f;
+        cam->dist[0] = cam->dist[0] / 2.0f * cam->screen_w / (cam->view_w / 2.0f * aspect);
+        dist = diff.y / 2.0f * cam->screen_w / (cam->view_h / 2.0f * 0.799999952f);
+        if (dist > cam->dist[0])
+            cam->dist[0] = dist;
+        if (600.0f > cam->dist[0])
+            cam->dist[0] = 600.0f;
+        cam->elev[0] = ANGLE_15;
+        view.x = g_players[1].pos.x - g_players[0].pos.x;
+        view.y = g_players[1].ground_height - g_players[0].ground_height;
+        view.z = g_players[1].pos.z - g_players[0].pos.z;
+        ground = math_signed_sqrt(view.x * view.x + view.z * view.z);
+        view.x = cam->eye[1].x - cam->look[1].x;
+        view.y = 0.0f;
+        view.z = cam->eye[1].z - cam->look[1].z;
+        to_a.x = g_players[0].pos.x - cam->look[1].x;
+        to_a.y = 0.0f;
+        to_a.z = g_players[0].pos.z - cam->look[1].z;
+        to_b.x = g_players[1].pos.x - cam->look[1].x;
+        to_b.y = 0.0f;
+        to_b.z = g_players[1].pos.z - cam->look[1].z;
+        cos_a = math_vec2_cos_between(view.x, view.z, to_a.x, to_a.z);
+        cos_b = math_vec2_cos_between(view.x, view.z, to_b.x, to_b.z);
+        if (0.0f > cos_a)
+            cos_a *= -1.0f;
+        if (0.0f > cos_b)
+            cos_b *= -1.0f;
+        if (cos_a > cos_b)
+            cos_a = cos_b;
+        if (cos_a >= 0.785398066f) {
+            cam->dist[0] += cam->dist[0] * cos_a * 0.149999991f;
             if (ground <= 400.0f)
-                c->elev[0] = 4551;
+                cam->elev[0] = ANGLE_25;
         }
-        if (c->dist[0] < c->dist[1]) {
-            if (ABSD(c->dist[0], c->dist[1]) > 16.0f) {
-                float *o, *s;
-                o = &c->dist[1];
-                s = &c->dist[0];
-                *o += (*s - *o) / 10.0f;
+        if (cam->dist[0] < cam->dist[1]) {
+            if (ABSD(cam->dist[0], cam->dist[1]) > 16.0f) {
+                float *now, *goal;
+                now = &cam->dist[1];
+                goal = &cam->dist[0];
+                *now += (*goal - *now) / 10.0f;
             }
         } else {
-            if (ABSD(c->dist[0], c->dist[1]) > 16.0f) {
-                float *o;
-                o = &c->dist[1];
-                *o += (c->dist[0] - *o) / 10.0f;
+            if (ABSD(cam->dist[0], cam->dist[1]) > 16.0f) {
+                float *now;
+                now = &cam->dist[1];
+                *now += (cam->dist[0] - *now) / 10.0f;
             }
         }
-        c->pitch[0] = (int)((1.0f - f1) * 4369.0f +
-                            f1 * ((-c->dist[0] + 1696.79980f) / 1696.79980f) * 2730.0f);
-        c->pitch[1] += (c->pitch[0] - c->pitch[1]) / 4;
+        cam->pitch[0] = (int)((1.0f - cos_a) * 4369.0f +
+                              cos_a * ((-cam->dist[0] + 1696.79980f) / 1696.79980f) * 2730.0f);
+        cam->pitch[1] += (cam->pitch[0] - cam->pitch[1]) / 4;
         {
-            int *o;
-            int v;
-            o = &c->elev[1];
-            v = *o;
-            *o += (short)(c->elev[0] >= v ? c->elev[0] - v : c->elev[0] - v) / 16;
+            int *now;
+            int old;
+            now = &cam->elev[1];
+            old = *now;
+            *now += (short)(cam->elev[0] >= old ? cam->elev[0] - old : cam->elev[0] - old) / 16;
         }
-        k = c->dist[1] * math_cos_angle16(c->elev[1]);
-        c->look[0].x = (g_players[0].pos.x + g_players[1].pos.x) * 0.5f;
-        c->look[0].z = (g_players[0].pos.z + g_players[1].pos.z) * 0.5f;
-        if (ABSD(c->look[0].x, c->look[1].x) > 0.0698131621f) {
-            float *o, *s;
-            o = &c->look[1].x;
-            s = &c->look[0].x;
-            *o += (*s - *o) / 8.0f;
+        k = cam->dist[1] * math_cos_angle16(cam->elev[1]);
+        cam->look[0].x = (g_players[0].pos.x + g_players[1].pos.x) * 0.5f;
+        cam->look[0].z = (g_players[0].pos.z + g_players[1].pos.z) * 0.5f;
+        if (ABSD(cam->look[0].x, cam->look[1].x) > 0.0698131621f) {
+            float *now, *goal;
+            now = &cam->look[1].x;
+            goal = &cam->look[0].x;
+            *now += (*goal - *now) / 8.0f;
         }
-        if (ABSD(c->look[0].z, c->look[1].z) > 0.0698131621f)
-            c->look[1].z += (c->look[0].z - c->look[1].z) / 8.0f;
-        c->look[0].y = (g_players[0].pos.y + g_players[1].pos.y + 200.0f) * 0.5f;
-        if (ABSD(c->look[0].y, c->look[1].y) > 10.0f)
-            c->look[1].y += (short)(c->look[0].y - c->look[1].y) / 8;
-        c->eye[0].y = c->look[1].y + math_tan_angle16(c->elev[1]) * c->dist[1];
+        if (ABSD(cam->look[0].z, cam->look[1].z) > 0.0698131621f)
+            cam->look[1].z += (cam->look[0].z - cam->look[1].z) / 8.0f;
+        cam->look[0].y = (g_players[0].pos.y + g_players[1].pos.y + 200.0f) * 0.5f;
+        if (ABSD(cam->look[0].y, cam->look[1].y) > 10.0f)
+            cam->look[1].y += (short)(cam->look[0].y - cam->look[1].y) / 8;
+        cam->eye[0].y = cam->look[1].y + math_tan_angle16(cam->elev[1]) * cam->dist[1];
         if (g_stage_id.v == 1 || g_stage_id.v == 8) {
             if ((500.0f > g_players[0].pos.y || 500.0f > g_players[1].pos.y) &&
-                c->eye[0].y > 500.0f)
-                c->eye[0].y = 500.0f;
-        } else if (c->eye[0].y > 500.0f) {
-            c->eye[0].y = 500.0f;
+                cam->eye[0].y > 500.0f)
+                cam->eye[0].y = 500.0f;
+        } else if (cam->eye[0].y > 500.0f) {
+            cam->eye[0].y = 500.0f;
         }
-        c->eye[1].y += (c->eye[0].y - c->eye[1].y) / 20.0f;
-        c->eye[1].x = c->look[1].x + k * math_sin_angle16(c->yaw[1]);
-        c->eye[1].z = c->look[1].z + k * math_cos_angle16(c->yaw[1]);
-        k = c->dist[1] * math_cos_angle16(c->elev[1]);
-        w.x = c->look[1].x + k * math_sin_angle16(c->yaw[0]);
-        w.z = c->look[1].z + k * math_cos_angle16(c->yaw[0]);
-        if (w.x > 800.0f || w.x < -800.0f || w.z > 800.0f || w.z < -800.0f) {
-            w.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
-            w.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
-            d = math_signed_sqrt(w.x * w.x + w.z * w.z);
-            if (d > 100.0f) {
+        cam->eye[1].y += (cam->eye[0].y - cam->eye[1].y) / 20.0f;
+        cam->eye[1].x = cam->look[1].x + k * math_sin_angle16(cam->yaw[1]);
+        cam->eye[1].z = cam->look[1].z + k * math_cos_angle16(cam->yaw[1]);
+        k = cam->dist[1] * math_cos_angle16(cam->elev[1]);
+        view.x = cam->look[1].x + k * math_sin_angle16(cam->yaw[0]);
+        view.z = cam->look[1].z + k * math_cos_angle16(cam->yaw[0]);
+        if (view.x > 800.0f || view.x < -800.0f || view.z > 800.0f || view.z < -800.0f) {
+            view.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
+            view.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
+            dist = math_signed_sqrt(view.x * view.x + view.z * view.z);
+            if (dist > 100.0f) {
                 g_cam_stray_frames++;
                 if (g_cam_stray_frames > 20) {
-                    CAM_ST(c)[3] = CAM_ST(c)[4] = CAM_ST(c)[5] = 0;
+                    CAM_ST(cam)[3] = CAM_ST(cam)[4] = CAM_ST(cam)[5] = 0;
                 }
             }
         } else {
             g_cam_stray_frames = 0;
         }
-        c->roll[0] = 0;
-        c->roll[1] += (short)(c->roll[0] - c->roll[1]) / 10;
+        cam->roll[0] = 0;
+        cam->roll[1] += (short)(cam->roll[0] - cam->roll[1]) / 10;
         break;
     }
-    cam_publish_heading(c);
+    cam_publish_heading(cam);
 }
 
-void cam_mode_00_variant1(CamRecord *c)
+/* View over the shoulder of the player's fighter in the last fight: the eye is 900 units behind it, on the line
+   through both heads. The nearer they are, the slower the eye turns. */
+void cam_mode_00_variant1(CamRecord *cam)
 {
-    Vec3 d;
-    Vec3 a;
-    Vec3 b;
-    char t;
+    Vec3 dir;
+    Vec3 eye;
+    Vec3 look;
+    char focus;
     float dist;
     float zoom;
 
-    t = g_cam_focus_player - 1 ? 1 : 0;
-    a.x = g_players[t].pos.x;
-    a.z = g_players[t].pos.z;
-    a.y = g_players[t].pos.y + 210.0f;
-    b.x = g_players[1 - t].pos.x;
-    b.z = g_players[1 - t].pos.z;
-    b.y = g_players[1 - t].pos.y + 200.0f;
-    d.x = a.x - b.x;
-    d.z = a.z - b.z;
-    d.y = a.y - b.y;
-    if (d.x == 0.0f && d.z == 0.0f && d.y == 0.0f) {
-        d.x = d.z = d.y = 9.99999975e-05f;
+    focus = g_cam_focus_player - 1 ? 1 : 0;
+    eye.x = g_players[focus].pos.x;
+    eye.z = g_players[focus].pos.z;
+    eye.y = g_players[focus].pos.y + 210.0f;
+    look.x = g_players[1 - focus].pos.x;
+    look.z = g_players[1 - focus].pos.z;
+    look.y = g_players[1 - focus].pos.y + 200.0f;
+    dir.x = eye.x - look.x;
+    dir.z = eye.z - look.z;
+    dir.y = eye.y - look.y;
+    if (dir.x == 0.0f && dir.z == 0.0f && dir.y == 0.0f) {
+        dir.x = dir.z = dir.y = 9.99999975e-05f;
     }
-    math_vec3_normalize_fast(&d);
-    a.x += d.x * 900.0f;
-    a.z += d.z * 900.0f;
-    a.y += d.y * 900.0f;
-    if (a.y < 0.0f)
-        a.y = 0.0f;
+    math_vec3_normalize_fast(&dir);
+    eye.x += dir.x * 900.0f;
+    eye.z += dir.z * 900.0f;
+    eye.y += dir.y * 900.0f;
+    if (eye.y < 0.0f)
+        eye.y = 0.0f;
     dist = math_signed_sqrt(
         (g_players[0].pos.x - g_players[1].pos.x) * (g_players[0].pos.x - g_players[1].pos.x) +
         (g_players[0].pos.z - g_players[1].pos.z) * (g_players[0].pos.z - g_players[1].pos.z));
-    c->point_a = b;
-    c->point_b = a;
-    c->target_a = &c->point_a;
-    c->target_b = &c->point_b;
-    c->key = g_cam_key_v1;
+    cam->point_a = look;
+    cam->point_b = eye;
+    cam->target_a = &cam->point_a;
+    cam->target_b = &cam->point_b;
+    cam->key = g_cam_key_v1;
     zoom = 10000.0f / dist;
     if (zoom < 10.0f)
         zoom = 10.0f;
     if (zoom > 100.0f)
         zoom = 100.0f;
-    c->key.u.point.eye_div[0] = c->key.u.point.eye_div[2] = (short)zoom;
-    cam_compute_follow(c, &c->key);
-    cam_publish_heading(c);
+    cam->key.u.point.eye_div[0] = cam->key.u.point.eye_div[2] = (short)zoom;
+    cam_compute_follow(cam, &cam->key);
+    cam_publish_heading(cam);
 }
 
-void cam_mode_00_variant3(CamRecord *c)
+/* The same view, closer (500 units), for the extra mode; it never looks up at the opponent. */
+void cam_mode_00_variant3(CamRecord *cam)
 {
-    Vec3 d;
-    Vec3 a;
-    Vec3 b;
-    char t;
+    Vec3 dir;
+    Vec3 eye;
+    Vec3 look;
+    char focus;
     float dist;
     float zoom;
 
-    t = g_cam_focus_player - 1 == 0 ? 0 : 1;
-    a.x = g_players[t].pos.x;
-    a.z = g_players[t].pos.z;
-    a.y = g_players[t].pos.y + 230.0f;
-    b.x = g_players[1 - t].pos.x;
-    b.z = g_players[1 - t].pos.z;
-    b.y = g_players[1 - t].pos.y + 200.0f;
-    if (b.y > a.y)
-        b.y = a.y;
-    d.x = a.x - b.x;
-    d.z = a.z - b.z;
-    d.y = a.y - b.y;
-    if (d.x == 0.0f && d.z == 0.0f && d.y == 0.0f) {
-        d.x = d.z = d.y = 9.99999975e-05f;
+    focus = g_cam_focus_player - 1 == 0 ? 0 : 1;
+    eye.x = g_players[focus].pos.x;
+    eye.z = g_players[focus].pos.z;
+    eye.y = g_players[focus].pos.y + 230.0f;
+    look.x = g_players[1 - focus].pos.x;
+    look.z = g_players[1 - focus].pos.z;
+    look.y = g_players[1 - focus].pos.y + 200.0f;
+    if (look.y > eye.y)
+        look.y = eye.y;
+    dir.x = eye.x - look.x;
+    dir.z = eye.z - look.z;
+    dir.y = eye.y - look.y;
+    if (dir.x == 0.0f && dir.z == 0.0f && dir.y == 0.0f) {
+        dir.x = dir.z = dir.y = 9.99999975e-05f;
     }
-    math_vec3_normalize_fast(&d);
-    a.x += d.x * 500.0f;
-    a.z += d.z * 500.0f;
-    a.y += d.y * 500.0f;
-    if (a.y < 0.0f)
-        a.y = 0.0f;
+    math_vec3_normalize_fast(&dir);
+    eye.x += dir.x * 500.0f;
+    eye.z += dir.z * 500.0f;
+    eye.y += dir.y * 500.0f;
+    if (eye.y < 0.0f)
+        eye.y = 0.0f;
     dist = math_signed_sqrt(
         (g_players[0].pos.x - g_players[1].pos.x) * (g_players[0].pos.x - g_players[1].pos.x) +
         (g_players[0].pos.z - g_players[1].pos.z) * (g_players[0].pos.z - g_players[1].pos.z));
-    c->point_a = b;
-    c->point_b = a;
-    c->target_a = &c->point_a;
-    c->target_b = &c->point_b;
-    c->key = g_cam_key_v3;
+    cam->point_a = look;
+    cam->point_b = eye;
+    cam->target_a = &cam->point_a;
+    cam->target_b = &cam->point_b;
+    cam->key = g_cam_key_v3;
     if (dist < 500.0f) {
         zoom = 10000.0f / dist;
         if (zoom < 10.0f)
@@ -1419,7 +1468,7 @@ void cam_mode_00_variant3(CamRecord *c)
     } else {
         zoom = 10.0f;
     }
-    c->key.u.point.eye_div[0] = c->key.u.point.eye_div[2] = (short)zoom;
-    cam_compute_follow(c, &c->key);
-    cam_publish_heading(c);
+    cam->key.u.point.eye_div[0] = cam->key.u.point.eye_div[2] = (short)zoom;
+    cam_compute_follow(cam, &cam->key);
+    cam_publish_heading(cam);
 }

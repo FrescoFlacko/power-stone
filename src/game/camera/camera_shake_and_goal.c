@@ -2,6 +2,7 @@
 /* cam_shake.c: the screen shake, the near-goal test of the keyframe scripts and the reset of the fight camera
    (original file 0c0dc27c-0c0dc9d4). */
 #include "game/camera/camera.h"
+#include "../include/ps1_constants.h"
 typedef struct {
     int *p[32];
 } YawT;
@@ -12,163 +13,167 @@ extern Fighter g_players[2];
 #define ABSD(a, b) ((a) - (b) < 0.0f ? -((a) - (b)) : (a) - (b))
 
 /* moves eye and look-at up or down by this frame's shake; the sign alternates every frame */
-void cam_apply_shake(CamRecord *c, Vec3 *eye, Vec3 *look)
+void cam_apply_shake(CamRecord *cam, Vec3 *eye, Vec3 *look)
 {
-    switch (c->shake_kind) {
+    switch (cam->shake_kind) {
     case 0:
-        if (c->shake_count != 0) {
-            c->shake = (float)(c->shake_amp * c->shake_count) * (c->shake_count & 1 ? -1.0f : 1.0f);
-            c->shake_count--;
+        if (cam->shake_count != 0) {
+            cam->shake =
+                (float)(cam->shake_amp * cam->shake_count) * (cam->shake_count & 1 ? -1.0f : 1.0f);
+            cam->shake_count--;
         } else {
-            c->shake = c->shake_count = c->shake_amp = 0;
-            c->shake_kind = 99;
+            cam->shake = cam->shake_count = cam->shake_amp = 0;
+            cam->shake_kind = 99;
         }
         break;
     case 1:
-        if (c->shake_count != 0) {
-            c->shake = (float)c->shake_amp * (c->shake_count & 1 ? -1.0f : 1.0f);
-            c->shake_count--;
+        if (cam->shake_count != 0) {
+            cam->shake = (float)cam->shake_amp * (cam->shake_count & 1 ? -1.0f : 1.0f);
+            cam->shake_count--;
         } else {
-            c->shake = c->shake_count = c->shake_amp = 0;
-            c->shake_kind = 99;
+            cam->shake = cam->shake_count = cam->shake_amp = 0;
+            cam->shake_kind = 99;
         }
         break;
     case 2:
-        if (c->shake_count != 0) {
-            c->shake = (float)(c->shake_amp * ((unsigned int)(math_rand_float() * 255.0f) %
-                                               (unsigned int)c->shake_rand)) *
-                       (c->shake_count & 1 ? -1.0f : 1.0f);
-            c->shake_count--;
+        if (cam->shake_count != 0) {
+            cam->shake = (float)(cam->shake_amp * ((unsigned int)(math_rand_float() * RAND_SPAN) %
+                                                   (unsigned int)cam->shake_rand)) *
+                         (cam->shake_count & 1 ? -1.0f : 1.0f);
+            cam->shake_count--;
         } else {
-            c->shake = c->shake_count = c->shake_amp = 0;
-            c->shake_kind = 99;
+            cam->shake = cam->shake_count = cam->shake_amp = 0;
+            cam->shake_kind = 99;
         }
         break;
     default:
-        c->shake = c->shake_count = c->shake_amp = 0;
-        c->shake_kind = 99;
+        cam->shake = cam->shake_count = cam->shake_amp = 0;
+        cam->shake_kind = 99;
         break;
     }
-    eye->y += c->shake;
-    look->y += c->shake;
+    eye->y += cam->shake;
+    look->y += cam->shake;
 }
 
+/* Left empty. */
 void cam_shake_noop_hook(void)
 {
 }
 
 /* look-at point and eye both within tolerance of their goals on every axis */
-int cam_near_goal(CamRecord *c, int tolerance)
+int cam_near_goal(CamRecord *cam, int tolerance)
 {
-    if (ABSD(c->look[CAM_GOAL].x, c->look[CAM_CUR].x) < (float)tolerance &&
-        ABSD(c->look[CAM_GOAL].y, c->look[CAM_CUR].y) < (float)tolerance &&
-        ABSD(c->look[CAM_GOAL].z, c->look[CAM_CUR].z) < (float)tolerance &&
-        ABSD(c->eye[CAM_GOAL].x, c->eye[CAM_CUR].x) < (float)tolerance &&
-        ABSD(c->eye[CAM_GOAL].y, c->eye[CAM_CUR].y) < (float)tolerance &&
-        ABSD(c->eye[CAM_GOAL].z, c->eye[CAM_CUR].z) < (float)tolerance)
+    if (ABSD(cam->look[CAM_GOAL].x, cam->look[CAM_CUR].x) < (float)tolerance &&
+        ABSD(cam->look[CAM_GOAL].y, cam->look[CAM_CUR].y) < (float)tolerance &&
+        ABSD(cam->look[CAM_GOAL].z, cam->look[CAM_CUR].z) < (float)tolerance &&
+        ABSD(cam->eye[CAM_GOAL].x, cam->eye[CAM_CUR].x) < (float)tolerance &&
+        ABSD(cam->eye[CAM_GOAL].y, cam->eye[CAM_CUR].y) < (float)tolerance &&
+        ABSD(cam->eye[CAM_GOAL].z, cam->eye[CAM_CUR].z) < (float)tolerance)
         return 1;
     return 0;
 }
 
 /* puts the fight camera (mode 0, variant 0) straight at its goal: no blending */
-void cam_snap_mode0(CamRecord *c)
+void cam_snap_mode0(CamRecord *cam)
 {
-    Vec3 v;
-    Vec3 w;
-    Vec3 a;
-    Vec3 b;
+    Vec3 diff;
+    Vec3 view;
+    Vec3 to_p1;
+    Vec3 to_p2;
     signed char i[1];
     float ground;
-    float wz;
-    float wx;
-    float vx;
-    float vz;
+    float view_z;
+    float view_x;
+    float diff_x;
+    float diff_z;
     int *lim;
-    float f1;
-    float f2;
-    float h;
-    float sn;
+    float cos_p1;
+    float cos_p2;
+    float dist_for_height;
+    float ground_dist;
     float k;
 
     lim = (int *)g_cam_yaw_limits_t.p[g_stage_id];
-    v.x = g_players[1].pos.x - g_players[0].pos.x;
-    v.z = g_players[1].pos.z - g_players[0].pos.z;
-    v.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
-    v.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
-    v.y = 0.0f;
-    v.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
-    if (v.z == 0.0f)
-        v.z = 9.99999997e-07f;
-    c->yaw[CAM_GOAL] = math_atan2_angle16(v.x, v.z);
-    c->yaw[CAM_GOAL] &= 0xFFFF;
+    diff.x = g_players[1].pos.x - g_players[0].pos.x;
+    diff.z = g_players[1].pos.z - g_players[0].pos.z;
+    diff.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
+    diff.x = (g_players[1].pos.x + g_players[0].pos.x) / 2.0f;
+    diff.y = 0.0f;
+    diff.z = (g_players[1].pos.z + g_players[0].pos.z) / 2.0f;
+    if (diff.z == 0.0f)
+        diff.z = 9.99999997e-07f;
+    cam->yaw[CAM_GOAL] = math_atan2_angle16(diff.x, diff.z);
+    cam->yaw[CAM_GOAL] &= ANGLE_MASK;
     for (i[0] = 0; i[0] < 5; i[0]++) {
-        if (c->yaw[CAM_GOAL] >= lim[0]) {
+        if (cam->yaw[CAM_GOAL] >= lim[0]) {
             lim++;
-            c->yaw[CAM_GOAL] = lim[0];
+            cam->yaw[CAM_GOAL] = lim[0];
             break;
         }
         lim += 2;
     }
-    c->yaw[CAM_CUR] = c->yaw[CAM_GOAL];
-    v.x = g_players[1].pos.x - g_players[0].pos.x;
-    v.z = g_players[1].pos.z - g_players[0].pos.z;
-    v.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
-    c->dist[CAM_GOAL] = math_signed_sqrt((vx = v.x) * vx + (vz = v.z) * vz);
-    c->dist[CAM_GOAL] +=
+    cam->yaw[CAM_CUR] = cam->yaw[CAM_GOAL];
+    diff.x = g_players[1].pos.x - g_players[0].pos.x;
+    diff.z = g_players[1].pos.z - g_players[0].pos.z;
+    diff.y = ABSD(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
+    cam->dist[CAM_GOAL] = math_signed_sqrt((diff_x = diff.x) * diff_x + (diff_z = diff.z) * diff_z);
+    cam->dist[CAM_GOAL] +=
         (float)(g_cam_chara_radius[g_players[0].chara] + g_cam_chara_radius[g_players[1].chara]);
     k = 1.0f;
-    c->dist[CAM_GOAL] += 100.0f;
-    c->dist[CAM_GOAL] = c->dist[CAM_GOAL] / 2.0f * c->screen_w / (c->view_w / 2.0f * k);
-    h = v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.799999952f);
-    if (h > c->dist[CAM_GOAL])
-        c->dist[CAM_GOAL] = h;
-    if (600.0f > c->dist[CAM_GOAL])
-        c->dist[CAM_GOAL] = 600.0f;
-    c->elev[CAM_GOAL] = 2730;
-    w.x = g_players[1].pos.x - g_players[0].pos.x;
-    w.y = g_players[1].ground_height - g_players[0].ground_height;
-    w.z = g_players[1].pos.z - g_players[0].pos.z;
-    ground = math_signed_sqrt((wx = w.x) * wx + (wz = w.z) * wz);
-    w.x = c->eye[CAM_CUR].x - c->look[CAM_CUR].x;
-    w.y = 0.0f;
-    w.z = c->eye[CAM_CUR].z - c->look[CAM_CUR].z;
-    a.x = g_players[0].pos.x - c->look[CAM_CUR].x;
-    a.y = 0.0f;
-    a.z = g_players[0].pos.z - c->look[CAM_CUR].z;
-    b.x = g_players[1].pos.x - c->look[CAM_CUR].x;
-    b.y = 0.0f;
-    b.z = g_players[1].pos.z - c->look[CAM_CUR].z;
-    f1 = math_vec2_cos_between(w.x, w.z, a.x, a.z);
-    f2 = math_vec2_cos_between(w.x, w.z, b.x, b.z);
-    if (0.0f > f1)
-        f1 *= -1.0f;
-    if (0.0f > f2)
-        f2 *= -1.0f;
-    if (f1 > f2)
-        f1 = f2;
-    if (!(0.785398066f > f1)) {
-        c->dist[CAM_GOAL] += 0.149999991f * (c->dist[CAM_GOAL] * f1);
+    cam->dist[CAM_GOAL] += 100.0f;
+    cam->dist[CAM_GOAL] = cam->dist[CAM_GOAL] / 2.0f * cam->screen_w / (cam->view_w / 2.0f * k);
+    dist_for_height = diff.y / 2.0f * cam->screen_w / (cam->view_h / 2.0f * 0.799999952f);
+    if (dist_for_height > cam->dist[CAM_GOAL])
+        cam->dist[CAM_GOAL] = dist_for_height;
+    if (600.0f > cam->dist[CAM_GOAL])
+        cam->dist[CAM_GOAL] = 600.0f;
+    cam->elev[CAM_GOAL] = ANGLE_15;
+    view.x = g_players[1].pos.x - g_players[0].pos.x;
+    view.y = g_players[1].ground_height - g_players[0].ground_height;
+    view.z = g_players[1].pos.z - g_players[0].pos.z;
+    ground = math_signed_sqrt((view_x = view.x) * view_x + (view_z = view.z) * view_z);
+    view.x = cam->eye[CAM_CUR].x - cam->look[CAM_CUR].x;
+    view.y = 0.0f;
+    view.z = cam->eye[CAM_CUR].z - cam->look[CAM_CUR].z;
+    to_p1.x = g_players[0].pos.x - cam->look[CAM_CUR].x;
+    to_p1.y = 0.0f;
+    to_p1.z = g_players[0].pos.z - cam->look[CAM_CUR].z;
+    to_p2.x = g_players[1].pos.x - cam->look[CAM_CUR].x;
+    to_p2.y = 0.0f;
+    to_p2.z = g_players[1].pos.z - cam->look[CAM_CUR].z;
+    cos_p1 = math_vec2_cos_between(view.x, view.z, to_p1.x, to_p1.z);
+    cos_p2 = math_vec2_cos_between(view.x, view.z, to_p2.x, to_p2.z);
+    if (0.0f > cos_p1)
+        cos_p1 *= -1.0f;
+    if (0.0f > cos_p2)
+        cos_p2 *= -1.0f;
+    if (cos_p1 > cos_p2)
+        cos_p1 = cos_p2;
+    if (!(0.785398066f > cos_p1)) {
+        cam->dist[CAM_GOAL] += 0.149999991f * (cam->dist[CAM_GOAL] * cos_p1);
         if (!(ground > 400.0f))
-            c->elev[CAM_GOAL] = 4551;
+            cam->elev[CAM_GOAL] = ANGLE_25;
     }
-    c->dist[CAM_CUR] = c->dist[CAM_GOAL];
-    c->pitch[CAM_GOAL] = (int)(4369.0f * (1.0f - f1) +
-                               f1 * ((-c->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f);
-    c->pitch[CAM_CUR] = c->pitch[CAM_GOAL];
-    c->elev[CAM_CUR] = c->elev[CAM_GOAL];
-    sn = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);
-    c->look[CAM_GOAL].x = (g_players[0].pos.x + g_players[1].pos.x) * 0.5f;
-    c->look[CAM_GOAL].z = (g_players[0].pos.z + g_players[1].pos.z) * 0.5f;
-    c->look[CAM_GOAL].y = (g_players[0].pos.y + g_players[1].pos.y + 200.0f) * 0.5f;
-    c->look[CAM_CUR] = c->look[CAM_GOAL];
-    c->eye[CAM_GOAL].y = c->look[CAM_CUR].y + math_tan_angle16(c->elev[CAM_CUR]) * c->dist[CAM_CUR];
-    c->eye[CAM_CUR].y = c->eye[CAM_GOAL].y;
-    if (c->eye[CAM_CUR].y > 500.0f)
-        c->eye[CAM_CUR].y = 500.0f;
-    c->eye[CAM_CUR].x = c->look[CAM_CUR].x + sn * math_sin_angle16(c->yaw[CAM_CUR]);
-    c->eye[CAM_CUR].z = c->look[CAM_CUR].z + sn * math_cos_angle16(c->yaw[CAM_CUR]);
-    c->roll[CAM_GOAL] = 0;
-    c->roll[CAM_CUR] = c->roll[CAM_GOAL];
+    cam->dist[CAM_CUR] = cam->dist[CAM_GOAL];
+    cam->pitch[CAM_GOAL] =
+        (int)(4369.0f * (1.0f - cos_p1) +
+              cos_p1 * ((-cam->dist[CAM_GOAL] + 1696.79980f) / 1696.79980f) * 2730.0f);
+    cam->pitch[CAM_CUR] = cam->pitch[CAM_GOAL];
+    cam->elev[CAM_CUR] = cam->elev[CAM_GOAL];
+    ground_dist = cam->dist[CAM_CUR] * math_cos_angle16(cam->elev[CAM_CUR]);
+    cam->look[CAM_GOAL].x = (g_players[0].pos.x + g_players[1].pos.x) * 0.5f;
+    cam->look[CAM_GOAL].z = (g_players[0].pos.z + g_players[1].pos.z) * 0.5f;
+    cam->look[CAM_GOAL].y = (g_players[0].pos.y + g_players[1].pos.y + 200.0f) * 0.5f;
+    cam->look[CAM_CUR] = cam->look[CAM_GOAL];
+    cam->eye[CAM_GOAL].y =
+        cam->look[CAM_CUR].y + math_tan_angle16(cam->elev[CAM_CUR]) * cam->dist[CAM_CUR];
+    cam->eye[CAM_CUR].y = cam->eye[CAM_GOAL].y;
+    if (cam->eye[CAM_CUR].y > 500.0f)
+        cam->eye[CAM_CUR].y = 500.0f;
+    cam->eye[CAM_CUR].x = cam->look[CAM_CUR].x + ground_dist * math_sin_angle16(cam->yaw[CAM_CUR]);
+    cam->eye[CAM_CUR].z = cam->look[CAM_CUR].z + ground_dist * math_cos_angle16(cam->yaw[CAM_CUR]);
+    cam->roll[CAM_GOAL] = 0;
+    cam->roll[CAM_CUR] = cam->roll[CAM_GOAL];
 }
 
 /* back to the fight camera, placed at once when it is the normal one */
@@ -180,7 +185,7 @@ void cam_reset_to_default(void)
 }
 
 /* a second copy of cam_mode_default; nothing calls it */
-void cam_mode_default_dup(CamRecord *c)
+void cam_mode_default_dup(CamRecord *cam)
 {
-    cam_compute_follow(c, &g_cam_key_default);
+    cam_compute_follow(cam, &g_cam_key_default);
 }

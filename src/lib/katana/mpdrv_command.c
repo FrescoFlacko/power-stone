@@ -77,32 +77,24 @@ long kdGetStatus(long device, long seqno);
 long kdIsChanged(long device);
 void kdRecognizeChanged(long device);
 long kdSetGetMediaInfo(long device, long func, long pt);
-long kdSetBlockRead(long device, long func, long pt, long phase,
-                      long block);
-long kdSetBlockWrite(long device, long func, long pt, long phase,
-                       long block, const void *src, long size);
-long kdSetGetLastError(long device, long func, long pt, long phase,
-                         long block);
-long kdSetUniCommand(long device, long func, char command,
-                       const void *data, long words);
+long kdSetBlockRead(long device, long func, long pt, long phase, long block);
+long kdSetBlockWrite(long device, long func, long pt, long phase, long block, const void *src,
+                     long size);
+long kdSetGetLastError(long device, long func, long pt, long phase, long block);
+long kdSetUniCommand(long device, long func, char command, const void *data, long words);
 void kdSetHandler(Uint32 no, void (*handler)(void));
-long kdDevGetControllerInfo(KDS_CONTROLLERINFO *sinfo,
-                              const KDS_DEVICEINFO *info);
+long kdDevGetControllerInfo(KDS_CONTROLLERINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetLCDInfo(KDS_LCDINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetStorageInfo(KDS_STORAGEINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetTimerInfo(KDS_TIMERINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetSIPInfo(KDS_SIPINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetGunInfo(KDS_GUNINFO *sinfo, const KDS_DEVICEINFO *info);
-long kdDevGetVibrationInfo(KDS_VIBRATIONINFO *sinfo,
-                             const KDS_DEVICEINFO *info);
+long kdDevGetVibrationInfo(KDS_VIBRATIONINFO *sinfo, const KDS_DEVICEINFO *info);
 const unsigned char *kdDevGetFD(const KDS_DEVICEINFO *dev, Uint32 func);
-typedef void (*KD_CALLBACK)(long device, long seqno, KDS_DEVICE *dev,
-                            KDS_DEVICEINFO *info);
-long kdSetBlockReadEx(long device, long func, long pt, long phase,
-                        long block, KD_CALLBACK cbfunc);
-long kdSetBlockWriteEx(long device, long func, long pt, long phase,
-                         long block, const void *src, long size,
-                         KD_CALLBACK cbfunc);
+typedef void (*KD_CALLBACK)(long device, long seqno, KDS_DEVICE *dev, KDS_DEVICEINFO *info);
+long kdSetBlockReadEx(long device, long func, long pt, long phase, long block, KD_CALLBACK cbfunc);
+long kdSetBlockWriteEx(long device, long func, long pt, long phase, long block, const void *src,
+                       long size, KD_CALLBACK cbfunc);
 typedef struct {
     Uint32 send_count;
     Uint32 recv_count;
@@ -117,8 +109,7 @@ typedef struct {
     Uint16 vover_count[2];
 } KDS_SYSTEMINFO;
 long kdInitSystem(void *recvbuf, void *sendbuf);
-long kdInitSystemEx(long *devmap, void **recvbuf, void *sendbuf,
-                      long num);
+long kdInitSystemEx(long *devmap, void **recvbuf, void *sendbuf, long num);
 void kdExitSystem(void);
 const KDS_SYSTEMINFO *kdGetSystemInfo(void);
 long kdSendFrame(void);
@@ -135,38 +126,31 @@ long kdSetDeviceKill(long device);
 long kdSetGetCondition(long device, long func);
 long kdSetARControl(long device, const void *buf);
 long kdSetFT4Control(long device, const void *buf);
-long kdSetSetCondition(long device, long func, const void *buf,
-                         long size);
+long kdSetSetCondition(long device, long func, const void *buf, long size);
 long kdSetTransmitAgain(long device);
 long kdSetResetPattern(long port);
 long kdSetCallback(long device, KD_CALLBACK func, long seqno);
-long kdSetGetCondition2(long device, long func, const void *data,
-                          long words);
-long kdSetGetCondition2Ex(long device, long func, const void *data,
-                            long words, KD_CALLBACK cbfunc);
+long kdSetGetCondition2(long device, long func, const void *data, long words);
+long kdSetGetCondition2Ex(long device, long func, const void *data, long words, KD_CALLBACK cbfunc);
 long kdSetCameraCommand(long device, const void *data);
-long kdSetCameraCommandEx(long device, const void *data,
-                            KD_CALLBACK cbfunc);
-long kdSetUniCommandEx(long device, long func, char command,
-                         const void *data, long words, KD_CALLBACK cbfunc);
-long kdSetUniCommand2(long device, char command, const void *data,
-                        long words, const void *extra, long extra_words);
-long kdSetUniCommand2Ex(long device, char command, const void *data,
-                          long words, const void *extra, long extra_words,
-                          KD_CALLBACK cbfunc);
+long kdSetCameraCommandEx(long device, const void *data, KD_CALLBACK cbfunc);
+long kdSetUniCommandEx(long device, long func, char command, const void *data, long words,
+                       KD_CALLBACK cbfunc);
+long kdSetUniCommand2(long device, char command, const void *data, long words, const void *extra,
+                      long extra_words);
+long kdSetUniCommand2Ex(long device, char command, const void *data, long words, const void *extra,
+                        long extra_words, KD_CALLBACK cbfunc);
 long kdSetDeviceRequestEx(long device, KD_CALLBACK cbfunc);
 long kdSetAllStatusRequestEx(long device, KD_CALLBACK cbfunc);
 long kdSetDeviceResetEx(long device, KD_CALLBACK cbfunc);
 long kdSetDeviceKillEx(long device, KD_CALLBACK cbfunc);
 long kdSetGetConditionEx(long device, long func, KD_CALLBACK cbfunc);
-long kdSetGetMediaInfoEx(long device, long func, long pt,
-                           KD_CALLBACK cbfunc);
-long kdSetGetLastErrorEx(long device, long func, long pt, long phase,
-                           long block, KD_CALLBACK cbfunc);
+long kdSetGetMediaInfoEx(long device, long func, long pt, KD_CALLBACK cbfunc);
+long kdSetGetLastErrorEx(long device, long func, long pt, long phase, long block,
+                         KD_CALLBACK cbfunc);
 long kdSetARControlEx(long device, const void *buf, KD_CALLBACK cbfunc);
 long kdSetFT4ControlEx(long device, const void *buf, KD_CALLBACK cbfunc);
-long kdSetSetConditionEx(long device, long func, const void *buf,
-                           long size, KD_CALLBACK cbfunc);
+long kdSetSetConditionEx(long device, long func, const void *buf, long size, KD_CALLBACK cbfunc);
 void kdSetGunCallback(long (*func)(void));
 void kdSetGunTrigger(Uint32 port);
 void kdGetGunPosition(long *x, long *y);
@@ -218,7 +202,9 @@ struct mp_context {
     long send_size;
     long next_seq;
     Uint32 tag_radr;
-    struct { Uint32 *d[24]; } recv_data[2];
+    struct {
+        Uint32 *d[24];
+    } recv_data[2];
     unsigned char *send_frame[2];
     void *last_send;
     long recv_side;
@@ -247,8 +233,7 @@ extern const unsigned char k_mpdrv_device_addresses[24];
 extern const long k_mpdrv_ports[4];
 extern const long _mp_MajorVersion;
 extern const long _mp_MinorVersion;
-long mpdrv_init(void *sendbuf, long send_bytes, void *recvbuf,
-                  long recv_bytes);
+long mpdrv_init(void *sendbuf, long send_bytes, void *recvbuf, long recv_bytes);
 long mpdrv_init_ex(long *devmap, void **recvbuf, void *sendbuf, long num);
 long mpdrv_exit(void);
 long mpdrv_frame_send(void);
@@ -289,26 +274,23 @@ void *mpdrv_v2p(void *addr);
 void mpdrv_dpf(const char *format, ...);
 long mpdrv_swaplong(Uint32 *words, long count);
 void mpdrv_swapmode(long value);
-long mpdrv_setcmd(long device, unsigned char command, const void *data,
-                    long count, const void *extra, long extra_count);
-long mpdrv_setcmd_force(long device, unsigned char command, const void *data,
-                          long count, const void *extra, long extra_count);
+long mpdrv_setcmd(long device, unsigned char command, const void *data, long count,
+                  const void *extra, long extra_count);
+long mpdrv_setcmd_force(long device, unsigned char command, const void *data, long count,
+                        const void *extra, long extra_count);
 long mpdrv_set_dreq(long device);
 long mpdrv_set_allstatreq(long device);
 long mpdrv_set_dreset(long device);
 long mpdrv_set_dkill(long device);
 long mpdrv_set_getcond(long device, long func);
 long mpdrv_set_getminfo(long device, long func, long pt);
-long mpdrv_set_bread(long device, long func, long pt, long phase,
-                       long block);
-long mpdrv_set_bwrite(long device, long func, long pt, long phase,
-                        long block, const void *src, long size);
-long mpdrv_set_getlerr(long device, long func, long pt, long phase,
-                         long block);
+long mpdrv_set_bread(long device, long func, long pt, long phase, long block);
+long mpdrv_set_bwrite(long device, long func, long pt, long phase, long block, const void *src,
+                      long size);
+long mpdrv_set_getlerr(long device, long func, long pt, long phase, long block);
 long mpdrv_set_arctrl(long device, const void *buf);
 long mpdrv_set_ft4ctrl(long device, const void *buf);
-long mpdrv_set_setcond(long device, long func, const void *buf,
-                         long size);
+long mpdrv_set_setcond(long device, long func, const void *buf, long size);
 long mpdrv_set_transagain(long device);
 long mpdrv_set_dreq_ns(long device);
 long mpdrv_set_allstatreq_ns(long device);
@@ -316,33 +298,26 @@ long mpdrv_set_dreset_ns(long device);
 long mpdrv_set_dkill_ns(long device);
 long mpdrv_set_getcond_ns(long device, long func);
 long mpdrv_set_getminfo_ns(long device, long func, long pt);
-long mpdrv_set_bread_ns(long device, long func, long pt, long phase,
-                          long block);
-long mpdrv_set_bwrite_ns(long device, long func, long pt, long phase,
-                           long block, const void *src, long size);
-long mpdrv_set_getlerr_ns(long device, long func, long pt, long phase,
-                            long block);
+long mpdrv_set_bread_ns(long device, long func, long pt, long phase, long block);
+long mpdrv_set_bwrite_ns(long device, long func, long pt, long phase, long block, const void *src,
+                         long size);
+long mpdrv_set_getlerr_ns(long device, long func, long pt, long phase, long block);
 long mpdrv_set_arctrl_ns(long device, const void *buf);
 long mpdrv_set_ft4ctrl_ns(long device, const void *buf);
-long mpdrv_set_setcond_ns(long device, long func, const void *buf,
-                            long size);
+long mpdrv_set_setcond_ns(long device, long func, const void *buf, long size);
 long mpdrv_set_hreset(long port);
-long mpdrv_set_getcond2(long device, long func, const void *data,
-                          long words);
-long mpdrv_set_getcond2_ns(long device, long func, const void *data,
-                             long words);
+long mpdrv_set_getcond2(long device, long func, const void *data, long words);
+long mpdrv_set_getcond2_ns(long device, long func, const void *data, long words);
 long mpdrv_set_cameracommand(long device, const void *data);
 long mpdrv_set_cameracommand_ns(long device, const void *data);
-long mpdrv_set_unicommand(long device, long func, unsigned char command,
-                            const void *data, long words);
-long mpdrv_set_unicommand_ns(long device, long func, unsigned char command,
-                               const void *data, long words);
-long mpdrv_set_unicommand2(long device, unsigned char command, const void *data,
-                             long words, const void *extra,
-                             long extra_words);
-long mpdrv_set_unicommand2_ns(long device, unsigned char command, const void *data,
-                                long words, const void *extra,
-                                long extra_words);
+long mpdrv_set_unicommand(long device, long func, unsigned char command, const void *data,
+                          long words);
+long mpdrv_set_unicommand_ns(long device, long func, unsigned char command, const void *data,
+                             long words);
+long mpdrv_set_unicommand2(long device, unsigned char command, const void *data, long words,
+                           const void *extra, long extra_words);
+long mpdrv_set_unicommand2_ns(long device, unsigned char command, const void *data, long words,
+                              const void *extra, long extra_words);
 extern unsigned char k_mpdrv_connector_dirs[];
 
 long mpdrv_hreset(long port);
@@ -353,14 +328,10 @@ long mpdrv_set_hreset_ns(long port);
 long mpdrv_set_end(void);
 long mpdrv_memset_l(void *record, long value, long count);
 void *maple_dma_logical_address(void *addr);
-long mpdrv_update_root(long port, KDS_DEVICEINFO *info,
-                                struct maple_device *dev, Uint32 *response);
-long mpdrv_update_expansion(unsigned char socket_bit, KDS_PORT *state,
-                                     KDS_DEVICEINFO *info,
-                                     struct maple_device *dev,
-                                     Uint32 *response);
-long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev,
-                              Uint32 *response);
+long mpdrv_update_root(long port, KDS_DEVICEINFO *info, struct maple_device *dev, Uint32 *response);
+long mpdrv_update_expansion(unsigned char socket_bit, KDS_PORT *state, KDS_DEVICEINFO *info,
+                            struct maple_device *dev, Uint32 *response);
+long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev, Uint32 *response);
 long mpdrv_clear_deviceinfo(KDS_DEVICEINFO *info);
 void mpdrv_init_memory(void);
 void mpdrv_init_globals(void)
@@ -369,10 +340,8 @@ void mpdrv_init_globals(void)
     mpdrv_work->recv_side = 0;
     mpdrv_work->send_side = 0;
     for (i = 0; i < 24; i++) {
-        mpdrv_work->recv_data[0].d[i] =
-            (Uint32 *)(mpdrv_work->recvbuf + (i * 0x400));
-        mpdrv_work->recv_data[1].d[i] = (Uint32 *)(mpdrv_work->recvbuf + ((i + 24) *
-                                                          0x400));
+        mpdrv_work->recv_data[0].d[i] = (Uint32 *)(mpdrv_work->recvbuf + (i * 0x400));
+        mpdrv_work->recv_data[1].d[i] = (Uint32 *)(mpdrv_work->recvbuf + ((i + 24) * 0x400));
     }
     mpdrv_work->send_frame[0] = (unsigned char *)mpdrv_work->sendbuf;
     mpdrv_work->send_frame[1] = (unsigned char *)(mpdrv_work->sendbuf + 0x3000);
@@ -399,8 +368,7 @@ void mpdrv_init_globals(void)
             if (port_bits[port] & ports) {
                 mpdrv_work->enable[port * (24 / 4)] = 'R';
                 for (socket = 0; socket < (24 / 4) - 1; socket++) {
-                    mpdrv_work->enable[(port * (24 / 4)) + 1 + socket] =
-                        'E';
+                    mpdrv_work->enable[(port * (24 / 4)) + 1 + socket] = 'E';
                 }
             }
         }
@@ -449,8 +417,8 @@ long mpdrv_insertnop(long count)
     mpdrv_work->send_size += count * 4;
     return 0;
 }
-long mpdrv_setcmd(long device, unsigned char command, const void *data,
-                    long count, const void *extra, long extra_count)
+long mpdrv_setcmd(long device, unsigned char command, const void *data, long count,
+                  const void *extra, long extra_count)
 {
     long i;
     long total;
@@ -476,8 +444,7 @@ long mpdrv_setcmd(long device, unsigned char command, const void *data,
     device_port = origin >> 6 & 3;
     context = mpdrv_work;
     if (mpdrv_work->nopcount > 0 && context->last_cmd_words > 0) {
-        last_port =
-            (Sint16)(*context->last_cmd >> 16) & 3;
+        last_port = (Sint16)(*context->last_cmd >> 16) & 3;
         if (device_port == last_port) {
             mpdrv_insertnop(context->nopcount);
         }
@@ -488,14 +455,17 @@ long mpdrv_setcmd(long device, unsigned char command, const void *data,
     *word++ = (Uint32)mpdrv_v2p(mpdrv_work->recv_data[mpdrv_work->recv_side].d[device]);
     from = data;
     if (mpdrv_work->swapmode == 1) {
-        *word++ = ((((command) << 24) & 0xff000000) | (((address) << 16) & 0xff0000) | (((origin) << 8) & 0xff00) | ((total) & 0xff));
+        *word++ = ((((command) << 24) & 0xff000000) | (((address) << 16) & 0xff0000) |
+                   (((origin) << 8) & 0xff00) | ((total)&0xff));
         for (i = 0; i < count; i++) {
             *word++ = *from++;
         }
     } else {
-        *word++ = ((((total) << 24) & 0xff000000) | (((origin) << 16) & 0xff0000) | (((address) << 8) & 0xff00) | ((command) & 0xff));
+        *word++ = ((((total) << 24) & 0xff000000) | (((origin) << 16) & 0xff0000) |
+                   (((address) << 8) & 0xff00) | ((command)&0xff));
         for (i = 0; i < count; i++) {
-            *word = ((((*from) << 24) & 0xff000000) | (((*from) << 8) & 0xff0000) | (((*from) >> 8) & 0xff00) | (((*from) >> 24) & 0xff));
+            *word = ((((*from) << 24) & 0xff000000) | (((*from) << 8) & 0xff0000) |
+                     (((*from) >> 8) & 0xff00) | (((*from) >> 24) & 0xff));
             word++;
             from++;
         }
@@ -503,7 +473,8 @@ long mpdrv_setcmd(long device, unsigned char command, const void *data,
     if (mpdrv_work->swapmode == 1) {
         bytes = extra;
         for (i = 0; i < extra_count; i++) {
-            *word++ = ((((bytes[0]) << 24) & 0xff000000) | (((bytes[1]) << 16) & 0xff0000) | (((bytes[2]) << 8) & 0xff00) | ((bytes[3]) & 0xff));
+            *word++ = ((((bytes[0]) << 24) & 0xff000000) | (((bytes[1]) << 16) & 0xff0000) |
+                       (((bytes[2]) << 8) & 0xff00) | ((bytes[3]) & 0xff));
             bytes += 4;
         }
     } else {
@@ -521,8 +492,8 @@ long mpdrv_setcmd(long device, unsigned char command, const void *data,
     }
     return mpdrv_work->device[device].queued_seq;
 }
-long mpdrv_setcmd_force(long device, unsigned char command, const void *data,
-                          long count, const void *extra, long extra_count)
+long mpdrv_setcmd_force(long device, unsigned char command, const void *data, long count,
+                        const void *extra, long extra_count)
 {
     long i;
     long total;
@@ -553,14 +524,17 @@ long mpdrv_setcmd_force(long device, unsigned char command, const void *data,
     *word++ = (Uint32)mpdrv_v2p(mpdrv_work->recv_data[mpdrv_work->recv_side].d[device]);
     from = data;
     if (mpdrv_work->swapmode == 1) {
-        *word++ = ((((command) << 24) & 0xff000000) | (((address) << 16) & 0xff0000) | (((origin) << 8) & 0xff00) | ((total) & 0xff));
+        *word++ = ((((command) << 24) & 0xff000000) | (((address) << 16) & 0xff0000) |
+                   (((origin) << 8) & 0xff00) | ((total)&0xff));
         for (i = 0; i < count; i++) {
             *word++ = *from++;
         }
     } else {
-        *word++ = ((((total) << 24) & 0xff000000) | (((origin) << 16) & 0xff0000) | (((address) << 8) & 0xff00) | ((command) & 0xff));
+        *word++ = ((((total) << 24) & 0xff000000) | (((origin) << 16) & 0xff0000) |
+                   (((address) << 8) & 0xff00) | ((command)&0xff));
         for (i = 0; i < count; i++) {
-            *word = ((((*from) << 24) & 0xff000000) | (((*from) << 8) & 0xff0000) | (((*from) >> 8) & 0xff00) | (((*from) >> 24) & 0xff));
+            *word = ((((*from) << 24) & 0xff000000) | (((*from) << 8) & 0xff0000) |
+                     (((*from) >> 8) & 0xff00) | (((*from) >> 24) & 0xff));
             word++;
             from++;
         }
@@ -568,7 +542,8 @@ long mpdrv_setcmd_force(long device, unsigned char command, const void *data,
     if (mpdrv_work->swapmode == 1) {
         bytes = extra;
         for (i = 0; i < extra_count; i++) {
-            *word++ = ((((bytes[0]) << 24) & 0xff000000) | (((bytes[1]) << 16) & 0xff0000) | (((bytes[2]) << 8) & 0xff00) | ((bytes[3]) & 0xff));
+            *word++ = ((((bytes[0]) << 24) & 0xff000000) | (((bytes[1]) << 16) & 0xff0000) |
+                       (((bytes[2]) << 8) & 0xff00) | ((bytes[3]) & 0xff));
             bytes += 4;
         }
     } else {
@@ -728,8 +703,7 @@ long mpdrv_read_response(struct maple_device *dev, Uint32 *response)
     }
     return 0;
 }
-long mpdrv_update_root(long port, KDS_DEVICEINFO *info,
-                                struct maple_device *dev, Uint32 *response)
+long mpdrv_update_root(long port, KDS_DEVICEINFO *info, struct maple_device *dev, Uint32 *response)
 {
     mpdrv_read_response(dev, response);
     /* The original caller loads the response into R5. The callee only reads R4. */
@@ -757,9 +731,8 @@ long mpdrv_update_root(long port, KDS_DEVICEINFO *info,
     }
     return 0;
 }
-long mpdrv_update_expansion(unsigned char socket_bit, KDS_PORT *state,
-                                     KDS_DEVICEINFO *info,
-                                     struct maple_device *dev, Uint32 *response)
+long mpdrv_update_expansion(unsigned char socket_bit, KDS_PORT *state, KDS_DEVICEINFO *info,
+                            struct maple_device *dev, Uint32 *response)
 {
     mpdrv_read_response(dev, response);
     dev->connect = 0;
@@ -825,15 +798,15 @@ long mpdrv_update_expansion(unsigned char socket_bit, KDS_PORT *state,
     }
     return 0;
 }
-long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev,
-                              Uint32 *response)
+long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev, Uint32 *response)
 {
     unsigned char *from;
     char zero = 0;
     unsigned char *to;
     response++;
     from = (unsigned char *)response;
-    info->function = ((((from[0]) << 24) & 0xff000000) | (((from[1]) << 16) & 0xff0000) | (((from[2]) << 8) & 0xff00) | ((from[3]) & 0xff));
+    info->function = ((((from[0]) << 24) & 0xff000000) | (((from[1]) << 16) & 0xff0000) |
+                      (((from[2]) << 8) & 0xff00) | ((from[3]) & 0xff));
     from += 4;
     for (to = info->fd[0]; to < &info->fd[0][4]; to++) {
         *to = *from++;
@@ -847,11 +820,9 @@ long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev,
     info->area_code = *from++;
     if (info->is_root) {
         info->connector_dir[0] = *from & 3;
-        info->connector_dir[1] =
-            *from >> 2 & 3;
+        info->connector_dir[1] = *from >> 2 & 3;
     } else {
-        info->connector_dir[0] =
-            k_mpdrv_connector_dirs[*from & 0x0f];
+        info->connector_dir[0] = k_mpdrv_connector_dirs[*from & 0x0f];
         ((char *)info->connector_dir)[1] = zero;
     }
     if (mpdrv_work->swapmode == 1) {
@@ -868,8 +839,7 @@ long mpdrv_read_device_info(KDS_DEVICEINFO *info, struct maple_device *dev,
         info->product_name[30] = zero;
     }
     info->product_name[31] = zero;
-    for (to = (unsigned char *)info->license;
-         to < (unsigned char *)&info->license[60]; to++) {
+    for (to = (unsigned char *)info->license; to < (unsigned char *)&info->license[60]; to++) {
         *to = *from++;
     }
     info->license[60] = zero;
@@ -987,8 +957,7 @@ long mpdrv_set_getminfo_ns(long device, long func, long pt)
     words[1] = pt << 24;
     return mpdrv_setcmd(device, 10, words, 2, ((void *)0), 0);
 }
-long mpdrv_set_bread(long device, long func, long pt, long phase,
-                       long block)
+long mpdrv_set_bread(long device, long func, long pt, long phase, long block)
 {
     long result;
     if (!_builtin_tas(g_kd_semaphore)) {
@@ -999,16 +968,15 @@ long mpdrv_set_bread(long device, long func, long pt, long phase,
     *g_kd_semaphore = 0;
     return result;
 }
-long mpdrv_set_bread_ns(long device, long func, long pt, long phase,
-                          long block)
+long mpdrv_set_bread_ns(long device, long func, long pt, long phase, long block)
 {
     long words[2];
     words[0] = func;
     words[1] = pt << 24 | phase << 16 | block;
     return mpdrv_setcmd(device, 11, words, 2, ((void *)0), 0);
 }
-long mpdrv_set_bwrite(long device, long func, long pt, long phase,
-                        long block, const void *src, long size)
+long mpdrv_set_bwrite(long device, long func, long pt, long phase, long block, const void *src,
+                      long size)
 {
     long result;
     if (!_builtin_tas(g_kd_semaphore)) {
@@ -1019,16 +987,15 @@ long mpdrv_set_bwrite(long device, long func, long pt, long phase,
     *g_kd_semaphore = 0;
     return result;
 }
-long mpdrv_set_bwrite_ns(long device, long func, long pt, long phase,
-                           long block, const void *src, long size)
+long mpdrv_set_bwrite_ns(long device, long func, long pt, long phase, long block, const void *src,
+                         long size)
 {
     long words[2];
     words[0] = func;
     words[1] = pt << 24 | phase << 16 | block;
     return mpdrv_setcmd(device, 12, words, 2, src, size);
 }
-long mpdrv_set_getlerr(long device, long func, long pt, long phase,
-                         long block)
+long mpdrv_set_getlerr(long device, long func, long pt, long phase, long block)
 {
     long result;
     if (!_builtin_tas(g_kd_semaphore)) {
@@ -1039,8 +1006,7 @@ long mpdrv_set_getlerr(long device, long func, long pt, long phase,
     *g_kd_semaphore = 0;
     return result;
 }
-long mpdrv_set_getlerr_ns(long device, long func, long pt, long phase,
-                            long block)
+long mpdrv_set_getlerr_ns(long device, long func, long pt, long phase, long block)
 {
     long words[2];
     words[0] = func;
@@ -1094,8 +1060,7 @@ long mpdrv_set_ft4ctrl_ns(long device, const void *buf)
     long func = 0x00000010;
     return mpdrv_setcmd(device, 15, &func, 1, buf, 1);
 }
-long mpdrv_set_setcond(long device, long func, const void *buf,
-                         long size)
+long mpdrv_set_setcond(long device, long func, const void *buf, long size)
 {
     long result;
     if (!_builtin_tas(g_kd_semaphore)) {
@@ -1106,12 +1071,10 @@ long mpdrv_set_setcond(long device, long func, const void *buf,
     *g_kd_semaphore = 0;
     return result;
 }
-long mpdrv_set_setcond_ns(long device, long func, const void *buf,
-                            long size)
+long mpdrv_set_setcond_ns(long device, long func, const void *buf, long size)
 {
     long function_word = func;
-    return mpdrv_setcmd(device, 14, &function_word, 1, buf,
-                        size);
+    return mpdrv_setcmd(device, 14, &function_word, 1, buf, size);
 }
 long mpdrv_set_hreset(long port)
 {

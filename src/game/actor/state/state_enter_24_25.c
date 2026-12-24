@@ -1,89 +1,95 @@
 /* @unit 0c0a16bc-0c0a18f8 @fill 00 */
+/* Start of the states recover and pick up from use. */
 
 #define OWN_pl_start_motion
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
 extern void pl_start_motion(Fighter *p, char a, int b);
 
-void pl_enter_state_24(Fighter *p, char mode)
+/* Recovery from a hit, by `mode`: 0 on the feet, 1 on the ground, 2 in the air, 3 after a throw escape, 4 a jump
+   away from the direction held, slower toward the opponent's side. */
+void pl_enter_state_24(Fighter *fighter, char mode)
 {
     int diff;
-    float spd;
+    float speed;
 
-    p->state_id = 24;
-    p->f71df = 0;
-    pl_reset_pose(p);
-    p->effect_flag_c = p->effect_flag_b = p->effect_flag_a = 0;
-    pl_reset_combo_counter(p);
-    p->count_b = mode;
+    fighter->state_id = PL_STATE_RECOVER;
+    fighter->was_stunned = 0;
+    pl_reset_pose(fighter);
+    fighter->effect_flag_c = fighter->effect_flag_b = fighter->effect_flag_a = 0;
+    pl_reset_combo_counter(fighter);
+    fighter->count_b = mode;
     switch (mode) {
     case 0:
     default:
-        if (p->ground_mode == 1) {
-            pl_start_motion(p, 0, 1);
+        if (fighter->ground_mode == GROUND_RISE) {
+            pl_start_motion(fighter, MOT_BANK_BASIC, 1);
         } else {
-            pl_start_motion(p, 0, 0);
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_IDLE);
         }
-        p->key_frames_left = p->key_length = 8;
-        p->timer = 8;
-        p->count_a = 0;
-        p->f720c = 5;
+        fighter->key_frames_left = fighter->key_length = 8;
+        fighter->timer = 8;
+        fighter->count_a = 0;
+        fighter->throw_protect_timer = 5;
         break;
     case 1:
-        pl_start_motion(p, 2, 0x9c);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->f720c = 5;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_RECOVER_A);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->throw_protect_timer = 5;
         break;
     case 2:
-        pl_start_motion(p, 2, 0x9d);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->f720c = 5;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_RECOVER_B);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->throw_protect_timer = 5;
         break;
     case 3:
-        p->rot.y = pl_angle_to_opponent(p);
-        pl_start_motion(p, 1, 0x53);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_THROW_ESCAPE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         break;
     case 4:
-        pl_start_motion(p, 2, 0x9d);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->f720c = 5;
-        if (p->held & 0xf0) {
-            p->rot.y = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16 + 0x8000);
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_RECOVER_B);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->throw_protect_timer = 5;
+        if (fighter->held & BTN_DIRS) {
+            fighter->rot.y =
+                (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16 + ANGLE_180);
         }
-        spd = -9.0f;
-        diff = (unsigned short)(p->rot.y - pl_angle_to_opponent(p));
-        if (diff & 0x8000) {
-            diff |= 0xffff0000;
+        speed = -9.0f;
+        diff = (unsigned short)(fighter->rot.y - pl_angle_to_opponent(fighter));
+        if (diff & ANGLE_SIGN) {
+            diff |= ANGLE_SIGN_EXT;
         }
-        if (diff > 0x4000 || diff < -0x4000) {
-            spd = -4.5f;
+        if (diff > ANGLE_90 || diff < -ANGLE_90) {
+            speed = -4.5f;
         }
-        p->vel.y = 18.0f;
-        p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * spd;
-        p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * spd;
-        p->hit_on[1] = 10;
+        fighter->vel.y = 18.0f;
+        fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * speed;
+        fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * speed;
+        fighter->hit_on[1] = 10;
         break;
     }
 }
 
-void pl_enter_state_25_pickup_item(Fighter *p)
+/* Takes an object out of the air or from its use. */
+void pl_enter_state_25_pickup_item(Fighter *fighter)
 {
     void *item;
 
-    p->state_id = 25;
-    p->ground_mode = 0;
-    pl_start_motion(p, 2, 0xe2);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->rot.y = pl_angle_to_opponent(p);
-    item = (void *)p->near_obj;
+    fighter->state_id = PL_STATE_PICKUP_BUSY;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_ITEM_PICKUP);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    item = (void *)fighter->near_obj;
     if (item) {
-        if (obj_touched_by_slot(item, p->slot)) {
-            obj_set_mode_owner(item, 5, p->slot);
-            p->held_obj = (GameObject *)item;
-            p->held_kind = 1;
+        if (obj_touched_by_slot(item, fighter->slot)) {
+            obj_set_mode_owner(item, ITEM_MODE_HELD, fighter->slot);
+            fighter->held_obj = (GameObject *)item;
+            fighter->held_kind = 1;
         }
     }
 }

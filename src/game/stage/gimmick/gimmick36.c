@@ -1,5 +1,7 @@
 /* @unit 0c0b4dc4-0c0b5298 -macsave=1 -extra=a=400 */
+/* Gimmick 36: a part of the stage that flies to the last boss during the boss event. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -8,7 +10,7 @@ typedef struct {
     char m[4];
 } ModelBank;
 extern char g_res_stage_b[];
-#define RND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 extern float math_rand_float(void);
 extern StagePos g_stage_obj_pos_tbl[10];
 extern GameState g_game_state;
@@ -26,164 +28,173 @@ void stage_gimmick_36_update(GameObject *o);
 void stage_gimmick_36_update_b(GameObject *o);
 void stage_gimmick_36_spawn_b(GameObject *src);
 
+/* Gimmick 36: creates it at its place on the stage. */
 void stage_gimmick_36_spawn(StageRec *rec)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 31;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->update = stage_gimmick_36_update;
-        o->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[rec->model];
-        o->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[rec->model];
-        o->scale = k_gimmick_36_scale;
-        o->count_c = rec->model;
-        part = o->part[0];
-        obj_part_set_model(part, &g_res_stage_b, o->count_c);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->update = stage_gimmick_36_update;
+        obj->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[rec->model];
+        obj->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[rec->model];
+        obj->scale = k_gimmick_36_scale;
+        obj->count_c = rec->model;
+        part = obj->part[0];
+        obj_part_set_model(part, &g_res_stage_b, obj->count_c);
         part->active = 1;
-        part->flags = 31;
+        part->flags = DRAW_POS_ROT_SCALE;
     }
 }
 
-void stage_gimmick_36_update(GameObject *o)
+/* Gimmick 36: turns until the boss event starts. After 410 frames the camera goes there. It then moves
+   aside, sinks to 150 and glides to the chest of the boss while it shrinks, and is gone when it is within 40
+   units. It leaves an afterimage every other frame. */
+void stage_gimmick_36_update(GameObject *obj)
 {
     char id;
-    Fighter *pl;
-    float b, a;
-    Vec3 v;
+    Fighter *fighter;
+    float obj_x, target_x;
+    Vec3 target;
 
     id = -g_cam_focus_player;
     id += 2;
-    o->rot.y += 0x100;
-    o->rot.y &= 0xFFFF;
-    switch (o->state) {
+    obj->rot.y += 0x100;
+    obj->rot.y &= ANGLE_MASK;
+    switch (obj->state) {
     case 0:
         if (game_is_boss_event_active()) {
-            o->state++;
-            o->sub = 0;
-            o->timer = 0;
-            o->count_a = 0;
+            obj->state++;
+            obj->sub = 0;
+            obj->timer = 0;
+            obj->count_a = 0;
         }
         break;
     case 1:
-        o->timer++;
-        if (o->timer >= 410) {
+        obj->timer++;
+        if (obj->timer >= 410) {
             cam_set_priority(0, 64);
-            cam_request_mode_with_args(4, 64, &o->pos, &g_players[id].pos);
+            cam_request_mode_with_args(4, 64, &obj->pos, &g_players[id].pos);
             g_cam_records->step = 4;
         }
-        if (o->timer >= 420) {
-            o->state++;
-            o->sub = 0;
-            o->timer = 0;
-            o->count_a = 0;
+        if (obj->timer >= 420) {
+            obj->state++;
+            obj->sub = 0;
+            obj->timer = 0;
+            obj->count_a = 0;
         }
         break;
     case 2:
-        o->timer++;
-        switch (o->sub) {
+        obj->timer++;
+        switch (obj->sub) {
         case 0:
-            o->count_a++;
-            o->pos.x += 20.0f;
-            o->pos.z += 20.0f;
-            if (o->pos.x >= 200.0f) {
-                o->sub++;
-                o->count_a = 0;
-                o->pos.x = 200.0f;
-                o->pos.z = 200.0f;
+            obj->count_a++;
+            obj->pos.x += 20.0f;
+            obj->pos.z += 20.0f;
+            if (obj->pos.x >= 200.0f) {
+                obj->sub++;
+                obj->count_a = 0;
+                obj->pos.x = 200.0f;
+                obj->pos.z = 200.0f;
             }
             break;
         case 1:
-            o->pos.y -= 20.0f;
-            if (o->pos.y < 150.0f) {
-                o->pos.y = 150.0f;
-                o->sub++;
-                o->count_a = 0;
+            obj->pos.y -= 20.0f;
+            if (obj->pos.y < 150.0f) {
+                obj->pos.y = 150.0f;
+                obj->sub++;
+                obj->count_a = 0;
             }
             break;
         case 2:
-            thunk_math_mat_get_translate(&(pl = PLAYER(id))->body[pl->power_form][1], &v);
-            v.y += 30.0f;
-            o->pos.x += (v.x - o->pos.x) / 40.0f;
-            o->pos.y += (v.y - o->pos.y) / 40.0f;
-            o->pos.z += (v.z - o->pos.z) / 40.0f;
-            if ((((a = v.x) - (b = o->pos.x)) < 0.0f ? -(a - b) : (a - b)) < 40.0f &&
-                ABS(v.z - o->pos.z) < 40.0f)
-                o->state++;
-            if (0U) {
-                v.y = a + a;
+            thunk_math_mat_get_translate(&(fighter = PLAYER(id))->body[fighter->power_form][1],
+                                         &target);
+            target.y += 30.0f;
+            obj->pos.x += (target.x - obj->pos.x) / 40.0f;
+            obj->pos.y += (target.y - obj->pos.y) / 40.0f;
+            obj->pos.z += (target.z - obj->pos.z) / 40.0f;
+            if ((((target_x = target.x) - (obj_x = obj->pos.x)) < 0.0f
+                     ? -(target_x - obj_x)
+                     : (target_x - obj_x)) < 40.0f &&
+                ABS(target.z - obj->pos.z) < 40.0f)
+                obj->state++;
+            if (0U) { /* no effect: steers SHC's registers */
+                target.y = target_x + target_x;
             }
-            o->scale.x -= 0.049999997f;
-            o->scale.y -= 0.049999997f;
-            o->scale.z -= 0.049999997f;
-            if (o->scale.x < 0.199999988f) {
-                o->scale.x = 0.199999988f;
-                o->scale.y = 0.199999988f;
-                o->scale.z = 0.199999988f;
+            obj->scale.x -= 0.049999997f;
+            obj->scale.y -= 0.049999997f;
+            obj->scale.z -= 0.049999997f;
+            if (obj->scale.x < 0.199999988f) {
+                obj->scale.x = 0.199999988f;
+                obj->scale.y = 0.199999988f;
+                obj->scale.z = 0.199999988f;
             }
             break;
         default:
-            o->state++;
-            o->sub = 0;
+            obj->state++;
+            obj->sub = 0;
             break;
         }
-        if (o->timer % 2 == 0)
-            stage_gimmick_36_spawn_b(o);
+        if (obj->timer % 2 == 0)
+            stage_gimmick_36_spawn_b(obj);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void stage_gimmick_36_update_b(GameObject *o)
+/* Gimmick 36: an afterimage, for 20 frames. */
+void stage_gimmick_36_update_b(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 target;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 20;
+        obj->state++;
+        obj->timer = 20;
     case 1:
-        if (--o->timer == 0)
-            o->state++;
-        o->rot.y += 0x100;
-        o->rot.y &= 0xFFFF;
+        if (--obj->timer == 0)
+            obj->state++;
+        obj->rot.y += 0x100;
+        obj->rot.y &= ANGLE_MASK;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void stage_gimmick_36_spawn_b(GameObject *src)
+/* Gimmick 36: creates an afterimage. */
+void stage_gimmick_36_spawn_b(GameObject *parent)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 31;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->update = stage_gimmick_36_update_b;
-        o->pos = src->pos;
-        o->rot = src->rot;
-        o->scale = src->scale;
-        o->owner = src;
-        part = o->part[0];
-        obj_part_set_model(part, &g_res_stage_b, o->owner->count_c);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->update = stage_gimmick_36_update_b;
+        obj->pos = parent->pos;
+        obj->rot = parent->rot;
+        obj->scale = parent->scale;
+        obj->owner = parent;
+        part = obj->part[0];
+        obj_part_set_model(part, &g_res_stage_b, obj->owner->count_c);
         part->active = 1;
-        part->flags = 0x21F;
+        part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
         part->color.r = 1.0f;
         part->color.g = 1.0f;
         part->color.b = 0.5f;

@@ -1,7 +1,9 @@
 /* @unit 0c0195f0-0c019bf4 -extra=a=400 */
+/* The unlockable game options screen of the title menu */
 
 #define OWN_g_pad_state
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char bytes[11];
@@ -30,9 +32,9 @@ typedef struct {
 
 typedef struct {
     char _00[20];
-    signed char f14, f15, f16, f17;
+    signed char option0, option1, option2, option3;
     char _18[2];
-    signed char f1a, f1b, f1c;
+    signed char option6, option7, option8;
 } SaveOptionsView;
 
 extern OptMenu g_opt_game_settings_work;
@@ -63,25 +65,28 @@ void opt_game_settings_init(void)
 
 int opt_game_settings_changed(void)
 {
-    register OptBlock *a = &g_opt_unlock_flags;
-    OptBlock *b = OPT_SAVED;
-    if (b->bytes[4] != a->bytes[4])
+    register OptBlock *current = &g_opt_unlock_flags;
+    OptBlock *saved = OPT_SAVED;
+    if (saved->bytes[4] != current->bytes[4])
         return 1;
-    if (b->bytes[5] != a->bytes[5])
+    if (saved->bytes[5] != current->bytes[5])
         return 1;
-    if (b->bytes[6] != a->bytes[6])
+    if (saved->bytes[6] != current->bytes[6])
         return 1;
-    if (b->bytes[7] != a->bytes[7])
+    if (saved->bytes[7] != current->bytes[7])
         return 1;
-    if (b->bytes[8] != a->bytes[8])
+    if (saved->bytes[8] != current->bytes[8])
         return 1;
-    if (b->bytes[9] != a->bytes[9])
+    if (saved->bytes[9] != current->bytes[9])
         return 1;
-    if (b->bytes[10] != a->bytes[10])
+    if (saved->bytes[10] != current->bytes[10])
         return 1;
     return 0;
 }
 
+/* Runs the game settings page. Rows 0 to 3 are shown only when unlocked. Up/down moves, left/right
+   changes a value with wrap-around, A on the last row restores the defaults, and START keeps the
+   changes and returns to the title, where a save prompt follows if something changed. */
 void opt_game_settings_main(void)
 {
     OptMenu *menu;
@@ -109,13 +114,13 @@ void opt_game_settings_main(void)
         if (options->bytes[3] == 0)
             menu->max_row--;
     case 1:
-        if ((W1 & 16) || (W2 & 16)) {
-            snd_play_side_se(0, 75);
+        if ((W1 & BTN_UP) || (W2 & BTN_UP)) {
+            snd_play_side_se(0, SE_MENU_MOVE);
             opt_game_settings_move_cursor(menu, 0);
             if (--menu->row < 0)
                 menu->row = menu->max_row;
-        } else if ((W1 & 32) || (W2 & 32)) {
-            snd_play_side_se(0, 75);
+        } else if ((W1 & BTN_DOWN) || (W2 & BTN_DOWN)) {
+            snd_play_side_se(0, SE_MENU_MOVE);
             opt_game_settings_move_cursor(menu, 1);
             if (++menu->row > menu->max_row)
                 menu->row = 0;
@@ -154,25 +159,25 @@ void opt_game_settings_main(void)
             break;
         }
         if (menu->sel == 7) {
-            if ((W1 & 4) || (W2 & 4)) {
-                snd_play_side_se(0, 77);
+            if ((W1 & BTN_A) || (W2 & BTN_A)) {
+                snd_play_side_se(0, SE_MENU_CONFIRM);
                 opt_reset_game_options();
-                options->bytes[4] = g_save_options.f15;
-                options->bytes[5] = g_save_options.f16;
-                options->bytes[6] = g_save_options.f14;
-                options->bytes[7] = g_save_options.f17;
-                options->bytes[8] = g_save_options.f1a;
-                options->bytes[9] = g_save_options.f1b;
-                options->bytes[10] = g_save_options.f1c;
+                options->bytes[4] = g_save_options.option1;
+                options->bytes[5] = g_save_options.option2;
+                options->bytes[6] = g_save_options.option0;
+                options->bytes[7] = g_save_options.option3;
+                options->bytes[8] = g_save_options.option6;
+                options->bytes[9] = g_save_options.option7;
+                options->bytes[10] = g_save_options.option8;
             }
         } else {
-            if ((W1 & 128) || (W2 & 128)) {
-                snd_play_side_se(0, 76);
+            if ((W1 & BTN_RIGHT) || (W2 & BTN_RIGHT)) {
+                snd_play_side_se(0, SE_MENU_CHANGE);
                 *option_ptr = *option_ptr + 1;
                 if (*option_ptr > option_max)
                     *option_ptr = 0;
-            } else if ((W1 & 64) || (W2 & 64)) {
-                snd_play_side_se(0, 76);
+            } else if ((W1 & BTN_LEFT) || (W2 & BTN_LEFT)) {
+                snd_play_side_se(0, SE_MENU_CHANGE);
                 *option_ptr = *option_ptr - 1;
                 if (*option_ptr < 0)
                     *option_ptr = option_max;
@@ -180,9 +185,9 @@ void opt_game_settings_main(void)
         }
         menu->angle += 1456;
         opt_game_settings_draw(menu, options);
-        if ((W1 & 8) || (W2 & 8)) {
+        if ((W1 & BTN_START) || (W2 & BTN_START)) {
             menu->phase++;
-            snd_play_side_se(0, 77);
+            snd_play_side_se(0, SE_MENU_CONFIRM);
         }
         break;
     default:
@@ -220,50 +225,52 @@ void opt_game_settings_move_cursor(OptMenu *obj, signed char dir)
 
 void opt_game_settings_queue_row(OptMenu *obj, signed char idx, signed char step, float y)
 {
-    UiSprite sp;
+    UiSprite sprite;
 
-    sp.x = k_opt_game_rows[idx].dx * (float)step + k_opt_game_rows[idx].pos.x;
-    sp.y = k_opt_game_rows[idx].pos.y;
-    sp.z = 7.1f;
-    sp.rot = 0;
-    sp.layer = 5;
+    sprite.x = k_opt_game_rows[idx].dx * (float)step + k_opt_game_rows[idx].pos.x;
+    sprite.y = k_opt_game_rows[idx].pos.y;
+    sprite.z = 7.1f;
+    sprite.rot = 0;
+    sprite.layer = 5;
     if (obj->row == idx)
-        sp.alpha = 1.0f;
+        sprite.alpha = 1.0f;
     else
-        sp.alpha = 0.5f;
-    sp.scale_x = k_opt_game_rows[idx].scale_x;
-    sp.scale_y = 1.0f;
-    ui_sprite_queue_add(&sp, &g_res_option, 1, 24, 0, 0);
+        sprite.alpha = 0.5f;
+    sprite.scale_x = k_opt_game_rows[idx].scale_x;
+    sprite.scale_y = 1.0f;
+    ui_sprite_queue_add(&sprite, &g_res_option, 1, 24, 0, 0);
 }
 
+/* Queues one background panel sprite of the game settings screen */
 void opt_game_settings_queue_panel(short idx)
 {
-    UiSprite sp;
+    UiSprite sprite;
 
-    *(Vec2 *)&sp.x = ((BgEntry *)((char *)k_opt_game_panel_sprites + (short)(idx * 12)))->pos;
-    sp.z = 7.0f;
-    sp.rot = 0;
-    sp.alpha = 1.0f;
-    sp.layer = 5;
-    sp.scale_x = 1.0f;
-    sp.scale_y = 1.0f;
-    ui_sprite_queue_add(&sp, &g_res_option, 1,
-                        ((BgEntry *)((char *)k_opt_game_panel_sprites + (short)(idx * 12)))->id, 0, 0);
+    *(Vec2 *)&sprite.x = ((BgEntry *)((char *)k_opt_game_panel_sprites + (short)(idx * 12)))->pos;
+    sprite.z = 7.0f;
+    sprite.rot = 0;
+    sprite.alpha = 1.0f;
+    sprite.layer = 5;
+    sprite.scale_x = 1.0f;
+    sprite.scale_y = 1.0f;
+    ui_sprite_queue_add(&sprite, &g_res_option, 1,
+                        ((BgEntry *)((char *)k_opt_game_panel_sprites + (short)(idx * 12)))->id, 0,
+                        0);
 }
 
 void opt_game_settings_queue_cursor(OptMenu *obj, signed char slot)
 {
-    UiSprite sp;
+    UiSprite sprite;
 
-    sp.x = 32.0f;
-    sp.y = 80.0f + 40.0f * (float)slot;
-    sp.z = 7.1f;
-    sp.rot = 0;
-    sp.layer = 5;
-    sp.alpha = 0.75f + 0.25f * math_sin_angle16(obj->angle);
-    sp.scale_x = k_opt_game_cursor_widths[slot];
-    sp.scale_y = 1.0f;
-    ui_sprite_queue_add(&sp, &g_res_option, 1, 24, 0, 0);
+    sprite.x = 32.0f;
+    sprite.y = 80.0f + 40.0f * (float)slot;
+    sprite.z = 7.1f;
+    sprite.rot = 0;
+    sprite.layer = 5;
+    sprite.alpha = 0.75f + 0.25f * math_sin_angle16(obj->angle);
+    sprite.scale_x = k_opt_game_cursor_widths[slot];
+    sprite.scale_y = 1.0f;
+    ui_sprite_queue_add(&sprite, &g_res_option, 1, 24, 0, 0);
 }
 
 void opt_game_settings_draw(OptMenu *menu, OptBlock *opts)

@@ -1,6 +1,8 @@
 /* @unit 0c05d254-0c05d338 */
+/* Treasure chest: fades when it is close to the camera. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     Vec3 v[2];
@@ -10,38 +12,39 @@ typedef struct {
     CamRecordView rec[2];
 } Cams;
 
-void item_chest_fade_near_camera(GameObject *o)
+/* Fades a chest that is close to the camera */
+void item_chest_fade_near_camera(GameObject *obj)
 {
     ObjPart *part;
     Vec3 *eye;
-    float dx, dz, d;
+    float dx, dz, dist;
     int i;
 
     eye = (Vec3 *)&((Cams *)g_cam_records)->rec[1] + 1;
-    dx = eye->x - o->pos.x;
-    dz = eye->z - o->pos.z;
-    d = math_signed_sqrt(dx * dx + dz * dz);
-    if (d < 200.0f) {
-        o->visible = 0;
+    dx = eye->x - obj->pos.x;
+    dz = eye->z - obj->pos.z;
+    dist = math_signed_sqrt(dx * dx + dz * dz);
+    if (dist < 200.0f) {
+        obj->visible = 0;
         return;
     }
-    d -= 200.0f;
-    if (0U) {
-        o = 0;
+    dist -= 200.0f;
+    if (0U) { /* no effect: steers SHC's registers */
+        obj = 0;
     }
     for (i = 0; i < 5; i++) {
-        part = o->part[i];
-        if (d < 300.0f) {
-            part->flags |= 0x400;
-            part->color.a = d / 300.0f;
+        part = obj->part[i];
+        if (dist < 300.0f) {
+            part->flags |= DRAW_ALPHA;
+            part->color.a = dist / 300.0f;
         } else {
-            part->flags &= 0xFBFF;
+            part->flags &= DRAW_ALPHA_OFF;
         }
     }
     for (; i < 7; i++) {
-        part = o->part[i];
-        if (d < 300.0f) {
-            part->color.r = d / 300.0f;
+        part = obj->part[i];
+        if (dist < 300.0f) {
+            part->color.r = dist / 300.0f;
             part->color.g = part->color.r;
             part->color.b = part->color.r;
         } else {
@@ -50,5 +53,5 @@ void item_chest_fade_near_camera(GameObject *o)
             part->color.b = 1.0f;
         }
     }
-    o->visible = 1;
+    obj->visible = 1;
 }

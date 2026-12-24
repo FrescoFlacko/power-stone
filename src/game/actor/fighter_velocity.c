@@ -1,18 +1,22 @@
 /* @unit 0c09db78-0c09f6a8 -extra=a=400 -macsave=1 */
+/* Movement and input of a fighter: angles, stick direction, speeds from the character tables, tests for buttons
+   and moves, and the start of the simple states idle to fall. Angles count 65536 for a full turn; 0 looks along
+   +Z. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
-    float f00, f04, f08, f0c;
-    float f10, f14, f18, f1c;
-    float f20, f24, f28, f2c;
-    float f30, f34, f38, f3c;
+    float gravity, move_speed, f08, carry_speed;
+    float jump_vel_y, jump_speed, jump_acc_y, air_speed;
+    float f20, f24, launch_vel_y, launch_speed;
+    float f30, f34, heading_jump_speed, f3c;
     float f40, f44, f48;
 } FormParam;
 typedef struct {
     FormParam forms[2];
 } CharParam;
 typedef struct {
-    char f0;
+    char kind;
     int buttons;
     int dirs;
     int fc;
@@ -39,352 +43,401 @@ extern void snd_play_char_voice(Fighter *p, int id);
 extern void snd_play_jump_se(int side, int a);
 extern void cam_set_shake_ramp(int a, int b);
 
-int pl_angle_to_opponent(Fighter *p)
+/* Heading from a fighter to the opponent. */
+int pl_angle_to_opponent(Fighter *fighter)
 {
     register float dx;
     register float dz;
-    int ang;
+    int angle;
 
     dx = g_players[1].pos.x - g_players[0].pos.x;
     dz = g_players[1].pos.z - g_players[0].pos.z;
-    if (p->slot == 1) {
+    if (fighter->slot == 1) {
         dx = -dx;
         dz = -dz;
     }
     if (dx == 0.0f) {
         dx = 0.000001f;
     }
-    ang = math_atan_angle16(-dz / dx);
+    angle = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        ang += 0x8000;
+        angle += ANGLE_180;
     }
-    ang += 0x4000;
-    return (unsigned short)ang;
+    angle += ANGLE_90;
+    return (unsigned short)angle;
 }
 
-int pl_angle_to_target_pos(Fighter *p)
+/* Heading to the place where the opponent was in the last frame. */
+int pl_angle_to_target_pos(Fighter *fighter)
 {
     float dx;
     float dz;
-    int ang;
+    int angle;
 
-    dx = p->opponent->prev_pos.x - p->pos.x;
-    dz = p->opponent->prev_pos.z - p->pos.z;
+    dx = fighter->opponent->prev_pos.x - fighter->pos.x;
+    dz = fighter->opponent->prev_pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 0.000001f;
     }
-    ang = math_atan_angle16(-dz / dx);
+    angle = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        ang += 0x8000;
+        angle += ANGLE_180;
     }
-    ang += 0x4000;
-    return (unsigned short)ang;
+    angle += ANGLE_90;
+    return (unsigned short)angle;
 }
 
-int math_angle_between_points_xz(Vec3 *a, Vec3 *b)
+/* Heading from one point to another. */
+int math_angle_between_points_xz(Vec3 *from, Vec3 *to)
 {
     float dx;
     float dz;
-    int ang;
+    int angle;
 
-    dx = b->x - a->x;
-    dz = b->z - a->z;
+    dx = to->x - from->x;
+    dz = to->z - from->z;
     if (dx == 0.0f) {
         dx = 0.000001f;
     }
-    ang = math_atan_angle16(-dz / dx) & 0xFFFF;
+    angle = math_atan_angle16(-dz / dx) & ANGLE_MASK;
     if (dx < 0.0f) {
-        ang += 0x8000;
+        angle += ANGLE_180;
     }
-    ang += 0x4000;
-    return (unsigned short)ang;
+    angle += ANGLE_90;
+    return (unsigned short)angle;
 }
 
-void pl_turn_to_opponent(Fighter *p, int step)
+/* Turns toward the opponent by at most `step`. */
+void pl_turn_to_opponent(Fighter *fighter, int step)
 {
-    int ang;
+    int angle;
     int diff;
 
-    ang = pl_angle_to_opponent(p);
-    diff = p->rot.y;
-    diff -= ang;
-    diff &= 0xFFFF;
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    angle = pl_angle_to_opponent(fighter);
+    diff = fighter->rot.y;
+    diff -= angle;
+    diff &= ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
     if (diff >= -step && diff <= step) {
-        p->rot.y = ang;
+        fighter->rot.y = angle;
         return;
     }
     if (diff > 0) {
-        p->rot.y -= step;
+        fighter->rot.y -= step;
     } else {
-        p->rot.y += step;
+        fighter->rot.y += step;
     }
-    p->rot.y &= 0xFFFF;
+    fighter->rot.y &= ANGLE_MASK;
 }
 
-void pl_turn_to_opponent_within(Fighter *p, int range)
+/* Turns to the opponent if it is within an angle, keeps the speed */
+void pl_turn_to_opponent_within(Fighter *fighter, int range)
 {
-    int ang;
+    int angle;
     int diff;
-    float spd;
+    float speed;
 
-    diff = p->rot.y - (ang = pl_angle_to_opponent(p));
-    diff &= 0xFFFF;
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    diff = fighter->rot.y - (angle = pl_angle_to_opponent(fighter));
+    diff &= ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
     if (diff >= -range && diff <= range) {
-        p->rot.y = pl_angle_to_opponent(p);
-        if (p->move_class == 2 || p->move_class == 3) {
-            spd = math_signed_sqrt(p->vel.x * p->vel.x + p->vel.z * p->vel.z);
-            p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * spd;
-            p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * spd;
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        if (fighter->move_class == MOVE_CLASS_RUN || fighter->move_class == MOVE_CLASS_AIR_2) {
+            speed =
+                math_signed_sqrt(fighter->vel.x * fighter->vel.x + fighter->vel.z * fighter->vel.z);
+            fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * speed;
+            fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * speed;
         }
     }
 }
 
-void pl_aim_move_at_opponent(Fighter *p)
+/* Turns a move toward the opponent and keeps the speed */
+void pl_aim_move_at_opponent(Fighter *fighter)
 {
-    float spd;
+    float speed;
 
-    if (p->f72ae) {
-        p->rot.y = pl_angle_to_opponent(p);
-        if (p->move_class == 2 || p->move_class == 3) {
-            spd = math_signed_sqrt(p->vel.x * p->vel.x + p->vel.z * p->vel.z);
-            p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * spd;
-            p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * spd;
+    if (fighter->in_mid_range) {
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        if (fighter->move_class == MOVE_CLASS_RUN || fighter->move_class == MOVE_CLASS_AIR_2) {
+            speed =
+                math_signed_sqrt(fighter->vel.x * fighter->vel.x + fighter->vel.z * fighter->vel.z);
+            fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * speed;
+            fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * speed;
         }
     }
 }
 
-int pl_stick_dir_angle(Fighter *p)
+/* Angle of the stick on the screen; add the camera yaw for the world. */
+int pl_stick_dir_angle(Fighter *fighter)
 {
-    int d;
-    int ret;
+    int dirs;
+    int angle;
 
-    d = p->held & 0xF0;
-    if (d == 0x10) {
-        ret = 0x8000;
-    } else if (d == 0x90) {
-        ret = 0x6000;
-    } else if (d == 0x80) {
-        ret = 0x4000;
-    } else if (d == 0xA0) {
-        ret = 0x2000;
-    } else if (d == 0x20) {
-        ret = 0;
-    } else if (d == 0x60) {
-        ret = 0xE000;
-    } else if (d == 0x40) {
-        ret = 0xC000;
+    dirs = fighter->held & BTN_DIRS;
+    if (dirs == BTN_UP) {
+        angle = ANGLE_180;
+    } else if (dirs == (BTN_UP | BTN_RIGHT)) {
+        angle = ANGLE_135;
+    } else if (dirs == BTN_RIGHT) {
+        angle = ANGLE_90;
+    } else if (dirs == (BTN_DOWN | BTN_RIGHT)) {
+        angle = ANGLE_45;
+    } else if (dirs == BTN_DOWN) {
+        angle = 0;
+    } else if (dirs == (BTN_DOWN | BTN_LEFT)) {
+        angle = 0xE000;
+    } else if (dirs == BTN_LEFT) {
+        angle = ANGLE_270;
     } else {
-        ret = 0xA000;
+        angle = 0xA000;
     }
-    return ret;
+    return angle;
 }
 
-int pl_get_stick_dir_index(Fighter *p)
+/* Returns the stick direction as an index from 1 to 8 */
+int pl_get_stick_dir_index(Fighter *fighter)
 {
-    int d;
+    int dirs;
 
-    d = p->held & 0xF0;
-    if (d == 0x10) {
+    dirs = fighter->held & BTN_DIRS;
+    if (dirs == BTN_UP) {
         return 1;
-    } else if (d == 0x90) {
+    } else if (dirs == (BTN_UP | BTN_RIGHT)) {
         return 2;
-    } else if (d == 0x80) {
+    } else if (dirs == BTN_RIGHT) {
         return 3;
-    } else if (d == 0xA0) {
+    } else if (dirs == (BTN_DOWN | BTN_RIGHT)) {
         return 4;
-    } else if (d == 0x20) {
+    } else if (dirs == BTN_DOWN) {
         return 5;
-    } else if (d == 0x60) {
+    } else if (dirs == (BTN_DOWN | BTN_LEFT)) {
         return 6;
-    } else if (d == 0x40) {
+    } else if (dirs == BTN_LEFT) {
         return 7;
     } else {
         return 8;
     }
 }
 
-int pl_stick_zone(Fighter *p)
+/* Where the stick points as seen from the fighter: 0 ahead, 1 and 2 to the sides, 3 behind, 4 not held. */
+int pl_stick_zone(Fighter *fighter)
 {
-    int ang;
+    int angle;
     int diff;
 
-    if (!(p->held & 0xF0)) {
+    if (!(fighter->held & BTN_DIRS)) {
         return 4;
     }
-    ang = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-    diff = (unsigned short)(ang - p->rot.y);
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    angle = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+    diff = (unsigned short)(angle - fighter->rot.y);
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
-    if (diff < 0x2000 && diff > -0x2000) {
+    if (diff < ANGLE_45 && diff > -ANGLE_45) {
         return 0;
-    } else if (diff < -0x2000 && diff > -0x6000) {
+    } else if (diff < -ANGLE_45 && diff > -ANGLE_135) {
         return 1;
-    } else if (diff > 0x2000 && diff < 0x6000) {
+    } else if (diff > ANGLE_45 && diff < ANGLE_135) {
         return 2;
     }
     return 3;
 }
 
-void pl_set_velocity_from_move_table(Fighter *p, int angle_in)
+/* Walking speed in a direction, slower backwards and with heavy things in the hands. */
+void pl_set_velocity_from_move_table(Fighter *fighter, int angle_in)
 {
-    p->acc.x = p->acc.z = 0.0f;
-    switch (pl_get_held_item_class(p)) {
-    case 0:
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    switch (pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_NONE:
     default:
-        if (p->f7237 != 3) {
-            p->vel.x = math_cos_angle16(0x14000 - angle_in) *
-                       g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f04;
-            p->vel.z = math_sin_angle16(0x14000 - angle_in) *
-                       g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f04;
+        if (fighter->move_dir != 3) {
+            fighter->vel.x =
+                math_cos_angle16(HEADING_BASE - angle_in) *
+                g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)]
+                    .move_speed;
+            fighter->vel.z =
+                math_sin_angle16(HEADING_BASE - angle_in) *
+                g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)]
+                    .move_speed;
         } else {
-            p->vel.x = math_cos_angle16(0x14000 - angle_in) *
-                       g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f08;
-            p->vel.z = math_sin_angle16(0x14000 - angle_in) *
-                       g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f08;
+            fighter->vel.x =
+                math_cos_angle16(HEADING_BASE - angle_in) *
+                g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f08;
+            fighter->vel.z =
+                math_sin_angle16(HEADING_BASE - angle_in) *
+                g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f08;
         }
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 15:
-    case 16:
-        p->vel.x = math_cos_angle16(0x14000 - angle_in) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f0c;
-        p->vel.z = math_sin_angle16(0x14000 - angle_in) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f0c;
+    case ITEM_CLASS_CARRY:
+    case ITEM_CLASS_RECOIL_GUN:
+    case ITEM_CLASS_STREAM_GUN:
+    case ITEM_CLASS_AUTO_GUN:
+    case ITEM_CLASS_BURST_GUN_B:
+        fighter->vel.x =
+            math_cos_angle16(HEADING_BASE - angle_in) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].carry_speed;
+        fighter->vel.z =
+            math_sin_angle16(HEADING_BASE - angle_in) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].carry_speed;
         break;
     }
 }
 
-void pl_load_gravity(Fighter *p)
+/* Loads the gravity of the character and form. */
+void pl_load_gravity(Fighter *fighter)
 {
-    p->gravity = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f00;
+    fighter->gravity =
+        g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].gravity;
 }
 
-void pl_set_velocity_toward_target(Fighter *p)
+/* Speed of a jump toward the stick; within 30 degrees of the opponent straight at him. Without the stick it goes
+   straight up. */
+void pl_set_velocity_toward_target(Fighter *fighter)
 {
-    int ang;
+    int angle;
     int diff;
 
-    ang = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-    diff = ang - pl_angle_to_opponent(p);
-    diff &= 0xFFFF;
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    angle = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+    diff = angle - pl_angle_to_opponent(fighter);
+    diff &= ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
-    if (diff >= -5461 && diff <= 5461) {
-        ang = pl_angle_to_opponent(p);
+    if (diff >= -ANGLE_30 && diff <= ANGLE_30) {
+        angle = pl_angle_to_opponent(fighter);
     }
-    if (p->f71ef == 4) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f10;
-        p->acc.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f18;
+    if (fighter->jump_stick_zone == 4) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_vel_y;
+        fighter->acc.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_acc_y;
     } else {
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f10;
-        p->acc.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f18;
-        p->vel.x = math_cos_angle16(0x14000 - ang) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f14;
-        p->vel.z = math_sin_angle16(0x14000 - ang) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f14;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_vel_y;
+        fighter->acc.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_acc_y;
+        fighter->vel.x =
+            math_cos_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_speed;
+        fighter->vel.z =
+            math_sin_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_speed;
     }
 }
 
-void pl_set_velocity_from_heading(Fighter *p)
+/* Speed of a jump out of a run, along the heading. */
+void pl_set_velocity_from_heading(Fighter *fighter)
 {
-    if (p->f71ef == 4) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f10;
-        p->acc.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f18;
+    if (fighter->jump_stick_zone == 4) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_vel_y;
+        fighter->acc.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_acc_y;
     } else {
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f10;
-        p->acc.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f18;
-        p->vel.x = math_cos_angle16(0x14000 - p->rot.y) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f38;
-        p->vel.z = math_sin_angle16(0x14000 - p->rot.y) *
-                   g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f38;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_vel_y;
+        fighter->acc.y =
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_acc_y;
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) *
+                         g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)]
+                             .heading_jump_speed;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) *
+                         g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)]
+                             .heading_jump_speed;
     }
 }
 
-void pl_launch_jump(Fighter *p)
+/* Speed of a jump off a wall. */
+void pl_launch_jump(Fighter *fighter)
 {
-    p->acc.x = p->acc.z = 0.0f;
-    p->vel.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f28;
-    p->acc.y = g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f18;
-    p->vel.x = math_cos_angle16(0x14000 - p->rot.y) *
-               g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f2c;
-    p->vel.z = math_sin_angle16(0x14000 - p->rot.y) *
-               g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f2c;
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->vel.y =
+        g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].launch_vel_y;
+    fighter->acc.y =
+        g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].jump_acc_y;
+    fighter->vel.x =
+        math_cos_angle16(HEADING_BASE - fighter->rot.y) *
+        g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].launch_speed;
+    fighter->vel.z =
+        math_sin_angle16(HEADING_BASE - fighter->rot.y) *
+        g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].launch_speed;
 }
 
-char pl_is_airborne(Fighter *p)
+/* Tests whether a fighter is more than 150 units above the ground and the opponent is not in the air: the
+   condition for the dive. */
+char pl_is_airborne(Fighter *fighter)
 {
-    if (p->ground_height + 150.0f > p->pos.y || p->opponent->ground_mode == 2) {
+    if (fighter->ground_height + 150.0f > fighter->pos.y ||
+        fighter->opponent->ground_mode == GROUND_AIR) {
         return 0;
     }
     return 1;
 }
 
-int pl_both_attack_buttons_pressed(Fighter *p)
+/* Tests for both attack buttons. */
+int pl_both_attack_buttons_pressed(Fighter *fighter)
 {
-    if (((p->pressed | p->buttons_buffered) & 0x600) == 0x600) {
+    if (((fighter->pressed | fighter->buttons_buffered) & BTN_XY) == BTN_XY) {
         return 1;
     }
     return 0;
 }
 
-char pl_find_move_input(Fighter *p, char *idx, char *flag)
+/* Searches the move command list for the pressed buttons and direction */
+char pl_find_move_input(Fighter *fighter, char *idx, char *flag)
 {
     int bits;
     int held;
     char i;
     MoveCmd *tab;
 
-    if (p->ground_mode == 0 || p->ground_mode == 1) {
-        int cur = p->pressed;
-        if ((cur | p->buttons_buffered | p->f71fc) & 0x600) {
-            bits = p->pressed & 0x600;
+    if (fighter->ground_mode == GROUND_STAND || fighter->ground_mode == GROUND_RISE) {
+        int cur = fighter->pressed;
+        if ((cur | fighter->buttons_buffered | fighter->buttons_buffered_prev) & BTN_XY) {
+            bits = fighter->pressed & BTN_XY;
             if (bits == 0) {
-                bits = p->buttons_buffered & 0x600;
+                bits = fighter->buttons_buffered & BTN_XY;
                 if (bits == 0) {
-                    bits = p->f71fc & 0x600;
+                    bits = fighter->buttons_buffered_prev & BTN_XY;
                 }
             }
-            bits |= (p->pressed | p->buttons_buffered | p->f71fc) & 0xf0;
-            if ((bits & 0xc0) && p->mirror == 1) {
-                bits ^= 0xc0;
+            bits |=
+                (fighter->pressed | fighter->buttons_buffered | fighter->buttons_buffered_prev) &
+                BTN_DIRS;
+            if ((bits & BTN_LEFT_RIGHT) && fighter->mirror == 1) {
+                bits ^= BTN_LEFT_RIGHT;
             }
-            tab = g_move_cmd_list_tab[p->chara];
-            for (*idx = 0; tab[*idx].f0 != 99; (*idx)++) {
-                if (!tab[*idx].f0 && tab[*idx].dirs) {
-                    if ((tab[*idx].buttons & bits & 0x600) &&
-                        (tab[*idx].dirs & bits & tab[*idx].dirs & 0xf0)) {
+            tab = g_move_cmd_list_tab[fighter->chara];
+            for (*idx = 0; tab[*idx].kind != MOVE_CMD_END; (*idx)++) {
+                if (!tab[*idx].kind && tab[*idx].dirs) {
+                    if ((tab[*idx].buttons & bits & BTN_XY) &&
+                        (tab[*idx].dirs & bits & tab[*idx].dirs & BTN_DIRS)) {
                         *flag = 1;
                         break;
                     }
                 }
             }
         }
-        if ((held = p->pressed & 0x600) != 0) {
+        if ((held = fighter->pressed & BTN_XY) != 0) {
             if (*flag == 0) {
-                tab = g_move_cmd_list_tab[p->chara];
-                for (i = 0; tab[i].f0 != 99; i++) {
-                    if (!tab[i].f0) {
+                tab = g_move_cmd_list_tab[fighter->chara];
+                for (i = 0; tab[i].kind != MOVE_CMD_END; i++) {
+                    if (!tab[i].kind) {
                         if (!tab[i].dirs) {
-                            if (tab[i].buttons & held & 0x600) {
+                            if (tab[i].buttons & held & BTN_XY) {
                                 *idx = i;
-                                if (held & 0x400) {
-                                    p->f721e = 0;
+                                if (held & BTN_X) {
+                                    fighter->attack_button = ATTACK_BUTTON_X;
                                 } else {
-                                    p->f721e = 1;
+                                    fighter->attack_button = ATTACK_BUTTON_Y;
                                 }
                                 return 1;
                             }
@@ -392,20 +445,20 @@ char pl_find_move_input(Fighter *p, char *idx, char *flag)
                     }
                 }
             } else {
-                if (held & 0x400) {
-                    p->f721e = 0;
+                if (held & BTN_X) {
+                    fighter->attack_button = ATTACK_BUTTON_X;
                 } else {
-                    p->f721e = 1;
+                    fighter->attack_button = ATTACK_BUTTON_Y;
                 }
                 return 1;
             }
         }
     } else {
-        if (p->pressed & 0x600) {
-            if (p->pressed & 0x400) {
-                p->f721e = 0;
+        if (fighter->pressed & BTN_XY) {
+            if (fighter->pressed & BTN_X) {
+                fighter->attack_button = ATTACK_BUTTON_X;
             } else {
-                p->f721e = 1;
+                fighter->attack_button = ATTACK_BUTTON_Y;
             }
             return 1;
         }
@@ -413,35 +466,38 @@ char pl_find_move_input(Fighter *p, char *idx, char *flag)
     return 0;
 }
 
-char pl_find_move_input_any(Fighter *p)
+/* Searches the move list for a command with a direction. Unlike pl_find_move_input it also takes the buttons
+   pressed during the hit stop. */
+char pl_find_move_input_any(Fighter *fighter)
 {
     int bits;
     char i;
     MoveCmd *tab;
 
-    bits = p->pressed;
-    if ((bits | p->buttons_buffered | p->f71fc) & 0x600) {
-        bits = p->pressed & 0x600;
+    bits = fighter->pressed;
+    if ((bits | fighter->buttons_buffered | fighter->buttons_buffered_prev) & BTN_XY) {
+        bits = fighter->pressed & BTN_XY;
         if (bits == 0) {
-            bits = p->buttons_buffered & 0x600;
+            bits = fighter->buttons_buffered & BTN_XY;
             if (bits == 0) {
-                bits = p->f71fc & 0x600;
+                bits = fighter->buttons_buffered_prev & BTN_XY;
             }
             i++;
         }
-        bits |= p->held & 0xf0;
-        if ((bits & 0xc0) && p->mirror == 1) {
-            bits ^= 0xc0;
+        bits |= fighter->held & BTN_DIRS;
+        if ((bits & BTN_LEFT_RIGHT) && fighter->mirror == 1) {
+            bits ^= BTN_LEFT_RIGHT;
         }
-        tab = g_move_cmd_list_tab[p->chara];
+        tab = g_move_cmd_list_tab[fighter->chara];
         i = 0;
-        while (tab[i].f0 != 99) {
-            if (!tab[i].f0 && tab[i].dirs) {
-                if (tab[i].buttons == (bits & 0x600) && (tab[i].dirs & bits & tab[i].dirs & 0xf0)) {
-                    if (bits & 0x400) {
-                        p->f721e = 0;
+        while (tab[i].kind != MOVE_CMD_END) {
+            if (!tab[i].kind && tab[i].dirs) {
+                if (tab[i].buttons == (bits & BTN_XY) &&
+                    (tab[i].dirs & bits & tab[i].dirs & BTN_DIRS)) {
+                    if (bits & BTN_X) {
+                        fighter->attack_button = ATTACK_BUTTON_X;
                     } else {
-                        p->f721e = 1;
+                        fighter->attack_button = ATTACK_BUTTON_Y;
                     }
                     return i + 1;
                 }
@@ -452,30 +508,33 @@ char pl_find_move_input_any(Fighter *p)
     return 0;
 }
 
-char pl_try_start_move(Fighter *p)
+/* Finds the move for the buttons and stores it. */
+char pl_try_start_move(Fighter *fighter)
 {
     char flag, idx;
 
     idx = flag = 0;
-    if (pl_get_held_item_class(p) != 13 && pl_find_move_input(p, &idx, &flag)) {
-        p->move_slot = idx;
-        p->f723a = flag;
+    if (pl_get_held_item_class(fighter) != ITEM_CLASS_GUARD &&
+        pl_find_move_input(fighter, &idx, &flag)) {
+        fighter->move_slot = idx;
+        fighter->combo_used = flag;
         return 1;
     }
     return 0;
 }
 
-char pl_try_start_basic_attack(Fighter *p)
+/* Tests for one attack button in the air; allowed once per jump. */
+char pl_try_start_basic_attack(Fighter *fighter)
 {
-    if (pl_get_held_item_class(p) == 13) {
+    if (pl_get_held_item_class(fighter) == ITEM_CLASS_GUARD) {
         return 0;
     }
-    if (!p->f721c) {
-        if (p->pressed & 0x600) {
-            if (p->pressed & 0x400) {
-                p->f721e = 0;
+    if (!fighter->air_attack_count) {
+        if (fighter->pressed & BTN_XY) {
+            if (fighter->pressed & BTN_X) {
+                fighter->attack_button = ATTACK_BUTTON_X;
             } else {
-                p->f721e = 1;
+                fighter->attack_button = ATTACK_BUTTON_Y;
             }
             return 1;
         }
@@ -483,51 +542,57 @@ char pl_try_start_basic_attack(Fighter *p)
     return 0;
 }
 
-char pl_button_jump_pressed(Fighter *p)
+/* Tests for the jump button. */
+char pl_button_jump_pressed(Fighter *fighter)
 {
-    if (p->pressed & 4) {
+    if (fighter->pressed & BTN_A) {
         return 1;
     }
     return 0;
 }
 
-char pl_landed(Fighter *p, float unused)
+/* Tests whether the ground is touched, and if so stands on it. */
+char pl_landed(Fighter *fighter, float unused)
 {
-    if (p->ground_contact > 0.0f) {
-        p->ground_mode = 0;
+    if (fighter->ground_contact > 0.0f) {
+        fighter->ground_mode = GROUND_STAND;
         return 1;
     }
     return 0;
 }
 
-char pl_no_ground(Fighter *p)
+/* Tests whether there is no ground below the feet. */
+char pl_no_ground(Fighter *fighter)
 {
-    if (p->ground_contact <= 0.0f) {
+    if (fighter->ground_contact <= 0.0f) {
         return 1;
     }
     return 0;
 }
 
-char pl_should_walk(Fighter *p)
+/* Tests if the stick input means walking instead of running */
+char pl_should_walk(Fighter *fighter)
 {
     signed char item;
     int diff;
 
-    item = pl_get_held_item_class(p);
-    if (p->f2fe > 15 && p->f2fe < 40) {
+    item = pl_get_held_item_class(fighter);
+    if (fighter->stick_tilt > 15 && fighter->stick_tilt < 40) {
         return 1;
     } else {
-        if (item == 0 || item == 5 || item == 6 || item == 7 || item == 8 || item == 13 ||
-            item == 14) {
-            if (!p->f72ad) {
+        if (item == ITEM_CLASS_NONE || item == ITEM_CLASS_SWING_A || item == ITEM_CLASS_SWING_B ||
+            item == ITEM_CLASS_SWING_C || item == ITEM_CLASS_GROUND_STRIKE ||
+            item == ITEM_CLASS_GUARD || item == ITEM_CLASS_STRETCH) {
+            if (!fighter->in_near_range) {
                 return 0;
             }
-            if (p->held & 0xf0) {
-                diff = (pl_angle_to_opponent(p) - g_cam_yaw16 - pl_stick_dir_angle(p)) & 0xffff;
-                if (diff & 0x8000) {
-                    diff |= 0xffff0000;
+            if (fighter->held & BTN_DIRS) {
+                diff = (pl_angle_to_opponent(fighter) - g_cam_yaw16 - pl_stick_dir_angle(fighter)) &
+                       ANGLE_MASK;
+                if (diff & ANGLE_SIGN) {
+                    diff |= ANGLE_SIGN_EXT;
                 }
-                if (diff > -0x6000 && diff < 0x6000) {
+                if (diff > -ANGLE_135 && diff < ANGLE_135) {
                     return 1;
                 }
                 return 0;
@@ -537,77 +602,83 @@ char pl_should_walk(Fighter *p)
     return 1;
 }
 
-char pl_has_item_action(Fighter *p)
+/* Tests if a free-handed fighter can start an item action */
+char pl_has_item_action(Fighter *fighter)
 {
-    if (pl_get_held_item_class(p)) {
+    if (pl_get_held_item_class(fighter)) {
         return 0;
     }
-    if (p->f7221) {
+    if (fighter->evade_cmd) {
         return 1;
     }
     return 0;
 }
 
-char pl_has_item_action_copy(Fighter *p)
+/* Unused copy of pl_has_item_action */
+char pl_has_item_action_copy(Fighter *fighter)
 {
-    if (pl_get_held_item_class(p)) {
+    if (pl_get_held_item_class(fighter)) {
         return 0;
     }
-    if (p->f7221) {
+    if (fighter->evade_cmd) {
         return 1;
     }
     return 0;
 }
 
-char pl_check_evade_input(Fighter *p)
+/* Tests the input that evades or counters a close attack */
+char pl_check_evade_input(Fighter *fighter)
 {
     int diff;
 
-    if (pl_get_held_item_class(p)) {
+    if (pl_get_held_item_class(fighter)) {
         return 0;
     }
-    if (0U) {
-        p++;
+    if (0U) { /* no effect: steers SHC's registers */
+        fighter++;
     }
-    if (p->f72af == 0) {
+    if (fighter->in_far_range == 0) {
         return 0;
     }
-    if ((((float *)p)[9] - ((Fighter *)((int *)p)[7])->pos.y < 0.0f
-             ? -(p->pos.y - p->opponent->pos.y)
-             : p->pos.y - p->opponent->pos.y) > 100.0f) {
+    if ((((float *)fighter)[9] - ((Fighter *)((int *)fighter)[7])->pos.y < 0.0f
+             ? -(fighter->pos.y - fighter->opponent->pos.y)
+             : fighter->pos.y - fighter->opponent->pos.y) > 100.0f) {
         return 0;
     }
-    if (p->opponent->ground_mode) {
+    if (fighter->opponent->ground_mode) {
         return 0;
     }
-    if ((10 == p->opponent->state_id && p->opponent->state_ticks <= 15 && p->opponent->record_id) ||
-        (p->opponent->state_id == 11 && p->opponent->state_ticks <= 15 && p->opponent->record_id)) {
-        if (p->pressed & 4) {
-            p->combo_flag = 1;
-            p->f7221 = 12;
+    if ((PL_STATE_ATTACK == fighter->opponent->state_id && fighter->opponent->state_ticks <= 15 &&
+         fighter->opponent->record_id) ||
+        (fighter->opponent->state_id == PL_STATE_SPECIAL && fighter->opponent->state_ticks <= 15 &&
+         fighter->opponent->record_id)) {
+        if (fighter->pressed & BTN_A) {
+            fighter->combo_flag = 1;
+            fighter->evade_cmd = 12;
             return 1;
         }
-        if (p->pressed & 0xF0) {
-            p->combo_flag = 1;
-            diff = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-            diff = (unsigned short)(diff - pl_angle_to_opponent(p));
-            if (diff & 0x8000) {
-                diff |= 0xFFFF0000;
+        if (fighter->pressed & BTN_DIRS) {
+            fighter->combo_flag = 1;
+            diff = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+            diff = (unsigned short)(diff - pl_angle_to_opponent(fighter));
+            if (diff & ANGLE_SIGN) {
+                diff |= ANGLE_SIGN_EXT;
             }
-            if (p->opponent->state_id != 11 && -3640 <= diff && diff <= 3640) {
-                p->f7221 = 9;
+            if (fighter->opponent->state_id != PL_STATE_SPECIAL && -ANGLE_20 <= diff &&
+                diff <= ANGLE_20) {
+                fighter->evade_cmd = 9;
             } else if (0 < diff && diff <= 18204) {
-                p->f7221 = 10;
-                if (0U) {
+                fighter->evade_cmd = 10;
+                if (0U) { /* no effect: steers SHC's registers */
                     diff = 0;
                 }
             } else if (diff < 0 && diff >= -18204) {
-                p->f7221 = 11;
-                if (0U) {
+                fighter->evade_cmd = 11;
+                if (0U) { /* no effect: steers SHC's registers */
                     diff = 0;
                 }
             } else {
-                p->f7221 = pl_get_stick_dir_index(p);
+                fighter->evade_cmd = pl_get_stick_dir_index(fighter);
             }
             return 1;
         }
@@ -615,81 +686,88 @@ char pl_check_evade_input(Fighter *p)
     return 0;
 }
 
-void pl_start_state28_item(Fighter *p)
+/* Starts the counter against a close attack. */
+void pl_start_state28_item(Fighter *fighter)
 {
-    p->f720a = 2;
-    pl_change_state(p, 28, 0);
-    p->opponent->step = 3;
+    fighter->throw_kind = THROW_KIND_COUNTER;
+    pl_change_state(fighter, PL_STATE_THROW, 0);
+    fighter->opponent->step = 3;
 }
 
-void pl_start_item_action(Fighter *p)
+/* Does what an evade command asked for: the counter (9), a jump away (12) or a sidestep. */
+void pl_start_item_action(Fighter *fighter)
 {
-    switch (p->f7221) {
+    switch (fighter->evade_cmd) {
     case 9:
-        pl_start_state28_item(p);
+        pl_start_state28_item(fighter);
         break;
     case 12:
-        pl_change_state(p, 5, 4);
+        pl_change_state(fighter, PL_STATE_JUMP, JUMP_EVADE);
         break;
     default:
-        pl_change_state(p, 7, p->f7221);
+        pl_change_state(fighter, PL_STATE_SIDESTEP, fighter->evade_cmd);
         break;
     }
 }
 
-int pl_holds_left_or_right(Fighter *p)
+/* Tests for left or right. */
+int pl_holds_left_or_right(Fighter *fighter)
 {
-    if (p->held & 0xC0) {
+    if (fighter->held & BTN_LEFT_RIGHT) {
         return -1;
     }
     return 0;
 }
 
-int pl_holds_forward(Fighter *p)
+/* Tests for the direction toward the opponent. */
+int pl_holds_forward(Fighter *fighter)
 {
-    if (!p->mirror) {
-        if (p->held & 0x80) {
+    if (!fighter->mirror) {
+        if (fighter->held & BTN_RIGHT) {
             return 1;
         }
     } else {
-        if (p->held & 0x40) {
+        if (fighter->held & BTN_LEFT) {
             return 1;
         }
     }
     return 0;
 }
 
-int pl_holds_back(Fighter *p)
+/* Tests for the direction away from the opponent. */
+int pl_holds_back(Fighter *fighter)
 {
-    if (!p->mirror) {
-        if (p->held & 0x40) {
+    if (!fighter->mirror) {
+        if (fighter->held & BTN_LEFT) {
             return 1;
         }
     } else {
-        if (p->held & 0x80) {
+        if (fighter->held & BTN_RIGHT) {
             return 1;
         }
     }
     return 0;
 }
 
-char pl_match_neutral_move_input(Fighter *p, signed char i)
+/* Tests the buttons of one move command without direction */
+char pl_match_neutral_move_input(Fighter *fighter, signed char i)
 {
-    MoveCmd *c;
+    MoveCmd *cmd;
     int bits;
 
-    bits = (p->pressed | p->buttons_buffered | (p->held & 0xF0)) & 0x6F0;
-    c = &g_move_cmd_list_tab[p->chara][i];
-    if (c->f0 != 99) {
-        if (!c->dirs) {
-            if (0U) {
+    bits = (fighter->pressed | fighter->buttons_buffered | (fighter->held & BTN_DIRS)) &
+           (BTN_XY | BTN_DIRS);
+    cmd = &g_move_cmd_list_tab[fighter->chara][i];
+    if (cmd->kind != MOVE_CMD_END) {
+        if (!cmd->dirs) {
+            if (0U) { /* no effect: steers SHC's registers */
                 i = 0;
             }
-            if (c->buttons & bits & 0x600) {
-                if (bits & 0x400) {
-                    p->f721e = 0;
+            if (cmd->buttons & bits & BTN_XY) {
+                if (bits & BTN_X) {
+                    fighter->attack_button = ATTACK_BUTTON_X;
                 } else {
-                    p->f721e = 1;
+                    fighter->attack_button = ATTACK_BUTTON_Y;
                 }
                 return 1;
             }
@@ -698,507 +776,532 @@ char pl_match_neutral_move_input(Fighter *p, signed char i)
     return 0;
 }
 
-char pl_check_any_combo_input(Fighter *p)
+/* Tests once per attack for any move input */
+char pl_check_any_combo_input(Fighter *fighter)
 {
-    char r;
+    char found;
 
-    if (!p->f723a) {
-        if ((r = pl_find_move_input_any((Fighter *)p)) != 0) {
-            p->f723a = 1;
-            return r;
+    if (!fighter->combo_used) {
+        if ((found = pl_find_move_input_any((Fighter *)fighter)) != 0) {
+            fighter->combo_used = 1;
+            return found;
         }
     }
     return 0;
 }
 
-char pl_check_next_combo_move(Fighter *p)
+/* Tests the two follow-up moves of the current move */
+char pl_check_next_combo_move(Fighter *fighter)
 {
-    MovePair *m;
+    MovePair *pair;
 
-    m = &k_pl_combo_moves_by_char[p->chara][p->move_slot];
-    if (m->a != 98) {
-        if (pl_match_neutral_move_input(p, m->a)) {
-            return m->a + 1;
+    pair = &k_pl_combo_moves_by_char[fighter->chara][fighter->move_slot];
+    if (pair->a != 98) {
+        if (pl_match_neutral_move_input(fighter, pair->a)) {
+            return pair->a + 1;
         }
     }
-    if (m->b != 98) {
-        if (pl_match_neutral_move_input(p, m->b)) {
-            return m->b + 1;
+    if (pair->b != 98) {
+        if (pl_match_neutral_move_input(fighter, pair->b)) {
+            return pair->b + 1;
         }
     }
     return 0;
 }
 
-void pl_start_idle_motion(Fighter *p)
+/* Starts the idle motion for the item in the hands. */
+void pl_start_idle_motion(Fighter *fighter)
 {
-    switch (pl_get_held_item_class(p)) {
-    case 0:
-    case 17:
-    case 18:
-    case 19:
-        pl_start_motion(p, 0, 0);
+    switch (pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_NONE:
+    case ITEM_CLASS_PICKUP_A:
+    case ITEM_CLASS_PICKUP_B:
+    case ITEM_CLASS_PICKUP_C:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_IDLE);
         break;
-    case 13:
-        pl_start_motion(p, 2, 55);
+    case ITEM_CLASS_GUARD:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_IDLE);
         break;
-    case 1:
-    case 11:
-        pl_start_motion(p, 2, 220);
+    case ITEM_CLASS_CARRY:
+    case ITEM_CLASS_BIG_BOMB:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_IDLE);
         break;
-    case 2:
-    case 3:
-        pl_start_motion(p, 2, 238);
+    case ITEM_CLASS_RECOIL_GUN:
+    case ITEM_CLASS_STREAM_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUN_IDLE);
         break;
-    case 15:
-        pl_start_motion(p, 2, 104);
+    case ITEM_CLASS_AUTO_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_IDLE);
         break;
-    case 4:
-    case 16:
-        pl_start_motion(p, 2, 81);
+    case ITEM_CLASS_BURST_GUN_A:
+    case ITEM_CLASS_BURST_GUN_B:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_IDLE);
         break;
-    case 5:
-    case 6:
-    case 7:
-        pl_start_motion(p, 2, 194);
+    case ITEM_CLASS_SWING_A:
+    case ITEM_CLASS_SWING_B:
+    case ITEM_CLASS_SWING_C:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_IDLE);
         break;
-    case 14:
-        pl_start_motion(p, 2, 26);
+    case ITEM_CLASS_STRETCH:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_IDLE);
         break;
-    case 8:
-        pl_start_motion(p, 2, 248);
+    case ITEM_CLASS_GROUND_STRIKE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_IDLE);
         break;
-    case 9:
-    case 10:
-    case 12:
-        pl_start_motion(p, 2, 230);
+    case ITEM_CLASS_BOMB_A:
+    case ITEM_CLASS_BOMB_B:
+    case ITEM_CLASS_BOTTLE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_IDLE);
         break;
     }
 }
 
-void pl_state_idle_init(Fighter *p, char moving)
+/* Start of the state idle; `moving` keeps the lower pose after getting up. */
+void pl_state_idle_init(Fighter *fighter, char moving)
 {
-    p->state_id = 0;
-    pl_timer_disable(p);
-    p->vel.x = p->vel.z = p->vel.y = 0.0f;
-    p->acc.x = p->acc.z = p->acc.y = 0.0f;
+    fighter->state_id = PL_STATE_IDLE;
+    pl_timer_disable(fighter);
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
     if (moving) {
-        p->ground_mode = 1;
-        pl_start_motion(p, 0, 1);
+        fighter->ground_mode = GROUND_RISE;
+        pl_start_motion(fighter, MOT_BANK_BASIC, 1);
     } else {
-        if (0U) {
-            p++;
+        if (0U) { /* no effect: steers SHC's registers */
+            fighter++;
         }
-        p->ground_mode = 0;
-        pl_start_idle_motion(p);
+        fighter->ground_mode = GROUND_STAND;
+        pl_start_idle_motion(fighter);
     }
 }
 
-void pl_update_walk_motion(Fighter *p)
+/* Picks the walk motion by the direction of the stick relative to the body: forward, left, right or back, with a
+   set of motions for each kind of held item. Starts it only when the direction changes. */
+void pl_update_walk_motion(Fighter *fighter)
 {
-    int ang;
+    int angle;
     int diff;
     int zone;
 
-    ang = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-    diff = (unsigned short)(ang - p->rot.y);
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    angle = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+    diff = (unsigned short)(angle - fighter->rot.y);
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
-    if (diff < 0x2000 && diff > -0x2000) {
+    if (diff < ANGLE_45 && diff > -ANGLE_45) {
         zone = 0;
-    } else if (diff < -0x2000 && diff > -0x6000) {
+    } else if (diff < -ANGLE_45 && diff > -ANGLE_135) {
         zone = 1;
-    } else if (diff > 0x2000 && diff < 0x6000) {
+    } else if (diff > ANGLE_45 && diff < ANGLE_135) {
         zone = 2;
     } else {
         zone = 3;
     }
-    if (p->f7237 != (signed char)zone || p->held_kind == 8) {
-        p->f7237 = zone;
-        switch (pl_get_held_item_class(p)) {
-        case 0:
-        case 17:
-        case 18:
-        case 19:
-            switch (p->f7237) {
+    if (fighter->move_dir != (signed char)zone || fighter->held_kind == 8) {
+        fighter->move_dir = zone;
+        switch (pl_get_held_item_class(fighter)) {
+        case ITEM_CLASS_NONE:
+        case ITEM_CLASS_PICKUP_A:
+        case ITEM_CLASS_PICKUP_B:
+        case ITEM_CLASS_PICKUP_C:
+            switch (fighter->move_dir) {
             case 0:
-                pl_start_motion(p, 0, 3);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_WALK_AHEAD);
                 break;
             case 1:
-                pl_start_motion(p, 0, 28);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_WALK_SIDE_B);
                 break;
             case 2:
-                pl_start_motion(p, 0, 27);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_WALK_SIDE_A);
                 break;
             default:
-                pl_start_motion(p, 0, 4);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_WALK_BACK);
                 break;
             }
             break;
-        case 13:
-            pl_start_motion(p, 2, 56);
+        case ITEM_CLASS_GUARD:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_WALK);
             break;
-        case 1:
-        case 11:
-            pl_start_motion(p, 2, 221);
+        case ITEM_CLASS_CARRY:
+        case ITEM_CLASS_BIG_BOMB:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_WALK);
             break;
-        case 2:
-        case 3:
-            pl_start_motion(p, 2, 239);
+        case ITEM_CLASS_RECOIL_GUN:
+        case ITEM_CLASS_STREAM_GUN:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUN_WALK);
             break;
-        case 15:
-            pl_start_motion(p, 2, 105);
+        case ITEM_CLASS_AUTO_GUN:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_WALK);
             break;
-        case 4:
-        case 16:
-            pl_start_motion(p, 2, 82);
+        case ITEM_CLASS_BURST_GUN_A:
+        case ITEM_CLASS_BURST_GUN_B:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_WALK);
             break;
-        case 5:
-        case 6:
-        case 7:
-            pl_start_motion(p, 2, 196);
+        case ITEM_CLASS_SWING_A:
+        case ITEM_CLASS_SWING_B:
+        case ITEM_CLASS_SWING_C:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_WALK);
             break;
-        case 14:
-            pl_start_motion(p, 2, 31);
+        case ITEM_CLASS_STRETCH:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_WALK);
             break;
-        case 8:
-            pl_start_motion(p, 2, 249);
+        case ITEM_CLASS_GROUND_STRIKE:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_WALK);
             break;
-        case 9:
-        case 10:
-        case 12:
-            pl_start_motion(p, 2, 231);
+        case ITEM_CLASS_BOMB_A:
+        case ITEM_CLASS_BOMB_B:
+        case ITEM_CLASS_BOTTLE:
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_WALK);
             break;
         }
-        p->motion_dirty_a = 0;
-        p->motion_dirty_b = 8;
+        fighter->motion_dirty_a = 0;
+        fighter->motion_dirty_b = 8;
     }
 }
 
-void pl_state_walk_init(Fighter *p)
+/* Start of the state walk. */
+void pl_state_walk_init(Fighter *fighter)
 {
-    p->state_id = 2;
-    p->ground_mode = 0;
-    pl_timer_disable(p);
-    if (pl_get_held_item_class(p)) {
-        p->timer = 10;
+    fighter->state_id = PL_STATE_WALK;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_disable(fighter);
+    if (pl_get_held_item_class(fighter)) {
+        fighter->timer = 10;
     } else {
-        p->timer = 7;
+        fighter->timer = 7;
     }
-    p->count_a = 0;
-    p->count_c = 15;
-    p->vel.y = p->acc.y = 0.0f;
-    p->f7243 = 4;
-    p->f7237 = 99;
-    pl_update_walk_motion(p);
-    p->target_yaw = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-    pl_set_velocity_from_move_table(p, p->target_yaw);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->count_a = 0;
+    fighter->count_c = 15;
+    fighter->vel.y = fighter->acc.y = 0.0f;
+    fighter->step_up_timer = 4;
+    fighter->move_dir = 99;
+    pl_update_walk_motion(fighter);
+    fighter->target_yaw = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+    pl_set_velocity_from_move_table(fighter, fighter->target_yaw);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_state04_init(Fighter *p)
+/* Start of the state jump start: crouches, with the motion for the held item. */
+void pl_state04_init(Fighter *fighter)
 {
-    p->state_id = 4;
-    p->ground_mode = 0;
-    pl_timer_disable(p);
-    p->f721b = 0;
-    p->timer = 0;
-    p->count_b = 6;
-    p->f721c = 0;
-    p->vel.x = p->vel.z = p->vel.y = p->acc.x = p->acc.z = p->acc.y = 0.0f;
-    switch (pl_get_held_item_class(p)) {
-    case 0:
-    case 17:
-    case 18:
-    case 19:
-        pl_start_motion(p, 0, 5);
+    fighter->state_id = PL_STATE_JUMP_START;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_disable(fighter);
+    fighter->jump_kind = JUMP_NORMAL;
+    fighter->timer = 0;
+    fighter->count_b = 6;
+    fighter->air_attack_count = 0;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = fighter->acc.x = fighter->acc.z =
+        fighter->acc.y = 0.0f;
+    switch (pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_NONE:
+    case ITEM_CLASS_PICKUP_A:
+    case ITEM_CLASS_PICKUP_B:
+    case ITEM_CLASS_PICKUP_C:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_START);
         break;
-    case 13:
-        pl_start_motion(p, 2, 92);
+    case ITEM_CLASS_GUARD:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_JUMP_START);
         break;
-    case 9:
-    case 10:
-    case 12:
-        pl_start_motion(p, 2, 232);
+    case ITEM_CLASS_BOMB_A:
+    case ITEM_CLASS_BOMB_B:
+    case ITEM_CLASS_BOTTLE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_JUMP_START);
         break;
-    case 1:
-    case 11:
-        pl_start_motion(p, 2, 222);
+    case ITEM_CLASS_CARRY:
+    case ITEM_CLASS_BIG_BOMB:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_JUMP_START);
         break;
-    case 2:
-    case 3:
-        pl_start_motion(p, 2, 240);
+    case ITEM_CLASS_RECOIL_GUN:
+    case ITEM_CLASS_STREAM_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUN_JUMP_START);
         break;
-    case 15:
-        pl_start_motion(p, 2, 106);
+    case ITEM_CLASS_AUTO_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_JUMP_START);
         break;
-    case 4:
-    case 16:
-        pl_start_motion(p, 2, 83);
+    case ITEM_CLASS_BURST_GUN_A:
+    case ITEM_CLASS_BURST_GUN_B:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_JUMP_START);
         break;
-    case 5:
-    case 6:
-    case 7:
-        pl_start_motion(p, 2, 198);
+    case ITEM_CLASS_SWING_A:
+    case ITEM_CLASS_SWING_B:
+    case ITEM_CLASS_SWING_C:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_JUMP_START);
         break;
-    case 14:
-        pl_start_motion(p, 2, 32);
+    case ITEM_CLASS_STRETCH:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_JUMP_START);
         break;
-    case 8:
-        pl_start_motion(p, 2, 250);
+    case ITEM_CLASS_GROUND_STRIKE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_JUMP_START);
         break;
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_start_fall_motion(Fighter *p)
+/* Starts the fall motion for the held item. */
+void pl_start_fall_motion(Fighter *fighter)
 {
-    switch (pl_get_held_item_class(p)) {
-    case 0:
-    case 17:
-    case 18:
-    case 19:
-        pl_start_motion(p, 0, 6);
+    switch (pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_NONE:
+    case ITEM_CLASS_PICKUP_A:
+    case ITEM_CLASS_PICKUP_B:
+    case ITEM_CLASS_PICKUP_C:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL);
         break;
-    case 13:
-        pl_start_motion(p, 2, 93);
+    case ITEM_CLASS_GUARD:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_FALL);
         break;
-    case 9:
-    case 10:
-    case 12:
-        pl_start_motion(p, 2, 233);
+    case ITEM_CLASS_BOMB_A:
+    case ITEM_CLASS_BOMB_B:
+    case ITEM_CLASS_BOTTLE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_FALL);
         break;
-    case 1:
-    case 11:
-        pl_start_motion(p, 2, 223);
+    case ITEM_CLASS_CARRY:
+    case ITEM_CLASS_BIG_BOMB:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_FALL);
         break;
-    case 2:
-    case 3:
-        pl_start_motion(p, 2, 241);
+    case ITEM_CLASS_RECOIL_GUN:
+    case ITEM_CLASS_STREAM_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUN_FALL);
         break;
-    case 15:
-        pl_start_motion(p, 2, 107);
+    case ITEM_CLASS_AUTO_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_FALL);
         break;
-    case 4:
-    case 16:
-        pl_start_motion(p, 2, 84);
+    case ITEM_CLASS_BURST_GUN_A:
+    case ITEM_CLASS_BURST_GUN_B:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_FALL);
         break;
-    case 5:
-    case 6:
-    case 7:
-        pl_start_motion(p, 2, 199);
+    case ITEM_CLASS_SWING_A:
+    case ITEM_CLASS_SWING_B:
+    case ITEM_CLASS_SWING_C:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_FALL);
         break;
-    case 14:
-        pl_start_motion(p, 2, 66);
+    case ITEM_CLASS_STRETCH:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_FALL);
         break;
-    case 8:
-        pl_start_motion(p, 2, 251);
+    case ITEM_CLASS_GROUND_STRIKE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_FALL);
         break;
     }
 }
 
-void pl_state05_init(Fighter *p, char sub)
+/* Start of the state jump. `sub` says what kind of jump it is: 0 normal, 1 the second jump in the air, 2 out of a
+   run, 3 off a wall, 4 the evade with a few frames that cannot be hit, 5 over the top of a front that was climbed,
+   6 a plain fall. A held item allows only 0 and 6. */
+void pl_state05_init(Fighter *fighter, char sub)
 {
-    p->state_id = 5;
-    p->ground_mode = 2;
-    pl_timer_disable(p);
-    p->timer = 0;
-    p->count_c = 0;
-    p->f721b = sub;
-    if (!p->held_kind && p->f721b != 5) {
-        p->rot.y = pl_angle_to_opponent(p);
+    fighter->state_id = PL_STATE_JUMP;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_disable(fighter);
+    fighter->timer = 0;
+    fighter->count_c = 0;
+    fighter->jump_kind = sub;
+    if (!fighter->held_kind && fighter->jump_kind != JUMP_OVER_TOP) {
+        fighter->rot.y = pl_angle_to_opponent(fighter);
     }
-    p->f71ef = pl_stick_zone(p);
-    if (p->f721b >= 6) {
-        if (!(p->acc.y < 0.0f)) {
-            p->acc.y = p->gravity;
+    fighter->jump_stick_zone = pl_stick_zone(fighter);
+    if (fighter->jump_kind >= 6) {
+        if (!(fighter->acc.y < 0.0f)) {
+            fighter->acc.y = fighter->gravity;
         }
-        pl_start_fall_motion(p);
-        p->count_b = 0;
+        pl_start_fall_motion(fighter);
+        fighter->count_b = 0;
         return;
     }
-    if (pl_get_held_item_class(p)) {
-        p->f721b = 0;
+    if (pl_get_held_item_class(fighter)) {
+        fighter->jump_kind = JUMP_NORMAL;
     }
-    p->f71e0 = p->pos.y;
-    switch (p->f721b) {
-    case 4:
-        p->hit_on[1] = 10;
-        snd_play_side_se(p->slot, 15);
-        snd_play_char_voice(p, 16);
-    case 0:
+    fighter->jump_start_y = fighter->pos.y;
+    switch (fighter->jump_kind) {
+    case JUMP_EVADE:
+        fighter->hit_on[1] = 10;
+        snd_play_side_se(fighter->slot, SE_HIGH_JUMP);
+        snd_play_char_voice(fighter, VOICE_EVADE_JUMP);
+    case JUMP_NORMAL:
     default:
-        pl_start_fall_motion(p);
-        pl_set_velocity_toward_target(p);
-        p->f7219 = 0;
-        p->f721a = 0;
+        pl_start_fall_motion(fighter);
+        pl_set_velocity_toward_target(fighter);
+        fighter->air_jump_count = 0;
+        fighter->f721a = 0;
         break;
-    case 1:
-        switch (p->f71ef) {
+    case JUMP_SECOND:
+        switch (fighter->jump_stick_zone) {
         case 0:
         case 1:
         case 2:
-            pl_start_motion(p, 0, 13);
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_AHEAD);
             break;
         case 3:
-            pl_start_motion(p, 0, 16);
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_BACK);
             break;
         case 4:
-            pl_start_motion(p, 0, 10);
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_UP);
             break;
         }
-        pl_set_velocity_toward_target(p);
-        p->f7219 = 0;
-        p->f721a = 0;
-        p->count_b = 0;
+        pl_set_velocity_toward_target(fighter);
+        fighter->air_jump_count = 0;
+        fighter->f721a = 0;
+        fighter->count_b = 0;
         break;
-    case 2:
-        if (1U) {
+    case JUMP_FROM_RUN:
+        if (1U) { /* no effect: steers SHC's registers */
         } else {
             return;
         }
-        p->rot.y = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-        p->f721c = 0;
-        pl_start_motion(p, 0, 10);
-        pl_set_velocity_from_heading(p);
-        p->f7219 = 0;
-        p->f721a = 0;
-        p->count_b = 0;
+        fighter->rot.y = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+        fighter->air_attack_count = 0;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_UP);
+        pl_set_velocity_from_heading(fighter);
+        fighter->air_jump_count = 0;
+        fighter->f721a = 0;
+        fighter->count_b = 0;
         break;
-    case 3:
-        pl_start_motion(p, 0, 13);
-        pl_launch_jump(p);
-        p->count_b = 0;
-        snd_play_jump_se(p->slot, 1);
+    case JUMP_OFF_WALL:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JUMP_AHEAD);
+        pl_launch_jump(fighter);
+        fighter->count_b = 0;
+        snd_play_jump_se(fighter->slot, 1);
         return;
-    case 5:
-        pl_start_motion(p, 0, 6);
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = 25.0f;
-        p->acc.y = -1.0999999f;
-        p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 2.1999998f;
-        p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 2.1999998f;
+    case JUMP_OVER_TOP:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL);
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = 25.0f;
+        fighter->acc.y = -1.0999999f;
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 2.1999998f;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 2.1999998f;
         break;
     }
-    snd_play_jump_se(p->slot, 0);
-    if (1U) {
+    snd_play_jump_se(fighter->slot, 0);
+    if (1U) { /* no effect: steers SHC's registers */
     } else {
         return;
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_apply_air_control(Fighter *p)
+/* Moves a jumping fighter by the stick */
+void pl_apply_air_control(Fighter *fighter)
 {
-    int ang;
+    int angle;
 
-    if (!(p->held & 0xF0)) {
+    if (!(fighter->held & BTN_DIRS)) {
         return;
     }
-    ang = (unsigned short)(pl_stick_dir_angle(p) + g_cam_yaw16);
-    switch (p->f721b) {
-    case 0:
-    case 1:
-    case 4:
-    case 6:
+    angle = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+    switch (fighter->jump_kind) {
+    case JUMP_NORMAL:
+    case JUMP_SECOND:
+    case JUMP_EVADE:
+    case JUMP_FALL:
     default:
-        p->pos.x += math_cos_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f1c;
-        p->pos.z += math_sin_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f1c;
+        fighter->pos.x +=
+            math_cos_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].air_speed;
+        fighter->pos.z +=
+            math_sin_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].air_speed;
         break;
-    case 3:
-        p->pos.x += math_cos_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f30;
-        p->pos.z += math_sin_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f30;
+    case JUMP_OFF_WALL:
+        fighter->pos.x +=
+            math_cos_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f30;
+        fighter->pos.z +=
+            math_sin_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f30;
         break;
-    case 2:
-        p->pos.x += math_cos_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f34;
-        p->pos.z += math_sin_angle16(0x14000 - ang) *
-                    g_pl_char_param_tbl[p->chara][((unsigned char)p->power_form)].f34;
+    case JUMP_FROM_RUN:
+        fighter->pos.x +=
+            math_cos_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f34;
+        fighter->pos.z +=
+            math_sin_angle16(HEADING_BASE - angle) *
+            g_pl_char_param_tbl[fighter->chara][((unsigned char)fighter->power_form)].f34;
         break;
-    case 5:
+    case JUMP_OVER_TOP:
         break;
     }
 }
 
-void pl_state06_init(Fighter *p)
+/* Start of the state land: 4 frames, with the motion for the held item. On top of an object the fighter is moved
+   10 units off its middle. Gunrock shakes the camera. */
+void pl_state06_init(Fighter *fighter)
 {
-    signed char n;
-    int ang;
+    signed char contact;
+    int angle;
 
-    p->state_id = 6;
-    p->ground_mode = 0;
-    pl_timer_disable(p);
-    pl_reset_pose(p);
-    p->effect_flag_a = 0;
-    p->effect_flag_b = 0;
-    p->effect_flag_c = 0;
-    p->vel.x = p->vel.z = 0.0f;
-    p->timer = 4;
-    p->f721c = 0;
-    if (p->pos.y != p->f71e0 && (n = hit_find_floor_obj_type1(p)) != 0) {
-        ang = math_angle_between_points_xz(&p->pos, &p->contacts[n - 1]->pos);
-        p->pos.x += math_cos_angle16(0x14000 - ang) * 10.0f;
-        p->pos.z += math_sin_angle16(0x14000 - ang) * 10.0f;
+    fighter->state_id = PL_STATE_LAND;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_disable(fighter);
+    pl_reset_pose(fighter);
+    fighter->effect_flag_a = 0;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    fighter->vel.x = fighter->vel.z = 0.0f;
+    fighter->timer = 4;
+    fighter->air_attack_count = 0;
+    if (fighter->pos.y != fighter->jump_start_y &&
+        (contact = hit_find_floor_obj_type1(fighter)) != 0) {
+        angle = math_angle_between_points_xz(&fighter->pos, &fighter->contacts[contact - 1]->pos);
+        fighter->pos.x += math_cos_angle16(HEADING_BASE - angle) * 10.0f;
+        fighter->pos.z += math_sin_angle16(HEADING_BASE - angle) * 10.0f;
     }
-    switch (pl_get_held_item_class(p)) {
-    case 0:
-    case 17:
-    case 18:
-    case 19:
-        pl_start_motion(p, 0, 9);
+    switch (pl_get_held_item_class(fighter)) {
+    case ITEM_CLASS_NONE:
+    case ITEM_CLASS_PICKUP_A:
+    case ITEM_CLASS_PICKUP_B:
+    case ITEM_CLASS_PICKUP_C:
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
         break;
-    case 13:
-        pl_start_motion(p, 2, 95);
+    case ITEM_CLASS_GUARD:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_LAND);
         break;
-    case 9:
-    case 10:
-    case 12:
-        pl_start_motion(p, 2, 234);
+    case ITEM_CLASS_BOMB_A:
+    case ITEM_CLASS_BOMB_B:
+    case ITEM_CLASS_BOTTLE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BOMB_LAND);
         break;
-    case 1:
-    case 11:
-        pl_start_motion(p, 2, 224);
+    case ITEM_CLASS_CARRY:
+    case ITEM_CLASS_BIG_BOMB:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CARRY_LAND);
         break;
-    case 2:
-    case 3:
-        pl_start_motion(p, 2, 242);
+    case ITEM_CLASS_RECOIL_GUN:
+    case ITEM_CLASS_STREAM_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUN_LAND);
         break;
-    case 15:
-        pl_start_motion(p, 2, 118);
+    case ITEM_CLASS_AUTO_GUN:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_AUTO_LAND);
         break;
-    case 4:
-    case 16:
-        pl_start_motion(p, 2, 85);
+    case ITEM_CLASS_BURST_GUN_A:
+    case ITEM_CLASS_BURST_GUN_B:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_BURST_LAND);
         break;
-    case 5:
-    case 6:
-    case 7:
-        pl_start_motion(p, 2, 200);
+    case ITEM_CLASS_SWING_A:
+    case ITEM_CLASS_SWING_B:
+    case ITEM_CLASS_SWING_C:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_LAND);
         break;
-    case 14:
-        pl_start_motion(p, 2, 67);
+    case ITEM_CLASS_STRETCH:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_LAND);
         break;
-    case 8:
-        pl_start_motion(p, 2, 252);
+    case ITEM_CLASS_GROUND_STRIKE:
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_LAND);
         break;
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_spawn_hit_effect_with_se(p);
-    if (p->chara == 4) {
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_spawn_hit_effect_with_se(fighter);
+    if (fighter->chara == CHARA_GUNROCK) {
         cam_set_shake_ramp(10, 10);
     }
 }
 
-void pl_state_fall_init(Fighter *p)
+/* Start of the state fall. */
+void pl_state_fall_init(Fighter *fighter)
 {
-    p->state_id = 14;
-    p->ground_mode = 2;
-    pl_timer_disable(p);
-    p->f721c = 0;
-    p->vel.x = p->vel.z = p->vel.y = p->acc.x = p->acc.z = p->acc.y = 0.0f;
-    pl_start_fall_motion(p);
+    fighter->state_id = PL_STATE_FALL;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_disable(fighter);
+    fighter->air_attack_count = 0;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = fighter->acc.x = fighter->acc.z =
+        fighter->acc.y = 0.0f;
+    pl_start_fall_motion(fighter);
 }

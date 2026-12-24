@@ -1,5 +1,7 @@
 /* @unit 0c0e0930-0c0e0970 @fill 00:NOP -align16 */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern void nlCalcPoint(const Vec3 *, Vec3 *);
 
 /* Transform count points through the current matrix, one nlCalcPoint call each. */

@@ -1,8 +1,10 @@
 /* @unit 0c0a8600-0c0a8d6c -macsave=1 -extra=a=400 */
+/* Player select UI tasks 19-22 */
 
 #define OWN_g_player_win_records
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p0[0x64];
@@ -34,266 +36,269 @@ void menu_ui_task_22(GameObject *o);
 
 void menu_ui_spawn_19(void)
 {
-    GameObject *o;
+    GameObject *obj;
     Vec3 scale;
     int i;
 
     scale = k_menu_ui_spawn_19_scale;
     for (i = 0; i < 2; i++) {
-        if ((o = obj_create(5, 1, 1, 0)) != 0) {
-            o->active = 1;
-            o->scale = scale;
-            o->update = menu_ui_task_19;
-            o->slot = i;
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+            obj->active = 1;
+            obj->scale = scale;
+            obj->update = menu_ui_task_19;
+            obj->slot = i;
         }
     }
 }
 
-void menu_ui_task_19(GameObject *o)
+/* Turns a player's dial when they change character: it swings to the far end and back. The two
+   players' dials turn in opposite directions. */
+void menu_ui_task_19(GameObject *obj)
 {
-    Vec3 tmp;
+    Vec3 scale;
 
-    tmp = k_menu_ui_task19_scale;
-    switch (o->state) {
+    scale = k_menu_ui_task19_scale;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        obj_part_set_model_with_pose(o->part[0], g_res_csel_csel, o->slot + 16);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        o->rot = o->part[0]->rot;
-        o->part[0]->rot.x = 0;
-        o->part[0]->rot.y = 0;
-        o->part[0]->rot.z = 0;
-        o->pos = o->part[0]->pos;
-        o->part[0]->pos.x = 0.0f;
-        o->part[0]->pos.y = 0.0f;
-        o->part[0]->pos.z = 0.0f;
-        if (!o->slot) {
-            o->part[0]->rot.z = 0x1000;
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj_part_set_model_with_pose(obj->part[0], g_res_csel_csel, obj->slot + 16);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj->rot = obj->part[0]->rot;
+        obj->part[0]->rot.x = 0;
+        obj->part[0]->rot.y = 0;
+        obj->part[0]->rot.z = 0;
+        obj->pos = obj->part[0]->pos;
+        obj->part[0]->pos.x = 0.0f;
+        obj->part[0]->pos.y = 0.0f;
+        obj->part[0]->pos.z = 0.0f;
+        if (!obj->slot) {
+            obj->part[0]->rot.z = 0x1000;
         } else {
-            o->part[0]->rot.z = 0xF000;
+            obj->part[0]->rot.z = 0xF000;
         }
-        o->kind = g_player_win_records[o->slot].chara[0];
+        obj->kind = g_player_win_records[obj->slot].chara[0];
     case 1:
-        if (g_boot_screen_step[0] >= 3) {
-            o->state++;
+        if (g_boot_screen_step[0] >= PLAY_STAGE_SELECT) {
+            obj->state++;
         }
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            if (o->kind != g_player_win_records[o->slot].chara[0]) {
-                o->kind = g_player_win_records[o->slot].chara[0];
-                o->sub++;
+            if (obj->kind != g_player_win_records[obj->slot].chara[0]) {
+                obj->kind = g_player_win_records[obj->slot].chara[0];
+                obj->sub++;
             }
             break;
         case 1:
-            if (!o->slot) {
-                if (o->part[0]->rot.z < 0x7000) {
-                    o->part[0]->rot.z += 0x1000;
-                    if (o->part[0]->rot.z >= 0x7000) {
-                        o->part[0]->rot.z = 0x7000;
-                        o->sub++;
+            if (!obj->slot) {
+                if (obj->part[0]->rot.z < 0x7000) {
+                    obj->part[0]->rot.z += 0x1000;
+                    if (obj->part[0]->rot.z >= 0x7000) {
+                        obj->part[0]->rot.z = 0x7000;
+                        obj->sub++;
                     }
                 }
             } else {
-                if (o->part[0]->rot.z > 0x9000) {
-                    o->part[0]->rot.z -= 0x1000;
-                    if (o->part[0]->rot.z <= 0x9000) {
-                        o->part[0]->rot.z = 0x9000;
-                        o->sub++;
+                if (obj->part[0]->rot.z > 0x9000) {
+                    obj->part[0]->rot.z -= 0x1000;
+                    if (obj->part[0]->rot.z <= 0x9000) {
+                        obj->part[0]->rot.z = 0x9000;
+                        obj->sub++;
                     }
                 }
             }
-            o->part[0]->rot.z &= 0xFFFF;
+            obj->part[0]->rot.z &= ANGLE_MASK;
             break;
         case 2:
-            if (!o->slot) {
-                if (o->part[0]->rot.z > 0x1000) {
-                    o->part[0]->rot.z -= 0x1000;
-                    if (o->part[0]->rot.z <= 0x1000) {
-                        o->part[0]->rot.z = 0x1000;
-                        o->sub = 0;
+            if (!obj->slot) {
+                if (obj->part[0]->rot.z > 0x1000) {
+                    obj->part[0]->rot.z -= 0x1000;
+                    if (obj->part[0]->rot.z <= 0x1000) {
+                        obj->part[0]->rot.z = 0x1000;
+                        obj->sub = 0;
                     }
                 }
             } else {
-                if (o->part[0]->rot.z < 0xF000) {
-                    o->part[0]->rot.z += 0x1000;
-                    if (o->part[0]->rot.z >= 0xF000) {
-                        o->part[0]->rot.z = 0xF000;
-                        o->sub = 0;
+                if (obj->part[0]->rot.z < 0xF000) {
+                    obj->part[0]->rot.z += 0x1000;
+                    if (obj->part[0]->rot.z >= 0xF000) {
+                        obj->part[0]->rot.z = 0xF000;
+                        obj->sub = 0;
                     }
                 }
             }
-            o->part[0]->rot.z &= 0xFFFF;
+            obj->part[0]->rot.z &= ANGLE_MASK;
             break;
         default:
-            o->sub = 0;
+            obj->sub = 0;
             break;
         }
         break;
     case 2:
     case 3:
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
 void menu_ui_spawn_20(void)
 {
-    GameObject *o;
+    GameObject *obj;
     Vec3 scale;
 
     scale = k_menu_ui_spawn_20_scale;
-    if ((o = obj_create(5, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->scale = scale;
-        o->update = menu_ui_task_20;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->scale = scale;
+        obj->update = menu_ui_task_20;
     }
 }
 
-void menu_ui_task_20(GameObject *o)
+void menu_ui_task_20(GameObject *obj)
 {
-    Vec3 tmp1;
-    Vec3 tmp2;
+    Vec3 start_pos;
+    Vec3 start_scale;
     int i;
 
-    tmp1 = k_menu_ui_task20_pos;
-    tmp2 = k_menu_ui_task20_scale;
-    switch (o->state) {
+    start_pos = k_menu_ui_task20_pos;
+    start_scale = k_menu_ui_task20_scale;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->timer = 10;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
+        obj->state++;
+        obj->sub = 0;
+        obj->timer = 10;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
         for (i = 0; i < 10; i++) {
-            obj_part_set_model_with_pose(o->part[i], g_res_csel_csel, 0);
+            obj_part_set_model_with_pose(obj->part[i], g_res_csel_csel, 0);
             if (i != 8 && i != 9) {
-                o->part[i]->active = 1;
+                obj->part[i]->active = 1;
             }
-            o->part[i]->flags = 15;
-            o->part[i]->pos.x = k_menu_ui_task_13_pos[k_csel_char_slots[i]].x;
-            o->part[i]->pos.y = k_menu_ui_task_13_pos[k_csel_char_slots[i]].y;
-            o->part[i]->pos.z = k_menu_ui_task_13_pos[k_csel_char_slots[i]].z + -1.0f;
+            obj->part[i]->flags = DRAW_POS_ROT;
+            obj->part[i]->pos.x = k_menu_ui_task_13_pos[k_csel_char_slots[i]].x;
+            obj->part[i]->pos.y = k_menu_ui_task_13_pos[k_csel_char_slots[i]].y;
+            obj->part[i]->pos.z = k_menu_ui_task_13_pos[k_csel_char_slots[i]].z + -1.0f;
         }
     case 1:
-        if (g_boot_screen_step[0] >= 3) {
-            o->state++;
+        if (g_boot_screen_step[0] >= PLAY_STAGE_SELECT) {
+            obj->state++;
         }
         break;
     case 2:
-        o->pos.y -= 4.0f;
-        if (o->pos.y == -100.0f) {
-            o->state++;
+        obj->pos.y -= 4.0f;
+        if (obj->pos.y == -100.0f) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void menu_ui_spawn_21(signed char id)
+void menu_ui_spawn_21(signed char slot)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = ui_task_create()) != 0) {
-        o->slot = id;
-        o->update = menu_ui_task_21;
+    if ((obj = ui_task_create()) != 0) {
+        obj->slot = slot;
+        obj->update = menu_ui_task_21;
     }
 }
 
-void menu_ui_task_21(GameObject *o)
+void menu_ui_task_21(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->flags = 31;
-        o->kind = g_players[o->slot].kind;
-        o->prio = 25;
-        o->visible = 1;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        obj_part_set_model_with_pose(o->part[0], g_res_csel_csel, !o->slot ? 26 : 20);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
+        obj->state++;
+        obj->sub = 0;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->kind = g_players[obj->slot].kind;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->visible = 1;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj_part_set_model_with_pose(obj->part[0], g_res_csel_csel, !obj->slot ? 26 : 20);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
         break;
     case 1:
-        o->count_b++;
-        if (o->count_b >= 5) {
-            o->state++;
+        obj->count_b++;
+        if (obj->count_b >= 5) {
+            obj->state++;
         }
-        obj_part_change_model(o->part[0], g_res_csel_csel, (!o->slot ? 26 : 20) + (signed char)o->count_b);
+        obj_part_change_model(obj->part[0], g_res_csel_csel,
+                              (!obj->slot ? 26 : 20) + (signed char)obj->count_b);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
 void menu_ui_spawn_22(void)
 {
-    GameObject *o;
+    GameObject *obj;
     Vec3 scale;
 
     scale = k_menu_ui_spawn_22_scale;
-    if ((o = obj_create(5, 1, 4, 0)) != 0) {
-        o->active = 1;
-        o->scale = scale;
-        o->update = menu_ui_task_22;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 4, 0)) != 0) {
+        obj->active = 1;
+        obj->scale = scale;
+        obj->update = menu_ui_task_22;
     }
 }
 
-void menu_ui_task_22(GameObject *o)
+void menu_ui_task_22(GameObject *obj)
 {
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
         for (i = 0; i < 4; i++) {
-            obj_part_set_model(o->part[i], g_res_csel_ssel, (i < 2 ? 1 : 3) + 37);
-            o->part[i]->active = 0;
-            o->part[i]->flags = 63;
-            o->part[i]->pos = k_menu_ui_task_22_pos[i];
-            o->part[i]->scale.x = 2.0f;
-            o->part[i]->scale.y = 2.0f;
-            o->part[i]->scale.z = 2.0f;
+            obj_part_set_model(obj->part[i], g_res_csel_ssel, (i < 2 ? 1 : 3) + 37);
+            obj->part[i]->active = 0;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD;
+            obj->part[i]->pos = k_menu_ui_task_22_pos[i];
+            obj->part[i]->scale.x = 2.0f;
+            obj->part[i]->scale.y = 2.0f;
+            obj->part[i]->scale.z = 2.0f;
         }
-        o->timer = 16;
-        o->count_a = 0;
+        obj->timer = 16;
+        obj->count_a = 0;
     case 1:
-        if (o->timer-- == 0) {
-            o->timer = 8;
-            o->count_a ^= 1;
-            if (o->count_a) {
-                o->part[0]->active = 0;
-                o->part[1]->active = 1;
-                o->part[2]->active = 0;
-                o->part[3]->active = 1;
+        if (obj->timer-- == 0) {
+            obj->timer = 8;
+            obj->count_a ^= 1;
+            if (obj->count_a) {
+                obj->part[0]->active = 0;
+                obj->part[1]->active = 1;
+                obj->part[2]->active = 0;
+                obj->part[3]->active = 1;
             } else {
-                o->part[0]->active = 1;
-                o->part[1]->active = 0;
-                o->part[2]->active = 1;
-                o->part[3]->active = 0;
+                obj->part[0]->active = 1;
+                obj->part[1]->active = 0;
+                obj->part[2]->active = 1;
+                obj->part[3]->active = 0;
             }
         }
-        if (g_boot_screen_step[0] >= 3) {
-            o->state++;
+        if (g_boot_screen_step[0] >= PLAY_STAGE_SELECT) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

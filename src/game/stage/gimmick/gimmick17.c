@@ -1,57 +1,61 @@
 /* @unit 0c0b0a30-0c0b0ca4 @fill 00 -macsave=1 -extra=a=400 */
+/* Gimmick 17: five parts that nod now and then. */
 
 #define OWN_g_res_stage_b
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
 extern char g_res_stage_b;
 
 
+/* Gimmick 17: creates the five parts. */
 void stage_gimmick_17_spawn(void)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 5, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->update = stage_gimmick_17_update;
-        o->kind = 13;
-        (*(Vec3 *)&o->rot) = k_stage_gimmick_17_rot_zero;
-        o->scale = k_gimmick_17_scale;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 5, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->update = stage_gimmick_17_update;
+        obj->kind = 13;
+        (*(Vec3 *)&obj->rot) = k_stage_gimmick_17_rot_zero;
+        obj->scale = k_gimmick_17_scale;
         for (i = 0; i < 5; i++) {
-            obj_part_set_model(o->part[i], &g_res_stage_b, 14);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
-            o->part[i]->pos = k_gimmick_17_pos[i];
-            o->part[i]->rot.y = k_gimmick_17_rot[i];
+            obj_part_set_model(obj->part[i], &g_res_stage_b, 14);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
+            obj->part[i]->pos = k_gimmick_17_pos[i];
+            obj->part[i]->rot.y = k_gimmick_17_rot[i];
         }
     }
 }
 
-void stage_gimmick_17_update(GameObject *o)
+/* Gimmick 17: each part waits 5 to 9 seconds, then tips by 20 degrees and back, twice. */
+void stage_gimmick_17_update(GameObject *obj)
 {
     int i;
     ObjPart *part;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         for (i = 0; i < 5; i++) {
-            part = o->part[i];
-            part->rvel.y = ((unsigned int)(math_rand_float() * 255.0f) % 5 + 5) * 60;
+            part = obj->part[i];
+            part->rvel.y = ((unsigned int)(math_rand_float() * RAND_SPAN) % 5 + 5) * 60;
             *(int *)&part->vel.x = 0;
         }
     case 1:
         for (i = 0; i < 5; i++) {
-            part = o->part[i];
+            part = obj->part[i];
             switch (*(int *)&part->vel.x) {
             case 0:
                 if (--part->rvel.y == 0) {
@@ -73,7 +77,7 @@ void stage_gimmick_17_update(GameObject *o)
                 if (--part->vel.y == 0.0f) {
                     part->rot.x = 0;
                     if (*(int *)&part->vel.x == 4) {
-                        part->rvel.y = ((unsigned int)(math_rand_float() * 255.0f) % 5 + 5) * 60;
+                        part->rvel.y = ((unsigned int)(math_rand_float() * RAND_SPAN) % 5 + 5) * 60;
                         *(int *)&part->vel.x = 0;
                     } else {
                         (*(int *)&part->vel.x)++;

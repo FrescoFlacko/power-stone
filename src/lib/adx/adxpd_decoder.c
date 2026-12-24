@@ -12,7 +12,8 @@ extern AdxpdSlot adxpd_obj[8];
 extern void *memset(void *, int, unsigned int);
 extern void ADX_GetCoefficient(int, int, short *, short *);
 extern int ADX_DecodeMono2(unsigned char *, int, short *, short *, short, short);
-extern int ADX_DecodeSteFloat(unsigned char *, int, short *, short *, short *, short *, short, short);
+extern int ADX_DecodeSteFloat(unsigned char *, int, short *, short *, short *, short *, short,
+                              short);
 
 void ADXPD_Init(void)
 {
@@ -71,7 +72,8 @@ int ADXPD_EntryMono(AdxpdSlot *slot, int input, int count, int left)
         slot->left = left;
         slot->right = 0;
         return 1;
-    } else return 0;
+    } else
+        return 0;
 }
 
 int ADXPD_EntrySte(AdxpdSlot *slot, int input, int count, int left, int right)
@@ -83,7 +85,8 @@ int ADXPD_EntrySte(AdxpdSlot *slot, int input, int count, int left, int right)
         slot->left = left;
         slot->right = right;
         return 1;
-    } else return 0;
+    } else
+        return 0;
 }
 
 void ADXPD_Start(AdxpdSlot *slot)
@@ -123,14 +126,14 @@ void ADXPD_ExecHndl(AdxpdSlot *slot)
         slot->state = 2;
     if (slot->state == 2) {
         if (slot->channels == 1) {
-            slot->counter = ADX_DecodeMono2((unsigned char *)slot->input, slot->count,
-                                         (short *)slot->left, slot->history[0],
-                                         slot->coefficients[0], slot->coefficients[1]);
+            slot->counter =
+                ADX_DecodeMono2((unsigned char *)slot->input, slot->count, (short *)slot->left,
+                                slot->history[0], slot->coefficients[0], slot->coefficients[1]);
         } else {
-            slot->counter = ADX_DecodeSteFloat((unsigned char *)slot->input, slot->count,
-                                         (short *)slot->left, slot->history[0],
-                                         (short *)slot->right, slot->history[1],
-                                         slot->coefficients[0], slot->coefficients[1]);
+            slot->counter =
+                ADX_DecodeSteFloat((unsigned char *)slot->input, slot->count, (short *)slot->left,
+                                   slot->history[0], (short *)slot->right, slot->history[1],
+                                   slot->coefficients[0], slot->coefficients[1]);
             if (slot->counter % 2 == 1)
                 adxpd_error();
         }

@@ -15,9 +15,10 @@ extern Fighter g_players[];
 extern signed char g_game_state[];
 extern signed char g_stage_id; /* 0x0C7F3051 = g_game_state[0x25] */
 #define GAME_VS_KIND \
-    (*(unsigned char *)&g_game_state[0x47]) /* 0..3; 3 = both slots on one side (0x0C7F3073) */
+    (*(unsigned char *)&g_game_state[0x47]) /* 0..3; 3 = people play both slots (0x0C7F3073) */
 
-/* pad records, 36 bytes per slot (0x0C7F31F0); +8 is the device kind (4 = arcade stick) */
+/* pad records, 36 bytes per slot (0x0C7F31F0); +8 is `press`, the buttons that went down
+   this frame (BTN_A is 4), not a kind of device as the name PAD_KIND says */
 extern char g_pad_buttons[];
 /* the game indexes these with a byte-wide offset: (signed char)(slot * 36) */
 #define PAD_KIND(slot) (*(int *)(g_pad_buttons + (signed char)((slot)*36) + 8))

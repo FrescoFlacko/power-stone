@@ -1,5 +1,18 @@
 /* @unit 0c08d644-0c091028 -extra=a=400 -macsave=1 */
+/* What happens to a fighter who is hit. hit_apply_to_player copies the attack record and switches to the hit
+   state; pl_hitreact_update then runs the reaction (HITREACT_*) from its table. `step` tells how the state was
+   entered: 0 and 1 a normal hit, 2 and 3 a hit forced by a throw or a special, 4 a blocked one. `step2` is the
+   phase within the reaction. This file holds the way in, the damage, the knock-back and the reactions 0 to 16. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
+
+/* AttackRecord.flags */
+#define HIT_NO_WALL_BOUNCE 1
+#define HIT_CANNOT_KILL 2
+#define HIT_DROP_STONE_1 4
+#define HIT_DROP_STONE_2 8
+#define HIT_BREAKS_OBJECT 16
+#define HIT_THROUGH_POWER 32 /* the power form does not hide the reaction */
 
 typedef struct {
     char pad0[4];
@@ -7,7 +20,7 @@ typedef struct {
 } Owner;
 struct Work {
     char pad0[0x720e];
-    char combo;
+    char combo_count;
 };
 typedef struct {
     char pad0[0x1c];
@@ -30,154 +43,154 @@ typedef struct {
     signed char stop;
     char p3;
     unsigned char kind;
-    unsigned char f5;
-    unsigned char f6;
-    unsigned char f7;
-    unsigned char f8;
+    unsigned char source;
+    unsigned char motion_choice;
+    unsigned char stun_damage;
+    unsigned char damage_kind;
     char p9[3];
-    signed char fc;
-    signed char fd;
-    signed char fe;
-    signed char ff;
-    unsigned char f10;
-    unsigned char f11;
-    unsigned char f12;
-    signed char f13;
+    signed char push_strength;
+    signed char launch_pitch;
+    signed char push_angle;
+    signed char hit_effect_id;
+    unsigned char flags;
+    unsigned char status_flags;
+    unsigned char hit_sound_id;
+    signed char hit_cam_id;
 } Rec;
 typedef struct Pl Pl;
 struct Pl {
     signed char active;
     signed char visible;
     char p2;
-    signed char id;
-    signed char kind;
+    signed char slot;
+    signed char chara;
     char p5[0x6 - 0x5];
-    short f6;
+    short flags;
     char p8[0x9 - 0x8];
-    signed char f9;
-    signed char fa;
-    signed char fb;
-    signed char fc;
-    signed char fd;
+    signed char ctrl;
+    signed char step;
+    signed char step2;
+    signed char f0c;
+    signed char f0d;
     char pe[0x1C - 0xE];
-    Pl *owner;
+    Pl *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec;
-    short fee;
-    short ff0;
-    short ff2;
-    Rec *atk;
-    Rec *hit;
+    short timer;
+    short count_a;
+    short count_b;
+    short count_c;
+    Rec *attack_rec;
+    Rec *recv_rec;
     Pl *ffc;
-    signed char f100;
-    signed char f101;
-    signed char f102;
+    signed char record_id;
+    signed char hit_a;
+    signed char hit_b;
     signed char f103;
     char p104[2];
     signed char f106;
     char p107;
-    signed char f108;
+    signed char hit_count;
     char p109[0x10A - 0x109];
-    signed char f10a;
-    signed char f10b;
+    signed char hit_effect_on;
+    signed char hitstop;
     char p10c[0x274 - 0x10C];
-    float f274;
+    float ground_contact;
     char p278[0x27C - 0x278];
-    signed char f27c;
+    signed char surface_type;
     char p27d[0x2D4 - 0x27D];
-    float ground;
+    float ground_height;
     char p2d8[0x2DC - 0x2D8];
     unsigned int held;
     char p2e0[0x300 - 0x2E0];
     Joint mats[8][20];
     char p7100[0x710A - 0x7100];
-    signed char f710a;
-    signed char f710b;
-    signed char f710c;
+    signed char effect_flag_a;
+    signed char effect_flag_b;
+    signed char effect_flag_c;
     char p710d[0x71A6 - 0x710D];
-    unsigned char f71a6;
-    unsigned char f71a7;
-    signed char f71a8;
-    signed char f71a9;
-    signed char f71aa;
+    unsigned char key_frames_left;
+    unsigned char key_length;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
+    signed char key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state;
-    signed char prev_state;
-    signed char f71bc;
-    signed char f71bd;
+    signed char state_id;
+    signed char state_prev;
+    signed char ground_mode;
+    signed char recv_attack_id;
     char p71be[0x71CC - 0x71BE];
-    GameObject *f71cc;
+    GameObject *held_obj;
     char p71d0[0x71D4 - 0x71D0];
-    short f71d4;
-    short f71d6;
-    short f71d8;
+    short hp;
+    short hp_ref;
+    short hp_display;
     char p71da[0x71DC - 0x71DA];
     signed char f71dc;
-    signed char f71dd;
-    signed char f71de;
+    signed char hit_reaction_id;
+    signed char prev_hit_reaction_id;
     char p71df[0x71E4 - 0x71DF];
-    float f71e4;
-    float f71e8;
+    float gravity;
+    float fall_speed;
     char p71ec[0x71F1 - 0x71EC];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x71F3 - 0x71F2];
-    signed char f71f3;
-    short f71f4;
+    signed char power_active;
+    short power_gauge;
     char p71f6[0x7205 - 0x71F6];
-    signed char f7205;
+    signed char hit_side;
     char p7206[0x720A - 0x7206];
-    signed char f720a;
+    signed char throw_kind;
     char p720b[0x720E - 0x720B];
-    signed char f720e;
-    signed char f720f;
+    signed char combo_count;
+    signed char hp_regen_timer;
     char p7210[0x7211 - 0x7210];
-    signed char f7211;
-    signed char f7212;
-    signed char f7213;
-    signed char f7214;
-    unsigned char f7215;
-    signed char f7216;
+    signed char launch_pitch;
+    signed char push_angle;
+    signed char push_strength;
+    signed char stun_meter;
+    unsigned char stun_refill_timer;
+    signed char state_flag;
     char p7217[0x721A - 0x7217];
-    signed char f721a;
+    signed char wall_hit_count;
     char p721b[0x721D - 0x721B];
-    signed char f721d;
+    signed char power_level;
     char p721e[0x7225 - 0x721E];
-    signed char f7225;
-    signed char f7226;
+    signed char extra_push;
+    signed char status_effect;
     char p7227[0x7228 - 0x7227];
-    short f7228;
+    short status_timer;
     char p722a[0x7230 - 0x722A];
-    signed char f7230;
+    signed char stones;
     char p7231[0x7236 - 0x7231];
-    signed char f7236;
+    signed char held_kind;
     char p7237[0x723E - 0x7237];
-    unsigned char f723e[3];
+    unsigned char input_buffer[3];
     char p7241[0x7248 - 0x7241];
-    int f7248;
+    int target_yaw;
     char p724c[0x7254 - 0x724C];
-    float f7254;
+    float move_speed;
     float f7258;
     char p725c[0x7294 - 0x725C];
-    Pl *f7294;
+    Pl *attacker;
     char p7298[0x72A4 - 0x7298];
-    short f72a4;
+    short recover_lock;
     char p72a6[0x72A8 - 0x72A6];
-    int f72a8;
-    signed char f72ac;
+    int push_heading;
+    signed char recover_input_timer;
     char p72ad[0x72D0 - 0x72AD];
 };
 typedef struct {
     char p0[3];
-    signed char id;
+    signed char slot;
     signed char kind;
     char p5[0xF8 - 5];
-    Rec *hit;
+    Rec *recv_rec;
     char pfc[0x30D - 0xFC];
-    signed char f30d;
+    signed char mode;
     char p30e[0x315 - 0x30E];
     signed char f315;
 } Breakable;
@@ -195,92 +208,92 @@ typedef struct {
 #define PLAYER(n) (&g_players[n])
 typedef struct Pl_3 Pl_3;
 struct Pl_3 {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_3 *owner;
+    Pl_3 *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[4];
-    HitRecord *hit;
+    HitRecord *recv_rec;
     char pfc[0x106 - 0xFC];
-    signed char f106, f107, f108;
+    signed char f106, f107, hit_count;
     char p109;
-    signed char f10a, f10b;
+    signed char hit_effect_on, hitstop;
     char p10c[0x11C - 0x10C];
     Pl_3 *hits[10];
     signed char nhits;
     char p145[0x294 - 0x145];
-    Pl_3 *targets[5];
-    signed char ntargets;
+    Pl_3 *contacts[5];
+    signed char ncontacts;
     char p2a9[0x2D4 - 0x2A9];
-    float ground;
+    float ground_height;
     char p2d8[0x2DC - 0x2D8];
     int held;
-    int f2e0, pressed, f2e8;
+    int held_prev, pressed, released;
     char p2ec[0x300 - 0x2EC];
     Joint mats[8][20];
     char p6e00[0x710B - 0x7100];
-    signed char f710b, f710c;
+    signed char effect_flag_b, effect_flag_c;
     char p710d[0x7118 - 0x710D];
     float f7118;
     char p711c[0x719E - 0x711C];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[4];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char p71a6[2];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state;
+    signed char state_id;
     char p71bb;
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71C8 - 0x71BD];
-    int f71c8;
-    Pl_3 *f71cc;
+    int near_obj;
+    Pl_3 *held_obj;
     char p71d0[0x71DD - 0x71D0];
-    signed char f71dd;
+    signed char hit_reaction_id;
     char p71de[0x71F1 - 0x71DE];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x7209 - 0x71F2];
-    signed char special, f720a, f720b;
+    signed char special_index, throw_kind, throw_escape_frames;
     char p720c[0x720E - 0x720C];
-    signed char f720e;
+    signed char combo_count;
     char p720f[0x7213 - 0x720F];
-    signed char f7213;
+    signed char push_strength;
     char p7214[0x721A - 0x7214];
-    signed char f721a;
+    signed char wall_hit_count;
     char p721b[0x721F - 0x721B];
-    signed char f721f;
+    signed char move_class;
     char p7220[0x7223 - 0x7220];
-    signed char f7223;
+    signed char attack_kind;
     char p7224;
-    signed char f7225;
-    signed char f7226;
+    signed char extra_push;
+    signed char status_effect;
     char p7227;
-    short f7228;
+    short status_timer;
     char p722a[0x7236 - 0x722A];
-    signed char f7236, f7237, f7238;
+    signed char held_kind, f7237, move_slot;
     char p7239[0x7240 - 0x7239];
-    signed char f7240;
+    signed char status_tick;
     char p7241;
-    signed char f7242;
+    signed char special_cam;
     char p7243[0x7248 - 0x7243];
-    int f7248;
+    int target_yaw;
     char p724c[0x728C - 0x724C];
-    float f728c;
+    float saved_acc_y;
     char p7290[0x72A4 - 0x7290];
-    short f72a4;
+    short recover_lock;
     char p72a6[0x72A8 - 0x72A6];
-    int f72a8;
-    signed char f72ac, f72ad, f72ae, f72af;
+    int push_heading;
+    signed char recover_input_timer, f72ad, f72ae, f72af;
     char p72b0[0x72D0 - 0x72B0];
 };
 typedef struct {
@@ -290,65 +303,65 @@ typedef struct {
 } Fade;
 typedef struct Pl_4 {
     char p0[0xA];
-    signed char f0a;
+    signed char step;
     char p0b[0x30 - 0xB];
     int angle;
     char p34[4];
     Vec3 vel;
     Vec3 acc;
     char p50[0x7211 - 0x50];
-    signed char f7211;
-    signed char f7212;
-    signed char f7213;
+    signed char launch_pitch;
+    signed char push_angle;
+    signed char push_strength;
     char p7214[0x7294 - 0x7214];
-    int f7294;
+    int attacker;
     char p7298[0x72A8 - 0x7298];
-    int f72a8;
+    int push_heading;
 } Pl_4;
 typedef struct {
-    unsigned char kind; /* 0x00 */
+    unsigned char type; /* 0x00 */
     char p01[3];
-    signed char f04; /* 0x04 */
+    signed char kind; /* 0x04 */
     char p05[6];
-    unsigned char f0b; /* 0x0B */
+    unsigned char block_kind; /* 0x0B */
     char p0c[5];
-    unsigned char f11; /* 0x11 */
+    unsigned char status_flags; /* 0x11 */
 } HitData;
 typedef struct {
     char p0000[0xF8];
-    HitData *hit; /* 0x00F8 */
+    HitData *recv_rec; /* 0x00F8 */
     char p00fc[0x71BB - 0xFC];
-    signed char prev_state; /* 0x71BB */
-    signed char f71bc; /* 0x71BC */
+    signed char state_prev; /* 0x71BB */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71D4 - 0x71BD];
-    short f71d4; /* 0x71D4 */
+    short hp; /* 0x71D4 */
     char p71d6[0x71DD - 0x71D6];
-    signed char f71dd; /* 0x71DD */
-    signed char f71de; /* 0x71DE */
+    signed char hit_reaction_id; /* 0x71DD */
+    signed char prev_hit_reaction_id; /* 0x71DE */
     signed char f71df; /* 0x71DF */
     char p71e0[0x7211 - 0x71E0];
-    signed char f7211; /* 0x7211 */
-    signed char f7212;
-    signed char f7213; /* 0x7213 */
-    signed char f7214; /* 0x7214 */
+    signed char launch_pitch; /* 0x7211 */
+    signed char push_angle;
+    signed char push_strength; /* 0x7213 */
+    signed char stun_meter; /* 0x7214 */
 } Pl_5;
 typedef struct {
     char p0[9];
-    signed char f9, fa;
+    signed char ctrl, step;
     char pb[0x30 - 0xB];
     int yaw;
     char p34[0x71BC - 0x34];
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71DD - 0x71BD];
-    signed char f71dd;
+    signed char hit_reaction_id;
     char p71de[0x7205 - 0x71DE];
-    signed char f7205;
+    signed char hit_side;
     char p7206[0x7212 - 0x7206];
-    signed char f7212;
+    signed char push_angle;
     char p7213[0x7294 - 0x7213];
-    int f7294;
+    int attacker;
     char p7298[0x72A8 - 0x7298];
-    int f72a8;
+    int push_heading;
 } Pl_6;
 typedef struct {
     char p0[16];
@@ -356,32 +369,32 @@ typedef struct {
 } HitRec;
 typedef struct Player_7 {
     char p0[3];
-    signed char id;
+    signed char slot;
     char p4[0x1C - 4];
-    struct Player_7 *partner;
+    struct Player_7 *opponent;
     Vec3 pos;
     int rx, ry, rz;
     char p38[0xF8 - 0x38];
-    HitRec *rec;
+    HitRec *recv_rec;
     char pfc[0x71D4 - 0xFC];
-    short f71d4;
+    short hp;
     char p71d6[0x71F1 - 0x71D6];
-    signed char f71f1;
+    signed char power_form;
     char p71f2;
-    signed char f71f3;
-    short f71f4;
+    signed char power_active;
+    short power_gauge;
     char p71f6[0x7230 - 0x71F6];
-    signed char f7230;
-    signed char f7231;
+    signed char stones;
+    signed char stone_bits;
     char p7232[0x7294 - 0x7232];
-    struct Player_7 *f7294;
+    struct Player_7 *attacker;
     char p7298[0x72A8 - 0x7298];
-    int f72a8;
+    int push_heading;
 } Player_7;
 typedef struct {
     char p0[4];
-    signed char f4;
-    signed char f5;
+    signed char flags;
+    signed char frames;
     char p6[2];
 } MotionKey;
 typedef struct {
@@ -390,15 +403,15 @@ typedef struct {
 } MotionData;
 typedef struct {
     char p0[3];
-    unsigned char f3;
+    unsigned char extra_push_time;
     char p4[2];
-    unsigned char f6;
+    unsigned char motion_choice;
 } HitRec_9;
 typedef struct {
     char p0000[3];
-    signed char id; /* 0x0003 */
+    signed char slot; /* 0x0003 */
     char p0004[0x0B - 4];
-    signed char phase; /* 0x000B */
+    signed char step2; /* 0x000B */
     char p000c[0x30 - 0x0C];
     int yaw; /* 0x0030 */
     char p0034[4];
@@ -406,137 +419,137 @@ typedef struct {
     Vec3 acc; /* 0x0044 */
     char p0050[0xEC - 0x50];
     short timer; /* 0x00EC */
-    short fee; /* 0x00EE */
-    short ff0; /* 0x00F0 */
-    short ff2; /* 0x00F2 */
+    short count_a; /* 0x00EE */
+    short count_b; /* 0x00F0 */
+    short count_c; /* 0x00F2 */
     char pf4[4];
-    HitRec_9 *rec; /* 0x00F8 */
+    HitRec_9 *recv_rec; /* 0x00F8 */
     char p00fc[0x7198 - 0xFC];
-    unsigned short f7198; /* 0x7198 */
+    unsigned short motion_base; /* 0x7198 */
     char p719a[2];
-    signed char f719c; /* 0x719C */
+    signed char key_index; /* 0x719C */
     char p719d[0x71A4 - 0x719D];
-    signed char f71a4; /* 0x71A4 */
+    signed char motion_bank; /* 0x71A4 */
     char p71a5[3];
-    unsigned char f71a8; /* 0x71A8 */
-    unsigned char f71a9; /* 0x71A9 */
+    unsigned char motion_dirty_a; /* 0x71A8 */
+    unsigned char motion_dirty_b; /* 0x71A9 */
     char p71aa[0x71BB - 0x71AA];
-    signed char f71bb; /* 0x71BB */
-    signed char f71bc; /* 0x71BC */
+    signed char state_prev; /* 0x71BB */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71DC - 0x71BD];
     signed char f71dc; /* 0x71DC */
     char p71dd[0x7205 - 0x71DD];
-    signed char f7205; /* 0x7205 */
+    signed char hit_side; /* 0x7205 */
     char p7206[0x7212 - 0x7206];
-    signed char f7212; /* 0x7212 */
-    signed char f7213; /* 0x7213 */
+    signed char push_angle; /* 0x7212 */
+    signed char push_strength; /* 0x7213 */
     char p7214[0x7248 - 0x7214];
-    int f7248; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char p724c[0x7294 - 0x724C];
-    int f7294; /* 0x7294 */
+    int attacker; /* 0x7294 */
     char p7298[0x72A8 - 0x7298];
-    int f72a8; /* 0x72A8 */
+    int push_heading; /* 0x72A8 */
 } Pl_9;
 typedef struct Pl_11 Pl_11;
 struct Pl_11 {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_11 *owner;
+    Pl_11 *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[4];
-    HitRecord *hit;
+    HitRecord *recv_rec;
     char pfc[0x106 - 0xFC];
-    signed char f106, f107, f108;
+    signed char f106, f107, hit_count;
     char p109;
-    signed char f10a, f10b;
+    signed char hit_effect_on, hitstop;
     char p10c[0x11C - 0x10C];
     Pl_11 *hits[10];
     signed char nhits;
     char p145[0x27C - 0x145];
-    signed char f27c;
+    signed char surface_type;
     char p27d[0x294 - 0x27D];
-    Pl_11 *targets[5];
-    signed char ntargets;
+    Pl_11 *contacts[5];
+    signed char ncontacts;
     char p2a9[0x2D4 - 0x2A9];
-    float ground;
+    float ground_height;
     char p2d8[0x2DC - 0x2D8];
     int held;
-    int f2e0, pressed, f2e8;
+    int held_prev, pressed, released;
     char p2ec[0x300 - 0x2EC];
     Joint mats[8][20];
     char p6e00[0x710B - 0x7100];
-    signed char f710b, f710c;
+    signed char effect_flag_b, effect_flag_c;
     char p710d[0x7118 - 0x710D];
     float f7118;
     char p711c[0x719E - 0x711C];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[4];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char p71a6[2];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state;
+    signed char state_id;
     char p71bb;
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71C8 - 0x71BD];
-    int f71c8;
-    Pl_11 *f71cc;
+    int near_obj;
+    Pl_11 *held_obj;
     char p71d0[4];
-    short f71d4;
+    short hp;
     char p71d6[0x71DD - 0x71D6];
-    signed char f71dd;
+    signed char hit_reaction_id;
     char p71de[0x71F1 - 0x71DE];
-    signed char f71f1;
+    signed char power_form;
     char p71f2;
-    signed char f71f3;
+    signed char power_active;
     char p71f4[0x7205 - 0x71F4];
-    signed char f7205;
+    signed char hit_side;
     char p7206[0x7209 - 0x7206];
-    signed char special, f720a, f720b;
+    signed char special_index, throw_kind, throw_escape_frames;
     char p720c[0x720E - 0x720C];
-    signed char f720e;
+    signed char combo_count;
     char p720f[0x7213 - 0x720F];
-    signed char f7213;
+    signed char push_strength;
     char p7214[0x721A - 0x7214];
-    signed char f721a;
+    signed char wall_hit_count;
     char p721b[0x721F - 0x721B];
-    signed char f721f;
+    signed char move_class;
     char p7220[0x7223 - 0x7220];
-    signed char f7223;
+    signed char attack_kind;
     char p7224;
-    signed char f7225;
-    signed char f7226;
+    signed char extra_push;
+    signed char status_effect;
     char p7227;
-    short f7228;
+    short status_timer;
     char p722a[0x7230 - 0x722A];
-    signed char f7230;
+    signed char stones;
     char p7231[0x7236 - 0x7231];
-    signed char f7236, f7237, f7238;
+    signed char held_kind, f7237, move_slot;
     char p7239[0x7240 - 0x7239];
-    signed char f7240;
+    signed char status_tick;
     char p7241;
-    signed char f7242;
+    signed char special_cam;
     char p7243[0x7248 - 0x7243];
-    int f7248;
+    int target_yaw;
     char p724c[0x728C - 0x724C];
-    float f728c;
+    float saved_acc_y;
     char p7290[4];
-    int f7294;
+    int attacker;
     char p7298[0x72A4 - 0x7298];
-    short f72a4;
+    short recover_lock;
     char p72a6[0x72A8 - 0x72A6];
-    int f72a8;
-    signed char f72ac, f72ad, f72ae, f72af;
+    int push_heading;
+    signed char recover_input_timer, f72ad, f72ae, f72af;
     char p72b0[0x72D0 - 0x72B0];
 };
 #define FABS(x) ((x) < 0.0f ? -(x) : (x))
@@ -617,7 +630,7 @@ extern float math_signed_sqrt(float x);
 void hit_block_effect_noop(void *p, char id);
 int pl_calc_move_heading(Player *p);
 void pl_inc_owner_combo(Player *p);
-void hit_apply_to_player(Pl *a, Pl *p);
+void hit_apply_to_player(Pl *attacker, Pl *p);
 void pl_force_hit_by_record(Pl *p, signed char k);
 void hit_apply_hitstop_only(Pl *a, Pl *p);
 void hit_apply_to_object(Pl *a, Breakable *p);
@@ -713,461 +726,492 @@ void pl_hitreact_16_phase1(Pl *p);
 void pl_hitreact_16_phase2(Pl *p);
 void pl_hitreact_16_update(Pl *p);
 
-void hit_spawn_record_effect(p, id) void *p;
-char id;
+/* Spawns the effect of a hit record unless it is 99 */
+void hit_spawn_record_effect(void *obj, char id)
 {
     if ((unsigned char)id != 99) {
-        fx_spawn_hit_effect_set(p, id);
+        fx_spawn_hit_effect_set(obj, id);
     }
 }
 
-void hit_block_effect_noop(void *p, char id)
+/* Empty effect hook of a blocked hit */
+void hit_block_effect_noop(void *obj, char id)
 {
     if (id == 99) {
     }
 }
 
-int pl_calc_move_heading(Player *p)
+/* Returns the heading of the fighter velocity */
+int pl_calc_move_heading(Player *fighter)
 {
-    int a;
-    if (p->vx == 0.0f) {
-        p->vx = 1e-6f;
+    int angle;
+    if (fighter->vx == 0.0f) {
+        fighter->vx = 1e-6f;
     }
-    a = math_atan_angle16(-p->vz / p->vx) & 0xffff;
-    if (p->vx < 0.0f) {
-        a += 0x8000;
+    angle = math_atan_angle16(-fighter->vz / fighter->vx) & ANGLE_MASK;
+    if (fighter->vx < 0.0f) {
+        angle += ANGLE_180;
     }
-    a += 0x4000;
-    return (unsigned short)a;
+    angle += ANGLE_90;
+    return (unsigned short)angle;
 }
 
-void pl_inc_owner_combo(Player *p)
+/* Counts a hit of the attacker's combo, up to 99. */
+void pl_inc_owner_combo(Player *fighter)
 {
-    if (p->owner->kind != 7) {
-        if (++p->work->combo > 99) {
-            p->work->combo = 99;
+    if (fighter->owner->kind != 7) {
+        if (++fighter->work->combo_count > 99) {
+            fighter->work->combo_count = 99;
         }
     }
 }
 
-void hit_apply_to_player(Pl *a, Pl *p)
+/* Applies a hit to a fighter: record, hit stop, push direction, effect, damage and reaction.
+   A held item of kind 11 blocks the hit. The last boss only reacts at the health marks, and a fighter
+   in the power form or with three stones takes the damage without the reaction. */
+void hit_apply_to_player(Pl *attacker, Pl *fighter)
 {
-    int i;
-    short old;
+    int mark;
+    short old_hp;
 
-    i = 0;
-    if (!(p->hit = a->atk)) {
-        p->hit = g_attack_record_tab[0];
+    mark = 0;
+    if (!(fighter->recv_rec = attacker->attack_rec)) {
+        fighter->recv_rec = g_attack_record_tab[0];
     }
-    p->f71dc = a->f103;
-    p->f71bd = a->f100;
-    p->visible = 1;
-    a->f108 = 1;
-    p->f10a = 1;
-    p->f7294 = p->ffc;
-    if (p->hit->f5 == 2) {
-        g_players[a->id & 1].f108 = 1;
+    fighter->f71dc = attacker->f103;
+    fighter->recv_attack_id = attacker->record_id;
+    fighter->visible = 1;
+    attacker->hit_count = 1;
+    fighter->hit_effect_on = 1;
+    fighter->attacker = fighter->ffc;
+    if (fighter->recv_rec->source == 2) {
+        g_players[attacker->slot & 1].hit_count = 1;
     }
-    if (p->f71cc) {
-        if (p->f71cc->kind == 6) {
-            if (p->f71cc->item_kind == 11) {
-                a->f10b = p->hit->stop;
-                a->f108 = 0;
-                if (p->hit->f5 == 2) {
-                    g_players[a->id & 1].f108 = 0;
+    if (fighter->held_obj) {
+        if (fighter->held_obj->kind == OBJ_KIND_ITEM) {
+            if (fighter->held_obj->item_kind == ITEM_KIND_GUARD) {
+                attacker->hitstop = fighter->recv_rec->stop;
+                attacker->hit_count = 0;
+                if (fighter->recv_rec->source == 2) {
+                    g_players[attacker->slot & 1].hit_count = 0;
                 }
-                if (p->f7212 < 32) {
-                    p->f72a8 = a->rot.y;
+                if (fighter->push_angle < 32) {
+                    fighter->push_heading = attacker->rot.y;
                 } else {
-                    p->f72a8 = pl_calc_move_heading((Player *)a);
-                    p->f7212 -= 32;
+                    fighter->push_heading = pl_calc_move_heading((Player *)attacker);
+                    fighter->push_angle -= 32;
                 }
-                hit_spawn_record_effect(p, p->hit->ff);
-                pl_change_state(p, 9, 0);
+                hit_spawn_record_effect(fighter, fighter->recv_rec->hit_effect_id);
+                pl_change_state(fighter, PL_STATE_ITEM_GUARD, 0);
                 return;
             }
         }
     }
-    p->f10b = a->f10b = p->hit->stop;
-    if (p->hit->f5 == 2) {
-        g_players[a->id & 1].f10b = p->hit->stop;
+    fighter->hitstop = attacker->hitstop = fighter->recv_rec->stop;
+    if (fighter->recv_rec->source == 2) {
+        g_players[attacker->slot & 1].hitstop = fighter->recv_rec->stop;
     }
-    p->f7211 = p->hit->fd;
-    p->f7212 = p->hit->fe;
-    p->f7213 = p->hit->fc;
-    if (p->f7212 == 64) {
-        Vec3 v;
+    fighter->launch_pitch = fighter->recv_rec->launch_pitch;
+    fighter->push_angle = fighter->recv_rec->push_angle;
+    fighter->push_strength = fighter->recv_rec->push_strength;
+    if (fighter->push_angle == 64) {
+        Vec3 centre;
 
-        p->f7212 = 0;
-        v.x = v.y = v.z = 0.0f;
-        p->f72a8 = math_angle_between_points_xz(&p->pos, &v);
-    } else if (p->f7212 == 65) {
-        p->f7212 = 0;
-        p->f72a8 = math_angle_between_points_xz(&a->pos, &p->pos);
-    } else if (p->f7212 == 66) {
-        p->f7212 = 0;
-        p->f72a8 = math_angle_between_points_xz(&g_players[1 - p->id].pos, &p->pos);
-    } else if (p->f7212 < 32) {
-        p->f72a8 = a->rot.y;
+        fighter->push_angle = 0;
+        centre.x = centre.y = centre.z = 0.0f;
+        fighter->push_heading = math_angle_between_points_xz(&fighter->pos, &centre);
+    } else if (fighter->push_angle == 65) {
+        fighter->push_angle = 0;
+        fighter->push_heading = math_angle_between_points_xz(&attacker->pos, &fighter->pos);
+    } else if (fighter->push_angle == 66) {
+        fighter->push_angle = 0;
+        fighter->push_heading =
+            math_angle_between_points_xz(&g_players[1 - fighter->slot].pos, &fighter->pos);
+    } else if (fighter->push_angle < 32) {
+        fighter->push_heading = attacker->rot.y;
     } else {
-        p->f72a8 = pl_calc_move_heading((Player *)a);
-        p->f7212 -= 32;
+        fighter->push_heading = pl_calc_move_heading((Player *)attacker);
+        fighter->push_angle -= 32;
     }
-    if (p->kind != 10) {
-        pl_inc_owner_combo((Player *)p);
+    if (fighter->chara != CHARA_VALGAS_BOSS) {
+        pl_inc_owner_combo((Player *)fighter);
     }
-    hit_spawn_record_effect(p, p->hit->ff);
-    if (p->hit->f12 != 99) {
-        snd_play_hit_se(p->id, p->hit->f12);
+    hit_spawn_record_effect(fighter, fighter->recv_rec->hit_effect_id);
+    if (fighter->recv_rec->hit_sound_id != 99) {
+        snd_play_hit_se(fighter->slot, fighter->recv_rec->hit_sound_id);
     }
-    if (p->kind == 10) {
+    if (fighter->chara == CHARA_VALGAS_BOSS) {
         if (!game_is_battle_active()) {
             return;
         }
-        old = p->f71d6;
-        hit_apply_damage(p);
-        if (p->f71d4 >= 0) {
-            p->f7226 = 64;
-            p->f7228 = 4;
-            for (; k_hit_low_health_marks[i]; i++) {
-                if (p->f71d6 <= k_hit_low_health_marks[i] && old > k_hit_low_health_marks[i]) {
-                    p->f9 = 1;
-                    p->fa = 0;
-                    p->fb = p->fc = p->fd = 0;
-                    p->prev_state = p->state;
-                    p->state = 27;
-                    snd_play_char_voice((Fighter *)p, i + 7);
-                    pl_vib_start_preset(p, 5);
+        old_hp = fighter->hp_ref;
+        hit_apply_damage(fighter);
+        if (fighter->hp >= 0) {
+            fighter->status_effect = 64;
+            fighter->status_timer = 4;
+            for (; k_hit_low_health_marks[mark]; mark++) {
+                if (fighter->hp_ref <= k_hit_low_health_marks[mark] &&
+                    old_hp > k_hit_low_health_marks[mark]) {
+                    fighter->ctrl = PL_CTRL_HIT;
+                    fighter->step = 0;
+                    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+                    fighter->state_prev = fighter->state_id;
+                    fighter->state_id = PL_STATE_HIT;
+                    snd_play_char_voice((Fighter *)fighter, mark + 7);
+                    pl_vib_start_preset(fighter, 5);
                     return;
                 }
             }
         } else {
-            p->f9 = 1;
-            p->fa = 0;
-            p->fb = p->fc = p->fd = 0;
-            p->prev_state = p->state;
-            p->state = 27;
-            pl_vib_start_preset(p, 5);
+            fighter->ctrl = PL_CTRL_HIT;
+            fighter->step = 0;
+            fighter->step2 = fighter->f0c = fighter->f0d = 0;
+            fighter->state_prev = fighter->state_id;
+            fighter->state_id = PL_STATE_HIT;
+            pl_vib_start_preset(fighter, 5);
         }
         return;
     }
-    hit_apply_damage(p);
-    if ((p->hit->f10 & 32) != 32 && (p->f71f3 || p->f7230 >= 3) && p->f71dd != 23 &&
-        p->f71d4 >= 0) {
-        pl_start_extra_pushback((Fighter *)p);
+    hit_apply_damage(fighter);
+    if ((fighter->recv_rec->flags & HIT_THROUGH_POWER) != HIT_THROUGH_POWER &&
+        (fighter->power_active || fighter->stones >= 3) &&
+        fighter->hit_reaction_id != HITREACT_SPECIAL_HOLD && fighter->hp >= 0) {
+        pl_start_extra_pushback((Fighter *)fighter);
         return;
     }
-    p->f7236 = 0;
-    p->f71de = p->f71dd;
-    p->f71dd = p->hit->type;
-    p->f9 = 1;
-    p->fa = 0;
-    p->fb = p->fc = p->fd = 0;
-    p->prev_state = p->state;
-    p->state = 27;
-    p->f100 = 0;
+    fighter->held_kind = 0;
+    fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+    fighter->hit_reaction_id = fighter->recv_rec->type;
+    fighter->ctrl = PL_CTRL_HIT;
+    fighter->step = 0;
+    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+    fighter->state_prev = fighter->state_id;
+    fighter->state_id = PL_STATE_HIT;
+    fighter->record_id = 0;
 }
 
-void pl_force_hit_by_record(Pl *p, signed char k)
+/* Puts a fighter in the hit state with a given record */
+void pl_force_hit_by_record(Pl *fighter, signed char k)
 {
-    p->hit = g_attack_record_tab[g_players[1 - p->id].kind] + (unsigned char)k;
-    p->f71bd = k;
-    p->visible = 1;
-    p->f10a = 1;
-    p->f7294 = p->owner;
-    p->f10b = p->hit->stop;
-    p->f71de = p->f71dd;
-    p->f71dd = p->hit->type;
-    p->f7211 = p->hit->fd;
-    p->f7212 = p->hit->fe;
-    p->f7213 = p->hit->fc;
-    p->f72a8 = p->rot.y;
-    p->f7236 = 0;
-    if (p->hit->power) {
-        pl_inc_owner_combo((Player *)p);
+    fighter->recv_rec = g_attack_record_tab[g_players[1 - fighter->slot].chara] + (unsigned char)k;
+    fighter->recv_attack_id = k;
+    fighter->visible = 1;
+    fighter->hit_effect_on = 1;
+    fighter->attacker = fighter->opponent;
+    fighter->hitstop = fighter->recv_rec->stop;
+    fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+    fighter->hit_reaction_id = fighter->recv_rec->type;
+    fighter->launch_pitch = fighter->recv_rec->launch_pitch;
+    fighter->push_angle = fighter->recv_rec->push_angle;
+    fighter->push_strength = fighter->recv_rec->push_strength;
+    fighter->push_heading = fighter->rot.y;
+    fighter->held_kind = 0;
+    if (fighter->recv_rec->power) {
+        pl_inc_owner_combo((Player *)fighter);
     }
-    if (p->hit->f12 != 99) {
-        snd_play_hit_se(p->id, p->hit->f12);
+    if (fighter->recv_rec->hit_sound_id != 99) {
+        snd_play_hit_se(fighter->slot, fighter->recv_rec->hit_sound_id);
     }
-    hit_apply_damage(p);
-    p->f9 = 1;
-    p->fa = 0;
-    p->fb = p->fc = p->fd = 0;
-    p->prev_state = p->state;
-    p->state = 27;
-    p->f100 = 0;
+    hit_apply_damage(fighter);
+    fighter->ctrl = PL_CTRL_HIT;
+    fighter->step = 0;
+    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+    fighter->state_prev = fighter->state_id;
+    fighter->state_id = PL_STATE_HIT;
+    fighter->record_id = 0;
 }
 
-void hit_apply_hitstop_only(Pl *a, Pl *p)
+/* Applies only the hit stop of a hit */
+void hit_apply_hitstop_only(Pl *attacker, Pl *fighter)
 {
-    if (!(p->hit = a->atk)) {
-        p->hit = g_attack_record_tab[0];
+    if (!(fighter->recv_rec = attacker->attack_rec)) {
+        fighter->recv_rec = g_attack_record_tab[0];
     }
-    a->f108 = p->f10a = 1;
-    a->f10b = p->f10b = p->hit->stop;
+    attacker->hit_count = fighter->hit_effect_on = 1;
+    attacker->hitstop = fighter->hitstop = fighter->recv_rec->stop;
 }
 
-void hit_apply_to_object(Pl *a, Breakable *p)
+/* Applies a hit to a breakable stage object */
+void hit_apply_to_object(Pl *attacker, Breakable *target)
 {
-    if (!(p->hit = a->atk)) {
-        p->hit = g_attack_record_tab[0];
+    if (!(target->recv_rec = attacker->attack_rec)) {
+        target->recv_rec = g_attack_record_tab[0];
     }
-    if (obj_can_interact(p, 10, *(signed char *)((int)a + 3) & 1)) {
-        p->f315--;
-        if (p->f315 <= 0) {
-            p->f315 = 0;
-            if (p->kind == 7) {
-                obj_set_mode_owner(p, 1, *(signed char *)((int)a + 3) & 1);
-                fx_spawn_hit_effect_set(p, 1);
+    if (obj_can_interact(target, INTERACT_ANY, *(signed char *)((int)attacker + 3) & 1)) {
+        target->f315--;
+        if (target->f315 <= 0) {
+            target->f315 = 0;
+            if (target->kind == 7) {
+                obj_set_mode_owner(target, OBJ_MODE_SHAKE, *(signed char *)((int)attacker + 3) & 1);
+                fx_spawn_hit_effect_set(target, 1);
                 return;
             }
-            if (p->hit->kind == 3 || p->hit->kind == 4 || p->hit->kind == 5 || p->hit->kind == 1 ||
-                (p->hit->f10 & 16) == 16 || p->kind == 12) {
-                obj_set_mode_owner(p, 2, *(signed char *)((int)a + 3) & 1);
-            } else if (p->hit->kind == 6 && p->kind == 1 &&
-                       (p->f30d == 6 || p->f30d == 7 || p->f30d == 8 || p->f30d == 9 ||
-                        p->f30d == 10 || p->f30d == 11 || p->f30d == 12)) {
-                obj_set_mode_owner(p, 2, *(signed char *)((int)a + 3) & 1);
+            if (target->recv_rec->kind == 3 || target->recv_rec->kind == 4 ||
+                target->recv_rec->kind == 5 || target->recv_rec->kind == 1 ||
+                (target->recv_rec->flags & HIT_BREAKS_OBJECT) == HIT_BREAKS_OBJECT ||
+                target->kind == 12) {
+                obj_set_mode_owner(target, OBJ_MODE_BREAK, *(signed char *)((int)attacker + 3) & 1);
+            } else if (target->recv_rec->kind == 6 && target->kind == OBJ_KIND_CARRY &&
+                       (target->mode == OBJ_MODE_THROWN_GROUND_X ||
+                        target->mode == OBJ_MODE_THROWN_GROUND_Y ||
+                        target->mode == OBJ_MODE_THROWN_AIR_X ||
+                        target->mode == OBJ_MODE_THROWN_AIR_Y || target->mode == OBJ_MODE_KICKED ||
+                        target->mode == OBJ_MODE_KICKED_BACK || target->mode == OBJ_MODE_SLIDING)) {
+                obj_set_mode_owner(target, OBJ_MODE_BREAK, *(signed char *)((int)attacker + 3) & 1);
             }
-            if (a->f100 == 47 && p->hit->f5 && p->hit->kind == 7) {
-                obj_set_mode_owner(p, 2, *(signed char *)((int)a + 3) & 1);
+            if (attacker->record_id == 47 && target->recv_rec->source &&
+                target->recv_rec->kind == 7) {
+                obj_set_mode_owner(target, OBJ_MODE_BREAK, *(signed char *)((int)attacker + 3) & 1);
             }
         } else {
-            obj_set_mode_owner(p, 1, *(signed char *)((int)a + 3) & 1);
+            obj_set_mode_owner(target, OBJ_MODE_SHAKE, *(signed char *)((int)attacker + 3) & 1);
         }
     }
 }
 
-void pl_enter_hit_state_record8(Pl *p)
+/* Pushes a fighter back as if a held item had blocked record 8 of the common table, without an attacker. */
+void pl_enter_hit_state_record8(Pl *fighter)
 {
-    p->f9 = 1;
-    p->fa = 4;
-    p->fb = p->fc = p->fd = 0;
-    p->visible = 1;
-    p->f108 = 1;
-    p->f71bd = 8;
-    p->hit = g_attack_record_tab[11] + p->f71bd;
-    p->f10b = p->hit->stop;
-    p->prev_state = p->state;
-    p->state = 9;
-    p->f71de = p->f71dd;
-    p->f71dd = p->hit->type;
-    p->f7211 = p->hit->fd;
-    p->f7212 = p->hit->fe;
-    p->f7213 = p->hit->fc;
-    p->f72a8 = (unsigned short)(p->rot.y + 0x8000);
-    if (p->f7212 > 32) {
-        p->f7212 -= 32;
+    fighter->ctrl = PL_CTRL_HIT;
+    fighter->step = 4;
+    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+    fighter->visible = 1;
+    fighter->hit_count = 1;
+    fighter->recv_attack_id = 8;
+    fighter->recv_rec = g_attack_record_tab[11] + fighter->recv_attack_id;
+    fighter->hitstop = fighter->recv_rec->stop;
+    fighter->state_prev = fighter->state_id;
+    fighter->state_id = PL_STATE_ITEM_GUARD;
+    fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+    fighter->hit_reaction_id = fighter->recv_rec->type;
+    fighter->launch_pitch = fighter->recv_rec->launch_pitch;
+    fighter->push_angle = fighter->recv_rec->push_angle;
+    fighter->push_strength = fighter->recv_rec->push_strength;
+    fighter->push_heading = (unsigned short)(fighter->rot.y + ANGLE_180);
+    if (fighter->push_angle > 32) {
+        fighter->push_angle -= 32;
     }
-    p->f7294 = 0;
+    fighter->attacker = 0;
 }
 
-int pl_force_grounded_opponent_hit(Pl *o, signed char k)
+/* Forces a hit on the opponent when it stands on the ground */
+int pl_force_grounded_opponent_hit(Pl *fighter, signed char k)
 {
-    Vec3 v;
+    Vec3 pos;
 
-    if (o->owner->f274 > 0.0f) {
-        pl_force_hit_by_record(o->owner, k);
-        thunk_math_mat_get_translate(&PLAYER(o->owner->id)->mats[PLAYER(o->owner->id)->f71f1][18],
-                                     &v);
-        fx_spawn_hit_effect(&v, &o->owner->rot, o->owner->id, 4);
-        o->owner->f7214 = 0;
+    if (fighter->opponent->ground_contact > 0.0f) {
+        pl_force_hit_by_record(fighter->opponent, k);
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->opponent->slot)->mats[PLAYER(fighter->opponent->slot)->power_form][18],
+            &pos);
+        fx_spawn_hit_effect(&pos, &fighter->opponent->rot, fighter->opponent->slot, 4);
+        fighter->opponent->stun_meter = 0;
         return 1;
     }
     return 0;
 }
 
-void obj_force_owner_state27(Pl *o, signed char k)
+/* Puts the opponent in the hit state with record `k` of the character. There is no hit stop and no damage here;
+   the reaction starts with step 2. */
+void obj_force_owner_state27(Pl *attacker, signed char k)
 {
-    Pl *p = o->owner;
+    Pl *fighter = attacker->opponent;
 
-    p->f9 = 1;
-    p->fa = 2;
-    p->fb = p->fc = p->fd = 0;
-    p->visible = 1;
-    p->prev_state = o->owner->state;
-    p->state = 27;
-    o->f100 = k;
-    p->f71bd = k;
-    p->hit = g_attack_record_tab[o->kind] + (unsigned char)k;
-    p->f71de = p->f71dd;
-    p->f71dd = p->hit->type;
-    p->f7211 = p->hit->fd;
-    p->f7212 = p->hit->fe;
-    p->f7213 = p->hit->fc;
-    p->f7225 = 0;
-    if (p->f7212 < 32) {
-        p->f72a8 = o->rot.y;
+    fighter->ctrl = PL_CTRL_HIT;
+    fighter->step = 2;
+    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+    fighter->visible = 1;
+    fighter->state_prev = attacker->opponent->state_id;
+    fighter->state_id = PL_STATE_HIT;
+    attacker->record_id = k;
+    fighter->recv_attack_id = k;
+    fighter->recv_rec = g_attack_record_tab[attacker->chara] + (unsigned char)k;
+    fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+    fighter->hit_reaction_id = fighter->recv_rec->type;
+    fighter->launch_pitch = fighter->recv_rec->launch_pitch;
+    fighter->push_angle = fighter->recv_rec->push_angle;
+    fighter->push_strength = fighter->recv_rec->push_strength;
+    fighter->extra_push = 0;
+    if (fighter->push_angle < 32) {
+        fighter->push_heading = attacker->rot.y;
     } else {
-        p->f72a8 = pl_calc_move_heading((Player *)o);
-        p->f7212 -= 32;
+        fighter->push_heading = pl_calc_move_heading((Player *)attacker);
+        fighter->push_angle -= 32;
     }
 }
 
-void hit_apply_damage(void *vp)
+/* Computes and applies the damage of the current hit record */
+void hit_apply_damage(void *target)
 {
-    register Pl *p;
+    register Pl *fighter;
     SaveOpts *opt;
     float one;
-    float dmg;
+    float damage;
     float k;
-    int n;
+    int amount;
 
     opt = &g_save_options;
     one = 1.0f;
-    p = vp;
+    fighter = target;
     if (!game_is_battle_active()) {
         return;
     }
-    dmg = hit_calc_damage((Fighter *)p, p->hit->power);
-    switch (p->hit->f8) {
+    damage = hit_calc_damage((Fighter *)fighter, fighter->recv_rec->power);
+    switch (fighter->recv_rec->damage_kind) {
     case 1:
-        dmg *= k_hit_damage_scale_by_kind[0][p->owner->kind];
+        damage *= k_hit_damage_scale_by_kind[0][fighter->opponent->chara];
         break;
     case 2:
-        dmg *= k_hit_damage_scale_by_kind[1][p->owner->kind];
+        damage *= k_hit_damage_scale_by_kind[1][fighter->opponent->chara];
         break;
     case 3:
-        dmg *= k_hit_damage_scale_by_strength[p->owner->kind][p->owner->f721d];
-        if (0U) {
+        damage *= k_hit_damage_scale_by_strength[fighter->opponent->chara]
+                                                [fighter->opponent->power_level];
+        if (0U) { /* no effect: steers SHC's registers */
         }
         break;
     }
-    if (p->hit->kind != 2) {
+    if (fighter->recv_rec->kind != 2) {
         k = one;
-        if (p->f7294 && p->f7294->id != 2 && p->hit->kind != 7) {
-            if (p->hit->kind == 3 || p->hit->kind == 4 || p->owner->f71f3) {
+        if (fighter->attacker && fighter->attacker->slot != SLOT_NONE &&
+            fighter->recv_rec->kind != 7) {
+            if (fighter->recv_rec->kind == 3 || fighter->recv_rec->kind == 4 ||
+                fighter->opponent->power_active) {
                 k = 1.19999993f;
             }
-            if (p->owner->f7230 == 2) {
+            if (fighter->opponent->stones == 2) {
                 k = 1.0999999f;
-            } else if (p->owner->f7230 == 1) {
+            } else if (fighter->opponent->stones == 1) {
                 k = 1.04999995f;
             }
         }
-        dmg *= k;
+        damage *= k;
     }
-    if (dmg < one) {
-        dmg = one;
+    if (damage < one) {
+        damage = one;
     }
-    if (p->f71f3) {
-        dmg *= 0.5f;
+    if (fighter->power_active) {
+        damage *= 0.5f;
         switch (opt->f1b) {
         case 0:
-            dmg = 0.0f;
+            damage = 0.0f;
             break;
         case 1:
-            dmg *= one;
+            damage *= one;
             break;
         case 2:
-            dmg *= 2.0f;
+            damage *= 2.0f;
             break;
         case 3:
-            dmg *= 4.0f;
+            damage *= 4.0f;
             break;
         }
     }
-    if (p->hit->kind != 7 && p->owner->f71f3) {
+    if (fighter->recv_rec->kind != 7 && fighter->opponent->power_active) {
         switch (opt->f1c) {
         case 0:
-            dmg *= 0.5f;
+            damage *= 0.5f;
             break;
         case 1:
-            dmg *= one;
+            damage *= one;
             break;
         case 2:
-            dmg *= 1.5f;
+            damage *= 1.5f;
             break;
         case 3:
-            dmg *= 2.0f;
+            damage *= 2.0f;
             break;
         }
     }
-    if (dmg != 0.0f && dmg < 1.0f) {
-        dmg = one;
+    if (damage != 0.0f && damage < 1.0f) {
+        damage = one;
     }
-    if (p->f71d4 != p->f71d6 && p->owner->f720e == 1) {
-        p->f71d6 = p->f71d8 = p->f71d4;
+    if (fighter->hp != fighter->hp_ref && fighter->opponent->combo_count == 1) {
+        fighter->hp_ref = fighter->hp_display = fighter->hp;
     }
-    if ((n = dmg, k = dmg / 240.0f, p->hit->kind != 0) || g_save_options.f17) {
-        if (p->f71d4 >= 0) {
-            p->f71d4 -= n;
-            if (p->f71d4 < 0) {
-                p->f71d4 = -1;
+    if ((amount = damage, k = damage / 240.0f, fighter->recv_rec->kind != 0) ||
+        g_save_options.f17) {
+        if (fighter->hp >= 0) {
+            fighter->hp -= amount;
+            if (fighter->hp < 0) {
+                fighter->hp = -1;
             }
-            p->f71d6 = p->f71d8 = p->f71d4;
-            if (p->f71d4 < 0) {
-                if (p->hit->f10 & 2) {
-                    p->f71d4 = p->f71d8 = p->f71d6 = 0;
+            fighter->hp_ref = fighter->hp_display = fighter->hp;
+            if (fighter->hp < 0) {
+                if (fighter->recv_rec->flags & HIT_CANNOT_KILL) {
+                    fighter->hp = fighter->hp_display = fighter->hp_ref = 0;
                 } else {
-                    p->f71d4 = p->f71d8 = p->f71d6 = -1;
+                    fighter->hp = fighter->hp_display = fighter->hp_ref = -1;
                 }
             }
         }
-        if (p->f71f3) {
-            if ((p->f71f4 -= (int)(k * 5519.99951f)) <= 0) {
-                p->f71f4 = 0;
+        if (fighter->power_active) {
+            if ((fighter->power_gauge -= (int)(k * 5519.99951f)) <= 0) {
+                fighter->power_gauge = 0;
             }
         }
     } else {
-        if (p->f71d4 >= 0) {
-            p->f71d4 -= n;
-            if (p->f71d4 < 0) {
-                if (p->hit->f10 & 2) {
-                    p->f71d4 = p->f71d8 = p->f71d6 = 0;
+        if (fighter->hp >= 0) {
+            fighter->hp -= amount;
+            if (fighter->hp < 0) {
+                if (fighter->recv_rec->flags & HIT_CANNOT_KILL) {
+                    fighter->hp = fighter->hp_display = fighter->hp_ref = 0;
                 } else {
-                    p->f71d4 = p->f71d8 = p->f71d6 = -1;
+                    fighter->hp = fighter->hp_display = fighter->hp_ref = -1;
                 }
             }
         }
-        p->f71d6 -= (int)(dmg * 0.19999999f);
-        if (p->f71d4 > p->f71d6) {
-            p->f71d6 = p->f71d4;
+        fighter->hp_ref -= (int)(damage * 0.19999999f);
+        if (fighter->hp > fighter->hp_ref) {
+            fighter->hp_ref = fighter->hp;
         }
-        if (p->f71f3) {
-            if ((p->f71f4 -= (int)(k * 1800.0f)) <= 0) {
-                p->f71f4 = 0;
+        if (fighter->power_active) {
+            if ((fighter->power_gauge -= (int)(k * 1800.0f)) <= 0) {
+                fighter->power_gauge = 0;
             }
         }
     }
-    p->f720f = 40;
-    if (!p->f71f3 || opt->f1b) {
-        p->f7214 -= p->hit->f7 & 63;
+    fighter->hp_regen_timer = 40;
+    if (!fighter->power_active || opt->f1b) {
+        fighter->stun_meter -= fighter->recv_rec->stun_damage & 63;
     }
-    if (p->f7214 < 0) {
-        p->f7214 = 0;
+    if (fighter->stun_meter < 0) {
+        fighter->stun_meter = 0;
     }
-    p->f7215 = 180;
-    if (!g_game_state.f4b) {
-        g_game_state.f4b = 2 - p->id;
+    fighter->stun_refill_timer = 180;
+    if (!g_game_state.first_hit_side) {
+        g_game_state.first_hit_side = 2 - fighter->slot;
     }
-    if (p->f71d4 < 0) {
-        pl_vib_start_preset(p, 9);
+    if (fighter->hp < 0) {
+        pl_vib_start_preset(fighter, 9);
     }
 }
 
-void pl_reduce_life_clamped(Pl *p, float v)
+/* Takes `amount` points of health, at least 1 and not below 0. */
+void pl_reduce_life_clamped(Pl *fighter, float amount)
 {
     float d;
     float one = 1.0f;
 
     if ((short)d == 0) {
-        v = one;
+        amount = one;
     }
-    p->f71d4 -= (short)v ? (short)v : 1;
-    if (p->f71d4 < 0) {
-        p->f71d4 = 0;
+    fighter->hp -= (short)amount ? (short)amount : 1;
+    if (fighter->hp < 0) {
+        fighter->hp = 0;
     }
 }
 
-void pl_clear_status_timer(Pl *p)
+/* Clears the status timer unless the status is 32 */
+void pl_clear_status_timer(Pl *fighter)
 {
-    if (p->f7226 != 32) {
-        p->f7228 = 0;
+    if (fighter->status_effect != 32) {
+        fighter->status_timer = 0;
     }
 }
 
-void hit_set_screen_flash(Pl_3 *p, unsigned char k)
+/* Starts the screen flash of a hit record */
+void hit_set_screen_flash(Pl_3 *fighter, unsigned char k)
 {
     switch (k) {
     case 8:
@@ -1185,445 +1229,476 @@ void hit_set_screen_flash(Pl_3 *p, unsigned char k)
     }
 }
 
-void pl_set_status_effect(Pl_3 *p, unsigned char k)
+/* Starts a status effect (STATUS_*) with its timer */
+void pl_set_status_effect(Pl_3 *fighter, unsigned char k)
 {
     k &= 0xE0;
     switch (k) {
-    case 32:
-        if (p->f7226 != k)
-            fx_spawn_joint_rand_flash((GameObject *)p);
-        p->f7226 = k;
-        p->f7228 = 300;
-        p->f7240 = 20;
+    case STATUS_MAGENTA:
+        if (fighter->status_effect != k)
+            fx_spawn_joint_rand_flash((GameObject *)fighter);
+        fighter->status_effect = k;
+        fighter->status_timer = 300;
+        fighter->status_tick = 20;
         break;
-    case 64:
-        if (p->f7226 != k)
-            fx_spawn_joint_rubble_ring((GameObject *)p);
-        p->f7226 = k;
-        p->f7228 = 180;
-        snd_play_side_se(p->id, 40);
+    case STATUS_ORANGE:
+        if (fighter->status_effect != k)
+            fx_spawn_joint_rubble_ring((GameObject *)fighter);
+        fighter->status_effect = k;
+        fighter->status_timer = 180;
+        snd_play_side_se(fighter->slot, 40);
         break;
-    case 96:
-        if (p->f7226 != k)
-            fx_spawn_joint_rand_flash((GameObject *)p);
-        p->f7226 = k;
-        p->f7228 = 180;
-        snd_play_side_se(p->id, 39);
+    case STATUS_CYCLE:
+        if (fighter->status_effect != k)
+            fx_spawn_joint_rand_flash((GameObject *)fighter);
+        fighter->status_effect = k;
+        fighter->status_timer = 180;
+        snd_play_side_se(fighter->slot, 39);
         break;
-    case 128:
-        p->f7226 = k;
-        p->f7228 = 180;
-        p->f7240 = 60;
-        p->fee = 0;
+    case STATUS_CYAN:
+        fighter->status_effect = k;
+        fighter->status_timer = 180;
+        fighter->status_tick = 60;
+        fighter->count_a = 0;
         break;
     }
 }
 
-void hit_apply_record_extras(Pl_3 *p)
+/* Plays the hit sound and applies flash and status of a hit record */
+void hit_apply_record_extras(Pl_3 *fighter)
 {
     unsigned char k;
 
-    if (p->hit->kind == 1) {
-        if (p->owner->f720e == 1)
-            snd_play_se_indexed(p->id ? 21 : 43);
-    } else if (p->hit->kind == 6) {
-        snd_play_se_indexed(p->id ? 19 : 41);
-    } else if (p->hit->kind == 7) {
+    if (fighter->recv_rec->kind == 1) {
+        if (fighter->opponent->combo_count == 1)
+            snd_play_se_indexed(fighter->slot ? 21 : 43);
+    } else if (fighter->recv_rec->kind == 6) {
+        snd_play_se_indexed(fighter->slot ? 19 : 41);
+    } else if (fighter->recv_rec->kind == 7) {
         if (game_is_battle_active())
-            snd_play_se_indexed(p->id ? 18 : 40);
+            snd_play_se_indexed(fighter->slot ? 18 : 40);
     }
-    if (p->hit->f11 & 24)
-        hit_set_screen_flash(p, p->hit->f11 & 24);
-    if (k = p->hit->f11 & 0xE0)
-        pl_set_status_effect(p, k);
+    if (fighter->recv_rec->effects & 24)
+        hit_set_screen_flash(fighter, fighter->recv_rec->effects & 24);
+    if (k = fighter->recv_rec->effects & 0xE0)
+        pl_set_status_effect(fighter, k);
     else
-        p->f7228 = 0;
+        fighter->status_timer = 0;
 }
 
-void pl_update_hitstop_shake(Pl_3 *p, int n)
+/* Shakes the model by 4 units every other frame while the hit stop lasts. */
+void pl_update_hitstop_shake(Pl_3 *fighter, int unused_arg)
 {
-    if (p->f10b) {
-        if (p->f10b & 1)
-            p->f7118 = 4.0f;
+    if (fighter->hitstop) {
+        if (fighter->hitstop & 1)
+            fighter->f7118 = 4.0f;
         else
-            p->f7118 = 0.0f;
+            fighter->f7118 = 0.0f;
     } else {
-        p->f7118 = 0.0f;
+        fighter->f7118 = 0.0f;
     }
 }
 
-void pl_hitreact_calc_launch_velocity(Pl_4 *p)
+/* Computes the launch velocity from the angles of the hit record */
+void pl_hitreact_calc_launch_velocity(Pl_4 *fighter)
 {
-    Vec3 v1;
-    Vec3 v2;
-    int ang;
+    Vec3 local;
+    Vec3 turned;
+    int angle;
 
     nlUnitMatrix();
-    v1.x = 0.0f;
-    v1.y = 0.0f;
-    v1.z = k_hit_launch_speeds[p->f7213];
-    nlRotateAX((unsigned short)(int)((32.0f - (float)p->f7211) * 737280.0f / 360.0f));
-    nlCalcVector(&v1, &v2);
+    local.x = 0.0f;
+    local.y = 0.0f;
+    local.z = k_hit_launch_speeds[fighter->push_strength];
+    nlRotateAX((unsigned short)(int)((32.0f - (float)fighter->launch_pitch) * ANGLE_TURN_32 /
+                                     DEGREES_TURN));
+    nlCalcVector(&local, &turned);
     nlUnitMatrix();
-    if (p->f0a == 2 || p->f0a == 3) {
-        ang = (p->f72a8 + (int)((32.0f - (float)p->f7212) * 737280.0f / 360.0f)) & 0xFFFF;
-        nlRotateAY(ang);
+    if (fighter->step == 2 || fighter->step == 3) {
+        angle = (fighter->push_heading +
+                 (int)((32.0f - (float)fighter->push_angle) * ANGLE_TURN_32 / DEGREES_TURN)) &
+                ANGLE_MASK;
+        nlRotateAY(angle);
     } else {
-        if (p->f7294) {
-            ang = (p->f72a8 + (int)((float)(32 - p->f7212) * 737280.0f / 360.0f)) & 0xFFFF;
+        if (fighter->attacker) {
+            angle = (fighter->push_heading +
+                     (int)((float)(32 - fighter->push_angle) * ANGLE_TURN_32 / DEGREES_TURN)) &
+                    ANGLE_MASK;
         } else {
-            ang = (p->angle + (int)((float)(32 - p->f7212) * 737280.0f / 360.0f)) & 0xFFFF;
+            angle = (fighter->angle +
+                     (int)((float)(32 - fighter->push_angle) * ANGLE_TURN_32 / DEGREES_TURN)) &
+                    ANGLE_MASK;
         }
-        nlRotateAY(ang);
+        nlRotateAY(angle);
     }
-    nlCalcVector(&v2, &v1);
-    p->vel.x = v1.x;
-    p->vel.y = v1.y;
-    p->vel.z = v1.z;
-    p->acc.x = p->acc.z = 0.0f;
-    p->acc.y = -2.0f;
+    nlCalcVector(&turned, &local);
+    fighter->vel.x = local.x;
+    fighter->vel.y = local.y;
+    fighter->vel.z = local.z;
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->acc.y = -2.0f;
 }
 
-void pl_hitreact_resolve_reaction_id(Pl_5 *p)
+/* Adjusts the reaction id to health, ground mode and previous state */
+void pl_hitreact_resolve_reaction_id(Pl_5 *fighter)
 {
-    if (p->hit->kind == 23) {
+    if (fighter->recv_rec->type == HITREACT_SPECIAL_HOLD) {
         return;
     }
-    if (p->f71d4 < 0) {
-        p->f71de = p->f71dd;
-        p->f71dd = 1;
+    if (fighter->hp < 0) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_LAUNCH;
         return;
     }
-    switch (p->f71bc) {
-    case 0:
-    case 1:
-        if (p->hit->f0b == 3 && p->prev_state == 9) {
-            p->f71dd = 17;
+    switch (fighter->ground_mode) {
+    case GROUND_STAND:
+    case GROUND_RISE:
+        if (fighter->recv_rec->block_kind == 3 && fighter->state_prev == PL_STATE_ITEM_GUARD) {
+            fighter->hit_reaction_id = HITREACT_GUARD_PUSHED;
         }
         break;
-    case 2:
-        switch (p->f71dd) {
-        case 0:
-        case 4:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 17:
-        case 18:
-            if (p->hit->f04 == 0) {
-                p->f71dd = 1;
+    case GROUND_AIR:
+        switch (fighter->hit_reaction_id) {
+        case HITREACT_FLINCH:
+        case HITREACT_LAUNCH_UP:
+        case HITREACT_SQUASHED:
+        case HITREACT_DAZED:
+        case HITREACT_MASH_HOLD:
+        case HITREACT_BURIED:
+        case HITREACT_OBJECT_HOLD:
+        case HITREACT_HIT_LYING:
+        case HITREACT_STAGGER:
+        case HITREACT_PUSHED:
+        case HITREACT_GUARD_PUSHED:
+        case HITREACT_STUCK:
+            if (fighter->recv_rec->kind == 0) {
+                fighter->hit_reaction_id = HITREACT_LAUNCH;
             } else {
-                p->f71dd = 2;
+                fighter->hit_reaction_id = HITREACT_LAUNCH_HARD;
             }
             break;
         case 24:
-            p->f71dd = 3;
+            fighter->hit_reaction_id = HITREACT_LAUNCH_SPIN;
             break;
-        case 1:
-        case 2:
-        case 3:
-        case 5:
-        case 6:
-        case 7:
-        case 16:
-        case 19:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
+        case HITREACT_LAUNCH:
+        case HITREACT_LAUNCH_HARD:
+        case HITREACT_LAUNCH_SPIN:
+        case HITREACT_CRUMPLE:
+        case HITREACT_LAUNCH_TURNED:
+        case HITREACT_SHAKEN:
+        case HITREACT_LAUNCH_HIGH:
+        case HITREACT_OFF_CLIMB:
+        case HITREACT_OFF_HANG:
+        case HITREACT_RUBBLE:
+        case HITREACT_WALL_BOUNCE:
+        case HITREACT_SPECIAL_HOLD:
             break;
         }
         break;
-    case 3:
-        p->f71dd = 13;
+    case GROUND_LYING:
+        fighter->hit_reaction_id = HITREACT_HIT_LYING;
         break;
     }
-    if (p->prev_state == 7) {
-        p->f71de = p->f71dd;
-        p->f71dd = 3;
+    if (fighter->state_prev == PL_STATE_SIDESTEP) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_LAUNCH_SPIN;
     }
-    if (p->prev_state == 34) {
-        p->f71de = p->f71dd;
-        p->f71dd = 19;
+    if (fighter->state_prev == PL_STATE_CLIMB) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_OFF_CLIMB;
     }
-    if (p->prev_state == 36) {
-        p->f71de = p->f71dd;
-        p->f71dd = 20;
+    if (fighter->state_prev == PL_STATE_HANG) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_OFF_HANG;
     }
-    if (p->prev_state == 27 && p->f71de == 11) {
-        p->f71de = p->f71dd;
-        p->f71dd = 1;
+    if (fighter->state_prev == PL_STATE_HIT && fighter->prev_hit_reaction_id == HITREACT_BURIED) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_LAUNCH;
         return;
     }
-    if (p->prev_state == 27 && p->f71de == 7) {
-        p->f71de = p->f71dd;
-        p->f71dd = 1;
+    if (fighter->state_prev == PL_STATE_HIT && fighter->prev_hit_reaction_id == HITREACT_SHAKEN) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_LAUNCH;
         return;
     }
-    if ((p->hit->f11 & 0xE0) == 0x80) {
-        p->f71de = p->f71dd;
-        p->f71dd = 7;
-    } else if (p->f7214 == 0) {
-        if (p->f71df != 0 || k_hitreact_is_air[p->f71dd] == 0) {
-            p->f7211 = 7;
-            p->f7213 = 6;
-            p->f71de = p->f71dd;
-            p->f71dd = 2;
+    if ((fighter->recv_rec->status_flags & 0xE0) == 0x80) {
+        fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+        fighter->hit_reaction_id = HITREACT_SHAKEN;
+    } else if (fighter->stun_meter == 0) {
+        if (fighter->f71df != 0 || k_hitreact_is_air[fighter->hit_reaction_id] == 0) {
+            fighter->launch_pitch = 7;
+            fighter->push_strength = 6;
+            fighter->prev_hit_reaction_id = fighter->hit_reaction_id;
+            fighter->hit_reaction_id = HITREACT_LAUNCH_HARD;
         }
     }
 }
 
-int pl_is_in_air_hit_reaction(Pl_6 *p)
+/* Tests if a fighter is in a launched hit reaction */
+int pl_is_in_air_hit_reaction(Pl_6 *fighter)
 {
-    if (p->f9 == 1 && p->fa == 1 && p->f71bc == 2 && k_hitreact_is_air[p->f71dd]) {
+    if (fighter->ctrl == PL_CTRL_HIT && fighter->step == 1 && fighter->ground_mode == GROUND_AIR &&
+        k_hitreact_is_air[fighter->hit_reaction_id]) {
         return 1;
     }
     return 0;
 }
 
-void pl_hitreact_calc_hit_side(Pl_6 *p)
+/* From where a standing fighter was hit: 0 the front, 1 the back (the push goes the way it looks), 2 and 3 for the two sides. */
+void pl_hitreact_calc_hit_side(Pl_6 *fighter)
 {
-    int a;
+    int angle;
 
-    if (p->f71bc != 3) {
-        p->f7205 = 0;
-        if (p->f7294) {
-            a = p->f72a8 - (int)(p->f7212 * 737280.0f / 360.0f);
-            a = (unsigned short)(a - p->yaw);
-            if (a & 0x8000) {
-                a |= 0xFFFF0000;
+    if (fighter->ground_mode != GROUND_LYING) {
+        fighter->hit_side = HIT_SIDE_FRONT;
+        if (fighter->attacker) {
+            angle =
+                fighter->push_heading - (int)(fighter->push_angle * ANGLE_TURN_32 / DEGREES_TURN);
+            angle = (unsigned short)(angle - fighter->yaw);
+            if (angle & ANGLE_SIGN) {
+                angle |= ANGLE_SIGN_EXT;
             }
-            if (a <= 0x1C71 && a >= -0x1C71) {
-                p->f7205 = 1;
+            if (angle <= 0x1C71 && angle >= -0x1C71) {
+                fighter->hit_side = HIT_SIDE_BACK;
             }
-            if (a <= 0x638E && a > 0x1C71) {
-                p->f7205 = 2;
+            if (angle <= 0x638E && angle > 0x1C71) {
+                fighter->hit_side = HIT_SIDE_FLANK_A;
             }
-            if (a < -0x1C71 && a >= -0x638E) {
-                p->f7205 = 3;
+            if (angle < -0x1C71 && angle >= -0x638E) {
+                fighter->hit_side = HIT_SIDE_FLANK_B;
             }
         }
     }
 }
 
-void pl_drop_power_stones_on_hit(Player_7 *p)
+/* Makes a hit fighter drop power stones */
+void pl_drop_power_stones_on_hit(Player_7 *fighter)
 {
-    char cnt;
+    char drops;
     Vec3 pos;
-    int ang;
-    int n;
+    int angle;
+    int delay;
 
-    n = 0;
-    if (p->f71d4 < 0) {
+    delay = 0;
+    if (fighter->hp < 0) {
         return;
     }
-    if (p->f71f3) {
+    if (fighter->power_active) {
         return;
     }
-    if (p->f7230 >= 3) {
+    if (fighter->stones >= 3) {
         return;
     }
-    if (!p->f7230) {
+    if (!fighter->stones) {
         return;
     }
     if (g_save_options.f21 && g_save_options.f5) {
-        Player_7 *q = p->partner;
+        Player_7 *opponent = fighter->opponent;
 
-        if (q->f71f1) {
+        if (opponent->power_form) {
             return;
         }
-        if (q->f71f4) {
+        if (opponent->power_gauge) {
             return;
         }
     }
-    if (!(p->rec->flags & 4) && !(p->rec->flags & 8)) {
+    if (!(fighter->recv_rec->flags & HIT_DROP_STONE_1) &&
+        !(fighter->recv_rec->flags & HIT_DROP_STONE_2)) {
         return;
     }
-    cnt = 1;
-    if (p->rec->flags & 8) {
-        cnt = 2;
+    drops = 1;
+    if (fighter->recv_rec->flags & HIT_DROP_STONE_2) {
+        drops = 2;
     }
-    pl_angle_to_opponent((Fighter *)p);
-    pos = p->pos;
+    pl_angle_to_opponent((Fighter *)fighter);
+    pos = fighter->pos;
     pos.y += 100.0f;
-    ang = (unsigned short)(p->f72a8 + 0x8000);
-    if (p->f7294) {
-        if (p->pos.x == p->f7294->pos.x && p->pos.z == p->f7294->pos.z) {
-            ang = (unsigned short)(p->partner->ry + 0x8000);
+    angle = (unsigned short)(fighter->push_heading + ANGLE_180);
+    if (fighter->attacker) {
+        if (fighter->pos.x == fighter->attacker->pos.x &&
+            fighter->pos.z == fighter->attacker->pos.z) {
+            angle = (unsigned short)(fighter->opponent->ry + ANGLE_180);
         }
     }
-    while (cnt) {
-        if ((p->f7230 && g_save_options.f21 && g_save_options.f5) || (p->f7231 & 1)) {
-            obj_spawn_power_stone_knocked_out(&pos, ang, 1000.0f, 0);
-            snd_spawn_delayed_sound(p->id, 17, n);
-            n = n + 3;
-            p->f7231 &= ~1;
-        } else if (p->f7231 & 2) {
-            obj_spawn_power_stone_knocked_out(&pos, ang, 1000.0f, 1);
-            p->f7231 &= ~2;
-            snd_spawn_delayed_sound(p->id, 17, n);
-            n += 3;
-            if (0U) {
+    while (drops) {
+        if ((fighter->stones && g_save_options.f21 && g_save_options.f5) ||
+            (fighter->stone_bits & 1)) {
+            obj_spawn_power_stone_knocked_out(&pos, angle, 1000.0f, 0);
+            snd_spawn_delayed_sound(fighter->slot, 17, delay);
+            delay = delay + 3;
+            fighter->stone_bits &= ~1;
+        } else if (fighter->stone_bits & 2) {
+            obj_spawn_power_stone_knocked_out(&pos, angle, 1000.0f, 1);
+            fighter->stone_bits &= ~2;
+            snd_spawn_delayed_sound(fighter->slot, 17, delay);
+            delay += 3;
+            if (0U) { /* no effect: steers SHC's registers */
             }
-        } else if (p->f7231 & 4) {
-            obj_spawn_power_stone_knocked_out(&pos, ang, 1000.0f, 2);
-            p->f7231 &= ~4;
-            snd_spawn_delayed_sound(p->id, 17, n);
-            if (0U) {
+        } else if (fighter->stone_bits & 4) {
+            obj_spawn_power_stone_knocked_out(&pos, angle, 1000.0f, 2);
+            fighter->stone_bits &= ~4;
+            snd_spawn_delayed_sound(fighter->slot, 17, delay);
+            if (0U) { /* no effect: steers SHC's registers */
             }
         }
-        cnt--;
-        if (p->f7230 > 0) {
-            p->f7230--;
+        drops--;
+        if (fighter->stones > 0) {
+            fighter->stones--;
         }
-        ang = (unsigned short)(ang + 0x8000);
+        angle = (unsigned short)(angle + ANGLE_180);
     }
-    snd_play_se_indexed(p->id ? 45 : 23);
+    snd_play_se_indexed(fighter->slot ? 45 : 23);
 }
 
-void obj_set_owner_hit_record(Pl *o, signed char k)
+/* Applies record `k` to the opponent in the middle of a throw: combo, damage, lost power stones and vibration, but
+   no new state. */
+void obj_set_owner_hit_record(Pl *fighter, signed char k)
 {
-    o->owner->f71bd = k;
-    o->owner->f7294 = o;
-    o->owner->hit = g_attack_record_tab[o->kind] + (unsigned char)k;
-    pl_inc_owner_combo((Player *)o->owner);
-    hit_apply_damage(o->owner);
-    o->owner->f71dd = o->owner->hit->type;
-    pl_drop_power_stones_on_hit((Player_7 *)o->owner);
-    pl_vib_start_preset(o->owner, 7);
+    fighter->opponent->recv_attack_id = k;
+    fighter->opponent->attacker = fighter;
+    fighter->opponent->recv_rec = g_attack_record_tab[fighter->chara] + (unsigned char)k;
+    pl_inc_owner_combo((Player *)fighter->opponent);
+    hit_apply_damage(fighter->opponent);
+    fighter->opponent->hit_reaction_id = fighter->opponent->recv_rec->type;
+    pl_drop_power_stones_on_hit((Player_7 *)fighter->opponent);
+    pl_vib_start_preset(fighter->opponent, 7);
 }
 
-void pl_hitreact_step_knockback(Pl *p, short *idx)
+/* Moves a fighter along the knock-back table, pushes back the attacker at walls */
+void pl_hitreact_step_knockback(Pl *fighter, short *idx)
 {
-    float *tab = k_pl_extra_pushback_speeds[p->f7213];
-    signed char d;
+    float *tab = k_pl_extra_pushback_speeds[fighter->push_strength];
+    signed char side;
 
     if (tab[*idx] < 0.0f) {
         return;
     }
-    p->vel.x = math_cos_angle16(-p->f7248 + 0x14000) * tab[*idx];
-    p->vel.z = math_sin_angle16(-p->f7248 + 0x14000) * tab[*idx];
+    fighter->vel.x = math_cos_angle16(-fighter->target_yaw + HEADING_BASE) * tab[*idx];
+    fighter->vel.z = math_sin_angle16(-fighter->target_yaw + HEADING_BASE) * tab[*idx];
     ++*idx;
-    d = hit_is_blocked_behind(p);
-    if (!p->hit->f5 && d && (float)pl_calc_wall_bounce_angle((Fighter *)p, d) > 0.0f && p->owner->f71bc != 2) {
-        p->owner->pos.x -= p->vel.x * 2.0f;
-        p->owner->pos.z -= p->vel.z * 2.0f;
+    side = hit_is_blocked_behind(fighter);
+    if (!fighter->recv_rec->source && side &&
+        (float)pl_calc_wall_bounce_angle((Fighter *)fighter, side) > 0.0f &&
+        fighter->opponent->ground_mode != GROUND_AIR) {
+        fighter->opponent->pos.x -= fighter->vel.x * 2.0f;
+        fighter->opponent->pos.z -= fighter->vel.z * 2.0f;
     } else {
-        pl_apply_velocity((Fighter *)p);
+        pl_apply_velocity((Fighter *)fighter);
     }
 }
 
-void pl_hitreact_start_vibration(Pl *p)
+/* Vibration by the strength of the hit; launches and records of kind 3 and 4 are stronger. */
+void pl_hitreact_start_vibration(Pl *fighter)
 {
-    signed char n;
+    signed char reaction;
 
-    if (p->f71d4 < 0) {
+    if (fighter->hp < 0) {
         return;
     }
-    if (p->hit->kind == 3 || p->hit->kind == 4) {
-        pl_vib_start_preset(p, 5);
+    if (fighter->recv_rec->kind == 3 || fighter->recv_rec->kind == 4) {
+        pl_vib_start_preset(fighter, 5);
         return;
     }
-    if (k_hitreact_is_air[n = p->f71dd] || n >= 27) {
-        pl_vib_start_preset(p, 8);
+    if (k_hitreact_is_air[reaction = fighter->hit_reaction_id] || reaction >= 27) {
+        pl_vib_start_preset(fighter, 8);
         return;
     }
-    pl_vib_start_preset(p, 7);
+    pl_vib_start_preset(fighter, 7);
 }
 
-void pl_hitreact_update(Pl *p)
+/* Hit state: dispatcher over `step`. */
+void pl_hitreact_update(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_hitreact_begin(p);
+        pl_hitreact_begin(fighter);
         break;
     case 1:
-        pl_hitreact_step(p);
+        pl_hitreact_step(fighter);
         break;
     case 2:
-        pl_hitreact_finish((Fighter *)p);
+        pl_hitreact_finish((Fighter *)fighter);
         break;
     case 3:
-        pl_hitreact_run_reaction((Fighter *)p);
+        pl_hitreact_run_reaction((Fighter *)fighter);
         break;
     case 4:
-        pl_hitreact_phase4_update((Fighter *)p);
+        pl_hitreact_phase4_update((Fighter *)fighter);
         break;
     }
 }
 
-static void pl_hitreact_begin(Pl *p)
+/* Hit state, first frame: stops the fighter, chooses the reaction, drops power stones and starts sound, vibration
+   and the hit camera. */
+static void pl_hitreact_begin(Pl *fighter)
 {
-    p->fa++;
-    p->fb = p->fc = p->fd = 0;
-    p->vel.x = p->vel.y = p->vel.z = 0.0f;
-    p->acc.x = p->acc.y = p->acc.z = 0.0f;
-    p->f71e8 = 0.0f;
-    p->f72ac = 0;
-    p->f72a4 = 20;
-    p->f721a = 0;
-    pl_reset_pose((Fighter *)p);
-    pl_timer_arm_forever((Fighter *)p);
-    p->f720a = 0;
-    if (!p->f71f1) {
-        p->f710a = 1;
+    fighter->step++;
+    fighter->step2 = fighter->f0c = fighter->f0d = 0;
+    fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+    fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+    fighter->fall_speed = 0.0f;
+    fighter->recover_input_timer = 0;
+    fighter->recover_lock = 20;
+    fighter->wall_hit_count = 0;
+    pl_reset_pose((Fighter *)fighter);
+    pl_timer_arm_forever((Fighter *)fighter);
+    fighter->throw_kind = THROW_KIND_MOVE;
+    if (!fighter->power_form) {
+        fighter->effect_flag_a = 1;
     }
-    p->f710c = p->f710b = 1;
-    pl_hitreact_calc_hit_side((Pl_6 *)p);
-    p->f7216 = 0;
-    pl_hitreact_resolve_reaction_id((Pl_5 *)p);
-    pl_hitreact_start_vibration(p);
-    pl_drop_power_stones_on_hit((Player_7 *)p);
-    hit_apply_record_extras((Pl_3 *)p);
-    if (!p->hit->f5) {
-        if (!p->hit->f13) {
+    fighter->effect_flag_c = fighter->effect_flag_b = 1;
+    pl_hitreact_calc_hit_side((Pl_6 *)fighter);
+    fighter->state_flag = 0;
+    pl_hitreact_resolve_reaction_id((Pl_5 *)fighter);
+    pl_hitreact_start_vibration(fighter);
+    pl_drop_power_stones_on_hit((Player_7 *)fighter);
+    hit_apply_record_extras((Pl_3 *)fighter);
+    if (!fighter->recv_rec->source) {
+        if (!fighter->recv_rec->hit_cam_id) {
             cam_nop(10);
         } else {
-            cam_request_mode_04(p->hit->f13, p->id);
+            cam_request_mode_04(fighter->recv_rec->hit_cam_id, fighter->slot);
         }
     }
-    pl_hitreact_step(p);
+    pl_hitreact_step(fighter);
 }
 
-void pl_hitreact_break_out(Pl *p)
+/* Leaves a knock-back: high jump recovery in the air or getting up on the ground */
+void pl_hitreact_break_out(Pl *fighter)
 {
-    pl_clear_status_timer(p);
-    if (p->pos.y > p->ground + 100.0f) {
-        fx_spawn_falling_sprite_kind84(&p->pos);
-        snd_play_high_jump_se(p->id, 0);
-        pl_change_state(p, 24, 4);
+    pl_clear_status_timer(fighter);
+    if (fighter->pos.y > fighter->ground_height + 100.0f) {
+        fx_spawn_falling_sprite_kind84(&fighter->pos);
+        snd_play_high_jump_se(fighter->slot, 0);
+        pl_change_state(fighter, PL_STATE_RECOVER, 4);
     } else {
-        p->pos.y = p->ground + -1.0f;
-        pl_change_state(p, 16, 2);
+        fighter->pos.y = fighter->ground_height + -1.0f;
+        pl_change_state(fighter, PL_STATE_GET_UP, 2);
     }
 }
 
-signed char pl_hitreact_escape_input(Pl *p)
+/* Tests for the input that breaks out of a knock-back: a direction together with a button, or two buttons. */
+signed char pl_hitreact_escape_input(Pl *fighter)
 {
-    int t;
+    int bits_left;
     int i;
     unsigned int bits;
-    signed char n;
+    signed char count;
 
-    n = i = 0;
-    bits = p->held & 0x6F4;
+    count = i = 0;
+    bits = fighter->held & (BTN_XY | BTN_DIRS | BTN_A);
     if ((bits & 0xF0) && (bits & 0x604)) {
         return 1;
     }
     bits &= 0x604;
     for (;;) {
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
             i++;
         }
-        t = bits;
-        if (t & 1) {
-            n++;
-            if (n >= 2) {
+        bits_left = bits;
+        if (bits_left & 1) {
+            count++;
+            if (count >= 2) {
                 return 1;
             }
         }
@@ -1636,457 +1711,488 @@ signed char pl_hitreact_escape_input(Pl *p)
     return 0;
 }
 
-void pl_hitreact_step(Pl *p)
+/* Hit state, every frame: hit stop with shaking, falling, the break-out input, then the reaction. During the first
+   20 frames nobody can break out. */
+void pl_hitreact_step(Pl *fighter)
 {
-    if (p->f10b) {
-        if (--p->f10b <= 0) {
-            p->f6 = 0;
+    if (fighter->hitstop) {
+        if (--fighter->hitstop <= 0) {
+            fighter->flags = 0;
         }
     }
-    if (p->f71dd != 23) {
-        pl_update_hitstop_shake((Pl_3 *)p, 10);
+    if (fighter->hit_reaction_id != HITREACT_SPECIAL_HOLD) {
+        pl_update_hitstop_shake((Pl_3 *)fighter, 10);
     }
-    pl_setup_return_zero(p);
-    if (p->f71bc != 2 && !(p->f274 > 0.0f) && p->f71dd != 23) {
-        p->f71e8 += p->f71e4;
-        p->pos.y += p->f71e8;
+    pl_setup_return_zero(fighter);
+    if (fighter->ground_mode != GROUND_AIR && !(fighter->ground_contact > 0.0f) &&
+        fighter->hit_reaction_id != HITREACT_SPECIAL_HOLD) {
+        fighter->fall_speed += fighter->gravity;
+        fighter->pos.y += fighter->fall_speed;
     } else {
-        p->f71e8 = 0.0f;
+        fighter->fall_speed = 0.0f;
     }
-    if (pl_hitreact_escape_input(p)) {
-        if (!p->f72ac) {
-            p->f72ac = 5;
+    if (pl_hitreact_escape_input(fighter)) {
+        if (!fighter->recover_input_timer) {
+            fighter->recover_input_timer = 5;
         }
     }
-    g_hit_reaction_tab[p->f71dd]((Fighter *)p);
-    if (p->f72a4) {
-        p->f72a4--;
+    g_hit_reaction_tab[fighter->hit_reaction_id]((Fighter *)fighter);
+    if (fighter->recover_lock) {
+        fighter->recover_lock--;
     }
 }
 
-void pl_hitreact_00_phase0(Pl_9 *p)
+/* Flinch, phase 0. In a series of hits the fighter turns toward the opponent, or by a quarter. The motion comes
+   from the record, or else from the height of the hit and its strength. The start is then delayed so that the
+   motion ends together with the push along k_pl_extra_pushback_speeds. */
+void pl_hitreact_00_phase0(Pl_9 *fighter)
 {
-    int d;
-    signed char n;
+    int diff;
+    signed char strength;
     int i;
     signed char j;
     signed char sum;
     MotionKey *key;
     signed char *row;
 
-    p->phase++;
-    if (0U) {
-        p->f71a8 = 1;
-        p->ff2 = 0;
+    fighter->step2++;
+    if (0U) { /* no effect: steers SHC's registers */
+        fighter->motion_dirty_a = 1;
+        fighter->count_c = 0;
     }
-    if (p->f71bb == 27 || p->f71bb == 24) {
-        d = (unsigned short)(p->yaw - pl_angle_to_opponent((Fighter *)p));
-        if (d & 0x8000) {
-            d = d | 0xffff0000;
+    if (fighter->state_prev == PL_STATE_HIT || fighter->state_prev == PL_STATE_RECOVER) {
+        diff = (unsigned short)(fighter->yaw - pl_angle_to_opponent((Fighter *)fighter));
+        if (diff & ANGLE_SIGN) {
+            diff = diff | ANGLE_SIGN_EXT;
         }
-        if (d >= -0x4000 && d <= 0x4000) {
-            p->yaw = pl_angle_to_opponent((Fighter *)p);
-        } else if (d > 0) {
-            p->yaw -= 0x4000;
+        if (diff >= -ANGLE_90 && diff <= ANGLE_90) {
+            fighter->yaw = pl_angle_to_opponent((Fighter *)fighter);
+        } else if (diff > 0) {
+            fighter->yaw -= ANGLE_90;
         } else {
-            p->yaw += 0x4000;
+            fighter->yaw += ANGLE_90;
         }
     }
-    if (p->rec->f6 == 0) {
-        if (p->f71dc == 1 || p->f71dc == 2) {
-            n = 0;
-        } else if (p->f71dc >= 3 && p->f71dc <= 5) {
-            n = 1;
+    if (fighter->recv_rec->motion_choice == 0) {
+        if (fighter->f71dc == 1 || fighter->f71dc == 2) {
+            strength = 0;
+        } else if (fighter->f71dc >= 3 && fighter->f71dc <= 5) {
+            strength = 1;
         } else {
-            n = 2;
+            strength = 2;
         }
-        if (p->f7213 >= 4) {
-            n += 3;
+        if (fighter->push_strength >= 4) {
+            strength += 3;
         }
-        if (p->f71bc == 0) {
-            p->timer = k_hitreact00_times_ground[p->f7205][n];
+        if (fighter->ground_mode == GROUND_STAND) {
+            fighter->timer = k_hitreact00_times_ground[fighter->hit_side][strength];
         } else {
-            p->timer = k_hitreact00_times_heavy[p->f7205][n];
+            fighter->timer = k_hitreact00_times_heavy[fighter->hit_side][strength];
         }
     } else {
-        if (p->f71bc == 0) {
-            p->timer = k_hitreact00_times_ground[p->f7205][p->rec->f6 - 1];
+        if (fighter->ground_mode == GROUND_STAND) {
+            fighter->timer =
+                k_hitreact00_times_ground[fighter->hit_side][fighter->recv_rec->motion_choice - 1];
         } else {
-            p->timer = k_hitreact00_times_heavy[p->f7205][p->rec->f6 - 1];
-            if (0U) {
-                n = 0;
+            fighter->timer =
+                k_hitreact00_times_heavy[fighter->hit_side][fighter->recv_rec->motion_choice - 1];
+            if (0U) { /* no effect: steers SHC's registers */
+                strength = 0;
             }
         }
     }
-    pl_start_motion((Fighter *)p, 2, p->timer);
-    p->f71a8 = p->f71a9 = 1;
-    for (i = 0; k_pl_extra_pushback_speeds[p->f7213][i] > 0.0f; i++) {
+    pl_start_motion((Fighter *)fighter, 2, fighter->timer);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    for (i = 0; k_pl_extra_pushback_speeds[fighter->push_strength][i] > 0.0f; i++) {
     }
-    j = p->f719c;
-    key = &(g_pl_motion_data[p->id].list[p->f71a4] + p->f7198)[j];
-    sum = key->f5;
-    while (key->f4 == 0) {
-        sum += key->f5;
+    j = fighter->key_index;
+    key = &(g_pl_motion_data[fighter->slot].list[fighter->motion_bank] + fighter->motion_base)[j];
+    sum = key->frames;
+    while (key->flags == 0) {
+        sum += key->frames;
         j++;
-        key = &(g_pl_motion_data[p->id].list[p->f71a4] + p->f7198)[j];
+        key =
+            &(g_pl_motion_data[fighter->slot].list[fighter->motion_bank] + fighter->motion_base)[j];
     }
-    p->fee = i - sum;
-    if (p->fee <= 0) {
-        p->fee = 1;
+    fighter->count_a = i - sum;
+    if (fighter->count_a <= 0) {
+        fighter->count_a = 1;
     }
-    p->ff0 = p->rec->f3;
-    if (--p->ff0 <= 0) {
-        p->ff0 = 1;
+    fighter->count_b = fighter->recv_rec->extra_push_time;
+    if (--fighter->count_b <= 0) {
+        fighter->count_b = 1;
     }
-    if (p->f7294 != 0) {
-        p->f7248 = p->f72a8 - (int)(737280.0f * (float)p->f7212 / 360.0f);
+    if (fighter->attacker != 0) {
+        fighter->target_yaw = fighter->push_heading -
+                              (int)(ANGLE_TURN_32 * (float)fighter->push_angle / DEGREES_TURN);
     } else {
-        p->f7248 = p->yaw - (int)(737280.0f * (float)p->f7212 / 360.0f);
+        fighter->target_yaw =
+            fighter->yaw - (int)(ANGLE_TURN_32 * (float)fighter->push_angle / DEGREES_TURN);
     }
-    p->f7248 &= 0xffff;
-    p->vel.y = p->acc.y = 0.0f;
-    p->ff2 = 0;
+    fighter->target_yaw &= ANGLE_MASK;
+    fighter->vel.y = fighter->acc.y = 0.0f;
+    fighter->count_c = 0;
 }
 
-void pl_hitreact_00_phase1(Pl *p)
+/* Hit reaction 0, phase 1: starts the slide motion */
+void pl_hitreact_00_phase1(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, *(signed char *)&p->fec + 1);
-    p->f71a8 = 0;
-    p->f71a9 = *(signed char *)&p->fee;
-    p->fb++;
-    pl_hitreact_00_phase2(p);
+    pl_start_motion((Fighter *)fighter, 2, *(signed char *)&fighter->timer + 1);
+    fighter->motion_dirty_a = 0;
+    fighter->motion_dirty_b = *(signed char *)&fighter->count_a;
+    fighter->step2++;
+    pl_hitreact_00_phase2(fighter);
 }
 
-void pl_hitreact_00_phase2(Pl *p)
+/* Hit reaction 0, phase 2: slides back until the table ends */
+void pl_hitreact_00_phase2(Pl *fighter)
 {
-    if (--p->fee <= 0) {
-        pl_step_motion((Fighter *)p);
+    if (--fighter->count_a <= 0) {
+        pl_step_motion((Fighter *)fighter);
     }
-    if (!(k_pl_extra_pushback_speeds[p->f7213][p->ff2] < 0.0f)) {
-        pl_hitreact_step_knockback(p, &p->ff2);
+    if (!(k_pl_extra_pushback_speeds[fighter->push_strength][fighter->count_c] < 0.0f)) {
+        pl_hitreact_step_knockback(fighter, &fighter->count_c);
     } else {
-        pl_start_motion((Fighter *)p, 2, *(signed char *)&p->fec + 2);
-        if (p->ff0 <= 1) {
-            p->ff0++;
+        pl_start_motion((Fighter *)fighter, 2, *(signed char *)&fighter->timer + 2);
+        if (fighter->count_b <= 1) {
+            fighter->count_b++;
         }
-        p->f71a6 = p->f71a7 = *(unsigned char *)&p->ff0 - 1;
-        p->fb++;
+        fighter->key_frames_left = fighter->key_length = *(unsigned char *)&fighter->count_b - 1;
+        fighter->step2++;
     }
-    if (--p->ff0 <= 0) {
-        if (!p->f7214) {
-            pl_change_state(p, 13, 0);
+    if (--fighter->count_b <= 0) {
+        if (!fighter->stun_meter) {
+            pl_change_state(fighter, PL_STATE_STUN, 0);
         } else {
-            pl_change_state(p, 24, 0);
+            pl_change_state(fighter, PL_STATE_RECOVER, 0);
         }
     }
 }
 
-void pl_hitreact_00_phase3(Pl *p)
+/* Flinch, phase 3: waits the extra time of the record, then recovers, or is stunned when the stun meter is empty. */
+void pl_hitreact_00_phase3(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (--p->ff0 <= 0) {
-        if (p->f7214 == 0) {
-            pl_change_state(p, 13, 0);
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->count_b <= 0) {
+        if (fighter->stun_meter == 0) {
+            pl_change_state(fighter, PL_STATE_STUN, 0);
         } else {
-            pl_change_state(p, 24, 0);
+            pl_change_state(fighter, PL_STATE_RECOVER, 0);
         }
     }
 }
 
-void pl_hitreact_00_update(Pl *p)
+/* Flinch: phase dispatcher. After phase 0 it waits for the end of the hit stop. */
+void pl_hitreact_00_update(Pl *fighter)
 {
-    if (p->fb <= 0 || !p->f10b) {
-        switch (p->fb) {
+    if (fighter->step2 <= 0 || !fighter->hitstop) {
+        switch (fighter->step2) {
         case 0:
-            pl_hitreact_00_phase0((Pl_9 *)p);
+            pl_hitreact_00_phase0((Pl_9 *)fighter);
             break;
         case 1:
-            pl_hitreact_00_phase1(p);
+            pl_hitreact_00_phase1(fighter);
             break;
         case 2:
-            pl_hitreact_00_phase2(p);
+            pl_hitreact_00_phase2(fighter);
             break;
         case 3:
-            pl_hitreact_00_phase3(p);
+            pl_hitreact_00_phase3(fighter);
             break;
         }
     }
 }
 
-int pl_wall_hit_faces_camera(Pl *p, signed char d)
+/* Tests whether the wall on side `side` faces the camera; two stages have fixed answers. */
+int pl_wall_hit_faces_camera(Pl *fighter, signed char side)
 {
-    int st = g_stage_id;
-    int k = d;
+    int stage = g_stage_id;
+    int k = side;
 
-    if (st == 0 && (k == 6 || k == 7)) {
+    if (stage == 0 && (k == 6 || k == 7)) {
         return 0;
     }
-    if (st == 3 && (k == 5 || k == 7)) {
+    if (stage == 3 && (k == 5 || k == 7)) {
         return 1;
     }
     switch (k) {
     case 4:
-        k = 0x4000;
+        k = ANGLE_90;
         break;
     case 6:
-        k = 0xC000;
+        k = ANGLE_270;
         break;
     case 5:
-        k = 0x8000;
+        k = ANGLE_180;
         break;
     case 7:
         k = 0;
         break;
     }
     k = (unsigned short)(g_cam_yaw16 - k);
-    if (k & 0x8000) {
+    if (k & ANGLE_SIGN) {
         return 0;
     }
     return 1;
 }
 
-signed char pl_start_knockback_reaction(Pl_11 *p)
+/* A flying fighter meets a wall. With the break-out input it jumps off the wall. Otherwise a hard enough hit
+   sticks to the wall for 20 frames and falls (HITREACT_WALL_BOUNCE), and a weak one bounces back at half the
+   speed. Returns 1 when the reaction has changed; the third wall in a row is ignored. */
+signed char pl_start_knockback_reaction(Pl_11 *fighter)
 {
-    signed char d;
+    signed char side;
 
-    if (p->f721a >= 2)
+    if (fighter->wall_hit_count >= 2)
         return 0;
-    if ((d = hit_find_contact_direction((Fighter *)p)))
+    if ((side = hit_find_contact_direction((Fighter *)fighter)))
         goto run;
     return 0;
 run:
-    p->f721a++;
-    snd_play_wall_hit_se(p->id);
-    pl_vib_start_preset(p, 15);
-    if (p->f71dd == 1 && p->f72ac && !p->f72a4 && game_is_battle_active()) {
-        pl_clear_status_timer((Pl *)p);
-        pl_change_state(p, 38, d);
+    fighter->wall_hit_count++;
+    snd_play_wall_hit_se(fighter->slot);
+    pl_vib_start_preset(fighter, 15);
+    if (fighter->hit_reaction_id == HITREACT_LAUNCH && fighter->recover_input_timer &&
+        !fighter->recover_lock && game_is_battle_active()) {
+        pl_clear_status_timer((Pl *)fighter);
+        pl_change_state(fighter, PL_STATE_WALL_JUMP, side);
         return 1;
     }
-    if (d != 8 && pl_calc_wall_bounce_angle((Fighter *)p, d) >= 0 && !(p->hit->f10 & 1)) {
-        p->f71dd = 22;
-        p->fb = 0;
-        p->rot.y = (d - 4) * 0x4000 - 0x8000;
-        pl_start_motion((Fighter *)p, 2, 152);
-        p->f71a8 = p->f71a9 = 1;
-        fx_spawn_knockback_sprite(&p->pos, p->rot.y);
-        p->pos.y -= mot_get_root_height((Fighter *)p);
-        if (p->pos.y < p->ground)
-            p->pos.y = p->ground;
-        p->fec = 20;
-        p->fee = 13;
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = -0.0f;
-        p->acc.y = -1.0f;
+    if (side != 8 && pl_calc_wall_bounce_angle((Fighter *)fighter, side) >= 0 &&
+        !(fighter->recv_rec->flags & HIT_NO_WALL_BOUNCE)) {
+        fighter->hit_reaction_id = HITREACT_WALL_BOUNCE;
+        fighter->step2 = 0;
+        fighter->rot.y = (side - 4) * ANGLE_90 - ANGLE_180;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_KNOCKBACK);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fx_spawn_knockback_sprite(&fighter->pos, fighter->rot.y);
+        fighter->pos.y -= mot_get_root_height((Fighter *)fighter);
+        if (fighter->pos.y < fighter->ground_height)
+            fighter->pos.y = fighter->ground_height;
+        fighter->timer = 20;
+        fighter->count_a = 13;
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = -0.0f;
+        fighter->acc.y = -1.0f;
         cam_set_shake_ramp(10, 10);
-        pl_reset_combo_counter((Fighter *)p);
+        pl_reset_combo_counter((Fighter *)fighter);
     } else {
-        switch (d) {
+        switch (side) {
         case 5:
         case 7:
-            p->vel.x = -(p->vel.x / 2.0f);
-            p->vel.z = p->vel.z / 2.0f;
+            fighter->vel.x = -(fighter->vel.x / 2.0f);
+            fighter->vel.z = fighter->vel.z / 2.0f;
             break;
         case 4:
         case 6:
-            p->vel.x = p->vel.x / 2.0f;
-            p->vel.z = -(p->vel.z / 2.0f);
+            fighter->vel.x = fighter->vel.x / 2.0f;
+            fighter->vel.z = -(fighter->vel.z / 2.0f);
             break;
         }
         goto fail;
     }
-    pl_hitreact_check_obj_kind14((Fighter *)p);
+    pl_hitreact_check_obj_kind14((Fighter *)fighter);
     return 1;
 fail:
     return 0;
 }
 
-signed char pl_hitreact_try_grab_climb_obj(Pl_11 *p)
+/* Lets a launched fighter grab a climbable object */
+signed char pl_hitreact_try_grab_climb_obj(Pl_11 *fighter)
 {
-    if (p->f71dd != 2 && p->f72ac && !p->f72a4 && game_is_battle_active() && pl_can_enter_state34_climb(p)) {
-        pl_clear_status_timer((Pl *)p);
-        pl_change_state(p, 34, 0);
+    if (fighter->hit_reaction_id != HITREACT_LAUNCH_HARD && fighter->recover_input_timer &&
+        !fighter->recover_lock && game_is_battle_active() && pl_can_enter_state34_climb(fighter)) {
+        pl_clear_status_timer((Pl *)fighter);
+        pl_change_state(fighter, PL_STATE_CLIMB, 0);
         return 1;
     }
     return 0;
 }
 
-void pl_hitreact_start_ground_motion(Pl_11 *p)
+/* Starts the ground motion after a launch */
+void pl_hitreact_start_ground_motion(Pl_11 *fighter)
 {
-    switch (p->f7205) {
-    case 0:
-    case 2:
-    case 3:
-        pl_start_motion((Fighter *)p, 2, 99);
-        p->f7205 = 0;
+    switch (fighter->hit_side) {
+    case HIT_SIDE_FRONT:
+    case HIT_SIDE_FLANK_A:
+    case HIT_SIDE_FLANK_B:
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BOUNCE_BACK);
+        fighter->hit_side = 0;
         break;
-    case 1:
-        pl_start_motion((Fighter *)p, 2, 131);
+    case HIT_SIDE_BACK:
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BOUNCE_FRONT);
         break;
     }
     cam_set_shake_ramp(10, 10);
-    p->f71bc = 3;
+    fighter->ground_mode = GROUND_LYING;
 }
 
-signed char pl_hitreact_return_zero_stub(Pl_11 *p)
+/* Always returns 0 */
+signed char pl_hitreact_return_zero_stub(Pl_11 *fighter)
 {
     return 0;
 }
 
-void pl_hitreact_01_phase0(Pl_11 *p)
+/* Launch, phase 0: takes off from the hip joint with the speed of the record and picks the flight motion: 96 on
+   the back, 128 on the front, 112 spinning. The record can force one, otherwise the side of the hit decides. A
+   defeated fighter loses the power form. */
+void pl_hitreact_01_phase0(Pl_11 *fighter)
 {
-    thunk_math_mat_get_translate(&PLAYER(p->id)->mats[PLAYER(p->id)->f71f1][2], &p->pos);
-    pl_hitreact_calc_launch_velocity((Pl_4 *)p);
-    p->f71bc = 2;
-    p->fec = 0;
-    p->ff0 = 3;
-    p->fee = FABS(p->vel.y / p->acc.y);
-    if (p->f7294) {
-        switch (p->f71dd) {
-        case 1:
-        case 2:
-            if (p->hit->type == 1 || p->hit->type == 2) {
-                switch (p->hit->reaction) {
+    thunk_math_mat_get_translate(&PLAYER(fighter->slot)->mats[PLAYER(fighter->slot)->power_form][2],
+                                 &fighter->pos);
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    fighter->ground_mode = GROUND_AIR;
+    fighter->timer = 0;
+    fighter->count_b = 3;
+    fighter->count_a = FABS(fighter->vel.y / fighter->acc.y);
+    if (fighter->attacker) {
+        switch (fighter->hit_reaction_id) {
+        case HITREACT_LAUNCH:
+        case HITREACT_LAUNCH_HARD:
+            if (fighter->recv_rec->type == 1 || fighter->recv_rec->type == 2) {
+                switch (fighter->recv_rec->reaction) {
                 case 1:
                 default:
-                    switch (p->f7205) {
-                    case 0:
-                    case 2:
-                    case 3:
-                        p->ff2 = 96;
+                    switch (fighter->hit_side) {
+                    case HIT_SIDE_FRONT:
+                    case HIT_SIDE_FLANK_A:
+                    case HIT_SIDE_FLANK_B:
+                        fighter->count_c = 96;
                         break;
-                    case 1:
-                        p->ff2 = 128;
+                    case HIT_SIDE_BACK:
+                        fighter->count_c = 128;
                         break;
                     }
                     break;
                 case 2:
-                    switch (p->f7205) {
-                    case 0:
-                    case 2:
-                    case 3:
-                        p->ff2 = 128;
-                        p->f7205 = 1;
+                    switch (fighter->hit_side) {
+                    case HIT_SIDE_FRONT:
+                    case HIT_SIDE_FLANK_A:
+                    case HIT_SIDE_FLANK_B:
+                        fighter->count_c = 128;
+                        fighter->hit_side = 1;
                         break;
-                    case 1:
-                        p->ff2 = 96;
-                        p->f7205 = 0;
+                    case HIT_SIDE_BACK:
+                        fighter->count_c = 96;
+                        fighter->hit_side = 0;
                         break;
                     }
                     break;
                 case 3:
-                    p->ff2 = 112;
-                    fx_spawn_hitreact_flash(p->id);
+                    fighter->count_c = 112;
+                    fx_spawn_hitreact_flash(fighter->slot);
                     break;
                 case 4:
-                    p->ff2 = 112;
+                    fighter->count_c = 112;
                     break;
                 }
                 break;
             }
         default:
-            switch (p->f7205) {
-            case 0:
-            case 2:
-            case 3:
+            switch (fighter->hit_side) {
+            case HIT_SIDE_FRONT:
+            case HIT_SIDE_FLANK_A:
+            case HIT_SIDE_FLANK_B:
             default:
-                p->ff2 = 96;
+                fighter->count_c = 96;
                 break;
-            case 1:
-                p->ff2 = 128;
+            case HIT_SIDE_BACK:
+                fighter->count_c = 128;
                 break;
             }
             break;
         }
     } else {
-        switch (p->f71dd) {
-        case 1:
-        case 2:
-            if (p->hit->type == 1 || p->hit->type == 2) {
-                switch (p->hit->reaction) {
+        switch (fighter->hit_reaction_id) {
+        case HITREACT_LAUNCH:
+        case HITREACT_LAUNCH_HARD:
+            if (fighter->recv_rec->type == 1 || fighter->recv_rec->type == 2) {
+                switch (fighter->recv_rec->reaction) {
                 case 1:
                 default:
-                    p->ff2 = 96;
-                    p->f7205 = 0;
+                    fighter->count_c = 96;
+                    fighter->hit_side = 0;
                     break;
                 case 2:
-                    p->ff2 = 128;
-                    p->f7205 = 1;
+                    fighter->count_c = 128;
+                    fighter->hit_side = 1;
                     break;
                 case 3:
-                    p->ff2 = 112;
-                    fx_spawn_hitreact_flash(p->id);
+                    fighter->count_c = 112;
+                    fx_spawn_hitreact_flash(fighter->slot);
                     break;
                 case 4:
-                    p->ff2 = 112;
+                    fighter->count_c = 112;
                     break;
                 }
             }
             break;
         }
-        switch (p->f7205) {
-        case 0:
-        case 2:
-        case 3:
+        switch (fighter->hit_side) {
+        case HIT_SIDE_FRONT:
+        case HIT_SIDE_FLANK_A:
+        case HIT_SIDE_FLANK_B:
         default:
-            p->ff2 = 96;
+            fighter->count_c = 96;
             break;
-        case 1:
-            p->ff2 = 128;
+        case HIT_SIDE_BACK:
+            fighter->count_c = 128;
             break;
         }
     }
-    pl_start_motion((Fighter *)p, 2, p->ff2);
-    p->f71a8 = p->f71a9 = 1;
-    if (p->f71d4 < 0 && p->f71f3) {
-        pl_set_power_form_off((Fighter *)p);
-        p->f7230 = 0;
+    pl_start_motion((Fighter *)fighter, 2, fighter->count_c);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->hp < 0 && fighter->power_active) {
+        pl_set_power_form_off((Fighter *)fighter);
+        fighter->stones = 0;
     }
-    p->fb++;
+    fighter->step2++;
 }
 
-void pl_hitreact_01_phase1(Pl_11 *p)
+/* Launch, phase 1: flies until it lands. On the way it can meet a wall, or grab something to climb. Motions 96 and
+   128 have a second part for the top of the flight and a third for the fall, stretched to the time that is left. */
+void pl_hitreact_01_phase1(Pl_11 *fighter)
 {
-    if (p->ff0 == 0) {
-        if (pl_start_knockback_reaction(p)) {
+    if (fighter->count_b == 0) {
+        if (pl_start_knockback_reaction(fighter)) {
             return;
         }
     } else {
-        p->ff0--;
+        fighter->count_b--;
     }
-    if (pl_hitreact_try_grab_climb_obj(p)) {
+    if (pl_hitreact_try_grab_climb_obj(fighter)) {
         return;
     }
-    if (pl_hitreact_return_zero_stub(p)) {
+    if (pl_hitreact_return_zero_stub(fighter)) {
         return;
     }
-    if (p->fee) {
-        p->fee--;
+    if (fighter->count_a) {
+        fighter->count_a--;
     }
-    pl_step_motion((Fighter *)p);
-    switch (p->ff2) {
+    pl_step_motion((Fighter *)fighter);
+    switch (fighter->count_c) {
     case 96:
     case 128:
-        switch (p->fec) {
+        switch (fighter->timer) {
         case 0:
-            if (p->f71aa) {
-                pl_start_motion((Fighter *)p, 2, (signed char)p->ff2 + 1);
-                p->f71a8 = 0;
-                p->f71a9 = p->fee;
-                p->fec++;
+            if (fighter->key_flags) {
+                pl_start_motion((Fighter *)fighter, 2, (signed char)fighter->count_c + 1);
+                fighter->motion_dirty_a = 0;
+                fighter->motion_dirty_b = fighter->count_a;
+                fighter->timer++;
             }
             break;
         case 1:
-            if (p->vel.y < 0.0f) {
-                pl_start_motion((Fighter *)p, 2, (signed char)p->ff2 + 2);
-                p->fee = p->pos.y * 2.0f / p->acc.y;
-                if (p->fee < 0) {
-                    p->fee = -p->fee;
+            if (fighter->vel.y < 0.0f) {
+                pl_start_motion((Fighter *)fighter, 2, (signed char)fighter->count_c + 2);
+                fighter->count_a = fighter->pos.y * 2.0f / fighter->acc.y;
+                if (fighter->count_a < 0) {
+                    fighter->count_a = -fighter->count_a;
                 }
-                p->fee = math_signed_sqrt(p->fee);
-                p->f71a8 = 0;
-                p->f71a9 = p->fee;
-                p->fec++;
+                fighter->count_a = math_signed_sqrt(fighter->count_a);
+                fighter->motion_dirty_a = 0;
+                fighter->motion_dirty_b = fighter->count_a;
+                fighter->timer++;
             }
             break;
         }
@@ -2094,793 +2200,857 @@ void pl_hitreact_01_phase1(Pl_11 *p)
     case 112:
         break;
     }
-    if (p->vel.y < 0.0f && pl_landed(p)) {
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer((Pl *)p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer((Pl *)fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
-        pl_hitreact_start_ground_motion(p);
-        p->fb++;
+        pl_hitreact_start_ground_motion(fighter);
+        fighter->step2++;
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_01_phase2(Pl_11 *p)
+/* Launch, phase 2: lies down when the landing motion ends. */
+void pl_hitreact_01_phase2(Pl_11 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_clear_status_timer((Pl *)p);
-        pl_change_state(p, 15, p->f7205 == 1 ? 1 : 0);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_clear_status_timer((Pl *)fighter);
+        pl_change_state(fighter, PL_STATE_DOWN, fighter->hit_side == 1 ? 1 : 0);
     }
 }
 
-void pl_hitreact_01_02_update(Pl *p)
+/* Launch (reactions 1 and 2): phase dispatcher. In reaction 1 the break-out input leads to a recovery in the air. */
+void pl_hitreact_01_02_update(Pl *fighter)
 {
-    if (p->fb <= 0 || !p->f10b) {
-        switch (p->fb) {
+    if (fighter->step2 <= 0 || !fighter->hitstop) {
+        switch (fighter->step2) {
         case 0:
-            pl_hitreact_01_phase0((Pl_11 *)p);
+            pl_hitreact_01_phase0((Pl_11 *)fighter);
             break;
         case 1:
-            pl_hitreact_01_phase1((Pl_11 *)p);
+            pl_hitreact_01_phase1((Pl_11 *)fighter);
             break;
         case 2:
-            pl_hitreact_01_phase2((Pl_11 *)p);
+            pl_hitreact_01_phase2((Pl_11 *)fighter);
             break;
         }
-        if (p->f71dd != 2 && game_is_battle_active() && p->f71d4 >= 0 && p->f72ac && !p->f72a4 &&
-            --p->f72ac == 0 && p->fb == 1 && p->f71dd == 1) {
-            pl_hitreact_break_out(p);
+        if (fighter->hit_reaction_id != HITREACT_LAUNCH_HARD && game_is_battle_active() &&
+            fighter->hp >= 0 && fighter->recover_input_timer && !fighter->recover_lock &&
+            --fighter->recover_input_timer == 0 && fighter->step2 == 1 &&
+            fighter->hit_reaction_id == HITREACT_LAUNCH) {
+            pl_hitreact_break_out(fighter);
         }
     }
 }
 
-void pl_hitreact_03_phase0(Pl *p)
+/* Hit reaction 3, phase 0: launch */
+void pl_hitreact_03_phase0(Pl *fighter)
 {
-    p->f71bc = 2;
-    pl_hitreact_calc_launch_velocity((Pl_4 *)p);
-    thunk_math_mat_get_translate(&PLAYER(p->id)->mats[PLAYER(p->id)->f71f1][2], &p->pos);
-    pl_start_motion((Fighter *)p, 2, 112);
-    p->f71a8 = p->f71a9 = 1;
-    fx_spawn_hitreact_flash(p->id);
-    p->fb++;
+    fighter->ground_mode = GROUND_AIR;
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    thunk_math_mat_get_translate(&PLAYER(fighter->slot)->mats[PLAYER(fighter->slot)->power_form][2],
+                                 &fighter->pos);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_SPIN);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fx_spawn_hitreact_flash(fighter->slot);
+    fighter->step2++;
 }
 
-void pl_hitreact_03_phase1(Pl *p)
+/* Hit reaction 3, phase 1: flight and first bounce */
+void pl_hitreact_03_phase1(Pl *fighter)
 {
-    if (pl_start_knockback_reaction((Pl_11 *)p)) {
+    if (pl_start_knockback_reaction((Pl_11 *)fighter)) {
         return;
     }
-    if (p->vel.y < 0.0f && pl_landed(p)) {
-        p->vel.x *= 0.5f;
-        p->vel.z *= 0.5f;
-        p->vel.y = 11.5999994f;
-        p->acc.y = -0.96999997f;
-        p->fb = 2;
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        fighter->vel.x *= 0.5f;
+        fighter->vel.z *= 0.5f;
+        fighter->vel.y = 11.5999994f;
+        fighter->acc.y = -0.96999997f;
+        fighter->step2 = 2;
         cam_set_shake_ramp(10, 10);
-        pl_start_motion((Fighter *)p, 2, 115);
-        p->f71bc = 3;
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_SPIN_BOUNCE);
+        fighter->ground_mode = GROUND_LYING;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
     }
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_03_phase2(Pl *p)
+/* Hit reaction 3, phase 2: second landing */
+void pl_hitreact_03_phase2(Pl *fighter)
 {
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed(p)) {
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
         cam_set_shake_ramp(10, 10);
-        pl_change_state(p, 15, 0);
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
         return;
     }
-    pl_step_motion((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
 }
 
-void pl_hitreact_03_update(Pl *p)
+/* Hit reaction 3: phase dispatcher. */
+void pl_hitreact_03_update(Pl *fighter)
 {
-    if (p->fb <= 0 || !p->f10b) {
-        switch (p->fb) {
+    if (fighter->step2 <= 0 || !fighter->hitstop) {
+        switch (fighter->step2) {
         case 0:
-            pl_hitreact_03_phase0(p);
+            pl_hitreact_03_phase0(fighter);
             break;
         case 1:
-            pl_hitreact_03_phase1(p);
+            pl_hitreact_03_phase1(fighter);
             break;
         case 2:
-            pl_hitreact_03_phase2(p);
+            pl_hitreact_03_phase2(fighter);
             break;
         }
     }
 }
 
-void pl_hitreact_04_phase0(Pl *pl)
+/* Hit reaction 4, phase 0: launch upwards */
+void pl_hitreact_04_phase0(Pl *fighter)
 {
-    pl->fb++;
-    thunk_math_mat_get_translate(&PLAYER(pl->id)->mats[PLAYER(pl->id)->f71f1][2], &pl->pos);
-    pl_hitreact_calc_launch_velocity((Pl_4 *)pl);
-    switch (pl->hit->f6) {
+    fighter->step2++;
+    thunk_math_mat_get_translate(&PLAYER(fighter->slot)->mats[PLAYER(fighter->slot)->power_form][2],
+                                 &fighter->pos);
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    switch (fighter->recv_rec->motion_choice) {
     case 0:
     default:
-        switch (pl->f7205) {
-        case 0:
-        case 2:
-        case 3:
-            pl_start_motion((Fighter *)pl, 2, 173);
-            pl->vel.y = 15.0f;
+        switch (fighter->hit_side) {
+        case HIT_SIDE_FRONT:
+        case HIT_SIDE_FLANK_A:
+        case HIT_SIDE_FLANK_B:
+            pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_UP_FRONT);
+            fighter->vel.y = 15.0f;
             break;
-        case 1:
-            pl_start_motion((Fighter *)pl, 2, 171);
-            pl->vel.y = 15.0f;
+        case HIT_SIDE_BACK:
+            pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_UP_BACK);
+            fighter->vel.y = 15.0f;
             break;
         }
-        pl->f71a8 = pl->f71a9 = 1;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         break;
     case 1:
-        pl_start_motion((Fighter *)pl, 2, 173);
-        pl->vel.y = 15.0f;
-        pl->f71a8 = pl->f71a9 = 1;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_UP_FRONT);
+        fighter->vel.y = 15.0f;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         break;
     case 2:
-        pl_start_motion((Fighter *)pl, 2, 171);
-        pl->vel.y = 15.0f;
-        pl->f71a8 = pl->f71a9 = 1;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_UP_BACK);
+        fighter->vel.y = 15.0f;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         break;
     }
-    pl->f71bc = 2;
+    fighter->ground_mode = GROUND_AIR;
 }
 
-void pl_hitreact_04_phase1(Pl *pl)
+/* Hit reaction 4, phase 1: flight and first bounce */
+void pl_hitreact_04_phase1(Pl *fighter)
 {
-    pl_apply_velocity((Fighter *)pl);
-    pl_apply_acceleration((Fighter *)pl);
-    if (pl->vel.y < 0.0f && pl_landed(pl)) {
-        pl->vel.x *= 0.5f;
-        pl->vel.z *= 0.5f;
-        pl->vel.y = 11.599999f;
-        pl->acc.y = -0.96999997f;
-        pl->fb++;
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        fighter->vel.x *= 0.5f;
+        fighter->vel.z *= 0.5f;
+        fighter->vel.y = 11.599999f;
+        fighter->acc.y = -0.96999997f;
+        fighter->step2++;
         cam_set_shake_ramp(10, 10);
-        pl_start_motion((Fighter *)pl, 2, 99);
-        pl->f71bc = 3;
-        pl_spawn_floor_impact(pl);
-        pl_clear_status_timer(pl);
-        if (pl->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&pl->pos, pl->rot.y);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BOUNCE_BACK);
+        fighter->ground_mode = GROUND_LYING;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
     }
-    pl_step_motion((Fighter *)pl);
+    pl_step_motion((Fighter *)fighter);
 }
 
-void pl_hitreact_04_phase2(Pl *pl)
+/* Hit reaction 4, phase 2: second landing */
+void pl_hitreact_04_phase2(Pl *fighter)
 {
-    if (pl->vel.y < 0.0f && pl_landed(pl)) {
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
         cam_set_shake_ramp(10, 10);
-        pl_change_state(pl, 15, 0);
-        pl_spawn_floor_impact(pl);
-        pl_clear_status_timer(pl);
-        if (pl->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&pl->pos, pl->rot.y);
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
         return;
     }
-    pl_step_motion((Fighter *)pl);
-    pl_apply_velocity((Fighter *)pl);
-    pl_apply_acceleration((Fighter *)pl);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_04_update(Pl *pl)
+/* Hit reaction 4: phase dispatcher */
+void pl_hitreact_04_update(Pl *fighter)
 {
-    if (pl->fb > 0 && pl->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (pl->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_04_phase0(pl);
+        pl_hitreact_04_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_04_phase1(pl);
+        pl_hitreact_04_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_04_phase2(pl);
+        pl_hitreact_04_phase2(fighter);
         break;
     }
 }
 
-void pl_hitreact_05_phase0(Pl *pl)
+/* Hit reaction 5, phase 0: turns to the opponent and is launched */
+void pl_hitreact_05_phase0(Pl *fighter)
 {
-    pl->rot.y = pl_angle_to_opponent((Fighter *)pl);
-    pl_start_motion((Fighter *)pl, 2, 108);
-    pl->f71a8 = pl->f71a9 = 1;
-    pl->f71bc = 0;
-    pl_hitreact_calc_launch_velocity((Pl_4 *)pl);
-    pl->vel.y = 16.666666f;
-    pl->acc.y = -1.3888888f;
-    pl->fb++;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_CRUMPLE);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->ground_mode = GROUND_STAND;
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    fighter->vel.y = 16.666666f;
+    fighter->acc.y = -1.3888888f;
+    fighter->step2++;
 }
 
-void pl_hitreact_05_phase1(Pl *pl)
+/* Hit reaction 5, phase 1: waits for the crumple motion */
+void pl_hitreact_05_phase1(Pl *fighter)
 {
-    if (pl_step_motion((Fighter *)pl)) {
-        pl->f71bc = 2;
+    if (pl_step_motion((Fighter *)fighter)) {
+        fighter->ground_mode = GROUND_AIR;
         cam_set_shake_ramp(10, 10);
-        pl_start_motion((Fighter *)pl, 2, 111);
-        pl_spawn_floor_impact(pl);
-        pl_clear_status_timer(pl);
-        if (pl->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&pl->pos, pl->rot.y);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_CRUMPLE_FLIGHT);
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
-        pl->fb++;
+        fighter->step2++;
     }
 }
 
-void pl_hitreact_05_phase2(Pl *pl)
+/* Hit reaction 5, phase 2: flight and first bounce */
+void pl_hitreact_05_phase2(Pl *fighter)
 {
-    pl_step_motion((Fighter *)pl);
-    if (pl->vel.y < 0.0f && pl_landed(pl)) {
-        pl->vel.x *= 0.5f;
-        pl->vel.z *= 0.5f;
-        pl->vel.y = 11.599999f;
-        pl->acc.y = -0.96999997f;
-        pl_start_motion((Fighter *)pl, 2, 131);
-        pl->fb++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        fighter->vel.x *= 0.5f;
+        fighter->vel.z *= 0.5f;
+        fighter->vel.y = 11.599999f;
+        fighter->acc.y = -0.96999997f;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BOUNCE_FRONT);
+        fighter->step2++;
         cam_set_shake_ramp(10, 10);
-        pl->f71bc = 3;
-        pl_spawn_floor_impact(pl);
-        pl_clear_status_timer(pl);
-        if (pl->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&pl->pos, pl->rot.y);
+        fighter->ground_mode = GROUND_LYING;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
     }
-    pl_apply_velocity((Fighter *)pl);
-    pl_apply_acceleration((Fighter *)pl);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_05_phase3(Pl *pl)
+/* Hit reaction 5, phase 3: second landing */
+void pl_hitreact_05_phase3(Pl *fighter)
 {
-    pl_step_motion((Fighter *)pl);
-    if (pl->vel.y < 0.0f && pl_landed(pl)) {
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
         cam_set_shake_ramp(10, 10);
-        pl_change_state(pl, 15, 1);
-        pl_spawn_floor_impact(pl);
-        pl_clear_status_timer(pl);
-        if (pl->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&pl->pos, pl->rot.y);
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
         return;
     }
-    pl_apply_velocity((Fighter *)pl);
-    pl_apply_acceleration((Fighter *)pl);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_05_update(Pl *pl)
+/* Hit reaction 5: phase dispatcher */
+void pl_hitreact_05_update(Pl *fighter)
 {
-    if (pl->fb > 0 && pl->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (pl->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_05_phase0(pl);
+        pl_hitreact_05_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_05_phase1(pl);
+        pl_hitreact_05_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_05_phase2(pl);
+        pl_hitreact_05_phase2(fighter);
         break;
     case 3:
-        pl_hitreact_05_phase3(pl);
+        pl_hitreact_05_phase3(fighter);
         break;
     }
 }
 
-void pl_hitreact_06_phase0(Pl *pl)
+/* Hit reaction 6, phase 0: turns to the opponent and is launched */
+void pl_hitreact_06_phase0(Pl *fighter)
 {
-    pl->rot.y = pl_angle_to_opponent((Fighter *)pl);
-    pl->f71bc = 2;
-    pl_hitreact_calc_launch_velocity((Pl_4 *)pl);
-    pl_start_motion((Fighter *)pl, 2, 116);
-    pl->f71a8 = pl->f71a9 = 1;
-    pl->fb++;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->ground_mode = GROUND_AIR;
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_TURNED);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step2++;
 }
 
-void pl_hitreact_06_phase1(Pl *pl)
+/* Hit reaction 6, phase 1: waits, then starts the flight motion */
+void pl_hitreact_06_phase1(Pl *fighter)
 {
-    if (pl_step_motion((Fighter *)pl)) {
-        thunk_math_mat_get_translate(&PLAYER(pl->id)->mats[PLAYER(pl->id)->f71f1][2], &pl->pos);
-        pl_start_motion((Fighter *)pl, 2, 117);
-        pl->f71a8 = pl->f71a9 = 1;
-        pl->fb++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->mats[PLAYER(fighter->slot)->power_form][2], &fighter->pos);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_TURNED_FLIGHT);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
     }
 }
 
-void pl_hitreact_06_phase2(Pl *p)
+/* Hit reaction 6, phase 2: flight and first bounce */
+void pl_hitreact_06_phase2(Pl *fighter)
 {
-    if (pl_start_knockback_reaction((Pl_11 *)p)) {
+    if (pl_start_knockback_reaction((Pl_11 *)fighter)) {
         return;
     }
-    if (p->vel.y < 0.0f && pl_landed(p)) {
-        p->vel.x *= 0.5f;
-        p->vel.z *= 0.5f;
-        p->vel.y = 11.599999f;
-        p->acc.y = -0.96999997f;
-        pl_start_motion((Fighter *)p, 2, 131);
-        p->fb++;
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        fighter->vel.x *= 0.5f;
+        fighter->vel.z *= 0.5f;
+        fighter->vel.y = 11.599999f;
+        fighter->acc.y = -0.96999997f;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BOUNCE_FRONT);
+        fighter->step2++;
         cam_set_shake_ramp(10, 10);
-        p->f71bc = 3;
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+        fighter->ground_mode = GROUND_LYING;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
     }
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_06_phase3(Pl *p)
+/* Hit reaction 6, phase 3: second landing */
+void pl_hitreact_06_phase3(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed(p)) {
-        pl_change_state(p, 15, 1);
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_06_update(Pl *p)
+/* Hit reaction 6: phase dispatcher */
+void pl_hitreact_06_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_06_phase0(p);
+        pl_hitreact_06_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_06_phase1(p);
+        pl_hitreact_06_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_06_phase2(p);
+        pl_hitreact_06_phase2(fighter);
         break;
     case 3:
-        pl_hitreact_06_phase3(p);
+        pl_hitreact_06_phase3(fighter);
         break;
     }
 }
 
-void pl_hitreact_07_phase0(Pl *p)
+/* Hit reaction 7, phase 0: saves the position */
+void pl_hitreact_07_phase0(Pl *fighter)
 {
-    p->fb++;
-    p->fec = 120;
-    p->fee = 0;
-    p->f7254 = p->pos.x;
-    p->f7258 = p->pos.z;
-    p->f101 = 0;
-    p->f102 = 0;
+    fighter->step2++;
+    fighter->timer = 120;
+    fighter->count_a = 0;
+    fighter->move_speed = fighter->pos.x;
+    fighter->f7258 = fighter->pos.z;
+    fighter->hit_a = 0;
+    fighter->hit_b = 0;
 }
 
-void pl_hitreact_07_phase1(Pl *p)
+/* Hit reaction 7, phase 1: shakes for 120 frames, then reaction 1 */
+void pl_hitreact_07_phase1(Pl *fighter)
 {
-    float r;
+    float shake;
 
-    if (p->held & 0xF0) {
-        r = 4.0f;
+    if (fighter->held & BTN_DIRS) {
+        shake = 4.0f;
     } else {
-        r = 2.0f;
+        shake = 2.0f;
     }
-    if (p->fec & 2) {
-        p->pos.x = p->f7254 + r * math_cos_angle16(0x14000 - p->rot.y);
-        p->pos.z = p->f7258 + r * math_sin_angle16(0x14000 - p->rot.y);
+    if (fighter->timer & 2) {
+        fighter->pos.x =
+            fighter->move_speed + shake * math_cos_angle16(HEADING_BASE - fighter->rot.y);
+        fighter->pos.z = fighter->f7258 + shake * math_sin_angle16(HEADING_BASE - fighter->rot.y);
     } else {
-        p->pos.x = p->f7254 - math_cos_angle16(0x14000 - p->rot.y) * r;
-        p->pos.z = p->f7258 - math_sin_angle16(0x14000 - p->rot.y) * r;
+        fighter->pos.x =
+            fighter->move_speed - math_cos_angle16(HEADING_BASE - fighter->rot.y) * shake;
+        fighter->pos.z = fighter->f7258 - math_sin_angle16(HEADING_BASE - fighter->rot.y) * shake;
     }
-    if (p->fec-- <= 0) {
-        p->f7228 = 0;
-        p->f71dd = 1;
-        p->fb = 0;
-        p->f7294 = p->owner;
-        pl_hitreact_01_02_update(p);
+    if (fighter->timer-- <= 0) {
+        fighter->status_timer = 0;
+        fighter->hit_reaction_id = HITREACT_LAUNCH;
+        fighter->step2 = 0;
+        fighter->attacker = fighter->opponent;
+        pl_hitreact_01_02_update(fighter);
     }
 }
 
-void pl_hitreact_07_update(Pl *p)
+/* Hit reaction 7: phase dispatcher; mashing shortens it. */
+void pl_hitreact_07_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    pl_mash_reduce_counter((Fighter *)p, &p->f723e[2]);
-    if (p->f723e[2] == 0) {
-        p->f7228 = 0;
-        pl_end_action_choose_state((Fighter *)p);
+    pl_mash_reduce_counter((Fighter *)fighter, &fighter->input_buffer[2]);
+    if (fighter->input_buffer[2] == 0) {
+        fighter->status_timer = 0;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_07_phase0(p);
+        pl_hitreact_07_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_07_phase1(p);
+        pl_hitreact_07_phase1(fighter);
         break;
     }
 }
 
-void pl_hitreact_08_step_scale(Pl *p)
+/* Hit reaction 8: squashes the model along a scale table */
+void pl_hitreact_08_step_scale(Pl *fighter)
 {
     signed char i;
-    float d;
+    float frames;
 
-    for (i = 0; k_hitreact08_scale_keys[i].frame <= p->fec; i++) {
+    for (i = 0; k_hitreact08_scale_keys[i].frame <= fighter->timer; i++) {
     }
-    d = (float)(k_hitreact08_scale_keys[i].frame - p->fec);
-    p->mats[p->f71f1][0].scale.x += (k_hitreact08_scale_keys[i].scale.x - p->mats[p->f71f1][0].scale.x) / d;
-    p->mats[p->f71f1][0].scale.y += (k_hitreact08_scale_keys[i].scale.y - p->mats[p->f71f1][0].scale.y) / d;
-    p->mats[p->f71f1][0].scale.z += (k_hitreact08_scale_keys[i].scale.z - p->mats[p->f71f1][0].scale.z) / d;
+    frames = (float)(k_hitreact08_scale_keys[i].frame - fighter->timer);
+    fighter->mats[fighter->power_form][0].scale.x +=
+        (k_hitreact08_scale_keys[i].scale.x - fighter->mats[fighter->power_form][0].scale.x) /
+        frames;
+    fighter->mats[fighter->power_form][0].scale.y +=
+        (k_hitreact08_scale_keys[i].scale.y - fighter->mats[fighter->power_form][0].scale.y) /
+        frames;
+    fighter->mats[fighter->power_form][0].scale.z +=
+        (k_hitreact08_scale_keys[i].scale.z - fighter->mats[fighter->power_form][0].scale.z) /
+        frames;
 }
 
-void pl_hitreact_08_phase0(Pl *p)
+/* Hit reaction 8, phase 0: starts motion 160 with the first scale */
+void pl_hitreact_08_phase0(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, 160);
-    p->f71a8 = p->f71a9 = 1;
-    p->f71bc = 0;
-    p->fec = 0;
-    p->mats[p->f71f1][0].scale.x = k_hitreact08_scale_keys[0].scale.x;
-    p->mats[p->f71f1][0].scale.y = k_hitreact08_scale_keys[0].scale.y;
-    p->mats[p->f71f1][0].scale.z = k_hitreact08_scale_keys[0].scale.z;
-    p->fb++;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_SQUASHED);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->timer = 0;
+    fighter->mats[fighter->power_form][0].scale.x = k_hitreact08_scale_keys[0].scale.x;
+    fighter->mats[fighter->power_form][0].scale.y = k_hitreact08_scale_keys[0].scale.y;
+    fighter->mats[fighter->power_form][0].scale.z = k_hitreact08_scale_keys[0].scale.z;
+    fighter->step2++;
 }
 
-void pl_hitreact_08_phase1(Pl *p)
+/* Hit reaction 8, phase 1: staggers in a circle */
+void pl_hitreact_08_phase1(Pl *fighter)
 {
-    p->fec++;
-    if (p->fec >= 17 && p->fec <= 60) {
-        p->rot.y = (p->rot.y + 1489) & 0xFFFF;
-        p->pos.x += math_cos_angle16(0x14000 - p->rot.y) * 3.57f;
-        p->pos.z += math_sin_angle16(0x14000 - p->rot.y) * 3.57f;
+    fighter->timer++;
+    if (fighter->timer >= 17 && fighter->timer <= 60) {
+        fighter->rot.y = (fighter->rot.y + 1489) & ANGLE_MASK;
+        fighter->pos.x += math_cos_angle16(HEADING_BASE - fighter->rot.y) * 3.57f;
+        fighter->pos.z += math_sin_angle16(HEADING_BASE - fighter->rot.y) * 3.57f;
     }
-    pl_hitreact_08_step_scale(p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_change_state(p, 24, 0);
+    pl_hitreact_08_step_scale(fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_change_state(fighter, PL_STATE_RECOVER, 0);
     }
 }
 
-void pl_hitreact_08_update(Pl *p)
+/* Hit reaction 8: phase dispatcher. */
+void pl_hitreact_08_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_08_phase0(p);
+        pl_hitreact_08_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_08_phase1(p);
+        pl_hitreact_08_phase1(fighter);
         break;
     }
 }
 
-void pl_hitreact_09_phase0(Pl *p)
+/* Hit reaction 9, phase 0: starts motion 161 */
+void pl_hitreact_09_phase0(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, 161);
-    p->f71a8 = p->f71a9 = 1;
-    p->f71bc = 0;
-    p->fec = 180;
-    p->fb++;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_DAZED);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->timer = 180;
+    fighter->step2++;
 }
 
-void pl_hitreact_09_phase1(Pl *p)
+/* Hit reaction 9, phase 1: waits 180 frames */
+void pl_hitreact_09_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (--p->fec == 0) {
-        pl_change_state(p, 24, 0);
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        pl_change_state(fighter, PL_STATE_RECOVER, 0);
     }
 }
 
-void pl_hitreact_09_update(Pl *p)
+/* Hit reaction 9: phase dispatcher. */
+void pl_hitreact_09_update(Pl *fighter)
 {
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_09_phase0(p);
+        pl_hitreact_09_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_09_phase1(p);
+        pl_hitreact_09_phase1(fighter);
         break;
     }
 }
 
-void pl_hitreact_10_phase0(Pl *p)
+/* Unused hit reaction 10, phase 0: starts the button mash hold with effect 048aa0 */
+void pl_hitreact_10_phase0(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, 174);
-    p->f71a8 = p->f71a9 = 1;
-    p->f71bc = 0;
-    p->fec = 180;
-    p->f723e[0] = 30;
-    p->fb++;
-    fx_spawn_joint_marker((GameObject *)p);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_MASH_HOLD);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->timer = 180;
+    fighter->input_buffer[0] = 30;
+    fighter->step2++;
+    fx_spawn_joint_marker((GameObject *)fighter);
 }
 
-void pl_hitreact_10_phase1(Pl *p)
+/* Unused hit reaction 10, phase 1: waits until mashed free or time-out */
+void pl_hitreact_10_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_mash_reduce_counter((Fighter *)p, &p->f723e[0]);
-    if (--p->fec == 0 || p->f723e[0] <= 0) {
-        p->rot.y = pl_angle_to_opponent((Fighter *)p);
-        pl_change_state(p, 24, 3);
+    pl_step_motion((Fighter *)fighter);
+    pl_mash_reduce_counter((Fighter *)fighter, &fighter->input_buffer[0]);
+    if (--fighter->timer == 0 || fighter->input_buffer[0] <= 0) {
+        fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+        pl_change_state(fighter, PL_STATE_RECOVER, 3);
     }
 }
 
-void pl_hitreact_10_update(Pl *p)
+/* Hit reaction 10 is replaced by the stun state. */
+void pl_hitreact_10_update(Pl *fighter)
 {
-    pl_change_state(p, 13, 96);
+    pl_change_state(fighter, PL_STATE_STUN, 96);
 }
 
-void pl_hitreact_11_phase0(Pl *p)
+/* Hit reaction 11, phase 0: sinks 100 units into the ground */
+void pl_hitreact_11_phase0(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, 149);
-    p->f71a8 = p->f71a9 = 1;
-    p->f102 = 64;
-    p->f71bc = 0;
-    p->fec = 180;
-    p->f723e[0] = 30;
-    p->pos.y -= 100.0f;
-    p->fb++;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BURIED);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->hit_b = 64;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->timer = 180;
+    fighter->input_buffer[0] = 30;
+    fighter->pos.y -= 100.0f;
+    fighter->step2++;
 }
 
-void pl_hitreact_11_phase1(Pl *p)
+/* Hit reaction 11, phase 1: waits until mashed free or time-out */
+void pl_hitreact_11_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    p->f102 = 64;
-    pl_mash_reduce_counter((Fighter *)p, &p->f723e[0]);
-    if (p->f723e[0] <= 0) {
-        p->pos.y += 100.0f;
-        p->rot.y = pl_angle_to_opponent((Fighter *)p);
-        pl_change_state(p, 16, 2);
-        p->pos.y += 50.0f;
+    pl_step_motion((Fighter *)fighter);
+    fighter->hit_b = 64;
+    pl_mash_reduce_counter((Fighter *)fighter, &fighter->input_buffer[0]);
+    if (fighter->input_buffer[0] <= 0) {
+        fighter->pos.y += 100.0f;
+        fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+        pl_change_state(fighter, PL_STATE_GET_UP, 2);
+        fighter->pos.y += 50.0f;
         return;
     }
-    if (--p->fec == 0) {
-        pl_change_state(p, 16, 2);
-        p->pos.y += 50.0f;
+    if (--fighter->timer == 0) {
+        pl_change_state(fighter, PL_STATE_GET_UP, 2);
+        fighter->pos.y += 50.0f;
     }
 }
 
-void pl_hitreact_11_update(Pl *p)
+/* Hit reaction 11: phase dispatcher. */
+void pl_hitreact_11_update(Pl *fighter)
 {
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_11_phase0(p);
+        pl_hitreact_11_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_11_phase1(p);
+        pl_hitreact_11_phase1(fighter);
         break;
     }
 }
 
-void pl_hitreact_13_phase0(Pl *p)
+/* Hit reaction 13, phase 0: short hop */
+void pl_hitreact_13_phase0(Pl *fighter)
 {
-    pl_hitreact_calc_launch_velocity((Pl_4 *)p);
-    p->vel.y = 16.0f;
-    p->acc.y = -2.0f;
-    if (p->f7205) {
-        pl_start_motion((Fighter *)p, 2, 185);
+    pl_hitreact_calc_launch_velocity((Pl_4 *)fighter);
+    fighter->vel.y = 16.0f;
+    fighter->acc.y = -2.0f;
+    if (fighter->hit_side) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_HIT_LYING_FRONT);
     } else {
-        pl_start_motion((Fighter *)p, 2, 163);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_HIT_LYING_BACK);
     }
-    p->f71a8 = p->f71a9 = 1;
-    p->f71bc = 2;
-    p->fb++;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->ground_mode = GROUND_AIR;
+    fighter->step2++;
 }
 
-void pl_hitreact_13_phase1(Pl *p)
+/* Hit reaction 13, phase 1: flight and landing */
+void pl_hitreact_13_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed(p)) {
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
         cam_set_shake_ramp(10, 10);
-        p->f71bc = 3;
-        p->fb++;
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+        fighter->ground_mode = GROUND_LYING;
+        fighter->step2++;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_hitreact_13_phase2(Pl *p)
+/* Hit reaction 13, phase 2: gets up or stays down */
+void pl_hitreact_13_phase2(Pl *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (p->f71d4 >= 0) {
-            pl_change_state(p, 16, 0);
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (fighter->hp >= 0) {
+            pl_change_state(fighter, PL_STATE_GET_UP, 0);
         } else {
-            pl_change_state(p, 15, p->f7205);
+            pl_change_state(fighter, PL_STATE_DOWN, fighter->hit_side);
         }
     }
 }
 
-void pl_hitreact_13_update(Pl *p)
+/* Hit reaction 13: phase dispatcher; the fighter cannot be hit meanwhile. */
+void pl_hitreact_13_update(Pl *fighter)
 {
-    p->f106 = 1;
-    switch (p->fb) {
+    fighter->f106 = 1;
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_13_phase0(p);
+        pl_hitreact_13_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_13_phase1(p);
+        pl_hitreact_13_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_13_phase2(p);
+        pl_hitreact_13_phase2(fighter);
         break;
     }
 }
 
-void pl_hitreact_14_phase0(Pl *p)
+/* Hit reaction 14, phase 0: starts the stagger motion */
+void pl_hitreact_14_phase0(Pl *fighter)
 {
-    if (p->hit->f6) {
-        pl_start_motion((Fighter *)p, 2, 191);
+    if (fighter->recv_rec->motion_choice) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_STAGGER_B);
     } else {
-        pl_start_motion((Fighter *)p, 2, 162);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_STAGGER_A);
     }
-    p->f71a8 = p->f71a9 = 1;
-    fx_spawn_hitreact_flash(p->id);
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    p->fb++;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fx_spawn_hitreact_flash(fighter->slot);
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->step2++;
 }
 
-void pl_hitreact_14_phase1(Pl *p)
+/* Hit reaction 14, phase 1: waits for the end of the motion */
+void pl_hitreact_14_phase1(Pl *fighter)
 {
-    pl_apply_motion_translation((Fighter *)p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_change_state(p, 24, 0);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_change_state(fighter, PL_STATE_RECOVER, 0);
     }
 }
 
-void pl_hitreact_14_update(Pl *p)
+/* Hit reaction 14: phase dispatcher. */
+void pl_hitreact_14_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_14_phase0(p);
+        pl_hitreact_14_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_14_phase1(p);
+        pl_hitreact_14_phase1(fighter);
         break;
     }
 }
 
-void pl_hitreact_15_phase0(Pl *p)
+/* Hit reaction 15, phase 0: starts motion 167 toward the opponent */
+void pl_hitreact_15_phase0(Pl *fighter)
 {
-    pl_start_motion((Fighter *)p, 2, 167);
-    p->f71a8 = p->f71a9 = 1;
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    p->fee = 50;
-    p->ff0 = 0;
-    p->fb++;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_PUSHED);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->count_a = 50;
+    fighter->count_b = 0;
+    fighter->step2++;
 }
 
-void pl_hitreact_15_phase1(Pl *p)
+/* Hit reaction 15, phase 1: moves, falls over when nothing is touched */
+void pl_hitreact_15_phase1(Pl *fighter)
 {
-    if (hit_find_contact_direction((Fighter *)((Pl_11 *)p))) {
-        p->ff0++;
+    if (hit_find_contact_direction((Fighter *)((Pl_11 *)fighter))) {
+        fighter->count_b++;
     }
-    if (!--p->fee && !p->ff0) {
-        pl_start_motion((Fighter *)p, 2, 172);
-        p->fb++;
+    if (!--fighter->count_a && !fighter->count_b) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_PUSHED_FALL);
+        fighter->step2++;
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_change_state(p, 13, 0);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_change_state(fighter, PL_STATE_STUN, 0);
     }
 }
 
-void pl_hitreact_15_phase2(Pl *p)
+/* Hit reaction 15, phase 2: waits, then lies down */
+void pl_hitreact_15_phase2(Pl *fighter)
 {
-    pl_apply_motion_translation((Fighter *)p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_change_state(p, 15, 0);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
     }
 }
 
-void pl_hitreact_15_update(Pl *p)
+/* Hit reaction 15: phase dispatcher. */
+void pl_hitreact_15_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_15_phase0(p);
+        pl_hitreact_15_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_15_phase1(p);
+        pl_hitreact_15_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_15_phase2(p);
+        pl_hitreact_15_phase2(fighter);
         break;
     }
 }
 
-void pl_hitreact_16_phase0(Pl *p)
+/* Hit reaction 16, phase 0: launched high */
+void pl_hitreact_16_phase0(Pl *fighter)
 {
-    int ang;
+    int angle;
 
-    p->f71bc = 2;
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    ang = (p->rot.y + 0x8000) & 0xFFFF;
-    pl_start_motion((Fighter *)p, 2, 177);
-    p->f71a8 = p->f71a9 = 1;
-    p->vel.y = 60.8f;
-    p->acc.y = -2.6f;
-    p->vel.x = math_cos_angle16(0x14000 - ang) * 150.0f / 46.0f;
-    p->vel.z = math_sin_angle16(0x14000 - ang) * 150.0f / 46.0f;
-    p->acc.x = p->acc.z = 0.0f;
-    p->fb++;
+    fighter->ground_mode = GROUND_AIR;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    angle = (fighter->rot.y + ANGLE_180) & ANGLE_MASK;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_LAUNCH_HIGH);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->vel.y = 60.8f;
+    fighter->acc.y = -2.6f;
+    fighter->vel.x = math_cos_angle16(HEADING_BASE - angle) * 150.0f / 46.0f;
+    fighter->vel.z = math_sin_angle16(HEADING_BASE - angle) * 150.0f / 46.0f;
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->step2++;
 }
 
-void pl_hitreact_16_phase1(Pl *p)
+/* Hit reaction 16, phase 1: falls and continues as reaction 18 */
+void pl_hitreact_16_phase1(Pl *fighter)
 {
-    if (p->vel.y < 0.0f && pl_landed(p)) {
+    if (fighter->vel.y < 0.0f && pl_landed(fighter)) {
         cam_set_shake_ramp(10, 10);
-        p->f71dd = 18;
-        pl_spawn_floor_impact(p);
-        pl_clear_status_timer(p);
-        if (p->f27c != 2) {
-            fx_spawn_falling_sprite_kind85(&p->pos, p->rot.y);
+        fighter->hit_reaction_id = HITREACT_STUCK;
+        pl_spawn_floor_impact(fighter);
+        pl_clear_status_timer(fighter);
+        if (fighter->surface_type != 2) {
+            fx_spawn_falling_sprite_kind85(&fighter->pos, fighter->rot.y);
         }
-        p->fb = 0;
+        fighter->step2 = 0;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    pl_step_motion((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    pl_step_motion((Fighter *)fighter);
 }
 
-void pl_hitreact_16_phase2(Pl *p)
+/* Hit reaction 16, phase 2: waits, then lies down */
+void pl_hitreact_16_phase2(Pl *fighter)
 {
-    pl_apply_motion_translation((Fighter *)p);
-    pl_step_motion((Fighter *)p);
-    if (p->f71aa) {
-        pl_change_state(p, 15, 1);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->key_flags) {
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
     }
 }
 
-void pl_hitreact_16_update(Pl *p)
+/* Hit reaction 16: phase dispatcher. */
+void pl_hitreact_16_update(Pl *fighter)
 {
-    if (p->fb > 0 && p->f10b) {
+    if (fighter->step2 > 0 && fighter->hitstop) {
         return;
     }
-    switch (p->fb) {
+    switch (fighter->step2) {
     case 0:
-        pl_hitreact_16_phase0(p);
+        pl_hitreact_16_phase0(fighter);
         break;
     case 1:
-        pl_hitreact_16_phase1(p);
+        pl_hitreact_16_phase1(fighter);
         break;
     case 2:
-        pl_hitreact_16_phase2(p);
+        pl_hitreact_16_phase2(fighter);
         break;
     }
 }

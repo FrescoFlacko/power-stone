@@ -3,100 +3,102 @@
 #include "game/protos.h"
 
 
-void fx_tick_state23_ring(GameObject *o)
+/* Follows the owner. Kind 0 spins, widens for 30 frames, then widens faster and darkens over 15.
+   Kind 1 stays hidden for 19 frames, springs up, settles and collapses. */
+void fx_tick_state23_ring(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    o->pos = o->owner->pos;
-    o->rot = o->owner->rot;
-    p = o->part[0];
-    switch (o->kind) {
+    obj->pos = obj->owner->pos;
+    obj->rot = obj->owner->rot;
+    part = obj->part[0];
+    switch (obj->kind) {
     case 0:
-        p->rot.y += 0x1111;
+        part->rot.y += 0x1111;
         if (game_should_end_effects())
-            o->state = 3;
-        switch (o->state) {
+            obj->state = 3;
+        switch (obj->state) {
         case 0:
-            o->state++;
+            obj->state++;
             break;
         case 1:
-            if (++o->timer >= 30) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 30) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->scale.x += 0.0199999996f;
-            o->scale.z += 0.0199999996f;
+            obj->scale.x += 0.0199999996f;
+            obj->scale.z += 0.0199999996f;
             break;
         case 2:
-            if (++o->timer >= 15) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 15) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->tint.x -= 0.0666666627f;
-            o->tint.y -= 0.0666666627f;
-            o->tint.z -= 0.0666666627f;
-            o->scale.x += 0.099999994f;
-            o->scale.z += 0.099999994f;
+            obj->tint.x -= 0.0666666627f;
+            obj->tint.y -= 0.0666666627f;
+            obj->tint.z -= 0.0666666627f;
+            obj->scale.x += 0.099999994f;
+            obj->scale.z += 0.099999994f;
             break;
         default:
-            obj_destroy(o);
+            obj_destroy(obj);
             break;
         }
         break;
     case 1:
         if (game_should_end_effects())
-            o->state = 6;
-        switch (o->state) {
+            obj->state = 6;
+        switch (obj->state) {
         case 0:
-            o->state++;
-            o->scale.x = 0.0f;
-            o->scale.y = 0.0f;
-            o->scale.z = 0.0f;
+            obj->state++;
+            obj->scale.x = 0.0f;
+            obj->scale.y = 0.0f;
+            obj->scale.z = 0.0f;
             break;
         case 1:
-            if (++o->timer >= 19) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 19) {
+                obj->state++;
+                obj->timer = 0;
             }
             break;
         case 2:
-            if (++o->timer >= 7) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 7) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->scale.x += 0.139999986f;
-            o->scale.y += 0.29f;
-            o->scale.z += 0.139999986f;
+            obj->scale.x += 0.139999986f;
+            obj->scale.y += 0.29f;
+            obj->scale.z += 0.139999986f;
             break;
         case 3:
-            if (++o->timer >= 6) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 6) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->scale.x += 0.049999997f;
-            o->scale.y -= 0.16999999f;
-            o->scale.z += 0.049999997f;
+            obj->scale.x += 0.049999997f;
+            obj->scale.y -= 0.16999999f;
+            obj->scale.z += 0.049999997f;
             break;
         case 4:
-            if (++o->timer >= 6) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 6) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->scale.x += 0.0299999993f;
-            o->scale.y -= 0.13f;
-            o->scale.z += 0.0299999993f;
+            obj->scale.x += 0.0299999993f;
+            obj->scale.y -= 0.13f;
+            obj->scale.z += 0.0299999993f;
             break;
         case 5:
-            if (++o->timer >= 2) {
-                o->state++;
-                o->timer = 0;
+            if (++obj->timer >= 2) {
+                obj->state++;
+                obj->timer = 0;
             }
-            o->scale.x -= 0.75f;
-            o->scale.y -= 0.099999994f;
-            o->scale.z -= 0.75f;
+            obj->scale.x -= 0.75f;
+            obj->scale.y -= 0.099999994f;
+            obj->scale.z -= 0.75f;
             break;
         default:
-            obj_destroy(o);
+            obj_destroy(obj);
             break;
         }
         break;

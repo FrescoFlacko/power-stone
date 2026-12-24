@@ -232,8 +232,7 @@ typedef struct tagKMVERTEXCONTEXT {
  * KM_TRANS_MODIFIER */
 #define LIST_MODIFIER 1
 
-#define MODIFIER_LAST                                                          \
-    (KM_MODIFIER_INCLUDE_LAST_POLY | KM_MODIFIER_EXCLUDE_LAST_POLY)
+#define MODIFIER_LAST (KM_MODIFIER_INCLUDE_LAST_POLY | KM_MODIFIER_EXCLUDE_LAST_POLY)
 
 /* a polygon header's type, which sets the words it holds after its first
  * four. HEADER_WORD_CASES writes them for each type up to HEADER_SPRITE. a
@@ -284,14 +283,14 @@ struct filter_table {
     KMDWORD code[4];
 };
 
-extern KMDWORD g_kamui_shadow_mode;                /* 0 while cheap shadows are on */
-extern KMDWORD k_kamui_global_param[16];            /* the global parameter */
-extern enum header_type k_kamui_header_types[64];   /* header types by control bits */
-extern struct polygon_header g_kamui_vertex_context;  /* the current header */
-extern KMDWORD g_kamui_header_type;                /* the current header's type */
+extern KMDWORD g_kamui_shadow_mode; /* 0 while cheap shadows are on */
+extern KMDWORD k_kamui_global_param[16]; /* the global parameter */
+extern enum header_type k_kamui_header_types[64]; /* header types by control bits */
+extern struct polygon_header g_kamui_vertex_context; /* the current header */
+extern KMDWORD g_kamui_header_type; /* the current header's type */
 extern KMCURRENTLISTSTATE g_kamui_current_list_state;
-extern KMDWORD g_kamui_list_type;                /* the current list type */
-extern volatile KMDWORD g_kamui_strip_length;       /* default strip length */
+extern KMDWORD g_kamui_list_type; /* the current list type */
+extern volatile KMDWORD g_kamui_strip_length; /* default strip length */
 #define KM_OPAQUE_POLYGON 0
 #define SHADOW_ON 0x100
 #define SHADOW_SCALE 0x074
@@ -304,9 +303,9 @@ struct header_words {
     KMDWORD texture;
 };
 #define HEADER ((struct header_words *)k_kamui_global_param)
-extern KMDWORD k_kamui_global_param_size;                /* words kmiPutGlobalParam copies */
-extern PKMDWORD *g_kamui_list_write_ptrs;              /* write pointers of the current bank */
-extern PKMDWORD *g_kamui_list_write_ptr;              /* where the last parameter went */
+extern KMDWORD k_kamui_global_param_size; /* words kmiPutGlobalParam copies */
+extern PKMDWORD *g_kamui_list_write_ptrs; /* write pointers of the current bank */
+extern PKMDWORD *g_kamui_list_write_ptr; /* where the last parameter went */
 extern void kmiMemCopy8(PKMDWORD dst, PKMDWORD src, KMDWORD bytes);
 extern void kmiWriteRegister(KMDWORD reg, KMDWORD value);
 
@@ -314,66 +313,62 @@ extern void kmiWriteRegister(KMDWORD reg, KMDWORD value);
  * float */
 #define FLOAT_WORD(f) (*(KMDWORD *)&(f))
 /* f, a color channel from 0 to 1, as a byte: f times 255, truncated */
-#define CHANNEL(f) ((KMDWORD)(KMINT32)((f) * 255.0F))
+#define CHANNEL(f) ((KMDWORD)(KMINT32)((f)*255.0F))
 
 /* control's header type, from k_kamui_header_types. the index is control's sprite,
  * modifier list, two volume, color type and offset color bits from high to
  * low */
-#define HEADER_TYPE(control)                                                   \
-    k_kamui_header_types[((control) & PCW_SPRITE_BIT) >> 24 |                          \
-                 ((control) & PCW_MODIFIER_LIST) >> 20 |                       \
-                 ((control) & PCW_VOLUMES) >> 3 |                              \
-                 ((control) & PCW_COLOR_HIGH) >> 3 |                           \
-                 ((control) & PCW_COLOR_LOW) >> 3 |                            \
-                 ((control) & PCW_OFFSET) >> 2]
+#define HEADER_TYPE(control)                                                                      \
+    k_kamui_header_types[((control)&PCW_SPRITE_BIT) >> 24 | ((control)&PCW_MODIFIER_LIST) >> 20 | \
+                         ((control)&PCW_VOLUMES) >> 3 | ((control)&PCW_COLOR_HIGH) >> 3 |         \
+                         ((control)&PCW_COLOR_LOW) >> 3 | ((control)&PCW_OFFSET) >> 2]
 
 /* write volume's face or offset color at out: alpha, red, green and blue, a
  * word each */
-#define PUT_COLOR(out, volume, color)                                          \
-    *(out)++ = FLOAT_WORD((volume).color##_alpha);                             \
-    *(out)++ = FLOAT_WORD((volume).color##_red);                               \
-    *(out)++ = FLOAT_WORD((volume).color##_green);                             \
+#define PUT_COLOR(out, volume, color)              \
+    *(out)++ = FLOAT_WORD((volume).color##_alpha); \
+    *(out)++ = FLOAT_WORD((volume).color##_red);   \
+    *(out)++ = FLOAT_WORD((volume).color##_green); \
     *(out)++ = FLOAT_WORD((volume).color##_blue)
 
 /* volume's face or offset color in one word, a byte a channel, alpha
  * highest */
-#define PACKED(volume, color)                                                  \
-    (CHANNEL((volume).color##_alpha) << 24 |                                   \
-     CHANNEL((volume).color##_red) << 16 |                                     \
+#define PACKED(volume, color)                                                      \
+    (CHANNEL((volume).color##_alpha) << 24 | CHANNEL((volume).color##_red) << 16 | \
      CHANNEL((volume).color##_green) << 8 | CHANNEL((volume).color##_blue))
 
 /* the cases of a switch on g_kamui_header_type, one for each type up to
  * HEADER_SPRITE. each case writes at out the words its type sets after the
  * first four. it also advances out past the words its type leaves
  * unwritten */
-#define HEADER_WORD_CASES(out)                                                 \
-    case HEADER_PLAIN:                                                         \
-        (out) += 4;                                                            \
-        break;                                                                 \
-    case HEADER_INTENSITY:                                                     \
-        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);                        \
-        break;                                                                 \
-    case HEADER_INTENSITY_OFFSET:                                              \
-        (out) += 4;                                                            \
-        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);                        \
-        PUT_COLOR(out, g_kamui_vertex_context.volume[0], offset);                      \
-        break;                                                                 \
-    case HEADER_TWO_VOLUMES:                                                   \
-        *(out)++ = g_kamui_vertex_context.volume[1].tsp;                               \
-        *(out)++ = g_kamui_vertex_context.volume[1].texture;                           \
-        (out) += 2;                                                            \
-        break;                                                                 \
-    case HEADER_TWO_VOLUMES_INTENSITY:                                         \
-        *(out)++ = g_kamui_vertex_context.volume[1].tsp;                               \
-        *(out)++ = g_kamui_vertex_context.volume[1].texture;                           \
-        (out) += 2;                                                            \
-        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);                        \
-        PUT_COLOR(out, g_kamui_vertex_context.volume[1], face);                        \
-        break;                                                                 \
-    case HEADER_SPRITE:                                                        \
-        *(out)++ = PACKED(g_kamui_vertex_context.volume[0], face);                     \
-        *(out)++ = PACKED(g_kamui_vertex_context.volume[0], offset);                   \
-        (out) += 2;                                                            \
+#define HEADER_WORD_CASES(out)                                       \
+    case HEADER_PLAIN:                                               \
+        (out) += 4;                                                  \
+        break;                                                       \
+    case HEADER_INTENSITY:                                           \
+        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);      \
+        break;                                                       \
+    case HEADER_INTENSITY_OFFSET:                                    \
+        (out) += 4;                                                  \
+        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);      \
+        PUT_COLOR(out, g_kamui_vertex_context.volume[0], offset);    \
+        break;                                                       \
+    case HEADER_TWO_VOLUMES:                                         \
+        *(out)++ = g_kamui_vertex_context.volume[1].tsp;             \
+        *(out)++ = g_kamui_vertex_context.volume[1].texture;         \
+        (out) += 2;                                                  \
+        break;                                                       \
+    case HEADER_TWO_VOLUMES_INTENSITY:                               \
+        *(out)++ = g_kamui_vertex_context.volume[1].tsp;             \
+        *(out)++ = g_kamui_vertex_context.volume[1].texture;         \
+        (out) += 2;                                                  \
+        PUT_COLOR(out, g_kamui_vertex_context.volume[0], face);      \
+        PUT_COLOR(out, g_kamui_vertex_context.volume[1], face);      \
+        break;                                                       \
+    case HEADER_SPRITE:                                              \
+        *(out)++ = PACKED(g_kamui_vertex_context.volume[0], face);   \
+        *(out)++ = PACKED(g_kamui_vertex_context.volume[0], offset); \
+        (out) += 2;                                                  \
         break
 
 /* write g_kamui_vertex_context into kmiGlobalWork as its type lays it out. out and
@@ -384,23 +379,23 @@ extern void kmiWriteRegister(KMDWORD reg, KMDWORD value);
  * the control word, volume[1].isp and six words left as they were.
  * kmSetModifierRenderState holds a copy of this code, and its @hack tags say
  * how the copy differs */
-#define CREATE_GLOBAL_PARAMETER(out, start)                                    \
-    (out) = (start) = k_kamui_global_param;                                  \
-    g_kamui_header_type = HEADER_TYPE(g_kamui_vertex_context.control);                 \
-    *(out)++ = g_kamui_vertex_context.control;                                         \
-    g_kamui_list_type = (g_kamui_vertex_context.control & PCW_LIST) >> 24;            \
-    if (!(g_kamui_list_type & LIST_MODIFIER)) {                               \
-        *(out)++ = g_kamui_vertex_context.volume[0].isp;                               \
-        *(out)++ = g_kamui_vertex_context.volume[0].tsp;                               \
-        *(out)++ = g_kamui_vertex_context.volume[0].texture;                           \
-        switch (g_kamui_header_type) {                                         \
-            HEADER_WORD_CASES(out);                                            \
-        }                                                                      \
-    } else {                                                                   \
-        *(out) = g_kamui_vertex_context.volume[1].isp;                                 \
-        (out) += 7;                                                            \
-    }                                                                          \
-    g_kamui_current_list_state.ListType = g_kamui_list_type;                         \
+#define CREATE_GLOBAL_PARAMETER(out, start)                                \
+    (out) = (start) = k_kamui_global_param;                                \
+    g_kamui_header_type = HEADER_TYPE(g_kamui_vertex_context.control);     \
+    *(out)++ = g_kamui_vertex_context.control;                             \
+    g_kamui_list_type = (g_kamui_vertex_context.control & PCW_LIST) >> 24; \
+    if (!(g_kamui_list_type & LIST_MODIFIER)) {                            \
+        *(out)++ = g_kamui_vertex_context.volume[0].isp;                   \
+        *(out)++ = g_kamui_vertex_context.volume[0].tsp;                   \
+        *(out)++ = g_kamui_vertex_context.volume[0].texture;               \
+        switch (g_kamui_header_type) {                                     \
+            HEADER_WORD_CASES(out);                                        \
+        }                                                                  \
+    } else {                                                               \
+        *(out) = g_kamui_vertex_context.volume[1].isp;                     \
+        (out) += 7;                                                        \
+    }                                                                      \
+    g_kamui_current_list_state.ListType = g_kamui_list_type;               \
     g_kamui_current_list_state.GlobalParamSize = (char *)(out) - (char *)(start)
 
 KMDWORD kmiConvertUVnum(KMDWORD size)
@@ -460,15 +455,13 @@ KMSTATUS kmProcessVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
         }
     }
     if (changes & KM_SHADINGMODE) {
-        isp = (isp & ~ISP_TEXTURE) |
-              (((KMDWORD)pVertexContext->ShadingMode >> 1) << 25);
+        isp = (isp & ~ISP_TEXTURE) | (((KMDWORD)pVertexContext->ShadingMode >> 1) << 25);
     }
     if (changes & KM_USESPECULAR) {
         isp = (isp & ~ISP_OFFSET) | (pVertexContext->bUseSpecular << 24);
     }
     if (changes & KM_SHADINGMODE) {
-        isp = (isp & ~ISP_GOURAUD) |
-              (((KMDWORD)pVertexContext->ShadingMode & 1) << 23);
+        isp = (isp & ~ISP_GOURAUD) | (((KMDWORD)pVertexContext->ShadingMode & 1) << 23);
     }
     if (changes & KM_UVFORMAT) {
         isp = (isp & ~ISP_UV16) | ((KMDWORD)pVertexContext->UVFormat << 22);
@@ -624,41 +617,33 @@ KMSTATUS kmProcessVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
         value = (pVertexContext->TextureShadingMode & 3) << 6;
         tsp = (tsp & ~TSP_SHADING) | value;
     }
-    if ((pVertexContext->ShadingMode >> 1) == 1 &&
-        pVertexContext->pTextureSurfaceDesc != NULL) {
+    if ((pVertexContext->ShadingMode >> 1) == 1 && pVertexContext->pTextureSurfaceDesc != NULL) {
         value = (tsp & ~TSP_U_SIZE) |
-                (kmiConvertUVnum(pVertexContext->pTextureSurfaceDesc->u0.Width)
-                 << 3);
-        tsp = (value & ~TSP_V_SIZE) |
-              kmiConvertUVnum(pVertexContext->pTextureSurfaceDesc->u1.Height);
+                (kmiConvertUVnum(pVertexContext->pTextureSurfaceDesc->u0.Width) << 3);
+        tsp =
+            (value & ~TSP_V_SIZE) | kmiConvertUVnum(pVertexContext->pTextureSurfaceDesc->u1.Height);
     }
 
-    if ((pVertexContext->ShadingMode >> 1) == 1 &&
-        pVertexContext->pTextureSurfaceDesc != NULL) {
-        texture = (texture & ~TEX_MIPMAP) |
-                  ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags &
-                    KM_SURFACEFLAGS_MIPMAPED)
-                   << 31);
-        texture = (texture & ~TEX_VQ) |
-                  ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags &
-                    KM_SURFACEFLAGS_VQ)
-                   << 27);
+    if ((pVertexContext->ShadingMode >> 1) == 1 && pVertexContext->pTextureSurfaceDesc != NULL) {
         texture =
-            (texture & ~TEX_FORMAT) |
-            (pVertexContext->pTextureSurfaceDesc->PixelFormat & TEX_FORMAT);
+            (texture & ~TEX_MIPMAP) |
+            ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags & KM_SURFACEFLAGS_MIPMAPED) << 31);
+        texture = (texture & ~TEX_VQ) |
+                  ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags & KM_SURFACEFLAGS_VQ) << 27);
+        texture = (texture & ~TEX_FORMAT) |
+                  (pVertexContext->pTextureSurfaceDesc->PixelFormat & TEX_FORMAT);
         if ((texture & TEX_FORMAT) == KM_PIXELFORMAT_PALETTIZED_4BPP ||
             (texture & TEX_FORMAT) == KM_PIXELFORMAT_PALETTIZED_8BPP) {
             texture = (texture & ~TEX_PALETTE) |
                       ((pVertexContext->PaletteBank & 63) << TEX_PALETTE_SHIFT);
         } else {
-            texture = (texture & ~TEX_NOT_TWIDDLED) |
-                      ((~(pVertexContext->pTextureSurfaceDesc->fSurfaceFlags &
-                          KM_SURFACEFLAGS_TWIDDLED) &
-                        KM_SURFACEFLAGS_TWIDDLED)
-                       << 24);
+            texture =
+                (texture & ~TEX_NOT_TWIDDLED) |
+                ((~(pVertexContext->pTextureSurfaceDesc->fSurfaceFlags & KM_SURFACEFLAGS_TWIDDLED) &
+                  KM_SURFACEFLAGS_TWIDDLED)
+                 << 24);
             texture = (texture & ~TEX_STRIDE) |
-                      ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags &
-                        KM_SURFACEFLAGS_STRIDE)
+                      ((pVertexContext->pTextureSurfaceDesc->fSurfaceFlags & KM_SURFACEFLAGS_STRIDE)
                        << 21);
         }
         texture = (texture & ~TEX_ADDRESS) |
@@ -684,8 +669,7 @@ KMSTATUS kmProcessVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
     if (changes & KM_STRIPLENGTH) {
         control = (control & ~PCW_STRIP) | (pVertexContext->StripLength << 18);
     } else {
-        control =
-            (control & ~PCW_STRIP) | (g_kamui_strip_length << 18);
+        control = (control & ~PCW_STRIP) | (g_kamui_strip_length << 18);
     }
     if (changes & KM_USERCLIPMODE) {
         control = (control & ~PCW_CLIP) | (pVertexContext->UserClipMode << 16);
@@ -702,8 +686,7 @@ KMSTATUS kmProcessVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
      * and sets PCW_VOLUMES to two_volumes */
     if (changes & KM_MODIFIER) {
         if (pVertexContext->SelectModifier & 1) {
-            control = (control & ~PCW_SHADOW) |
-                      ((KMDWORD)pVertexContext->SelectModifier << 7);
+            control = (control & ~PCW_SHADOW) | ((KMDWORD)pVertexContext->SelectModifier << 7);
             control = (control & ~PCW_VOLUMES) | (g_kamui_shadow_mode << 6);
         }
     }
@@ -711,12 +694,10 @@ KMSTATUS kmProcessVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
         control = (control & ~PCW_COLOR) | (pVertexContext->ColorType << 4);
     }
     if (changes & KM_SHADINGMODE) {
-        control = (control & ~PCW_TEXTURE) |
-                  (((KMDWORD)pVertexContext->ShadingMode >> 1) << 3);
+        control = (control & ~PCW_TEXTURE) | (((KMDWORD)pVertexContext->ShadingMode >> 1) << 3);
     }
     if (changes & KM_SHADINGMODE) {
-        control = (control & ~PCW_GOURAUD) |
-                  (((KMDWORD)pVertexContext->ShadingMode & 1) << 1);
+        control = (control & ~PCW_GOURAUD) | (((KMDWORD)pVertexContext->ShadingMode & 1) << 1);
     }
     if (changes & KM_USESPECULAR) {
         if (pVertexContext->bUseSpecular) {
@@ -746,8 +727,7 @@ KMSTATUS kmSetVertexRenderState(PKMVERTEXCONTEXT pVertexContext)
     g_kamui_vertex_context.control = pVertexContext->GLOBALPARAMBUFFER;
     g_kamui_vertex_context.volume[0].isp = pVertexContext->ISPPARAMBUFFER;
     g_kamui_vertex_context.volume[0].tsp = pVertexContext->TSPPARAMBUFFER;
-    if (((g_kamui_vertex_context.control >> 24) & (PCW_LIST >> 24)) ==
-        KM_OPAQUE_POLYGON) {
+    if (((g_kamui_vertex_context.control >> 24) & (PCW_LIST >> 24)) == KM_OPAQUE_POLYGON) {
         g_kamui_vertex_context.volume[0].tsp =
             (g_kamui_vertex_context.volume[0].tsp & ~(TSP_SRC | TSP_DST)) |
             (SRC(BLEND_ONE) | DST(BLEND_ZERO));
@@ -827,16 +807,14 @@ KMSTATUS kmSetCheapShadowMode(KMINT32 nIntensity)
 PKMDWORD *kmiPutGlobalParam(void)
 {
     g_kamui_list_write_ptr = g_kamui_list_write_ptrs + g_kamui_list_type;
-    kmiMemCopy8(*g_kamui_list_write_ptr, k_kamui_global_param,
-                k_kamui_global_param_size * 4);
+    kmiMemCopy8(*g_kamui_list_write_ptr, k_kamui_global_param, k_kamui_global_param_size * 4);
     *g_kamui_list_write_ptr += k_kamui_global_param_size;
     return g_kamui_list_write_ptr;
 }
 
 KMSTATUS kmChangeContextColorType(KMINT32 Color)
 {
-    g_kamui_vertex_context.control =
-        (g_kamui_vertex_context.control & ~PCW_COLOR) | (Color << 4);
+    g_kamui_vertex_context.control = (g_kamui_vertex_context.control & ~PCW_COLOR) | (Color << 4);
 
     HEADER->control = g_kamui_vertex_context.control;
     return KMSTATUS_SUCCESS;
@@ -863,11 +841,9 @@ KMSTATUS kmChangeContextCullingMode(KMINT32 CullingMode)
 KMSTATUS kmChangeContextZWriteDisable(KMBOOLEAN fZWriteDisable)
 {
     if (fZWriteDisable) {
-        g_kamui_vertex_context.volume[0].isp =
-            g_kamui_vertex_context.volume[0].isp | ISP_NO_WRITE;
+        g_kamui_vertex_context.volume[0].isp = g_kamui_vertex_context.volume[0].isp | ISP_NO_WRITE;
     } else {
-        g_kamui_vertex_context.volume[0].isp =
-            g_kamui_vertex_context.volume[0].isp & ~ISP_NO_WRITE;
+        g_kamui_vertex_context.volume[0].isp = g_kamui_vertex_context.volume[0].isp & ~ISP_NO_WRITE;
     }
 
     HEADER->isp = g_kamui_vertex_context.volume[0].isp;
@@ -879,8 +855,7 @@ KMSTATUS kmChangeContextSRCBlendMode(KMINT32 SRCBlend)
     switch (SRCBlend) {
     case KM_BOTHINVSRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) |
-            SRC(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_INV_SRC_ALPHA);
         g_kamui_vertex_context.volume[0].tsp =
             (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_SRC_ALPHA);
         break;
@@ -888,8 +863,7 @@ KMSTATUS kmChangeContextSRCBlendMode(KMINT32 SRCBlend)
         g_kamui_vertex_context.volume[0].tsp =
             (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_SRC_ALPHA);
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) |
-            DST(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_INV_SRC_ALPHA);
         break;
     case KM_DESTALPHA:
         g_kamui_vertex_context.volume[0].tsp =
@@ -901,18 +875,15 @@ KMSTATUS kmChangeContextSRCBlendMode(KMINT32 SRCBlend)
         break;
     case KM_INVDESTALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) |
-            SRC(BLEND_INV_DST_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_INV_DST_ALPHA);
         break;
     case KM_INVDESTCOLOR:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) |
-            SRC(BLEND_INV_OTHER_COLOR);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_INV_OTHER_COLOR);
         break;
     case KM_INVSRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) |
-            SRC(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_INV_SRC_ALPHA);
         break;
     case KM_SRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
@@ -938,8 +909,7 @@ KMSTATUS kmChangeContextDSTBlendMode(KMINT32 DSTBlend)
     switch (DSTBlend) {
     case KM_BOTHINVSRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) |
-            SRC(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_INV_SRC_ALPHA);
         g_kamui_vertex_context.volume[0].tsp =
             (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_SRC_ALPHA);
         break;
@@ -947,8 +917,7 @@ KMSTATUS kmChangeContextDSTBlendMode(KMINT32 DSTBlend)
         g_kamui_vertex_context.volume[0].tsp =
             (g_kamui_vertex_context.volume[0].tsp & ~TSP_SRC) | SRC(BLEND_SRC_ALPHA);
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) |
-            DST(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_INV_SRC_ALPHA);
         break;
     case KM_DESTALPHA:
         g_kamui_vertex_context.volume[0].tsp =
@@ -956,18 +925,15 @@ KMSTATUS kmChangeContextDSTBlendMode(KMINT32 DSTBlend)
         break;
     case KM_INVDESTALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) |
-            DST(BLEND_INV_DST_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_INV_DST_ALPHA);
         break;
     case KM_INVSRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) |
-            DST(BLEND_INV_SRC_ALPHA);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_INV_SRC_ALPHA);
         break;
     case KM_INVSRCCOLOR:
         g_kamui_vertex_context.volume[0].tsp =
-            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) |
-            DST(BLEND_INV_OTHER_COLOR);
+            (g_kamui_vertex_context.volume[0].tsp & ~TSP_DST) | DST(BLEND_INV_OTHER_COLOR);
         break;
     case KM_SRCALPHA:
         g_kamui_vertex_context.volume[0].tsp =
@@ -1025,8 +991,7 @@ KMSTATUS kmChangeContextFilterMode(KMINT32 FilterMode)
     KMDWORD filter_codes[4] = {0, 2, 1, 3};
     FilterMode = filter_codes[FilterMode];
     g_kamui_vertex_context.volume[0].tsp =
-        (g_kamui_vertex_context.volume[0].tsp & ~TSP_FILTER) |
-        ((KMDWORD)FilterMode << 13);
+        (g_kamui_vertex_context.volume[0].tsp & ~TSP_FILTER) | ((KMDWORD)FilterMode << 13);
 
     HEADER->tsp = g_kamui_vertex_context.volume[0].tsp;
     return KMSTATUS_SUCCESS;
@@ -1071,10 +1036,8 @@ KMSTATUS kmChangeContextColorClamp(KMBOOLEAN fColorClamp)
 
 KMSTATUS kmChangeContextPaletteBank(KMDWORD Bank)
 {
-    if ((g_kamui_vertex_context.volume[0].texture & TEX_FORMAT) ==
-            KM_PIXELFORMAT_PALETTIZED_4BPP ||
-        (g_kamui_vertex_context.volume[0].texture & TEX_FORMAT) ==
-            KM_PIXELFORMAT_PALETTIZED_8BPP) {
+    if ((g_kamui_vertex_context.volume[0].texture & TEX_FORMAT) == KM_PIXELFORMAT_PALETTIZED_4BPP ||
+        (g_kamui_vertex_context.volume[0].texture & TEX_FORMAT) == KM_PIXELFORMAT_PALETTIZED_8BPP) {
         g_kamui_vertex_context.volume[0].texture =
             (g_kamui_vertex_context.volume[0].texture & ~TEX_PALETTE) |
             ((Bank & 63) << TEX_PALETTE_SHIFT);

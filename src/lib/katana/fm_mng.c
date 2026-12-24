@@ -50,8 +50,7 @@ extern Uint32 fmcalccrc(Sint32 size, const Uint8 *data);
 extern FM_WRK *g_fm_work_ptr;
 extern FM_WRK g_fm_work;
 int fmMngSncmp(const char *left, const char *right, long count);
-void fmMngMcpy4(const void *source, void *destination,
-                             long bytes);
+void fmMngMcpy4(const void *source, void *destination, long bytes);
 void fmMngMcpy(const unsigned char *from, unsigned char *to, long count);
 void fmMngClearBuf(char *cache, long bytes);
 long fmMngBit2Num(const unsigned char *map, long map_packets);
@@ -82,8 +81,7 @@ int fmMngSncmp(const char *left, const char *right, long count)
     return (1);
 }
 
-void fmMngMcpy4(const void *source, void *destination,
-                             long bytes)
+void fmMngMcpy4(const void *source, void *destination, long bytes)
 {
     const Sint32 *from = source;
     Sint32 *to = destination;
@@ -187,13 +185,11 @@ long fm_mng_load_partition(FM_WRK *work)
         return (-1);
     }
     map_offset = (work->blk_pat_adr + 1) * 64;
-    result = syBtFlRead(address + map_offset, cache + map_offset,
-                        work->blk_pat_size * 64);
+    result = syBtFlRead(address + map_offset, cache + map_offset, work->blk_pat_size * 64);
     if (result == (-1)) {
         return (-1);
     }
-    work->blk_fre_adr = remaining =
-        fmMngBit2Num(cache + map_offset, work->blk_pat_size);
+    work->blk_fre_adr = remaining = fmMngBit2Num(cache + map_offset, work->blk_pat_size);
     read_address = address + 64;
     if (work->fmtype == 0) {
         packet = &work->pkt_buf.packet;
@@ -207,9 +203,7 @@ long fm_mng_load_partition(FM_WRK *work)
             }
             crc = fmcalccrc((64 - 2), (Uint8 *)packet);
             if (packet->chk == crc && packet->offset < work->blk_pat_adr) {
-                fmMngMcpy4(
-                    packet, cache + ((packet->offset + 1) * 64),
-                    64);
+                fmMngMcpy4(packet, cache + ((packet->offset + 1) * 64), 64);
             }
         }
         return 0;
@@ -235,12 +229,10 @@ long fm_mng_rewrite_partition(FM_WRK *work)
         }
         write_address += 64;
         used = 0;
-        for (remaining = work->blk_pat_adr; remaining > 0;
-             remaining--, packet++) {
+        for (remaining = work->blk_pat_adr; remaining > 0; remaining--, packet++) {
             if (packet->offset != 0xffff) {
                 if (!fmMngChkEmptyData(work, packet)) {
-                    result =
-                        syBtFlWrite(write_address, packet, 64);
+                    result = syBtFlWrite(write_address, packet, 64);
                     if (result != 64) {
                         return (-2);
                     }
@@ -251,8 +243,7 @@ long fm_mng_rewrite_partition(FM_WRK *work)
         }
         map_offset = (work->blk_pat_adr + 1) * 64;
         fmMngNum2Bit(used, (Sint8 *)packet, work->blk_pat_size);
-        result = syBtFlWrite(address + map_offset, packet,
-                             work->blk_pat_size * 64);
+        result = syBtFlWrite(address + map_offset, packet, work->blk_pat_size * 64);
         if (result != work->blk_pat_size * 64) {
             return (-2);
         }
@@ -276,24 +267,21 @@ long fm_mng_append_block(FM_WRK *work)
         crc = fmcalccrc((64 - 2), (Uint8 *)packet);
         packet->chk = crc;
         byte_offset = (work->exec_ofs + 1) * 64;
-        fmMngMcpy4(packet, (Uint8 *)work->blk_buf + byte_offset,
-                         64);
+        fmMngMcpy4(packet, (Uint8 *)work->blk_buf + byte_offset, 64);
         if (work->blk_fre_adr >= work->blk_pat_adr) {
             return (-10);
         }
         map_offset = (work->blk_pat_adr + 1) * 64;
-        fmMngNum2Bit(work->blk_fre_adr + 1,
-                       (Sint8 *)work->blk_buf + map_offset, work->blk_pat_size);
-        result = syBtFlWrite(work->blk_adr + map_offset,
-                             (Uint8 *)work->blk_buf + map_offset,
+        fmMngNum2Bit(work->blk_fre_adr + 1, (Sint8 *)work->blk_buf + map_offset,
+                     work->blk_pat_size);
+        result = syBtFlWrite(work->blk_adr + map_offset, (Uint8 *)work->blk_buf + map_offset,
                              work->blk_pat_size * 64);
         if (result != work->blk_pat_size * 64) {
             return (-2);
         }
         byte_offset = (work->blk_fre_adr + 1) * 64;
         work->blk_fre_adr++;
-        result = syBtFlWrite(work->blk_adr + byte_offset, packet,
-                             64);
+        result = syBtFlWrite(work->blk_adr + byte_offset, packet, 64);
         if (result != 64) {
             return (-2);
         }
@@ -366,24 +354,18 @@ long fmMngInit(long bank, void *workspace)
     g_fm_work_ptr->fmblock = bank;
     g_fm_work_ptr->blk_adr = info.fmaddr;
     g_fm_work_ptr->blk_size = info.size;
-    g_fm_work_ptr->blk_pat_size =
-        (g_fm_work_ptr->blk_size + (32768 - 1)) >>
-        15;
-    g_fm_work_ptr->blk_pat_adr = (g_fm_work_ptr->blk_size >> 6) -
-                                g_fm_work_ptr->blk_pat_size - 1;
+    g_fm_work_ptr->blk_pat_size = (g_fm_work_ptr->blk_size + (32768 - 1)) >> 15;
+    g_fm_work_ptr->blk_pat_adr = (g_fm_work_ptr->blk_size >> 6) - g_fm_work_ptr->blk_pat_size - 1;
     g_fm_work_ptr->blk_buf = workspace;
     g_fm_work_ptr->exec_mode = 0;
     g_fm_work_ptr->exec_stat = 0;
     g_fm_work_ptr->exec_err = 0;
-    result = syBtFlRead(g_fm_work_ptr->blk_adr, &g_fm_work_ptr->pkt_buf,
-                        64);
+    result = syBtFlRead(g_fm_work_ptr->blk_adr, &g_fm_work_ptr->pkt_buf, 64);
     if (result == (-1)) {
         return (-1);
     }
     header = &g_fm_work_ptr->pkt_buf.header;
-    result =
-        fmMngSncmp(header->format_id, k_txt_katana_flash,
-                          16 - 4);
+    result = fmMngSncmp(header->format_id, k_txt_katana_flash, 16 - 4);
     if (!result) {
         return (-8);
     }
@@ -391,8 +373,7 @@ long fmMngInit(long bank, void *workspace)
         return (-8);
     }
     g_fm_work_ptr->fmtype = header->type;
-    if (g_fm_work_ptr->fmtype != 0 &&
-        g_fm_work_ptr->fmtype != 1) {
+    if (g_fm_work_ptr->fmtype != 0 && g_fm_work_ptr->fmtype != 1) {
         return (-8);
     }
     fmMngClearBuf(g_fm_work_ptr->blk_buf, g_fm_work_ptr->blk_size);
@@ -418,8 +399,7 @@ long fmMngFormat(long format)
         return (-3);
     }
     header = &g_fm_work_ptr->pkt_buf.header;
-    fmMngMcpy((const Uint8 *)k_txt_katana_flash, (Uint8 *)header->format_id,
-                     16);
+    fmMngMcpy((const Uint8 *)k_txt_katana_flash, (Uint8 *)header->format_id, 16);
     g_fm_work_ptr->fmtype = format;
     header->type = format;
     header->blockno = g_fm_work_ptr->fmblock;

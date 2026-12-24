@@ -1,6 +1,8 @@
 /* @unit 0c0e1b40-0c0e1b80 @fill EE */
 /* Rotate the current matrix about an axis: normalise a copy of the axis, then nlRotateAxe. */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern void math_vec3_normalize_fast(Vec3 *v);
 extern void nlRotateAxe(Vec3 *axis, int angle);
 

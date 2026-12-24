@@ -18,8 +18,8 @@ typedef Uint32 SYCHAIN;
 extern SYS_CHAIN_ISR g_sy_chain_isrs[256];
 extern SYS_CHAIN_ISR *g_sy_chain_heads[((0xc00) >> 4)];
 void syChainInit(void);
-unsigned long syChainAddHandler(short event, void (*usrIsr)(void *),
-                          unsigned long priority, void *arg);
+unsigned long syChainAddHandler(short event, void (*usrIsr)(void *), unsigned long priority,
+                                void *arg);
 void syChainMasterHandler(short event);
 void syChainMasterHandlerPVR_H(void *arg);
 void syChainMasterHandlerPVR_V(void *arg);
@@ -39,8 +39,8 @@ void syChainInit(void)
     _builtin_set_imask(mask);
 }
 
-unsigned long syChainAddHandler(short event, void (*usrIsr)(void *),
-                          unsigned long priority, void *arg)
+unsigned long syChainAddHandler(short event, void (*usrIsr)(void *), unsigned long priority,
+                                void *arg)
 {
     Uint16 mask = _builtin_get_imask();
     SYS_CHAIN_ISR *isr;
@@ -62,13 +62,15 @@ unsigned long syChainAddHandler(short event, void (*usrIsr)(void *),
     if (i < 256) {
         if (isr == ((void *)0) && before == ((void *)0)) {
             if (event < 0x0900) {
-                (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((event) - 0x200) >> 3))) = (Uint32)syChainMasterHandler;
+                (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((event)-0x200) >> 3))) =
+                    (Uint32)syChainMasterHandler;
             } else if (event == 0x0900) {
                 kmSetVSyncCallback(syChainMasterHandlerPVR_H, ((void *)0));
             } else if (event == 0x0920) {
                 kmSetHSyncCallback(syChainMasterHandlerPVR_V, ((void *)0));
             } else {
-                (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x360) - 0x200) >> 3))) = (Uint32)syChainClx1Handler;
+                (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x360) - 0x200) >> 3))) =
+                    (Uint32)syChainClx1Handler;
             }
             g_sy_chain_heads[((event) >> 4)] = &g_sy_chain_isrs[i];
             g_sy_chain_isrs[i].next = ((void *)0);
@@ -145,17 +147,14 @@ void syChainClx1Handler(short event)
         if (pending != 0) {
             for (source = 0; (1 << source) != (1 << 7); source++) {
                 if (pending & (1 << source)) {
-                    syChainMasterHandler(0x0a00 +
-                                         (source << 5));
+                    syChainMasterHandler(0x0a00 + (source << 5));
                 }
             }
         } else {
             pending = (*(Uint32 *)0xa05f6904) & (*(Uint32 *)0xa05f6924);
-            for (source = 0; (1 << source) != (1 << 4);
-                 source++) {
+            for (source = 0; (1 << source) != (1 << 4); source++) {
                 if (pending & (1 << source)) {
-                    syChainMasterHandler(0x0b00 +
-                                         (source << 5));
+                    syChainMasterHandler(0x0b00 + (source << 5));
                 }
             }
         }
@@ -164,4 +163,3 @@ void syChainClx1Handler(short event)
         break;
     }
 }
-

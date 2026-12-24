@@ -1,25 +1,27 @@
 /* @unit 0c0b217c-0c0b2518 -extra=a=400 */
+/* Gimmick 23: like gimmick 22, but it falls around X. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
-    signed char f0;
+    signed char type;
     signed char f1;
-    signed char f2;
+    signed char model;
     signed char f3;
-    signed char f4;
-    signed char f5;
+    signed char hit_a;
+    signed char hit_b;
 } Rec;
 
 typedef struct Obj Obj;
 struct Obj {
-    unsigned char active, visible, f2;
-    signed char id;
+    unsigned char active, visible, cls;
+    signed char slot;
     signed char kind;
     unsigned char prio;
     short flags;
-    signed char phase, f9;
+    signed char state, sub;
     char p0a[0x10 - 0x0A];
     void (*update)(Obj *);
     char p14[0x20 - 0x14];
@@ -29,10 +31,10 @@ struct Obj {
     Vec3 acc;
     Vec3 scale;
     char p5c[0xEC - 0x5C];
-    short fec;
+    short timer;
     char pee[0x101 - 0xEE];
-    unsigned char f101;
-    unsigned char f102;
+    unsigned char hit_a;
+    unsigned char hit_b;
     char p103[0x105 - 0x103];
     unsigned char f105;
     unsigned char f106;
@@ -50,132 +52,136 @@ void stage_gimmick_23_update(Obj *o);
 void stage_gimmick_23_spawn_b(Obj *src, signed char id);
 void stage_gimmick_23_update_b(Obj *o);
 
+/* Gimmick 23: creates the standing part. */
 void stage_gimmick_23_spawn(Rec *rec)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(4, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = 2;
-        o->flags = 3;
-        o->prio = 25;
-        o->phase = 0;
-        o->f9 = 0;
-        o->update = stage_gimmick_23_update;
-        o->kind = 15;
-        o->rec = rec;
-        o->f30e = rec->f1;
-        o->f101 = rec->f4;
-        o->f102 = rec->f5;
-        o->f105 = 1;
-        o->f106 = 1;
-        o->f107 = 0;
-        stage_obj_load_layout_pos((GameObject *)o);
-        o->rot = k_gimmick_23_rot;
-        o->scale = k_gimmick_23_scale;
-        o->vel = k_gimmick_23_vel;
-        obj_part_set_model(o->part, &g_res_stage_b, rec->f2);
-        o->part->active = 1;
-        o->part->flags = 15;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_GIMMICK, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS | DRAW_ROT_X;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->update = stage_gimmick_23_update;
+        obj->kind = 15;
+        obj->rec = rec;
+        obj->f30e = rec->f1;
+        obj->hit_a = rec->hit_a;
+        obj->hit_b = rec->hit_b;
+        obj->f105 = 1;
+        obj->f106 = 1;
+        obj->f107 = 0;
+        stage_obj_load_layout_pos((GameObject *)obj);
+        obj->rot = k_gimmick_23_rot;
+        obj->scale = k_gimmick_23_scale;
+        obj->vel = k_gimmick_23_vel;
+        obj_part_set_model(obj->part, &g_res_stage_b, rec->model);
+        obj->part->active = 1;
+        obj->part->flags = DRAW_POS_ROT;
     }
 }
 
-void stage_gimmick_23_update(Obj *o)
+/* Gimmick 23: waits for a fighter in the wall bounce. */
+void stage_gimmick_23_update(Obj *obj)
 {
-    switch (o->phase) {
+    switch (obj->state) {
     case 0:
-        if (obj_find_hitting_player((GameObject *)o) != 0) {
-            stage_gimmick_23_spawn_b(o, 2);
-            o->phase++;
+        if (obj_find_hitting_player((GameObject *)obj) != 0) {
+            stage_gimmick_23_spawn_b(obj, 2);
+            obj->state++;
         }
         break;
     case 1:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }
 
-void stage_gimmick_23_spawn_b(Obj *src, signed char id)
+/* Gimmick 23: creates the falling part. */
+void stage_gimmick_23_spawn_b(Obj *parent, signed char id)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(2, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = id;
-        o->flags = 3;
-        o->prio = 25;
-        o->phase = 0;
-        o->f9 = 0;
-        o->update = stage_gimmick_23_update_b;
-        o->kind = 15;
-        o->rec = src->rec;
-        o->f101 = 31;
-        o->f102 = 124;
-        o->f105 = 0;
-        o->f106 = 1;
-        o->f107 = 1;
-        o->pos = src->pos;
-        o->rot = src->rot;
-        o->scale = k_gimmick_23_scale;
-        o->fec = 90;
-        obj_part_set_model(o->part, &g_res_stage_b, src->rec->f2);
-        o->part->active = 1;
-        o->part->flags = 0x40F;
-        o->part->color.a = 1.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_STAGE, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = id;
+        obj->flags = DRAW_POS | DRAW_ROT_X;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->update = stage_gimmick_23_update_b;
+        obj->kind = 15;
+        obj->rec = parent->rec;
+        obj->hit_a = 31;
+        obj->hit_b = 124;
+        obj->f105 = 0;
+        obj->f106 = 1;
+        obj->f107 = 1;
+        obj->pos = parent->pos;
+        obj->rot = parent->rot;
+        obj->scale = k_gimmick_23_scale;
+        obj->timer = 90;
+        obj_part_set_model(obj->part, &g_res_stage_b, parent->rec->model);
+        obj->part->active = 1;
+        obj->part->flags = DRAW_POS_ROT | DRAW_ALPHA;
+        obj->part->color.a = 1.0f;
     }
 }
 
-void stage_gimmick_23_update_b(Obj *o)
+/* Gimmick 23: shakes for a second, tips over with an attack, breaks and fades. */
+void stage_gimmick_23_update_b(Obj *obj)
 {
     int idx;
 
-    switch (o->phase) {
+    switch (obj->state) {
     case 0:
-        if (--o->fec <= 60) {
-            idx = o->fec;
+        if (--obj->timer <= 60) {
+            idx = obj->timer;
             idx &= 3;
-            o->rot.x -= k_gimmick_23_update_b_rot[idx];
-            if (o->fec == 0) {
-                o->phase++;
-                obj_set_record((GameObject *)o, 48);
+            obj->rot.x -= k_gimmick_23_update_b_rot[idx];
+            if (obj->timer == 0) {
+                obj->state++;
+                obj_set_record((GameObject *)obj, 48);
             }
         }
         break;
     case 1:
-        o->vel.x += 24.0f;
-        o->rot.x -= o->vel.x;
-        o->rot.x &= 0xFFFF;
-        if (o->rot.x <= 0xC000) {
-            o->f105 = 1;
-            o->rot.x = 0xC000;
-            fx_spawn_spark_rings(o->id, &o->pos, 2.0f, 300.0f);
-            snd_play_stage_obj_se(g_stage_id, o->id, 4);
+        obj->vel.x += 24.0f;
+        obj->rot.x -= obj->vel.x;
+        obj->rot.x &= ANGLE_MASK;
+        if (obj->rot.x <= ANGLE_270) {
+            obj->f105 = 1;
+            obj->rot.x = ANGLE_270;
+            fx_spawn_spark_rings(obj->slot, &obj->pos, 2.0f, 300.0f);
+            snd_play_stage_obj_se(g_stage_id, obj->slot, 4);
             cam_set_shake_ramp(20, 20);
-            stage_obj_on_break((GameObject *)o);
-            o->fec = 60;
-            o->phase = -1;
+            stage_obj_on_break((GameObject *)obj);
+            obj->timer = 60;
+            obj->state = -1;
         }
         break;
     case 2:
-        o->f105 = 1;
-        if (--o->fec == 0) {
-            o->fec = 8;
-            o->phase++;
+        obj->f105 = 1;
+        if (--obj->timer == 0) {
+            obj->timer = 8;
+            obj->state++;
         }
         break;
     case 3:
-        o->f105 = 1;
-        if ((o->part->color.a = (float)o->fec / 8.0f) <= 0.0f) {
-            o->part->color.a = 0.0f;
-            o->part->active = 0;
-            o->phase++;
+        obj->f105 = 1;
+        if ((obj->part->color.a = (float)obj->timer / 8.0f) <= 0.0f) {
+            obj->part->color.a = 0.0f;
+            obj->part->active = 0;
+            obj->state++;
         }
-        o->fec--;
+        obj->timer--;
         break;
     default:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

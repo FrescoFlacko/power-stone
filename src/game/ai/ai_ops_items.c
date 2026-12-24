@@ -1,4 +1,5 @@
 /* @unit 0c04ec40-0c04edbc -macsave=1 -extra=a=400 */
+/* AI ops 16, 17, 58, 74 and 84: read the own position, the item and the health of the opponent into the register. */
 
 #define OWN_g_ai_slots
 #include "game/globals.h"
@@ -6,19 +7,20 @@
 
 extern AiSlot g_ai_slots[2];
 
-void ai_op16_get_dist_from_center(Fighter *f)
+void ai_op16_get_dist_from_center(Fighter *fighter)
 {
     float x;
     float z;
 
     g_ai_slots[g_ai_cur_slot].reg =
-        (short)math_signed_sqrt((x = f->pos.x) * x + (z = f->pos.z) * z);
+        (short)math_signed_sqrt((x = fighter->pos.x) * x + (z = fighter->pos.z) * z);
 }
 
-void ai_op84_get_held_item_kind(Fighter *f)
+/* Op 84: kind of the item in reach (near_obj), not of the one in the hands. */
+void ai_op84_get_held_item_kind(Fighter *fighter)
 {
-    if (f->near_obj != 0) {
-        g_ai_slots[g_ai_cur_slot].reg = f->near_obj->item_kind;
+    if (fighter->near_obj != 0) {
+        g_ai_slots[g_ai_cur_slot].reg = fighter->near_obj->item_kind;
     } else {
         g_ai_slots[g_ai_cur_slot].reg = 0;
     }
@@ -27,23 +29,25 @@ void ai_op84_get_held_item_kind(Fighter *f)
     g_ai_run_flag = 1;
 }
 
-void ai_op58(Fighter *f)
+/* Op 58: whether something is held. */
+void ai_op58(Fighter *fighter)
 {
-    g_ai_slots[g_ai_cur_slot].reg = f->held_kind;
+    g_ai_slots[g_ai_cur_slot].reg = fighter->held_kind;
     g_ai_slots[g_ai_cur_slot].pc = g_ai_pc;
     ai_clear_op_state();
     g_ai_run_flag = 1;
 }
 
-void ai_op74_get_own_move(Fighter *f)
+/* Op 74: the own state. */
+void ai_op74_get_own_move(Fighter *fighter)
 {
-    g_ai_slots[g_ai_cur_slot].reg = f->state_id;
+    g_ai_slots[g_ai_cur_slot].reg = fighter->state_id;
     g_ai_slots[g_ai_cur_slot].pc = g_ai_pc;
     ai_clear_op_state();
     g_ai_run_flag = 1;
 }
 
-void ai_op17_get_target_hp(Fighter *f)
+void ai_op17_get_target_hp(Fighter *fighter)
 {
-    g_ai_slots[g_ai_cur_slot].reg = f->opponent->hp;
+    g_ai_slots[g_ai_cur_slot].reg = fighter->opponent->hp;
 }

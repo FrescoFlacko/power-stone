@@ -1,8 +1,69 @@
 /* @unit 0c0cd028-0c0cf408 -extra=a=400 -macsave=1 */
+/* Test mode: the main menu and its input, output, sound, colour, memory and configuration
+ * screens */
 #define OWN_g_boot_screen_step
 #define OWN_g_game_work
 #define OWN_g_pad_state
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* Rows of the main menu */
+#define TEST_ITEM_INPUT 0
+#define TEST_ITEM_OUTPUT 1
+#define TEST_ITEM_SOUND 2
+#define TEST_ITEM_COLOR 3
+#define TEST_ITEM_DOT 4
+#define TEST_ITEM_GAME_DATA 5
+#define TEST_ITEM_CONFIGURATION 6
+#define TEST_ITEM_MEMORY_CHECK 7
+#define TEST_ITEM_GAME_CHECK 8
+#define TEST_ITEM_EXIT 9
+
+/* Rows of GAME CHECK; the one after them is EXIT */
+#define GAME_CHECK_MOTION 0
+#define GAME_CHECK_HIT_EDIT 1
+#define GAME_CHECK_STAGE 2
+#define GAME_CHECK_BG 3
+#define GAME_CHECK_ENDING 4
+#define GAME_CHECK_STAFF_ROLL 5
+
+/* Rows of SOUND; the one after them plays the transformation sounds */
+#define SOUND_ROW_PACK 0
+#define SOUND_ROW_INST 1
+#define SOUND_ROW_SELECT 2
+#define SOUND_ROW_COMMON 3
+#define SOUND_ROW_PLAYER 4
+#define SOUND_ROW_STAGE 5
+
+/* Rows of CONFIGURATION */
+#define CONFIG_ITEM_SYSTEM 0
+#define CONFIG_ITEM_GAME 1
+#define CONFIG_ITEM_DEFAULT 2
+#define CONFIG_ITEM_EXIT 3
+
+/* Rows of SYSTEM CONFIG: EXIT is one row lower in the layout with the voice row */
+#define SYSTEM_CONFIG_COIN 0
+#define SYSTEM_CONFIG_EXIT_A 7
+#define SYSTEM_CONFIG_EXIT_B 8
+
+/* Rows of GAME CONFIG */
+#define GAME_CONFIG_EVENT 5
+#define GAME_CONFIG_EXIT 7
+
+/* Last two rows of the game option page */
+#define OPTIONS_ROW_DEFAULTS 11
+#define OPTIONS_ROW_EXIT 12
+
+/* Rows of the short test menu; the one after them leaves test mode */
+#define TEST_MENU_INPUT_TEST 0
+#define TEST_MENU_GAME_DATA 1
+#define TEST_MENU_GAME_CONFIG 2
+
+/* Coin setting that needs no coins */
+#define COIN_FREE_PLAY 17
+
+/* Sound pack after the characters: the endings */
+#define SOUND_PACK_ENDING 11
 
 typedef struct {
     signed char v[11];
@@ -13,7 +74,7 @@ typedef struct {
     char p0c[2];
     short snd[8]; /* 0x0E */
     char p1e[4];
-    unsigned char f22; /* 0x22 */
+    unsigned char test_mode; /* 0x22 */
     char p23[5];
     unsigned char region; /* 0x28 */
     unsigned char coin_mode; /* 0x29 */
@@ -160,6 +221,7 @@ char testmode_check_exit_combo(void);
 void testmode_draw_title_and_footer(char *title);
 void testmode_draw_text_table(TextEntry *t, int n);
 
+/* Loads the system settings and runs the test menu */
 void testmode_menu_scene_update(void)
 {
     switch (g_game_work.cursor[0]) {
@@ -196,6 +258,7 @@ void testmode_menu_scene_update(void)
     }
 }
 
+/* Test menu: list of tests and dispatcher of the chosen one */
 void testmode_main_menu(void)
 {
     switch (g_game_work.cursor[1]) {
@@ -207,42 +270,42 @@ void testmode_main_menu(void)
         testmode_draw_string_list(10, 7, 10, k_testmode_main_items);
         testmode_draw_text_table(&k_testmode_main_labels[1], 2);
         testmode_move_cursor(8, 7, 10, 2);
-        if (g_pad_state[0].trig & 4) {
+        if (g_pad_state[0].trig & BTN_A) {
             g_game_work.cursor[1]++;
             g_game_work.cursor[3] = g_game_work.cursor[4] = 0;
         }
         break;
     case 2:
         switch (g_game_work.cursor[2]) {
-        case 0:
+        case TEST_ITEM_INPUT:
             testmode_input_screen();
             break;
-        case 1:
+        case TEST_ITEM_OUTPUT:
             testmode_output_screen();
             break;
-        case 2:
+        case TEST_ITEM_SOUND:
             testmode_sound_screen();
             break;
-        case 3:
+        case TEST_ITEM_COLOR:
             testmode_color_test_screen();
             break;
-        case 4:
+        case TEST_ITEM_DOT:
             testmode_dot_screen();
             break;
-        case 5:
+        case TEST_ITEM_GAME_DATA:
             testmode_game_data_counters_screen();
             break;
-        case 6:
+        case TEST_ITEM_CONFIGURATION:
             testmode_configuration_screen();
             break;
-        case 7:
+        case TEST_ITEM_MEMORY_CHECK:
             testmode_memory_check_screen();
             break;
-        case 8:
+        case TEST_ITEM_GAME_CHECK:
             testmode_game_check_menu();
             break;
-        case 9:
-            g_game_work.f22 = 0;
+        case TEST_ITEM_EXIT:
+            g_game_work.test_mode = 0;
             g_game_work.cursor[1] = 0;
             break;
         }
@@ -250,6 +313,7 @@ void testmode_main_menu(void)
     }
 }
 
+/* Test menu GAME CHECK: motion, hit, stage, background and ending checks */
 void testmode_game_check_menu(void)
 {
     switch (g_game_work.cursor[3]) {
@@ -258,7 +322,7 @@ void testmode_game_check_menu(void)
         testmode_draw_string_list(10, 7, 7, k_testmode_game_check_items);
         testmode_draw_text_table(&k_testmode_main_labels[1], 2);
         testmode_move_cursor(8, 7, 7, 4);
-        if (g_pad_state[0].trig & 4) {
+        if (g_pad_state[0].trig & BTN_A) {
             g_game_work.cursor[3]++;
             g_game_work.cursor[5] = 0;
             g_game_work.cursor[6] = 0;
@@ -266,22 +330,22 @@ void testmode_game_check_menu(void)
         break;
     case 1:
         switch (g_game_work.cursor[4]) {
-        case 0:
+        case GAME_CHECK_MOTION:
             dbgmotion_update();
             break;
-        case 1:
+        case GAME_CHECK_HIT_EDIT:
             dbgedit_update();
             break;
-        case 2:
+        case GAME_CHECK_STAGE:
             testmode_entry_2_noop_stub();
             break;
-        case 3:
+        case GAME_CHECK_BG:
             testmode_entry_3_noop_stub();
             break;
-        case 4:
+        case GAME_CHECK_ENDING:
             testmode_ending_viewer_update();
             break;
-        case 5:
+        case GAME_CHECK_STAFF_ROLL:
             ending_mode_frame();
             break;
         default:
@@ -293,6 +357,7 @@ void testmode_game_check_menu(void)
     }
 }
 
+/* Test menu INPUT TEST: shows levers and buttons */
 void testmode_input_screen(void)
 {
     int i;
@@ -304,13 +369,15 @@ void testmode_input_screen(void)
     for (i = 0; i < 2; i++) {
         found = 0;
         for (j = 0; j < 4; j++) {
-            if ((g_pad_state[i].held & k_testmode_input_buttons[j][i].mask) == k_testmode_input_buttons[j][i].mask) {
+            if ((g_pad_state[i].held & k_testmode_input_buttons[j][i].mask) ==
+                k_testmode_input_buttons[j][i].mask) {
                 found = 1;
                 dbg_print_at(k_txt_input_pressed, k_testmode_input_buttons[j][i].x * 16.0f,
                              k_testmode_input_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_testmode_input_buttons[j][i].x * 16.0f,
-                             k_testmode_input_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_testmode_input_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
         for (j = 4; j < 8; j++) {
@@ -319,7 +386,8 @@ void testmode_input_screen(void)
                              k_testmode_input_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_testmode_input_buttons[j][i].x * 16.0f,
-                             k_testmode_input_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_testmode_input_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
         for (j = 8; j < 19; j++) {
@@ -328,13 +396,15 @@ void testmode_input_screen(void)
                              k_testmode_input_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_testmode_input_buttons[j][i].x * 16.0f,
-                             k_testmode_input_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_testmode_input_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
     }
     testmode_check_exit_combo();
 }
 
+/* Test menu OUTPUT TEST: coin lock texts */
 void testmode_output_screen(void)
 {
     testmode_draw_title_and_footer(k_testmode_main_items[1]);
@@ -342,6 +412,7 @@ void testmode_output_screen(void)
     testmode_check_exit_combo();
 }
 
+/* Test menu SOUND TEST: voice pack and sound requests */
 void testmode_sound_screen(void)
 {
     int i;
@@ -359,30 +430,30 @@ void testmode_sound_screen(void)
         g_game_work.snd[0] = g_game_work.snd[1] = g_game_work.snd[2] = g_game_work.snd[3] =
             g_game_work.snd[4] = g_game_work.snd[5] = g_game_work.snd[6] = g_game_work.snd[7] = 0;
     case 1:
-        if (g_pad_state[0].trig & 16) {
+        if (g_pad_state[0].trig & BTN_UP) {
             if (--g_game_work.cursor[4] > 6 || (int)g_game_work.cursor[4] < 0) {
                 g_game_work.cursor[4] = 6;
             }
         }
-        if (g_pad_state[0].trig & 32) {
+        if (g_pad_state[0].trig & BTN_DOWN) {
             if (++g_game_work.cursor[4] > 6) {
                 g_game_work.cursor[4] = 0;
             }
         }
         switch (g_game_work.cursor[4]) {
-        case 0:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_PACK:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 if (--g_game_work.snd[0] < 0) {
-                    g_game_work.snd[0] = 11;
+                    g_game_work.snd[0] = SOUND_PACK_ENDING;
                 }
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 if (++g_game_work.snd[0] >= 12) {
                     g_game_work.snd[0] = 0;
                 }
             }
-            if (g_pad_state[0].trig & 4) {
-                if ((signed char)g_game_work.snd[0] == 11) {
+            if (g_pad_state[0].trig & BTN_A) {
+                if ((signed char)g_game_work.snd[0] == SOUND_PACK_ENDING) {
                     res_load_ending_sound_banks(0);
                 } else {
                     res_load_match_sound_banks(g_game_work.snd[0], g_game_work.snd[0],
@@ -390,170 +461,174 @@ void testmode_sound_screen(void)
                 }
             }
             break;
-        case 1:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_INST:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[1]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[1]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[1] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[1] += 16;
             }
             g_game_work.snd[1] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 snd_play_test_inst(g_game_work.snd[1]);
             }
-            if (g_pad_state[0].trig & 2) {
+            if (g_pad_state[0].trig & BTN_B) {
                 bgm_stop_all();
             }
             break;
-        case 2:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_SELECT:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[2]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[2]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[2] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[2] += 16;
             }
             g_game_work.snd[2] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 snd_play_test_select_se(g_game_work.snd[2]);
-            } else if (g_pad_state[0].trig & 2) {
+            } else if (g_pad_state[0].trig & BTN_B) {
                 bgm_stop_all();
             }
             break;
-        case 3:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_COMMON:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[3]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[3]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[3] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[3] += 16;
             }
             g_game_work.snd[3] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 snd_play_test_common_se(g_game_work.snd[3]);
             }
-            if (g_pad_state[0].trig & 2) {
+            if (g_pad_state[0].trig & BTN_B) {
                 snd_stop_port(2);
             }
             break;
-        case 4:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_PLAYER:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[4]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[4]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[4] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[4] += 16;
             }
             g_game_work.snd[4] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
-                if ((signed char)g_game_work.snd[0] == 11) {
+            if (g_pad_state[0].trig & BTN_A) {
+                if ((signed char)g_game_work.snd[0] == SOUND_PACK_ENDING) {
                     snd_play_test_ending_se(g_game_work.snd[4]);
                 } else {
                     snd_play_test_player_voice(g_game_work.snd[4], g_game_work.snd[0]);
                 }
             }
-            if (g_pad_state[0].trig & 2) {
+            if (g_pad_state[0].trig & BTN_B) {
                 snd_stop_port(4);
             }
             break;
-        case 5:
-            if (g_pad_state[0].trig & 64) {
+        case SOUND_ROW_STAGE:
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[5]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[5]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[5] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[5] += 16;
             }
             g_game_work.snd[5] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 snd_play_test_stage_se(g_game_work.snd[5]);
             }
-            if (g_pad_state[0].trig & 2) {
+            if (g_pad_state[0].trig & BTN_B) {
                 snd_stop_port(6);
             }
             break;
         default:
-            if (g_pad_state[0].trig & 64) {
+            if (g_pad_state[0].trig & BTN_LEFT) {
                 g_game_work.snd[6]--;
             }
-            if (g_pad_state[0].trig & 128) {
+            if (g_pad_state[0].trig & BTN_RIGHT) {
                 g_game_work.snd[6]++;
             }
-            if (g_pad_state[1].trig & 64) {
+            if (g_pad_state[1].trig & BTN_LEFT) {
                 g_game_work.snd[6] -= 16;
             }
-            if (g_pad_state[1].trig & 128) {
+            if (g_pad_state[1].trig & BTN_RIGHT) {
                 g_game_work.snd[6] += 16;
             }
             g_game_work.snd[6] &= 0xFF;
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 snd_play_test_henshin_se(g_game_work.snd[6]);
             }
-            if (g_pad_state[0].trig & 2) {
+            if (g_pad_state[0].trig & BTN_B) {
                 bgm_stop_all();
             }
             break;
         }
         break;
     }
-    dbg_print_at(k_txt_cursor_star, 128.0f, ypos.v[g_game_work.cursor[4]] * 8.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(k_txt_cursor_star, 128.0f, ypos.v[g_game_work.cursor[4]] * 8.0f, DBG_COLOR_TEXT,
+                 DBG_WIDE_W, DBG_CHAR_H);
     testmode_draw_title_and_footer(k_testmode_main_items[2]);
     testmode_draw_text_table(k_testmode_sound_labels, 11);
-    dbg_print_at(names.v[g_game_work.snd[0]], 304.0f, 80.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(names.v[g_game_work.snd[0]], 304.0f, 80.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                 DBG_CHAR_H);
     for (i = 0; i < 6; i++) {
         sprintf(g_dbg_text_buf, k_fmt_02x, g_game_work.snd[i + 1]);
-        dbg_print_at(g_dbg_text_buf, 320.0f, (i + 16) * 8.0f, 7, 16.0f, 8.0f);
+        dbg_print_at(g_dbg_text_buf, 320.0f, (i + 16) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                     DBG_CHAR_H);
     }
     if (testmode_check_exit_combo()) {
         bgm_stop_all();
     }
 }
 
+/* Draws the colour bars texture */
 void testmode_draw_color_bars(void)
 {
-    UiSprite sp;
+    UiSprite sprite;
 
-    sp._00 = g_res_test_tex.b;
-    sp.x = 96.0f;
-    sp.y = 64.0f;
-    sp.z = 7.0f;
-    sp.rot = 0;
-    sp.layer = 5;
-    sp.alpha = 1.0f;
-    sp.scale_x = 2.125f;
-    sp.scale_y = 1.5f;
-    (*(float *)sp._18) = 0.0f;
-    (*(float *)&sp._18[1]) = 0.0f;
-    (*(float *)&sp._18[2]) = 1.0f;
-    (*(float *)&sp._18[3]) = 1.0f;
-    sp._30 = 2;
-    nl_sprite_draw(&sp);
+    sprite._00 = g_res_test_tex.b;
+    sprite.x = 96.0f;
+    sprite.y = 64.0f;
+    sprite.z = 7.0f;
+    sprite.rot = 0;
+    sprite.layer = 5;
+    sprite.alpha = 1.0f;
+    sprite.scale_x = 2.125f;
+    sprite.scale_y = 1.5f;
+    (*(float *)sprite._18) = 0.0f;
+    (*(float *)&sprite._18[1]) = 0.0f;
+    (*(float *)&sprite._18[2]) = 1.0f;
+    (*(float *)&sprite._18[3]) = 1.0f;
+    sprite._30 = 2;
+    nl_sprite_draw(&sprite);
 }
 
 void testmode_color_test_screen(void)
@@ -563,12 +638,14 @@ void testmode_color_test_screen(void)
     testmode_check_exit_combo();
 }
 
+/* Test menu DOT TEST */
 void testmode_dot_screen(void)
 {
     testmode_draw_title_and_footer(k_testmode_main_items[4]);
     testmode_check_exit_combo();
 }
 
+/* Test menu GAME DATA: coins, plays, time and character counters */
 void testmode_game_data_counters_screen(void)
 {
     int i;
@@ -576,20 +653,21 @@ void testmode_game_data_counters_screen(void)
     testmode_draw_title_and_footer(k_testmode_main_items[5]);
     testmode_draw_text_table(k_testmode_counter_labels, 4);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.coins);
-    dbg_print_at(g_dbg_text_buf, 400.0f, 64.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 400.0f, 64.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.plays);
-    dbg_print_at(g_dbg_text_buf, 400.0f, 80.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 400.0f, 80.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.time);
-    dbg_print_at(g_dbg_text_buf, 400.0f, 96.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 400.0f, 96.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     for (i = 0; i < 11; i++) {
         sprintf(g_dbg_text_buf, k_fmt_plx_d, i, g_game_work.pl_cnt[i]);
-        dbg_print_at(g_dbg_text_buf, 112.0f, (i + 15) * 8, 7, 16.0f, 8.0f);
+        dbg_print_at(g_dbg_text_buf, 112.0f, (i + 15) * 8, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     }
     for (i = 0; i < 9; i++) {
         sprintf(g_dbg_text_buf, k_fmt_stgx_d, i, g_game_work.stg_cnt[i]);
-        dbg_print_at(g_dbg_text_buf, 112.0f, (i + 30) * 8, 7, 16.0f, 8.0f);
+        dbg_print_at(g_dbg_text_buf, 112.0f, (i + 30) * 8, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     }
-    if ((g_pad_state[0].trig & 8) && (g_pad_state[0].trig & 2) && (g_pad_state[0].trig & 1)) {
+    if ((g_pad_state[0].trig & BTN_START) && (g_pad_state[0].trig & BTN_B) &&
+        (g_pad_state[0].trig & BTN_C)) {
         for (i = 0; i < 11; i++) {
             g_game_work.pl_cnt[i] = 0;
         }
@@ -609,6 +687,7 @@ void testmode_game_data_counters_screen(void)
     testmode_check_exit_combo();
 }
 
+/* Test menu CONFIGURATION: system and game settings */
 void testmode_configuration_screen(void)
 {
     switch (g_game_work.cursor[3]) {
@@ -620,17 +699,17 @@ void testmode_configuration_screen(void)
         testmode_draw_string_list(10, 7, 4, k_testmode_config_items);
         testmode_move_cursor(8, 7, 4, 4);
         switch (g_game_work.cursor[4]) {
-        case 0:
-        case 1:
-        case 3:
-            if (g_pad_state[0].trig & 4) {
+        case CONFIG_ITEM_SYSTEM:
+        case CONFIG_ITEM_GAME:
+        case CONFIG_ITEM_EXIT:
+            if (g_pad_state[0].trig & BTN_A) {
                 g_game_work.cursor[3]++;
             }
             testmode_draw_text_table(&k_testmode_main_labels[2], 1);
             break;
-        case 2:
-            if (((g_pad_state[0].trig & 4) && (g_pad_state[0].held & 2)) ||
-                ((g_pad_state[0].trig & 2) && (g_pad_state[0].held & 4))) {
+        case CONFIG_ITEM_DEFAULT:
+            if (((g_pad_state[0].trig & BTN_A) && (g_pad_state[0].held & BTN_B)) ||
+                ((g_pad_state[0].trig & BTN_B) && (g_pad_state[0].held & BTN_A))) {
                 g_game_work.cursor[3]++;
                 g_game_work.cursor[5] = 0;
             }
@@ -641,19 +720,21 @@ void testmode_configuration_screen(void)
         break;
     case 2:
         switch (g_game_work.cursor[4]) {
-        case 0:
+        case CONFIG_ITEM_SYSTEM:
             testmode_system_config_screen();
             break;
-        case 1:
+        case CONFIG_ITEM_GAME:
             testmode_game_config_submenu();
             break;
-        case 2:
+        case CONFIG_ITEM_DEFAULT:
             g_game_work.cursor[3] = 1;
             g_game_work.cursor[4] = 0;
             memcpy(g_testmode_system_config[0],
-                   &k_testmode_system_config_presets[(unsigned char)(g_testmode_system_config[0][5] * 20)], 20);
+                   &k_testmode_system_config_presets[(
+                       unsigned char)(g_testmode_system_config[0][5] * 20)],
+                   20);
             break;
-        case 3:
+        case CONFIG_ITEM_EXIT:
             if (g_testmode_system_config[0][0] >= 0 && g_testmode_system_config[0][0] <= 8) {
                 g_coin_work.coin_per_cred = 1;
                 g_coin_work.cred_per_coin = g_testmode_system_config[0][0] + 1;
@@ -666,7 +747,7 @@ void testmode_configuration_screen(void)
                 g_coin_work.freeplay = 0;
                 g_game_work.freeplay = 0;
             }
-            if (g_testmode_system_config[0][0] == 17) {
+            if (g_testmode_system_config[0][0] == COIN_FREE_PLAY) {
                 g_coin_work.coin_per_cred = 1;
                 g_coin_work.cred_per_coin = 1;
                 g_coin_work.freeplay = 1;
@@ -707,6 +788,9 @@ void testmode_configuration_screen(void)
     }
 }
 
+/* Runs the test mode's system settings screen. There are two layouts, picked by setting 5, which
+   differ by one row. Up/down moves, left/right changes a value and A on the last row leaves.
+   Setting 0 at 17 forces setting 2 to 1; the old value comes back afterwards. */
 static void testmode_system_config_screen(void)
 {
     switch (g_game_work.cursor[5]) {
@@ -719,21 +803,21 @@ static void testmode_system_config_screen(void)
             testmode_draw_string_list(4, 7, 9, k_testmode_system_config_items_b);
             testmode_move_config_cursor(2, 7, 9, 6);
             testmode_draw_config_values_b(8, 8, 9);
-            if (g_game_work.cursor[6] != 8) {
+            if (g_game_work.cursor[6] != SYSTEM_CONFIG_EXIT_B) {
                 testmode_adjust_option_value(g_game_work.cursor[6], k_testmode_option_ranges_b,
                                              &g_testmode_system_config[0][g_game_work.cursor[6]]);
             }
             switch (g_game_work.cursor[6]) {
-            case 0:
-                if (g_testmode_system_config[0][0] == 17) {
+            case SYSTEM_CONFIG_COIN:
+                if (g_testmode_system_config[0][0] == COIN_FREE_PLAY) {
                     g_testmode_system_config[0][2] = 1;
                 } else {
                     g_testmode_system_config[0][2] = g_testmode_saved_option;
                 }
                 testmode_draw_text_table(&k_testmode_main_labels[9], 2);
                 break;
-            case 8:
-                if (g_pad_state[0].trig & 4) {
+            case SYSTEM_CONFIG_EXIT_B:
+                if (g_pad_state[0].trig & BTN_A) {
                     g_game_work.cursor[5]++;
                 }
                 testmode_draw_text_table(&k_testmode_main_labels[11], 2);
@@ -748,21 +832,21 @@ static void testmode_system_config_screen(void)
             testmode_draw_string_list(4, 7, 8, k_testmode_system_config_items_a);
             testmode_move_config_cursor(2, 7, 8, 6);
             testmode_draw_config_values_a(8, 8, 8);
-            if (g_game_work.cursor[6] != 7) {
+            if (g_game_work.cursor[6] != SYSTEM_CONFIG_EXIT_A) {
                 testmode_adjust_option_value(g_game_work.cursor[6], k_testmode_option_ranges_a,
                                              &g_testmode_system_config[0][g_game_work.cursor[6]]);
             }
             switch (g_game_work.cursor[6]) {
-            case 0:
-                if (g_testmode_system_config[0][0] == 17) {
+            case SYSTEM_CONFIG_COIN:
+                if (g_testmode_system_config[0][0] == COIN_FREE_PLAY) {
                     g_testmode_system_config[0][2] = 1;
                 } else {
                     g_testmode_system_config[0][2] = g_testmode_saved_option;
                 }
                 testmode_draw_text_table(&k_testmode_main_labels[9], 2);
                 break;
-            case 7:
-                if (g_pad_state[0].trig & 4) {
+            case SYSTEM_CONFIG_EXIT_A:
+                if (g_pad_state[0].trig & BTN_A) {
                     g_game_work.cursor[5]++;
                 }
                 testmode_draw_text_table(&k_testmode_main_labels[11], 2);
@@ -777,7 +861,7 @@ static void testmode_system_config_screen(void)
     case 2:
         g_game_work.cursor[3] = 0;
         g_game_work.cursor[5] = 0;
-        g_game_work.cursor[6] = 0;
+        g_game_work.cursor[6] = SYSTEM_CONFIG_COIN;
         break;
     }
 }
@@ -792,19 +876,19 @@ static void testmode_game_config_submenu(void)
         testmode_draw_string_list(4, 7, 8, k_testmode_game_config_items);
         testmode_move_cursor(2, 7, 8, 6);
         testmode_draw_game_config_values(8, 8, 8);
-        if (g_game_work.cursor[6] != 7) {
+        if (g_game_work.cursor[6] != GAME_CONFIG_EXIT) {
             testmode_adjust_option_value(g_game_work.cursor[6], k_testmode_game_option_ranges,
                                          &g_testmode_system_config[1][g_game_work.cursor[6]]);
         }
         switch (g_game_work.cursor[6]) {
-        case 5:
+        case GAME_CONFIG_EVENT:
             testmode_draw_text_table(&k_testmode_main_labels[9], 2);
             break;
         default:
             testmode_draw_text_table(&k_testmode_main_labels[9], 2);
             break;
-        case 7:
-            if (g_pad_state[0].trig & 4) {
+        case GAME_CONFIG_EXIT:
+            if (g_pad_state[0].trig & BTN_A) {
                 g_game_work.cursor[5]++;
             }
             testmode_draw_text_table(&k_testmode_main_labels[11], 2);
@@ -824,21 +908,24 @@ static void testmode_game_config_submenu(void)
     }
 }
 
+/* Sums each ROM block of the arcade board listed in k_rom_check_entries, one per frame, and
+   compares it with its known sum. The results are drawn in two columns of OK or NG, and the exit
+   combo restarts the check. */
 void testmode_memory_check_screen(void)
 {
-    int n;
+    int remaining;
     int i;
     int j;
     int k;
-    int *p;
-    int d;
+    int *sum;
+    int right_row;
 
     testmode_draw_title_and_footer(k_testmode_memory_titles[0]);
     switch (g_game_work.cursor[5]) {
     case 0:
         g_game_work.cursor[5]++;
-        for (i = 0, p = g_testmode_rom_sums; i < 20; i++, p++) {
-            *p = 0;
+        for (i = 0, sum = g_testmode_rom_sums; i < 20; i++, sum++) {
+            *sum = 0;
         }
         g_game_work.cursor[6] = 0;
         break;
@@ -849,31 +936,34 @@ void testmode_memory_check_screen(void)
         g_game_work.cursor[5]++;
         break;
     case 3:
-        p = (int *)&k_rom_check_entries[g_game_work.cursor[6]];
-        n = p[1];
+        sum = (int *)&k_rom_check_entries[g_game_work.cursor[6]];
+        remaining = sum[1];
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
             g_game_work.coins = 0x10000;
             g_game_work.time = 0x0d000000;
         }
-        while (n > 0) {
+        while (remaining > 0) {
             for (j = 0; j < 64; j++) {
-                for (k = 0, p = (int *)0x0d000000; k < 0x10000; k += 4, p++) {
+                for (k = 0, sum = (int *)0x0d000000; k < 0x10000; k += 4, sum++) {
+                    /* never runs: steers SHC's register and scheduling choices (README.md) */
                     if (0U) {
-                        *p = 0;
-                        p = 0;
+                        *sum = 0;
+                        sum = 0;
                     }
-                    g_testmode_rom_sums[g_game_work.cursor[6]] += *p;
-                    n = n - 4;
-                    if (n <= 0) {
+                    g_testmode_rom_sums[g_game_work.cursor[6]] += *sum;
+                    remaining = remaining - 4;
+                    if (remaining <= 0) {
                         break;
                     }
                 }
-                if (n <= 0) {
+                if (remaining <= 0) {
                     break;
                 }
             }
         }
-        if (g_testmode_rom_sums[g_game_work.cursor[6]] == k_rom_check_entries[g_game_work.cursor[6]].sum) {
+        if (g_testmode_rom_sums[g_game_work.cursor[6]] ==
+            k_rom_check_entries[g_game_work.cursor[6]].sum) {
             g_testmode_rom_sums[g_game_work.cursor[6]] = 0;
         } else {
             g_testmode_rom_sums[g_game_work.cursor[6]] = -1;
@@ -893,36 +983,40 @@ void testmode_memory_check_screen(void)
     for (i = 0; i < g_game_work.cursor[6]; i++) {
         sprintf(g_dbg_text_buf, k_fmt_rom_d_s, i,
                 g_testmode_rom_sums[i] == 0 ? k_txt_rom_ok : k_txt_rom_ng);
-        d = i - 10;
-        dbg_print_at(g_dbg_text_buf, (d < 0 ? 9 : 17) * 16.0f, ((d < 0 ? i : d) + 10) * 8.0f, 7,
-                     16.0f, 8.0f);
+        right_row = i - 10;
+        dbg_print_at(g_dbg_text_buf, (right_row < 0 ? 9 : 17) * 16.0f,
+                     ((right_row < 0 ? i : right_row) + 10) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                     DBG_CHAR_H);
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
         g_game_work.coins = (int)dbg_print_at;
         *(float *)&g_game_work.plays = 16.0f;
     }
 }
 
-void testmode_draw_string_list(int x, int y, int n, char **s)
+/* Draws a list of strings, one every two lines */
+void testmode_draw_string_list(int x, int y, int count, char **lines)
 {
     int i;
 
-    for (i = 0; i < n; i++) {
-        dbg_print_at(s[i], x * 16.0f, (i * 2 + y) * 8.0f, 7, 16.0f, 8.0f);
+    for (i = 0; i < count; i++) {
+        dbg_print_at(lines[i], x * 16.0f, (i * 2 + y) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                     DBG_CHAR_H);
     }
 }
 
-void testmode_move_cursor(int x, int y, int n, int idx)
+void testmode_move_cursor(int x, int y, int count, int idx)
 {
-    if (g_pad_state[0].trig & 16) {
+    if (g_pad_state[0].trig & BTN_UP) {
         if (g_game_work.cursor[idx] == 0) {
-            g_game_work.cursor[idx] = n - 1;
+            g_game_work.cursor[idx] = count - 1;
         } else {
             g_game_work.cursor[idx]--;
         }
     }
-    if (g_pad_state[0].trig & 32) {
-        if (g_game_work.cursor[idx] == n - 1) {
+    if (g_pad_state[0].trig & BTN_DOWN) {
+        if (g_game_work.cursor[idx] == count - 1) {
             g_game_work.cursor[idx] = 0;
         } else {
             g_game_work.cursor[idx]++;
@@ -932,23 +1026,24 @@ void testmode_move_cursor(int x, int y, int n, int idx)
                  8.0f);
 }
 
-void testmode_move_config_cursor(int x, int y, int n, int idx)
+/* Moves the settings cursor and skips the locked rows */
+void testmode_move_config_cursor(int x, int y, int count, int idx)
 {
-    if (g_pad_state[0].trig & 16) {
-        if (g_testmode_system_config[0][0] == 17 && g_game_work.cursor[idx] == 3) {
+    if (g_pad_state[0].trig & BTN_UP) {
+        if (g_testmode_system_config[0][0] == COIN_FREE_PLAY && g_game_work.cursor[idx] == 3) {
             g_game_work.cursor[idx] = 2;
         }
         if (g_game_work.cursor[idx] == 0) {
-            g_game_work.cursor[idx] = n - 1;
+            g_game_work.cursor[idx] = count - 1;
         } else {
             g_game_work.cursor[idx]--;
         }
     }
-    if (g_pad_state[0].trig & 32) {
-        if (g_testmode_system_config[0][0] == 17 && g_game_work.cursor[idx] == 1) {
+    if (g_pad_state[0].trig & BTN_DOWN) {
+        if (g_testmode_system_config[0][0] == COIN_FREE_PLAY && g_game_work.cursor[idx] == 1) {
             g_game_work.cursor[idx] = 2;
         }
-        if (g_game_work.cursor[idx] == n - 1) {
+        if (g_game_work.cursor[idx] == count - 1) {
             g_game_work.cursor[idx] = 0;
         } else {
             g_game_work.cursor[idx]++;
@@ -958,61 +1053,64 @@ void testmode_move_config_cursor(int x, int y, int n, int idx)
                  8.0f);
 }
 
-void testmode_draw_config_values_a(int x, int y, int n)
+/* Draws the setting values with offset table 0c33ef7c */
+void testmode_draw_config_values_a(int x, int y, int count)
 {
     int i;
 
-    for (i = 0; i < n - 1; i++) {
-        dbg_print_at(
-            g_tbl_testmode_value_strings[k_testmode_option_ranges_a[i][0] + g_testmode_system_config[0][i]],
-            x * 16.0f, (i * 2 + y) * 8.0f, 7, 16.0f, 8.0f);
+    for (i = 0; i < count - 1; i++) {
+        dbg_print_at(g_tbl_testmode_value_strings[k_testmode_option_ranges_a[i][0] +
+                                                  g_testmode_system_config[0][i]],
+                     x * 16.0f, (i * 2 + y) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     }
 }
 
-void testmode_draw_config_values_b(int x, int y, int n)
+/* Draws the setting values with offset table 0c33ef8a */
+void testmode_draw_config_values_b(int x, int y, int count)
 {
     int i;
 
-    for (i = 0; i < n - 1; i++) {
-        dbg_print_at(
-            g_tbl_testmode_value_strings[k_testmode_option_ranges_b[i][0] + g_testmode_system_config[0][i]],
-            x * 16.0f, (i * 2 + y) * 8.0f, 7, 16.0f, 8.0f);
+    for (i = 0; i < count - 1; i++) {
+        dbg_print_at(g_tbl_testmode_value_strings[k_testmode_option_ranges_b[i][0] +
+                                                  g_testmode_system_config[0][i]],
+                     x * 16.0f, (i * 2 + y) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     }
 }
 
-void testmode_draw_game_config_values(int x, int y, int n)
+/* Draws the game setting values */
+void testmode_draw_game_config_values(int x, int y, int count)
 {
     int i;
 
-    for (i = 0; i < n - 1; i++) {
-        dbg_print_at(
-            g_tbl_testmode_value_strings[k_testmode_game_option_ranges[i][0] + g_testmode_game_config_view[i]],
-            x * 16.0f, (i * 2 + y) * 8.0f, 7, 16.0f, 8.0f);
+    for (i = 0; i < count - 1; i++) {
+        dbg_print_at(g_tbl_testmode_value_strings[k_testmode_game_option_ranges[i][0] +
+                                                  g_testmode_game_config_view[i]],
+                     x * 16.0f, (i * 2 + y) * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     }
 }
 
-void testmode_adjust_option_value(int i, signed char (*tbl)[2], unsigned char *v)
+void testmode_adjust_option_value(int i, signed char (*ranges)[2], unsigned char *value)
 {
-    if ((g_pad_state[0].trig & 0xF0) == 0x40 || (g_pad_state[0].trig & 4)) {
-        if (*v == 0) {
-            *v = tbl[i][1] - 1;
+    if ((g_pad_state[0].trig & BTN_DIRS) == BTN_LEFT || (g_pad_state[0].trig & BTN_A)) {
+        if (*value == 0) {
+            *value = ranges[i][1] - 1;
         } else {
-            *v = *v - 1;
+            *value = *value - 1;
         }
     }
-    if ((g_pad_state[0].trig & 0xF0) == 0x80 || (g_pad_state[0].trig & 2)) {
-        if (*v == tbl[i][1] - 1) {
-            *v = 0;
+    if ((g_pad_state[0].trig & BTN_DIRS) == BTN_RIGHT || (g_pad_state[0].trig & BTN_B)) {
+        if (*value == ranges[i][1] - 1) {
+            *value = 0;
         } else {
-            (*v)++;
+            (*value)++;
         }
     }
 }
 
 char testmode_check_exit_combo(void)
 {
-    if (((g_pad_state[0].trig & 8) && (g_pad_state[0].held & 4)) ||
-        ((g_pad_state[0].trig & 4) && (g_pad_state[0].held & 8))) {
+    if (((g_pad_state[0].trig & BTN_START) && (g_pad_state[0].held & BTN_A)) ||
+        ((g_pad_state[0].trig & BTN_A) && (g_pad_state[0].held & BTN_START))) {
         g_game_work.cursor[1] = 0;
         g_game_work.cursor[3] = 0;
         g_game_work.cursor[4] = 0;
@@ -1023,87 +1121,93 @@ char testmode_check_exit_combo(void)
 
 void testmode_draw_title_and_footer(char *title)
 {
-    dbg_print_at(title, 192.0f, 32.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(title, 192.0f, 32.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     testmode_draw_text_table(k_testmode_footer_labels, 1);
 }
 
-void testmode_draw_text_table(TextEntry *t, int n)
+void testmode_draw_text_table(TextEntry *entry, int count)
 {
     int i;
 
-    for (i = 0; i < n; i++, t++) {
-        dbg_print_at(t->text, t->x * 16.0f, t->y * 8.0f, t->color, 16.0f, 8.0f);
+    for (i = 0; i < count; i++, entry++) {
+        dbg_print_at(entry->text, entry->x * 16.0f, entry->y * 8.0f, entry->color, 16.0f, 8.0f);
     }
 }
 
-void testmode_draw_text_table_8px(TextEntry *t, int n)
+/* Draws a text table with an 8 pixel grid */
+void testmode_draw_text_table_8px(TextEntry *entry, int count)
 {
     int i;
 
-    for (i = 0; i < n; i++, t++) {
-        dbg_print_at(t->text, t->x * 8.0f, t->y * 8.0f, t->color, 16.0f, 8.0f);
+    for (i = 0; i < count; i++, entry++) {
+        dbg_print_at(entry->text, entry->x * 8.0f, entry->y * 8.0f, entry->color, 16.0f, 8.0f);
     }
 }
 
 char testmode_check_start_shot1(void)
 {
-    if (((g_pad_state[0].trig & 8) && (g_pad_state[0].held & 4)) ||
-        ((g_pad_state[0].trig & 4) && (g_pad_state[0].held & 8))) {
+    if (((g_pad_state[0].trig & BTN_START) && (g_pad_state[0].held & BTN_A)) ||
+        ((g_pad_state[0].trig & BTN_A) && (g_pad_state[0].held & BTN_START))) {
         return 1;
     }
     return 0;
 }
 
-void testmode_draw_game_config_options(char n, OptionEntry *t, char idx, char flag)
+/* Draws the game settings and their values */
+void testmode_draw_game_config_options(char count, OptionEntry *entry, char idx, char flag)
 {
     int i;
-    signed char *p;
+    signed char *value;
 
-    for (i = 0; i < n; i++) {
-        dbg_print_at(t[i].text, t[i].x * 8.0f, t[i].y * 8.0f, 7, 16.0f, 8.0f);
-        if (i < n - 2) {
+    for (i = 0; i < count; i++) {
+        dbg_print_at(entry[i].text, entry[i].x * 8.0f, entry[i].y * 8.0f, DBG_COLOR_TEXT,
+                     DBG_WIDE_W, DBG_CHAR_H);
+        if (i < count - 2) {
             if (!(flag == 0 && i == 3)) {
-                p = g_game_config.v;
-                p += i;
-                dbg_print_at(k_game_config_value_names[t[i].first + *p], 152.0f, t[i].y * 8.0f, 7, 16.0f, 8.0f);
+                value = g_game_config.v;
+                value += i;
+                dbg_print_at(k_game_config_value_names[entry[i].first + *value], 152.0f,
+                             entry[i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
             }
         }
     }
 }
 
-void testmode_edit_game_config_option(char n, OptionEntry *t, char idx, char flag)
+/* Moves the cursor and changes a game setting */
+void testmode_edit_game_config_option(char count, OptionEntry *entry, char idx, char flag)
 {
-    int c;
-    signed char *p;
+    int cursor;
+    signed char *value;
 
-    if (g_pad_state[0].trig & 16) {
+    if (g_pad_state[0].trig & BTN_UP) {
         g_game_work.cursor[idx]--;
         if (flag == 0 && g_game_work.cursor[idx] == 3)
             g_game_work.cursor[idx]--;
         if (g_game_work.cursor[idx] & 0x80)
-            g_game_work.cursor[idx] = n - 1;
-    } else if (g_pad_state[0].trig & 32) {
+            g_game_work.cursor[idx] = count - 1;
+    } else if (g_pad_state[0].trig & BTN_DOWN) {
         g_game_work.cursor[idx]++;
         if (flag == 0 && g_game_work.cursor[idx] == 3)
             g_game_work.cursor[idx]++;
-        if (g_game_work.cursor[idx] > n - 1)
+        if (g_game_work.cursor[idx] > count - 1)
             g_game_work.cursor[idx] = 0;
     }
-    c = g_game_work.cursor[idx];
-    if (c < n - 2) {
-        p = g_game_config.v;
-        p += c;
-        if ((g_pad_state[0].trig & 0xF0) == 0x40 || (g_pad_state[0].trig & 4)) {
-            (*p)--;
-            if (*p < 0)
-                *p = t[c].count - 1;
-        } else if ((g_pad_state[0].trig & 0xF0) == 0x80 || (g_pad_state[0].trig & 2)) {
-            (*p)++;
-            if (*p > t[c].count - 1)
-                *p = 0;
+    cursor = g_game_work.cursor[idx];
+    if (cursor < count - 2) {
+        value = g_game_config.v;
+        value += cursor;
+        if ((g_pad_state[0].trig & BTN_DIRS) == BTN_LEFT || (g_pad_state[0].trig & BTN_A)) {
+            (*value)--;
+            if (*value < 0)
+                *value = entry[cursor].count - 1;
+        } else if ((g_pad_state[0].trig & BTN_DIRS) == BTN_RIGHT || (g_pad_state[0].trig & BTN_B)) {
+            (*value)++;
+            if (*value > entry[cursor].count - 1)
+                *value = 0;
         }
     }
-    dbg_print_at(k_txt_cursor_arrow, 16.0f, t[c].y * 8.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(k_txt_cursor_arrow, 16.0f, entry[cursor].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                 DBG_CHAR_H);
 }
 
 void testmode_game_config_commit(void)
@@ -1151,25 +1255,27 @@ void testmode_game_config_screen(void)
         testmode_game_config_commit();
     case 1:
         testmode_draw_text_table(&k_testmode_game_config_labels[0], 2);
-        testmode_edit_game_config_option(13, g_game_work.region != 1 ? k_game_config_options : k_game_config_options_region1, 4,
-                     g_game_work.region == 1 ? 1 : 0);
-        testmode_draw_game_config_options(13, g_game_work.region != 1 ? k_game_config_options : k_game_config_options_region1, 4,
-                     g_game_work.region == 1 ? 1 : 0);
+        testmode_edit_game_config_option(
+            13, g_game_work.region != 1 ? k_game_config_options : k_game_config_options_region1, 4,
+            g_game_work.region == 1 ? 1 : 0);
+        testmode_draw_game_config_options(
+            13, g_game_work.region != 1 ? k_game_config_options : k_game_config_options_region1, 4,
+            g_game_work.region == 1 ? 1 : 0);
         switch (g_game_work.cursor[4]) {
         default:
             testmode_draw_text_table(&k_testmode_game_config_labels[2], 2);
             if (g_game_config.v[9] == 1)
                 g_game_config.v[0] = 0;
             break;
-        case 11:
+        case OPTIONS_ROW_DEFAULTS:
             testmode_draw_text_table(&k_testmode_game_config_labels[4], 1);
-            if (((g_pad_state[0].trig & 4) && (g_pad_state[0].held & 2)) ||
-                ((g_pad_state[0].trig & 2) && (g_pad_state[0].held & 4)))
+            if (((g_pad_state[0].trig & BTN_A) && (g_pad_state[0].held & BTN_B)) ||
+                ((g_pad_state[0].trig & BTN_B) && (g_pad_state[0].held & BTN_A)))
                 g_game_config = k_game_config_defaults[g_game_work.region];
             break;
-        case 12:
+        case OPTIONS_ROW_EXIT:
             testmode_draw_text_table(&k_testmode_game_config_labels[5], 2);
-            if (g_pad_state[0].trig & 4) {
+            if (g_pad_state[0].trig & BTN_A) {
                 g_game_work.cursor[3]++;
                 g_game_work.cursor[4] = 0;
             }
@@ -1197,13 +1303,15 @@ void testmode_input_test_screen(void)
     for (i = 0; i < 2; i++) {
         found = 0;
         for (j = 0; j < 4; j++) {
-            if ((g_pad_state[i].held & k_input_test_buttons[j][i].mask) == k_input_test_buttons[j][i].mask) {
+            if ((g_pad_state[i].held & k_input_test_buttons[j][i].mask) ==
+                k_input_test_buttons[j][i].mask) {
                 found = 1;
                 dbg_print_at(k_txt_input_pressed, k_input_test_buttons[j][i].x * 8.0f,
                              k_input_test_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_input_test_buttons[j][i].x * 8.0f,
-                             k_input_test_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_input_test_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
         for (j = 4; j < 8; j++) {
@@ -1212,7 +1320,8 @@ void testmode_input_test_screen(void)
                              k_input_test_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_input_test_buttons[j][i].x * 8.0f,
-                             k_input_test_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_input_test_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
         for (j = 8; j < 13; j++) {
@@ -1221,17 +1330,18 @@ void testmode_input_test_screen(void)
                              k_input_test_buttons[j][i].y * 8.0f, 1, 16.0f, 8.0f);
             } else {
                 dbg_print_at(k_txt_input_released, k_input_test_buttons[j][i].x * 8.0f,
-                             k_input_test_buttons[j][i].y * 8.0f, 7, 16.0f, 8.0f);
+                             k_input_test_buttons[j][i].y * 8.0f, DBG_COLOR_TEXT, DBG_WIDE_W,
+                             DBG_CHAR_H);
             }
         }
     }
     test = 0;
     if (test) {
-        dbg_print_at(k_txt_input_pressed, k_input_test_buttons[13][0].x * 8.0f, k_input_test_buttons[13][0].y * 8.0f, 1,
-                     16.0f, 8.0f);
+        dbg_print_at(k_txt_input_pressed, k_input_test_buttons[13][0].x * 8.0f,
+                     k_input_test_buttons[13][0].y * 8.0f, 1, 16.0f, 8.0f);
     } else {
-        dbg_print_at(k_txt_input_released, k_input_test_buttons[13][0].x * 8.0f, k_input_test_buttons[13][0].y * 8.0f, 7,
-                     16.0f, 8.0f);
+        dbg_print_at(k_txt_input_released, k_input_test_buttons[13][0].x * 8.0f,
+                     k_input_test_buttons[13][0].y * 8.0f, 7, 16.0f, 8.0f);
     }
     if (testmode_check_start_shot1()) {
         g_game_work.cursor[1] = 1;
@@ -1245,13 +1355,13 @@ void testmode_game_data_screen(void)
 {
     testmode_draw_text_table_8px(k_testmode_game_data_labels, 6);
     sprintf(g_dbg_text_buf, k_fmt_d_d_d, g_game_work.coins, g_game_work.coins, g_game_work.coins);
-    dbg_print_at(g_dbg_text_buf, 200.0f, 72.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 200.0f, 72.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.coins);
-    dbg_print_at(g_dbg_text_buf, 200.0f, 88.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 200.0f, 88.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.plays);
-    dbg_print_at(g_dbg_text_buf, 200.0f, 104.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 200.0f, 104.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     sprintf(g_dbg_text_buf, k_fmt_08d, g_game_work.time);
-    dbg_print_at(g_dbg_text_buf, 200.0f, 120.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(g_dbg_text_buf, 200.0f, 120.0f, DBG_COLOR_TEXT, DBG_WIDE_W, DBG_CHAR_H);
     if (testmode_check_start_shot1()) {
         g_game_work.cursor[1] = 1;
         g_game_work.cursor[3] = 0;
@@ -1260,30 +1370,34 @@ void testmode_game_data_screen(void)
     }
 }
 
+/* Empty start hook of the test mode */
 void testmode_start_noop_stub(void)
 {
 }
 
-void testmode_draw_select_menu(int n, int idx, TextEntry *t)
+/* Draws a menu and moves its cursor */
+void testmode_draw_select_menu(int count, int idx, TextEntry *entry)
 {
     int i;
 
-    if (g_pad_state[0].trig & 16) {
+    if (g_pad_state[0].trig & BTN_UP) {
         if (g_game_work.cursor[idx] == 0) {
-            g_game_work.cursor[idx] = n - 1;
+            g_game_work.cursor[idx] = count - 1;
         } else {
             g_game_work.cursor[idx]--;
         }
-    } else if (g_pad_state[0].trig & 32) {
-        if (g_game_work.cursor[idx] == n - 1) {
+    } else if (g_pad_state[0].trig & BTN_DOWN) {
+        if (g_game_work.cursor[idx] == count - 1) {
             g_game_work.cursor[idx] = 0;
         } else {
             g_game_work.cursor[idx]++;
         }
     }
-    dbg_print_at(k_txt_cursor_star, 72.0f, t[g_game_work.cursor[idx]].y * 8.0f, 7, 16.0f, 8.0f);
-    for (i = 0; i < n; i++) {
-        dbg_print_at(t[i].text, t[i].x * 8.0f, t[i].y * 8.0f, 7, 16.0f, 8.0f);
+    dbg_print_at(k_txt_cursor_star, 72.0f, entry[g_game_work.cursor[idx]].y * 8.0f, DBG_COLOR_TEXT,
+                 DBG_WIDE_W, DBG_CHAR_H);
+    for (i = 0; i < count; i++) {
+        dbg_print_at(entry[i].text, entry[i].x * 8.0f, entry[i].y * 8.0f, DBG_COLOR_TEXT,
+                     DBG_WIDE_W, DBG_CHAR_H);
     }
 }
 
@@ -1299,24 +1413,24 @@ void testmode_main(void)
     case 2:
         testmode_draw_text_table(k_testmode_game_labels, 3);
         testmode_draw_select_menu(4, 2, k_testmode_select_items);
-        if (g_pad_state[0].trig & 4) {
+        if (g_pad_state[0].trig & BTN_A) {
             g_game_work.cursor[1]++;
             g_game_work.cursor[3] = g_game_work.cursor[4] = 0;
         }
         break;
     default:
         switch (g_game_work.cursor[2]) {
-        case 0:
+        case TEST_MENU_INPUT_TEST:
             testmode_input_test_screen();
             break;
-        case 1:
+        case TEST_MENU_GAME_DATA:
             testmode_game_data_screen();
             break;
-        case 2:
+        case TEST_MENU_GAME_CONFIG:
             testmode_game_config_screen();
             break;
         default:
-            g_game_work.f22 = 0;
+            g_game_work.test_mode = 0;
             g_game_work.cursor[1] = 0;
             break;
         }
@@ -1324,6 +1438,7 @@ void testmode_main(void)
     }
 }
 
+/* Test mode scene: start hook, then the test menu */
 void testmode_scene_update(void)
 {
     switch (g_game_work.cursor[0]) {

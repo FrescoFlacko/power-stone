@@ -1,4 +1,5 @@
 /* @unit 0c068e10-0c0691c4 -macsave=1 */
+/* Falcon: throw 0 (three punches) and the start of throw 2. */
 
 #define OWN_snd_play_hit_se
 #define OWN_fx_spawn_hit_effect
@@ -14,6 +15,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef float Mat[16];
 
@@ -22,32 +24,32 @@ typedef struct Player {
     char slot;
     char pad4[0xa - 0x4];
     char step;
-    char phase;
+    char step2;
     char sub;
     char padd[0x1c - 0xd];
-    struct Player *partner;
+    struct Player *opponent;
     Vec3 pos;
     int rx;
     int angle;
     char pad34[0xec - 0x34];
-    short fec;
-    short fee;
+    short timer;
+    short count_a;
     char padf0[0x300 - 0xf0];
     Mat forms[2][55];
     char pad1e80[0x710a - 0x1e80];
-    char f710a;
-    char f710b;
-    char f710c;
+    char effect_flag_a;
+    char effect_flag_b;
+    char effect_flag_c;
     char pad710d[0x719e - 0x710d];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char pad71a0[0x71a8 - 0x71a0];
-    char f71a8;
-    char f71a9;
-    char f71aa;
+    char motion_dirty_a;
+    char motion_dirty_b;
+    char key_flags;
     char pad71ab[0x71f1 - 0x71ab];
-    char f71f1;
+    char power_form;
     char pad71f2[0x720b - 0x71f2];
-    char f720b;
+    char throw_escape_frames;
     char pad720c[0x72d0 - 0x720c];
 } Player;
 
@@ -64,113 +66,120 @@ extern void thunk_math_mat_get_translate(Joint *, Vec3 *);
 extern void fx_spawn_hit_effect(Vec3 *, Rot3 *, int, int);
 extern void snd_play_hit_se(char, int);
 
-void pl_falcon_special0_start(Player *p)
+/* Starts both motions with the opponent 150 units ahead and gives it 10 frames to break free. */
+void pl_falcon_special0_start(Player *fighter)
 {
-    Player *q;
-    Vec3 v;
+    Player *self;
+    Vec3 pos;
 
-    pl_start_motion((Fighter *)p, 4, 0);
-    p->f71a8 = p->f71a9 = 1;
-    pl_start_motion_owner((Fighter *)p->partner, 4, 49);
-    p->partner->f71a8 = p->partner->f71a9 = 1;
-    p->partner->f710b = 1;
-    p->partner->f710c = 1;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 0);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 49);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
     thunk_math_mat_get_translate(
-        (Joint *)((q = (Player *)&g_players[p->slot])->forms[q->f71f1][33]), &v);
-    fx_spawn_hit_effect(&v, (Rot3 *)&p->rx, p->slot, 1);
-    p->f720b = 10;
-    obj_place_linked_ahead((Fighter *)p, 0, 150.0f);
-    p->fec = p->partner->phase = 0;
-    p->fee = 14;
-    p->step++;
+        (Joint *)((self = (Player *)&g_players[fighter->slot])->forms[self->power_form][33]), &pos);
+    fx_spawn_hit_effect(&pos, (Rot3 *)&fighter->rx, fighter->slot, 1);
+    fighter->throw_escape_frames = 10;
+    obj_place_linked_ahead((Fighter *)fighter, 0, 150.0f);
+    fighter->timer = fighter->opponent->step2 = 0;
+    fighter->count_a = 14;
+    fighter->step++;
 }
 
-void pl_falcon_special0_update(Player *p)
+/* Plays both sides: hits at frames 14, 41 and 71. When the opponent's motion ends, record 48 throws it off. */
+void pl_falcon_special0_update(Player *fighter)
 {
-    Vec3 v;
+    Vec3 pos;
 
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
-        p->f71a8 = p->f71a9 = 1;
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         return;
     }
-    if (p->fec == 0) {
-        pl_step_motion_owner((Fighter *)p->partner);
-        pl_apply_motion_translation((Fighter *)p->partner);
+    if (fighter->timer == 0) {
+        pl_step_motion_owner((Fighter *)fighter->opponent);
+        pl_apply_motion_translation((Fighter *)fighter->opponent);
     }
-    if (--p->fee == 0 && !p->partner->f71f1) {
-        p->partner->f710a = 1;
+    if (--fighter->count_a == 0 && !fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
-    if (p->partner->f71aa && p->fec == 0) {
-        p->fec = 1;
-        obj_set_owner_hit_record((Fighter *)p, 48);
-        obj_force_owner_state27((Fighter *)p, 48);
+    if (fighter->opponent->key_flags && fighter->timer == 0) {
+        fighter->timer = 1;
+        obj_set_owner_hit_record((Fighter *)fighter, 48);
+        obj_force_owner_state27((Fighter *)fighter, 48);
     }
-    pl_apply_motion_translation((Fighter *)p);
-    switch (p->f719e) {
+    pl_apply_motion_translation((Fighter *)fighter);
+    switch (fighter->motion_frame) {
     case 14: {
-        Player *q;
-        snd_play_char_voice((Fighter *)p, 4);
-        obj_set_owner_hit_record((Fighter *)p, 49);
+        Player *self;
+        snd_play_char_voice((Fighter *)fighter, 4);
+        obj_set_owner_hit_record((Fighter *)fighter, 49);
         thunk_math_mat_get_translate(
-            (Joint *)((q = (Player *)&g_players[p->slot])->forms[q->f71f1][33]), &v);
-        fx_spawn_hit_effect(&v, (Rot3 *)&p->rx, p->slot, 1);
-        snd_play_hit_se(1 - p->slot, 0);
+            (Joint *)((self = (Player *)&g_players[fighter->slot])->forms[self->power_form][33]),
+            &pos);
+        fx_spawn_hit_effect(&pos, (Rot3 *)&fighter->rx, fighter->slot, 1);
+        snd_play_hit_se(1 - fighter->slot, 0);
         break;
     }
     case 41: {
-        Player *q;
-        snd_play_char_voice((Fighter *)p, 4);
-        obj_set_owner_hit_record((Fighter *)p, 49);
+        Player *self;
+        snd_play_char_voice((Fighter *)fighter, 4);
+        obj_set_owner_hit_record((Fighter *)fighter, 49);
         thunk_math_mat_get_translate(
-            (Joint *)((q = (Player *)&g_players[p->slot])->forms[q->f71f1][33]), &v);
-        fx_spawn_hit_effect(&v, (Rot3 *)&p->rx, p->slot, 1);
-        snd_play_hit_se(1 - p->slot, 0);
+            (Joint *)((self = (Player *)&g_players[fighter->slot])->forms[self->power_form][33]),
+            &pos);
+        fx_spawn_hit_effect(&pos, (Rot3 *)&fighter->rx, fighter->slot, 1);
+        snd_play_hit_se(1 - fighter->slot, 0);
         break;
     }
     case 71: {
-        Player *q;
-        snd_play_char_voice((Fighter *)p, 5);
+        Player *self;
+        snd_play_char_voice((Fighter *)fighter, 5);
         thunk_math_mat_get_translate(
-            (Joint *)((q = (Player *)&g_players[p->slot])->forms[q->f71f1][33]), &v);
-        fx_spawn_hit_effect(&v, (Rot3 *)&p->rx, p->slot, 1);
-        snd_play_hit_se(1 - p->slot, 3);
+            (Joint *)((self = (Player *)&g_players[fighter->slot])->forms[self->power_form][33]),
+            &pos);
+        fx_spawn_hit_effect(&pos, (Rot3 *)&fighter->rx, fighter->slot, 1);
+        snd_play_hit_se(1 - fighter->slot, 3);
         break;
     }
     }
 }
 
-void pl_falcon_special0_dispatch(Player *p)
+/* Throw 0, the thrower's side. */
+void pl_falcon_special0_dispatch(Player *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_special0_start(p);
+        pl_falcon_special0_start(fighter);
         break;
     case 1:
-        pl_falcon_special0_update(p);
+        pl_falcon_special0_update(fighter);
         break;
     }
 }
 
-void pl_falcon_special2_phase0(Player *p)
+/* Throw 2: grabs the opponent at the same spot, face to face, before the jump. */
+void pl_falcon_special2_phase0(Player *fighter)
 {
-    Player *q;
-    Vec3 v;
+    Player *self;
+    Vec3 pos;
 
-    pl_start_motion((Fighter *)p, 4, 2);
-    p->f71a8 = p->f71a9 = 1;
-    p->partner->pos = p->pos;
-    p->partner->angle = (p->angle + 0x8000) & 0xffff;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 2);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->opponent->pos = fighter->pos;
+    fighter->opponent->angle = (fighter->angle + ANGLE_180) & ANGLE_MASK;
     thunk_math_mat_get_translate(
-        (Joint *)((q = (Player *)&g_players[p->slot])->forms[q->f71f1][33]), &v);
-    fx_spawn_hit_effect(&v, (Rot3 *)&p->rx, p->slot, 1);
-    pl_start_motion_owner((Fighter *)p->partner, 4, 55);
-    p->partner->f71a8 = p->partner->f71a9 = 1;
-    p->partner->f710b = 1;
-    p->partner->f710c = 1;
-    p->partner->phase = 2;
-    p->partner->sub = 0;
-    p->fec = 12;
-    p->fee = 35;
-    p->step++;
+        (Joint *)((self = (Player *)&g_players[fighter->slot])->forms[self->power_form][33]), &pos);
+    fx_spawn_hit_effect(&pos, (Rot3 *)&fighter->rx, fighter->slot, 1);
+    pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 55);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    fighter->opponent->step2 = 2;
+    fighter->opponent->sub = 0;
+    fighter->timer = 12;
+    fighter->count_a = 35;
+    fighter->step++;
 }

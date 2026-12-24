@@ -1,19 +1,30 @@
 /* @unit 0c02a1f4-0c02afc4 -extra=a=400 */
+/* Attract demo: plays the cue list and owns its flashes, sparkles and petals */
 #define OWN_g_res_syukyaku
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* DemoCue.cmd */
+#define CUE_END (-1)
+#define CUE_KEYFRAME_MOVER 0
+#define CUE_GREY 1
+#define CUE_CHARA_NAME 2
+#define CUE_ACTORS 3
+#define CUE_SPEED_LINES 4
+#define CUE_DEBRIS 5
 
 typedef struct {
     unsigned char active; /* 0x00 */
-    unsigned char f1;
+    unsigned char f01;
     short flags; /* 0x02 */
     Vec3 pos; /* 0x04 */
     Rot3 rot; /* 0x10 */
     Vec3 scale; /* 0x1C */
     Vec3 f28; /* 0x28 */
-    Rot3 f34; /* 0x34 */
+    Rot3 rvel; /* 0x34 */
     float a, r, g, b; /* 0x40 */
     float mtx[16]; /* 0x50 */
-    int f90; /* 0x90 */
+    int mtx_ptr; /* 0x90 */
     char p94[4];
     float size;
     void *f9c; /* 0x9C */
@@ -69,12 +80,15 @@ extern void demo_spawn_speed_lines(int a, int b);
 extern void demo_spawn_falling_debris(void);
 extern void ui_fade_start(int a, int b, int c, int d);
 
+/* Spawns the shaking pictures of the film countdown. Kind 0 is the opening pair, kind 1 the number
+   num, and kind 2 is 24 copies that sweep round like a clock hand. Times are shortened by 0.833
+   when frame skipping is on. */
 void demo_spawn_jitter_sparkle(int kind, int num)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPartView *part;
     int i, j;
-    int id;
+    int model_id;
     float rate;
     short time;
 
@@ -82,96 +96,98 @@ void demo_spawn_jitter_sparkle(int kind, int num)
         rate = 0.833333313f;
     else
         rate = 1.0f;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        o->active = 1;
-        o->count_a = 0;
-        o->count_a = 0;
-        o->count_a = 0;
-        o->count_a = 0;
-        o->count_a = 0;
-        o->pos.x = 0.0f;
-        o->pos.y = rate;
+        obj->active = 1;
+        obj->count_a = 0;
+        obj->count_a = 0;
+        obj->count_a = 0;
+        obj->count_a = 0;
+        obj->count_a = 0;
+        obj->pos.x = 0.0f;
+        obj->pos.y = rate;
         obj_part_set_model((ObjPart *)part, &g_res_syukyaku, 0);
-        o->flags = 15;
+        obj->flags = DRAW_POS_ROT;
     }
     time = (int)(rate * 60.0f);
     switch (kind) {
     case 0:
-        if ((o = obj_create(5, 1, 2, 0)) == 0)
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) == 0)
             return;
-        o->update = demo_tick_jitter_sparkle;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->kind = kind;
-        o->timer = (int)(rate * 180.0f);
-        o->count_a = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        for (i = 0; i < o->nparts; i++) {
-            part = ((ObjPartView **)o->part)[i];
+        obj->update = demo_tick_jitter_sparkle;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->kind = kind;
+        obj->timer = (int)(rate * 180.0f);
+        obj->count_a = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            part = ((ObjPartView **)obj->part)[i];
             part->active = 1;
-            part->f1 = 0;
-            part->flags = 15;
+            part->f01 = 0;
+            part->flags = DRAW_POS_ROT;
             obj_part_set_model((ObjPart *)part, &g_res_syukyaku, k_demo_sparkle_models[i]);
             part->pos.z = k_demo_spawn_jitter_sparkle_pos[i];
         }
         break;
     case 1:
-        if ((o = obj_create(5, 1, 1, 0)) == 0)
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) == 0)
             return;
-        o->update = demo_tick_jitter_sparkle;
-        o->active = 1;
-        o->slot = 6;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->kind = kind;
-        o->timer = time;
-        o->count_a = 0;
-        o->pos.x = o->pos.y = 0.0f;
-        o->pos.z = 16.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        id = 83 - num;
-        for (i = 0; i < o->nparts; i++) {
-            part = ((ObjPartView **)o->part)[i];
+        obj->update = demo_tick_jitter_sparkle;
+        obj->active = 1;
+        obj->slot = 6;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->kind = kind;
+        obj->timer = time;
+        obj->count_a = 0;
+        obj->pos.x = obj->pos.y = 0.0f;
+        obj->pos.z = 16.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        model_id = 83 - num;
+        for (i = 0; i < obj->nparts; i++) {
+            part = ((ObjPartView **)obj->part)[i];
             part->active = 1;
-            part->f1 = 0;
-            part->flags = 15;
-            obj_part_set_model((ObjPart *)part, &g_res_syukyaku, id);
+            part->f01 = 0;
+            part->flags = DRAW_POS_ROT;
+            obj_part_set_model((ObjPart *)part, &g_res_syukyaku, model_id);
         }
         break;
     case 2:
         j = 0;
         for (; j < 24; j++) {
-            if ((o = obj_create(5, 1, 1, 0)) != 0) {
-                o->update = demo_tick_jitter_sparkle;
-                o->active = 1;
-                o->slot = 6;
-                o->visible = 1;
-                o->flags = 15;
-                o->prio = 0;
-                o->kind = kind;
-                o->timer = time;
-                o->count_a = (int)((short)(int)(j * 2.5f) * rate);
-                o->pos.x = o->pos.y = 0.0f;
-                o->pos.z = 4.0f;
-                o->rot.x = o->rot.y = o->rot.z = 0;
-                for (i = 0; i < o->nparts; i++) {
-                    part = ((ObjPartView **)o->part)[i];
+            if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+                obj->update = demo_tick_jitter_sparkle;
+                obj->active = 1;
+                obj->slot = 6;
+                obj->visible = 1;
+                obj->flags = DRAW_POS_ROT;
+                obj->prio = 0;
+                obj->kind = kind;
+                obj->timer = time;
+                obj->count_a = (int)((short)(int)(j * 2.5f) * rate);
+                obj->pos.x = obj->pos.y = 0.0f;
+                obj->pos.z = 4.0f;
+                obj->rot.x = obj->rot.y = obj->rot.z = 0;
+                for (i = 0; i < obj->nparts; i++) {
+                    part = ((ObjPartView **)obj->part)[i];
                     part->active = 1;
-                    part->f1 = 0;
-                    part->flags = 15;
+                    part->f01 = 0;
+                    part->flags = DRAW_POS_ROT;
                     obj_part_set_model((ObjPart *)part, &g_res_syukyaku, 79);
+                    /* never runs: steers SHC's register and scheduling choices (README.md) */
                     if (0U)
-                        part->f90 = part->f90;
-                    if (o->count_a) {
-                        part->f34.z = (int)(-15.0f / o->count_a * j * 65536.0f / 360.0f);
-                        part->f34.y = (int)(-(j * 983040.0f) / 360.0f);
+                        part->mtx_ptr = part->mtx_ptr;
+                    if (obj->count_a) {
+                        part->rvel.z = (int)(-15.0f / obj->count_a * j * ANGLE_TURN / DEGREES_TURN);
+                        part->rvel.y = (int)(-(j * 983040.0f) / DEGREES_TURN);
                     } else {
-                        part->f34.y = part->f34.z = 0;
+                        part->rvel.y = part->rvel.z = 0;
                     }
                 }
             }
@@ -180,153 +196,164 @@ void demo_spawn_jitter_sparkle(int kind, int num)
     }
 }
 
-void demo_tick_flash_lines(GameObject *o)
+/* Shows a vertical line sprite at a random position for two frames */
+void demo_tick_flash_lines(GameObject *obj)
 {
     ObjPartView *part;
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 2;
-        for (i = 0; i < o->nparts; i++) {
-            part = ((ObjPartView **)o->part)[i];
-            part->pos.x = (unsigned int)(math_rand_float() * 255.0f) % 128 * 5.0f - 320.0f;
+        obj->state++;
+        obj->timer = 2;
+        for (i = 0; i < obj->nparts; i++) {
+            part = ((ObjPartView **)obj->part)[i];
+            part->pos.x = (unsigned int)(math_rand_float() * RAND_SPAN) % 128 * 5.0f - 320.0f;
             part->pos.y = 0.0f;
             part->pos.z = 16.0f;
         }
     default:
-        if (--o->timer <= 0)
-            obj_destroy(o);
+        if (--obj->timer <= 0)
+            obj_destroy(obj);
         break;
     }
 }
 
+/* Spawns the vertical line sprite of the demo */
 void demo_spawn_flash_lines(void)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPartView *part;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = demo_tick_flash_lines;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = 0.0f;
-        o->pos.z = 16.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        for (i = 0; i < o->nparts; i++) {
-            part = ((ObjPartView **)o->part)[i];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = demo_tick_flash_lines;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = 0.0f;
+        obj->pos.z = 16.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            part = ((ObjPartView **)obj->part)[i];
             part->active = 1;
-            part->f1 = 0;
-            part->flags = 15;
+            part->f01 = 0;
+            part->flags = DRAW_POS_ROT;
             obj_part_set_model((ObjPart *)part, &g_res_syukyaku, 86);
         }
     }
 }
 
-void demo_tick_timed_sprite(GameObject *o)
+/* Destroys a demo sprite when its time ends */
+void demo_tick_timed_sprite(GameObject *obj)
 {
-    if (--o->timer <= 0) {
-        obj_destroy(o);
+    if (--obj->timer <= 0) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns a full-screen flash sprite for two frames */
 void demo_spawn_flash_sprite(void)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0))) {
-        o->update = demo_tick_timed_sprite;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = 0.0f;
-        o->pos.z = 4.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        for (i = 0; i < o->nparts; i++) {
-            ObjPartView *p = ((ObjPartView **)o->part)[i];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0))) {
+        obj->update = demo_tick_timed_sprite;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = 0.0f;
+        obj->pos.z = 4.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            ObjPartView *part = ((ObjPartView **)obj->part)[i];
 
-            p->active = 1;
-            p->f1 = 0;
-            p->flags = 15;
-            obj_part_set_model((ObjPart *)p, &g_res_syukyaku, 87);
+            part->active = 1;
+            part->f01 = 0;
+            part->flags = DRAW_POS_ROT;
+            obj_part_set_model((ObjPart *)part, &g_res_syukyaku, 87);
         }
-        o->timer = 2;
+        obj->timer = 2;
     }
 }
 
-void demo_tick_falling_petal(GameObject *o)
+/* Moves a falling demo sprite that sways and pulses */
+void demo_tick_falling_petal(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->acc.x = (unsigned int)(math_rand_float() * 255.0f) % 128 * 4.0f - 256.0f;
-        o->acc.y = (unsigned int)(math_rand_float() * 255.0f) % 128 / 128.0f * 90.0f + 30.0f;
-        o->acc.z = 0.0f;
-        o->timer = ((unsigned int)(math_rand_float() * 255.0f) % 64) << 10;
-        o->scale.x = (unsigned int)(math_rand_float() * 255.0f) % 64 / 64.0f + 0.75f;
-        o->scale.y = (unsigned int)(math_rand_float() * 255.0f) % 64 / 64.0f + 0.75f;
-        o->rot.z = ((unsigned int)(math_rand_float() * 255.0f) % 8) << 13;
+        obj->state++;
+        obj->acc.x = (unsigned int)(math_rand_float() * RAND_SPAN) % 128 * 4.0f - 256.0f;
+        obj->acc.y = (unsigned int)(math_rand_float() * RAND_SPAN) % 128 / 128.0f * 90.0f + 30.0f;
+        obj->acc.z = 0.0f;
+        obj->timer = ((unsigned int)(math_rand_float() * RAND_SPAN) % 64) << 10;
+        obj->scale.x = (unsigned int)(math_rand_float() * RAND_SPAN) % 64 / 64.0f + 0.75f;
+        obj->scale.y = (unsigned int)(math_rand_float() * RAND_SPAN) % 64 / 64.0f + 0.75f;
+        obj->rot.z = ((unsigned int)(math_rand_float() * RAND_SPAN) % 8) << 13;
     default:
-        o->count_c++;
-        if (o->count_c & 4) {
-            o->scale.x += 0.04f;
-            o->scale.y += 0.04f;
+        obj->count_c++;
+        if (obj->count_c & 4) {
+            obj->scale.x += 0.04f;
+            obj->scale.y += 0.04f;
         } else {
-            o->scale.x -= 0.04f;
-            o->scale.y -= 0.04f;
+            obj->scale.x -= 0.04f;
+            obj->scale.y -= 0.04f;
         }
-        o->timer += 910;
-        o->pos.x = o->acc.x + math_sin_angle16(o->timer) * o->acc.y;
-        o->acc.z -= 0.5f;
-        o->pos.y += o->acc.z;
-        if (o->pos.y < -300.0f) {
-            obj_destroy(o);
+        obj->timer += 910;
+        obj->pos.x = obj->acc.x + math_sin_angle16(obj->timer) * obj->acc.y;
+        obj->acc.z -= 0.5f;
+        obj->pos.y += obj->acc.z;
+        if (obj->pos.y < -300.0f) {
+            obj_destroy(obj);
         }
         break;
     }
 }
 
+/* Spawns one falling, swaying demo sprite */
 void demo_spawn_falling_petal(float y)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
     if (y >= 240.0f)
         return;
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = demo_tick_falling_petal;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 0;
-        o->pos.y = y;
-        o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        for (i = 0; i < o->nparts; i++) {
-            ObjPartView *p = ((ObjPartView **)o->part)[i];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = demo_tick_falling_petal;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = 0;
+        obj->pos.y = y;
+        obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            ObjPartView *part = ((ObjPartView **)obj->part)[i];
 
-            p->active = 1;
-            p->f1 = 0;
-            p->flags = 15;
-            obj_part_set_model((ObjPart *)p, &g_res_syukyaku, 56);
+            part->active = 1;
+            part->f01 = 0;
+            part->flags = DRAW_POS_ROT;
+            obj_part_set_model((ObjPart *)part, &g_res_syukyaku, 56);
         }
     }
 }
 
+/* Sets the background to one of eight grey levels */
 void demo_set_background_grey(int idx)
 {
     g_screen_fade_rgb.r = g_screen_fade_rgb.g = g_screen_fade_rgb.b = k_demo_debug_colors[idx & 7];
 }
 
+/* Runs the attract movie. It counts down like old film (5, 4, 3, 2) and starts the music, which
+   rotates between three tracks in region 0, then shows the text cues, then plays the timed cue
+   list (movers, background grey, character names, actors, speed lines, debris), and ends with a
+   white fade. Times are scaled by 0.833 when frame skipping is on. */
 void demo_attract_main(void)
 {
     float rate;
@@ -334,8 +361,8 @@ void demo_attract_main(void)
     int mode;
     int dummy;
     DemoCue(*cue)[120] = &k_demo_cues;
-    GameWorkView *gw = (GameWorkView *)&g_game_work;
-    unsigned char *st3;
+    GameWorkView *work = (GameWorkView *)&g_game_work;
+    unsigned char *step;
 
     if (g_render_frame_skip_on) {
         (&g_render_frame_skip_on)[1] = 0;
@@ -343,47 +370,47 @@ void demo_attract_main(void)
     } else {
         rate = 1.0f;
     }
-    st3 = &gw->st[3];
-    switch (*st3) {
+    step = &work->st[3];
+    switch (*step) {
     case 0:
-        (*st3)++;
-        gw->st[4] = gw->st[5] = gw->st[6] = 0;
-        gw->w[2] = gw->w[3] = gw->w[4] = gw->w[5] = 0;
+        (*step)++;
+        work->st[4] = work->st[5] = work->st[6] = 0;
+        work->w[2] = work->w[3] = work->w[4] = work->w[5] = 0;
         demo_set_background_grey(0);
     case 1:
-        if (!((unsigned int)(math_rand_float() * 255.0f) % 5)) {
+        if (!((unsigned int)(math_rand_float() * RAND_SPAN) % 5)) {
             demo_spawn_flash_lines();
         }
-        switch (gw->st[4]) {
+        switch (work->st[4]) {
         case 0:
-            gw->w[2] = 1;
-            gw->w[3] = 5;
+            work->w[2] = 1;
+            work->w[3] = 5;
             demo_spawn_jitter_sparkle(0, 0);
-            gw->st[4]++;
+            work->st[4]++;
             snd_play_attract_demo_se(4);
         case 1:
-            gw->w[2]--;
-            if (gw->w[2] == 3 && gw->w[3] == 1) {
+            work->w[2]--;
+            if (work->w[2] == 3 && work->w[3] == 1) {
                 bgm_play_open();
             }
-            if (gw->w[2] == 0) {
-                gw->w[2] = (int)(rate * 60.0f);
-                gw->w[3]--;
-                if (gw->w[3] > 1) {
-                    demo_spawn_jitter_sparkle(1, gw->w[3] - 1);
+            if (work->w[2] == 0) {
+                work->w[2] = (int)(rate * 60.0f);
+                work->w[3]--;
+                if (work->w[3] > 1) {
+                    demo_spawn_jitter_sparkle(1, work->w[3] - 1);
                     demo_spawn_jitter_sparkle(2, 0);
                     snd_play_attract_demo_se(6);
-                } else if (gw->w[3] == 1) {
+                } else if (work->w[3] == 1) {
                     snd_play_attract_demo_se(5);
                     snd_play_attract_demo_se(7);
-                } else if (gw->w[3] == 0) {
-                    gw->st[3]++;
-                    gw->st[4] = 0;
-                    gw->w[2] = 0;
-                    gw->w[3] = 0;
-                    gw->w[4] = 0;
-                    gw->w[5] = 0;
-                    if (!gw->region) {
+                } else if (work->w[3] == 0) {
+                    work->st[3]++;
+                    work->st[4] = 0;
+                    work->w[2] = 0;
+                    work->w[3] = 0;
+                    work->w[4] = 0;
+                    work->w[5] = 0;
+                    if (!work->region) {
                         switch (g_demo_attract_step) {
                         case 0:
                             bgm_play_demo_m();
@@ -395,9 +422,10 @@ void demo_attract_main(void)
                             bgm_play_demo_e();
                             break;
                         }
+                        /* never runs: steers SHC's register and scheduling choices (README.md) */
                         if (0U) {
-                            gw->w[0] = 0;
-                            gw->w[1] = (int)cue;
+                            work->w[0] = 0;
+                            work->w[1] = (int)cue;
                         }
                         g_demo_attract_step++;
                         g_demo_attract_step = g_demo_attract_step % 3;
@@ -410,127 +438,131 @@ void demo_attract_main(void)
         }
         break;
     case 2: {
-        short *w4;
+        short *cue_timer;
         demo_spawn_flash_lines();
         demo_spawn_flash_lines();
         demo_spawn_flash_lines();
         demo_spawn_flash_sprite();
-        gw->w[2]--;
+        work->w[2]--;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
             g_demo_cam_cues[dummy].time = dummy;
-            g_demo_cam_cues[gw->w[0]].time = dummy;
+            g_demo_cam_cues[work->w[0]].time = dummy;
         }
         goto c2_test;
     c2_loop:
-        w4 = &gw->w[4];
-        if (*w4 == 1) {
-            gw->st[3]++;
-            gw->st[4] = 0;
-            gw->w[2] = 0;
-            gw->w[3] = 0;
+        cue_timer = &work->w[4];
+        if (*cue_timer == 1) {
+            work->st[3]++;
+            work->st[4] = 0;
+            work->w[2] = 0;
+            work->w[3] = 0;
             break;
         }
-        if (g_demo_cam_cues[gw->w[3]].time == -1) {
-            *w4 = 1;
-            gw->w[2] = 0;
+        if (g_demo_cam_cues[work->w[3]].time == -1) {
+            *cue_timer = 1;
+            work->w[2] = 0;
         } else {
-            demo_spawn_text(&g_demo_cam_cues[gw->w[3]]);
-            gw->w[2] = (int)((g_demo_cam_cues[gw->w[3]].time + gw->w[5]) * rate);
-            gw->w[5] = (int)(g_demo_cam_cues[gw->w[3]].time - gw->w[2] / rate);
-            gw->w[3]++;
+            demo_spawn_text(&g_demo_cam_cues[work->w[3]]);
+            work->w[2] = (int)((g_demo_cam_cues[work->w[3]].time + work->w[5]) * rate);
+            work->w[5] = (int)(g_demo_cam_cues[work->w[3]].time - work->w[2] / rate);
+            work->w[3]++;
         }
     c2_test:
-        if (gw->w[2] <= 0)
+        if (work->w[2] <= 0)
             goto c2_loop;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            gw->w[1] = (int)cue;
+            work->w[1] = (int)cue;
         }
     } break;
     case 3:
-        cue_time = (int)((*cue)[gw->w[3]].time * rate);
+        cue_time = (int)((*cue)[work->w[3]].time * rate);
         {
-            short t30 = rate * 30.0f;
+            short frames = rate * 30.0f;
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                gw->w[2] = t30;
-                gw->w[2] = t30;
-                gw->w[2] = t30;
-                gw->w[2] = t30;
-                gw->w[2] = t30;
-                gw->w[2] = t30;
-                gw->w[0] = (int)cue;
-                gw->w[1] = (int)cue;
-                gw->w[2] = (int)cue;
-                gw->w[3] = (int)cue;
-                gw->w[4] = (int)cue;
-                gw->w[5] = (int)cue;
+                work->w[2] = frames;
+                work->w[2] = frames;
+                work->w[2] = frames;
+                work->w[2] = frames;
+                work->w[2] = frames;
+                work->w[2] = frames;
+                work->w[0] = (int)cue;
+                work->w[1] = (int)cue;
+                work->w[2] = (int)cue;
+                work->w[3] = (int)cue;
+                work->w[4] = (int)cue;
+                work->w[5] = (int)cue;
             }
             goto c3_test;
         c3_loop:
-            mode = gw->region;
-            if ((*cue)[gw->w[3]].flag == 1 && mode) {
+            mode = work->region;
+            if ((*cue)[work->w[3]].flag == 1 && mode) {
             } else {
-                switch ((*cue)[gw->w[3]].cmd) {
-                case -1:
-                    gw->w[2] = t30;
-                    gw->st[3]++;
-                    gw->st[4] = 0;
+                switch ((*cue)[work->w[3]].cmd) {
+                case CUE_END:
+                    work->w[2] = frames;
+                    work->st[3]++;
+                    work->st[4] = 0;
                     return;
-                case 0:
-                    if ((*cue)[gw->w[3]].flag == 2) {
+                case CUE_KEYFRAME_MOVER:
+                    if ((*cue)[work->w[3]].flag == 2) {
                         if (mode == 1) {
-                            DemoCue *p = &(*cue)[gw->w[3]];
-                            demo_spawn_keyframe_mover(p->a, p->b, p->c);
+                            DemoCue *entry = &(*cue)[work->w[3]];
+                            demo_spawn_keyframe_mover(entry->a, entry->b, entry->c);
                         }
                     } else {
-                        DemoCue *p = &(*cue)[gw->w[3]];
-                        demo_spawn_keyframe_mover(p->a, p->b, p->c);
+                        DemoCue *entry = &(*cue)[work->w[3]];
+                        demo_spawn_keyframe_mover(entry->a, entry->b, entry->c);
                     }
                     break;
-                case 1:
-                    demo_set_background_grey((*cue)[gw->w[3]].a);
+                case CUE_GREY:
+                    demo_set_background_grey((*cue)[work->w[3]].a);
                     break;
-                case 2: {
-                    signed char *tbl = k_demo_char_order;
-                    void (*fn)(int) = fx_spawn_banner_char_name;
+                case CUE_CHARA_NAME: {
+                    signed char *chara_order = k_demo_char_order;
+                    void (*spawn_name)(int) = fx_spawn_banner_char_name;
+                    /* never runs: steers SHC's register and scheduling choices (README.md) */
                     if (0U) {
-                        fn(dummy);
-                        fn(dummy);
-                        fn(dummy);
-                        fn(dummy);
-                        fn(dummy);
-                        tbl[0] = tbl[1] = tbl[2] = tbl[3] = dummy;
+                        spawn_name(dummy);
+                        spawn_name(dummy);
+                        spawn_name(dummy);
+                        spawn_name(dummy);
+                        spawn_name(dummy);
+                        chara_order[0] = chara_order[1] = chara_order[2] = chara_order[3] = dummy;
                     }
-                    fn(tbl[(*cue)[gw->w[3]].a]);
+                    spawn_name(chara_order[(*cue)[work->w[3]].a]);
                 } break;
-                case 3: {
-                    DemoCue *p = &(*cue)[gw->w[3]];
-                    demo_spawn_effect_actors(p->a, p->b);
+                case CUE_ACTORS: {
+                    DemoCue *entry = &(*cue)[work->w[3]];
+                    demo_spawn_effect_actors(entry->a, entry->b);
                 } break;
-                case 4: {
-                    DemoCue *p = &(*cue)[gw->w[3]];
-                    demo_spawn_speed_lines(p->a, p->b);
+                case CUE_SPEED_LINES: {
+                    DemoCue *entry = &(*cue)[work->w[3]];
+                    demo_spawn_speed_lines(entry->a, entry->b);
                 } break;
-                case 5:
+                case CUE_DEBRIS:
                     demo_spawn_falling_debris();
                     break;
                 }
             }
-            gw->w[3]++;
-            cue_time = (int)((*cue)[gw->w[3]].time * rate);
+            work->w[3]++;
+            cue_time = (int)((*cue)[work->w[3]].time * rate);
         c3_test:
-            if (cue_time <= gw->w[2])
+            if (cue_time <= work->w[2])
                 goto c3_loop;
         }
-        gw->w[2]++;
+        work->w[2]++;
         break;
     default:
-        if (--gw->w[2] == 0) {
-            gw->st[1]++;
-            gw->st[2] = 0;
-            gw->st[3] = 0;
-            ui_fade_start(-1, 0, 0, 60);
-        } else if (gw->w[2] == (int)(rate * 30.0f) - 1) {
-            ui_fade_start(-1, 0, 1, (int)(rate * 30.0f) - 1);
+        if (--work->w[2] == 0) {
+            work->st[1]++;
+            work->st[2] = 0;
+            work->st[3] = 0;
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_IN, 60);
+        } else if (work->w[2] == (int)(rate * 30.0f) - 1) {
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_OUT, (int)(rate * 30.0f) - 1);
         }
         break;
     }

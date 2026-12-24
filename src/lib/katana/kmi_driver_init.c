@@ -207,7 +207,8 @@ extern void kmiInitializeTA(void);
 extern KMSTATUS kmi_init_vram_layout(void);
 extern void kmiInitInterrupt(void);
 extern void kmiInitializeFog(void);
-extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params, KMDWORD tsp_params, KMDWORD options, KMDWORD mode);
+extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params,
+                                  KMDWORD tsp_params, KMDWORD options, KMDWORD mode);
 extern KMINT32 kmiWriteRegister(KMDWORD reg, KMDWORD value);
 
 KMSTATUS kmiInitTimer(void)
@@ -245,8 +246,7 @@ void kmiInitializeDriver(void)
     kmiInitCallback();
     g_kamui_device.render_busy = (KMDWORD)zero;
     g_kamui_device.ta_busy = (KMDWORD)zero;
-    g_kamui_device.vsync_wait =
-        kmiGetProfileInt(k_txt_render, k_txt_vsynccount, 1) - 1;
+    g_kamui_device.vsync_wait = kmiGetProfileInt(k_txt_render, k_txt_vsynccount, 1) - 1;
     g_kamui_device.vsync_remaining = g_kamui_device.vsync_wait;
     g_kamui_device.memory_alignment = 0x10000;
     g_kamui_device.texture_memory_size = 0x800000;
@@ -258,12 +258,9 @@ void kmiInitializeDriver(void)
     g_kamui_device.display_changed = 1;
     kmiInitializeBackGroundPlane();
     region_size = kmiGetProfileInt(k_txt_render, k_txt_regionsize, 0x6000);
-    object_size =
-        kmiGetProfileInt(k_txt_render, k_txt_objlistsize, 0x7a000);
-    isp_size =
-        kmiGetProfileInt(k_txt_render, k_txt_ispparamsize, 0x180000);
-    tsp_size =
-        kmiGetProfileInt(k_txt_render, k_txt_tspparamsize, 0x180000);
+    object_size = kmiGetProfileInt(k_txt_render, k_txt_objlistsize, 0x7a000);
+    isp_size = kmiGetProfileInt(k_txt_render, k_txt_ispparamsize, 0x180000);
+    tsp_size = kmiGetProfileInt(k_txt_render, k_txt_tspparamsize, 0x180000);
     region_size = (region_size >> 11) << 11;
     object_size = (object_size >> 11) << 11;
     isp_size = (isp_size >> 11) << 11;
@@ -276,14 +273,12 @@ void kmiInitializeDriver(void)
     tsp_offset = isp_offset + isp_size;
     for (i = 0; i < 2; i++) {
         g_kamui_device.ta_layout[i].region_array = i * 0x400000;
-        g_kamui_device.ta_layout[i].object_list =
-            object_offset + (i * 0x400000);
-        g_kamui_device.ta_layout[i].isp_params =
-            isp_offset + (i * 0x400000);
-        g_kamui_device.ta_layout[i].tsp_params =
-            tsp_offset + (i * 0x400000);
+        g_kamui_device.ta_layout[i].object_list = object_offset + (i * 0x400000);
+        g_kamui_device.ta_layout[i].isp_params = isp_offset + (i * 0x400000);
+        g_kamui_device.ta_layout[i].tsp_params = tsp_offset + (i * 0x400000);
         g_kamui_device.bank_limit[i] = 0x7d0000 - (i * 0x400000);
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         g_kamui_device.strip_buffer = (KMINT32)zero;
         g_kamui_device.level_adjust = (KMINT32)zero;
@@ -300,18 +295,12 @@ void kmiInitializeDriver(void)
     g_kamui_device.frame_dma = (KMINT32)zero;
     g_kamui_device.common_modifier = (KMINT32)zero;
     g_kamui_device.frame_dma_wait = 1;
-    g_kamui_device.vertex_base =
-        kmiGetProfileInt(k_txt_vertexbuffer, k_txt_bufferbase, 0xacc00000);
-    g_kamui_device.vertex_size =
-        kmiGetProfileInt(k_txt_vertexbuffer, k_txt_buffersize, 0x400000);
-    g_kamui_device.polling_ta =
-        kmiGetProfileInt(k_txt_render, k_txt_poolingtastatus, 0);
-    g_kamui_device.render_timeout =
-        kmiGetProfileInt(k_txt_render, k_txt_rendertimeout, 10);
-    g_kamui_device.vertex_timeout =
-        kmiGetProfileInt(k_txt_render, k_txt_vertextimeout, 10);
-    g_kamui_device.vsync_timeout =
-        kmiGetProfileInt(k_txt_render, k_txt_vsynctimeout, 10);
+    g_kamui_device.vertex_base = kmiGetProfileInt(k_txt_vertexbuffer, k_txt_bufferbase, 0xacc00000);
+    g_kamui_device.vertex_size = kmiGetProfileInt(k_txt_vertexbuffer, k_txt_buffersize, 0x400000);
+    g_kamui_device.polling_ta = kmiGetProfileInt(k_txt_render, k_txt_poolingtastatus, 0);
+    g_kamui_device.render_timeout = kmiGetProfileInt(k_txt_render, k_txt_rendertimeout, 10);
+    g_kamui_device.vertex_timeout = kmiGetProfileInt(k_txt_render, k_txt_vertextimeout, 10);
+    g_kamui_device.vsync_timeout = kmiGetProfileInt(k_txt_render, k_txt_vsynctimeout, 10);
     g_kamui_device.another_modifier = (KMINT32)zero;
     g_kamui_device.another_modifier_list = 1;
     g_kamui_device.ta_options = 15;
@@ -342,11 +331,10 @@ void kmiInitializeHardware(void)
     g_kamui_device.tiles_x = 0;
     g_kamui_device.tiles_y = 0;
     g_kamui_device.dummy_translucent = 0;
-    kmi_set_system_config(g_kamui_device.ta_layout[0].region_array >> 7,
-                        g_kamui_device.ta_layout[0].object_list >> 7,
-                        g_kamui_device.ta_layout[0].isp_params >> 7,
-                        g_kamui_device.ta_layout[0].tsp_params >> 7,
-                        g_kamui_device.ta_options, 0);
+    kmi_set_system_config(
+        g_kamui_device.ta_layout[0].region_array >> 7, g_kamui_device.ta_layout[0].object_list >> 7,
+        g_kamui_device.ta_layout[0].isp_params >> 7, g_kamui_device.ta_layout[0].tsp_params >> 7,
+        g_kamui_device.ta_options, 0);
 }
 KMINT32 thunk_kmiWriteRegister(KMDWORD reg, KMDWORD data)
 {

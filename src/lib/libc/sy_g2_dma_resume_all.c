@@ -1,8 +1,13 @@
 /* @unit 0c0ed8b0-0c0ed8f4 @fill 00 */
 /* syG2DmaResumeAll (shinobi): resume every G2 DMA channel and set the global suspend flag to 0. */
 typedef unsigned int U32;
-typedef struct { U32 words[13]; } G2Channel;
-typedef struct { U32 reserved; G2Channel channel[4]; } G2Work;
+typedef struct {
+    U32 words[13];
+} G2Channel;
+typedef struct {
+    U32 reserved;
+    G2Channel channel[4];
+} G2Work;
 /* g2_work */
 extern G2Work *g_tbl6b74;
 /* g2 suspended flag */

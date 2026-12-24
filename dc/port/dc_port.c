@@ -59,7 +59,8 @@ extern int nlSysMetricsDiffTime(int start, int current);
 extern void nlSelectMatrixStack(int stack);
 extern void nlUnitMatrix(void);
 extern void nlPerspective(int angle, float aspect, float near_z, float far_z);
-extern float g_cf68;        /* cull margin scale across the view; the sphere tests use it up and down too */
+extern float
+    g_cf68; /* cull margin scale across the view; the sphere tests use it up and down too */
 extern float g_nl_proj_max_scale; /* the larger of the two margin scales */
 
 extern void nl_sprite_draw(Sprite *sprite);
@@ -67,8 +68,10 @@ extern void nl_set_virtual_screen(float width, float height);
 
 extern void dbg_set_cell_size(int width, int height);
 extern void dbg_print_string(signed char *text);
-extern int g_dbg_cell_w, g_dbg_cell_h, g_dbg_cursor_x, g_dbg_cursor_y, g_dbg_line_start_x, g_dbg_text_color;
-extern unsigned int *g_kamui_list_write_ptrs; /* the display lists' write addresses: [2] is the translucent one */
+extern int g_dbg_cell_w, g_dbg_cell_h, g_dbg_cursor_x, g_dbg_cursor_y, g_dbg_line_start_x,
+    g_dbg_text_color;
+extern unsigned int
+    *g_kamui_list_write_ptrs; /* the display lists' write addresses: [2] is the translucent one */
 
 #define STICK_RANGE 15 /* pad_poll_all() replaces the D-pad by the stick beyond this */
 #define TRIGGER_DOWN 10 /* game_pad_update()'s threshold */
@@ -95,7 +98,8 @@ void dc_port_perspective(int angle, float aspect, float near_z, float far_z)
 {
     nlPerspective(angle, dc_port_aspect(aspect, dc_port_wide), near_z, far_z);
     if (dc_port_wide)
-        g_cf68 = g_nl_proj_max_scale; /* at 16:9 the scale across is too small a margin at the top and bottom */
+        g_cf68 =
+            g_nl_proj_max_scale; /* at 16:9 the scale across is too small a margin at the top and bottom */
 }
 
 /* x' = 320 + (x - 320) * 3/4 = (x + 320/3) * 3/4, for the finished corners of a turned sprite as well */
@@ -125,7 +129,8 @@ void dc_port_frame(void)
     }
     if (pad->connected) {
         digital = (unsigned int)pdGetPeripheral(k_pad_port_ids[0])->on & DC_PAD_DIRECTIONS;
-        digital |= (pad->axis[0] > TRIGGER_DOWN ? DC_PAD_R : 0) | (pad->axis[1] > TRIGGER_DOWN ? DC_PAD_L : 0);
+        digital |= (pad->axis[0] > TRIGGER_DOWN ? DC_PAD_R : 0) |
+                   (pad->axis[1] > TRIGGER_DOWN ? DC_PAD_L : 0);
     }
     hidden = dc_port_options_update(&options, digital);
     if (hidden && x * x + y * y <= STICK_RANGE * STICK_RANGE) {
@@ -224,7 +229,8 @@ static void draw_meter(void)
         if (length > columns)
             columns = length;
     }
-    draw_box((float)(METER_X - 6), (float)(METER_Y - 4), (float)(METER_X + columns * METER_CHAR + 6),
+    draw_box((float)(METER_X - 6), (float)(METER_Y - 4),
+             (float)(METER_X + columns * METER_CHAR + 6),
              (float)(METER_Y + rows * METER_LINE_HEIGHT + 4));
     dbg_set_cell_size(METER_CHAR, METER_LINE_HEIGHT);
     g_dbg_text_color = -1;

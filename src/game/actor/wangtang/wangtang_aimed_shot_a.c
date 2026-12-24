@@ -1,18 +1,21 @@
 /* @unit 0c070bf4-0c070d3c */
+/* Wang Tang: first of three aimed shots that the game never uses. Power attack 1 does the same. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void pl_wangtang_aimed_shot_first(Fighter *p)
+/* Unused Wang Tang aimed shots: aims, fires shot 0 and tests for the next */
+void pl_wangtang_aimed_shot_first(Fighter *fighter)
 {
     float dx, dy, dz;
-    int a;
-    int b;
+    int yaw;
+    int pitch;
 
-    dx = p->opponent->pos.x - p->pos.x;
-    dy = p->opponent->pos.y - p->pos.y;
-    dz = p->opponent->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 1e-6f;
     }
@@ -22,33 +25,33 @@ void pl_wangtang_aimed_shot_first(Fighter *p)
     if (dz == 0.0f) {
         dz = 1e-6f;
     }
-    a = math_atan_angle16(-dz / dx);
+    yaw = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        a += 0x8000;
+        yaw += ANGLE_180;
     }
-    p->rot.y = (a + 0x4000) & 0xffff;
-    b = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+    fighter->rot.y = (yaw + ANGLE_90) & ANGLE_MASK;
+    pitch = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
     if (dy < 0.0f) {
-        b += 0x8000;
+        pitch += ANGLE_180;
     }
-    p->rot.x = -((b + 0x4000) & 0xffff);
-    p->timer++;
-    if (p->timer == 14) {
-        fx_spawn_15(p, 0);
+    fighter->rot.x = -((pitch + ANGLE_90) & ANGLE_MASK);
+    fighter->timer++;
+    if (fighter->timer == 14) {
+        fx_spawn_15(fighter, 0);
     }
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
     }
-    if (p->timer >= 2 && p->timer <= 22) {
-        if (p->pressed & 0x400) {
-            p->count_a = 1;
+    if (fighter->timer >= 2 && fighter->timer <= 22) {
+        if (fighter->pressed & BTN_X) {
+            fighter->count_a = 1;
         }
     }
-    if (p->timer >= 20 && p->count_a) {
-        pl_start_motion(p, 1, 97);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->timer = 0;
-        p->count_a = 0;
-        p->step2++;
+    if (fighter->timer >= 20 && fighter->count_a) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 97);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->timer = 0;
+        fighter->count_a = 0;
+        fighter->step2++;
     }
 }

@@ -1,9 +1,14 @@
 /* @unit 0c025958-0c026c7c -extra=a=400 */
+/* Collisions between objects: pushing them apart, the list of contacts, on which side a contact lies, and queries
+   on bodies and stage volumes. A side is 0 for no contact, 1 for an overlap without a push, 2 for a stand on top,
+   3 for a bump from below, 4 to 7 for the walls and 8 for a push along the line between the centres. Shapes are 0
+   sphere, 1 upright cylinder, 2 box. */
 #define OWN_hit_get_body_top_or_bottom
 #define OWN_hit_get_body_height
 #define OWN_hit_has_any_contact
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     Vec3 centre;
@@ -27,11 +32,11 @@ struct Obj {
     unsigned char active;
     unsigned char visible;
     signed char cls; /* 0x002 */
-    signed char id; /* 0x003 */
+    signed char slot; /* 0x003 */
     char p4[0x18 - 4];
     Obj *next; /* 0x018 */
     char p1c[0x102 - 0x1C];
-    signed char part_set; /* 0x102 */
+    signed char hit_b; /* 0x102 */
     char p103[4];
     signed char no_hit; /* 0x107 */
     char p108[0x248 - 0x108];
@@ -39,13 +44,13 @@ struct Obj {
     char p249[3];
     BoxVolume volume; /* 0x24C */
     char p264[0x280 - 0x264];
-    void *hit_volume[5]; /* 0x280 */
-    Obj *hit_obj[5]; /* 0x294 */
-    signed char hit_count; /* 0x2A8 */
+    void *contact_vol[5]; /* 0x280 */
+    Obj *contacts[5]; /* 0x294 */
+    signed char ncontacts; /* 0x2A8 */
     signed char hit_shape[0x2B8 - 0x2A9]; /* 0x2A9 */
-    signed char stage_shape[8]; /* 0x2B8 */
+    signed char wall_shape[8]; /* 0x2B8 */
     void *stage_volume[6]; /* 0x2C0 */
-    signed char stage_count; /* 0x2D8 */
+    signed char nwalls; /* 0x2D8 */
 };
 typedef struct {
     signed char cylinders, boxes, spheres;
@@ -84,177 +89,194 @@ extern void *hit_get_box_entry(Obj *o, int index, void *out);
 
 #define hit_refresh_body_volume_CALL ((void (*)(Obj *)) & hit_refresh_body_volume)
 #define hit_store_obj_translation_CALL ((void (*)(Obj *)) & hit_store_obj_translation)
-#define hit_push_apart_box_box_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_box)
-#define hit_push_apart_box_cylinder_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_cylinder)
-#define hit_push_apart_box_sphere_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_sphere)
-#define hit_push_apart_cylinder_cylinder_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_cylinder_cylinder)
+#define hit_push_apart_box_box_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_box)
+#define hit_push_apart_box_cylinder_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_cylinder)
+#define hit_push_apart_box_sphere_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_box_sphere)
+#define hit_push_apart_cylinder_cylinder_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_cylinder_cylinder)
 #define hit_push_apart_boxes_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_boxes)
 #define hit_push_apart_spheres_CALL \
     ((int (*)(Obj *, Obj *, void *, void *)) & hit_push_apart_spheres)
 #define hit_boxes_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_boxes_overlap)
-#define hit_box_cylinder_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_box_cylinder_overlap)
-#define hit_box_sphere_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_box_sphere_overlap)
+#define hit_box_cylinder_overlap_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_box_cylinder_overlap)
+#define hit_box_sphere_overlap_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_box_sphere_overlap)
 #define hit_cylinders_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_cylinders_overlap)
-#define hit_sphere_cylinder_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_sphere_cylinder_overlap)
+#define hit_sphere_cylinder_overlap_CALL \
+    ((int (*)(Obj *, Obj *, void *, void *)) & hit_sphere_cylinder_overlap)
 #define hit_spheres_overlap_CALL ((int (*)(Obj *, Obj *, void *, void *)) & hit_spheres_overlap)
 #define hit_update_ground_from_box_CALL ((void (*)(Obj *, void *)) & hit_update_ground_from_box)
-#define hit_update_ground_from_cylinder_CALL ((void (*)(Obj *, void *)) & hit_update_ground_from_cylinder)
-#define hit_update_ground_from_sphere_CALL ((void (*)(Obj *, void *)) & hit_update_ground_from_sphere)
+#define hit_update_ground_from_cylinder_CALL \
+    ((void (*)(Obj *, void *)) & hit_update_ground_from_cylinder)
+#define hit_update_ground_from_sphere_CALL \
+    ((void (*)(Obj *, void *)) & hit_update_ground_from_sphere)
 #define hit_list_calc_displacement_CALL ((void (*)(Obj *)) & hit_list_calc_displacement)
 
-void hit_record_object_contact(Obj *a, Obj *b)
+/* Refreshes both body volumes and records the contact on both objects */
+void hit_record_object_contact(Obj *obj_a, Obj *obj_b)
 {
-    hit_refresh_body_volume_CALL(a);
-    hit_refresh_body_volume_CALL(b);
-    if (a->hit_count < 5) {
-        a->hit_shape[a->hit_count] = b->shape;
-        a->hit_volume[a->hit_count] = b->p264;
-        a->hit_obj[a->hit_count++] = b;
+    hit_refresh_body_volume_CALL(obj_a);
+    hit_refresh_body_volume_CALL(obj_b);
+    if (obj_a->ncontacts < 5) {
+        obj_a->hit_shape[obj_a->ncontacts] = obj_b->shape;
+        obj_a->contact_vol[obj_a->ncontacts] = obj_b->p264;
+        obj_a->contacts[obj_a->ncontacts++] = obj_b;
     }
-    if (b->hit_count < 5) {
-        b->hit_shape[b->hit_count] = a->shape;
-        b->hit_volume[b->hit_count] = a->p264;
-        b->hit_obj[b->hit_count++] = a;
+    if (obj_b->ncontacts < 5) {
+        obj_b->hit_shape[obj_b->ncontacts] = obj_a->shape;
+        obj_b->contact_vol[obj_b->ncontacts] = obj_a->p264;
+        obj_b->contacts[obj_b->ncontacts++] = obj_a;
     }
 }
 
-int hit_is_new_contact(Obj *a, Obj *b)
+/* Tests that an object is not yet in the contact list */
+int hit_is_new_contact(Obj *obj_a, Obj *obj_b)
 {
     int i;
 
     for (i = 0; i < 5; i++) {
-        if (a->hit_obj[i] == b) {
+        if (obj_a->contacts[i] == obj_b) {
             return 0;
         }
     }
     return 1;
 }
 
-void hit_lists_push_apart(Obj *a, Obj *list)
+/* Pushes the overlapping objects of two lists apart */
+void hit_lists_push_apart(Obj *obj_a, Obj *list)
 {
-    Obj *b;
+    Obj *obj_b;
 
-    for (; a; a = a->next) {
-        for (b = list; b; b = b->next) {
-            if (a == b || a->no_hit || b->no_hit) {
+    for (; obj_a; obj_a = obj_a->next) {
+        for (obj_b = list; obj_b; obj_b = obj_b->next) {
+            if (obj_a == obj_b || obj_a->no_hit || obj_b->no_hit) {
                 continue;
             }
-            if (a->id != 2) {
-                if (b->id != 2) {
-                    if (a->id != 3) {
-                        if (b->id != 3) {
-                            if (a->id == b->id) {
+            if (obj_a->slot != SLOT_NONE) {
+                if (obj_b->slot != SLOT_NONE) {
+                    if (obj_a->slot != 3) {
+                        if (obj_b->slot != 3) {
+                            if (obj_a->slot == obj_b->slot) {
                                 continue;
                             }
                         }
                     }
                 }
             }
-            if (!hit_is_new_contact(a, b)) {
+            if (!hit_is_new_contact(obj_a, obj_b)) {
                 continue;
             }
-            switch (a->shape) {
-            case 2:
-                switch (b->shape) {
-                case 2:
-                    if (hit_push_apart_box_box_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+            switch (obj_a->shape) {
+            case SHAPE_BOX:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_push_apart_box_box_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_box_CALL(a, &b->volume);
-                    }
-                    break;
-                case 1:
-                    if (hit_push_apart_box_cylinder_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
-                    }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_cylinder_CALL(a, &b->volume);
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_box_CALL(obj_a, &obj_b->volume);
                     }
                     break;
-                case 0:
-                    if (hit_push_apart_box_sphere_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_push_apart_box_cylinder_CALL(obj_a, obj_b, &obj_a->volume,
+                                                         &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_sphere_CALL(a, &b->volume);
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_cylinder_CALL(obj_a, &obj_b->volume);
+                    }
+                    break;
+                case SHAPE_SPHERE:
+                    if (hit_push_apart_box_sphere_CALL(obj_a, obj_b, &obj_a->volume,
+                                                       &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
+                    }
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_sphere_CALL(obj_a, &obj_b->volume);
                     }
                     break;
                 }
                 break;
-            case 1:
-                switch (b->shape) {
-                case 2:
-                    if (hit_push_apart_box_cylinder_CALL(b, a, &b->volume, &a->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+            case SHAPE_CYLINDER:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_push_apart_box_cylinder_CALL(obj_b, obj_a, &obj_b->volume,
+                                                         &obj_a->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_box_CALL(a, &b->volume);
-                    }
-                    break;
-                case 1:
-                    if (hit_push_apart_cylinder_cylinder_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
-                    }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_cylinder_CALL(a, &b->volume);
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_box_CALL(obj_a, &obj_b->volume);
                     }
                     break;
-                case 0:
-                    if (hit_push_apart_boxes_CALL(b, a, &b->volume, &a->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_push_apart_cylinder_cylinder_CALL(obj_a, obj_b, &obj_a->volume,
+                                                              &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        if (0U) {
-                            a = 0;
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_cylinder_CALL(obj_a, &obj_b->volume);
+                    }
+                    break;
+                case SHAPE_SPHERE:
+                    if (hit_push_apart_boxes_CALL(obj_b, obj_a, &obj_b->volume, &obj_a->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
+                    }
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        if (0U) { /* no effect: steers SHC's registers */
+                            obj_a = 0;
                         }
-                        hit_update_ground_from_sphere_CALL(a, &b->volume);
+                        hit_update_ground_from_sphere_CALL(obj_a, &obj_b->volume);
                     }
                     break;
                 }
                 break;
-            case 0:
-                switch (b->shape) {
-                case 2:
-                    if (hit_push_apart_box_sphere_CALL(b, a, &b->volume, &a->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+            case SHAPE_SPHERE:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_push_apart_box_sphere_CALL(obj_b, obj_a, &obj_b->volume,
+                                                       &obj_a->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_box_CALL(a, &b->volume);
-                    }
-                    break;
-                case 1:
-                    if (hit_push_apart_boxes_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
-                    }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_cylinder_CALL(a, &b->volume);
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_box_CALL(obj_a, &obj_b->volume);
                     }
                     break;
-                case 0:
-                    if (hit_push_apart_spheres_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_store_obj_translation_CALL(a);
-                        hit_store_obj_translation_CALL(b);
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_push_apart_boxes_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
-                    if (b->cls != 0) {
-                        hit_update_ground_from_sphere_CALL(a, &b->volume);
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_cylinder_CALL(obj_a, &obj_b->volume);
+                    }
+                    break;
+                case SHAPE_SPHERE:
+                    if (hit_push_apart_spheres_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_store_obj_translation_CALL(obj_a);
+                        hit_store_obj_translation_CALL(obj_b);
+                        hit_record_object_contact(obj_a, obj_b);
+                    }
+                    if (obj_b->cls != OBJ_CLASS_FIGHTER) {
+                        hit_update_ground_from_sphere_CALL(obj_a, &obj_b->volume);
                     }
                     break;
                 }
@@ -264,94 +286,105 @@ void hit_lists_push_apart(Obj *a, Obj *list)
     }
 }
 
+/* Runs the push-apart test for every pair of object lists */
 void hit_objects_push_step(void)
 {
-    hit_lists_push_apart((Obj *)g_obj_class_head[1], (Obj *)g_obj_class_head[1]);
-    hit_lists_push_apart((Obj *)g_obj_class_head[1], (Obj *)g_obj_class_head[2]);
-    hit_lists_push_apart((Obj *)g_obj_class_head[1], (Obj *)g_players);
-    hit_lists_push_apart((Obj *)g_obj_class_head[3], (Obj *)g_obj_class_head[3]);
-    hit_lists_push_apart((Obj *)g_obj_class_head[2], (Obj *)g_obj_class_head[3]);
-    hit_lists_push_apart((Obj *)g_obj_class_head[2], (Obj *)g_obj_class_head[2]);
-    hit_lists_push_apart((Obj *)g_players, (Obj *)g_obj_class_head[2]);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_FIGHTER_FX],
+                         (Obj *)g_obj_class_head[OBJ_CLASS_FIGHTER_FX]);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_FIGHTER_FX],
+                         (Obj *)g_obj_class_head[OBJ_CLASS_STAGE]);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_FIGHTER_FX], (Obj *)g_players);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_SHOT],
+                         (Obj *)g_obj_class_head[OBJ_CLASS_SHOT]);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_STAGE],
+                         (Obj *)g_obj_class_head[OBJ_CLASS_SHOT]);
+    hit_lists_push_apart((Obj *)g_obj_class_head[OBJ_CLASS_STAGE],
+                         (Obj *)g_obj_class_head[OBJ_CLASS_STAGE]);
+    hit_lists_push_apart((Obj *)g_players, (Obj *)g_obj_class_head[OBJ_CLASS_STAGE]);
     hit_lists_push_apart((Obj *)g_players, (Obj *)g_players);
 }
 
-void hit_lists_record_overlap(Obj *a, Obj *list)
+/* Records the overlapping objects of two lists without pushing */
+void hit_lists_record_overlap(Obj *obj_a, Obj *list)
 {
-    Obj *b;
+    Obj *obj_b;
 
-    for (; a; a = a->next) {
-        for (b = list; b; b = b->next) {
-            if (a == b || a->no_hit || b->no_hit) {
+    for (; obj_a; obj_a = obj_a->next) {
+        for (obj_b = list; obj_b; obj_b = obj_b->next) {
+            if (obj_a == obj_b || obj_a->no_hit || obj_b->no_hit) {
                 continue;
             }
-            if (a->id != 2) {
-                if (b->id != 2) {
-                    if (a->id != 3) {
-                        if (b->id != 3) {
-                            if (a->id == b->id) {
+            if (obj_a->slot != SLOT_NONE) {
+                if (obj_b->slot != SLOT_NONE) {
+                    if (obj_a->slot != 3) {
+                        if (obj_b->slot != 3) {
+                            if (obj_a->slot == obj_b->slot) {
                                 continue;
                             }
                         }
                     }
                 }
             }
-            switch (a->shape) {
-            case 2:
-                switch (b->shape) {
-                case 2:
-                    if (hit_boxes_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+            switch (obj_a->shape) {
+            case SHAPE_BOX:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_boxes_overlap_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 1:
-                    if (hit_box_cylinder_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_box_cylinder_overlap_CALL(obj_a, obj_b, &obj_a->volume,
+                                                      &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 0:
-                    if (hit_box_sphere_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_SPHERE:
+                    if (hit_box_sphere_overlap_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                 }
                 break;
-            case 1:
-                switch (b->shape) {
-                case 2:
-                    if (hit_box_cylinder_overlap_CALL(b, a, &b->volume, &a->volume)) {
-                        hit_record_object_contact(a, b);
+            case SHAPE_CYLINDER:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_box_cylinder_overlap_CALL(obj_b, obj_a, &obj_b->volume,
+                                                      &obj_a->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 1:
-                    if (hit_cylinders_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_cylinders_overlap_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 0:
-                    if (hit_sphere_cylinder_overlap_CALL(b, a, &b->volume, &a->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_SPHERE:
+                    if (hit_sphere_cylinder_overlap_CALL(obj_b, obj_a, &obj_b->volume,
+                                                         &obj_a->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
                 }
                 break;
-            case 0:
-                switch (b->shape) {
-                case 2:
-                    if (hit_box_sphere_overlap_CALL(b, a, &b->volume, &a->volume)) {
-                        if (0U) {
-                            a = 0;
+            case SHAPE_SPHERE:
+                switch (obj_b->shape) {
+                case SHAPE_BOX:
+                    if (hit_box_sphere_overlap_CALL(obj_b, obj_a, &obj_b->volume, &obj_a->volume)) {
+                        if (0U) { /* no effect: steers SHC's registers */
+                            obj_a = 0;
                         }
-                        hit_record_object_contact(a, b);
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 1:
-                    if (hit_sphere_cylinder_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_CYLINDER:
+                    if (hit_sphere_cylinder_overlap_CALL(obj_a, obj_b, &obj_a->volume,
+                                                         &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
-                case 0:
-                    if (hit_spheres_overlap_CALL(a, b, &a->volume, &b->volume)) {
-                        hit_record_object_contact(a, b);
+                case SHAPE_SPHERE:
+                    if (hit_spheres_overlap_CALL(obj_a, obj_b, &obj_a->volume, &obj_b->volume)) {
+                        hit_record_object_contact(obj_a, obj_b);
                     }
                     break;
                 }
@@ -361,181 +394,189 @@ void hit_lists_record_overlap(Obj *a, Obj *list)
     }
 }
 
+/* Records overlaps of the fighters with object classes 3 and 4 */
 void hit_players_overlap_step(void)
 {
     Obj *players;
 
-    hit_lists_record_overlap(players = (Obj *)g_players, (Obj *)g_obj_class_head[3]);
-    hit_lists_record_overlap(players, (Obj *)g_obj_class_head[4]);
+    hit_lists_record_overlap(players = (Obj *)g_players, (Obj *)g_obj_class_head[OBJ_CLASS_SHOT]);
+    hit_lists_record_overlap(players, (Obj *)g_obj_class_head[OBJ_CLASS_GIMMICK]);
 }
 
+/* Works out how far each object really moved in this frame, for every list. */
 void hit_world_calc_displacement(void)
 {
-    Obj *p;
+    Obj *obj;
 
-    p = (Obj *)g_players;
-    hit_list_calc_displacement_CALL(p);
-    p = (Obj *)g_obj_class_head[1];
-    hit_list_calc_displacement_CALL(p);
-    p = (Obj *)g_obj_class_head[2];
-    hit_list_calc_displacement_CALL(p);
-    p = (Obj *)g_obj_class_head[3];
-    hit_list_calc_displacement_CALL(p);
-    p = (Obj *)g_obj_class_head[4];
-    hit_list_calc_displacement_CALL(p);
+    obj = (Obj *)g_players;
+    hit_list_calc_displacement_CALL(obj);
+    obj = (Obj *)g_obj_class_head[OBJ_CLASS_FIGHTER_FX];
+    hit_list_calc_displacement_CALL(obj);
+    obj = (Obj *)g_obj_class_head[OBJ_CLASS_STAGE];
+    hit_list_calc_displacement_CALL(obj);
+    obj = (Obj *)g_obj_class_head[OBJ_CLASS_SHOT];
+    hit_list_calc_displacement_CALL(obj);
+    obj = (Obj *)g_obj_class_head[OBJ_CLASS_GIMMICK];
+    hit_list_calc_displacement_CALL(obj);
 }
 
-int hit_dispatch_shape_pair(char kind_a, char kind_b, void *a, void *b)
+/* Picks the side test for two shapes that are already in the world. */
+int hit_dispatch_shape_pair(char kind_a, char kind_b, void *vol_a, void *vol_b)
 {
-    int r;
+    int side;
 
     switch (kind_a & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_sphere_sphere(a, b);
+        case SHAPE_SPHERE:
+            side = hit_side_sphere_sphere(vol_a, vol_b);
             break;
-        case 1:
-            r = hit_side_sphere_cylinder(a, b);
+        case SHAPE_CYLINDER:
+            side = hit_side_sphere_cylinder(vol_a, vol_b);
             break;
-        case 2:
-            r = hit_side_sphere_box(a, b);
+        case SHAPE_BOX:
+            side = hit_side_sphere_box(vol_a, vol_b);
             break;
         }
         break;
-    case 1:
+    case SHAPE_CYLINDER:
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_cylinder_sphere(a, b);
+        case SHAPE_SPHERE:
+            side = hit_side_cylinder_sphere(vol_a, vol_b);
             break;
-        case 1:
-            r = hit_side_cylinder_cylinder(a, b);
+        case SHAPE_CYLINDER:
+            side = hit_side_cylinder_cylinder(vol_a, vol_b);
             break;
-        case 2:
-            r = hit_side_cylinder_box(a, b);
+        case SHAPE_BOX:
+            side = hit_side_cylinder_box(vol_a, vol_b);
             break;
         }
         break;
-    case 2:
+    case SHAPE_BOX:
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_box_sphere(a, b);
+        case SHAPE_SPHERE:
+            side = hit_side_box_sphere(vol_a, vol_b);
             break;
-        case 1:
-            r = hit_side_box_cylinder(a, b);
+        case SHAPE_CYLINDER:
+            side = hit_side_box_cylinder(vol_a, vol_b);
             break;
-        case 2:
-            r = hit_side_box_box(a, b);
+        case SHAPE_BOX:
+            side = hit_side_box_box(vol_a, vol_b);
             break;
         }
         break;
     }
-    return r;
+    return side;
 }
 
-int hit_test_part_vs_slot(char kind_a, char kind_b, void *a, short *raw_b, Obj *b)
+/* Side on which a world shape touches a contact. The second shape is still the packed 16-bit volume of `obj_b` in
+   its own space, so it is unpacked and moved into the world first. */
+int hit_test_part_vs_slot(char kind_a, char kind_b, void *shape_a, short *raw_b, Obj *obj_b)
 {
     SphereVolume sphere;
     BoxVolume box;
     CylinderVolume cylinder;
-    void *v;
-    int r;
+    void *vol_a;
+    int side;
     short *raw;
 
     switch (kind_b & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         raw = raw_b;
         conv_s16x4_to_f32(&sphere, raw);
-        hit_load_sphere_world(b, &sphere, &sphere);
+        hit_load_sphere_world(obj_b, &sphere, &sphere);
         break;
-    case 1:
+    case SHAPE_CYLINDER:
         raw = raw_b;
         conv_s16x5_to_f32(&cylinder, raw);
-        hit_load_cylinder_world(b, &cylinder, &cylinder);
+        hit_load_cylinder_world(obj_b, &cylinder, &cylinder);
         break;
-    case 2:
+    case SHAPE_BOX:
         raw = raw_b;
         conv_s16x6_to_f32(&box, raw);
-        hit_load_box_world(b, &box, &box);
+        hit_load_box_world(obj_b, &box, &box);
         break;
     }
     switch (kind_a & 15) {
-    case 0:
-        v = a;
+    case SHAPE_SPHERE:
+        vol_a = shape_a;
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_sphere_sphere(v, &sphere);
+        case SHAPE_SPHERE:
+            side = hit_side_sphere_sphere(vol_a, &sphere);
             break;
-        case 1:
-            r = hit_side_sphere_cylinder(v, &cylinder);
+        case SHAPE_CYLINDER:
+            side = hit_side_sphere_cylinder(vol_a, &cylinder);
             break;
-        case 2:
-            r = hit_side_sphere_box(v, &box);
+        case SHAPE_BOX:
+            side = hit_side_sphere_box(vol_a, &box);
             break;
         }
         break;
-    case 1:
-        v = a;
+    case SHAPE_CYLINDER:
+        vol_a = shape_a;
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_cylinder_sphere(v, &sphere);
+        case SHAPE_SPHERE:
+            side = hit_side_cylinder_sphere(vol_a, &sphere);
             break;
-        case 1:
-            r = hit_side_cylinder_cylinder(v, &cylinder);
+        case SHAPE_CYLINDER:
+            side = hit_side_cylinder_cylinder(vol_a, &cylinder);
             break;
-        case 2:
-            r = hit_side_cylinder_box(v, &box);
+        case SHAPE_BOX:
+            side = hit_side_cylinder_box(vol_a, &box);
             break;
         }
         break;
-    case 2:
-        v = a;
+    case SHAPE_BOX:
+        vol_a = shape_a;
         switch (kind_b & 15) {
-        case 0:
-            r = hit_side_box_sphere(v, &sphere);
+        case SHAPE_SPHERE:
+            side = hit_side_box_sphere(vol_a, &sphere);
             break;
-        case 1:
-            r = hit_side_box_cylinder(v, &cylinder);
+        case SHAPE_CYLINDER:
+            side = hit_side_box_cylinder(vol_a, &cylinder);
             break;
-        case 2:
-            r = hit_side_box_box(v, &box);
+        case SHAPE_BOX:
+            side = hit_side_box_box(vol_a, &box);
             break;
         }
         break;
     }
-    return r;
+    return side;
 }
 
-int hit_get_object_contact_side(Obj *a, Obj *b)
+/* Returns the contact side of two objects */
+int hit_get_object_contact_side(Obj *obj_a, Obj *obj_b)
 {
-    return hit_dispatch_shape_pair(a->shape, b->shape, &a->volume, &b->volume);
+    return hit_dispatch_shape_pair(obj_a->shape, obj_b->shape, &obj_a->volume, &obj_b->volume);
 }
 
-float hit_get_raw_volume_top(char kind, short *raw, Obj *o)
+/* Returns the top height of a 16-bit body volume in the world */
+float hit_get_raw_volume_top(char kind, short *raw, Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
     CylinderVolume cylinder;
 
     switch (kind & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         conv_s16x4_to_f32(&sphere, raw);
-        hit_load_sphere_world(o, &sphere, &sphere);
+        hit_load_sphere_world(obj, &sphere, &sphere);
         return sphere.centre.y + sphere.radius;
         break;
-    case 1:
+    case SHAPE_CYLINDER:
         conv_s16x5_to_f32(&cylinder, raw);
-        hit_load_cylinder_world(o, &cylinder, &cylinder);
+        hit_load_cylinder_world(obj, &cylinder, &cylinder);
         return cylinder.centre.y + cylinder.height;
         break;
-    case 2:
+    case SHAPE_BOX:
         conv_s16x6_to_f32(&box, raw);
-        hit_load_box_world(o, &box, &box);
+        hit_load_box_world(obj, &box, &box);
         return box.centre.y + box.half.y;
         break;
     }
 }
 
+/* Returns the top height of a volume */
 float hit_get_volume_top(char kind, void *volume)
 {
     SphereVolume sphere;
@@ -543,18 +584,19 @@ float hit_get_volume_top(char kind, void *volume)
     CylinderVolume cylinder;
 
     switch (kind & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         sphere = *(SphereVolume *)volume;
         return sphere.centre.y + sphere.radius;
-    case 1:
+    case SHAPE_CYLINDER:
         cylinder = *(CylinderVolume *)volume;
         return cylinder.centre.y + cylinder.height;
-    case 2:
+    case SHAPE_BOX:
         box = *(BoxVolume *)volume;
         return box.centre.y + box.half.y;
     }
 }
 
+/* Returns the radius of a 16-bit cylinder */
 float hit_get_raw_cylinder_radius(short *raw)
 {
     float cylinder[5];
@@ -563,31 +605,33 @@ float hit_get_raw_cylinder_radius(short *raw)
     return cylinder[3];
 }
 
-float hit_get_raw_volume_bottom(char kind, short *raw, Obj *o)
+/* Returns the bottom height of a 16-bit body volume in the world */
+float hit_get_raw_volume_bottom(char kind, short *raw, Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
     CylinderVolume cylinder;
 
     switch (kind & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         conv_s16x4_to_f32(&sphere, raw);
-        hit_load_sphere_world(o, &sphere, &sphere);
+        hit_load_sphere_world(obj, &sphere, &sphere);
         return sphere.centre.y - sphere.radius;
         break;
-    case 1:
+    case SHAPE_CYLINDER:
         conv_s16x5_to_f32(&cylinder, raw);
-        hit_load_cylinder_world(o, &cylinder, &cylinder);
+        hit_load_cylinder_world(obj, &cylinder, &cylinder);
         return cylinder.centre.y - cylinder.height;
         break;
-    case 2:
+    case SHAPE_BOX:
         conv_s16x6_to_f32(&box, raw);
-        hit_load_box_world(o, &box, &box);
+        hit_load_box_world(obj, &box, &box);
         return box.centre.y - box.half.y;
         break;
     }
 }
 
+/* Returns the bottom height of a volume */
 float hit_get_volume_bottom(char kind, void *volume)
 {
     SphereVolume sphere;
@@ -595,41 +639,43 @@ float hit_get_volume_bottom(char kind, void *volume)
     CylinderVolume cylinder;
 
     switch (kind & 15) {
-    case 0:
+    case SHAPE_SPHERE:
         sphere = *(SphereVolume *)volume;
         return sphere.centre.y - sphere.radius;
-    case 1:
+    case SHAPE_CYLINDER:
         cylinder = *(CylinderVolume *)volume;
         return cylinder.centre.y - cylinder.height;
-    case 2:
+    case SHAPE_BOX:
         box = *(BoxVolume *)volume;
         return box.centre.y - box.half.y;
     }
 }
 
-int hit_get_body_entry_and_kind(void **out, Obj *o)
+/* Returns the raw body volume of an object and its kind with flags */
+int hit_get_body_entry_and_kind(void **out, Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
     CylinderVolume cylinder;
     PartEntry *entry;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        *out = hit_get_box_entry(o, entry->index, &box);
+    case SHAPE_BOX:
+        *out = hit_get_box_entry(obj, entry->index, &box);
         break;
-    case 1:
-        *out = hit_get_cylinder_entry(o, entry->index, &cylinder);
+    case SHAPE_CYLINDER:
+        *out = hit_get_cylinder_entry(obj, entry->index, &cylinder);
         break;
-    case 0:
-        *out = hit_get_sphere_entry(o, entry->index, &sphere);
+    case SHAPE_SPHERE:
+        *out = hit_get_sphere_entry(obj, entry->index, &sphere);
         break;
     }
     return entry->kind;
 }
 
-float hit_get_body_top_or_bottom(Obj *o, char bottom)
+/* Returns the world top or bottom of the body of an object */
+float hit_get_body_top_or_bottom(Obj *obj, char bottom)
 {
     SphereVolume sphere;
     BoxVolume box;
@@ -637,61 +683,65 @@ float hit_get_body_top_or_bottom(Obj *o, char bottom)
     PartEntry *entry;
     short *raw;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        raw = hit_get_box_entry(o, entry->index, &box);
+    case SHAPE_BOX:
+        raw = hit_get_box_entry(obj, entry->index, &box);
         break;
-    case 1:
-        raw = hit_get_cylinder_entry(o, entry->index, &cylinder);
+    case SHAPE_CYLINDER:
+        raw = hit_get_cylinder_entry(obj, entry->index, &cylinder);
         break;
-    case 0:
-        raw = hit_get_sphere_entry(o, entry->index, &sphere);
+    case SHAPE_SPHERE:
+        raw = hit_get_sphere_entry(obj, entry->index, &sphere);
         break;
     }
     if (!bottom) {
-        return hit_get_raw_volume_top(entry->kind, raw, o);
+        return hit_get_raw_volume_top(entry->kind, raw, obj);
     } else {
-        return hit_get_raw_volume_bottom(entry->kind, raw, o);
+        return hit_get_raw_volume_bottom(entry->kind, raw, obj);
     }
 }
 
-float hit_get_body_height(Obj *o)
+/* Returns the body height of an object */
+float hit_get_body_height(Obj *obj)
 {
-    return hit_get_body_top_or_bottom(o, 0) - hit_get_body_top_or_bottom(o, 1);
+    return hit_get_body_top_or_bottom(obj, 0) - hit_get_body_top_or_bottom(obj, 1);
 }
 
-int hit_has_any_contact(Obj *o)
+/* Tests whether an object has an object or stage contact */
+int hit_has_any_contact(Obj *obj)
 {
-    if (o->hit_count || o->stage_count) {
+    if (obj->ncontacts || obj->nwalls) {
         return 1;
     }
     return 0;
 }
 
-char hit_get_body_entry_and_shape(Obj *o, void **out)
+/* Returns the raw body volume of an object and its shape */
+char hit_get_body_entry_and_shape(Obj *obj, void **out)
 {
     SphereVolume sphere;
     BoxVolume box;
     CylinderVolume cylinder;
     PartEntry *entry;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        *out = hit_get_box_entry(o, entry->index, &box);
+    case SHAPE_BOX:
+        *out = hit_get_box_entry(obj, entry->index, &box);
         break;
-    case 1:
-        *out = hit_get_cylinder_entry(o, entry->index, &cylinder);
+    case SHAPE_CYLINDER:
+        *out = hit_get_cylinder_entry(obj, entry->index, &cylinder);
         break;
-    case 0:
-        *out = hit_get_sphere_entry(o, entry->index, &sphere);
+    case SHAPE_SPHERE:
+        *out = hit_get_sphere_entry(obj, entry->index, &sphere);
         break;
     }
     return (entry->kind & 15);
 }
 
-int hit_get_wall_contact_side(Obj *o)
+/* Returns the first side contact of an object with objects or the stage */
+int hit_get_wall_contact_side(Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
@@ -699,42 +749,45 @@ int hit_get_wall_contact_side(Obj *o)
     PartEntry *entry;
     void *volume;
     int i;
-    int r;
+    int side;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        hit_get_box_entry(o, entry->index, &box);
-        hit_load_box_world(o, &box, &box);
+    case SHAPE_BOX:
+        hit_get_box_entry(obj, entry->index, &box);
+        hit_load_box_world(obj, &box, &box);
         volume = &box;
         break;
-    case 1:
-        hit_get_cylinder_entry(o, entry->index, &cylinder);
-        hit_load_cylinder_world(o, &cylinder, &cylinder);
+    case SHAPE_CYLINDER:
+        hit_get_cylinder_entry(obj, entry->index, &cylinder);
+        hit_load_cylinder_world(obj, &cylinder, &cylinder);
         volume = &cylinder;
         break;
-    case 0:
-        hit_get_sphere_entry(o, entry->index, &sphere);
-        hit_load_sphere_world(o, &sphere, &sphere);
+    case SHAPE_SPHERE:
+        hit_get_sphere_entry(obj, entry->index, &sphere);
+        hit_load_sphere_world(obj, &sphere, &sphere);
         volume = &sphere;
         break;
     }
-    for (i = 0; i < o->hit_count; i++) {
-        if ((signed char)(r = hit_test_part_vs_slot(entry->kind, o->hit_shape[i], volume,
-                                                    o->hit_volume[i], o->hit_obj[i])) >= 4) {
-            return r;
+    for (i = 0; i < obj->ncontacts; i++) {
+        if ((signed char)(side = hit_test_part_vs_slot(entry->kind, obj->hit_shape[i], volume,
+                                                       obj->contact_vol[i], obj->contacts[i])) >=
+            4) {
+            return side;
         }
     }
-    for (i = 0; i < o->stage_count; i++) {
-        if ((signed char)(r = hit_dispatch_shape_pair(entry->kind, o->stage_shape[i], volume,
-                                                      o->stage_volume[i])) >= 4) {
-            return r;
+    for (i = 0; i < obj->nwalls; i++) {
+        if ((signed char)(side = hit_dispatch_shape_pair(entry->kind, obj->wall_shape[i], volume,
+                                                         obj->stage_volume[i])) >= 4) {
+            return side;
         }
     }
     return 0;
 }
 
-int hit_probe_object_vs_slots(Obj *o)
+/* Returns the first wall side (4 or more) that the body of the object touches, among its contacts with fighters
+   and stage objects and then with the stage; 0 when it is free. */
+int hit_probe_object_vs_slots(Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
@@ -742,44 +795,48 @@ int hit_probe_object_vs_slots(Obj *o)
     PartEntry *entry;
     void *volume;
     int i;
-    int r;
+    int side;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        hit_get_box_entry(o, entry->index, &box);
-        hit_load_box_world(o, &box, &box);
+    case SHAPE_BOX:
+        hit_get_box_entry(obj, entry->index, &box);
+        hit_load_box_world(obj, &box, &box);
         volume = &box;
         break;
-    case 1:
-        hit_get_cylinder_entry(o, entry->index, &cylinder);
-        hit_load_cylinder_world(o, &cylinder, &cylinder);
+    case SHAPE_CYLINDER:
+        hit_get_cylinder_entry(obj, entry->index, &cylinder);
+        hit_load_cylinder_world(obj, &cylinder, &cylinder);
         volume = &cylinder;
         break;
-    case 0:
-        hit_get_sphere_entry(o, entry->index, &sphere);
-        hit_load_sphere_world(o, &sphere, &sphere);
+    case SHAPE_SPHERE:
+        hit_get_sphere_entry(obj, entry->index, &sphere);
+        hit_load_sphere_world(obj, &sphere, &sphere);
         volume = &sphere;
         break;
     }
-    for (i = 0; i < o->hit_count; i++) {
-        if (o->hit_obj[i]->cls == 0 || o->hit_obj[i]->cls == 1 || o->hit_obj[i]->cls == 2) {
-            if ((signed char)(r = hit_test_part_vs_slot(entry->kind, o->hit_shape[i], volume,
-                                                        o->hit_volume[i], o->hit_obj[i])) >= 4) {
-                return r;
+    for (i = 0; i < obj->ncontacts; i++) {
+        if (obj->contacts[i]->cls == OBJ_CLASS_FIGHTER ||
+            obj->contacts[i]->cls == OBJ_CLASS_FIGHTER_FX ||
+            obj->contacts[i]->cls == OBJ_CLASS_STAGE) {
+            if ((signed char)(side = hit_test_part_vs_slot(entry->kind, obj->hit_shape[i], volume,
+                                                           obj->contact_vol[i],
+                                                           obj->contacts[i])) >= 4) {
+                return side;
             }
         }
     }
-    for (i = 0; i < o->stage_count; i++) {
-        if ((signed char)(r = hit_dispatch_shape_pair(entry->kind, o->stage_shape[i], volume,
-                                                      o->stage_volume[i])) >= 4) {
-            return r;
+    for (i = 0; i < obj->nwalls; i++) {
+        if ((signed char)(side = hit_dispatch_shape_pair(entry->kind, obj->wall_shape[i], volume,
+                                                         obj->stage_volume[i])) >= 4) {
+            return side;
         }
     }
     return 0;
 }
 
-int hit_get_solid_wall_contact_side(Obj *o)
+/* Like hit_get_wall_contact_side but only counts object classes 1 and 2 */
+int hit_get_solid_wall_contact_side(Obj *obj)
 {
     SphereVolume sphere;
     BoxVolume box;
@@ -787,108 +844,114 @@ int hit_get_solid_wall_contact_side(Obj *o)
     PartEntry *entry;
     void *volume;
     int i;
-    int r;
+    int side;
 
-    entry = hit_find_part_entry(o, 1, o->part_set, 0);
+    entry = hit_find_part_entry(obj, 1, obj->hit_b, 0);
     switch (entry->kind & 15) {
-    case 2:
-        hit_get_box_entry(o, entry->index, &box);
-        hit_load_box_world(o, &box, &box);
+    case SHAPE_BOX:
+        hit_get_box_entry(obj, entry->index, &box);
+        hit_load_box_world(obj, &box, &box);
         volume = &box;
         break;
-    case 1:
-        hit_get_cylinder_entry(o, entry->index, &cylinder);
-        hit_load_cylinder_world(o, &cylinder, &cylinder);
+    case SHAPE_CYLINDER:
+        hit_get_cylinder_entry(obj, entry->index, &cylinder);
+        hit_load_cylinder_world(obj, &cylinder, &cylinder);
         volume = &cylinder;
         break;
-    case 0:
-        hit_get_sphere_entry(o, entry->index, &sphere);
-        hit_load_sphere_world(o, &sphere, &sphere);
+    case SHAPE_SPHERE:
+        hit_get_sphere_entry(obj, entry->index, &sphere);
+        hit_load_sphere_world(obj, &sphere, &sphere);
         volume = &sphere;
         break;
     }
-    for (i = 0; i < o->hit_count; i++) {
-        if (o->hit_obj[i]->cls == 1 || o->hit_obj[i]->cls == 2) {
-            if ((signed char)(r = hit_test_part_vs_slot(entry->kind, o->hit_shape[i], volume,
-                                                        o->hit_volume[i], o->hit_obj[i])) >= 4) {
-                return r;
+    for (i = 0; i < obj->ncontacts; i++) {
+        if (obj->contacts[i]->cls == OBJ_CLASS_FIGHTER_FX ||
+            obj->contacts[i]->cls == OBJ_CLASS_STAGE) {
+            if ((signed char)(side = hit_test_part_vs_slot(entry->kind, obj->hit_shape[i], volume,
+                                                           obj->contact_vol[i],
+                                                           obj->contacts[i])) >= 4) {
+                return side;
             }
         }
     }
-    for (i = 0; i < o->stage_count; i++) {
-        if ((signed char)(r = hit_dispatch_shape_pair(entry->kind, o->stage_shape[i], volume,
-                                                      o->stage_volume[i])) >= 4) {
-            return r;
+    for (i = 0; i < obj->nwalls; i++) {
+        if ((signed char)(side = hit_dispatch_shape_pair(entry->kind, obj->wall_shape[i], volume,
+                                                         obj->stage_volume[i])) >= 4) {
+            return side;
         }
     }
     return 0;
 }
 
-int stage_point_in_box(Vec3 *p, BoxVolume *box)
+/* Tests a point against a stage box. */
+int stage_point_in_box(Vec3 *point, BoxVolume *box)
 {
-    if (!(box->centre.x - box->half.x > p->x) && !(p->x > box->centre.x + box->half.x) &&
-        !(box->centre.z - box->half.z > p->z) && !(p->z > box->centre.z + box->half.z) &&
-        !(box->centre.y - box->half.y > p->y) && !(p->y > box->centre.y + box->half.y)) {
+    if (!(box->centre.x - box->half.x > point->x) && !(point->x > box->centre.x + box->half.x) &&
+        !(box->centre.z - box->half.z > point->z) && !(point->z > box->centre.z + box->half.z) &&
+        !(box->centre.y - box->half.y > point->y) && !(point->y > box->centre.y + box->half.y)) {
         return 1;
     }
     return 0;
 }
 
-int stage_point_in_cylinder(Vec3 *p, CylinderVolume *cylinder)
+/* Tests a point against a stage cylinder. */
+int stage_point_in_cylinder(Vec3 *point, CylinderVolume *cylinder)
 {
     float dx, dz, depth;
 
-    depth = cylinder->radius - math_signed_sqrt((dx = cylinder->centre.x - p->x) * dx +
-                                                (dz = cylinder->centre.z - p->z) * dz);
-    if (!(depth < 0.0f) && !(cylinder->centre.y - cylinder->height > p->y) &&
-        !(p->y > cylinder->centre.y + cylinder->height)) {
+    depth = cylinder->radius - math_signed_sqrt((dx = cylinder->centre.x - point->x) * dx +
+                                                (dz = cylinder->centre.z - point->z) * dz);
+    if (!(depth < 0.0f) && !(cylinder->centre.y - cylinder->height > point->y) &&
+        !(point->y > cylinder->centre.y + cylinder->height)) {
         return 1;
     }
     return 0;
 }
 
-int stage_point_in_sphere(Vec3 *p, SphereVolume *sphere)
+/* Tests a point against a stage sphere. */
+int stage_point_in_sphere(Vec3 *point, SphereVolume *sphere)
 {
     float dx, dz, dy, depth;
 
-    depth = sphere->radius - math_signed_sqrt((dx = sphere->centre.x - p->x) * dx +
-                                              (dy = sphere->centre.y - p->y) * dy +
-                                              (dz = sphere->centre.z - p->z) * dz);
+    depth = sphere->radius - math_signed_sqrt((dx = sphere->centre.x - point->x) * dx +
+                                              (dy = sphere->centre.y - point->y) * dy +
+                                              (dz = sphere->centre.z - point->z) * dz);
     if (!(depth < 0.0f)) {
         return 1;
     }
     return 0;
 }
 
+/* Tests whether a point, lowered by 1, lies in a stage volume of type `id`. */
 int stage_point_in_volume_id(Vec3 *point, char id)
 {
-    Vec3 p;
+    Vec3 probe;
     int i;
     BoxVolume *box;
     CylinderVolume *cylinder;
     SphereVolume *sphere;
     signed char *entry;
 
-    p = *point;
-    p.y -= 1.0f;
+    probe = *point;
+    probe.y -= 1.0f;
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].boxes; i++) {
         box = &k_stage_box_volumes[g_game_state.stage][i];
         entry = k_stage_box_refs[g_game_state.stage][i];
-        if (stage_point_in_box(&p, box) && entry[1] == id) {
+        if (stage_point_in_box(&probe, box) && entry[1] == id) {
             return 1;
         }
     }
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].cylinders; i++) {
         cylinder = &k_stage_cylinder_volumes[g_game_state.stage][i];
         entry = k_stage_cylinder_refs[g_game_state.stage][i];
-        if (stage_point_in_cylinder(&p, cylinder) && entry[1] == id) {
+        if (stage_point_in_cylinder(&probe, cylinder) && entry[1] == id) {
             return 1;
         }
     }
     for (i = 0; i < k_stage_volume_counts[g_game_state.stage].spheres; i++) {
         sphere = &k_stage_sphere_volumes[g_game_state.stage][i];
         entry = k_stage_sphere_refs[g_game_state.stage][i];
-        if (stage_point_in_sphere(&p, sphere) && entry[1] == id) {
+        if (stage_point_in_sphere(&probe, sphere) && entry[1] == id) {
             return 1;
         }
     }

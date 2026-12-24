@@ -3,6 +3,7 @@
 #define OWN_mdl_vtx_iter_begin
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -47,96 +48,100 @@ extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
 extern void mdl_vtx_iter_begin(int *model, int arg);
 
-void fx_wave_model_rouge_aura(Obj *o)
+/* Waves the vertices of the model of this effect */
+void fx_wave_model_rouge_aura(Obj *obj)
 {
-    Vec3 v;
+    Vec3 vertex;
     ObjPart *part;
-    struct Wave *w;
+    struct Wave *wave;
 
-    w = &o->wave;
-    part = o->part[0];
-    w->base += 0xE38;
-    w->angle = w->base;
-    w->odd = 0;
-    mdl_vtx_iter_begin(*(*(int ***)&g_spr_bank_player_fx_loaded[o->id].loaded), part->model);
+    wave = &obj->wave;
+    part = obj->part[0];
+    wave->base += 0xE38;
+    wave->angle = wave->base;
+    wave->odd = 0;
+    mdl_vtx_iter_begin(*(*(int ***)&g_spr_bank_player_fx_loaded[obj->id].loaded), part->model);
     while (!mdl_vtx_iter_next()) {
-        mdl_vtx_get_pos(&v);
-        v.y += math_sin_angle16(w->angle) * 30.0f;
-        mdl_vtx_set_pos(&v);
-        if (w->odd) {
-            w->angle += 0x2AAA;
+        mdl_vtx_get_pos(&vertex);
+        vertex.y += math_sin_angle16(wave->angle) * 30.0f;
+        mdl_vtx_set_pos(&vertex);
+        if (wave->odd) {
+            wave->angle += 0x2AAA;
         }
-        w->odd = 1 - w->odd;
+        wave->odd = 1 - wave->odd;
     }
 }
 
-void fx_tick_rouge_aura(Obj *o)
+/* Keeps the waving aura on Rouge. Kinds 0 and 1 last until step 2 of the special move, kind 2 sits
+   beside joint 2 during the entrance for up to 70 frames, and kind 3 stays there for the victory
+   pose. */
+void fx_tick_rouge_aura(Obj *obj)
 {
     Fighter *owner;
 
-    owner = o->owner;
+    owner = obj->owner;
     if (owner == 0) {
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         return;
     }
-    o->visible = owner->visible;
-    switch (o->state) {
+    obj->visible = owner->visible;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        switch (o->kind) {
+        obj->state++;
+        switch (obj->kind) {
         case 0:
         case 1:
-            o->timer = 0;
+            obj->timer = 0;
             break;
         case 2:
-            o->timer = 70;
+            obj->timer = 70;
             break;
         case 3:
-            o->timer = 600;
+            obj->timer = 600;
             break;
         }
     case 1:
-        fx_wave_model_rouge_aura(o);
-        switch (o->kind) {
+        fx_wave_model_rouge_aura(obj);
+        switch (obj->kind) {
         case 0:
         case 1:
-            o->rot = owner->rot;
-            o->pos = owner->pos;
-            o->timer++;
-            if (owner->state_id == 11) {
+            obj->rot = owner->rot;
+            obj->pos = owner->pos;
+            obj->timer++;
+            if (owner->state_id == PL_STATE_SPECIAL) {
                 if (owner->step < 2) {
                     return;
                 }
             }
-            o->state++;
+            obj->state++;
             break;
         case 2:
-            o->rot = owner->rot;
+            obj->rot = owner->rot;
             thunk_math_mat_get_translate(
-                &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][2], &o->pos);
-            o->pos.y -= 28.0f;
-            o->pos.x += math_sin_angle16(o->rot.y + 0x4000) * 30.0f;
-            o->pos.z += math_cos_angle16(o->rot.y + 0x4000) * 30.0f;
-            if (--o->timer != 0) {
-                if (owner->state_id == 22) {
+                &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][2], &obj->pos);
+            obj->pos.y -= 28.0f;
+            obj->pos.x += math_sin_angle16(obj->rot.y + ANGLE_90) * 30.0f;
+            obj->pos.z += math_cos_angle16(obj->rot.y + ANGLE_90) * 30.0f;
+            if (--obj->timer != 0) {
+                if (owner->state_id == PL_STATE_ENTRANCE) {
                     return;
                 }
             }
-            o->state++;
+            obj->state++;
             break;
         case 3:
-            o->rot = owner->rot;
+            obj->rot = owner->rot;
             thunk_math_mat_get_translate(
-                &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][2], &o->pos);
-            o->pos.y -= 35.0f;
-            if (owner->state_id != 21) {
-                o->state++;
+                &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][2], &obj->pos);
+            obj->pos.y -= 35.0f;
+            if (owner->state_id != PL_STATE_RESULT_POSE) {
+                obj->state++;
             }
             break;
         }
         break;
     default:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

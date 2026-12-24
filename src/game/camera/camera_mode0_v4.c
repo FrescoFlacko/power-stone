@@ -8,46 +8,46 @@ extern Fighter g_players[2];
 #define FIGHTER(i) (&g_players[i])
 
 /* split view: past the record's own fighter at the other, closer when they are near */
-void cam_mode_00_variant4(CamRecord *c)
+void cam_mode_00_variant4(CamRecord *cam)
 {
     Vec3 dir;
-    Vec3 a;
-    Vec3 b;
+    Vec3 pos_a;
+    Vec3 pos_b;
     float dx;
     float dz;
     float dist;
     signed char id;
 
-    id = c->index;
-    a.x = FIGHTER(id)->pos.x;
-    a.z = FIGHTER(id)->pos.z;
-    a.y = FIGHTER(id)->pos.y + 230.0f;
-    b.x = FIGHTER(1 - id)->pos.x;
-    b.z = FIGHTER(1 - id)->pos.z;
-    b.y = FIGHTER(1 - id)->pos.y + 200.0f;
-    if (b.y > a.y) {
-        b.y = a.y;
+    id = cam->index;
+    pos_a.x = FIGHTER(id)->pos.x;
+    pos_a.z = FIGHTER(id)->pos.z;
+    pos_a.y = FIGHTER(id)->pos.y + 230.0f;
+    pos_b.x = FIGHTER(1 - id)->pos.x;
+    pos_b.z = FIGHTER(1 - id)->pos.z;
+    pos_b.y = FIGHTER(1 - id)->pos.y + 200.0f;
+    if (pos_b.y > pos_a.y) {
+        pos_b.y = pos_a.y;
     }
-    dir.x = a.x - b.x;
-    dir.z = a.z - b.z;
-    dir.y = a.y - b.y;
+    dir.x = pos_a.x - pos_b.x;
+    dir.z = pos_a.z - pos_b.z;
+    dir.y = pos_a.y - pos_b.y;
     if (dir.x == 0.0f && dir.z == 0.0f && dir.y == 0.0f) {
         dir.x = dir.z = dir.y = 9.99999975e-05f;
     }
     math_vec3_normalize_fast(&dir);
-    a.x += 500.0f * dir.x;
-    a.z += 500.0f * dir.z;
-    a.y += 500.0f * dir.y;
-    if (a.y < 0.0f) {
-        a.y = 0.0f;
+    pos_a.x += 500.0f * dir.x;
+    pos_a.z += 500.0f * dir.z;
+    pos_a.y += 500.0f * dir.y;
+    if (pos_a.y < 0.0f) {
+        pos_a.y = 0.0f;
     }
     dist = math_signed_sqrt((dx = g_players[0].pos.x - g_players[1].pos.x) * dx +
                             (dz = g_players[0].pos.z - g_players[1].pos.z) * dz);
-    c->point_a = b;
-    c->point_b = a;
-    c->target_a = &c->point_a;
-    c->target_b = &c->point_b;
-    c->key = g_cam_key_v4;
+    cam->point_a = pos_b;
+    cam->point_b = pos_a;
+    cam->target_a = &cam->point_a;
+    cam->target_b = &cam->point_b;
+    cam->key = g_cam_key_v4;
     if (dist < 500.0f) {
         dist = 10000.0f / dist;
         if (dist < 10.0f) {
@@ -59,9 +59,9 @@ void cam_mode_00_variant4(CamRecord *c)
     } else {
         dist = 10.0f;
     }
-    c->key.u.point.eye_div[0] = c->key.u.point.eye_div[2] = (int)dist;
-    cam_compute_follow(c, &c->key);
-    cam_publish_heading(c);
+    cam->key.u.point.eye_div[0] = cam->key.u.point.eye_div[2] = (int)dist;
+    cam_compute_follow(cam, &cam->key);
+    cam_publish_heading(cam);
 }
 
 /* a fading shake on both records: numer / denom per frame for denom frames */
@@ -77,35 +77,35 @@ void cam_set_shake_ramp(int numer, int denom)
    second record */
 void cam_reset_shake(int amp, int count, int kind, int rand)
 {
-    CamRecord *c = &g_cam_records[0];
+    CamRecord *cam = &g_cam_records[0];
 
     switch (kind) {
     case 0:
-        c->shake_amp = amp / count;
-        c->shake_count = count;
-        c->shake_kind = kind;
-        c->shake_rand = rand;
+        cam->shake_amp = amp / count;
+        cam->shake_count = count;
+        cam->shake_kind = kind;
+        cam->shake_rand = rand;
         break;
     case 1:
-        c->shake_amp = amp;
-        c->shake_count = count;
-        c->shake_kind = kind, c->shake_rand = rand;
+        cam->shake_amp = amp;
+        cam->shake_count = count;
+        cam->shake_kind = kind, cam->shake_rand = rand;
         break;
     case 2:
-        c->shake_amp = amp;
-        c->shake_count = count;
-        c->shake_kind = kind;
+        cam->shake_amp = amp;
+        cam->shake_count = count;
+        cam->shake_kind = kind;
     store:
-        c->shake_rand = rand;
+        cam->shake_rand = rand;
         break;
     case 99:
     default:
-        c->shake_kind = 99;
+        cam->shake_kind = 99;
         break;
     }
-    c = &g_cam_records[0];
-    g_cam_records[1].shake_amp = c->shake_amp;
-    g_cam_records[1].shake_count = c->shake_count;
-    g_cam_records[1].shake_kind = c->shake_kind;
-    g_cam_records[1].shake_rand = c->shake_rand;
+    cam = &g_cam_records[0];
+    g_cam_records[1].shake_amp = cam->shake_amp;
+    g_cam_records[1].shake_count = cam->shake_count;
+    g_cam_records[1].shake_kind = cam->shake_kind;
+    g_cam_records[1].shake_rand = cam->shake_rand;
 }

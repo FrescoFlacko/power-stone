@@ -1,4 +1,5 @@
 /* @unit 0c062b1c-0c062de8 -macsave=1 -extra=a=400 */
+/* Loads a fighter's motion data and the hit tables */
 #include "game/game.h"
 
 typedef struct {
@@ -22,55 +23,56 @@ extern void memcpy(void *, void *, int);
 
 #define LOAD_BUF ((char *)0x0CC00000)
 
-int res_load_pl_motion_data(char pl, char no)
+int res_load_pl_motion_data(char slot, char chara)
 {
-    int n;
+    int chunk;
     char i, j, k;
     int size;
 
-    n = 0;
-    res_load_file_raw(k_pl_motion_files_packed[no]);
-    for (i = n; i < 5; i++) {
-        char *src;
-        src = LOAD_BUF + k_pl_motion_chunks[no][n][0];
-        size = k_pl_motion_chunks[no][n][1];
-        n++;
-        memcpy(g_pl_motion_data[pl].table[0] + i * 0x200, src, size);
+    chunk = 0;
+    res_load_file_raw(k_pl_motion_files_packed[chara]);
+    for (i = chunk; i < 5; i++) {
+        char *source;
+        source = LOAD_BUF + k_pl_motion_chunks[chara][chunk][0];
+        size = k_pl_motion_chunks[chara][chunk][1];
+        chunk++;
+        memcpy(g_pl_motion_data[slot].table[0] + i * 0x200, source, size);
     }
-    g_pl_motion_data[pl].motion[0] = g_pl_motion_data[pl].motion_buf;
+    g_pl_motion_data[slot].motion[0] = g_pl_motion_data[slot].motion_buf;
     for (j = 0; j < 5; j++) {
-        char *src;
-        src = LOAD_BUF + k_pl_motion_chunks[no][n][0];
-        size = k_pl_motion_chunks[no][n][1];
-        n++;
-        memcpy(((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))->motion[j],
-               src, size);
+        char *source;
+        source = LOAD_BUF + k_pl_motion_chunks[chara][chunk][0];
+        size = k_pl_motion_chunks[chara][chunk][1];
+        chunk++;
+        memcpy(
+            ((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))->motion[j],
+            source, size);
         if (5 > j + 1) {
-            ((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))
+            ((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))
                 ->motion[j + 1] =
-                ((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))
+                ((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))
                     ->motion[j] +
                 size;
         }
     }
-    g_pl_motion_data[pl].key[0] = g_pl_motion_data[pl].key_buf;
+    g_pl_motion_data[slot].key[0] = g_pl_motion_data[slot].key_buf;
     for (k = 0; k < 5; k++) {
-        char *src;
-        int *e;
-        e = k_pl_motion_chunks[no][n];
-        src = LOAD_BUF + e[0];
-        size = e[1];
-        n++;
-        memcpy(((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))->key[k],
-               src, size);
+        char *source;
+        int *entry;
+        entry = k_pl_motion_chunks[chara][chunk];
+        source = LOAD_BUF + entry[0];
+        size = entry[1];
+        chunk++;
+        memcpy(((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))->key[k],
+               source, size);
         if (5 > k + 1) {
-            ((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))->key[k + 1] =
-                ((PlMotionData *)((char *)g_pl_motion_data + pl * sizeof(PlMotionData)))->key[k] +
+            ((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))->key[k + 1] =
+                ((PlMotionData *)((char *)g_pl_motion_data + slot * sizeof(PlMotionData)))->key[k] +
                 size;
         }
     }
-    size = res_load_file_raw(k_pl_motion_files[no]);
-    memcpy(g_pl_motion_data[pl].extra, LOAD_BUF, size);
+    size = res_load_file_raw(k_pl_motion_files[chara]);
+    memcpy(g_pl_motion_data[slot].extra, LOAD_BUF, size);
     return 0;
 }
 
@@ -78,43 +80,53 @@ void res_player_noop(void)
 {
 }
 
-int hit_load_player_table(char a, char b)
+/* Loads the hit table of a fighter */
+int hit_load_player_table(char slot, char chara)
 {
-    g_hit_table_desc[a * 2][0] = (unsigned short *)k_hit_player_tables[b];
-    g_hit_table_desc[a * 2][1] = (unsigned short *)(k_hit_player_tables[b] + 0x640);
-    g_hit_table_desc[a * 2][2] = (unsigned short *)(k_hit_player_tables[b] + 0x1900);
-    g_hit_table_desc[a * 2][3] = (unsigned short *)(k_hit_player_tables[b] + 0x1F40);
-    g_hit_table_desc[a * 2][4] = (unsigned short *)(k_hit_player_tables[b] + 0x20D0);
-    g_hit_table_desc[a * 2][5] = (unsigned short *)(k_hit_player_tables[b] + 0x22C4);
-    (g_hit_table_desc + a * 2 + 1)[0][0] = (unsigned short *)(k_hit_player_tables[b] + 0x251C);
-    (g_hit_table_desc + a * 2 + 1)[0][1] = (unsigned short *)(k_hit_player_tables[b] + 0x26AC);
-    (g_hit_table_desc + a * 2 + 1)[0][2] = (unsigned short *)(k_hit_player_tables[b] + 0x2904);
-    (g_hit_table_desc + a * 2 + 1)[0][3] = (unsigned short *)(k_hit_player_tables[b] + 0x2C24);
-    (g_hit_table_desc + a * 2 + 1)[0][4] = (unsigned short *)(k_hit_player_tables[b] + 0x2DB4);
-    (g_hit_table_desc + a * 2 + 1)[0][5] = (unsigned short *)(k_hit_player_tables[b] + 0x2FA8);
+    g_hit_table_desc[slot * 2][0] = (unsigned short *)k_hit_player_tables[chara];
+    g_hit_table_desc[slot * 2][1] = (unsigned short *)(k_hit_player_tables[chara] + 0x640);
+    g_hit_table_desc[slot * 2][2] = (unsigned short *)(k_hit_player_tables[chara] + 0x1900);
+    g_hit_table_desc[slot * 2][3] = (unsigned short *)(k_hit_player_tables[chara] + 0x1F40);
+    g_hit_table_desc[slot * 2][4] = (unsigned short *)(k_hit_player_tables[chara] + 0x20D0);
+    g_hit_table_desc[slot * 2][5] = (unsigned short *)(k_hit_player_tables[chara] + 0x22C4);
+    (g_hit_table_desc + slot * 2 + 1)[0][0] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x251C);
+    (g_hit_table_desc + slot * 2 + 1)[0][1] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x26AC);
+    (g_hit_table_desc + slot * 2 + 1)[0][2] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x2904);
+    (g_hit_table_desc + slot * 2 + 1)[0][3] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x2C24);
+    (g_hit_table_desc + slot * 2 + 1)[0][4] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x2DB4);
+    (g_hit_table_desc + slot * 2 + 1)[0][5] =
+        (unsigned short *)(k_hit_player_tables[chara] + 0x2FA8);
     return 0;
 }
 
+/* Loads the hit table of the stage objects */
 int hit_load_object_table(void)
 {
-    char *p;
-    char **t;
-    t = (char **)g_hit_table_desc[4];
-    t[0] = k_hit_object_table;
-    p = t[0];
-    t[1] = p + 0x800;
-    t[2] = p + 0x1400;
-    t[3] = p + 0x1C00;
-    t[4] = p + 0x2400;
-    t[5] = p + 0x2E00;
+    char *base;
+    char **table;
+    table = (char **)g_hit_table_desc[4];
+    table[0] = k_hit_object_table;
+    base = table[0];
+    table[1] = base + 0x800;
+    table[2] = base + 0x1400;
+    table[3] = base + 0x1C00;
+    table[4] = base + 0x2400;
+    table[5] = base + 0x2E00;
     return 0;
 }
 
+/* Empty fighter load hook of the debug editor (first) */
 int dbgedit_player_load_noop_stub_a(void)
 {
     return 0;
 }
 
+/* Empty fighter load hook of the debug editor (second) */
 int dbgedit_player_load_noop_stub_b(void)
 {
     return 0;

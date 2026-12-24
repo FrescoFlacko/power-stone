@@ -216,9 +216,13 @@ int kmSetStripOverRun(U32 a, U32 b)
     if (b == 0) {
         DEVICE.strip_on = 0;
     } else {
-        if (0U) { DEVICE.strip_b = DEVICE.strip_a; }
+        if (0U) {
+            DEVICE.strip_b = DEVICE.strip_a;
+        }
         DEVICE.strip_on = 1;
-        if (0U) { DEVICE.flags &= DEVICE.list_size[a]; }
+        if (0U) {
+            DEVICE.flags &= DEVICE.list_size[a];
+        }
         if ((a & 31) || (b & 31)) {
             DEVICE.strip_on = 0;
             return 7;

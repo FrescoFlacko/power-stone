@@ -129,20 +129,20 @@ DC_INLINE void _builtin_nop(void)
 
 DC_INLINE float _builtin_fabsf(float x)
 {
-    return __builtin_fabsf(x);              /* FABS */
+    return __builtin_fabsf(x); /* FABS */
 }
 
 DC_INLINE float _builtin_sqrtf(float x)
 {
     float r;
-    __asm__("fsqrt %0" : "=f"(r) : "0"(x));    /* FSQRT, correctly rounded */
+    __asm__("fsqrt %0" : "=f"(r) : "0"(x)); /* FSQRT, correctly rounded */
     return r;
 }
 
 DC_INLINE float _builtin_fsrra(float x)
 {
     float r;
-    __asm__("fsrra %0" : "=f"(r) : "0"(x));    /* FSRRA, 1/sqrt approximation */
+    __asm__("fsrra %0" : "=f"(r) : "0"(x)); /* FSRRA, 1/sqrt approximation */
     return r;
 }
 
@@ -197,7 +197,9 @@ DC_INLINE float _builtin_fipr(float *vec1, float *vec2)
     register float b1 __asm__("fr9") = vec2[1];
     register float b2 __asm__("fr10") = vec2[2];
     register float b3 __asm__("fr11") = vec2[3];
-    __asm__("fipr fv4,fv8" : "+f"(b3) : "f"(a0), "f"(a1), "f"(a2), "f"(a3), "f"(b0), "f"(b1), "f"(b2));
+    __asm__("fipr fv4,fv8"
+            : "+f"(b3)
+            : "f"(a0), "f"(a1), "f"(a2), "f"(a3), "f"(b0), "f"(b1), "f"(b2));
     return b3;
 }
 
@@ -228,7 +230,11 @@ DC_INLINE void _builtin_st_ext(float (*matrix)[4])
    (macro or already-expanded statement) here. With -mrenesas gcc passes the anonymous
    arguments on the stack exactly as SHC does, __builtin_va_list is a plain pointer to the
    first of them, and the units' own va_arg macros keep walking it 4 bytes at a time. */
-#define __dc_va_start(ap, last) \
-    ((void)((ap) = ({ __builtin_va_list __dc_va; __builtin_va_start(__dc_va, last); (char *)__dc_va; })))
+#define __dc_va_start(ap, last)                    \
+    ((void)((ap) = ({                              \
+                __builtin_va_list __dc_va;         \
+                __builtin_va_start(__dc_va, last); \
+                (char *)__dc_va;                   \
+            })))
 
 #endif /* DC_MACHINE_H */

@@ -56,14 +56,15 @@ extern void *memset(void *, int, unsigned int);
 extern int umemcmp(const void *, const void *, int);
 extern int snd_stream_get_header(void *, int *);
 extern int snd_stream_header_get_param(int, int, int);
-extern int ADX_DecodeInfo(char *, int, short *, signed char *, signed char *, signed char *, signed char *, int *, int *, int *);
+extern int ADX_DecodeInfo(char *, int, short *, signed char *, signed char *, signed char *,
+                          signed char *, int *, int *, int *);
 extern int ADX_DecodeInfoExADPCM2(char *, int, short *);
 extern void ADXPD_SetCoef(int, int, int);
 extern int ADX_DecodeInfoExLoop(char *, int, int *, int *, short *, int *, int *, int *, int *);
 
 int ADX_DecodeInfoWav(char *header, unsigned int size, short *offset, signed char *encoding,
-                 signed char *bits, signed char *block, signed char *channels,
-                 int *rate, int *samples, int *scale)
+                      signed char *bits, signed char *block, signed char *channels, int *rate,
+                      int *samples, int *scale)
 {
     int i;
     char *fmt;
@@ -104,7 +105,8 @@ int ADXB_DecodeHeaderWav(AdxBufferHeader *adxb, char *ibuf, int ibuflen)
 
     adxb->format = 1;
     status = ADX_DecodeInfoWav(ibuf, ibuflen, &hdrsize, &adxb->header_type, &adxb->bits,
-                          &adxb->block_size, &adxb->channels, &adxb->rate, &adxb->samples, &adxb->field16);
+                               &adxb->block_size, &adxb->channels, &adxb->rate, &adxb->samples,
+                               &adxb->field16);
     if (status < 0) {
         return 0;
     }
@@ -135,8 +137,8 @@ int ADXB_DecodeHeaderWav(AdxBufferHeader *adxb, char *ibuf, int ibuflen)
 }
 
 int ADX_DecodeInfoSpsd(void *ibuf, int ibuflen, short *offset, signed char *encoding,
-                 signed char *bits, signed char *block, signed char *channels,
-                 int *rate, int *samples, int *scale)
+                       signed char *bits, signed char *block, signed char *channels, int *rate,
+                       int *samples, int *scale)
 {
     int hdrsize;
     int h;
@@ -177,7 +179,8 @@ int ADXB_DecodeHeaderSpsd(AdxBufferHeader *adxb, void *ibuf, int ibuflen)
 
     adxb->format = 1;
     status = ADX_DecodeInfoSpsd(ibuf, ibuflen, &hdrsize, &adxb->header_type, &adxb->bits,
-                          &adxb->block_size, &adxb->channels, &adxb->rate, &adxb->samples, &adxb->field16);
+                                &adxb->block_size, &adxb->channels, &adxb->rate, &adxb->samples,
+                                &adxb->field16);
     if (status < 0) {
         return 0;
     }
@@ -213,8 +216,9 @@ int ADXB_DecodeHeaderAdx(AdxBufferHeader *adxb, char *ibuf, int ibuflen)
     int status;
 
     adxb->format = 1;
-    status = ADX_DecodeInfo(ibuf, ibuflen, &hdrsize, &adxb->header_type, &adxb->bits,
-                          &adxb->block_size, &adxb->channels, &adxb->rate, &adxb->samples, &adxb->field16);
+    status =
+        ADX_DecodeInfo(ibuf, ibuflen, &hdrsize, &adxb->header_type, &adxb->bits, &adxb->block_size,
+                       &adxb->channels, &adxb->rate, &adxb->samples, &adxb->field16);
     if (status < 0) {
         return 0;
     }
@@ -223,8 +227,9 @@ int ADXB_DecodeHeaderAdx(AdxBufferHeader *adxb, char *ibuf, int ibuflen)
         return 0;
     }
     ADXPD_SetCoef(adxb->predictor, adxb->rate, adxb->coefficient);
-    ADX_DecodeInfoExLoop(ibuf, ibuflen, &adxb->loop_enabled, &adxb->loop.start, &adxb->loop.halves.high,
-                 &adxb->loop_field40, &adxb->loop_field44, &adxb->loop_field48, &adxb->loop_field52);
+    ADX_DecodeInfoExLoop(ibuf, ibuflen, &adxb->loop_enabled, &adxb->loop.start,
+                         &adxb->loop.halves.high, &adxb->loop_field40, &adxb->loop_field44,
+                         &adxb->loop_field48, &adxb->loop_field52);
     adxb->active_channels = adxb->channels;
     adxb->active_block_size = adxb->block_size;
     adxb->active16 = adxb->field16;

@@ -7,6 +7,7 @@
 #define OWN_g_pad_state
 #define OWN_g_player_win_records
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char state; /* +0 */
@@ -55,6 +56,7 @@ void name_entry_update_pad_repeat(char side);
 int entry_slot_begin_wait(WinRecord *r);
 int entry_try_join(int side, int kind);
 
+/* Returns the vertical text offset of the screen mode */
 float ui_get_text_y_offset(void)
 {
     if (g_tv_mode)
@@ -62,20 +64,24 @@ float ui_get_text_y_offset(void)
     return 0.0f;
 }
 
+/* "Please wait" on one side of the screen */
 void ui_draw_please_wait(char side)
 {
     if (g_entry_message_off[0] == 0)
-        ui_draw_text_stub(k_txt_please_wait, (side * 27 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0, 1.0f,
-                          1.0f);
+        ui_draw_text_stub(k_txt_please_wait, (side * 27 + 1) * 16.0f,
+                          ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
 }
 
+/* "No challenge" on the side of a player who has not joined */
 void ui_draw_no_challenge(char side)
 {
-    if (!((unsigned char)((signed char)g_game_state.vs_mode) & (side + 1)) && g_entry_message_off[0] == 0)
-        ui_draw_text_stub(k_txt_no_challenge, (side * 26 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0, 1.0f,
-                          1.0f);
+    if (!((unsigned char)((signed char)g_game_state.vs_mode) & (side + 1)) &&
+        g_entry_message_off[0] == 0)
+        ui_draw_text_stub(k_txt_no_challenge, (side * 26 + 1) * 16.0f,
+                          ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
 }
 
+/* Updates the status line of both players */
 void ui_draw_challenger_info(void)
 {
     if (g_pl_pose_adjust_off_a == 0) {
@@ -84,208 +90,226 @@ void ui_draw_challenger_info(void)
     }
 }
 
-void ui_entry_draw_empty_slot(WinRecord *r)
+/* Entry slot step 0: draws the start or wait text */
+void ui_entry_draw_empty_slot(WinRecord *record)
 {
-    if (g_game_state.f43 || g_game_state.f42)
-        ui_draw_please_wait(r->side);
+    if (g_game_state.join_locked_b || g_game_state.join_locked)
+        ui_draw_please_wait(record->side);
     else
-        ui_entry_draw_blinking_start_a(r->side);
+        ui_entry_draw_blinking_start_a(record->side);
 }
 
-void ui_entry_draw_waiting_slot(WinRecord *r)
+/* Entry slot step 1: draws the start or wait text */
+void ui_entry_draw_waiting_slot(WinRecord *record)
 {
-    if (g_game_state.f43 || g_game_state.f42)
-        ui_draw_please_wait(r->side);
+    if (g_game_state.join_locked_b || g_game_state.join_locked)
+        ui_draw_please_wait(record->side);
     else
-        ui_entry_draw_blinking_start_b(r->side);
+        ui_entry_draw_blinking_start_b(record->side);
 }
 
-void ui_entry_draw_playing_slot(WinRecord *r)
+/* Entry slot step 2: draws play time or wins */
+void ui_entry_draw_playing_slot(WinRecord *record)
 {
-    short h, m, s;
+    short hours, minutes, seconds;
 
-    if (g_boot_screen_step[0] == 4) {
+    if (g_boot_screen_step[0] == PLAY_MATCH) {
         switch ((unsigned char)((signed char)g_game_state.vs_kind)) {
-        case 1:
-        case 2:
-            if ((unsigned char)((signed char)g_game_state.vs_mode) - 1 == r->side) {
-                s = r->time[0][2] + r->time[1][2];
-                m = r->time[0][1] + r->time[1][1];
-                h = r->time[0][0] + r->time[1][0];
-                if (s >= 60) {
-                    s -= 60;
-                    m++;
+        case SLOT_MASK_P1:
+        case SLOT_MASK_P2:
+            if ((unsigned char)((signed char)g_game_state.vs_mode) - 1 == record->side) {
+                seconds = record->time[0][2] + record->time[1][2];
+                minutes = record->time[0][1] + record->time[1][1];
+                hours = record->time[0][0] + record->time[1][0];
+                if (seconds >= 60) {
+                    seconds -= 60;
+                    minutes++;
                 }
-                if (m >= 60) {
-                    m -= 60;
-                    h++;
+                if (minutes >= 60) {
+                    minutes -= 60;
+                    hours++;
                 }
-                sprintf(g_dbg_text_buf, !r->side ? k_fmt_time_d_d_d_a : k_fmt_time_d_d_d_b, h, m,
-                        (int)(s * 1.66666591f));
-                ui_draw_text_stub(g_dbg_text_buf, (r->side * 19 + 1) * 16.0f,
+                sprintf(g_dbg_text_buf, !record->side ? k_fmt_time_d_d_d_a : k_fmt_time_d_d_d_b,
+                        hours, minutes, (int)(seconds * 1.66666591f));
+                ui_draw_text_stub(g_dbg_text_buf, (record->side * 19 + 1) * 16.0f,
                                   ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
             }
             break;
-        case 3:
+        case SLOT_MASK_BOTH:
         default:
-            if (!g_game_state.f4a)
+            if (!g_game_state.challenger)
                 break;
-            if (g_game_state.f4a == r->side + 1) {
-                ui_draw_text_stub(k_txt_challenger, (r->side == 0 ? 1 : 29) * 16.0f,
+            if (g_game_state.challenger == record->side + 1) {
+                ui_draw_text_stub(k_txt_challenger, (record->side == 0 ? 1 : 29) * 16.0f,
                                   ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
                 break;
             }
-            if (!r->streak)
+            if (!record->streak)
                 break;
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
             }
-            if (r->streak > 1)
-                sprintf(g_dbg_text_buf, !r->side ? k_fmt_d_wins_c : k_fmt_d_wins_d, r->streak);
+            if (record->streak > 1)
+                sprintf(g_dbg_text_buf, !record->side ? k_fmt_d_wins_c : k_fmt_d_wins_d,
+                        record->streak);
             else
-                sprintf(g_dbg_text_buf, !r->side ? k_fmt_d_win_c : k_fmt_d_win_d, r->streak);
-            ui_draw_text_stub(g_dbg_text_buf, (r->side * 19 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0,
-                              1.0f, 1.0f);
+                sprintf(g_dbg_text_buf, !record->side ? k_fmt_d_win_c : k_fmt_d_win_d,
+                        record->streak);
+            ui_draw_text_stub(g_dbg_text_buf, (record->side * 19 + 1) * 16.0f,
+                              ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
             break;
         }
     }
 }
 
-void ui_entry_draw_continue_slot(WinRecord *r)
+/* Entry slot step 3: draws the wait text */
+void ui_entry_draw_continue_slot(WinRecord *record)
 {
-    if (g_game_state.f43 || g_game_state.f42)
-        ui_draw_please_wait(r->side);
+    if (g_game_state.join_locked_b || g_game_state.join_locked)
+        ui_draw_please_wait(record->side);
 }
 
-void ui_entry_draw_wait_unused_a(WinRecord *r)
+/* Unused copy of the entry slot wait text (first) */
+void ui_entry_draw_wait_unused_a(WinRecord *record)
 {
-    if (g_game_state.f43 || g_game_state.f42)
-        ui_draw_please_wait(r->side);
+    if (g_game_state.join_locked_b || g_game_state.join_locked)
+        ui_draw_please_wait(record->side);
 }
 
-void ui_entry_draw_wait_unused_b(WinRecord *r)
+/* Unused copy of the entry slot wait text (second) */
+void ui_entry_draw_wait_unused_b(WinRecord *record)
 {
-    if (g_game_state.f43 || g_game_state.f42)
-        ui_draw_please_wait(r->side);
+    if (g_game_state.join_locked_b || g_game_state.join_locked)
+        ui_draw_please_wait(record->side);
 }
 
-int entry_is_challenge_blocked(WinRecord *r)
+/* Tests if a side cannot join because the other side plays */
+int entry_is_challenge_blocked(WinRecord *record)
 {
     if (g_challenge_blocked_off == 0) {
         if (((unsigned char)((signed char)g_game_state.vs_mode) |
              (unsigned char)((signed char)g_game_state.vs_kind)) &
-            (1 << (1 - r->side)))
+            (1 << (1 - record->side)))
             return 1;
     }
     return 0;
 }
 
-void entry_update_slot(WinRecord *r)
+/* Runs the step of an entry slot and draws its text */
+void entry_update_slot(WinRecord *record)
 {
-    if (entry_is_challenge_blocked(r)) {
-        if (g_game_work.step[0] < 8)
-            ui_draw_no_challenge(r->side);
+    if (entry_is_challenge_blocked(record)) {
+        if (g_game_work.step[0] < PLAY_ENDING)
+            ui_draw_no_challenge(record->side);
         return;
     }
     if (g_entry_update_off)
         return;
-    switch (r->f01[0]) {
-    case 0:
-        entry_slot_begin_wait(r);
-        if (g_game_work.step[0] < 8)
+    switch (record->step[0]) {
+    case ENTRY_BEGIN:
+        entry_slot_begin_wait(record);
+        if (g_game_work.step[0] < PLAY_ENDING)
             if (g_entry_slot_flags[7] == 0)
-                ui_entry_draw_empty_slot(r);
+                ui_entry_draw_empty_slot(record);
         break;
-    case 1:
-        entry_slot_wait_start(r);
-        if (g_game_work.step[0] < 8)
+    case ENTRY_WAIT_START:
+        entry_slot_wait_start(record);
+        if (g_game_work.step[0] < PLAY_ENDING)
             if (g_entry_slot_flags[7] == 0)
-                ui_entry_draw_waiting_slot(r);
+                ui_entry_draw_waiting_slot(record);
         break;
-    case 2:
-        entry_slot_check_leave(r);
-        if (g_game_work.step[0] < 8)
+    case ENTRY_PLAYING:
+        entry_slot_check_leave(record);
+        if (g_game_work.step[0] < PLAY_ENDING)
             if (g_entry_slot_flags[7] == 0)
-                ui_entry_draw_playing_slot(r);
+                ui_entry_draw_playing_slot(record);
         break;
-    case 3:
-        ui_draw_continue_countdown(r);
-        if (g_game_work.step[0] < 8)
+    case ENTRY_CONTINUE:
+        ui_draw_continue_countdown(record);
+        if (g_game_work.step[0] < PLAY_ENDING)
             if (g_entry_slot_flags[7] == 0)
-                ui_entry_draw_continue_slot(r);
+                ui_entry_draw_continue_slot(record);
         break;
-    case 4:
-        name_entry_update(r);
+    case ENTRY_NAME:
+        name_entry_update(record);
         break;
-    case 5:
-        entry_slot_game_over_countdown(r);
+    case ENTRY_GAME_OVER:
+        entry_slot_game_over_countdown(record);
         break;
     }
 }
 
-int entry_slot_begin_wait(WinRecord *r)
+/* Entry slot step 0: goes to the wait for start */
+int entry_slot_begin_wait(WinRecord *record)
 {
-    r->f01[0] = 1;
+    record->step[0] = ENTRY_WAIT_START;
 }
 
-void ui_entry_draw_message(char side, int id)
+/* Draws an entry message of a side */
+void ui_entry_draw_message(char side, int message)
 {
-    ui_draw_text_stub(k_entry_messages[side * 4 + id].text, k_entry_messages[side * 4 + id].x,
-                      k_entry_messages[side * 4 + id].y + ui_get_text_y_offset(), 0, 0.75f, 1.0f);
+    ui_draw_text_stub(
+        k_entry_messages[side * 4 + message].text, k_entry_messages[side * 4 + message].x,
+        k_entry_messages[side * 4 + message].y + ui_get_text_y_offset(), 0, 0.75f, 1.0f);
 }
 
+/* Draws the blinking start text of an empty slot */
 void ui_entry_draw_blinking_start_a(char side)
 {
-    if (!g_game_state.f42 && !g_game_state.f43 && (g_tick_counter & 16))
+    if (!g_game_state.join_locked && !g_game_state.join_locked_b && (g_tick_counter & 16))
         ui_entry_draw_message(side, 0);
 }
 
-void entry_join_player(WinRecord *r)
+/* Puts a player into the game and resets the win record */
+void entry_join_player(WinRecord *record)
 {
     char side;
 
-    if (g_game_state.f42 == 0) {
-        g_game_state.vs_mode |= r->side + 1;
-        if (r->f4c == 0)
-            r->f4c += r->f01[0] == 3 ? 1 : 0;
-        if (r->f4c == 0) {
-            side = r->side;
-            memset(r, 0, sizeof(WinRecord));
-            r->side = side;
+    if (g_game_state.join_locked == 0) {
+        g_game_state.vs_mode |= record->side + 1;
+        if (record->continued == 0)
+            record->continued += record->step[0] == ENTRY_CONTINUE ? 1 : 0;
+        if (record->continued == 0) {
+            side = record->side;
+            memset(record, 0, sizeof(WinRecord));
+            record->side = side;
         } else {
-            if ((unsigned char)((signed char)g_game_state.vs_kind) != 3)
-                r->f4d = 1;
-            r->streak = 0;
-            pl_gauge_adjust_by_table(r->f4c);
-            r->cursor[0] = r->cursor[1] = r->cursor[2] = r->cursor[3] = 0;
+            if ((unsigned char)((signed char)g_game_state.vs_kind) != SLOT_MASK_BOTH)
+                record->rejoined = 1;
+            record->streak = 0;
+            pl_gauge_adjust_by_table(record->continued);
+            record->cursor[0] = record->cursor[1] = record->cursor[2] = record->cursor[3] = 0;
         }
-        r->f01[0] = 2;
+        record->step[0] = ENTRY_PLAYING;
     }
 }
 
-void entry_slot_wait_start(WinRecord *r)
+/* Entry slot step 1: waits for the start button */
+void entry_slot_wait_start(WinRecord *record)
 {
-    if (g_entry_blocked == 0 && entry_try_join(r->side, 0))
-        snd_play_side_se(0, 67);
+    if (g_entry_blocked == 0 && entry_try_join(record->side, 0))
+        snd_play_side_se(0, SE_JOIN);
 }
 
+/* Draws the blinking start text of a waiting slot */
 void ui_entry_draw_blinking_start_b(char side)
 {
     if ((g_tick_counter & 16))
-        if (g_game_state.f42 == 0)
-            if (g_game_state.f43 == 0)
+        if (g_game_state.join_locked == 0)
+            if (g_game_state.join_locked_b == 0)
                 ui_entry_draw_message(side, 0);
 }
 
-int ui_winner_start_held(WinRecord *r)
+int ui_winner_start_held(WinRecord *record)
 {
     if (g_winner_start_off == 0) {
-        switch (r->side) {
+        switch (record->side) {
         case 0:
-            if (g_pad_state[0].held & 8)
+            if (g_pad_state[0].held & BTN_START)
                 return 1;
             break;
         default:
-            if (g_pad_state[1].held & 8)
+            if (g_pad_state[1].held & BTN_START)
                 return 1;
             break;
         }
@@ -293,106 +317,115 @@ int ui_winner_start_held(WinRecord *r)
     return 0;
 }
 
-void entry_slot_check_leave(WinRecord *r)
+/* Entry slot step 2: goes to continue or name entry when the player is out */
+void entry_slot_check_leave(WinRecord *record)
 {
-    if (!(g_select_player_mode & (r->side + 1))) {
-        r->f01[0] = (g_game_work.step[0] >= 8 || g_game_work.f2d == 0) ? 4 : 3;
-        r->f01[1] = 0;
-        r->f01[2] = 0;
-        r->f01[3] = 0;
+    if (!(g_select_player_mode & (record->side + 1))) {
+        record->step[0] = (g_game_work.step[0] >= PLAY_ENDING || g_game_work.continue_on == 0)
+                              ? ENTRY_NAME
+                              : ENTRY_CONTINUE;
+        record->step[1] = 0;
+        record->step[2] = 0;
+        record->step[3] = 0;
     }
 }
 
-void ui_draw_continue_countdown(register WinRecord *r)
+/* Continue countdown from 10; A, X or Y skips a second and START rejoins */
+void ui_draw_continue_countdown(register WinRecord *record)
 {
-    float k, l;
+    float k, scale;
 
-    switch (r->f01[1]) {
+    switch (record->step[1]) {
     case 0:
-        r->f01[1]++;
-        r->count[0] = 10;
-        r->count[1] = 90;
+        record->step[1]++;
+        record->count[0] = 10;
+        record->count[1] = 90;
         /* fall through */
     case 1:
         if (g_continue_skip_on) {
-            if (r->count[0] < 9) {
-                r->count[0] = 9;
-                r->count[1] = 90;
+            if (record->count[0] < 9) {
+                record->count[0] = 9;
+                record->count[1] = 90;
             }
         }
         if (g_game_state.f54)
             goto end;
-        if (g_game_state.f42)
+        if (g_game_state.join_locked)
             return;
-        if (r->count[0] <= 0 && r->count[1] <= 0) {
+        if (record->count[0] <= 0 && record->count[1] <= 0) {
         end:
-            r->f01[0] = 4;
-            r->f01[1] = 0;
+            record->step[0] = ENTRY_NAME;
+            record->step[1] = 0;
             break;
         }
-        if (!r->f4e) {
-            if (--r->count[1] < 0) {
-                r->count[1] = 90;
-                r->count[0]--;
+        if (!record->lost) {
+            if (--record->count[1] < 0) {
+                record->count[1] = 90;
+                record->count[0]--;
             }
         }
-        if (r->count[0] < 7 && (g_pad_buttons[r->side].press & 0x604))
-            r->count[1] = 1;
-        if (!g_game_state.f42 && !g_game_state.f43) {
-            if (r->count[0] <= 9 && !r->f4e) {
+        if (record->count[0] < 7 && (g_pad_buttons[record->side].press & BTN_AXY))
+            record->count[1] = 1;
+        if (!g_game_state.join_locked && !g_game_state.join_locked_b) {
+            if (record->count[0] <= 9 && !record->lost) {
                 k = 16.0f;
-                l = 1.0f;
-                sprintf(g_dbg_text_buf, !r->side ? k_fmt_continue_d_a : k_fmt_continue_d_b, r->count[0]);
-                ui_draw_text_stub(g_dbg_text_buf, (r->side * 19 + 1) * 16.0f,
+                scale = 1.0f;
+                sprintf(g_dbg_text_buf, !record->side ? k_fmt_continue_d_a : k_fmt_continue_d_b,
+                        record->count[0]);
+                ui_draw_text_stub(g_dbg_text_buf, (record->side * 19 + 1) * 16.0f,
                                   ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
             } else {
                 k = 16.0f;
-                l = 1.0f;
-                ui_draw_text_stub(!r->side ? k_txt_continue_a : k_txt_continue_b, (r->side * 19 + 1) * k,
-                                  ui_get_text_y_offset() + k, 0, l, l);
+                scale = 1.0f;
+                ui_draw_text_stub(!record->side ? k_txt_continue_a : k_txt_continue_b,
+                                  (record->side * 19 + 1) * k, ui_get_text_y_offset() + k, 0, scale,
+                                  scale);
             }
         }
-        if (entry_try_join(r->side, 0))
-            snd_play_side_se(0, 67);
+        if (entry_try_join(record->side, 0))
+            snd_play_side_se(0, SE_JOIN);
         break;
     }
 }
 
-void name_entry_reset_initials(WinRecord *r)
+/* Sets the default initials */
+void name_entry_reset_initials(WinRecord *record)
 {
-    r->name[0] = k_name_entry_letters[0];
-    r->name[1] = k_name_entry_letters[42];
-    r->name[2] = k_name_entry_letters[42];
-    r->name[3] = k_name_entry_letters[43];
+    record->name[0] = k_name_entry_letters[0];
+    record->name[1] = k_name_entry_letters[NAME_LETTER_SPACE];
+    record->name[2] = k_name_entry_letters[NAME_LETTER_SPACE];
+    record->name[3] = k_name_entry_letters[NAME_LETTER_END];
 }
 
-int rank_find_time_rank(WinRecord *r)
+/* Rank of a clear time in the time table */
+int rank_find_time_rank(WinRecord *record)
 {
-    short *q;
-    int t, u, i;
+    short *ranked;
+    int time, total, i;
 
-    u = r->time[0][0] * 60;
-    t = r->time[0][1] + u;
-    t *= 60;
-    t += r->time[0][2];
+    total = record->time[0][0] * 60;
+    time = record->time[0][1] + total;
+    time *= 60;
+    time += record->time[0][2];
     for (i = 0; i < 5; i++) {
-        q = g_game_state.time[i];
-        u = q[0] * 60;
-        u = (q[1] + u) * 60;
-        u = u + q[2];
-        if (t <= u)
+        ranked = g_game_state.time[i];
+        total = ranked[0] * 60;
+        total = (ranked[1] + total) * 60;
+        total = total + ranked[2];
+        if (time <= total)
             break;
     }
     return i;
 }
 
-void rank_insert_time(WinRecord *r)
+/* Inserts a play time into the time ranking */
+void rank_insert_time(WinRecord *record)
 {
-    int n;
+    int rank;
     int i;
 
-    if ((n = rank_find_time_rank(r)) < 5) {
-        for (i = 9; i > n; i--) {
+    if ((rank = rank_find_time_rank(record)) < 5) {
+        for (i = 9; i > rank; i--) {
             ((RankName *)g_game_state.time_name)[i].c[0] =
                 ((RankName *)g_game_state.time_name)[i - 1].c[0];
             ((RankName *)g_game_state.time_name)[i].c[1] =
@@ -406,35 +439,37 @@ void rank_insert_time(WinRecord *r)
             g_game_state.time[i][2] = g_game_state.time[i - 1][2];
             g_game_state.time_chara[i] = g_game_state.time_chara[i - 1];
         }
-        ((RankName *)g_game_state.time_name)[n].c[0] = r->name[0];
-        ((RankName *)g_game_state.time_name)[n].c[1] = r->name[1];
-        ((RankName *)g_game_state.time_name)[n].c[2] = r->name[2];
-        ((RankName *)g_game_state.time_name)[n].c[3] = r->name[3];
-        g_game_state.time[n][0] = r->time[0][0];
-        g_game_state.time[n][1] = r->time[0][1];
-        g_game_state.time[n][2] = r->time[0][2];
-        g_game_state.time_chara[n] = r->f49;
+        ((RankName *)g_game_state.time_name)[rank].c[0] = record->name[0];
+        ((RankName *)g_game_state.time_name)[rank].c[1] = record->name[1];
+        ((RankName *)g_game_state.time_name)[rank].c[2] = record->name[2];
+        ((RankName *)g_game_state.time_name)[rank].c[3] = record->name[3];
+        g_game_state.time[rank][0] = record->time[0][0];
+        g_game_state.time[rank][1] = record->time[0][1];
+        g_game_state.time[rank][2] = record->time[0][2];
+        g_game_state.time_chara[rank] = record->last_chara;
     }
 }
 
-int rank_find_score_rank(WinRecord *r)
+/* Finds the rank of a score */
+int rank_find_score_rank(WinRecord *record)
 {
     int i;
 
     for (i = 0; i < 5; i++) {
-        if (g_game_state.score_value[i] < r->score)
+        if (g_game_state.score_value[i] < record->score)
             break;
     }
     return i;
 }
 
-void rank_insert_score(WinRecord *r)
+/* Inserts a score into the score ranking */
+void rank_insert_score(WinRecord *record)
 {
-    int n;
+    int rank;
     int i;
 
-    if ((n = rank_find_score_rank(r)) < 5) {
-        for (i = 9; i > n; i--) {
+    if ((rank = rank_find_score_rank(record)) < 5) {
+        for (i = 9; i > rank; i--) {
             g_game_state.score_value[i] = g_game_state.score_value[i - 1];
             ((RankName *)g_game_state.score_name)[i].c[0] =
                 ((RankName *)g_game_state.score_name)[i - 1].c[0];
@@ -446,33 +481,35 @@ void rank_insert_score(WinRecord *r)
                 ((RankName *)g_game_state.score_name)[i - 1].c[3];
             g_game_state.score_chara[i] = g_game_state.score_chara[i - 1];
         }
-        ((RankName *)g_game_state.score_name)[n].c[0] = r->name[0];
-        ((RankName *)g_game_state.score_name)[n].c[1] = r->name[1];
-        ((RankName *)g_game_state.score_name)[n].c[2] = r->name[2];
-        ((RankName *)g_game_state.score_name)[n].c[3] = r->name[3];
-        g_game_state.score_value[n] = r->score;
-        g_game_state.score_chara[n] = r->f49;
+        ((RankName *)g_game_state.score_name)[rank].c[0] = record->name[0];
+        ((RankName *)g_game_state.score_name)[rank].c[1] = record->name[1];
+        ((RankName *)g_game_state.score_name)[rank].c[2] = record->name[2];
+        ((RankName *)g_game_state.score_name)[rank].c[3] = record->name[3];
+        g_game_state.score_value[rank] = record->score;
+        g_game_state.score_chara[rank] = record->last_chara;
     }
 }
 
-int rank_find_win_rank(WinRecord *r)
+/* Finds the rank of a number of wins */
+int rank_find_win_rank(WinRecord *record)
 {
     int i;
 
     for (i = 0; i < 5; i++) {
-        if (!(g_game_state.win[i] > r->streak))
+        if (!(g_game_state.win[i] > record->streak))
             break;
     }
     return i;
 }
 
-void rank_insert_win(WinRecord *r)
+/* Inserts a number of wins into the versus ranking */
+void rank_insert_win(WinRecord *record)
 {
-    int n;
+    int rank;
     int i;
 
-    if ((n = rank_find_win_rank(r)) < 5) {
-        for (i = 9; i > n; i--) {
+    if ((rank = rank_find_win_rank(record)) < 5) {
+        for (i = 9; i > rank; i--) {
             g_game_state.win[i] = g_game_state.win[i - 1];
             ((RankName *)g_game_state.win_name)[i].c[0] =
                 ((RankName *)g_game_state.win_name)[i - 1].c[0];
@@ -484,305 +521,318 @@ void rank_insert_win(WinRecord *r)
                 ((RankName *)g_game_state.win_name)[i - 1].c[3];
             g_game_state.win_chara[i] = g_game_state.win_chara[i - 1];
         }
-        ((RankName *)g_game_state.win_name)[n].c[0] = r->name[0];
-        ((RankName *)g_game_state.win_name)[n].c[1] = r->name[1];
-        ((RankName *)g_game_state.win_name)[n].c[2] = r->name[2];
-        ((RankName *)g_game_state.win_name)[n].c[3] = r->name[3];
-        g_game_state.win[n] = r->streak;
-        g_game_state.win_chara[n] = r->f49;
+        ((RankName *)g_game_state.win_name)[rank].c[0] = record->name[0];
+        ((RankName *)g_game_state.win_name)[rank].c[1] = record->name[1];
+        ((RankName *)g_game_state.win_name)[rank].c[2] = record->name[2];
+        ((RankName *)g_game_state.win_name)[rank].c[3] = record->name[3];
+        g_game_state.win[rank] = record->streak;
+        g_game_state.win_chara[rank] = record->last_chara;
     }
 }
 
-void name_entry_draw(WinRecord *r)
+/* Draws the rank and the initials */
+void name_entry_draw(WinRecord *record)
 {
-    int i, n;
+    int i, letters;
 
-    sprintf(g_dbg_text_buf, k_fmt_name_entry_s, k_rank_ordinal_names[r->rank[1]]);
-    ui_draw_text_stub(g_dbg_text_buf, (r->side * 30 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0, 1.0f,
-                      1.0f);
-    if (r->f01[1] < 2) {
-        n = r->f01[2];
-        if (n > 3)
-            n = 3;
-        for (i = 0; i <= n; i++) {
-            if (i != r->f01[2] || (g_tick_counter & 16)) {
-                sprintf(g_dbg_text_buf, k_fmt_name_entry_c, r->name[i]);
-                ui_draw_text_stub(g_dbg_text_buf, (r->side * 30 + i + 5) * 16.0f,
+    sprintf(g_dbg_text_buf, k_fmt_name_entry_s, k_rank_ordinal_names[record->rank[1]]);
+    ui_draw_text_stub(g_dbg_text_buf, (record->side * 30 + 1) * 16.0f,
+                      ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
+    if (record->step[1] < 2) {
+        letters = record->step[2];
+        if (letters > 3)
+            letters = 3;
+        for (i = 0; i <= letters; i++) {
+            if (i != record->step[2] || (g_tick_counter & 16)) {
+                sprintf(g_dbg_text_buf, k_fmt_name_entry_c, record->name[i]);
+                ui_draw_text_stub(g_dbg_text_buf, (record->side * 30 + i + 5) * 16.0f,
                                   ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
             }
         }
     } else if (!(g_tick_counter & 8)) {
         for (i = 0; i < 3; i++) {
-            sprintf(g_dbg_text_buf, k_fmt_name_entry_c, r->name[i]);
-            ui_draw_text_stub(g_dbg_text_buf, (r->side * 30 + i + 5) * 16.0f,
+            sprintf(g_dbg_text_buf, k_fmt_name_entry_c, record->name[i]);
+            ui_draw_text_stub(g_dbg_text_buf, (record->side * 30 + i + 5) * 16.0f,
                               ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
         }
     }
 }
 
-void name_entry_replace_listed_initials(WinRecord *r)
+/* Replaces initials that are in a table */
+void name_entry_replace_listed_initials(WinRecord *record)
 {
     int i;
 
     for (i = 0; i <= 20; i++) {
-        if (k_name_entry_replacements[i][0][0] == r->name[0] && k_name_entry_replacements[i][0][1] == r->name[1] &&
-            k_name_entry_replacements[i][0][2] == r->name[2]) {
-            r->name[0] = k_name_entry_replacements[i][1][0];
-            r->name[1] = k_name_entry_replacements[i][1][1];
-            r->name[2] = k_name_entry_replacements[i][1][2];
+        if (k_name_entry_replacements[i][0][0] == record->name[0] &&
+            k_name_entry_replacements[i][0][1] == record->name[1] &&
+            k_name_entry_replacements[i][0][2] == record->name[2]) {
+            record->name[0] = k_name_entry_replacements[i][1][0];
+            record->name[1] = k_name_entry_replacements[i][1][1];
+            record->name[2] = k_name_entry_replacements[i][1][2];
             return;
         }
     }
 }
 
-int name_entry_is_button_pressed(WinRecord *e)
+/* Tests the confirm buttons of the name entry */
+int name_entry_is_button_pressed(WinRecord *record)
 {
-    return ((g_pad_buttons[e->side].press & 0x400) || (g_pad_buttons[e->side].press & 0x200) ||
-            (g_pad_buttons[e->side].press & 4))
+    return ((g_pad_buttons[record->side].press & BTN_X) ||
+            (g_pad_buttons[record->side].press & BTN_Y) ||
+            (g_pad_buttons[record->side].press & BTN_A))
                ? 1
                : 0;
 }
 
-#define PUT(e)                                       \
-    ((e)->name[((EntryCursor *)&(e)->f01[0])->pos] = \
-         k_name_entry_letters[((EntryCursor *)&(e)->f01[0])->letter])
+#define PUT(e)                                        \
+    ((e)->name[((EntryCursor *)&(e)->step[0])->pos] = \
+         k_name_entry_letters[((EntryCursor *)&(e)->step[0])->letter])
 
-void name_entry_handle_input(WinRecord *e)
+/* Changes letters and moves between the initials */
+void name_entry_handle_input(WinRecord *record)
 {
     int i;
 
-    switch (e->f01[2]) {
+    switch (record->step[2]) {
     case 0:
-        if (e->buttons & 0x40) {
-            snd_play_side_se(e->side, 68);
-            if (--e->f01[3] < 0) {
-                e->f01[3] = 43;
+        if (record->buttons & BTN_LEFT) {
+            snd_play_side_se(record->side, SE_NAME_MOVE);
+            if (--record->step[3] < 0) {
+                record->step[3] = NAME_LETTER_END;
             }
-        } else if (e->buttons & 0x80) {
-            snd_play_side_se(e->side, 68);
-            if (++e->f01[3] > 43) {
-                e->f01[3] = 0;
+        } else if (record->buttons & BTN_RIGHT) {
+            snd_play_side_se(record->side, SE_NAME_MOVE);
+            if (++record->step[3] > NAME_LETTER_END) {
+                record->step[3] = 0;
             }
         }
-        PUT(e);
-        if (name_entry_is_button_pressed(e) == 0) {
+        PUT(record);
+        if (name_entry_is_button_pressed(record) == 0) {
             break;
         }
-        snd_play_side_se(e->side, 69);
-        if (e->f01[3] == 43) {
-            e->timer[0] = 1;
+        snd_play_side_se(record->side, SE_NAME_DECIDE);
+        if (record->step[3] == NAME_LETTER_END) {
+            record->timer[0] = 1;
         } else {
-            e->f01[2]++;
+            record->step[2]++;
         }
         break;
     case 1:
     case 2:
-        if (e->buttons & 0x40) {
-            snd_play_side_se(e->side, 68);
-            if (--e->f01[3] < 0) {
-                e->f01[3] = 44;
+        if (record->buttons & BTN_LEFT) {
+            snd_play_side_se(record->side, SE_NAME_MOVE);
+            if (--record->step[3] < 0) {
+                record->step[3] = NAME_LETTER_BACK;
             }
-        } else if (e->buttons & 0x80) {
-            snd_play_side_se(e->side, 68);
-            if (++e->f01[3] > 44) {
-                e->f01[3] = 0;
+        } else if (record->buttons & BTN_RIGHT) {
+            snd_play_side_se(record->side, SE_NAME_MOVE);
+            if (++record->step[3] > NAME_LETTER_BACK) {
+                record->step[3] = 0;
             }
         }
-        PUT(e);
-        if (name_entry_is_button_pressed(e) == 0) {
+        PUT(record);
+        if (name_entry_is_button_pressed(record) == 0) {
             break;
         }
-        if (e->f01[3] == 43) {
-            e->timer[0] = 1;
-            snd_play_side_se(e->side, 69);
-        } else if (e->f01[3] == 44) {
-            e->f01[2]--;
-            for (i = 0; i <= 44; i++) {
-                if (e->name[e->f01[2]] == k_name_entry_letters[i]) {
-                    e->f01[3] = i;
+        if (record->step[3] == NAME_LETTER_END) {
+            record->timer[0] = 1;
+            snd_play_side_se(record->side, SE_NAME_DECIDE);
+        } else if (record->step[3] == NAME_LETTER_BACK) {
+            record->step[2]--;
+            for (i = 0; i <= NAME_LETTER_BACK; i++) {
+                if (record->name[record->step[2]] == k_name_entry_letters[i]) {
+                    record->step[3] = i;
                 }
             }
-            snd_play_side_se(e->side, 70);
+            snd_play_side_se(record->side, SE_NAME_BACK);
         } else {
-            snd_play_side_se(e->side, 69);
-            e->f01[2]++;
-            if (e->f01[2] == 3) {
-                e->f01[3] = 43;
+            snd_play_side_se(record->side, SE_NAME_DECIDE);
+            record->step[2]++;
+            if (record->step[2] == 3) {
+                record->step[3] = NAME_LETTER_END;
             }
         }
         break;
     case 3:
-        if (e->buttons & 0xC0) {
-            snd_play_side_se(e->side, 68);
-            if (e->f01[3] == 44) {
-                e->f01[3] = 43;
+        if (record->buttons & BTN_LEFT_RIGHT) {
+            snd_play_side_se(record->side, SE_NAME_MOVE);
+            if (record->step[3] == NAME_LETTER_BACK) {
+                record->step[3] = NAME_LETTER_END;
             } else {
-                e->f01[3] = 44;
+                record->step[3] = NAME_LETTER_BACK;
             }
         }
-        PUT(e);
-        if (name_entry_is_button_pressed(e) == 0) {
+        PUT(record);
+        if (name_entry_is_button_pressed(record) == 0) {
             break;
         }
-        if (e->f01[3] == 43) {
-            e->timer[0] = 1;
-            snd_play_side_se(e->side, 69);
-        } else if (e->f01[3] == 44) {
-            e->f01[2]--;
-            for (i = 0; i <= 44; i++) {
-                if (e->name[e->f01[2]] == k_name_entry_letters[i]) {
-                    e->f01[3] = i;
+        if (record->step[3] == NAME_LETTER_END) {
+            record->timer[0] = 1;
+            snd_play_side_se(record->side, SE_NAME_DECIDE);
+        } else if (record->step[3] == NAME_LETTER_BACK) {
+            record->step[2]--;
+            for (i = 0; i <= NAME_LETTER_BACK; i++) {
+                if (record->name[record->step[2]] == k_name_entry_letters[i]) {
+                    record->step[3] = i;
                 }
             }
-            snd_play_side_se(e->side, 70);
+            snd_play_side_se(record->side, SE_NAME_BACK);
         }
         break;
     case 4:
-        e->timer[0] = 1;
-        e->f01[3] = 42;
-        e->name[3] = k_name_entry_letters[e->f01[3]];
+        record->timer[0] = 1;
+        record->step[3] = NAME_LETTER_SPACE;
+        record->name[3] = k_name_entry_letters[record->step[3]];
         break;
     }
 }
 
-void name_entry_update(WinRecord *r)
+/* Entry slot step 4: rank check, name entry and ranking insert */
+void name_entry_update(WinRecord *record)
 {
     int i;
     int mode = g_game_work.step[0];
 
-    if (mode == 8)
+    if (mode == PLAY_ENDING)
         return;
-    if (mode == 9)
+    if (mode == PLAY_ENDING_SCENE)
         return;
-    name_entry_update_pad_repeat(r->side);
-    switch (r->f01[1]) {
+    name_entry_update_pad_repeat(record->side);
+    switch (record->step[1]) {
     case 0:
-        r->rank[0] = 0;
-        r->rank[1] = r->rank[2] = 5;
-        if (r->level >= 9) {
-            r->rank[0] |= (r->rank[1] = rank_find_time_rank(r)) < 5 ? 2 : 0;
+        record->rank[0] = 0;
+        record->rank[1] = record->rank[2] = 5;
+        if (record->level >= 9) {
+            record->rank[0] |= (record->rank[1] = rank_find_time_rank(record)) < 5 ? 2 : 0;
         }
-        r->rank[0] |= (r->rank[2] = rank_find_win_rank(r)) < 5 ? 4 : 0;
-        if (r->rank[1] > r->rank[2])
-            r->rank[1] = r->rank[2];
-        if (r->rank[0] == 0)
+        record->rank[0] |= (record->rank[2] = rank_find_win_rank(record)) < 5 ? 4 : 0;
+        if (record->rank[1] > record->rank[2])
+            record->rank[1] = record->rank[2];
+        if (record->rank[0] == 0)
             goto end;
-        r->f01[1]++;
-        r->f01[2] = 0;
-        r->f01[3] = 0;
-        r->timer[0] = 1800;
-        r->timer[1] = 300;
-        name_entry_reset_initials(r);
-        g_game_work.f139 = 1;
-        if (r->rank[0] & 2)
-            g_game_work.f138 = 0;
+        record->step[1]++;
+        record->step[2] = 0;
+        record->step[3] = 0;
+        record->timer[0] = 1800;
+        record->timer[1] = 300;
+        name_entry_reset_initials(record);
+        g_game_work.name_entered = 1;
+        if (record->rank[0] & 2)
+            g_game_work.ranking_shown = 0;
         else
-            g_game_work.f138 = 1;
+            g_game_work.ranking_shown = 1;
         return;
     case 1:
-        if (g_pad_buttons[r->side].cur)
-            r->timer[1] = 300;
-        name_entry_handle_input(r);
-        if (r->timer[0])
-            r->timer[0]--;
-        if (r->timer[1])
-            r->timer[1]--;
-        if (r->timer[0] == 0 || r->timer[1] == 0) {
-            if (r->f01[2] == 0) {
-                for (i = r->f01[2]; i < 3; i++)
-                    r->name[i] = k_name_entry_letters[0];
-            } else if (r->f01[2] < 3) {
-                for (i = r->f01[2]; i < 3; i++)
-                    r->name[i] = k_name_entry_letters[42];
+        if (g_pad_buttons[record->side].cur)
+            record->timer[1] = 300;
+        name_entry_handle_input(record);
+        if (record->timer[0])
+            record->timer[0]--;
+        if (record->timer[1])
+            record->timer[1]--;
+        if (record->timer[0] == 0 || record->timer[1] == 0) {
+            if (record->step[2] == 0) {
+                for (i = record->step[2]; i < 3; i++)
+                    record->name[i] = k_name_entry_letters[0];
+            } else if (record->step[2] < 3) {
+                for (i = record->step[2]; i < 3; i++)
+                    record->name[i] = k_name_entry_letters[NAME_LETTER_SPACE];
             }
             for (i = 0; i < 3; i++) {
-                if (r->name[i] == k_name_entry_letters[43] || r->name[i] == k_name_entry_letters[44])
-                    r->name[i] = k_name_entry_letters[42];
+                if (record->name[i] == k_name_entry_letters[NAME_LETTER_END] ||
+                    record->name[i] == k_name_entry_letters[44])
+                    record->name[i] = k_name_entry_letters[NAME_LETTER_SPACE];
             }
-            name_entry_replace_listed_initials(r);
-            r->f01[1]++;
-            r->timer[0] = 240;
+            name_entry_replace_listed_initials(record);
+            record->step[1]++;
+            record->timer[0] = 240;
         }
-        name_entry_draw(r);
+        name_entry_draw(record);
         return;
     case 2:
-        if (--r->timer[0] <= 0)
-            r->f01[1]++;
-        name_entry_draw(r);
+        if (--record->timer[0] <= 0)
+            record->step[1]++;
+        name_entry_draw(record);
         return;
     case 3:
-        if (r->rank[0] & 2)
-            rank_insert_time(r);
-        if (r->rank[0] & 4)
-            rank_insert_win(r);
+        if (record->rank[0] & 2)
+            rank_insert_time(record);
+        if (record->rank[0] & 4)
+            rank_insert_win(record);
     end:
-        r->f01[0] = 5;
-        r->f01[1] = 0;
-        r->f01[2] = 0;
-        r->f01[3] = 0;
+        record->step[0] = ENTRY_GAME_OVER;
+        record->step[1] = 0;
+        record->step[2] = 0;
+        record->step[3] = 0;
         return;
     }
 }
 
-void entry_slot_game_over_countdown(WinRecord *r)
+/* Entry slot step 5: shows game over, then clears the slot */
+void entry_slot_game_over_countdown(WinRecord *record)
 {
     char side;
 
-    if (g_boot_screen_step[0] == 8 || g_boot_screen_step[0] == 9)
+    if (g_boot_screen_step[0] == PLAY_ENDING || g_boot_screen_step[0] == PLAY_ENDING_SCENE)
         return;
-    switch (r->f01[1]) {
+    switch (record->step[1]) {
     case 0:
-        r->f01[1]++;
-        r->timer[0] = 180;
+        record->step[1]++;
+        record->timer[0] = 180;
         break;
     case 1:
-        if (r->timer[0])
-            r->timer[0]--;
-        if (!r->timer[0] && g_entry_blocked == 0) {
-            side = r->side;
-            memset(r, 0, sizeof(WinRecord));
-            r->side = side;
-            r->f01[0] = 0;
+        if (record->timer[0])
+            record->timer[0]--;
+        if (!record->timer[0] && g_entry_blocked == 0) {
+            side = record->side;
+            memset(record, 0, sizeof(WinRecord));
+            record->side = side;
+            record->step[0] = ENTRY_BEGIN;
         } else {
-            ui_draw_text_stub(k_txt_the_end, (r->side * 31 + 1) * 16.0f, ui_get_text_y_offset() + 16.0f, 0,
-                              1.0f, 1.0f);
+            ui_draw_text_stub(k_txt_the_end, (record->side * 31 + 1) * 16.0f,
+                              ui_get_text_y_offset() + 16.0f, 0, 1.0f, 1.0f);
         }
         break;
     }
 }
 
+/* Repeats a held direction during the name entry */
 void name_entry_update_pad_repeat(char side)
 {
-    short *p;
+    short *repeat;
 
     g_player_win_records[side].buttons = g_pad_buttons[side].press;
-    if (g_pad_buttons[side].cur & 0xF0) {
+    if (g_pad_buttons[side].cur & BTN_DIRS) {
         if (g_player_win_records[side].rep[0] < 15)
             g_player_win_records[side].rep[0]++;
     } else {
         g_player_win_records[side].rep[0] = 0;
     }
-    p = g_player_win_records[side].rep;
-    if (p[0] >= 15 && (p[1] ^= 1))
+    repeat = g_player_win_records[side].rep;
+    if (repeat[0] >= 15 && (repeat[1] ^= 1))
         g_player_win_records[side].buttons = g_pad_buttons[side].cur;
 }
 
+/* Sets the side and kind of a win record and joins the player */
 void entry_start_player(int side, int kind)
 {
-    WinRecord *r = &g_player_win_records[side];
+    WinRecord *record = &g_player_win_records[side];
 
-    r->side = side;
-    r->f4c = kind;
-    entry_join_player(r);
+    record->side = side;
+    record->continued = kind;
+    entry_join_player(record);
 }
 
+/* Tests the start button of a side */
 int entry_is_start_pressed(int side)
 {
-    if (g_keycfg_pad_press[side].press & 8)
+    if (g_keycfg_pad_press[side].press & BTN_START)
         return 1;
     return 0;
 }
 
+/* Counts a started play and always allows it */
 int entry_count_play(int side, int kind)
 {
     g_game_work.f50++;
@@ -790,6 +840,7 @@ int entry_count_play(int side, int kind)
     return 1;
 }
 
+/* Joins a side, or both sides, when start is pressed */
 int entry_try_join(int side, int kind)
 {
     if (entry_is_start_pressed(side)) {

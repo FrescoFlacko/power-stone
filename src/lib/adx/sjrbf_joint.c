@@ -60,8 +60,7 @@ typedef struct _sj_vtbl {
 
     int (*IsGetChunk)(SJ_OBJ *sj, int id, int nbyte, int *rbyte);
 
-    void (*EntryErrFunc)(SJ_OBJ *sj, void (*func)(void *obj, int ecode),
-                         void *obj);
+    void (*EntryErrFunc)(SJ_OBJ *sj, void (*func)(void *obj, int ecode), void *obj);
 } SJ_IF;
 
 #define OBJ_MAX 32
@@ -91,8 +90,7 @@ void SJRBF_Unlock(struct sjrbf *rbf, int mask);
 void SJRBF_Error(void);
 void SJRBF_Destroy(SJ_OBJ *sj);
 UUID *SJRBF_GetUuid(SJ_OBJ *sj);
-void SJRBF_EntryErrFunc(SJ_OBJ *sj, void (*func)(void *obj, int ecode),
-                        void *obj);
+void SJRBF_EntryErrFunc(SJ_OBJ *sj, void (*func)(void *obj, int ecode), void *obj);
 void SJRBF_Reset(SJ_OBJ *sj);
 int SJRBF_GetNumData(SJ_OBJ *sj, int id);
 void SJRBF_GetChunk(SJ_OBJ *sj, int id, int nbyte, SJCK *ck);

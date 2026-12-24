@@ -2,6 +2,7 @@
 #define OWN_g_res_kyoutsuu
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p0[0xDC0];
@@ -10,7 +11,7 @@ typedef struct {
     char p0[0x300];
     Seg seg[7]; /* 0x0300 */
     char p6340[0x71F3 - 0x6340];
-    signed char f71f3; /* 0x71F3 */
+    signed char active_form; /* 0x71F3 */
 } Player;
 extern char g_res_kyoutsuu[];
 extern void math_mat_transform_point(Vec3 *, Joint *);
@@ -23,151 +24,156 @@ extern ResModel g_spr_bank_player_fx[2];
 extern Entry k_valgas_sp_defs[6];
 extern void obj_part_change_model(ObjPart *part, void *res, char id);
 extern float math_rand_float(void);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void fx_emit_part_valgas_sp(GameObject *o)
+/* Emits the next random part of this effect */
+void fx_emit_part_valgas_sp(GameObject *obj)
 {
-    ObjPart *p;
-    signed char n;
-    int r;
+    ObjPart *part;
+    signed char index;
+    int roll;
 
-    if (--o->count_a != 0)
+    if (--obj->count_a != 0)
         return;
-    p = o->part[o->timer];
-    if (p->active) {
-        o->count_a = 1;
+    part = obj->part[obj->timer];
+    if (part->active) {
+        obj->count_a = 1;
         return;
     } else {
     }
-    o->count_a = o->count_b;
-    p->active = 1;
-    n = 0;
+    obj->count_a = obj->count_b;
+    part->active = 1;
+    index = 0;
     if (!RAND(4))
-        n = 1;
-    r = RAND(16);
-    if (k_valgas_sp_defs[o->rot.x].c > r)
-        n += 2;
-    obj_part_change_model(p, &g_spr_bank_player_fx[o->slot], n + 34);
-    p->flags = 31;
-    if (n & 1) {
-        p->flags |= 0x200;
-        *(Vec3 *)&p->color.r = k_valgas_sp_burst_color[RAND(4)];
+        index = 1;
+    roll = RAND(16);
+    if (k_valgas_sp_defs[obj->rot.x].c > roll)
+        index += 2;
+    obj_part_change_model(part, &g_spr_bank_player_fx[obj->slot], index + 34);
+    part->flags = DRAW_POS_ROT_SCALE;
+    if (index & 1) {
+        part->flags |= DRAW_TINT;
+        *(Vec3 *)&part->color.r = k_valgas_sp_burst_color[RAND(4)];
     }
-    p->scale = k_valgas_sp_init_scale_one;
-    p->rot.z = (int)((float)RAND(16) * 1474560.0f / 360.0f);
-    o->timer = (o->timer + 1) % 9;
-    p->rvel.x = n;
-    p->vel.y = 0.0f;
-    p->rvel.z = (RAND(4) + 1) * 182;
+    part->scale = k_valgas_sp_init_scale_one;
+    part->rot.z = (int)((float)RAND(16) * 1474560.0f / 360.0f);
+    obj->timer = (obj->timer + 1) % 9;
+    part->rvel.x = index;
+    part->vel.y = 0.0f;
+    part->rvel.z = (RAND(4) + 1) * 182;
     if (RAND(2))
-        p->rvel.z = -p->rvel.z;
+        part->rvel.z = -part->rvel.z;
 }
 
-int fx_shrink_parts_valgas_sp(GameObject *o)
+/* Shrinks the parts of this effect and counts the live ones */
+int fx_shrink_parts_valgas_sp(GameObject *obj)
 {
-    ObjPart *p;
-    int i, cnt;
+    ObjPart *part;
+    int i, alive;
 
-    cnt = 0;
+    alive = 0;
     for (i = 0; i < 9; i++) {
-        p = o->part[i];
-        if (p->active) {
-            cnt++;
-            if (p->rvel.x & 1) {
-                *(Vec3 *)&p->color.r = k_valgas_sp_burst_color[RAND(4)];
+        part = obj->part[i];
+        if (part->active) {
+            alive++;
+            if (part->rvel.x & 1) {
+                *(Vec3 *)&part->color.r = k_valgas_sp_burst_color[RAND(4)];
             }
-            p->scale.x -= 0.099999994f;
-            p->scale.y -= 0.099999994f;
-            if (p->scale.y <= 0.0f)
-                p->active = 0;
+            part->scale.x -= 0.099999994f;
+            part->scale.y -= 0.099999994f;
+            if (part->scale.y <= 0.0f)
+                part->active = 0;
         }
     }
-    return cnt;
+    return alive;
 }
 
-void fx_tick_valgas_sp(GameObject *o)
+/* Runs Valgas's charge-up in front of his chest: sprites are pulled in at the pace of
+   k_valgas_sp_defs while the core flickers in colour and swells step by step. Then everything
+   shrinks away, and after eight frames a ring flashes outwards. */
+void fx_tick_valgas_sp(GameObject *obj)
 {
-    ObjPart *p;
-    Player *pl = (Player *)o->owner;
+    ObjPart *part;
+    Player *fighter = (Player *)obj->owner;
 
-    o->pos.x = 0.0f;
-    o->pos.y = 30.0f;
-    o->pos.z = 30.0f;
-    math_mat_transform_point(&o->pos, (Joint *)&pl->seg[pl->f71f3]);
-    switch (o->state) {
+    obj->pos.x = 0.0f;
+    obj->pos.y = 30.0f;
+    obj->pos.z = 30.0f;
+    math_mat_transform_point(&obj->pos, (Joint *)&fighter->seg[fighter->active_form]);
+    switch (obj->state) {
     case 0:
-        fx_emit_part_valgas_sp(o);
-        fx_shrink_parts_valgas_sp(o);
-        if (--o->count_c == 0) {
-            o->rot.x++;
-            if ((o->count_c = k_valgas_sp_defs[o->rot.x].a) == 0)
-                o->state++;
+        fx_emit_part_valgas_sp(obj);
+        fx_shrink_parts_valgas_sp(obj);
+        if (--obj->count_c == 0) {
+            obj->rot.x++;
+            if ((obj->count_c = k_valgas_sp_defs[obj->rot.x].a) == 0)
+                obj->state++;
             else
-                o->count_b = k_valgas_sp_defs[o->rot.x].b;
+                obj->count_b = k_valgas_sp_defs[obj->rot.x].b;
         }
-        p = o->part[9];
-        *(Vec3 *)&p->color.r = k_valgas_sp_burst_color[RAND(4)];
-        if (p->rvel.x == 0) {
-            p->scale.x += 0.049999997f;
-            if ((p->scale.y += 0.049999997f) >= p->vel.x) {
-                p->scale.x = p->scale.y = p->vel.x;
-                p->rvel.x ^= 1;
-                p->vel.x -= 0.389999986f;
+        part = obj->part[9];
+        *(Vec3 *)&part->color.r = k_valgas_sp_burst_color[RAND(4)];
+        if (part->rvel.x == 0) {
+            part->scale.x += 0.049999997f;
+            if ((part->scale.y += 0.049999997f) >= part->vel.x) {
+                part->scale.x = part->scale.y = part->vel.x;
+                part->rvel.x ^= 1;
+                part->vel.x -= 0.389999986f;
             }
         } else {
-            p->scale.x -= 0.049999997f;
-            if ((p->scale.y -= 0.049999997f) <= p->vel.x) {
-                p->scale.x = p->scale.y = p->vel.x;
-                p->rvel.x ^= 1;
-                p->vel.x += 0.399999976f;
-                if (p->vel.x >= 1.0f)
-                    p->vel.x = 1.0f;
+            part->scale.x -= 0.049999997f;
+            if ((part->scale.y -= 0.049999997f) <= part->vel.x) {
+                part->scale.x = part->scale.y = part->vel.x;
+                part->rvel.x ^= 1;
+                part->vel.x += 0.399999976f;
+                if (part->vel.x >= 1.0f)
+                    part->vel.x = 1.0f;
             }
         }
         break;
     case 1:
-        p = o->part[9];
-        if (p->active) {
-            *(Vec3 *)&p->color.r = k_valgas_sp_burst_color[RAND(4)];
-            p->scale.x -= 0.099999994f;
-            p->scale.y -= 0.099999994f;
-            if (p->scale.y <= 0.0f) {
-                p->scale.x = p->scale.y = 0.0f;
-                p->active = 0;
+        part = obj->part[9];
+        if (part->active) {
+            *(Vec3 *)&part->color.r = k_valgas_sp_burst_color[RAND(4)];
+            part->scale.x -= 0.099999994f;
+            part->scale.y -= 0.099999994f;
+            if (part->scale.y <= 0.0f) {
+                part->scale.x = part->scale.y = 0.0f;
+                part->active = 0;
             }
         }
-        if (fx_shrink_parts_valgas_sp(o) == 0 && p->active == 0) {
-            o->state++;
-            o->timer = 8;
+        if (fx_shrink_parts_valgas_sp(obj) == 0 && part->active == 0) {
+            obj->state++;
+            obj->timer = 8;
         }
         break;
     case 2:
-        if (--o->timer == 0) {
-            o->state++;
-            o->timer = 0;
-            p = o->part[9];
-            p->scale = k_valgas_sp_init_scale_zero;
-            p->active = 1;
-            p->flags = 0x211;
-            *(Vec3 *)&p->color.r = k_valgas_sp_init_scale_one;
-            obj_part_change_model(p, &g_res_kyoutsuu, o->timer + 112);
-            o->timer = (o->timer + 1) % 3;
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->timer = 0;
+            part = obj->part[9];
+            part->scale = k_valgas_sp_init_scale_zero;
+            part->active = 1;
+            part->flags = DRAW_POS | DRAW_SCALE | DRAW_TINT;
+            *(Vec3 *)&part->color.r = k_valgas_sp_init_scale_one;
+            obj_part_change_model(part, &g_res_kyoutsuu, obj->timer + 112);
+            obj->timer = (obj->timer + 1) % 3;
         }
         break;
     case 3:
-        p = o->part[9];
-        obj_part_change_model(p, &g_res_kyoutsuu, o->timer * 2 + 112);
-        o->timer = (o->timer + 1) % 3;
-        p->scale.x += 0.099999994f;
-        p->scale.y += 0.099999994f;
-        p->color.r -= 0.099999994f;
-        p->color.g -= 0.099999994f;
-        p->color.b -= 0.099999994f;
-        if (p->color.b <= 0.0f)
-            o->state++;
+        part = obj->part[9];
+        obj_part_change_model(part, &g_res_kyoutsuu, obj->timer * 2 + 112);
+        obj->timer = (obj->timer + 1) % 3;
+        part->scale.x += 0.099999994f;
+        part->scale.y += 0.099999994f;
+        part->color.r -= 0.099999994f;
+        part->color.g -= 0.099999994f;
+        part->color.b -= 0.099999994f;
+        if (part->color.b <= 0.0f)
+            obj->state++;
         break;
     case 4:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

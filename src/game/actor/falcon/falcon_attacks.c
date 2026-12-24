@@ -1,4 +1,6 @@
 /* @unit 0c067bcc-0c068d3a -extra=a=400 -macsave=1 */
+/* Falcon: normal attack effects and the power attacks of state 11. Kinds 1 and 3 are one attack on the ground and
+   in the air, and so are 2 and 4 (the whirl), 5 and 7 (the shots) and 6 and 8 (the homing flight). */
 #define OWN_snd_play_floor_land_se
 #define OWN_fx_spawn_effect_at_point
 #define OWN_fx_spawn_on_player_part
@@ -18,6 +20,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     signed char v[22];
@@ -36,59 +39,59 @@ typedef struct {
 typedef struct Player Player;
 struct Player {
     char p0[3];
-    signed char id; /* 0x003 */
-    signed char kind; /* 0x004 */
+    signed char slot; /* 0x003 */
+    signed char chara; /* 0x004 */
     char p5[0xA - 0x5];
-    signed char phase; /* 0x00A */
-    signed char sub; /* 0x00B */
+    signed char step; /* 0x00A */
+    signed char step2; /* 0x00B */
     char pc[0xF - 0xC];
     signed char f0f; /* 0x00F */
     char p10[0x1C - 0x10];
-    Player *target; /* 0x01C */
+    Player *opponent; /* 0x01C */
     Vec3 pos; /* 0x020 */
     Rot3 rot; /* 0x02C */
     Vec3 vel; /* 0x038 */
     Vec3 acc; /* 0x044 */
     char p50[0xEC - 0x50];
-    short fec; /* 0x0EC */
-    short fee; /* 0x0EE */
-    short ff0; /* 0x0F0 */
-    short ff2; /* 0x0F2 */
+    short timer; /* 0x0EC */
+    short count_a; /* 0x0EE */
+    short count_b; /* 0x0F0 */
+    short count_c; /* 0x0F2 */
     char pf4[0x101 - 0xF4];
-    signed char f101; /* 0x101 */
+    signed char hit_a; /* 0x101 */
     char p102[0x274 - 0x102];
-    float f274; /* 0x274 */
+    float ground_contact; /* 0x274 */
     char p278[0x27C - 0x278];
-    signed char f27c; /* 0x27C */
+    signed char surface_type; /* 0x27C */
     char p27d[0x2D4 - 0x27D];
-    float f2d4; /* 0x2D4 */
+    float ground_height; /* 0x2D4 */
     char p2d8[0x2DC - 0x2D8];
-    int f2dc; /* 0x2DC */
+    int held; /* 0x2DC */
     char p2e0[0x300 - 0x2E0];
     Form forms[2]; /* 0x300 */
     char p1e80[0x710B - 0x1E80];
-    signed char f710b; /* 0x710B */
-    signed char f710c; /* 0x710C */
+    signed char effect_flag_b; /* 0x710B */
+    signed char effect_flag_c; /* 0x710C */
     char p710d[0x719E - 0x710D];
-    unsigned short frame; /* 0x719E */
+    unsigned short motion_frame; /* 0x719E */
     char p71a0[0x71A5 - 0x71A0];
-    unsigned char f71a5; /* 0x71A5 */
+    unsigned char motion_id; /* 0x71A5 */
     char p71a6[0x71A8 - 0x71A6];
-    signed char f71a8; /* 0x71A8 */
-    signed char f71a9; /* 0x71A9 */
-    signed char f71aa; /* 0x71AA */
+    signed char motion_dirty_a; /* 0x71A8 */
+    signed char motion_dirty_b; /* 0x71A9 */
+    signed char key_flags; /* 0x71AA */
     char p71ab[0x71BC - 0x71AB];
-    signed char f71bc; /* 0x71BC */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71F1 - 0x71BD];
-    signed char f71f1; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char p71f2[0x71F4 - 0x71F2];
-    short f71f4; /* 0x71F4 */
+    short power_gauge; /* 0x71F4 */
     char p71f6[0x7223 - 0x71F6];
-    signed char f7223; /* 0x7223 */
+    signed char attack_kind; /* 0x7223 */
     char p7224[0x7238 - 0x7224];
-    signed char f7238; /* 0x7238 */
+    signed char move_slot; /* 0x7238 */
     char p7239[0x7248 - 0x7239];
-    int f7248; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char p724c[0x72D0 - 0x724C];
 };
 
@@ -124,7 +127,9 @@ void pl_falcon_attack_kind13(Player *p);
 void pl_falcon_attack_kind57(Player *p);
 void pl_falcon_attack_kind68(Player *p);
 
-void pl_falcon_spawn_timed_fx(Player *p)
+/* Update of a normal attack: spawns a trail on one of four joints at the frame the move slot gives (three tables:
+   frame, argument, joint), then plays the motion to its end. */
+void pl_falcon_spawn_timed_fx(Player *fighter)
 {
     signed char frame[22];
     signed char arg[22];
@@ -140,622 +145,663 @@ void pl_falcon_spawn_timed_fx(Player *p)
     kinds = kind;
     *(FxTable *)&kind = g14ee8c;
 
-    if (frames[p->f7238] > 0)
-        if (++p->ff0 == frames[p->f7238]) {
-            switch (kinds[p->f7238]) {
+    if (frames[fighter->move_slot] > 0)
+        if (++fighter->count_b == frames[fighter->move_slot]) {
+            switch (kinds[fighter->move_slot]) {
             case 0:
-                fx_spawn_on_player_part((int)p->id, 0, 8, 0, args[p->f7238], (p, 67), &g3368f8,
-                                        &g336904);
+                fx_spawn_on_player_part((int)fighter->slot, 0, 8, 0, args[fighter->move_slot],
+                                        (fighter, 67), &g3368f8, &g336904);
                 break;
             case 1:
-                fx_spawn_on_player_part((int)p->id, 0, 14, 0, args[p->f7238], (p, 67), &g336910,
-                                        &g33691c);
+                fx_spawn_on_player_part((int)fighter->slot, 0, 14, 0, args[fighter->move_slot],
+                                        (fighter, 67), &g336910, &g33691c);
                 break;
             case 2:
-                fx_spawn_on_player_part((int)p->id, 0, 12, 0, args[p->f7238], (p, 67), &g3368f8,
-                                        &g336904);
+                fx_spawn_on_player_part((int)fighter->slot, 0, 12, 0, args[fighter->move_slot],
+                                        (fighter, 67), &g3368f8, &g336904);
                 break;
             case 3:
-                fx_spawn_on_player_part((int)p->id, 0, 17, 0, args[p->f7238], (p, 67), &g3368f8,
-                                        &g336904);
+                fx_spawn_on_player_part((int)fighter->slot, 0, 17, 0, args[fighter->move_slot],
+                                        (fighter, 67), &g3368f8, &g336904);
                 break;
             }
         }
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_falcon_attack_dispatch(Player *p)
+/* State 11: runs the power attack of attack_kind. */
+void pl_falcon_attack_dispatch(Player *fighter)
 {
-    switch (p->f7223) {
-    case 1:
-    case 3:
-        pl_falcon_attack_kind13(p);
+    switch (fighter->attack_kind) {
+    case POWER_ATTACK_GROUND_X:
+    case POWER_ATTACK_AIR_X:
+        pl_falcon_attack_kind13(fighter);
         break;
-    case 2:
-    case 4:
-        pl_falcon_attack_kind24(p);
+    case POWER_ATTACK_GROUND_Y:
+    case POWER_ATTACK_AIR_Y:
+        pl_falcon_attack_kind24(fighter);
         break;
-    case 5:
-    case 7:
-        pl_falcon_attack_kind57(p);
+    case POWER_CHORD_GROUND_X:
+    case POWER_CHORD_AIR_X:
+        pl_falcon_attack_kind57(fighter);
         break;
-    case 6:
-    case 8:
-        pl_falcon_attack_kind68(p);
+    case POWER_CHORD_GROUND_Y:
+    case POWER_CHORD_AIR_Y:
+        pl_falcon_attack_kind68(fighter);
         break;
     }
 }
 
-void pl_falcon_attack_kind24_phase0(Player *p)
+/* Raises dust under the whirl, 100 to 300 units away, on seven frames out of eight. */
+void pl_falcon_attack_kind24_phase0(Player *fighter)
 {
     Vec3 pos;
-    float r;
+    float radius;
 
     if (g_frame_counter & 7) {
-        r = (float)((unsigned int)(math_rand_float() * 255.0f) % 200) + 100.0f;
-        pos.x = p->pos.x + math_cos_angle16(-p->rot.y + 0x14000) * r;
-        pos.z = p->pos.z + math_sin_angle16(-p->rot.y + 0x14000) * r;
-        pos.y = p->f2d4;
-        fx_spawn_effect_at_point(p->id, &pos);
+        radius = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 200) + 100.0f;
+        pos.x = fighter->pos.x + math_cos_angle16(-fighter->rot.y + HEADING_BASE) * radius;
+        pos.z = fighter->pos.z + math_sin_angle16(-fighter->rot.y + HEADING_BASE) * radius;
+        pos.y = fighter->ground_height;
+        fx_spawn_effect_at_point(fighter->slot, &pos);
     }
 }
 
-void pl_falcon_attack_kind24_start(Player *p)
+/* Falcon power attacks 2 and 4: spends gauge and starts the whirl */
+void pl_falcon_attack_kind24_start(Player *fighter)
 {
-    if ((p->f71f4 -= 240.0f) < 0) {
-        p->f71f4 = 0;
+    if ((fighter->power_gauge -= 240.0f) < 0) {
+        fighter->power_gauge = 0;
     }
-    pl_start_motion(p, 1, 96);
-    p->f71a8 = p->f71a9 = 1;
-    if (p->f7223 == 0) {
-        p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * 15.0f;
-        p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * 15.0f;
-        p->acc.x = -(math_cos_angle16(-p->rot.y + 0x14000) * 1.5f);
-        p->acc.z = -(math_sin_angle16(-p->rot.y + 0x14000) * 1.5f);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 96);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->attack_kind == 0) {
+        fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 15.0f;
+        fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 15.0f;
+        fighter->acc.x = -(math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 1.5f);
+        fighter->acc.z = -(math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 1.5f);
     } else {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
     }
-    p->vel.y = p->acc.y = 0.0f;
-    p->f7248 = 3640;
-    fx_spawn_falcon_whirl((GameObject *)p, 0);
-    fx_spawn_falcon_whirl((GameObject *)p, 1);
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    snd_play_char_voice((Fighter *)p, 24);
-    snd_play_char_voice((Fighter *)p, 49);
-    p->phase++;
+    fighter->vel.y = fighter->acc.y = 0.0f;
+    fighter->target_yaw = ANGLE_20;
+    fx_spawn_falcon_whirl((GameObject *)fighter, 0);
+    fx_spawn_falcon_whirl((GameObject *)fighter, 1);
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    snd_play_char_voice((Fighter *)fighter, 24);
+    snd_play_char_voice((Fighter *)fighter, 49);
+    fighter->step++;
 }
 
-void pl_falcon_attack_kind24_phase1(Player *p)
+/* Slides toward the opponent during the start motion, then takes off with two whirl effects. */
+void pl_falcon_attack_kind24_phase1(Player *fighter)
 {
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    p->pos.x += p->vel.x;
-    p->pos.z += p->vel.z;
-    p->vel.x += p->acc.x;
-    p->vel.z += p->acc.z;
-    if (pl_step_motion((Fighter *)p)) {
-        p->vel.y = 7.0f;
-        p->acc.y = -1.0f;
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->fec = 0;
-        p->fee = 0;
-        p->ff0 = 0;
-        p->f71bc = 2;
-        fx_spawn_falcon_whirl((GameObject *)p, 2);
-        fx_spawn_falcon_whirl((GameObject *)p, 2);
-        p->phase++;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->pos.x += fighter->vel.x;
+    fighter->pos.z += fighter->vel.z;
+    fighter->vel.x += fighter->acc.x;
+    fighter->vel.z += fighter->acc.z;
+    if (pl_step_motion((Fighter *)fighter)) {
+        fighter->vel.y = 7.0f;
+        fighter->acc.y = -1.0f;
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->timer = 0;
+        fighter->count_a = 0;
+        fighter->count_b = 0;
+        fighter->ground_mode = GROUND_AIR;
+        fx_spawn_falcon_whirl((GameObject *)fighter, 2);
+        fx_spawn_falcon_whirl((GameObject *)fighter, 2);
+        fighter->step++;
     }
 }
 
-void pl_falcon_attack_kind24_phase2(Player *p)
+/* Rises and spins 5 degrees per frame faster every 10 frames. The number of Y presses (counted in timer by the
+   frame hook) decides how many turns follow, 240 gauge for the long version. Ends with the final hit record. */
+void pl_falcon_attack_kind24_phase2(Player *fighter)
 {
-    short t[12];
-    short *steps = t;
+    short step_table[12];
+    short *steps = step_table;
     short i;
 
-    *(SpinTable *)&t = k_falcon_attack24_spin_steps;
-    pl_apply_velocity((Fighter *)p);
-    p->rot.y = (p->rot.y + *(short *)&p->f7248) & 0xFFFF;
-    pl_falcon_attack_kind24_phase0(p);
-    if (++p->fee >= 10) {
-        p->fee = 0;
-        p->ff0++;
-        p->f7248 += 910;
-        if (p->ff0 <= 2) {
-            obj_set_record_char((GameObject *)p, 114);
+    *(SpinTable *)&step_table = k_falcon_attack24_spin_steps;
+    pl_apply_velocity((Fighter *)fighter);
+    fighter->rot.y = (fighter->rot.y + *(short *)&fighter->target_yaw) & ANGLE_MASK;
+    pl_falcon_attack_kind24_phase0(fighter);
+    if (++fighter->count_a >= 10) {
+        fighter->count_a = 0;
+        fighter->count_b++;
+        fighter->target_yaw += ANGLE_5;
+        if (fighter->count_b <= 2) {
+            obj_set_record_char((GameObject *)fighter, 114);
         } else {
             for (i = 0; i < 5; i++) {
-                if (steps[i * 2] > p->fec) {
+                if (steps[i * 2] > fighter->timer) {
                     break;
                 }
             }
-            if (p->ff0 <= steps[i * 2 + 1]) {
-                obj_set_record_char((GameObject *)p, 114);
+            if (fighter->count_b <= steps[i * 2 + 1]) {
+                obj_set_record_char((GameObject *)fighter, 114);
                 if (i == 2) {
-                    if ((p->f71f4 -= 240.0f) < 0) {
-                        p->f71f4 = 0;
+                    if ((fighter->power_gauge -= 240.0f) < 0) {
+                        fighter->power_gauge = 0;
                     }
                 }
             } else {
-                obj_set_record_char((GameObject *)p, 120);
-                p->acc.y = -1.19999993f;
-                p->fec = 0;
-                p->phase++;
+                obj_set_record_char((GameObject *)fighter, 120);
+                fighter->acc.y = -1.19999993f;
+                fighter->timer = 0;
+                fighter->step++;
             }
         }
     }
 }
 
-void pl_falcon_attack_kind24_phase3(Player *p)
+/* Spins slower while falling, turns to the opponent on landing. A throw command can cancel it. */
+void pl_falcon_attack_kind24_phase3(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    p->f101 = 0;
-    p->rot.y = (p->rot.y + *(short *)&p->f7248) & 0xFFFF;
-    if (!(p->f7248 & 0x8000)) {
-        p->f7248 -= 364;
+    pl_step_motion((Fighter *)fighter);
+    fighter->hit_a = 0;
+    fighter->rot.y = (fighter->rot.y + *(short *)&fighter->target_yaw) & ANGLE_MASK;
+    if (!(fighter->target_yaw & ANGLE_180)) {
+        fighter->target_yaw -= ANGLE_2;
     }
-    if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_start_motion(p, 1, 97);
-        p->rot.y = pl_angle_to_opponent((Fighter *)p);
-        p->phase++;
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 97);
+        fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+        fighter->step++;
         return;
     }
-    p->pos.y += p->vel.y;
-    p->vel.y += p->acc.y;
-    if (pl_try_cancel_into_special((Fighter *)p, 1)) {
+    fighter->pos.y += fighter->vel.y;
+    fighter->vel.y += fighter->acc.y;
+    if (pl_try_cancel_into_special((Fighter *)fighter, 1)) {
     }
 }
 
-void pl_falcon_wait_anim_end(Player *p)
+/* Shared last step: waits for the motion. */
+void pl_falcon_wait_anim_end(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_falcon_attack_kind24(Player *p)
+/* Power attack 2 and 4: the rising whirl. */
+void pl_falcon_attack_kind24(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_attack_kind24_start(p);
+        pl_falcon_attack_kind24_start(fighter);
         break;
     case 1:
-        pl_falcon_attack_kind24_phase1(p);
+        pl_falcon_attack_kind24_phase1(fighter);
         break;
     case 2:
-        pl_falcon_attack_kind24_phase2(p);
+        pl_falcon_attack_kind24_phase2(fighter);
         break;
     case 3:
-        pl_falcon_attack_kind24_phase3(p);
+        pl_falcon_attack_kind24_phase3(fighter);
         break;
     case 4:
-        pl_falcon_wait_anim_end(p);
+        pl_falcon_wait_anim_end(fighter);
         break;
     }
 }
 
-void pl_falcon_attack_kind13_phase0(Player *p)
+/* Falcon power attacks 1 and 3, phase 0: spends gauge and starts */
+void pl_falcon_attack_kind13_phase0(Player *fighter)
 {
-    if ((p->f71f4 -= 240.0f) < 0) {
-        p->f71f4 = 0;
+    if ((fighter->power_gauge -= 240.0f) < 0) {
+        fighter->power_gauge = 0;
     }
-    if (p->f7223 != 3) {
-        pl_start_motion(p, 1, 98);
+    if (fighter->attack_kind != POWER_ATTACK_AIR_X) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 98);
     } else {
-        pl_start_motion(p, 1, 99);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 99);
     }
-    p->f71a8 = p->f71a9 = 1;
-    if (p->f2dc & 0xF0) {
-        p->fec = 18;
-        p->fee = 0;
-        p->phase = 2;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->held & BTN_DIRS) {
+        fighter->timer = 18;
+        fighter->count_a = 0;
+        fighter->step = 2;
     } else {
-        p->fec = 18;
-        p->phase++;
+        fighter->timer = 18;
+        fighter->step++;
     }
 }
 
-void pl_falcon_attack_kind13_phase1(Player *p)
+/* First shot, when the timer runs out. */
+void pl_falcon_attack_kind13_phase1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (--p->fec == 0) {
-        snd_play_char_voice((Fighter *)p, 25);
-        snd_play_char_voice((Fighter *)p, 50);
-        fx_spawn_falcon_atk57(p, 3);
-        if (p->f7223 != 3) {
-            fx_spawn_falcon_shot((GameObject *)p, 2);
+    if (--fighter->timer == 0) {
+        snd_play_char_voice((Fighter *)fighter, 25);
+        snd_play_char_voice((Fighter *)fighter, 50);
+        fx_spawn_falcon_atk57(fighter, 3);
+        if (fighter->attack_kind != POWER_ATTACK_AIR_X) {
+            fx_spawn_falcon_shot((GameObject *)fighter, 2);
         } else {
-            fx_spawn_falcon_shot((GameObject *)p, 3);
+            fx_spawn_falcon_shot((GameObject *)fighter, 3);
         }
     }
 }
 
-void pl_falcon_attack_kind13_phase2(Player *p)
+/* Next shot. The stick turns Falcon by up to 2 degrees per frame. */
+void pl_falcon_attack_kind13_phase2(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->f2dc & 0xF0) {
-        p->f7248 = (pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16 - p->rot.y) & 0xFFFF;
-        if (p->f7248 & 0x8000) {
-            p->f7248 |= 0xFFFF0000;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw =
+            (pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16 - fighter->rot.y) & ANGLE_MASK;
+        if (fighter->target_yaw & ANGLE_SIGN) {
+            fighter->target_yaw |= ANGLE_SIGN_EXT;
         }
-        if (p->f7248 > 364 || p->f7248 < -364) {
-            if (p->f7248 > 0) {
-                p->f7248 = 364;
+        if (fighter->target_yaw > ANGLE_2 || fighter->target_yaw < -ANGLE_2) {
+            if (fighter->target_yaw > 0) {
+                fighter->target_yaw = ANGLE_2;
             } else {
-                p->f7248 = -364;
+                fighter->target_yaw = -ANGLE_2;
             }
-            p->rot.y = (p->rot.y + *(short *)&p->f7248) & 0xFFFF;
+            fighter->rot.y = (fighter->rot.y + *(short *)&fighter->target_yaw) & ANGLE_MASK;
         }
     }
-    if (--p->fec == 0) {
-        snd_play_char_voice((Fighter *)p, 25);
-        snd_play_char_voice((Fighter *)p, 50);
-        fx_spawn_falcon_atk57(p, 3);
-        fx_spawn_falcon_shot((GameObject *)p, p->f7223 == 3 ? 1 : 0);
-        if (p->fee) {
-            if ((p->f71f4 -= 240.0f) < 0) {
-                p->f71f4 = 0;
+    if (--fighter->timer == 0) {
+        snd_play_char_voice((Fighter *)fighter, 25);
+        snd_play_char_voice((Fighter *)fighter, 50);
+        fx_spawn_falcon_atk57(fighter, 3);
+        fx_spawn_falcon_shot((GameObject *)fighter,
+                             fighter->attack_kind == POWER_ATTACK_AIR_X ? 1 : 0);
+        if (fighter->count_a) {
+            if ((fighter->power_gauge -= 240.0f) < 0) {
+                fighter->power_gauge = 0;
             }
         }
-        p->fee++;
-    } else if (p->fec < 0 && p->fee < 3) {
-        if (p->f71f4 > 0 && pl_is_attack_button_pressed(p, 0x400)) {
-            if (p->f7223 != 3) {
-                pl_start_motion(p, 1, 98);
+        fighter->count_a++;
+    } else if (fighter->timer < 0 && fighter->count_a < 3) {
+        if (fighter->power_gauge > 0 && pl_is_attack_button_pressed(fighter, BTN_X)) {
+            if (fighter->attack_kind != POWER_ATTACK_AIR_X) {
+                pl_start_motion(fighter, MOT_BANK_ATTACK, 98);
             } else {
-                pl_start_motion(p, 1, 99);
+                pl_start_motion(fighter, MOT_BANK_ATTACK, 99);
             }
-            p->f71a8 = p->f71a9 = 1;
-            p->fec = 18;
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->timer = 18;
         }
     }
 }
 
-void pl_falcon_attack_kind13(Player *p)
+/* Power attack 1 and 3. */
+void pl_falcon_attack_kind13(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_attack_kind13_phase0(p);
+        pl_falcon_attack_kind13_phase0(fighter);
         break;
     case 1:
-        pl_falcon_attack_kind13_phase1(p);
+        pl_falcon_attack_kind13_phase1(fighter);
         break;
     case 2:
-        pl_falcon_attack_kind13_phase2(p);
+        pl_falcon_attack_kind13_phase2(fighter);
         break;
     }
 }
 
-signed char pl_falcon_attack_kind68_check_passed_target(Player *p)
+/* Falcon power attacks 6 and 8: tests if the target was passed */
+signed char pl_falcon_attack_kind68_check_passed_target(Player *fighter)
 {
-    Vec3 d;
-    Vec3 v;
+    Vec3 to_opponent;
+    Vec3 heading;
     float dist;
     float dot;
 
-    math_vec3_sub(&d, &p->target->pos, &p->pos);
+    math_vec3_sub(&to_opponent, &fighter->opponent->pos, &fighter->pos);
     dist = 350.0f;
-    if (p->fec <= 0) {
+    if (fighter->timer <= 0) {
         dist = 700.0f;
     }
-    if (math_vec3_length(&d) < dist) {
+    if (math_vec3_length(&to_opponent) < dist) {
         return 0;
     }
-    math_vec3_normalize_fast(&d);
-    v.x = math_sin_angle16(p->rot.y) * math_cos_angle16(p->rot.x);
-    v.z = math_cos_angle16(p->rot.y) * math_cos_angle16(p->rot.x);
-    v.y = -math_sin_angle16(p->rot.x);
-    math_vec3_normalize_fast(&v);
-    dot = math_vec3_dot(&v, &d);
+    math_vec3_normalize_fast(&to_opponent);
+    heading.x = math_sin_angle16(fighter->rot.y) * math_cos_angle16(fighter->rot.x);
+    heading.z = math_cos_angle16(fighter->rot.y) * math_cos_angle16(fighter->rot.x);
+    heading.y = -math_sin_angle16(fighter->rot.x);
+    math_vec3_normalize_fast(&heading);
+    dot = math_vec3_dot(&heading, &to_opponent);
     if (dot <= 0.0f) {
         return 1;
     }
     return 0;
 }
 
-signed char pl_falcon_bounce_off_contact(Player *p)
+/* Turns Falcon away from a touched wall or floor */
+signed char pl_falcon_bounce_off_contact(Player *fighter)
 {
     signed char dir;
 
-    if ((dir = hit_find_contact_direction((Fighter *)p)) != 0) {
+    if ((dir = hit_find_contact_direction((Fighter *)fighter)) != 0) {
         if (dir != 8) {
-            p->rot.y = (dir - 4) * 0x4000;
+            fighter->rot.y = (dir - 4) * ANGLE_90;
         }
         return 1;
     }
-    if (p->f274) {
-        p->rot.x = ~p->rot.x;
+    if (fighter->ground_contact) {
+        fighter->rot.x = ~fighter->rot.x;
     }
     return 0;
 }
 
-void pl_falcon_aim_at_target(Player *p)
+/* Points the flight at a joint of the opponent, at 40 units per frame, in yaw and pitch. After a hit on the last
+   boss (f0f) it turns away first. */
+void pl_falcon_aim_at_target(Player *fighter)
 {
     Vec3 rel;
-    Player *q;
-    int ang;
+    Player *owner;
+    int angle;
 
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    if (p->target->kind == 10) {
-        thunk_math_mat_get_translate(
-            (Joint *)((q = (Player *)(&g_players[1 - p->id]))->forms[q->f71f1].mat11), &rel);
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    if (fighter->opponent->chara == CHARA_VALGAS_BOSS) {
+        thunk_math_mat_get_translate((Joint *)((owner = (Player *)(&g_players[1 - fighter->slot]))
+                                                   ->forms[owner->power_form]
+                                                   .mat11),
+                                     &rel);
     } else {
-        thunk_math_mat_get_translate(
-            (Joint *)((q = (Player *)(&g_players[1 - p->id]))->forms[q->f71f1].mat0), &rel);
+        thunk_math_mat_get_translate((Joint *)((owner = (Player *)(&g_players[1 - fighter->slot]))
+                                                   ->forms[owner->power_form]
+                                                   .mat0),
+                                     &rel);
     }
-    if (p->f0f) {
-        p->rot.y = (p->rot.y + 0x8000) & 0xFFFF;
+    if (fighter->f0f) {
+        fighter->rot.y = (fighter->rot.y + ANGLE_180) & ANGLE_MASK;
     }
-    p->f0f = 0;
-    rel.x -= p->pos.x;
-    rel.y -= p->pos.y;
-    rel.z -= p->pos.z;
+    fighter->f0f = 0;
+    rel.x -= fighter->pos.x;
+    rel.y -= fighter->pos.y;
+    rel.z -= fighter->pos.z;
     if (!rel.y) {
         rel.y = 9.99999975e-06f;
     }
-    ang = math_atan_angle16(math_signed_sqrt(rel.x * rel.x + rel.z * rel.z) / rel.y);
+    angle = math_atan_angle16(math_signed_sqrt(rel.x * rel.x + rel.z * rel.z) / rel.y);
     if (rel.y < 0.0f) {
-        ang += 0x8000;
+        angle += ANGLE_180;
     }
-    p->rot.x = ang - 0x4000;
-    p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 40.0f;
-    p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 40.0f;
-    p->vel.y = -(math_cos_angle16(0x14000 - p->rot.x) * 40.0f);
+    fighter->rot.x = angle - ANGLE_90;
+    fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 40.0f;
+    fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 40.0f;
+    fighter->vel.y = -(math_cos_angle16(HEADING_BASE - fighter->rot.x) * 40.0f);
 }
 
-void pl_falcon_attack_kind68_phase0(Player *p)
+void pl_falcon_attack_kind68_phase0(Player *fighter)
 {
-    pl_start_motion(p, 1, 101);
-    p->f71a8 = p->f71a9 = 1;
-    p->phase++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step++;
 }
 
-void pl_falcon_attack_kind68_phase1(Player *p)
+/* At frame 30 of the start motion: freeze, voice, and the flight begins with 120 frames to live. */
+void pl_falcon_attack_kind68_phase1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->frame == 29) {
-        pl_start_hit_freeze(p, 0);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->motion_frame == 29) {
+        pl_start_hit_freeze(fighter, 0);
     }
-    if (p->frame >= 30) {
-        fx_spawn_falcon_atk68_ring((Fighter *)p, 0);
-        snd_play_char_voice((Fighter *)p, 27);
-        snd_play_char_voice((Fighter *)p, 48);
-        pl_start_motion(p, 1, 100);
-        p->f71a8 = p->f71a9 = 1;
-        p->f0f = 0;
-        pl_falcon_aim_at_target(p);
-        p->fec = 120;
-        p->fee = 10;
-        p->ff0 = 0;
-        p->phase++;
-        obj_set_record_char((GameObject *)p, 117);
-        p->ff2 = 3600;
+    if (fighter->motion_frame >= 30) {
+        fx_spawn_falcon_atk68_ring((Fighter *)fighter, 0);
+        snd_play_char_voice((Fighter *)fighter, 27);
+        snd_play_char_voice((Fighter *)fighter, 48);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->f0f = 0;
+        pl_falcon_aim_at_target(fighter);
+        fighter->timer = 120;
+        fighter->count_a = 10;
+        fighter->count_b = 0;
+        fighter->step++;
+        obj_set_record_char((GameObject *)fighter, 117);
+        fighter->count_c = 3600;
     }
 }
 
-void pl_falcon_attack_kind68_phase2(Player *p)
+/* Flies in a straight line. Every hit takes the next, stronger record, up to four. When it touches something or
+   passes the opponent it either bounces off and aims again, or gives up and hops back once the time or the round
+   is over. */
+void pl_falcon_attack_kind68_phase2(Player *fighter)
 {
-    Player *q;
+    Player *target;
     signed char hit;
 
-    pl_step_motion((Fighter *)p);
-    p->fee--;
-    p->fec--;
-    if (pl_get_hit_count_of_opponent(p)) {
-        if (++p->ff0 > 4) {
-            p->ff0 = 4;
+    pl_step_motion((Fighter *)fighter);
+    fighter->count_a--;
+    fighter->timer--;
+    if (pl_get_hit_count_of_opponent(fighter)) {
+        if (++fighter->count_b > 4) {
+            fighter->count_b = 4;
         } else {
-            obj_set_record_char((GameObject *)p, k_falcon_attack68_record_chars[p->ff0]);
+            obj_set_record_char((GameObject *)fighter,
+                                k_falcon_attack68_record_chars[fighter->count_b]);
         }
     }
-    if ((q = (Player *)pl_find_opponent_in_target_list((Fighter *)p)) != 0) {
-        p->f0f = 0;
-        if (q->kind == 10) {
-            p->f0f = 1;
+    if ((target = (Player *)pl_find_opponent_in_target_list((Fighter *)fighter)) != 0) {
+        fighter->f0f = 0;
+        if (target->chara == CHARA_VALGAS_BOSS) {
+            fighter->f0f = 1;
         }
     }
-    if ((signed char)(hit_find_contact_direction((Fighter *)p) && p->fee <= 0) ||
-        ((hit = pl_falcon_attack_kind68_check_passed_target(p)) && p->fee <= 0) || (p->ff0 == 4 && p->f0f)) {
-        if (p->fec > 0 && game_is_battle_active()) {
-            fx_spawn_falcon_attack68_burst(p, 0);
-            p->fee = 10;
-            pl_start_motion(p, 1, 159);
-            p->f71a8 = p->f71a9 = 1;
-            p->pos.y -= 75.0f;
-            p->phase++;
+    if ((signed char)(hit_find_contact_direction((Fighter *)fighter) && fighter->count_a <= 0) ||
+        ((hit = pl_falcon_attack_kind68_check_passed_target(fighter)) && fighter->count_a <= 0) ||
+        (fighter->count_b == 4 && fighter->f0f)) {
+        if (fighter->timer > 0 && game_is_battle_active()) {
+            fx_spawn_falcon_attack68_burst(fighter, 0);
+            fighter->count_a = 10;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, 159);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->pos.y -= 75.0f;
+            fighter->step++;
             return;
         } else {
-            pl_start_motion(p, 2, 205);
-            p->fec = 9;
-            p->f71a8 = p->f71a9 = 1;
-            p->vel.x = -(math_cos_angle16(-p->rot.y + 0x14000) * 6.0f);
-            p->vel.z = -(math_sin_angle16(-p->rot.y + 0x14000) * 6.0f);
-            p->vel.y = 15.0f;
-            p->acc.y = -1.2249999f;
-            p->acc.x = p->acc.z = 0.0f;
-            p->rot.x = 0;
-            p->phase = 4;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_WALL_BUMP);
+            fighter->timer = 9;
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->vel.x = -(math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 6.0f);
+            fighter->vel.z = -(math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 6.0f);
+            fighter->vel.y = 15.0f;
+            fighter->acc.y = -1.2249999f;
+            fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->rot.x = 0;
+            fighter->step = 4;
         }
     }
-    pl_apply_velocity((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
 }
 
-void pl_falcon_attack_kind68_phase3(Player *p)
+/* After the bounce motion: aims again and returns to phase 2. */
+void pl_falcon_attack_kind68_phase3(Player *fighter)
 {
-    p->fec--;
-    if (pl_step_motion((Fighter *)p)) {
-        pl_falcon_aim_at_target(p);
-        pl_apply_velocity((Fighter *)p);
-        p->phase = 2;
-        p->ff0 = 0;
-        obj_set_record_char((GameObject *)p, 117);
-        snd_play_char_voice((Fighter *)p, 48);
-        pl_start_motion(p, 1, 100);
-        p->f71a8 = p->f71a9 = 1;
+    fighter->timer--;
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_falcon_aim_at_target(fighter);
+        pl_apply_velocity((Fighter *)fighter);
+        fighter->step = 2;
+        fighter->count_b = 0;
+        obj_set_record_char((GameObject *)fighter, 117);
+        snd_play_char_voice((Fighter *)fighter, 48);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_falcon_attack_kind68_phase4(Player *p)
+/* Hop back: waits for the motion, at most 9 frames. */
+void pl_falcon_attack_kind68_phase4(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p) || --p->fec == 0) {
-        p->phase++;
-        p->fec = 20;
+    if (pl_step_motion((Fighter *)fighter) || --fighter->timer == 0) {
+        fighter->step++;
+        fighter->timer = 20;
     }
 }
 
-void pl_falcon_attack_kind68_phase5(Player *p)
+/* Falls until it lands, at most 20 frames. */
+void pl_falcon_attack_kind68_phase5(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if ((p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) || --p->fec == 0) {
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    if ((fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) || --fighter->timer == 0) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_falcon_attack_kind68(Player *p)
+/* Power drive 6 and 8: flies at the opponent again and again. */
+void pl_falcon_attack_kind68(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_attack_kind68_phase0(p);
+        pl_falcon_attack_kind68_phase0(fighter);
         break;
     case 1:
-        pl_falcon_attack_kind68_phase1(p);
+        pl_falcon_attack_kind68_phase1(fighter);
         break;
     case 2:
-        pl_falcon_attack_kind68_phase2(p);
+        pl_falcon_attack_kind68_phase2(fighter);
         break;
     case 3:
-        pl_falcon_attack_kind68_phase3(p);
+        pl_falcon_attack_kind68_phase3(fighter);
         break;
     case 4:
-        pl_falcon_attack_kind68_phase4(p);
+        pl_falcon_attack_kind68_phase4(fighter);
         break;
     case 5:
-        pl_falcon_attack_kind68_phase5(p);
+        pl_falcon_attack_kind68_phase5(fighter);
         break;
     }
 }
 
-void pl_falcon_attack_kind57_phase0(Player *p)
+/* Starts the motion and two start effects. */
+void pl_falcon_attack_kind57_phase0(Player *fighter)
 {
-    pl_start_motion(p, 1, 101);
-    p->f71a8 = p->f71a9 = 1;
-    snd_play_char_voice((Fighter *)p, 26);
-    fx_spawn_08((GameObject *)p, 0);
-    fx_spawn_falcon_atk57(p, 0);
-    fx_spawn_falcon_atk57(p, 1);
-    snd_play_char_voice((Fighter *)p, 51);
-    p->phase++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice((Fighter *)fighter, 26);
+    fx_spawn_08((GameObject *)fighter, 0);
+    fx_spawn_falcon_atk57(fighter, 0);
+    fx_spawn_falcon_atk57(fighter, 1);
+    snd_play_char_voice((Fighter *)fighter, 51);
+    fighter->step++;
 }
 
-void pl_falcon_attack_kind57_phase1(Player *p)
+/* Freezes the game at frame 65 and fires at frame 75. */
+void pl_falcon_attack_kind57_phase1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->frame == 65) {
-        pl_start_hit_freeze(p, 0);
+    if (fighter->motion_frame == 65) {
+        pl_start_hit_freeze(fighter, 0);
     }
-    if (p->frame == 75) {
-        p->fec = 50;
-        p->fee = 0;
-        if (p->f7223 != 8) {
-            fx_spawn_08((GameObject *)p, 1);
+    if (fighter->motion_frame == 75) {
+        fighter->timer = 50;
+        fighter->count_a = 0;
+        if (fighter->attack_kind != POWER_CHORD_AIR_Y) {
+            fx_spawn_08((GameObject *)fighter, 1);
         } else {
-            fx_spawn_08((GameObject *)p, 2);
+            fx_spawn_08((GameObject *)fighter, 2);
         }
-        snd_play_char_voice((Fighter *)p, 50);
+        snd_play_char_voice((Fighter *)fighter, 50);
     }
 }
 
-void pl_falcon_attack_kind57(Player *p)
+/* Power drive 5 and 7: one salvo. */
+void pl_falcon_attack_kind57(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_attack_kind57_phase0(p);
+        pl_falcon_attack_kind57_phase0(fighter);
         break;
     case 1:
-        pl_falcon_attack_kind57_phase1(p);
+        pl_falcon_attack_kind57_phase1(fighter);
         break;
     }
 }
 
-void pl_falcon_state11_update(Player *p)
+/* Result pose: starts one of four motions of bank 3 by step2 and holds it. (It is state 21; the function name is
+   older than the state numbers.) */
+void pl_falcon_state11_update(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        switch (p->sub) {
+        switch (fighter->step2) {
         case 0:
-            pl_start_motion(p, 3, 2);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
             break;
         case 1:
-            pl_start_motion(p, 3, 3);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B);
             break;
         case 2:
-            pl_start_motion(p, 3, 5);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A_NEXT);
             break;
         case 3:
-            pl_start_motion(p, 3, 6);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B_NEXT);
             break;
         }
-        p->f71a8 = p->f71a9 = 1;
-        p->phase++;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
         break;
     case 1:
-        pl_step_motion((Fighter *)p);
+        pl_step_motion((Fighter *)fighter);
         break;
     }
 }
 
-void pl_falcon_state12_phase0(Player *p)
+/* Entrance: step2 chooses the motion. */
+void pl_falcon_state12_phase0(Player *fighter)
 {
-    if (p->sub) {
-        pl_start_motion(p, 3, 0);
-        p->f710b = 2;
-        p->f710c = 2;
+    if (fighter->step2) {
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_ENTRANCE_A);
+        fighter->effect_flag_b = 2;
+        fighter->effect_flag_c = 2;
     } else {
-        pl_start_motion(p, 3, 1);
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_ENTRANCE_B);
     }
-    p->f71a8 = p->f71a9 = 1;
-    p->phase++;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step++;
 }
 
-void pl_falcon_state12_phase1(Player *p)
+/* Entrance: waits for the end; version 1 has three footsteps. */
+void pl_falcon_state12_phase1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
-    if (p->f71a5 == 1) {
-        switch (p->frame) {
+    if (fighter->motion_id == 1) {
+        switch (fighter->motion_frame) {
         case 42:
         case 74:
         case 108:
-            snd_play_floor_land_se(p->id, p->f27c);
+            snd_play_floor_land_se(fighter->slot, fighter->surface_type);
             break;
         }
     }
 }
 
-void pl_falcon_state12_update(Player *p)
+/* Entrance. (It is state 22, not 12.) */
+void pl_falcon_state12_update(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_falcon_state12_phase0(p);
+        pl_falcon_state12_phase0(fighter);
         break;
     case 1:
-        pl_falcon_state12_phase1(p);
+        pl_falcon_state12_phase1(fighter);
         break;
     }
 }

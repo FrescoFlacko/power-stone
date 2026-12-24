@@ -1,5 +1,7 @@
 /* @unit 0c0b4c0c-0c0b4d54 -macsave=1 -extra=a=400 */
+/* Gimmick 35: two turning decorations, creation. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -14,41 +16,42 @@ extern Rot3 k_gimmick_35_rot;
 extern signed char k_stage_gimmick_35_part_ids[];
 extern void stage_gimmick_35_update(GameObject *o);
 
+/* Gimmick 35: creates the two parts. */
 void stage_gimmick_35_spawn(void)
 {
-    GameObject *o;
-    ObjPart *p;
-    signed char i, n;
+    GameObject *obj;
+    ObjPart *part;
+    signed char i, model;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        if (0U) {
-            o->slot = 2;
-            o->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        if (0U) { /* no effect: steers SHC's registers */
+            obj->slot = SLOT_NONE;
+            obj->flags = DRAW_POS_ROT;
         }
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->update = stage_gimmick_35_update;
-        o->kind = 13;
-        o->pos = k_gimmick_35_pos;
-        o->rot = k_gimmick_35_rot;
-        o->scale = k_gimmick_35_scale;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->update = stage_gimmick_35_update;
+        obj->kind = 13;
+        obj->pos = k_gimmick_35_pos;
+        obj->rot = k_gimmick_35_rot;
+        obj->scale = k_gimmick_35_scale;
         for (i = 0; i < 2; i++) {
-            n = k_stage_gimmick_35_part_ids[i];
-            p = o->part[i];
-            obj_part_set_model(p, g_res_stage_b, n);
-            p->active = 1;
-            if (0U)
-                p->active = 1;
-            p->flags = 15;
-            if (0U)
-                p->flags = 3;
-            p->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[n];
-            p->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[n];
+            model = k_stage_gimmick_35_part_ids[i];
+            part = obj->part[i];
+            obj_part_set_model(part, g_res_stage_b, model);
+            part->active = 1;
+            if (0U) /* no effect: steers SHC's registers */
+                part->active = 1;
+            part->flags = DRAW_POS_ROT;
+            if (0U) /* no effect: steers SHC's registers */
+                part->flags = DRAW_POS | DRAW_ROT_X;
+            part->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[model];
+            part->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[model];
         }
     }
 }

@@ -1,4 +1,5 @@
 /* @unit 0c07ac0c-0c07ac20 */
+/* Garuda: the hook that runs once per frame in every state. */
 #include "game/globals.h"
 #include "game/protos.h"
 

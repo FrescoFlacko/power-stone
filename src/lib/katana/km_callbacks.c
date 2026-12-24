@@ -20,7 +20,11 @@ typedef union _tagKMPACKEDARGB {
     } byte;
 } KMPACKEDARGB;
 typedef void (*PKMCALLBACKFUNC)(void *pArgs);
-typedef enum { KM_NTSC = 0, KM_VGA = 1, KM_PAL = 2 } KMVIDEOMODE;
+typedef enum {
+    KM_NTSC = 0,
+    KM_VGA = 1,
+    KM_PAL = 2
+} KMVIDEOMODE;
 #define KM_DSPMODE_INTERLACE 0x04
 #define KM_DSPMODE_PSEUDONONINTERLACE 0x08
 #define KM_DSPMODE_HEIGHT_480 0x020
@@ -250,7 +254,12 @@ struct kmi_device_extension {
     KMDWORD list_limit[5];
 };
 #define VGA_MODE ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 1 : 0)
-#define TWO_FIELDS                                                              ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                   : (g_kamui_device.display_mode &                                       (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE |                 KM_DSPMODE_HEIGHT_480))                                                ? 1                                                                    : 0)
+#define TWO_FIELDS                                                                      \
+    ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                               \
+     : (g_kamui_device.display_mode &                                                   \
+        (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE | KM_DSPMODE_HEIGHT_480)) \
+         ? 1                                                                            \
+         : 0)
 #define IMASK_ALL 15
 #define HBLANK_INTERRUPT 0x0c8
 #define SYNC_STATUS 0x10c
@@ -274,7 +283,8 @@ KMSTATUS kmSetHSyncLine(KMINT32 line);
 KMSTATUS kmGetCurrentScanline(KMINT32 *line);
 extern KMSTATUS kmSetBorderColor(KMPACKEDARGB color);
 void kmiInitCallback(void);
-void kmiRegisterCallback(volatile struct kmi_device_extension *device, KMINT32 slot, PKMCALLBACKFUNC callback, void *argument);
+void kmiRegisterCallback(volatile struct kmi_device_extension *device, KMINT32 slot,
+                         PKMCALLBACKFUNC callback, void *argument);
 extern KMINT32 kmiEnableVSyncInterrupt(KMBOOLEAN enable);
 extern KMINT32 kmiEnableHSyncInterrupt(KMBOOLEAN enable);
 extern KMINT32 kmiWriteRegister(KMDWORD reg, KMDWORD value);
@@ -293,34 +303,27 @@ void kmi_set_default_callback(volatile struct kmi_device_extension *device, int 
 void kmiInitCallback(void)
 {
     g_kamui_device.reserved_2a4 = 0;
-    g_kamui_device.callback[END_RENDER_CALLBACK].function =
-        kmiNullCallback0;
+    g_kamui_device.callback[END_RENDER_CALLBACK].function = kmiNullCallback0;
     g_kamui_device.callback[END_RENDER_CALLBACK].argument = 0;
     g_kamui_device.callback[VSYNC_CALLBACK].function = kmiNullCallback1;
     g_kamui_device.callback[VSYNC_CALLBACK].argument = 0;
     g_kamui_device.callback[HSYNC_CALLBACK].function = kmiNullCallback2;
     g_kamui_device.callback[HSYNC_CALLBACK].argument = 0;
-    g_kamui_device.callback[TEXTURE_OVERFLOW_CALLBACK].function =
-        kmiNullCallback3;
+    g_kamui_device.callback[TEXTURE_OVERFLOW_CALLBACK].function = kmiNullCallback3;
     g_kamui_device.callback[TEXTURE_OVERFLOW_CALLBACK].argument = 0;
-    g_kamui_device.callback[STRIP_OVERRUN_CALLBACK].function =
-        kmiNullCallback4;
+    g_kamui_device.callback[STRIP_OVERRUN_CALLBACK].function = kmiNullCallback4;
     g_kamui_device.callback[STRIP_OVERRUN_CALLBACK].argument = 0;
-    g_kamui_device.callback[END_VERTEX_CALLBACK].function =
-        kmiNullCallback5;
+    g_kamui_device.callback[END_VERTEX_CALLBACK].function = kmiNullCallback5;
     g_kamui_device.callback[END_VERTEX_CALLBACK].argument = 0;
     g_kamui_device.callback[END_YUV_CALLBACK].function = kmiNullCallback6;
     g_kamui_device.callback[END_YUV_CALLBACK].argument = 0;
-    g_kamui_device.callback[WAIT_VSYNC_CALLBACK].function =
-        kmiNullCallback7;
+    g_kamui_device.callback[WAIT_VSYNC_CALLBACK].function = kmiNullCallback7;
     g_kamui_device.callback[WAIT_VSYNC_CALLBACK].argument = 0;
-    g_kamui_device.callback[FATAL_ERROR_CALLBACK].function =
-        kmiDefaultFatalErrorCallback;
+    g_kamui_device.callback[FATAL_ERROR_CALLBACK].function = kmiDefaultFatalErrorCallback;
     g_kamui_device.callback[FATAL_ERROR_CALLBACK].argument = 0;
 }
 
-void kmi_set_default_callback(volatile struct kmi_device_extension *device,
-                           int slot)
+void kmi_set_default_callback(volatile struct kmi_device_extension *device, int slot)
 {
     switch (slot) {
     case END_RENDER_CALLBACK:
@@ -333,12 +336,10 @@ void kmi_set_default_callback(volatile struct kmi_device_extension *device,
         device->callback[HSYNC_CALLBACK].function = kmiNullCallback2;
         break;
     case TEXTURE_OVERFLOW_CALLBACK:
-        device->callback[TEXTURE_OVERFLOW_CALLBACK].function =
-            kmiNullCallback3;
+        device->callback[TEXTURE_OVERFLOW_CALLBACK].function = kmiNullCallback3;
         break;
     case STRIP_OVERRUN_CALLBACK:
-        device->callback[STRIP_OVERRUN_CALLBACK].function =
-            kmiNullCallback4;
+        device->callback[STRIP_OVERRUN_CALLBACK].function = kmiNullCallback4;
         break;
     case END_VERTEX_CALLBACK:
         device->callback[END_VERTEX_CALLBACK].function = kmiNullCallback5;
@@ -355,15 +356,14 @@ void kmi_set_default_callback(volatile struct kmi_device_extension *device,
     }
 }
 
-void kmiRegisterCallback(volatile struct kmi_device_extension *device,
-                         KMINT32 slot, PKMCALLBACKFUNC callback, void *argument)
+void kmiRegisterCallback(volatile struct kmi_device_extension *device, KMINT32 slot,
+                         PKMCALLBACKFUNC callback, void *argument)
 {
     int mask = _builtin_get_imask();
     _builtin_set_imask(IMASK_ALL);
     if (callback) {
 
-        ((struct kmi_device_extension *)device)->callback[slot].function =
-            callback;
+        ((struct kmi_device_extension *)device)->callback[slot].function = callback;
         device->callback[slot].argument = argument;
     } else {
         kmi_set_default_callback(device, slot);
@@ -373,24 +373,21 @@ void kmiRegisterCallback(volatile struct kmi_device_extension *device,
 
 KMSTATUS kmSetEORCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, END_RENDER_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, END_RENDER_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetVSyncCallback(PKMCALLBACKFUNC callback, void *argument)
 {
     kmiEnableVSyncInterrupt(1);
-    kmiRegisterCallback(g_kamui_device_ext, VSYNC_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, VSYNC_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetHSyncCallback(PKMCALLBACKFUNC callback, void *argument)
 {
     kmiEnableHSyncInterrupt(callback != 0);
-    kmiRegisterCallback(g_kamui_device_ext, HSYNC_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, HSYNC_CALLBACK, callback, argument);
     return 0;
 }
 
@@ -487,36 +484,31 @@ KMSTATUS kmGetCurrentScanline(KMINT32 *line)
 
 KMSTATUS kmSetTexOverflowCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, TEXTURE_OVERFLOW_CALLBACK,
-                        callback, argument);
+    kmiRegisterCallback(g_kamui_device_ext, TEXTURE_OVERFLOW_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetStripOverRunCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, STRIP_OVERRUN_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, STRIP_OVERRUN_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetEndOfVertexCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, END_VERTEX_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, END_VERTEX_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetEndOfYUVCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, END_YUV_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, END_YUV_CALLBACK, callback, argument);
     return 0;
 }
 
 KMSTATUS kmSetWaitVsyncCallback(PKMCALLBACKFUNC callback, void *argument)
 {
-    kmiRegisterCallback(g_kamui_device_ext, WAIT_VSYNC_CALLBACK, callback,
-                        argument);
+    kmiRegisterCallback(g_kamui_device_ext, WAIT_VSYNC_CALLBACK, callback, argument);
     return 0;
 }
 

@@ -1,66 +1,71 @@
 /* @unit 0c0375d4-0c037848 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
-#define RAND_ANGLE() \
-    ((int)((float)((unsigned int)(math_rand_float() * 255.0f) % 360) * 65536.0f / 360.0f))
+#define RAND_ANGLE()                                                                   \
+    ((int)((float)((unsigned int)(math_rand_float() * RAND_SPAN) % 360) * ANGLE_TURN / \
+           DEGREES_TURN))
 
+/* Leaves a puff with a random angle behind Wang-Tang's shot, at zero size. */
 void fx_spawn_wangtang_trail_puff(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) == 0)
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) == 0)
         return;
-    o->active = 1;
-    o->visible = 1;
-    o->slot = owner->slot;
-    o->update = fx_tick_wangtang_trail_puff;
-    o->flags = 15;
-    o->prio = 25;
-    o->owner = owner;
-    o->pos.x = owner->pos.x;
-    o->pos.y = owner->pos.y;
-    o->pos.z = owner->pos.z;
-    o->rot.x = owner->rot.x;
-    o->rot.y = owner->rot.y;
-    o->rot.z = owner->rot.z;
-    o->vel.x = 0.0f;
-    o->vel.y = 0.0f;
-    o->vel.z = 0.0f;
-    obj_part_set_model(o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24),
+    obj->active = 1;
+    obj->visible = 1;
+    obj->slot = owner->slot;
+    obj->update = fx_tick_wangtang_trail_puff;
+    obj->flags = DRAW_POS_ROT;
+    obj->prio = LIGHTS_DEFAULT;
+    obj->owner = owner;
+    obj->pos.x = owner->pos.x;
+    obj->pos.y = owner->pos.y;
+    obj->pos.z = owner->pos.z;
+    obj->rot.x = owner->rot.x;
+    obj->rot.y = owner->rot.y;
+    obj->rot.z = owner->rot.z;
+    obj->vel.x = 0.0f;
+    obj->vel.y = 0.0f;
+    obj->vel.z = 0.0f;
+    obj_part_set_model(obj->part[0],
+                       ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE),
                        18);
-    o->part[0]->active = 1;
-    o->part[0]->flags = 0x41F;
-    o->part[0]->scale.x = 0.0f;
-    o->part[0]->scale.y = 0.0f;
-    o->part[0]->scale.z = 0.0f;
-    o->part[0]->rot.x = RAND_ANGLE();
-    o->part[0]->rot.y = RAND_ANGLE();
-    o->part[0]->rot.z = RAND_ANGLE();
-    o->part[0]->color.a = 1.0f;
+    obj->part[0]->active = 1;
+    obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+    obj->part[0]->scale.x = 0.0f;
+    obj->part[0]->scale.y = 0.0f;
+    obj->part[0]->scale.z = 0.0f;
+    obj->part[0]->rot.x = RAND_ANGLE();
+    obj->part[0]->rot.y = RAND_ANGLE();
+    obj->part[0]->rot.z = RAND_ANGLE();
+    obj->part[0]->color.a = 1.0f;
 }
 
-void fx_tick_wangtang_trail_puff(GameObject *o)
+/* Grows the puff for 16 frames and destroys it. */
+void fx_tick_wangtang_trail_puff(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->state = 3;
+        obj->state = 3;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->timer = 16;
-        o->state++;
+        obj->timer = 16;
+        obj->state++;
     case 1:
-        o->part[0]->scale.x += 0.049999997f;
-        o->part[0]->scale.y += 0.049999997f;
-        o->part[0]->scale.z += 0.049999997f;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->scale.x += 0.049999997f;
+        obj->part[0]->scale.y += 0.049999997f;
+        obj->part[0]->scale.z += 0.049999997f;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 2:
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

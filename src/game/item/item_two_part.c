@@ -1,7 +1,9 @@
 /* @unit 0c05c6e0-0c05ca54 -macsave=1 -extra=a=400 */
+/* Items: kind 10, a burning bottle. Its second part is the flame. */
 
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x, z;
@@ -23,17 +25,17 @@ typedef struct {
 
 typedef struct {
     char pad0[3];
-    signed char side;
-    signed char kind;
+    signed char slot;
+    signed char chara;
     char pad5[0x20 - 5];
     Vec3 pos;
     Rot3 rot;
     char pad38[0x300 - 0x38];
     Form forms[2];
     char pad1e80[0x71f1 - 0x1e80];
-    signed char f71f1;
+    signed char power_form;
     char pad71f2[0x7298 - 0x71f2];
-    float f7298;
+    float body_scale;
     char pad729c[0x72d0 - 0x729c];
 } Player;
 
@@ -61,119 +63,126 @@ static void sub_c810(GameObject *o);
 static void sub_c970(GameObject *o);
 static void sub_ca2a(GameObject *o);
 
-void item_kind10_update_flame(GameObject *o)
+/* Item kind 10: updates the flame part */
+void item_kind10_update_flame(GameObject *obj)
 {
-    mdl_slot_set_model((char *)&o->part[1]->model, g_res_kyoutsuu, 132 + (g_frame_counter & 7));
-    o->part[1]->pos = o->part[0]->pos;
-    o->part[1]->pos.y += 25.0f;
+    mdl_slot_set_model((char *)&obj->part[1]->model, g_res_kyoutsuu, 132 + (g_frame_counter & 7));
+    obj->part[1]->pos = obj->part[0]->pos;
+    obj->part[1]->pos.y += 25.0f;
 }
 
-void item_kind10_tick(GameObject *o)
+/* Tick of item kind 10 */
+void item_kind10_tick(GameObject *obj)
 {
-    if (game_should_end_effects(o)) {
-        obj_destroy(o);
+    if (game_should_end_effects(obj)) {
+        obj_destroy(obj);
         return;
     }
-    if (o->step2 == 0) {
-        g_item_player_flags[o->f0d] = 1;
+    if (obj->step2 == 0) {
+        g_item_player_flags[obj->work_b] = 1;
     }
-    switch (o->mode) {
-    case 16:
-        item_tick_falling(o);
-        item_kind10_update_flame(o);
+    switch (obj->mode) {
+    case ITEM_MODE_FALLING:
+        item_tick_falling(obj);
+        item_kind10_update_flame(obj);
         break;
-    case 0:
-        item_tick_free(o);
-        item_kind10_update_flame(o);
+    case ITEM_MODE_FREE:
+        item_tick_free(obj);
+        item_kind10_update_flame(obj);
         break;
-    case 5:
-        item_kind10_update_flame(o);
-        item_tick_held(o);
+    case ITEM_MODE_HELD:
+        item_kind10_update_flame(obj);
+        item_tick_held(obj);
         break;
-    case 4:
-        item_kind10_update_flame(o);
-        item_tick_thrown(o);
+    case ITEM_MODE_THROWN:
+        item_kind10_update_flame(obj);
+        item_tick_thrown(obj);
         break;
-    case 15:
-        item_kind10_update_flame(o);
-        sub_c7b2(o);
+    case ITEM_MODE_SPECIAL_USE:
+        item_kind10_update_flame(obj);
+        sub_c7b2(obj);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-static void sub_c7b2(GameObject *o)
+/* Item kind 10, thrown: dispatcher. */
+static void sub_c7b2(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        sub_c810(o);
+        sub_c810(obj);
         break;
     case 1:
-        sub_c970(o);
+        sub_c970(obj);
         break;
     case 2:
-        sub_ca2a(o);
+        sub_ca2a(obj);
         break;
     }
 }
 
-static void sub_c810(GameObject *o)
+/* Item kind 10: leaves the hand toward the opponent. */
+static void sub_c810(GameObject *obj)
 {
     Player *owner;
-    Vec3 v2;
-    Vec3 v1;
-    float f;
-    float sc;
+    Vec3 from;
+    Vec3 target;
+    float speed;
+    float body_scale;
 
-    owner = (Player *)o->owner;
-    o->slot = 2;
-    o->state++;
-    o->hit_a = 0;
-    o->hit_b = 9;
-    o->hit_on[2] = 0;
-    o->attach_mtx = 0;
-    sc = owner->f7298;
-    o->pos = owner->pos;
-    o->pos.x += (math_cos_angle16(0x14000 - owner->rot.y) * sc) * 100.0f;
-    o->pos.y += 180.0f * sc;
-    o->pos.z += (math_sin_angle16(0x14000 - owner->rot.y) * sc) * 100.0f;
-    o->rot = owner->rot;
-    f = ((CharOff *)g_proj_char_offset_tbl)[owner->kind].f0;
-    v2 = o->pos;
+    owner = (Player *)obj->owner;
+    obj->slot = SLOT_NONE;
+    obj->state++;
+    obj->hit_a = 0;
+    obj->hit_b = 9;
+    obj->hit_on[2] = 0;
+    obj->attach_mtx = 0;
+    body_scale = owner->body_scale;
+    obj->pos = owner->pos;
+    obj->pos.x += (math_cos_angle16(HEADING_BASE - owner->rot.y) * body_scale) * 100.0f;
+    obj->pos.y += 180.0f * body_scale;
+    obj->pos.z += (math_sin_angle16(HEADING_BASE - owner->rot.y) * body_scale) * 100.0f;
+    obj->rot = owner->rot;
+    speed = ((CharOff *)g_proj_char_offset_tbl)[owner->chara].f0;
+    from = obj->pos;
     thunk_math_mat_get_translate(
-        (Joint *)(g_players[1 - owner->side].forms[g_players[1 - owner->side].f71f1].f2c0), &v1);
-    math_calc_velocity_to_point(&o->vel, f, &v2, &v1, owner->rot.y);
-    o->acc = k_item_two_part_acc;
+        (Joint *)(g_players[1 - owner->slot].forms[g_players[1 - owner->slot].power_form].f2c0),
+        &target);
+    math_calc_velocity_to_point(&obj->vel, speed, &from, &target, owner->rot.y);
+    obj->acc = k_item_two_part_acc;
 }
 
-static void sub_c970(GameObject *o)
+/* Item kind 10: flies until it touches something, then leaves one large fire and four small ones. */
+static void sub_c970(GameObject *obj)
 {
-    Vec3 tmp;
-    float tbl[4][2];
+    Vec3 pos;
+    float offsets[4][2];
     int i;
 
-    *(OffTbl *)tbl = k_item_two_part_offsets;
-    if (hit_has_any_contact(o)) {
-        snd_play_side_se(o->slot, 30);
-        fx_spawn_thrown_item_kind(&o->pos, 3);
+    *(OffTbl *)offsets = k_item_two_part_offsets;
+    if (hit_has_any_contact(obj)) {
+        snd_play_side_se(obj->slot, 30);
+        fx_spawn_thrown_item_kind(&obj->pos, 3);
         for (i = 0; i < 4; i++) {
-            tmp = o->pos;
-            tmp.x += tbl[i][0];
-            tmp.z += tbl[i][1];
-            fx_spawn_thrown_item_kind(&o->pos, 0);
+            pos = obj->pos;
+            pos.x += offsets[i][0];
+            pos.z += offsets[i][1];
+            fx_spawn_thrown_item_kind(&obj->pos, 0);
         }
-        o->state++;
+        obj->state++;
     } else {
-        o->rot.x += 910;
-        o->rot.y += 1820;
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        obj->rot.x += ANGLE_5;
+        obj->rot.y += ANGLE_10;
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
     }
 }
 
-static void sub_ca2a(GameObject *o)
+/* Item kind 10: is gone. */
+static void sub_ca2a(GameObject *obj)
 {
-    obj_destroy(o);
+    obj_destroy(obj);
 }

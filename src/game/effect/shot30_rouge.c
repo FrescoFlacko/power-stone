@@ -8,124 +8,130 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 extern void obj_part_set_model(ObjPart *, void *, int);
 extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
 extern void thunk_math_mat_get_translate(Joint *m, Vec3 *out);
 extern ResModel g_spr_bank_player_fx[];
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern void obj_set_record_char(GameObject *o, int n);
 
+/* Spawns Rouge's floating flame (shot 30) at joint 4 with attack record 119. */
 void fx_spawn_30(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_30;
-        o->scale.x = o->scale.y = o->scale.z = 0.19999999f;
-        o->rot = owner->rot;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_30;
+        obj->scale.x = obj->scale.y = obj->scale.z = 0.19999999f;
+        obj->rot = owner->rot;
         thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][4],
-                                     &o->pos);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        obj_part_set_model(o->part[0], SPR(owner->slot), 9);
-        o->part[0]->scale.x = 1.0f;
-        o->part[0]->scale.y = 1.0f;
-        o->part[0]->scale.z = 1.0f;
-        o->owner = owner;
-        o->hit_a = 3;
-        o->hit_b = 3;
-        obj_set_record_char(o, 119);
-        o->hit_on[1] = 1;
-        o->hit_on[2] = 1;
+                                     &obj->pos);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_set_model(obj->part[0], SPR(owner->slot), 9);
+        obj->part[0]->scale.x = 1.0f;
+        obj->part[0]->scale.y = 1.0f;
+        obj->part[0]->scale.z = 1.0f;
+        obj->owner = owner;
+        obj->hit_a = 3;
+        obj->hit_b = 3;
+        obj_set_record_char(obj, 119);
+        obj->hit_on[1] = 1;
+        obj->hit_on[2] = 1;
     }
 }
 
-void fx_update_30(GameObject *o)
+/* Flies the flame in a circle, bobbing on a sine wave, and drops a marker every eighth
+   frame. After 120 frames, or when it hits, touches a wall or the owner's move ends, it stops
+   hitting and darkens. */
+void fx_update_30(GameObject *obj)
 {
-    Fighter *pl;
-    short a;
+    Fighter *fighter;
+    short phase;
 
-    pl = (Fighter *)o->owner;
+    fighter = (Fighter *)obj->owner;
     if (!game_is_battle_active()) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    if (!o->owner) {
-        obj_destroy(o);
+    if (!obj->owner) {
+        obj_destroy(obj);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 120;
-        o->vel.x = math_sin_angle16(o->rot.y) * 8.0f;
-        o->vel.z = math_cos_angle16(o->rot.y) * 8.0f;
-        o->vel.y = o->pos.y;
+        obj->state++;
+        obj->timer = 120;
+        obj->vel.x = math_sin_angle16(obj->rot.y) * 8.0f;
+        obj->vel.z = math_cos_angle16(obj->rot.y) * 8.0f;
+        obj->vel.y = obj->pos.y;
     case 1:
-        if (--o->timer == 0 || o->hit_count || o->nwalls || pl->state_id != 11 || pl->ctrl == 2 ||
-            pl->step >= 2) {
-            o->state++;
-            o->timer = 10;
-            o->hit_on[0] = 1;
-            o->hit_on[1] = 1;
-            o->hit_on[2] = 1;
-            o->part[0]->flags = 543;
-            o->part[0]->color.r = 1.0f;
-            o->part[0]->color.g = 1.0f;
-            o->part[0]->color.b = 1.0f;
+        if (--obj->timer == 0 || obj->hit_count || obj->nwalls ||
+            fighter->state_id != PL_STATE_SPECIAL || fighter->ctrl == PL_CTRL_THROWING ||
+            fighter->step >= 2) {
+            obj->state++;
+            obj->timer = 10;
+            obj->hit_on[0] = 1;
+            obj->hit_on[1] = 1;
+            obj->hit_on[2] = 1;
+            obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            obj->part[0]->color.r = 1.0f;
+            obj->part[0]->color.g = 1.0f;
+            obj->part[0]->color.b = 1.0f;
         }
-        o->rot.y += 546;
-        o->rot.y &= 0xFFFF;
-        o->vel.x = math_sin_angle16(o->rot.y) * 10.0f;
-        o->vel.z = math_cos_angle16(o->rot.y) * 10.0f;
-        o->count_a += 0x200;
-        a = o->count_a;
-        o->pos.y = math_sin_angle16(a) * 20.0f;
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
-        o->part[0]->rot.y += 0x1111;
-        o->part[0]->rot.y &= 0xFFFF;
-        if (o->timer % 8 == 0) {
-            fx_spawn_rouge_shot_marker(o, 0);
+        obj->rot.y += 546;
+        obj->rot.y &= ANGLE_MASK;
+        obj->vel.x = math_sin_angle16(obj->rot.y) * 10.0f;
+        obj->vel.z = math_cos_angle16(obj->rot.y) * 10.0f;
+        obj->count_a += 0x200;
+        phase = obj->count_a;
+        obj->pos.y = math_sin_angle16(phase) * 20.0f;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        obj->part[0]->rot.y += 0x1111;
+        obj->part[0]->rot.y &= ANGLE_MASK;
+        if (obj->timer % 8 == 0) {
+            fx_spawn_rouge_shot_marker(obj, 0);
         }
         break;
     case 2:
-        if (--o->timer == 0) {
-            o->state++;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
-        o->part[0]->color.r -= 0.099999994f;
-        o->part[0]->color.g -= 0.099999994f;
-        o->part[0]->color.b -= 0.099999994f;
-        if (o->part[0]->color.r < 0.0f) {
-            o->part[0]->color.r = 0.0f;
+        obj->part[0]->color.r -= 0.099999994f;
+        obj->part[0]->color.g -= 0.099999994f;
+        obj->part[0]->color.b -= 0.099999994f;
+        if (obj->part[0]->color.r < 0.0f) {
+            obj->part[0]->color.r = 0.0f;
         }
-        if (o->part[0]->color.g < 0.0f) {
-            o->part[0]->color.g = 0.0f;
+        if (obj->part[0]->color.g < 0.0f) {
+            obj->part[0]->color.g = 0.0f;
         }
-        if (o->part[0]->color.b < 0.0f) {
-            o->part[0]->color.b = 0.0f;
+        if (obj->part[0]->color.b < 0.0f) {
+            obj->part[0]->color.b = 0.0f;
         }
-        o->count_a += 0x200;
-        a = o->count_a;
-        o->pos.y = math_sin_angle16(a) * 20.0f;
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
-        o->rot.y += 0x1111;
-        o->rot.y &= 0xFFFF;
+        obj->count_a += 0x200;
+        phase = obj->count_a;
+        obj->pos.y = math_sin_angle16(phase) * 20.0f;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        obj->rot.y += 0x1111;
+        obj->rot.y &= ANGLE_MASK;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

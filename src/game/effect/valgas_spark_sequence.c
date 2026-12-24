@@ -1,137 +1,139 @@
 /* @unit 0c03e918-0c03ed0c -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern int game_should_end_effects(void);
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern void fx_tick_valgas_spark_sequence(GameObject *o);
 
-void fx_spawn_valgas_spark_sequence(GameObject *owner, unsigned char n)
+void fx_spawn_valgas_spark_sequence(GameObject *owner, unsigned char index)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
     int i;
 
-    if ((o = obj_create(5, 1, 4, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_valgas_spark_sequence;
-        o->scale = k_valgas_spark_sequence_scale;
-        o->rot = k_valgas_spark_sequence_rot;
-        o->pos = k_valgas_spark_sequence_pos;
-        o->attach_mtx = 0;
-        o->owner = owner;
-        o->timer = 1;
-        o->count_a = n % 3;
-        o->count_b = 0;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 4, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_valgas_spark_sequence;
+        obj->scale = k_valgas_spark_sequence_scale;
+        obj->rot = k_valgas_spark_sequence_rot;
+        obj->pos = k_valgas_spark_sequence_pos;
+        obj->attach_mtx = 0;
+        obj->owner = owner;
+        obj->timer = 1;
+        obj->count_a = index % 3;
+        obj->count_b = 0;
         for (i = 0; i < 4; i++) {
-            p = o->part[i];
-            p->active = 0;
-            obj_part_set_model(p, SPR(owner->slot), 27);
-            p->flags = 31;
+            part = obj->part[i];
+            part->active = 0;
+            obj_part_set_model(part, SPR(owner->slot), 27);
+            part->flags = DRAW_POS_ROT_SCALE;
         }
     }
 }
 
-void fx_spawn_next_spark(GameObject *o)
+void fx_spawn_next_spark(GameObject *obj)
 {
-    ObjPart *p;
-    Fighter *pl;
+    ObjPart *part;
+    Fighter *fighter;
 
-    if (--o->timer != 0) {
+    if (--obj->timer != 0) {
         return;
     }
-    p = o->part[o->count_b];
-    if (p->active) {
-        o->timer = 1;
+    part = obj->part[obj->count_b];
+    if (part->active) {
+        obj->timer = 1;
     } else {
-        o->timer = 30;
-        o->count_b = (o->count_b + 1) % 4;
-        pl = (Fighter *)o->owner;
-        p->active = 1;
-        p->scale = k_valgas_spark_sequence_scale;
-        p->scale.z = 0.099999994f;
-        p->pos = pl->pos;
-        p->rot = pl->rot;
-        p->rot.x += k_fx_spawn_next_spark_rot[o->count_a];
-        p->pos.x += math_sin_angle16(p->rot.y) * k_fx_spawn_next_spark_pos[o->count_a].z +
-                    math_cos_angle16(p->rot.y) * k_fx_spawn_next_spark_pos[o->count_a].x;
-        p->pos.z += math_cos_angle16(p->rot.y) * k_fx_spawn_next_spark_pos[o->count_a].z -
-                    math_sin_angle16(p->rot.y) * k_fx_spawn_next_spark_pos[o->count_a].x;
-        p->pos.y += math_cos_angle16(p->rot.x) * k_fx_spawn_next_spark_pos[o->count_a].y;
-        p->vel.x = -(math_sin_angle16(pl->rot.y) * math_cos_angle16(p->rot.x) * 4.0f);
-        p->vel.z = -(math_cos_angle16(pl->rot.y) * math_cos_angle16(p->rot.x) * 4.0f);
-        p->vel.y = math_sin_angle16(p->rot.x) * 4.0f;
-        p->rvel.x = 0;
+        obj->timer = 30;
+        obj->count_b = (obj->count_b + 1) % 4;
+        fighter = (Fighter *)obj->owner;
+        part->active = 1;
+        part->scale = k_valgas_spark_sequence_scale;
+        part->scale.z = 0.099999994f;
+        part->pos = fighter->pos;
+        part->rot = fighter->rot;
+        part->rot.x += k_fx_spawn_next_spark_rot[obj->count_a];
+        part->pos.x += math_sin_angle16(part->rot.y) * k_fx_spawn_next_spark_pos[obj->count_a].z +
+                       math_cos_angle16(part->rot.y) * k_fx_spawn_next_spark_pos[obj->count_a].x;
+        part->pos.z += math_cos_angle16(part->rot.y) * k_fx_spawn_next_spark_pos[obj->count_a].z -
+                       math_sin_angle16(part->rot.y) * k_fx_spawn_next_spark_pos[obj->count_a].x;
+        part->pos.y += math_cos_angle16(part->rot.x) * k_fx_spawn_next_spark_pos[obj->count_a].y;
+        part->vel.x = -(math_sin_angle16(fighter->rot.y) * math_cos_angle16(part->rot.x) * 4.0f);
+        part->vel.z = -(math_cos_angle16(fighter->rot.y) * math_cos_angle16(part->rot.x) * 4.0f);
+        part->vel.y = math_sin_angle16(part->rot.x) * 4.0f;
+        part->rvel.x = 0;
     }
 }
 
-signed char fx_pulse_parts_valgas_spark_sequence(GameObject *o)
+/* Grows then shrinks the parts of this effect and counts the live ones */
+signed char fx_pulse_parts_valgas_spark_sequence(GameObject *obj)
 {
     int i;
-    int n;
-    ObjPart *p;
+    int alive;
+    ObjPart *part;
 
-    n = 0;
+    alive = 0;
     for (i = 0; i < 4; i++) {
-        p = o->part[i];
-        if (p->active) {
-            p->pos.x += p->vel.x;
-            p->pos.y += p->vel.y;
-            p->pos.z += p->vel.z;
-            n++;
-            switch (p->rvel.x) {
+        part = obj->part[i];
+        if (part->active) {
+            part->pos.x += part->vel.x;
+            part->pos.y += part->vel.y;
+            part->pos.z += part->vel.z;
+            alive++;
+            switch (part->rvel.x) {
             case 0:
-                if ((p->scale.z += 0.049999997f) >= 1.0f) {
-                    p->rvel.x++;
+                if ((part->scale.z += 0.049999997f) >= 1.0f) {
+                    part->rvel.x++;
                 }
                 break;
             case 1:
-                p->scale.z -= 0.049999997f;
-                if (p->scale.z <= 0.0f) {
-                    p->active = 0;
+                part->scale.z -= 0.049999997f;
+                if (part->scale.z <= 0.0f) {
+                    part->active = 0;
                 }
                 break;
             }
         }
     }
-    return n;
+    return alive;
 }
 
-void fx_tick_valgas_spark_sequence(GameObject *o)
+void fx_tick_valgas_spark_sequence(GameObject *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
 
-    pl = (Fighter *)o->owner;
-    if (pl->state_id != 11 && o->state <= 0) {
-        o->state = 1;
+    fighter = (Fighter *)obj->owner;
+    if (fighter->state_id != PL_STATE_SPECIAL && obj->state <= 0) {
+        obj->state = 1;
     }
     if (game_should_end_effects()) {
-        o->state = 2;
+        obj->state = 2;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        fx_spawn_next_spark(o);
-        fx_pulse_parts_valgas_spark_sequence(o);
-        if (pl->count_a != 0) {
-            o->state++;
+        fx_spawn_next_spark(obj);
+        fx_pulse_parts_valgas_spark_sequence(obj);
+        if (fighter->count_a != 0) {
+            obj->state++;
         }
         break;
     case 1:
-        fx_pulse_parts_valgas_spark_sequence(o);
-        if (fx_pulse_parts_valgas_spark_sequence(o) == 0) {
-            o->state++;
+        fx_pulse_parts_valgas_spark_sequence(obj);
+        if (fx_pulse_parts_valgas_spark_sequence(obj) == 0) {
+            obj->state++;
         }
         break;
     case 2:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

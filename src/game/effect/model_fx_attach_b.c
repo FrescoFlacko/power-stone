@@ -2,33 +2,35 @@
 #define OWN_g_players
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter g_players[2];
 
-void fx_tick_on_player_model_part(GameObject *o)
+/* Ends a fighter model part effect when the attack or motion changes */
+void fx_tick_on_player_model_part(GameObject *obj)
 {
-    int s;
-    register Fighter(*q)[2] = &g_players;
+    int state;
+    register Fighter(*players)[2] = &g_players;
 
-    s = g_players[o->slot].ctrl;
-    if (s != 0 && s != 2) {
-        o->visible = 0;
-        obj_destroy(o);
+    state = g_players[obj->slot].ctrl;
+    if (state != 0 && state != 2) {
+        obj->visible = 0;
+        obj_destroy(obj);
         return;
     }
-    if (g_players[o->slot].ctrl != 2) {
-        s = g_players[o->slot].state_id;
-        if (s != 10 && s != 11 && s != 12 && s != 22 && s != 21) {
-            o->visible = 0;
-            obj_destroy(o);
+    if (g_players[obj->slot].ctrl != PL_CTRL_THROWING) {
+        state = g_players[obj->slot].state_id;
+        if (state != 10 && state != 11 && state != 12 && state != 22 && state != 21) {
+            obj->visible = 0;
+            obj_destroy(obj);
             return;
         }
     }
-    if (o->count_b != ((short)g_players[o->slot].motion_base)) {
-        if (o->count_a > 8) {
-            o->count_a = 8;
-            o->count_b = ((short)(*q)[o->slot].motion_base);
+    if (obj->count_b != ((short)g_players[obj->slot].motion_base)) {
+        if (obj->count_a > 8) {
+            obj->count_a = 8;
+            obj->count_b = ((short)(*players)[obj->slot].motion_base);
         }
     }
-    fx_tick_model_effect(o);
+    fx_tick_model_effect(obj);
 }

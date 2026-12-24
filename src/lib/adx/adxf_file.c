@@ -87,28 +87,28 @@ extern Sint32 ADXSTM_GetCurOfst(ADXSTM stm, Sint32 *ofst);
 typedef struct adxf_obj {
     Sint8 used;
     Sint8 stat;
-    ADXSTM stm; 
-    SJ sj; 
-    Sint32 fad; 
+    ADXSTM stm;
+    SJ sj;
+    Sint32 fad;
     Sint32 fsize_sct;
     Sint32 fsize_byte;
-    Sint32 skpos; 
-    Sint32 rdstpos; 
-    Sint32 rqnsct; 
-    Sint32 rdnsct; 
+    Sint32 skpos;
+    Sint32 rdstpos;
+    Sint32 rqnsct;
+    Sint32 rdnsct;
 } ADXF_OBJ;
 typedef ADXF_OBJ *ADXF;
 
 typedef struct adxf_entry {
     Uint16 fno;
-    Uint16 fsize; 
-    Sint32 ofst; 
+    Uint16 fsize;
+    Sint32 ofst;
 } ADXF_ENTRY;
 
 typedef struct adxf_ptinfo {
-    struct adxf_ptinfo *next; 
-    Sint32 size; 
-    Sint32 top; 
+    struct adxf_ptinfo *next;
+    Sint32 size;
+    Sint32 top;
     Sint32 nfile;
     Uint16 nentry;
     Sint8 type;
@@ -219,7 +219,8 @@ Sint32 ADXF_LoadPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
     pt->next = NULL;
     pt->top = fad;
     pt->type = ADXF_PT_LOADED;
-    
+
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
         ret = nmax;
     }
@@ -236,18 +237,15 @@ Sint32 ADXF_LoadPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
                     ret = ADXF_ERR_AFS_FILE;
                     goto done;
                 }
-                pt->nfile = pt->nentry =
-                    (nmax < buf[AFS_NFILE]) ? nmax : buf[AFS_NFILE];
-                
-                pt->size = (sizeof(ADXF_PTINFO) +
-                            ((pt->nfile + 1) * sizeof(Uint16)) + 2) /
-                           4 * 4;
+                pt->nfile = pt->nentry = (nmax < buf[AFS_NFILE]) ? nmax : buf[AFS_NFILE];
+
+                pt->size = (sizeof(ADXF_PTINFO) + ((pt->nfile + 1) * sizeof(Uint16)) + 2) / 4 * 4;
                 *first = buf[AFS_FILES] / ADXF_SCT_SIZE;
                 i = AFS_FILES + 1;
             } else {
                 i = 1;
             }
-            
+
             for (; i < ADXF_SCT_SIZE / 4; i += 2) {
                 fsize[file++] = (buf[i] + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
                 if (file >= pt->nfile) {
@@ -296,7 +294,7 @@ Sint32 ADXF_AddPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
     g_adxf_partitions[ptid] = ptinfo;
     pt->top = fad;
     pt->type = ADXF_PT_ADDED;
-    
+
     table_start = (char *)pt + sizeof *pt;
     buf = (Sint32 *)(((Uint32)g_adxf_add_pt_buf + 32) & ~31);
     nentry = file = 0;
@@ -322,7 +320,7 @@ Sint32 ADXF_AddPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
 
                     entry = &files[nentry++];
                     entry->fno = file;
-                    
+
                     sector_round = ADXF_SCT_SIZE - 1;
                     entry->ofst = (buf[i++] + sector_round) / ADXF_SCT_SIZE;
                     entry->fsize = (buf[i++] + sector_round) / ADXF_SCT_SIZE;
@@ -340,8 +338,7 @@ Sint32 ADXF_AddPartition(Sint32 ptid, char *fname, void *ptinfo, Sint32 nmax)
     }
 done:
     pt->nentry = nentry;
-    pt->size = pt->next->size + (pt->nentry * sizeof(ADXF_ENTRY)) +
-               sizeof(ADXF_PTINFO);
+    pt->size = pt->next->size + (pt->nentry * sizeof(ADXF_ENTRY)) + sizeof(ADXF_PTINFO);
     ADXF_Close(adxf);
     return ret;
 }
@@ -418,7 +415,7 @@ ADXF ADXF_Open(char *fname, void *atr)
 
     ADXCRS_Lock();
     adxf = adxf_CreateAdxFs();
-    
+
     if (adxf != NULL) {
         ret = adxf_SetFileInfo(adxf, fname);
         if (ret < 0) {
@@ -454,7 +451,7 @@ ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid)
 
     ADXCRS_Lock();
     adxf = adxf_CreateAdxFs();
-    
+
     if (adxf != NULL) {
         ret = adxf_SetAfsFileInfo(adxf, ptid, flid);
         if (ret < 0) {
@@ -513,12 +510,9 @@ Sint32 ADXF_ReadSj(ADXF adxf, Sint32 nsct, SJ sj)
     }
     ADXCRS_Lock();
     adxf->rdstpos = (Sint32)((Uint32)adxf->fad + (Uint32)adxf->skpos);
-    
+
     adxf->rqnsct =
-        (nsct <
-         (rest = (Sint32)((Uint32)adxf->fsize_sct - (Uint32)adxf->skpos)))
-            ? nsct
-            : rest;
+        (nsct < (rest = (Sint32)((Uint32)adxf->fsize_sct - (Uint32)adxf->skpos))) ? nsct : rest;
     adxf->rdnsct = 0;
     stm = ADXSTM_OpenRange(adxf->rdstpos, adxf->rqnsct, sj);
     if (stm == NULL) {
@@ -577,7 +571,7 @@ Sint32 ADXF_Stop(ADXF adxf)
     if (adxf->stm == NULL) {
         return ADXF_ERR_FATAL;
     }
-    
+
     if (adxf->stat == ADXF_STAT_STOP) {
     } else {
         ADXCRS_Lock();

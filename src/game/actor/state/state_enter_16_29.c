@@ -1,75 +1,79 @@
 /* @unit 0c0a0eec-0c0a10b6 -extra=a=400 */
+/* Start of the state get up. */
 #define OWN_g_cam_yaw16
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern int g_cam_yaw16;
 
-void pl_enter_state_16_29(Fighter *p, char mode)
+/* Gets up. With a direction held, or a `mode`, it crawls away first for up to 60 frames; mode 2 goes backwards.
+   Otherwise it gets up on the spot, from the back or the front (hit_side); Jack has his own motions. */
+void pl_enter_state_16_29(Fighter *fighter, char mode)
 {
-    p->state_id = 16;
-    p->ground_mode = 1;
-    pl_reset_pose(p);
-    p->effect_flag_a = 0;
-    p->effect_flag_b = 0;
-    p->effect_flag_c = 0;
-    p->timer = 30;
-    p->count_a = 0;
-    p->count_c = 0;
-    p->f7243 = 4;
-    p->hit_on[1] = 1;
-    p->vel.y = p->acc.x = p->acc.y = p->acc.z = 0.0f;
-    if (p->f7214 || p->f71df) {
-        if (p->f71df)
-            p->f7214 = k_pl_stun_limit_by_char[p->chara];
-        if ((p->held & 0xF0) || mode) {
-            pl_start_motion(p, 2, 148);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->rot.y = pl_angle_to_opponent(p);
-            p->step = 1;
-            p->timer = 60;
-            p->count_a = 0;
-            p->count_b = 4;
+    fighter->state_id = PL_STATE_GET_UP;
+    fighter->ground_mode = GROUND_RISE;
+    pl_reset_pose(fighter);
+    fighter->effect_flag_a = 0;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    fighter->timer = 30;
+    fighter->count_a = 0;
+    fighter->count_c = 0;
+    fighter->step_up_timer = 4;
+    fighter->hit_on[1] = 1;
+    fighter->vel.y = fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+    if (fighter->stun_meter || fighter->was_stunned) {
+        if (fighter->was_stunned)
+            fighter->stun_meter = k_pl_stun_limit_by_char[fighter->chara];
+        if ((fighter->held & BTN_DIRS) || mode) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_CRAWL_START);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->rot.y = pl_angle_to_opponent(fighter);
+            fighter->step = 1;
+            fighter->timer = 60;
+            fighter->count_a = 0;
+            fighter->count_b = 4;
             switch (mode) {
             case 0:
-                p->rot.y = pl_stick_dir_angle(p) + g_cam_yaw16;
-                p->rot.y &= 0xFFFF;
+                fighter->rot.y = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+                fighter->rot.y &= ANGLE_MASK;
                 break;
             case 1:
-                p->count_a = 20;
+                fighter->count_a = 20;
                 break;
             case 2:
-                p->count_a = 20;
-                p->rot.y = (unsigned short)(p->rot.y + 0x8000);
+                fighter->count_a = 20;
+                fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
                 break;
             }
         } else {
-            if (p->f7205) {
-                if (p->chara != 3)
-                    pl_start_motion(p, 2, 147);
+            if (fighter->hit_side) {
+                if (fighter->chara != CHARA_JACK)
+                    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GET_UP_FRONT);
                 else
-                    pl_start_motion(p, 0, 52);
+                    pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JACK_GET_UP_FRONT);
             } else {
-                if (p->chara != 3)
-                    pl_start_motion(p, 2, 146);
+                if (fighter->chara != CHARA_JACK)
+                    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GET_UP_BACK);
                 else
-                    pl_start_motion(p, 0, 51);
+                    pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JACK_GET_UP_BACK);
             }
-            p->count_b = 10;
+            fighter->count_b = 10;
         }
     } else {
-        if (p->f7205) {
-            if (p->chara != 3)
-                pl_start_motion(p, 2, 147);
+        if (fighter->hit_side) {
+            if (fighter->chara != CHARA_JACK)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GET_UP_FRONT);
             else
-                pl_start_motion(p, 0, 52);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JACK_GET_UP_FRONT);
         } else {
-            if (p->chara != 3)
-                pl_start_motion(p, 2, 146);
+            if (fighter->chara != CHARA_JACK)
+                pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GET_UP_BACK);
             else
-                pl_start_motion(p, 0, 51);
+                pl_start_motion(fighter, MOT_BANK_BASIC, MOT_JACK_GET_UP_BACK);
         }
-        p->count_b = 0;
+        fighter->count_b = 0;
     }
-    p->f7205 = 0;
+    fighter->hit_side = 0;
 }

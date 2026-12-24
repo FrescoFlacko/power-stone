@@ -1,143 +1,152 @@
 /* @unit 0c094fb8-0c095430 */
+/* The state vault (17): runs up an object and over it. */
 #define OWN_g_cam_yaw16
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern int g_cam_yaw16;
 
-void pl_state17_phase0(Fighter *f)
+/* State 17 (vault), phase 0: approach and first step on the object */
+void pl_state17_phase0(Fighter *fighter)
 {
     signed char hit;
-    int a;
+    int angle;
 
-    if (pl_check_dual_button_input(f) && pl_try_dual_button_action(f)) {
+    if (pl_check_dual_button_input(fighter) && pl_try_dual_button_action(fighter)) {
         return;
     }
-    if (pl_check_power_form_attack_input(f) && pl_start_power_form_attack(f)) {
+    if (pl_check_power_form_attack_input(fighter) && pl_start_power_form_attack(fighter)) {
         return;
     }
-    if (pl_step_motion(f)) {
-        pl_start_motion(f, 0, 57);
-        f->motion_dirty_a = f->motion_dirty_b = 1;
-        f->count_a = 6;
-        if ((hit = hit_find_interactable_contact(f, 5)) != 0) {
-            f->pos.y = hit_get_body_top_or_bottom(f->contacts[hit - 1], 0);
-            a = math_angle_between_points_xz(&f->pos, &f->contacts[hit - 1]->pos);
-            f->pos.x += math_cos_angle16(0x14000 - a) * 50.0f;
-            f->pos.z += math_sin_angle16(0x14000 - a) * 50.0f;
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_VAULT_TOP);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->count_a = 6;
+        if ((hit = hit_find_interactable_contact(fighter, INTERACT_VAULT)) != 0) {
+            fighter->pos.y = hit_get_body_top_or_bottom(fighter->contacts[hit - 1], 0);
+            angle = math_angle_between_points_xz(&fighter->pos, &fighter->contacts[hit - 1]->pos);
+            fighter->pos.x += math_cos_angle16(HEADING_BASE - angle) * 50.0f;
+            fighter->pos.z += math_sin_angle16(HEADING_BASE - angle) * 50.0f;
         } else {
-            pl_start_motion(f, 0, 58);
-            f->motion_dirty_a = f->motion_dirty_b = 1;
-            f->step = 2;
-            f->count_b = 0;
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_VAULT_OFF);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->step = 2;
+            fighter->count_b = 0;
             return;
         }
-        f->step++;
+        fighter->step++;
     }
-    pl_apply_velocity(f);
+    pl_apply_velocity(fighter);
 }
 
-void pl_state17_phase1(Fighter *f)
+/* Vault, phase 1: on top of the object, until it ends below the feet; jumps and power attacks are possible. */
+void pl_state17_phase1(Fighter *fighter)
 {
     signed char hit;
     float y;
 
-    if (pl_check_power_form_attack_input(f) && pl_start_power_form_attack(f)) {
+    if (pl_check_power_form_attack_input(fighter) && pl_start_power_form_attack(fighter)) {
         return;
     }
-    if (pl_button_jump_pressed(f)) {
-        pl_change_state(f, 4, 0);
+    if (pl_button_jump_pressed(fighter)) {
+        pl_change_state(fighter, PL_STATE_JUMP_START, 0);
         return;
     }
-    if (!f->count_a) {
-        if ((hit = hit_find_interactable_contact(f, 5)) == 0) {
-            pl_start_motion(f, 0, 58);
-            f->motion_dirty_a = f->motion_dirty_b = 1;
-            f->pos.y -= 100.0f;
-            f->step++;
-            f->count_b = 0;
-            f->count_c = 8;
+    if (!fighter->count_a) {
+        if ((hit = hit_find_interactable_contact(fighter, INTERACT_VAULT)) == 0) {
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_VAULT_OFF);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->pos.y -= 100.0f;
+            fighter->step++;
+            fighter->count_b = 0;
+            fighter->count_c = 8;
             return;
         }
-        if (f->pos.y + 100.0f > (y = hit_get_body_top_or_bottom(f->contacts[hit - 1], 0))) {
-            f->pos.y = y;
+        if (fighter->pos.y + 100.0f >
+            (y = hit_get_body_top_or_bottom(fighter->contacts[hit - 1], 0))) {
+            fighter->pos.y = y;
         }
     } else {
-        f->count_a--;
+        fighter->count_a--;
     }
-    if ((f->held & 0xF0) || f->count_a) {
-        if (!f->count_a) {
-            f->rot.y = pl_stick_dir_angle(f) + g_cam_yaw16;
-            f->rot.y &= 0xFFFF;
+    if ((fighter->held & BTN_DIRS) || fighter->count_a) {
+        if (!fighter->count_a) {
+            fighter->rot.y = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+            fighter->rot.y &= ANGLE_MASK;
         }
-        f->vel.x = math_cos_angle16(-f->rot.y + 0x14000) * 300.0f / 25.0f;
-        f->vel.z = math_sin_angle16(-f->rot.y + 0x14000) * 300.0f / 25.0f;
-        pl_apply_velocity(f);
-        pl_step_motion(f);
+        fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 300.0f / 25.0f;
+        fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 300.0f / 25.0f;
+        pl_apply_velocity(fighter);
+        pl_step_motion(fighter);
     } else {
-        f->rot.y = pl_angle_to_opponent(f);
-        pl_start_motion(f, 0, 1);
-        f->step = 3;
-        f->motion_dirty_a = f->motion_dirty_b = 1;
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        pl_start_motion(fighter, MOT_BANK_BASIC, 1);
+        fighter->step = 3;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_state17_phase2(Fighter *f)
+/* Vault, phase 2: comes down on the other side; whoever holds the direction runs on. */
+void pl_state17_phase2(Fighter *fighter)
 {
-    if (pl_check_power_form_attack_input(f) && pl_start_power_form_attack(f)) {
+    if (pl_check_power_form_attack_input(fighter) && pl_start_power_form_attack(fighter)) {
         return;
     }
-    if (pl_button_jump_pressed(f)) {
-        pl_change_state(f, 4, 0);
-        if (0U) {
-            pl_change_state(f, 4, 0);
+    if (pl_button_jump_pressed(fighter)) {
+        pl_change_state(fighter, PL_STATE_JUMP_START, 0);
+        if (0U) { /* no effect: steers SHC's registers */
+            pl_change_state(fighter, PL_STATE_JUMP_START, 0);
         }
         return;
     }
-    if (!(f->held & 0xF0)) {
-        f->count_b++;
+    if (!(fighter->held & BTN_DIRS)) {
+        fighter->count_b++;
     }
-    if (pl_step_motion(f) || (--f->count_c <= 0 && f->count_b == 0)) {
-        f->rot.y = pl_angle_to_opponent(f);
-        if (f->count_b) {
-            pl_end_action_choose_state(f);
+    if (pl_step_motion(fighter) || (--fighter->count_c <= 0 && fighter->count_b == 0)) {
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        if (fighter->count_b) {
+            pl_end_action_choose_state(fighter);
         } else {
-            pl_change_state(f, 31, f->chara == 3);
+            pl_change_state(fighter, PL_STATE_RUN, fighter->chara == CHARA_JACK);
         }
         return;
     }
-    pl_apply_motion_translation(f);
+    pl_apply_motion_translation(fighter);
 }
 
-void pl_state17_phase3(Fighter *f)
+/* Vault, phase 3: ends. */
+void pl_state17_phase3(Fighter *fighter)
 {
-    pl_step_motion(f);
-    pl_end_action_choose_state(f);
-    f->motion_dirty_a = 0;
-    f->motion_dirty_b = 8;
+    pl_step_motion(fighter);
+    pl_end_action_choose_state(fighter);
+    fighter->motion_dirty_a = 0;
+    fighter->motion_dirty_b = 8;
 }
 
-void pl_state17_update(Fighter *f)
+/* Vault: phase dispatcher. */
+void pl_state17_update(Fighter *fighter)
 {
-    switch (f->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state17_phase0(f);
+        pl_state17_phase0(fighter);
         break;
     case 1:
-        pl_state17_phase1(f);
+        pl_state17_phase1(fighter);
         break;
     case 2:
-        pl_state17_phase2(f);
+        pl_state17_phase2(fighter);
         break;
     case 3:
-        pl_state17_phase3(f);
+        pl_state17_phase3(fighter);
         break;
     }
 }
 
-void pl_state18_update(Fighter *f)
+/* State 18: ends with the motion or after 60 frames. */
+void pl_state18_update(Fighter *fighter)
 {
-    if (pl_step_motion(f) || f->timer-- <= 0) {
-        pl_end_action_choose_state(f);
+    if (pl_step_motion(fighter) || fighter->timer-- <= 0) {
+        pl_end_action_choose_state(fighter);
     }
 }

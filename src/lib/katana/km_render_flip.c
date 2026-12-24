@@ -81,10 +81,29 @@ typedef unsigned short U16;
 #define DMA_QUEUE_FULL 0x100
 #define DMA_SOURCE_UP 0x10
 
-enum { OPAQUE, OPAQUE_MODIFIER, TRANS, TRANS_MODIFIER, PUNCHTHROUGH };
-enum { MODEL_3V, MODEL_2V };
-enum { SLOT_FILLING, SLOT_READY, SLOT_IN_TA };
-enum { DSP_RGB565 = 0, DSP_RGB555 = 1, DSP_ARGB1555 = 3, DSP_RGB888 = 4, DSP_ARGB8888 = 5 };
+enum {
+    OPAQUE,
+    OPAQUE_MODIFIER,
+    TRANS,
+    TRANS_MODIFIER,
+    PUNCHTHROUGH
+};
+enum {
+    MODEL_3V,
+    MODEL_2V
+};
+enum {
+    SLOT_FILLING,
+    SLOT_READY,
+    SLOT_IN_TA
+};
+enum {
+    DSP_RGB565 = 0,
+    DSP_RGB555 = 1,
+    DSP_ARGB1555 = 3,
+    DSP_RGB888 = 4,
+    DSP_ARGB8888 = 5
+};
 
 typedef struct {
     U32 type;
@@ -254,12 +273,12 @@ typedef struct {
     U32 *punchthrough;
 } ListBases;
 
-extern const U32 k_kamui_ta_end_of_list;        /* end-of-list word */
+extern const U32 k_kamui_ta_end_of_list; /* end-of-list word */
 extern const ListHeader k_kamui_dummy_list_header; /* empty polygon header */
-extern const U32 k_kamui_ta_end_of_list_tex;        /* end-of-list word for texture renders */
-extern U32 g_kamui_vertex_buffer_index;              /* vertex buffer bank */
-extern int g_kamui_first_flip_state;              /* direct rendering */
-extern U32 k_kamui_opaque_dummy[32];          /* dummy opaque triangle */
+extern const U32 k_kamui_ta_end_of_list_tex; /* end-of-list word for texture renders */
+extern U32 g_kamui_vertex_buffer_index; /* vertex buffer bank */
+extern int g_kamui_first_flip_state; /* direct rendering */
+extern U32 k_kamui_opaque_dummy[32]; /* dummy opaque triangle */
 extern RenderTarget g_kamui_render_target;
 extern KmConfig g_kamui_config;
 extern U32 **g_kamui_list_base_ptr; /* the current bank's list bases */
@@ -269,10 +288,12 @@ extern KmStatistics g_kamui_statistics;
 
 #define DEVICE g_kamui_device
 #define DEVICE_BYTES ((volatile unsigned char *)&DEVICE)
-#define START_CURSOR(slot)                                                                                   \
-    (DEVICE_BYTES + ((volatile unsigned char *)DEVICE.list_start - DEVICE_BYTES) + ((slot) * sizeof(U32 *)))
-#define SIZE_CURSOR(slot)                                                                                    \
-    (DEVICE_BYTES + ((volatile unsigned char *)DEVICE.list_size - DEVICE_BYTES) + ((slot) * sizeof(U32)))
+#define START_CURSOR(slot)                                                         \
+    (DEVICE_BYTES + ((volatile unsigned char *)DEVICE.list_start - DEVICE_BYTES) + \
+     ((slot) * sizeof(U32 *)))
+#define SIZE_CURSOR(slot)                                                         \
+    (DEVICE_BYTES + ((volatile unsigned char *)DEVICE.list_size - DEVICE_BYTES) + \
+     ((slot) * sizeof(U32)))
 #define START_AT(cursor) (*(U32 **)(cursor))
 #define SIZE_AT(cursor) (*(U32 *)(cursor))
 #define STARTS (*(volatile StartRows *)&DEVICE.list_start)
@@ -316,7 +337,8 @@ void kmiSetOpaqueDummy(void)
 }
 
 /* show primary and draw into the back buffer */
-int kmActivateFrameBuffer(KmSurface *primary, KmSurface *back_buffer, int strip_buffer, int wait_vsync)
+int kmActivateFrameBuffer(KmSurface *primary, KmSurface *back_buffer, int strip_buffer,
+                          int wait_vsync)
 {
     KmSurface *front;
     KmSurface *back;
@@ -389,15 +411,17 @@ void kmiReqRestOfDMA(U32 skip)
     size = SIZE_CURSOR(slot);
     for (list = 0; list < LISTS; list++) {
         if (SIZE_AT(size) != 0 && skip != list) {
-            if (DEVICE.common_modifier == 1 && (list == OPAQUE_MODIFIER || list == TRANS_MODIFIER)) {
+            if (DEVICE.common_modifier == 1 &&
+                (list == OPAQUE_MODIFIER || list == TRANS_MODIFIER)) {
                 *DEVICE.common_modifier_data =
                     (*DEVICE.common_modifier_data & ~LIST_TYPE_MASK) | LIST_TYPE(list);
-                while (kmiDMAtoTARequest(TA_INPUT, DEVICE.common_modifier_data, DEVICE.common_modifier_size,
-                                    DMA_SOURCE_UP, &handle) == DMA_QUEUE_FULL) {
+                while (kmiDMAtoTARequest(TA_INPUT, DEVICE.common_modifier_data,
+                                         DEVICE.common_modifier_size, DMA_SOURCE_UP,
+                                         &handle) == DMA_QUEUE_FULL) {
                 }
             }
-            while (kmiDMAtoTARequest(TA_INPUT, START_AT(start), SIZE_AT(size) + END_OF_LIST, DMA_SOURCE_UP,
-                                &handle) == DMA_QUEUE_FULL) {
+            while (kmiDMAtoTARequest(TA_INPUT, START_AT(start), SIZE_AT(size) + END_OF_LIST,
+                                     DMA_SOURCE_UP, &handle) == DMA_QUEUE_FULL) {
             }
         }
         size += sizeof DEVICE.list_size[0];
@@ -440,8 +464,8 @@ int kmFlipFrameBuffer(void)
                 size = SIZE_CURSOR(DEVICE.write_slot);
                 size += DEVICE.vertex_buffer_list * sizeof DEVICE.list_size[0];
                 start += DEVICE.vertex_buffer_list * sizeof DEVICE.list_start[0];
-                while (kmiDMAtoTARequest(TA_INPUT, START_AT(start), SIZE_AT(size) + END_OF_LIST, DMA_SOURCE_UP,
-                                    &handle) == DMA_QUEUE_FULL) {
+                while (kmiDMAtoTARequest(TA_INPUT, START_AT(start), SIZE_AT(size) + END_OF_LIST,
+                                         DMA_SOURCE_UP, &handle) == DMA_QUEUE_FULL) {
                 }
                 kmiReqRestOfDMA(DEVICE.vertex_buffer_list);
             }
@@ -591,14 +615,15 @@ unsigned int kmRender(void)
         i = (int)&start;
     }
     header = k_kamui_dummy_list_header;
-    if ((DEVICE.capabilities & KMI_CAP_DUMMY_OPAQUE) && DEVICE.opaque_opb && DEVICE.translucent_opb &&
-        DEVICE.presort) {
+    if ((DEVICE.capabilities & KMI_CAP_DUMMY_OPAQUE) && DEVICE.opaque_opb &&
+        DEVICE.translucent_opb && DEVICE.presort) {
         kmiSetOpaqueDummy();
     }
     slot = DEVICE.write_slot;
     start[OPAQUE] = &STARTS.opaque[slot];
 
-    start[OPAQUE_MODIFIER] = (start[OPAQUE_MODIFIER] = &STARTS.opaque_modifier[slot], start[OPAQUE_MODIFIER]);
+    start[OPAQUE_MODIFIER] =
+        (start[OPAQUE_MODIFIER] = &STARTS.opaque_modifier[slot], start[OPAQUE_MODIFIER]);
     start[TRANS] = &STARTS.translucent[slot];
     start[TRANS_MODIFIER] =
         (start[TRANS_MODIFIER] =
@@ -644,7 +669,8 @@ unsigned int kmRender(void)
                         if (LIST_BIT(j) & DEVICE.lists_used) {
                             *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                             kmiMemCopy4(*start[j], &header, sizeof(header));
-                            kmiMemCopy4(*start[j] + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                            kmiMemCopy4(*start[j] + (sizeof(header) / 4),
+                                        (void *)&k_kamui_ta_end_of_list, 4);
                             *size[j] = sizeof(header);
                         }
                     }
@@ -668,37 +694,45 @@ unsigned int kmRender(void)
                         /* five passes, spelled as four bodies and a tail; bodies 1 and 3
                            go through row to keep their stack slots */
                         for (j = 0; j < 1;) {
-                            if ((U32)j != DEVICE.vertex_buffer_list && (LIST_BIT(j) & DEVICE.lists_used)) {
+                            if ((U32)j != DEVICE.vertex_buffer_list &&
+                                (LIST_BIT(j) & DEVICE.lists_used)) {
                                 *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                                 row = (kmiMemCopy4(*start[j], &header, sizeof(header)), &start[j]);
-                                kmiMemCopy4(**row + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                                kmiMemCopy4(**row + (sizeof(header) / 4),
+                                            (void *)&k_kamui_ta_end_of_list, 4);
                                 *size[j] = sizeof(header);
                             } else {
                                 *size[j] = 0;
                             }
                             j++;
-                            if ((U32)j != DEVICE.vertex_buffer_list && (LIST_BIT(j) & DEVICE.lists_used)) {
+                            if ((U32)j != DEVICE.vertex_buffer_list &&
+                                (LIST_BIT(j) & DEVICE.lists_used)) {
                                 *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                                 kmiMemCopy4(*start[j], &header, sizeof(header));
-                                kmiMemCopy4(*start[j] + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                                kmiMemCopy4(*start[j] + (sizeof(header) / 4),
+                                            (void *)&k_kamui_ta_end_of_list, 4);
                                 *size[j] = sizeof(header);
                             } else {
                                 *size[j] = 0;
                             }
                             j++;
-                            if ((U32)j != DEVICE.vertex_buffer_list && (LIST_BIT(j) & DEVICE.lists_used)) {
+                            if ((U32)j != DEVICE.vertex_buffer_list &&
+                                (LIST_BIT(j) & DEVICE.lists_used)) {
                                 *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                                 row = (kmiMemCopy4(*start[j], &header, sizeof(header)), &start[j]);
-                                kmiMemCopy4(**row + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                                kmiMemCopy4(**row + (sizeof(header) / 4),
+                                            (void *)&k_kamui_ta_end_of_list, 4);
                                 *size[j] = sizeof(header);
                             } else {
                                 *size[j] = 0;
                             }
                             j++;
-                            if ((U32)j != DEVICE.vertex_buffer_list && (LIST_BIT(j) & DEVICE.lists_used)) {
+                            if ((U32)j != DEVICE.vertex_buffer_list &&
+                                (LIST_BIT(j) & DEVICE.lists_used)) {
                                 *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                                 kmiMemCopy4(*start[j], &header, sizeof(header));
-                                kmiMemCopy4(*start[j] + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                                kmiMemCopy4(*start[j] + (sizeof(header) / 4),
+                                            (void *)&k_kamui_ta_end_of_list, 4);
                                 *size[j] = sizeof(header);
                             } else {
                                 *size[j] = 0;
@@ -706,10 +740,12 @@ unsigned int kmRender(void)
                             j++;
                         }
                         for (; j < LISTS; j++) {
-                            if ((U32)j != DEVICE.vertex_buffer_list && (LIST_BIT(j) & DEVICE.lists_used)) {
+                            if ((U32)j != DEVICE.vertex_buffer_list &&
+                                (LIST_BIT(j) & DEVICE.lists_used)) {
                                 *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                                 kmiMemCopy4(*start[j], &header, sizeof(header));
-                                kmiMemCopy4(*start[j] + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                                kmiMemCopy4(*start[j] + (sizeof(header) / 4),
+                                            (void *)&k_kamui_ta_end_of_list, 4);
                                 *size[j] = sizeof(header);
                             } else {
                                 *size[j] = 0;
@@ -723,12 +759,15 @@ unsigned int kmRender(void)
                 }
             }
         }
-        if (g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] == *start[DEVICE.vertex_buffer_list]) {
+        if (g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] ==
+            *start[DEVICE.vertex_buffer_list]) {
             QACR0 = QACR_AREA(TA_INPUT);
             QACR1 = QACR_AREA(TA_INPUT);
             control = &header.control;
-            *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(DEVICE.vertex_buffer_list & LIST_TYPE_BITS);
-            queue = (U32 *)(((U32)g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] & SQ_ADDRESS) | SQ_BASE);
+            *control = (*control & ~LIST_TYPE_MASK) |
+                       LIST_TYPE(DEVICE.vertex_buffer_list & LIST_TYPE_BITS);
+            queue = (U32 *)(((U32)g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] & SQ_ADDRESS) |
+                            SQ_BASE);
             kmiMemCopy4(queue, &header, sizeof(header));
             prefetch(queue);
         }
@@ -750,7 +789,8 @@ unsigned int kmRender(void)
                         if (LIST_BIT(j) & DEVICE.lists_used) {
                             *control = (*control & ~LIST_TYPE_MASK) | LIST_TYPE(j);
                             kmiMemCopy4(*start[j], &header, sizeof(header));
-                            kmiMemCopy4(*start[j] + (sizeof(header) / 4), (void *)&k_kamui_ta_end_of_list, 4);
+                            kmiMemCopy4(*start[j] + (sizeof(header) / 4),
+                                        (void *)&k_kamui_ta_end_of_list, 4);
                             *size[j] = sizeof(header);
                         } else {
                             *size[j] = 0;
@@ -895,15 +935,17 @@ unsigned int kmRenderTexture(KmSurface *surface)
     } else {
         QACR0 = QACR_AREA(TA_INPUT);
         QACR1 = QACR_AREA(TA_INPUT);
-        queue = (U32 *)(((U32)g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] & SQ_ADDRESS) | SQ_BASE);
+        queue = (U32 *)(((U32)g_kamui_list_write_ptrs[DEVICE.vertex_buffer_list] & SQ_ADDRESS) |
+                        SQ_BASE);
         kmiMemCopy4(queue, (void *)&k_kamui_ta_end_of_list_tex, 4);
         prefetch(queue);
         kmiReqRestOfDMA(DEVICE.vertex_buffer_list);
     }
     saved_clip_x = DEVICE.fb_clip_x;
     saved_clip_y = DEVICE.fb_clip_y;
-    kmSetPixelClipping(0, 0, surface->width > DEVICE.display_width ? DEVICE.display_width : surface->width,
-                 surface->height > DEVICE.display_height ? DEVICE.display_height : surface->height);
+    kmSetPixelClipping(
+        0, 0, surface->width > DEVICE.display_width ? DEVICE.display_width : surface->width,
+        surface->height > DEVICE.display_height ? DEVICE.display_height : surface->height);
     g_kamui_render_target.clip_x = DEVICE.fb_clip_x;
     g_kamui_render_target.clip_y = DEVICE.fb_clip_y;
     DEVICE.fb_clip_x = saved_clip_x;
@@ -991,8 +1033,9 @@ int kmRenderTextureDirect(KmSurface *surface)
     DEVICE.texture_render = 1;
     saved_clip_x = DEVICE.fb_clip_x;
     saved_clip_y = DEVICE.fb_clip_y;
-    kmSetPixelClipping(0, 0, surface->width > DEVICE.display_width ? DEVICE.display_width : surface->width,
-                 surface->height > DEVICE.display_height ? DEVICE.display_height : surface->height);
+    kmSetPixelClipping(
+        0, 0, surface->width > DEVICE.display_width ? DEVICE.display_width : surface->width,
+        surface->height > DEVICE.display_height ? DEVICE.display_height : surface->height);
     g_kamui_render_target.clip_x = DEVICE.fb_clip_x;
     g_kamui_render_target.clip_y = DEVICE.fb_clip_y;
     DEVICE.fb_clip_x = saved_clip_x;

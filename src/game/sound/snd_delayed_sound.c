@@ -1,6 +1,8 @@
 /* @unit 0c04571c-0c0457d0 -extra=a=400 */
+/* A task that plays a sound after a delay */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct O {
     char c0;
@@ -20,33 +22,33 @@ typedef struct O {
     int i280;
 } O;
 void snd_tick_delayed_sound(O *);
-void snd_spawn_delayed_sound(char a, char b, char c)
+void snd_spawn_delayed_sound(char side, char se_id, char delay)
 {
-    O *o;
-    if ((o = (O *)obj_create(6, 1, 1, 0))) {
-        o->c0 = 1;
-        o->c1 = 0;
-        o->s6 = 33;
-        o->c5 = 1;
-        o->fn = snd_tick_delayed_sound;
-        o->i280 = 0;
-        o->c3 = a;
-        o->s236 = c;
-        o->c15 = b;
+    O *obj;
+    if ((obj = (O *)obj_create(OBJ_CLASS_DELAYED, 1, 1, 0))) {
+        obj->c0 = 1;
+        obj->c1 = 0;
+        obj->s6 = 33;
+        obj->c5 = 1;
+        obj->fn = snd_tick_delayed_sound;
+        obj->i280 = 0;
+        obj->c3 = side;
+        obj->s236 = delay;
+        obj->c15 = se_id;
     }
 }
-void snd_tick_delayed_sound(O *o)
+void snd_tick_delayed_sound(O *obj)
 {
-    switch (o->st8) {
+    switch (obj->st8) {
     case 0:
-        if (!o->s236) {
-            snd_play_side_se(o->c3, o->c15);
-            o->st8 = o->st8 + 1;
+        if (!obj->s236) {
+            snd_play_side_se(obj->c3, obj->c15);
+            obj->st8 = obj->st8 + 1;
         }
-        o->s236 = o->s236 - 1;
+        obj->s236 = obj->s236 - 1;
         break;
     case 1:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

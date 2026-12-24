@@ -63,11 +63,11 @@ With video standard 2, every fifth frame runs `sys_main_loop_step` twice, and th
 
 | Flag | Scene | Function |
 |---|---|---|
-| `f13d` clear | Memory card check at boot | [`vmu_check_task`](src/game/vmu/vmu_save.c) |
-| `f25` | Boot screens | [`boot_screens_update`](src/game/demo/boot_screens.c) |
-| `f26` | Memory card screen | [`vmu_autosave_scene_update`](src/game/flow/screen_mode_3.c) |
-| `f23` | Attract loop: demo fight and rankings | [`attract_mode_update`](src/game/demo/attract_rankings.c) |
-| `f24` | Mode menu with the options | [`menu_option_scene_update`](src/game/menu/option_menu.c) |
+| `card_check_done` clear | Memory card check at boot | [`vmu_check_task`](src/game/vmu/vmu_save.c) |
+| `boot_active` | Boot screens | [`boot_screens_update`](src/game/demo/boot_warning.c) |
+| `card_screen_active` | Memory card screen | [`vmu_autosave_scene_update`](src/game/flow/screen_mode_3.c) |
+| `attract_active` | Attract loop: demo fight and rankings | [`attract_mode_update`](src/game/demo/attract_rankings.c) |
+| `menu_active` | Mode menu with the options | [`menu_option_scene_update`](src/game/menu/option_menu.c) |
 | none | The game | [`game_play_step`](src/game/flow/game_play.c) |
 
 Every scene except the boot screens checks for a reset: Start pressed while A, B, X and Y are held on pad 1 or 2, or a change of the disc drive's state (`sys_poll_disc_tray`). From the game it goes back to the mode menu. From the memory card check, the memory card screen and the attract loop it ends the main loop.
@@ -114,7 +114,7 @@ The world updates in a fixed order:
 5. Collision: `hit_world_step`, then the matrices again, now with the corrected positions
 6. Classes 5 and 7 (effects), then 6 (delayed sounds)
 
-When `g_game_state.f4c` is 2, only the fighters and one kind of class 3 object move, and everything else stands still.
+When `g_game_state.world_mode` is 2 (`WORLD_FIGHTERS_ONLY`), only the fighters and one kind of class 3 object move, and everything else stands still.
 
 ## Objects
 
@@ -162,13 +162,15 @@ Character ids: 0 Falcon, 1 Ryoma, 2 Wang-Tang, 3 Jack, 4 Gunrock, 5 Garuda, 6 Ay
 - Some states call a table indexed by character: `g_char_attack_update_tab`, and `g_char_state11_update_tab`, `g_char_state21_update_tab`, `g_char_state22_update_tab` and `g_char_state31_update_tab`.
 - The shared states are in [`src/game/actor/state/`](src/game/actor/state). Each character has a folder beside it, such as [`src/game/actor/falcon/`](src/game/actor/falcon).
 
+Functions with `special` in their name are mostly throws: `pl_ryoma_special3_phase0` is a step of Ryoma's throw 3. The attacks of the power form are the `attack_kind` functions, run in state 11.
+
 `pl_start_motion(f, bank, motion)` starts an animation and `pl_step_motion` advances it.
 
 ### Power stones
 
 - Each fighter starts a round with one stone. The last boss, id 10, has none.
 - State 23 is the power change. When it ends with three stones held, the stones are spent and scattered over the stage.
-- `pl_set_power_form_on` switches to the second set of joints and sets `power_gauge` to 2,400. Special attacks take 240 or 360 from it.
+- `pl_set_power_form_on` switches to the second set of joints and sets `power_gauge` to 2,400. Power attacks take 240 or 360 from it.
 - `pl_set_power_form_off` switches back.
 
 ### Hits and damage
@@ -177,7 +179,7 @@ Character ids: 0 Falcon, 1 Ryoma, 2 Wang-Tang, 3 Jack, 4 Gunrock, 5 Garuda, 6 Ay
 
 [`hit_calc_damage`](src/game/hit/hit_damage_scale.c) scales the damage by these factors:
 
-- an option, `g_game_work.f32`: 0.75, 1.0, 1.25 or 1.5
+- an option, `g_game_work.damage_level`: 0.75, 1.0, 1.25 or 1.5
 - the CPU level, when a CPU fighter attacks or defends
 - the character that is hit
 - the length of the combo: full damage while `combo_count` is at most 5, then half as much for each further step

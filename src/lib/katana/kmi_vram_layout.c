@@ -32,17 +32,19 @@ typedef struct VqPage {
     struct VqPage *next;
 } VqPage;
 
-extern int k_kamui_vram_16mb;          /* 1: all of texture memory is bank 0 */
-extern U32 g_kamui_vram_size;          /* bank size */
-extern U32 g_kamui_vram_bank0_start;          /* bank 0 base, size */
+extern int k_kamui_vram_16mb; /* 1: all of texture memory is bank 0 */
+extern U32 g_kamui_vram_size; /* bank size */
+extern U32 g_kamui_vram_bank0_start; /* bank 0 base, size */
 extern U32 g_kamui_vram_bank0_size;
-extern U32 g_kamui_vram_bank1_end;          /* bank 1 base, size */
+extern U32 g_kamui_vram_bank1_end; /* bank 1 base, size */
 extern U32 g_kamui_vram_bank1_start;
 extern Bank g_kamui_fb_banks[2];
 extern VqPage *g_kamui_vq_pages;
 extern Block g_kamui_fb_blocks[BLOCKS];
 extern volatile U32 g_kamui_vram_total_size; /* texture memory size */
-typedef struct { char text[12]; } Text;
+typedef struct {
+    char text[12];
+} Text;
 extern const Text k_kamui_profile_section_hw; /* "HARDWARE" */
 extern const Text k_kamui_profile_key_tex16mb; /* "EnableTexture16MB" */
 
@@ -51,9 +53,9 @@ extern int kmytex_FBAllocEntry;
 extern int kmytex_VQFreeEntry;
 /* the rest of the original file is over 4 KB away: SHC loads such a callee's
    address at each call, as these casts do */
-#define block_drop ((void (*)(Block *))&kmytex_FBFreeEntry)
+#define block_drop ((void (*)(Block *)) & kmytex_FBFreeEntry)
 #define block_take ((Block * (*)(void)) & kmytex_FBAllocEntry)
-#define vq_drop ((void (*)(VqPage *))&kmytex_VQFreeEntry)
+#define vq_drop ((void (*)(VqPage *)) & kmytex_VQFreeEntry)
 
 extern int kmiGetProfileInt(const char *section, const char *key, int missing);
 extern void kmiWriteRegister(int offset, U32 value);
@@ -110,7 +112,8 @@ U32 kmi_init_vram_layout(void)
     Block *block;
 
     if (k_kamui_vram_16mb == 1) {
-        if (kmiGetProfileInt(k_kamui_profile_section_hw.text, k_kamui_profile_key_tex16mb.text, 0) == 1) {
+        if (kmiGetProfileInt(k_kamui_profile_section_hw.text, k_kamui_profile_key_tex16mb.text,
+                             0) == 1) {
             g_kamui_vram_total_size = 0x1000000;
             g_kamui_vram_size = 0x1000000;
             g_kamui_vram_bank0_start = 0;
@@ -142,7 +145,8 @@ U32 kmi_init_vram_layout(void)
         g_kamui_fb_banks[0].free_tail = block;
         return 0;
     }
-    if (kmiGetProfileInt(k_kamui_profile_section_hw.text, k_kamui_profile_key_tex16mb.text, 0) == 1) {
+    if (kmiGetProfileInt(k_kamui_profile_section_hw.text, k_kamui_profile_key_tex16mb.text, 0) ==
+        1) {
         g_kamui_vram_total_size = 0x1000000;
         g_kamui_vram_size = 0x800000;
         g_kamui_vram_bank0_start = 0;

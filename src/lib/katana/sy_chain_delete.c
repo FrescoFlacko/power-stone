@@ -19,18 +19,13 @@ extern void k_sy_chain_default_isr(void);
 extern SYS_CHAIN_ISR g_sy_chain_isrs[256];
 extern SYS_CHAIN_ISR *g_sy_chain_heads[((0xc00) >> 4)];
 void syChainInit(void);
-unsigned long syChainAddHandler(short event, void (*usrIsr)(void *),
-                          unsigned long priority, void *arg);
+unsigned long syChainAddHandler(short event, void (*usrIsr)(void *), unsigned long priority,
+                                void *arg);
 void syChainMasterHandler(short event);
 void syChainMasterHandlerPVR_V(void *arg);
 void syChainMasterHandlerPVR_H(void *arg);
 void syChainClx1Handler(short event);
 void syChainDeleteHandler(unsigned long chain);
-
-
-
-
-
 
 
 void syChainDeleteHandler(unsigned long chain)
@@ -60,12 +55,13 @@ void syChainDeleteHandler(unsigned long chain)
                     } else {
                         SY_CHAIN_EVENT event = ((i) << 4);
                         if (((event) >> 8) == 0xa) {
-                            (*(Uint32 *)0xa05f6920) &=
-                                ~(1 << (((Uint8)(event) >> 5) + 12));
+                            (*(Uint32 *)0xa05f6920) &= ~(1 << (((Uint8)(event) >> 5) + 12));
                         } else if (((event) >> 8) == 0xb) {
                             (*(Uint32 *)0xa05f6924) &= ~(1 << ((Uint8)(event) >> 5));
                         }
-                        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((((i) << 4)) - 0x200) >> 3))) = (Uint32)k_sy_chain_default_isr;
+                        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 +
+                                     (((((i) << 4)) - 0x200) >> 3))) =
+                            (Uint32)k_sy_chain_default_isr;
                     }
                 }
                 break;

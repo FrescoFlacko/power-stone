@@ -704,18 +704,26 @@ int kmiFBGarbageCollect(void)
 {
     int moved;
 
-    moved = kmi_fb_compact_bank(&g_kamui_fb_banks[0].free, &g_kamui_fb_banks[0].free_tail, &g_kamui_fb_banks[0].used,
-                         &g_kamui_fb_banks[0].used_tail);
+    moved = kmi_fb_compact_bank(&g_kamui_fb_banks[0].free, &g_kamui_fb_banks[0].free_tail,
+                                &g_kamui_fb_banks[0].used, &g_kamui_fb_banks[0].used_tail);
     if (moved == 0) {
-        moved = kmi_fb_compact_bank(&g_kamui_fb_banks[1].free, &g_kamui_fb_banks[1].free_tail, &g_kamui_fb_banks[1].used,
-                             &g_kamui_fb_banks[1].used_tail);
+        moved = kmi_fb_compact_bank(&g_kamui_fb_banks[1].free, &g_kamui_fb_banks[1].free_tail,
+                                    &g_kamui_fb_banks[1].used, &g_kamui_fb_banks[1].used_tail);
     }
     return moved;
 }
 
 /* the page a mipmap search ended on */
-enum { SEARCH_NONE, SEARCH_STEPS, SEARCH_MIPMAP };
-enum { VQ_NOWHERE, VQ_AT_START, VQ_AT_PAGE };
+enum {
+    SEARCH_NONE,
+    SEARCH_STEPS,
+    SEARCH_MIPMAP
+};
+enum {
+    VQ_NOWHERE,
+    VQ_AT_START,
+    VQ_AT_PAGE
+};
 
 /* where a mipmap fits in a block, with its 32x32 level on a page boundary; -1 for nowhere */
 int kmi_fb_place_mipmap(FbBlock *block, U32 size, KmSurface *surface)
@@ -781,7 +789,8 @@ int kmi_fb_find_dual_bank_offset(int size, KmSurface *surface)
                     placed = kmi_fb_place_mipmap(block, size, surface);
                     if (placed >= 0) {
                         for (offset = placed; offset <= last; offset += PAGE) {
-                            status = kmi_fb_check_range_free(1, g_kamui_vram_bank0_size + offset, size);
+                            status =
+                                kmi_fb_check_range_free(1, g_kamui_vram_bank0_size + offset, size);
                             if (status == KM_SUCCESS) {
                                 return offset;
                             }
@@ -791,7 +800,8 @@ int kmi_fb_find_dual_bank_offset(int size, KmSurface *surface)
 
                     if (fallback == 0) {
                         for (offset = block->offset; offset <= last; offset += ALIGN) {
-                            status = kmi_fb_check_range_free(1, g_kamui_vram_bank0_size + offset, size);
+                            status =
+                                kmi_fb_check_range_free(1, g_kamui_vram_bank0_size + offset, size);
                             if (status == KM_SUCCESS) {
                                 fallback = offset;
                                 offset = last;
@@ -833,8 +843,8 @@ int kmi_fb_check_range_free(int bank, int offset, int size)
     block = g_kamui_fb_banks[bank].free;
     if (block != 0) {
         do {
-            if (block->offset <= offset && block->offset + block->size > offset && block->offset <= end &&
-                block->offset + block->size >= end) {
+            if (block->offset <= offset && block->offset + block->size > offset &&
+                block->offset <= end && block->offset + block->size >= end) {
                 found = block;
                 block = 0;
             } else {
@@ -871,8 +881,8 @@ int kmi_fb_alloc_at(short bank, int offset, int size, KmSurface *surface, int pa
     block = g_kamui_fb_banks[bank].free;
     if (block != 0) {
         do {
-            if (block->offset <= offset && block->offset + block->size > offset && block->offset <= end &&
-                block->offset + block->size >= end) {
+            if (block->offset <= offset && block->offset + block->size > offset &&
+                block->offset <= end && block->offset + block->size >= end) {
                 found = block;
                 block = 0;
             } else {
@@ -884,7 +894,8 @@ int kmi_fb_alloc_at(short bank, int offset, int size, KmSurface *surface, int pa
         return KM_NO_MEMORY;
     }
     if (found->size == size) {
-        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, found);
+        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                              found);
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, found);
         surface->pixels = (U32 *)found->offset;
         found->owner.surface = surface;
@@ -968,7 +979,8 @@ int kmi_fb_alloc_at(short bank, int offset, int size, KmSurface *surface, int pa
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, taken);
         after->offset = offset + size;
         after->size = whole - size - before;
-        kmytex_FBEnQueueEntry(&g_kamui_fb_banks[bank].free_tail, after, g_kamui_fb_banks[bank].free_tail);
+        kmytex_FBEnQueueEntry(&g_kamui_fb_banks[bank].free_tail, after,
+                              g_kamui_fb_banks[bank].free_tail);
         surface->pixels = (U32 *)taken->offset;
         taken->owner.surface = surface;
         if (bank == 0) {
@@ -1019,7 +1031,8 @@ int kmi_fb_alloc_block(int bank, int size, void *owner, short kind)
         return KM_NO_MEMORY;
     }
     if (found->size == size) {
-        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, found);
+        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                              found);
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, found);
         found->flags = BLOCK_TAKEN;
         switch (kind) {
@@ -1104,7 +1117,8 @@ int kmi_fb_alloc_texture(short bank, int size, KmSurface *surface)
         return KM_NO_MEMORY;
     }
     if (found->size == size) {
-        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, found);
+        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                              found);
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, found);
         surface->pixels = (U32 *)found->offset;
         found->owner.surface = surface;
@@ -1208,7 +1222,8 @@ int kmi_fb_alloc_vq_page(short bank, int size, FbPage *page)
         return kmi_fb_alloc_vq_page_at(bank, start, size, page, 0, 1);
     }
     if (found->size == size) {
-        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, found);
+        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                              found);
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, found);
         page->offset = found->offset;
         found->owner.page = page;
@@ -1336,7 +1351,8 @@ int kmi_fb_free_block(short bank, FbBlock *block)
                 touching->size += block->size;
             }
             kmytex_FBFreeEntry(block);
-            kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, touching);
+            kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                                  touching);
             block = touching;
             touching = 0;
             cursor = g_kamui_fb_banks[bank].free;
@@ -1636,8 +1652,8 @@ int kmi_fb_alloc_vq_page_at(short bank, int offset, int size, FbPage *page, int 
     block = g_kamui_fb_banks[bank].free;
     if (block != 0) {
         do {
-            if (block->offset <= offset && block->offset + block->size > offset && block->offset <= end &&
-                block->offset + block->size >= end) {
+            if (block->offset <= offset && block->offset + block->size > offset &&
+                block->offset <= end && block->offset + block->size >= end) {
                 found = block;
                 block = 0;
             } else {
@@ -1649,7 +1665,8 @@ int kmi_fb_alloc_vq_page_at(short bank, int offset, int size, FbPage *page, int 
         return KM_NO_MEMORY;
     }
     if (found->size == size) {
-        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail, found);
+        kmytex_FBDeQueueEntry(&g_kamui_fb_banks[bank].free, &g_kamui_fb_banks[bank].free_tail,
+                              found);
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, found);
         page->offset = found->offset;
         found->owner.page = page;
@@ -1733,7 +1750,8 @@ int kmi_fb_alloc_vq_page_at(short bank, int offset, int size, FbPage *page, int 
         kmytex_FBEnQueueTop(&g_kamui_fb_banks[bank].used, &g_kamui_fb_banks[bank].used_tail, taken);
         after->offset = offset + size;
         after->size = whole - size - before;
-        kmytex_FBEnQueueEntry(&g_kamui_fb_banks[bank].free_tail, after, g_kamui_fb_banks[bank].free_tail);
+        kmytex_FBEnQueueEntry(&g_kamui_fb_banks[bank].free_tail, after,
+                              g_kamui_fb_banks[bank].free_tail);
         page->offset = taken->offset;
         taken->owner.page = page;
         if (bank == 0) {
@@ -1845,6 +1863,7 @@ void kmi_vq_page_link(FbPage **head, FbPage *page)
     if (*head == 0) {
         page->next = 0;
     } else {
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
             page->flags = 1;
         }
@@ -1891,8 +1910,8 @@ FbBlock *kmi_fb_find_released_vq_pair(short bank, int size, FbPage *page)
     if (block != 0) {
         do {
             if (!(block->flags & BLOCK_LIVE) && (block->flags & BLOCK_PAIRED) &&
-                (block->flags & (BLOCK_VQ_PLACED0 | BLOCK_VQ_PLACED1)) &&
-                block->size >= size && block->size < smallest) {
+                (block->flags & (BLOCK_VQ_PLACED0 | BLOCK_VQ_PLACED1)) && block->size >= size &&
+                block->size < smallest) {
                 if (bank == 0) {
                     twin_offset = block->offset + g_kamui_vram_bank0_size;
                 } else {

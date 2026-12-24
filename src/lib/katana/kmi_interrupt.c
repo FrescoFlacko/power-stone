@@ -12,7 +12,11 @@ typedef void (*PKMCALLBACKFUNC)(void *pArgs);
 #define KM_TRANS_POLYGON 2
 #define KM_TRANS_MODIFIER 3
 #define KM_PUNCHTHROUGH_POLYGON 4
-typedef enum { KM_NTSC = 0, KM_VGA = 1, KM_PAL = 2 } KMVIDEOMODE;
+typedef enum {
+    KM_NTSC = 0,
+    KM_VGA = 1,
+    KM_PAL = 2
+} KMVIDEOMODE;
 #define KM_DSPMODE_INTERLACE 0x04
 #define KM_DSPMODE_PSEUDONONINTERLACE 0x08
 #define KM_DSPMODE_WIDTH_640 0x010
@@ -256,7 +260,12 @@ struct kmi_device_extension {
     KMDWORD punchthrough_opb;
     KMDWORD list_limit[5];
 };
-#define FLICKER_FREE                                                            ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                   : (g_kamui_device.display_mode &                                       (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE |                 KM_DSPMODE_HEIGHT_480)) == KM_DSPMODE_HEIGHT_480                       ? 1                                                                    : 0)
+#define FLICKER_FREE                                                                          \
+    ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                                     \
+     : (g_kamui_device.display_mode & (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE | \
+                                       KM_DSPMODE_HEIGHT_480)) == KM_DSPMODE_HEIGHT_480       \
+         ? 1                                                                                  \
+         : 0)
 #define DMA_QUEUE_FULL 0x100
 #define DMA_SOURCE_UP 0x10
 struct kmi_interrupt_statistics {
@@ -354,8 +363,8 @@ struct kmi_interrupt_statistics {
 #define RUN_END_YUV (1 << END_YUV_CALLBACK)
 #define SLOTS 4
 #define LISTS 5
-#define LIST_SIZE(type, slot)                                                   (((volatile KMDWORD *)g_kamui_device.list_size[type])[slot])
-#define LIST_START(type, slot)                                                  (((PKMDWORD volatile *)g_kamui_device.list_start.row[type])[slot])
+#define LIST_SIZE(type, slot) (((volatile KMDWORD *)g_kamui_device.list_size[type])[slot])
+#define LIST_START(type, slot) (((PKMDWORD volatile *)g_kamui_device.list_start.row[type])[slot])
 #define TEXTURE_TIMEOUT 16
 #define PACKET_WORDS 48
 #define TAG_SKIP 0xff000000
@@ -376,12 +385,14 @@ extern KMINT32 g_kamui_render_active;
 extern KMDWORD g_kamui_display_page;
 extern KMDWORD g_kamui_render_page;
 
-extern KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length, KMDWORD flags, KMDWORD **handle);
+extern KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length,
+                                  KMDWORD flags, KMDWORD **handle);
 extern KMINT32 kmiDMAHazardReset(void);
 extern KMBOOLEAN kmiExecuteDMAChain(void);
 void kmi_dispatch_callback(KMINT32 event);
 extern void kmiExCallBackFunc(PKMCALLBACKFUNC function, void *argument);
-extern void kmiCreateRegionArray(KMDWORD width, KMDWORD height, KMDWORD index, KMINT32 unused, KMINT32 bank, KMDWORD order);
+extern void kmiCreateRegionArray(KMDWORD width, KMDWORD height, KMDWORD index, KMINT32 unused,
+                                 KMINT32 bank, KMDWORD order);
 extern void kmiFatalErrorEntry(KMDWORD code);
 void kmiInitInterrupt(void);
 KMINT32 kmiInterruptHandlerSH(void);
@@ -431,15 +442,11 @@ void kmi_show_rendered_frame(void)
             g_kamui_device.slot_state[i] == SLOT_OVERFLOW) {
             g_kamui_device.slot_state[i] = SLOT_SHOWN;
             if (FLICKER_FREE) {
-                FB_READ_START1 = g_kamui_device.fb_start[0] +
-                                 g_kamui_device.field_offset[0];
-                FB_READ_START2 = g_kamui_device.fb_start[1] +
-                                 g_kamui_device.field_offset[1];
+                FB_READ_START1 = g_kamui_device.fb_start[0] + g_kamui_device.field_offset[0];
+                FB_READ_START2 = g_kamui_device.fb_start[1] + g_kamui_device.field_offset[1];
             } else if (g_kamui_device.strip_buffer != 1) {
-                FB_READ_START1 = g_kamui_device.fb_start[i & 1] +
-                                 g_kamui_device.field_offset[0];
-                FB_READ_START2 = g_kamui_device.fb_start[i & 1] +
-                                 g_kamui_device.field_offset[1];
+                FB_READ_START1 = g_kamui_device.fb_start[i & 1] + g_kamui_device.field_offset[0];
+                FB_READ_START2 = g_kamui_device.fb_start[i & 1] + g_kamui_device.field_offset[1];
             }
 
             if (g_kamui_device.slot_state[i] != SLOT_OVERFLOW &&
@@ -461,8 +468,7 @@ int kmi_start_ta_transfer(void)
     KMDWORD *handle;
 
     for (i = 0; i < SLOTS; i++) {
-        if (g_kamui_device.slot_state[i] == SLOT_READY &&
-            g_kamui_device.ta_busy == 0) {
+        if (g_kamui_device.slot_state[i] == SLOT_READY && g_kamui_device.ta_busy == 0) {
             g_kamui_device.ta_busy = 1;
             g_kamui_device.slot_state[i] = SLOT_IN_TA;
             g_kamui_device.ta_slot = i;
@@ -483,10 +489,9 @@ int kmi_start_ta_transfer(void)
             g_kamui_statistics.ta_wait = 0;
             if (LIST_SIZE(KM_OPAQUE_POLYGON, i)) {
                 g_kamui_device.lists_sent |= LIST_BIT(KM_OPAQUE_POLYGON);
-                result = kmiDMAtoTARequest(
-                    TA_INPUT, LIST_START(KM_OPAQUE_POLYGON, i),
-                    LIST_SIZE(KM_OPAQUE_POLYGON, i) + END_OF_LIST,
-                    DMA_SOURCE_UP, &handle);
+                result = kmiDMAtoTARequest(TA_INPUT, LIST_START(KM_OPAQUE_POLYGON, i),
+                                           LIST_SIZE(KM_OPAQUE_POLYGON, i) + END_OF_LIST,
+                                           DMA_SOURCE_UP, &handle);
                 if (result == DMA_QUEUE_FULL) {
                     return 0;
                 }
@@ -495,31 +500,27 @@ int kmi_start_ta_transfer(void)
                 g_kamui_device.lists_sent |= LIST_BIT(KM_OPAQUE_MODIFIER);
                 if (g_kamui_device.common_modifier == 1) {
                     *g_kamui_device.common_modifier_data =
-                        (*g_kamui_device.common_modifier_data &
-                         ~LIST_TYPE_MASK) |
+                        (*g_kamui_device.common_modifier_data & ~LIST_TYPE_MASK) |
                         LIST_TYPE(KM_OPAQUE_MODIFIER);
-                    result = kmiDMAtoTARequest(
-                        TA_INPUT, g_kamui_device.common_modifier_data,
-                        g_kamui_device.common_modifier_size, DMA_SOURCE_UP,
-                        &handle);
+                    result = kmiDMAtoTARequest(TA_INPUT, g_kamui_device.common_modifier_data,
+                                               g_kamui_device.common_modifier_size, DMA_SOURCE_UP,
+                                               &handle);
                     if (result == DMA_QUEUE_FULL) {
                         return 0;
                     }
                 }
-                result = kmiDMAtoTARequest(
-                    TA_INPUT, LIST_START(KM_OPAQUE_MODIFIER, i),
-                    LIST_SIZE(KM_OPAQUE_MODIFIER, i) + END_OF_LIST,
-                    DMA_SOURCE_UP, &handle);
+                result = kmiDMAtoTARequest(TA_INPUT, LIST_START(KM_OPAQUE_MODIFIER, i),
+                                           LIST_SIZE(KM_OPAQUE_MODIFIER, i) + END_OF_LIST,
+                                           DMA_SOURCE_UP, &handle);
                 if (result == DMA_QUEUE_FULL) {
                     return 0;
                 }
             }
             if (LIST_SIZE(KM_TRANS_POLYGON, i)) {
                 g_kamui_device.lists_sent |= LIST_BIT(KM_TRANS_POLYGON);
-                result = kmiDMAtoTARequest(
-                    TA_INPUT, LIST_START(KM_TRANS_POLYGON, i),
-                    LIST_SIZE(KM_TRANS_POLYGON, i) + END_OF_LIST, DMA_SOURCE_UP,
-                    &handle);
+                result = kmiDMAtoTARequest(TA_INPUT, LIST_START(KM_TRANS_POLYGON, i),
+                                           LIST_SIZE(KM_TRANS_POLYGON, i) + END_OF_LIST,
+                                           DMA_SOURCE_UP, &handle);
                 if (result == DMA_QUEUE_FULL) {
                     return 0;
                 }
@@ -528,32 +529,27 @@ int kmi_start_ta_transfer(void)
                 g_kamui_device.lists_sent |= LIST_BIT(KM_TRANS_MODIFIER);
                 if (g_kamui_device.common_modifier == 1) {
                     *g_kamui_device.common_modifier_data =
-                        (*g_kamui_device.common_modifier_data &
-                         ~LIST_TYPE_MASK) |
+                        (*g_kamui_device.common_modifier_data & ~LIST_TYPE_MASK) |
                         LIST_TYPE(KM_TRANS_MODIFIER);
-                    result = kmiDMAtoTARequest(
-                        TA_INPUT, g_kamui_device.common_modifier_data,
-                        g_kamui_device.common_modifier_size, DMA_SOURCE_UP,
-                        &handle);
+                    result = kmiDMAtoTARequest(TA_INPUT, g_kamui_device.common_modifier_data,
+                                               g_kamui_device.common_modifier_size, DMA_SOURCE_UP,
+                                               &handle);
                     if (result == DMA_QUEUE_FULL) {
                         return 0;
                     }
                 }
-                result = kmiDMAtoTARequest(
-                    TA_INPUT, LIST_START(KM_TRANS_MODIFIER, i),
-                    LIST_SIZE(KM_TRANS_MODIFIER, i) + END_OF_LIST,
-                    DMA_SOURCE_UP, &handle);
+                result = kmiDMAtoTARequest(TA_INPUT, LIST_START(KM_TRANS_MODIFIER, i),
+                                           LIST_SIZE(KM_TRANS_MODIFIER, i) + END_OF_LIST,
+                                           DMA_SOURCE_UP, &handle);
                 if (result == DMA_QUEUE_FULL) {
                     return 0;
                 }
             }
             if (LIST_SIZE(KM_PUNCHTHROUGH_POLYGON, i)) {
-                g_kamui_device.lists_sent |=
-                    LIST_BIT(KM_PUNCHTHROUGH_POLYGON);
-                result = kmiDMAtoTARequest(
-                    TA_INPUT, LIST_START(KM_PUNCHTHROUGH_POLYGON, i),
-                    LIST_SIZE(KM_PUNCHTHROUGH_POLYGON, i) + END_OF_LIST,
-                    DMA_SOURCE_UP, &handle);
+                g_kamui_device.lists_sent |= LIST_BIT(KM_PUNCHTHROUGH_POLYGON);
+                result = kmiDMAtoTARequest(TA_INPUT, LIST_START(KM_PUNCHTHROUGH_POLYGON, i),
+                                           LIST_SIZE(KM_PUNCHTHROUGH_POLYGON, i) + END_OF_LIST,
+                                           DMA_SOURCE_UP, &handle);
                 if (result == DMA_QUEUE_FULL) {
                     return 0;
                 }
@@ -570,15 +566,12 @@ void kmi_start_render(void)
     int bank;
 
     for (i = 0; i < SLOTS; i++) {
-        if (g_kamui_device.slot_state[i] == SLOT_TA_DONE &&
-            g_kamui_device.render_busy == 0) {
+        if (g_kamui_device.slot_state[i] == SLOT_TA_DONE && g_kamui_device.render_busy == 0) {
             bank = i & 1;
             if (g_kamui_device.regions_stale & (bank + 1)) {
-                kmiCreateRegionArray(g_kamui_device.tiles_x,
-                                     g_kamui_device.tiles_y, 0, 1, bank,
+                kmiCreateRegionArray(g_kamui_device.tiles_x, g_kamui_device.tiles_y, 0, 1, bank,
                                      REGION_ORDER);
-                g_kamui_device.regions_stale =
-                    g_kamui_device.regions_stale & ~(bank + 1) & 3;
+                g_kamui_device.regions_stale = g_kamui_device.regions_stale & ~(bank + 1) & 3;
             }
             g_kamui_device.render_busy = 1;
             g_kamui_device.slot_state[i] = SLOT_RENDERING;
@@ -602,14 +595,13 @@ void kmi_start_render(void)
             FB_WRITE_STRIDE = g_kamui_device.fb_write_stride;
             FB_WRITE_CONTROL = g_kamui_device.fb_write_control;
             g_kamui_statistics.render_wait = 0;
-            if ((g_kamui_device.display_mode &
-                 ~(KM_PAL | KM_DSPMODE_WIDTH_640)) == KM_DSPMODE_HEIGHT_480) {
+            if ((g_kamui_device.display_mode & ~(KM_PAL | KM_DSPMODE_WIDTH_640)) ==
+                KM_DSPMODE_HEIGHT_480) {
                 if (g_kamui_display_page == 0) {
-                    SCALER_CONTROL =
-                        g_kamui_device.scaler_control | SCALER_INTERLACE;
+                    SCALER_CONTROL = g_kamui_device.scaler_control | SCALER_INTERLACE;
                 } else {
-                    SCALER_CONTROL = g_kamui_device.scaler_control |
-                                     SCALER_INTERLACE | SCALER_FIELD;
+                    SCALER_CONTROL =
+                        g_kamui_device.scaler_control | SCALER_INTERLACE | SCALER_FIELD;
                 }
             }
 
@@ -627,8 +619,7 @@ static int count_down(void)
 {
     int wait;
 
-    if ((g_kamui_device.display_mode & KM_DSPMODE_INTERLACE) ==
-        KM_DSPMODE_INTERLACE) {
+    if ((g_kamui_device.display_mode & KM_DSPMODE_INTERLACE) == KM_DSPMODE_INTERLACE) {
 
         if (g_kamui_display_page == 1) {
 
@@ -694,8 +685,7 @@ static int time_out_slots(void)
                     if (g_kamui_device.slot_state[i] == SLOT_IN_TA) {
                         g_kamui_statistics.ta_wait++;
 
-                        if (g_kamui_statistics.ta_wait >
-                            (KMDWORD)g_kamui_device.vertex_timeout) {
+                        if (g_kamui_statistics.ta_wait > (KMDWORD)g_kamui_device.vertex_timeout) {
                             g_kamui_statistics.ta_timeouts++;
                             kmiDMAHazardReset();
                             g_kamui_device.slot_state[i] = SLOT_FREE;
@@ -710,19 +700,15 @@ static int time_out_slots(void)
                 if (g_kamui_device.slot_state[i] == SLOT_RENDERING) {
                     g_kamui_statistics.render_wait++;
 
-                    if (g_kamui_statistics.render_wait >
-                        (KMDWORD)g_kamui_device.render_timeout) {
+                    if (g_kamui_statistics.render_wait > (KMDWORD)g_kamui_device.render_timeout) {
                         g_kamui_statistics.render_timeouts++;
-                        FB_READ_CONTROL =
-                            g_kamui_device.fb_read_control & ~FB_READ_ON;
+                        FB_READ_CONTROL = g_kamui_device.fb_read_control & ~FB_READ_ON;
                         SOFT_RESET = RESET_RENDERER | RESET_SDRAM;
                         SOFT_RESET = 0;
                         FB_READ_CONTROL = g_kamui_device.fb_read_control;
-                        kmiCreateRegionArray(g_kamui_device.tiles_x,
-                                             g_kamui_device.tiles_y, 0, 1,
+                        kmiCreateRegionArray(g_kamui_device.tiles_x, g_kamui_device.tiles_y, 0, 1,
                                              0, REGION_ORDER);
-                        kmiCreateRegionArray(g_kamui_device.tiles_x,
-                                             g_kamui_device.tiles_y, 0, 1,
+                        kmiCreateRegionArray(g_kamui_device.tiles_x, g_kamui_device.tiles_y, 0, 1,
                                              1, REGION_ORDER);
                         g_kamui_device.slot_state[i] = SLOT_RENDERED;
                         g_kamui_device.render_busy = 0;
@@ -733,8 +719,7 @@ static int time_out_slots(void)
                 if (g_kamui_device.slot_state[i] == SLOT_IN_TA) {
                     g_kamui_statistics.ta_wait++;
 
-                    if (g_kamui_statistics.ta_wait >
-                        (KMDWORD)g_kamui_device.vertex_timeout) {
+                    if (g_kamui_statistics.ta_wait > (KMDWORD)g_kamui_device.vertex_timeout) {
                         g_kamui_statistics.ta_timeouts++;
                         kmiDMAHazardReset();
                         g_kamui_device.slot_state[i] = SLOT_FREE;
@@ -780,28 +765,21 @@ void kmi_ta_done_interrupt(void)
     volatile KMDWORD *source;
     int n;
 
-    if (g_kamui_device.slot_state[g_kamui_device.ta_slot] !=
-        SLOT_FREE) {
+    if (g_kamui_device.slot_state[g_kamui_device.ta_slot] != SLOT_FREE) {
         if (g_kamui_device.texture_render == 0) {
             g_kamui_device.callback_pending |= RUN_END_VERTEX;
-            g_kamui_device.slot_state[g_kamui_device.ta_slot] =
-                SLOT_TA_DONE;
+            g_kamui_device.slot_state[g_kamui_device.ta_slot] = SLOT_TA_DONE;
         }
         if (g_kamui_device.capabilities & KMI_CAP_ISP_CURRENT) {
             destination = (KMDWORD *)TA_ISP_CURRENT;
         } else {
-            destination = (KMDWORD *)g_kamui_device
-                              .ta_bank[g_kamui_device.ta_slot & 1]
-                              .isp_limit;
+            destination = (KMDWORD *)g_kamui_device.ta_bank[g_kamui_device.ta_slot & 1].isp_limit;
         }
-        g_kamui_statistics.isp_current[g_kamui_device.ta_slot & 1] =
-            TA_ISP_CURRENT;
+        g_kamui_statistics.isp_current[g_kamui_device.ta_slot & 1] = TA_ISP_CURRENT;
         g_kamui_device.background_tag =
             (g_kamui_device.background_skip & TAG_SKIP) |
-            TAG_OFFSET(
-                (KMDWORD)destination -
-                g_kamui_device.ta_bank[g_kamui_device.ta_slot & 1]
-                    .isp_base);
+            TAG_OFFSET((KMDWORD)destination -
+                       g_kamui_device.ta_bank[g_kamui_device.ta_slot & 1].isp_base);
         source = g_kamui_device.background_packet;
         destination = (KMDWORD *)((KMDWORD)destination + TEXTURE_MEMORY);
         for (n = 0; n < PACKET_WORDS; n++) {
@@ -842,8 +820,7 @@ int kmi_grow_overflowed_area(int area)
                         g_kamui_device.ta_bank[bank].ol_limit - LIMIT_GAP;
                 }
                 g_kamui_statistics.ol_overflow_wait = 0;
-            } else if (g_kamui_statistics.ol_overflow_wait >
-                       OL_OVERFLOW_LIMIT) {
+            } else if (g_kamui_statistics.ol_overflow_wait > OL_OVERFLOW_LIMIT) {
                 kmiFatalErrorEntry(KMI_FATAL_NO_ROOM);
             }
         }
@@ -914,8 +891,7 @@ KMINT32 kmiInterruptHandlerSH(void)
         g_kamui_device.render_busy = 0;
         g_kamui_statistics.render_wait = 0;
 
-        g_kamui_statistics.render_time =
-            g_kamui_statistics.render_start - (unsigned int)TCNT0;
+        g_kamui_statistics.render_time = g_kamui_statistics.render_start - (unsigned int)TCNT0;
         if (g_kamui_device.texture_render != 0) {
             g_kamui_device.texture_render = 0;
             g_kamui_statistics.hold_wait = 0;
@@ -924,13 +900,13 @@ KMINT32 kmiInterruptHandlerSH(void)
             FB_CLIP_X = g_kamui_device.fb_clip_x;
             FB_CLIP_Y = g_kamui_device.fb_clip_y;
         } else {
-            g_kamui_device.slot_state[g_kamui_device.render_slot] =
-                SLOT_RENDERED;
+            g_kamui_device.slot_state[g_kamui_device.render_slot] = SLOT_RENDERED;
         }
         g_kamui_device.callback_pending |= RUN_END_RENDER;
         g_kamui_render_timeout_count = 0;
     }
 
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
     }
     if (status & INT_DMA2_END) {
@@ -938,10 +914,10 @@ KMINT32 kmiInterruptHandlerSH(void)
         CHCR2 = control;
         INT_STATUS = INT_DMA2_END;
 
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0) {
             kmiFatalErrorEntry(control);
         } else {
-
         }
         kmiExecuteDMAChain();
     }
@@ -1033,6 +1009,5 @@ KMINT32 kmiInterruptHandlerSH(void)
 
 void kmi_dispatch_callback(KMINT32 event)
 {
-    g_kamui_device.callback[event].function(
-        g_kamui_device.callback[event].argument);
+    g_kamui_device.callback[event].function(g_kamui_device.callback[event].argument);
 }

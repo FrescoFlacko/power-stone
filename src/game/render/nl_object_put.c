@@ -1,5 +1,8 @@
 /* @unit 0c0dcae0-0c0dcdb0 @fill 00:0009 -align16 */
+/* Game-side Ninja layer: draws a model with a matrix mode and a translucency, and sets the
+ * light */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x, y, z, w;
@@ -28,14 +31,14 @@ void nlObjPutInit(void)
     int j;
     int k;
     float x;
-    float p;
+    float power;
 
     nl_light_falloff_intensity = nl_light_intensity;
     nl_material_palette_source = 0;
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 128; j++) {
             x = (float)j * 0.29289305f / 127.0f + 0.70710695f;
-            p = 1.0f;
+            power = 1.0f;
             nl_light_falloff_table[i][j] = 0.0f;
             x *= x;
             x += x;
@@ -45,9 +48,9 @@ void nlObjPutInit(void)
                 nl_light_falloff_table[i][j] = x;
             } else {
                 for (k = 0; k < i; k++) {
-                    p *= x;
+                    power *= x;
                 }
-                nl_light_falloff_table[i][j] = p;
+                nl_light_falloff_table[i][j] = power;
             }
         }
     }
@@ -55,60 +58,61 @@ void nlObjPutInit(void)
 
 void nlObjPutWorldMatrixMode(void)
 {
-    int m = (int)nl_light_saved_bank;
+    int saved = (int)nl_light_saved_bank;
 
-    nlStoreMatrix8(m);
+    nlStoreMatrix8(saved);
     nlMultiMatrixRevOrder8((int)nl_light_column_matrix);
     nlStoreMatrix8((int)g_cf80);
-    nlLoadMatrix8(m);
+    nlLoadMatrix8(saved);
 }
 
-void nlObjPut(void *c)
+void nlObjPut(void *model)
 {
-    int flags = ((int *)c)[1];
+    int flags = ((int *)model)[1];
 
-    if ((flags & 2) == 0) {
+    if ((flags & DRAW_ROT_X) == 0) {
         nlInvLightVector();
     }
     nlPushMatrix(0);
     nlMultiMatrixRevOrder8((int)g_cf80);
-    nlobjput_sub(c);
+    nlobjput_sub(model);
 }
 
-void nlObjPutUseViewMatrix(void *c)
+void nlObjPutUseViewMatrix(void *model)
 {
-    if ((((int *)c)[1] & 2) == 0) {
+    if ((((int *)model)[1] & 2) == 0) {
         nlInvLightVectorUseViewMatrix();
     }
     nlMakeModelViewProjectMatrix_objput();
-    nlobjput_sub(c);
+    nlobjput_sub(model);
 }
 
-void nlObjPutTrnsl(void *c, float f)
+void nlObjPutTrnsl(void *model, float alpha)
 {
-    if ((((int *)c)[1] & 2) == 0) {
+    if ((((int *)model)[1] & 2) == 0) {
         nlInvLightVector();
     }
     nlPushMatrix(0);
     nlMultiMatrixRevOrder8((int)g_cf80);
-    nlobjput_sub_trnsl(c, f);
+    nlobjput_sub_trnsl(model, alpha);
 }
 
-void nlObjPutUseViewMatrixTrnsl(void *c, float f)
+void nlObjPutUseViewMatrixTrnsl(void *model, float alpha)
 {
-    if ((((int *)c)[1] & 2) == 0) {
+    if ((((int *)model)[1] & 2) == 0) {
         nlInvLightVectorUseViewMatrix();
     }
     nlMakeModelViewProjectMatrix_objput();
-    nlobjput_sub_trnsl(c, f);
+    nlobjput_sub_trnsl(model, alpha);
 }
 
-void nlObjPutSetGlobalAmbience(float f)
+void nlObjPutSetGlobalAmbience(float ambience)
 {
-    nl_light_intensity = f;
-    nl_light_falloff_intensity = f;
+    nl_light_intensity = ambience;
+    nl_light_falloff_intensity = ambience;
 }
 
+/* Sets the light target to the light vector plus an xyz offset */
 void nl_set_light_direction_offset(float x, float y, float z)
 {
     nl_light_target.x = nl_light_vector.x + x;
@@ -119,14 +123,15 @@ void nl_set_light_direction_offset(float x, float y, float z)
     nl_light_direction.z = z;
 }
 
-void nl_set_light_direction_offset_vector(Vec4 *v)
+/* Vector-argument version of nl_set_light_direction_offset */
+void nl_set_light_direction_offset_vector(Vec4 *vec)
 {
-    nl_set_light_direction_offset(v->x, v->y, v->z);
+    nl_set_light_direction_offset(vec->x, vec->y, vec->z);
 }
 
-void nlSetLightDirection(Vec4 *v)
+void nlSetLightDirection(Vec4 *vec)
 {
-    nl_light_set_position(v->x, v->y, v->z);
+    nl_light_set_position(vec->x, vec->y, vec->z);
 }
 
 static void nl_light_set_position(float x, float y, float z)

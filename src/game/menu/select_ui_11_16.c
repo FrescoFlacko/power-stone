@@ -1,4 +1,5 @@
 /* @unit 0c0a7320-0c0a80c4 -extra=a=400 -macsave=1 */
+/* Player select UI tasks 11-16: the character panels and their models */
 #define OWN_g_boot_screen_step
 #define OWN_g_game_work
 #define OWN_g_player_win_records
@@ -7,12 +8,13 @@
 #define OWN_g_spr_bank_player_fx
 #define OWN_g_stage_id
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
 extern ResModel g_spr_bank_player_fx[];
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
 extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
 typedef struct {
@@ -38,31 +40,32 @@ void menu_ui_task_14(GameObject *o);
 
 #define ABSD(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-void menu_ui_task_char_select_spin(GameObject *o)
+/* Menu task: slowly turning models 4 and 5 of the character select */
+void menu_ui_task_char_select_spin(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->timer = 10;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        obj_part_set_model_with_pose(o->part[0], &g_res_csel_ksel, o->kind + 4);
-        o->part[0]->frame = 0.0f;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        o->pos.y = 0.0f;
-        o->pos.x = 0.0f;
-        o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
+        obj->state++;
+        obj->sub = 0;
+        obj->timer = 10;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj_part_set_model_with_pose(obj->part[0], &g_res_csel_ksel, obj->kind + 4);
+        obj->part[0]->frame = 0.0f;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->pos.y = 0.0f;
+        obj->pos.x = 0.0f;
+        obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         break;
     case 1:
-        o->part[0]->rot.y += o->kind ? 8 : -8;
-        o->part[0]->rot.y &= 0xFFFF;
+        obj->part[0]->rot.y += obj->kind ? 8 : -8;
+        obj->part[0]->rot.y &= ANGLE_MASK;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
@@ -71,34 +74,34 @@ void menu_ui_task_11(GameObject *o);
 
 void menu_ui_spawn_11(void)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = ui_task_create()) != 0)
-        o->update = menu_ui_task_11;
+    if ((obj = ui_task_create()) != 0)
+        obj->update = menu_ui_task_11;
 }
 
-void menu_ui_task_11(GameObject *o)
+void menu_ui_task_11(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->timer = 10;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        obj_part_set_model_with_pose(o->part[0], &g_res_csel_ksel, 5);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        o->pos.y = 0.0f;
-        o->pos.x = 0.0f;
-        o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
+        obj->state++;
+        obj->sub = 0;
+        obj->timer = 10;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj_part_set_model_with_pose(obj->part[0], &g_res_csel_ksel, 5);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->pos.y = 0.0f;
+        obj->pos.x = 0.0f;
+        obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         break;
     case 1:
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
@@ -108,100 +111,101 @@ void menu_ui_task_12(GameObject *o);
 void menu_ui_spawn_12(void)
 {
     Vec3 scale;
-    GameObject *o;
+    GameObject *obj;
 
     scale = k_menu_ui_spawn_12_scale;
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->scale = scale;
-        o->update = menu_ui_task_12;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->scale = scale;
+        obj->update = menu_ui_task_12;
     }
 }
 
-void menu_ui_task_12(GameObject *o)
+void menu_ui_task_12(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        obj_part_set_model_with_pose(o->part[0], &g_res_csel_ksel, 14);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj_part_set_model_with_pose(obj->part[0], &g_res_csel_ksel, 14);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
         break;
     case 1:
     case 2:
         break;
     case 3:
-        o->state++;
+        obj->state++;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
 void menu_ui_task_13(GameObject *o);
 
-void menu_ui_spawn_13(signed char id)
+void menu_ui_spawn_13(signed char slot)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = id;
-        o->update = menu_ui_task_13;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = slot;
+        obj->update = menu_ui_task_13;
     }
-    menu_ui_spawn_16(id);
+    menu_ui_spawn_16(slot);
 }
 
-void menu_ui_task_13(GameObject *o)
+void menu_ui_task_13(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->timer = 10;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->kind = g_player_win_records[o->slot].cursor[0];
-        obj_part_set_model_with_pose(o->part[0], g_res_csel_csel, o->slot * 2 + 10);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        o->part[0]->pos.x = k_menu_ui_task_13_pos[o->kind].x;
-        o->pos = o->part[0]->pos;
-        o->part[0]->pos.x = o->part[0]->pos.y = o->part[0]->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
+        obj->state++;
+        obj->sub = 0;
+        obj->timer = 10;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->kind = g_player_win_records[obj->slot].cursor[0];
+        obj_part_set_model_with_pose(obj->part[0], g_res_csel_csel, obj->slot * 2 + 10);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->part[0]->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
+        obj->pos = obj->part[0]->pos;
+        obj->part[0]->pos.x = obj->part[0]->pos.y = obj->part[0]->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     case 1:
-        if (g_select_ready_mask & (o->slot + 1))
-            o->state++;
-        o->visible = (o->kind < 1 || o->kind > 8) ? 0 : 1;
-        if (o->kind != g_player_win_records[o->slot].cursor[0]) {
-            if (ABSD(g_player_win_records[o->slot].cursor[0], o->kind) > 1) {
-                o->pos.x = k_menu_ui_task_13_pos[g_player_win_records[o->slot].cursor[0]].x;
-                menu_ui_spawn_21(o->slot);
+        if (g_select_ready_mask & (obj->slot + 1))
+            obj->state++;
+        obj->visible = (obj->kind < 1 || obj->kind > 8) ? 0 : 1;
+        if (obj->kind != g_player_win_records[obj->slot].cursor[0]) {
+            if (ABSD(g_player_win_records[obj->slot].cursor[0], obj->kind) > 1) {
+                obj->pos.x = k_menu_ui_task_13_pos[g_player_win_records[obj->slot].cursor[0]].x;
+                menu_ui_spawn_21(obj->slot);
             }
-            o->kind = g_player_win_records[o->slot].cursor[0];
+            obj->kind = g_player_win_records[obj->slot].cursor[0];
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                if (g_player_win_records[o->slot].cursor[0])
-                    o->kind = 0;
+                if (g_player_win_records[obj->slot].cursor[0])
+                    obj->kind = 0;
             }
         }
-        if (o->pos.x != k_menu_ui_task_13_pos[o->kind].x) {
-            if (o->pos.x > k_menu_ui_task_13_pos[o->kind].x) {
-                o->pos.x -= 10.0f;
-                if (o->pos.x < k_menu_ui_task_13_pos[o->kind].x) {
-                    o->pos.x = k_menu_ui_task_13_pos[o->kind].x;
-                    menu_ui_spawn_21(o->slot);
+        if (obj->pos.x != k_menu_ui_task_13_pos[obj->kind].x) {
+            if (obj->pos.x > k_menu_ui_task_13_pos[obj->kind].x) {
+                obj->pos.x -= 10.0f;
+                if (obj->pos.x < k_menu_ui_task_13_pos[obj->kind].x) {
+                    obj->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
+                    menu_ui_spawn_21(obj->slot);
                 }
             } else {
-                o->pos.x += 10.0f;
-                if (o->pos.x > k_menu_ui_task_13_pos[o->kind].x) {
-                    o->pos.x = k_menu_ui_task_13_pos[o->kind].x;
-                    menu_ui_spawn_21(o->slot);
+                obj->pos.x += 10.0f;
+                if (obj->pos.x > k_menu_ui_task_13_pos[obj->kind].x) {
+                    obj->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
+                    menu_ui_spawn_21(obj->slot);
                 }
             }
         }
@@ -209,151 +213,155 @@ void menu_ui_task_13(GameObject *o)
     case 2:
     case 3:
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void menu_ui_spawn_14(signed char id)
+void menu_ui_spawn_14(signed char slot)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->slot = id;
-        o->update = menu_ui_task_14;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = slot;
+        obj->update = menu_ui_task_14;
     }
 }
 
-void menu_ui_task_14_bind_models(GameObject *o)
+void menu_ui_task_14_bind_models(GameObject *obj)
 {
     int i;
 
     for (i = 0; i < 2; i++) {
         if (i == 0) {
-            if (o->kind == 10) {
-                obj_part_set_model(o->part[i], &g_res_csel_ksel, 71);
+            if (obj->kind == 10) {
+                obj_part_set_model(obj->part[i], &g_res_csel_ksel, 71);
             } else {
-                obj_part_set_model(o->part[i], &g_res_csel_ksel, k_csel_announce_names[o->kind] + 15);
+                obj_part_set_model(obj->part[i], &g_res_csel_ksel,
+                                   k_csel_announce_names[obj->kind] + 15);
             }
-            o->part[i]->rot.y = o->slot ? 0 : 0x8000;
-            o->part[i]->pos.x = !o->slot ? 50 : -50;
-            o->part[i]->pos.y = 50.0f;
-            o->part[i]->pos.x = -(o->pos.z * o->part[i]->pos.x * 1.0f) / 640.0f;
-            o->part[i]->pos.y = -(o->pos.z * o->part[i]->pos.y * 1.0f) / 480.0f;
-            o->part[i]->scale.x = -(o->pos.z * 0.84999996f) / 640.0f;
-            o->part[i]->scale.y = -(o->pos.z * 0.7f) / 480.0f;
+            obj->part[i]->rot.y = obj->slot ? 0 : ANGLE_180;
+            obj->part[i]->pos.x = !obj->slot ? 50 : -50;
+            obj->part[i]->pos.y = 50.0f;
+            obj->part[i]->pos.x = -(obj->pos.z * obj->part[i]->pos.x * 1.0f) / SCREEN_W;
+            obj->part[i]->pos.y = -(obj->pos.z * obj->part[i]->pos.y * 1.0f) / SCREEN_H;
+            obj->part[i]->scale.x = -(obj->pos.z * 0.84999996f) / SCREEN_W;
+            obj->part[i]->scale.y = -(obj->pos.z * 0.7f) / SCREEN_H;
         } else {
-            if (g_region_variant && o->kind == 0) {
-                obj_part_set_model(o->part[i], &g_res_csel_ksel, 3);
+            if (g_region_variant && obj->kind == 0) {
+                obj_part_set_model(obj->part[i], &g_res_csel_ksel, 3);
             } else {
-                if (o->kind == 10) {
-                    obj_part_set_model(o->part[i], &g_res_csel_ksel, 70);
+                if (obj->kind == 10) {
+                    obj_part_set_model(obj->part[i], &g_res_csel_ksel, 70);
                 } else {
-                    obj_part_set_model(o->part[i], &g_res_csel_ksel, k_csel_announce_names[o->kind] + 25);
+                    obj_part_set_model(obj->part[i], &g_res_csel_ksel,
+                                       k_csel_announce_names[obj->kind] + 25);
                 }
             }
-            o->part[i]->pos.x = !o->slot ? 50 : -50;
-            o->part[i]->pos.y = -40.0f;
-            o->part[i]->pos.x = -(o->pos.z * o->part[i]->pos.x * 1.0f) / 640.0f;
-            o->part[i]->pos.y = -(o->pos.z * o->part[i]->pos.y * 1.0f) / 480.0f;
-            o->part[i]->scale.x = -(o->pos.z * 1.0f) / 640.0f;
-            o->part[i]->scale.y = -(o->pos.z * 1.0f) / 480.0f;
+            obj->part[i]->pos.x = !obj->slot ? 50 : -50;
+            obj->part[i]->pos.y = -40.0f;
+            obj->part[i]->pos.x = -(obj->pos.z * obj->part[i]->pos.x * 1.0f) / SCREEN_W;
+            obj->part[i]->pos.y = -(obj->pos.z * obj->part[i]->pos.y * 1.0f) / SCREEN_H;
+            obj->part[i]->scale.x = -(obj->pos.z * 1.0f) / SCREEN_W;
+            obj->part[i]->scale.y = -(obj->pos.z * 1.0f) / SCREEN_H;
         }
-        o->part[i]->active = 1;
-        o->part[i]->flags = 0x11F;
-        o->part[i]->scale.z = 1.0f;
+        obj->part[i]->active = 1;
+        obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
+        obj->part[i]->scale.z = 1.0f;
     }
 }
 
-void menu_ui_task_14(GameObject *o)
+/* Slides a player's character picture in from their side. When the player picks another character
+   the picture slides out and comes back with the new one. It leaves when stage select starts. */
+void menu_ui_task_14(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->timer = 10;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->pos.x = 0.0f;
-        o->pos.y = 0.0f;
-        o->pos.z = -20.0f;
-        o->scale.x = 1.0f;
-        o->scale.y = 1.0f;
-        o->scale.z = 1.0f;
-        o->vel.x = k_menu_ui_task_14_vel[o->slot].x;
-        o->vel.y = 0.0f;
-        o->kind = PLAYER(o->slot)->chara;
-        menu_ui_task_14_bind_models(o);
+        obj->state++;
+        obj->sub = 0;
+        obj->timer = 10;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = 0.0f;
+        obj->pos.y = 0.0f;
+        obj->pos.z = -20.0f;
+        obj->scale.x = 1.0f;
+        obj->scale.y = 1.0f;
+        obj->scale.z = 1.0f;
+        obj->vel.x = k_menu_ui_task_14_vel[obj->slot].x;
+        obj->vel.y = 0.0f;
+        obj->kind = PLAYER(obj->slot)->chara;
+        menu_ui_task_14_bind_models(obj);
     case 1:
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            if (o->slot == 0) {
-                o->vel.x += 50.0f;
-                if (o->vel.x >= k_menu_ui_task14_target_pos[o->slot].x) {
-                    o->sub++;
-                    o->vel.x = k_menu_ui_task14_target_pos[o->slot].x;
+            if (obj->slot == 0) {
+                obj->vel.x += 50.0f;
+                if (obj->vel.x >= k_menu_ui_task14_target_pos[obj->slot].x) {
+                    obj->sub++;
+                    obj->vel.x = k_menu_ui_task14_target_pos[obj->slot].x;
                 }
             } else {
-                o->vel.x -= 50.0f;
-                if (o->vel.x <= k_menu_ui_task14_target_pos[o->slot].x) {
-                    o->sub++;
-                    o->vel.x = k_menu_ui_task14_target_pos[o->slot].x;
+                obj->vel.x -= 50.0f;
+                if (obj->vel.x <= k_menu_ui_task14_target_pos[obj->slot].x) {
+                    obj->sub++;
+                    obj->vel.x = k_menu_ui_task14_target_pos[obj->slot].x;
                 }
             }
             break;
         case 1:
-            if (o->kind != PLAYER(o->slot)->chara) {
-                o->sub++;
-                o->kind = PLAYER(o->slot)->chara;
+            if (obj->kind != PLAYER(obj->slot)->chara) {
+                obj->sub++;
+                obj->kind = PLAYER(obj->slot)->chara;
             }
-            if (g_boot_screen_step[0] >= 3) {
-                o->state++;
-                o->sub = 0;
+            if (g_boot_screen_step[0] >= PLAY_STAGE_SELECT) {
+                obj->state++;
+                obj->sub = 0;
             }
             break;
         case 2:
-            if (o->kind != PLAYER(o->slot)->chara) {
-                o->kind = PLAYER(o->slot)->chara;
-            } else if (o->slot == 0) {
-                if (o->vel.x > k_menu_ui_task_14_vel[o->slot].x) {
-                    o->vel.x -= 50.0f;
+            if (obj->kind != PLAYER(obj->slot)->chara) {
+                obj->kind = PLAYER(obj->slot)->chara;
+            } else if (obj->slot == 0) {
+                if (obj->vel.x > k_menu_ui_task_14_vel[obj->slot].x) {
+                    obj->vel.x -= 50.0f;
                     break;
                 }
             } else {
-                if (o->vel.x < k_menu_ui_task_14_vel[o->slot].x) {
-                    o->vel.x += 50.0f;
+                if (obj->vel.x < k_menu_ui_task_14_vel[obj->slot].x) {
+                    obj->vel.x += 50.0f;
                     break;
                 }
             }
-            o->sub = 0;
-            o->vel.x = k_menu_ui_task_14_vel[o->slot].x;
-            menu_ui_task_14_bind_models(o);
+            obj->sub = 0;
+            obj->vel.x = k_menu_ui_task_14_vel[obj->slot].x;
+            menu_ui_task_14_bind_models(obj);
             break;
         }
-        o->pos.x = -(o->pos.z * o->vel.x * 1.0f) / 640.0f;
-        o->pos.y = -(o->pos.z * o->vel.y * 1.0f) / 480.0f;
+        obj->pos.x = -(obj->pos.z * obj->vel.x * 1.0f) / SCREEN_W;
+        obj->pos.y = -(obj->pos.z * obj->vel.y * 1.0f) / SCREEN_H;
         break;
     case 2:
-        if (o->slot == 0) {
-            if (o->vel.x > k_menu_ui_task_14_vel[o->slot].x) {
-                o->vel.x -= 50.0f;
+        if (obj->slot == 0) {
+            if (obj->vel.x > k_menu_ui_task_14_vel[obj->slot].x) {
+                obj->vel.x -= 50.0f;
             } else {
-                o->state++;
+                obj->state++;
             }
         } else {
-            if (o->vel.x < k_menu_ui_task_14_vel[o->slot].x) {
-                o->vel.x += 50.0f;
+            if (obj->vel.x < k_menu_ui_task_14_vel[obj->slot].x) {
+                obj->vel.x += 50.0f;
             } else {
-                o->state++;
+                obj->state++;
             }
         }
-        o->pos.x = -(o->pos.z * o->vel.x * 1.0f) / 640.0f;
-        o->pos.y = -(o->pos.z * o->vel.y * 1.0f) / 480.0f;
+        obj->pos.x = -(obj->pos.z * obj->vel.x * 1.0f) / SCREEN_W;
+        obj->pos.y = -(obj->pos.z * obj->vel.y * 1.0f) / SCREEN_H;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
@@ -362,112 +370,114 @@ void menu_ui_task_15(GameObject *o);
 
 void menu_ui_spawn_15(void)
 {
-    Vec3 s;
-    GameObject *o;
+    Vec3 scale;
+    GameObject *obj;
 
-    s = k_menu_ui_spawn_15_scale;
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->scale = s;
-        o->update = menu_ui_task_15;
+    scale = k_menu_ui_spawn_15_scale;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->scale = scale;
+        obj->update = menu_ui_task_15;
     }
 }
 
-void menu_ui_task_15_bind_models(GameObject *o, signed char idx)
+void menu_ui_task_15_bind_models(GameObject *obj, signed char idx)
 {
     if (idx == 0) {
-        obj_part_set_model(o->part[idx], &g_res_csel_ksel, 35);
-        o->part[idx]->vel.x = -600.0f;
-        o->part[idx]->vel.y = 50.0f;
+        obj_part_set_model(obj->part[idx], &g_res_csel_ksel, 35);
+        obj->part[idx]->vel.x = -600.0f;
+        obj->part[idx]->vel.y = 50.0f;
     } else {
-        obj_part_set_model(o->part[idx], &g_res_csel_ksel, 37);
-        o->part[idx]->vel.x = 600.0f;
-        o->part[idx]->vel.y = 50.0f;
+        obj_part_set_model(obj->part[idx], &g_res_csel_ksel, 37);
+        obj->part[idx]->vel.x = 600.0f;
+        obj->part[idx]->vel.y = 50.0f;
     }
-    o->part[idx]->active = 1;
-    o->part[idx]->flags = 0x11F;
-    o->part[idx]->scale.x = -(o->pos.z * 0.7f) / 640.0f;
-    o->part[idx]->scale.y = -(o->pos.z * 0.7f) / 480.0f;
-    o->part[idx]->scale.z = 1.0f;
+    obj->part[idx]->active = 1;
+    obj->part[idx]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
+    obj->part[idx]->scale.x = -(obj->pos.z * 0.7f) / SCREEN_W;
+    obj->part[idx]->scale.y = -(obj->pos.z * 0.7f) / SCREEN_H;
+    obj->part[idx]->scale.z = 1.0f;
 }
 
-void menu_ui_task_15(GameObject *o)
+/* Shows the stage name on the select screen: its two halves meet in the middle from the left and
+   right, then move up together. It ends when stage select starts. */
+void menu_ui_task_15(GameObject *obj)
 {
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 0x1F;
-        o->prio = 25;
-        o->kind = k_csel_announce_names[g_stage_id];
-        o->pos.x = 0.0f;
-        o->pos.y = 0.0f;
-        o->pos.z = -15.0f;
-        o->scale.x = 1.0f;
-        o->scale.y = 1.0f;
-        o->scale.z = 1.0f;
-        o->vel.x = 0.0f;
-        o->vel.y = 0.0f;
-        menu_ui_task_15_bind_models(o, 0);
-        menu_ui_task_15_bind_models(o, 1);
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->kind = k_csel_announce_names[g_stage_id];
+        obj->pos.x = 0.0f;
+        obj->pos.y = 0.0f;
+        obj->pos.z = -15.0f;
+        obj->scale.x = 1.0f;
+        obj->scale.y = 1.0f;
+        obj->scale.z = 1.0f;
+        obj->vel.x = 0.0f;
+        obj->vel.y = 0.0f;
+        menu_ui_task_15_bind_models(obj, 0);
+        menu_ui_task_15_bind_models(obj, 1);
         for (i = 0; i < 2; i++) {
-            o->part[i]->pos.x = -(o->pos.z * o->part[i]->vel.x * 1.0f) / 640.0f;
-            o->part[i]->pos.y = -(o->pos.z * o->part[i]->vel.y * 1.0f) / 480.0f;
+            obj->part[i]->pos.x = -(obj->pos.z * obj->part[i]->vel.x * 1.0f) / SCREEN_W;
+            obj->part[i]->pos.y = -(obj->pos.z * obj->part[i]->vel.y * 1.0f) / SCREEN_H;
         }
-        o->pos.x = -(o->pos.z * o->vel.x * 1.0f) / 640.0f;
-        o->pos.y = -(o->pos.z * o->vel.y * 1.0f) / 480.0f;
+        obj->pos.x = -(obj->pos.z * obj->vel.x * 1.0f) / SCREEN_W;
+        obj->pos.y = -(obj->pos.z * obj->vel.y * 1.0f) / SCREEN_H;
     case 1:
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            o->sub++;
+            obj->sub++;
         case 1:
-            o->part[0]->vel.x += 50.0f;
-            o->part[1]->vel.x -= 50.0f;
-            if (o->part[0]->vel.x >= 0.0f) {
-                o->sub++;
-                o->part[0]->vel.x = 0.0f;
-                o->part[1]->vel.x = 0.0f;
+            obj->part[0]->vel.x += 50.0f;
+            obj->part[1]->vel.x -= 50.0f;
+            if (obj->part[0]->vel.x >= 0.0f) {
+                obj->sub++;
+                obj->part[0]->vel.x = 0.0f;
+                obj->part[1]->vel.x = 0.0f;
             }
             break;
         case 2:
-            o->part[0]->vel.y += 20.0f;
-            o->part[1]->vel.y += 20.0f;
-            if (o->part[0]->vel.y >= 150.0f) {
-                o->part[0]->vel.y = 150.0f;
-                o->part[1]->vel.y = 150.0f;
-                o->sub++;
+            obj->part[0]->vel.y += 20.0f;
+            obj->part[1]->vel.y += 20.0f;
+            if (obj->part[0]->vel.y >= 150.0f) {
+                obj->part[0]->vel.y = 150.0f;
+                obj->part[1]->vel.y = 150.0f;
+                obj->sub++;
             }
             break;
         default:
-            if (g_game_work.step[0] >= 3) {
-                o->state++;
-                o->sub = 0;
+            if (g_game_work.step[0] >= PLAY_STAGE_SELECT) {
+                obj->state++;
+                obj->sub = 0;
             }
             break;
         }
         for (i = 0; i < 2; i++) {
-            o->part[i]->pos.x = -(o->pos.z * o->part[i]->vel.x * 1.0f) / 640.0f;
-            o->part[i]->pos.y = -(o->pos.z * o->part[i]->vel.y * 1.0f) / 480.0f;
+            obj->part[i]->pos.x = -(obj->pos.z * obj->part[i]->vel.x * 1.0f) / SCREEN_W;
+            obj->part[i]->pos.y = -(obj->pos.z * obj->part[i]->vel.y * 1.0f) / SCREEN_H;
         }
-        o->pos.x = -(o->pos.z * o->vel.x * 1.0f) / 640.0f;
-        o->pos.y = -(o->pos.z * o->vel.y * 1.0f) / 480.0f;
+        obj->pos.x = -(obj->pos.z * obj->vel.x * 1.0f) / SCREEN_W;
+        obj->pos.y = -(obj->pos.z * obj->vel.y * 1.0f) / SCREEN_H;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void menu_ui_spawn_16(signed char id)
+void menu_ui_spawn_16(signed char slot)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = id;
-        o->update = menu_ui_task_16;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = slot;
+        obj->update = menu_ui_task_16;
     }
 }

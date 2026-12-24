@@ -45,7 +45,8 @@ typedef struct
     signed char side; /* 0x01 */
     signed char show_plate; /* 0x02 */
     signed char show_stones; /* 0x03 */
-    signed char state; /* 0x04 ui_hud_panel_update's: 0 start, 1 in, 2 power change, 3 wait, 4 back */
+    signed char
+        state; /* 0x04 ui_hud_panel_update's: 0 start, 1 in, 2 power change, 3 wait, 4 back */
     signed char step; /* 0x05 */
     short _06;
     float x, y; /* 0x08 the plate; it slides in and out between -200 and 808 */
@@ -168,7 +169,7 @@ GAME_CHECK(check_hud_state, sizeof(HudState) == 0x490);
 
 typedef struct FadeState { /* g_fade_state, 0x0C7F31C8 */
     signed char mode; /* 0 flat, 1 bands */
-    signed char dir; /* 0 to the colour, 1 from it */
+    signed char dir; /* 0 fades in, from the colour to the picture; 1 fades out, to the colour */
     signed char duration;
     signed char counter; /* frames left; 0 none */
     unsigned int colour; /* 0x00RRGGBB */

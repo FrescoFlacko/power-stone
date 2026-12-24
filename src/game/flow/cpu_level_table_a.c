@@ -1,4 +1,5 @@
 /* @unit 0c05986c-0c059934 @fill 00 -macsave=1 -extra=a=400 */
+/* Difficulty of the CPU: raises its level after a win of the player. */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -10,6 +11,7 @@ extern unsigned char t1_e138[];
                    (unsigned char)((unsigned char)(i) * sizeof(WinRecord))))
 #define TBL(t, k) ((t) + (signed char)(g_2f11 * 9))[RECORD((k)-1)->level]
 
+/* Raises the CPU level within its limit */
 void game_clamp_cpu_level_raise(void)
 {
     int kind;
@@ -20,13 +22,13 @@ void game_clamp_cpu_level_raise(void)
         return;
     if (kind == 0)
         k = 1;
-    if (0U)
+    if (0U) /* no effect: steers SHC's registers */
         k = g_game_state.cpu[0];
     if (g_game_state.cpu[0] < TBL(t1_e138, k))
         g_game_state.cpu[0] = TBL(t1_e138, k);
     if (g_game_state.cpu[0] > TBL(((unsigned char *)t2_e180), k))
         g_game_state.cpu[0] = TBL(((unsigned char *)t2_e180), k);
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         g_game_state.cpu[1] = 0;
         g_game_state.cpu[1] = 0;
     }

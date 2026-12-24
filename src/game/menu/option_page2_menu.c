@@ -1,5 +1,7 @@
 /* @unit 0c01a42c-0c01ae48 -extra=a=400 */
+/* Omake page 2: the sound test */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -76,17 +78,19 @@ void opt_page2_init(void)
     memset(&g_opt_page2_work, 0, 12);
 }
 
+/* Runs the sound test's category page: 12 icons in two rows of six, with wrap-around on both axes.
+   A opens opt_page2_sound_test_main for the chosen one and B leaves. */
 void opt_page2_main(void)
 {
     switch (g_opt_page2_work.state[0]) {
     case 0:
         g_opt_page2_work.state[0]++;
-        fxslot_setup_scene_lights(3, 0);
+        fxslot_setup_scene_lights(SCENE_LIGHTS_MENU, 0);
         g_screen_fade_rgb.x = g_screen_fade_rgb.y = g_screen_fade_rgb.z = 0;
         game_reset_objects();
         bgm_stop_all();
-        cam_request_mode(28, 0, 240);
-        res_switch_scene(14);
+        cam_request_mode(CAM_MODE_FIXED, 0, CAM_PRIORITY_MENU);
+        res_switch_scene(RES_SCENE_ART_MODEL);
         opt_page2_spawn_bg_scroll(0);
     case 1:
         switch (g_opt_page2_work.state[1]) {
@@ -99,28 +103,28 @@ void opt_page2_main(void)
             break;
         case 1:
             g_opt_page2_work.angle += 1456;
-            if (opt_page2_pad_pressed(64)) {
+            if (opt_page2_pad_pressed(BTN_LEFT)) {
                 if (g_opt_page2_work.cur == 0 || g_opt_page2_work.cur == 6) {
                     g_opt_page2_work.cur += 5;
                 } else {
                     g_opt_page2_work.cur--;
                 }
             }
-            if (opt_page2_pad_pressed(128)) {
+            if (opt_page2_pad_pressed(BTN_RIGHT)) {
                 if (g_opt_page2_work.cur == 5 || g_opt_page2_work.cur == 11) {
                     g_opt_page2_work.cur -= 5;
                 } else {
                     g_opt_page2_work.cur++;
                 }
             }
-            if (opt_page2_pad_pressed(16)) {
+            if (opt_page2_pad_pressed(BTN_UP)) {
                 if (g_opt_page2_work.cur < 6) {
                     g_opt_page2_work.cur += 6;
                 } else {
                     g_opt_page2_work.cur -= 6;
                 }
             }
-            if (opt_page2_pad_pressed(32)) {
+            if (opt_page2_pad_pressed(BTN_DOWN)) {
                 if (g_opt_page2_work.cur < 6) {
                     g_opt_page2_work.cur += 6;
                 } else {
@@ -128,15 +132,15 @@ void opt_page2_main(void)
                 }
             }
             if (g_opt_page2_work.cur != g_opt_page2_work.prev) {
-                snd_play_side_se(0, 75);
+                snd_play_side_se(0, SE_MENU_MOVE);
             }
             g_opt_page2_work.prev = g_opt_page2_work.cur;
-            if (opt_page2_pad_pressed(4)) {
-                snd_play_side_se(0, 77);
+            if (opt_page2_pad_pressed(BTN_A)) {
+                snd_play_side_se(0, SE_MENU_CONFIRM);
                 g_opt_page2_work.state[0]++;
                 g_opt_page2_work.state[1] = 0;
-            } else if (opt_page2_pad_pressed(2)) {
-                snd_play_side_se(0, 77);
+            } else if (opt_page2_pad_pressed(BTN_B)) {
+                snd_play_side_se(0, SE_MENU_CONFIRM);
                 opt_page_leave_reset();
             }
             break;
@@ -146,17 +150,19 @@ void opt_page2_main(void)
         opt_page2_sound_test_main();
         break;
     }
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
 }
 
+/* Sound test input: moves the cursor, plays a character voice or a music track, stops on
+ * cancel */
 void opt_page2_sound_test_main(void)
 {
     signed char k;
-    int a;
-    int b;
-    signed char *p;
-    signed char *q;
+    int category;
+    int sel;
+    signed char *links;
+    signed char *voice_ids;
 
     switch (g_opt_page2_work.state[1]) {
     case 0:
@@ -171,38 +177,38 @@ void opt_page2_sound_test_main(void)
         }
     case 1:
         k = 4;
-        if (opt_page2_pad_pressed(16)) {
+        if (opt_page2_pad_pressed(BTN_UP)) {
             k = 0;
         }
-        if (opt_page2_pad_pressed(32)) {
+        if (opt_page2_pad_pressed(BTN_DOWN)) {
             k = 1;
         }
-        if (opt_page2_pad_pressed(64)) {
+        if (opt_page2_pad_pressed(BTN_LEFT)) {
             k = 2;
         }
-        if (opt_page2_pad_pressed(128)) {
+        if (opt_page2_pad_pressed(BTN_RIGHT)) {
             k = 3;
         }
-        p = (signed char *)k_opt_page2_sound_counts[g_opt_page2_work.cur];
+        links = (signed char *)k_opt_page2_sound_counts[g_opt_page2_work.cur];
         if (k <= 3) {
-            g_opt_page2_work.sel = p[g_opt_page2_work.sel * 4 + k];
-            snd_play_side_se(0, 76);
+            g_opt_page2_work.sel = links[g_opt_page2_work.sel * 4 + k];
+            snd_play_side_se(0, SE_MENU_CHANGE);
         }
-        if (opt_page2_pad_pressed(4)) {
-            a = g_opt_page2_work.cur;
-            b = g_opt_page2_work.sel;
-            if ((signed char)a != 11) {
-                q = k_opt_page2_sound_ids.a[(signed char)a];
-                snd_play_test_player_voice(*(signed char *)((int)q + b), a);
+        if (opt_page2_pad_pressed(BTN_A)) {
+            category = g_opt_page2_work.cur;
+            sel = g_opt_page2_work.sel;
+            if ((signed char)category != 11) {
+                voice_ids = k_opt_page2_sound_ids.a[(signed char)category];
+                snd_play_test_player_voice(*(signed char *)((int)voice_ids + sel), category);
             } else if (g_opt_page2_work.wait == 0) {
-                bgm_play_by_index(k_opt_page2_bgm_ids.a[b]);
+                bgm_play_by_index(k_opt_page2_bgm_ids.a[sel]);
                 g_opt_page2_work.wait = 60;
             }
         }
         if (g_opt_page2_work.wait != 0) {
             g_opt_page2_work.wait--;
         }
-        if (opt_page2_pad_pressed(2)) {
+        if (opt_page2_pad_pressed(BTN_B)) {
             g_opt_page2_work.state[0]--;
             g_opt_page2_work.state[1] = g_opt_page2_work.state[2] = g_opt_page2_work.state[3] = 0;
             if (g_opt_page2_work.cur == 11) {
@@ -210,231 +216,242 @@ void opt_page2_sound_test_main(void)
             } else {
                 snd_stop_all_ports();
             }
-            snd_play_side_se(0, 77);
+            snd_play_side_se(0, SE_MENU_CONFIRM);
             opt_page2_run_objects_in_mask(2);
         }
         break;
     }
 }
 
-void opt_page2_tick_category_icon(GameObject *o)
+/* Pulses the selected sound test category icon */
+void opt_page2_tick_category_icon(GameObject *obj)
 {
-    if (o->f0f == g_opt_page2_work.cur) {
-        o->scale.x = o->scale.y = o->scale.z =
+    if (obj->work_d == g_opt_page2_work.cur) {
+        obj->scale.x = obj->scale.y = obj->scale.z =
             0.099999994f * math_sin_angle16(g_opt_page2_work.angle) + 1.0999999f;
-        o->pos.z = 150.0f;
+        obj->pos.z = 150.0f;
     } else {
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->pos.z = 50.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->pos.z = 50.0f;
     }
-    obj_part_change_model(o->part[0], &g_res_art_model, o->f0f);
-    if (opt_page2_obj_in_mask(o)) {
-        obj_destroy(o);
+    obj_part_change_model(obj->part[0], &g_res_art_model, obj->work_d);
+    if (opt_page2_obj_in_mask(obj)) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the twelve sound test category icons */
 void opt_page2_spawn_category_icons(short mask)
 {
     int i;
-    GameObject *o;
+    GameObject *obj;
 
     for (i = 0; i < 12; i++) {
-        if ((o = obj_create(5, 1, 1, 0)) != 0) {
-            o->update = opt_page2_tick_category_icon;
-            o->active = 1;
-            o->slot = 2;
-            o->visible = 1;
-            o->flags = 31;
-            o->prio = 0;
-            o->scale.x = o->scale.y = o->scale.z = 1.0f;
-            o->rot.x = o->rot.y = o->rot.z = 0;
-            o->count_c = mask;
-            o->pos = k_opt_page2_spawn_category_icons_pos[i].pos;
-            o->part[0]->active = 1;
-            o->part[0]->f01 = 0;
-            o->part[0]->flags = 15;
-            obj_part_set_model(o->part[0], &g_res_art_model, k_opt_page2_spawn_category_icons_pos[i].id);
-            o->f0f = i;
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+            obj->update = opt_page2_tick_category_icon;
+            obj->active = 1;
+            obj->slot = 2;
+            obj->visible = 1;
+            obj->flags = DRAW_POS_ROT_SCALE;
+            obj->prio = 0;
+            obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+            obj->rot.x = obj->rot.y = obj->rot.z = 0;
+            obj->count_c = mask;
+            obj->pos = k_opt_page2_spawn_category_icons_pos[i].pos;
+            obj->part[0]->active = 1;
+            obj->part[0]->timer = 0;
+            obj->part[0]->flags = DRAW_POS_ROT;
+            obj_part_set_model(obj->part[0], &g_res_art_model,
+                               k_opt_page2_spawn_category_icons_pos[i].id);
+            obj->work_d = i;
         }
     }
 }
 
-void opt_page2_tick_category_label(GameObject *o)
+/* Shows the label of the selected sound test category */
+void opt_page2_tick_category_label(GameObject *obj)
 {
-    obj_part_change_model(o->part[0], &g_res_art_model, k_opt_page2_category_models[g_opt_page2_work.cur]);
-    if (opt_page2_obj_in_mask(o)) {
-        obj_destroy(o);
+    obj_part_change_model(obj->part[0], &g_res_art_model,
+                          k_opt_page2_category_models[g_opt_page2_work.cur]);
+    if (opt_page2_obj_in_mask(obj)) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the sound test category label */
 void opt_page2_spawn_category_label(short mask)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = opt_page2_tick_category_label;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->count_c = mask;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = opt_page2_tick_category_label;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->count_c = mask;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
     }
 }
 
-void opt_page2_tick_bg_scroll(GameObject *o)
+void opt_page2_tick_bg_scroll(GameObject *obj)
 {
-    float u;
-    float v;
+    float tex_u;
+    float tex_v;
 
-    o->vel.x = 0.00099999993f + o->vel.x;
-    if (o->vel.x >= 1.0f) {
-        o->vel.x -= 1.0f;
+    obj->vel.x = 0.00099999993f + obj->vel.x;
+    if (obj->vel.x >= 1.0f) {
+        obj->vel.x -= 1.0f;
     }
-    mdl_vtx_iter_begin(g_res_option_bg_models.p[107], ((void *)o->part[0]->model));
+    mdl_vtx_iter_begin(g_res_option_bg_models.p[107], ((void *)obj->part[0]->model));
     while (mdl_vtx_iter_next() == 0) {
-        mdl_vtx_get_uv(&u, &v);
-        u += o->vel.x;
-        v += o->vel.x;
-        mdl_vtx_set_uv(&u, &v);
+        mdl_vtx_get_uv(&tex_u, &tex_v);
+        tex_u += obj->vel.x;
+        tex_v += obj->vel.x;
+        mdl_vtx_set_uv(&tex_u, &tex_v);
     }
-    opt_page2_obj_in_mask(o);
+    opt_page2_obj_in_mask(obj);
 }
 
 void opt_page2_spawn_bg_scroll(short mask)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->update = opt_page2_tick_bg_scroll;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->count_c = mask;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], &g_res_art_model, 13);
-        o->part[1]->active = 1;
-        o->part[1]->f01 = 0;
-        o->part[1]->flags = 15;
-        obj_part_set_model(o->part[1], &g_res_art_model, 12);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->update = opt_page2_tick_bg_scroll;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->count_c = mask;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], &g_res_art_model, 13);
+        obj->part[1]->active = 1;
+        obj->part[1]->timer = 0;
+        obj->part[1]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[1], &g_res_art_model, 12);
     }
 }
 
-void opt_page2_tick_destroy_if_masked(GameObject *o)
+void opt_page2_tick_destroy_if_masked(GameObject *obj)
 {
-    if (opt_page2_obj_in_mask(o)) {
-        obj_destroy(o);
+    if (opt_page2_obj_in_mask(obj)) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the two-part panel of the opened sound test category */
 void opt_page2_spawn_sound_panel(short mask)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->update = opt_page2_tick_destroy_if_masked;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->count_c = mask;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], &g_res_art_model, g_opt_page2_work.cur + 15);
-        o->part[1]->active = 1;
-        o->part[1]->f01 = 0;
-        o->part[1]->flags = 15;
-        obj_part_set_model(o->part[1], &g_res_art_model, 14);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->update = opt_page2_tick_destroy_if_masked;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->count_c = mask;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], &g_res_art_model, g_opt_page2_work.cur + 15);
+        obj->part[1]->active = 1;
+        obj->part[1]->timer = 0;
+        obj->part[1]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[1], &g_res_art_model, 14);
     }
 }
 
-void opt_page2_tick_sound_cursor(GameObject *o)
+/* Places the cursor on the selected sound */
+void opt_page2_tick_sound_cursor(GameObject *obj)
 {
-    o->pos.x = k_opt_page2_tick_sound_cursor_pos[g_opt_page2_work.sel * 2];
-    o->pos.y = *(k_opt_page2_tick_sound_cursor_pos + g_opt_page2_work.sel * 2 + 1);
-    if (opt_page2_obj_in_mask(o)) {
-        obj_destroy(o);
+    obj->pos.x = k_opt_page2_tick_sound_cursor_pos[g_opt_page2_work.sel * 2];
+    obj->pos.y = *(k_opt_page2_tick_sound_cursor_pos + g_opt_page2_work.sel * 2 + 1);
+    if (opt_page2_obj_in_mask(obj)) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the sound cursor */
 void opt_page2_spawn_sound_cursor(short mask)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = opt_page2_tick_sound_cursor;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->count_c = mask;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], &g_res_art_model, 106);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = opt_page2_tick_sound_cursor;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->count_c = mask;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], &g_res_art_model, 106);
     }
 }
 
-void opt_page2_tick_sound_label(GameObject *o)
+/* Shows the label of the selected sound */
+void opt_page2_tick_sound_label(GameObject *obj)
 {
-    signed char *p = k_opt_page2_sound_label_models[g_opt_page2_work.cur];
+    signed char *models = k_opt_page2_sound_label_models[g_opt_page2_work.cur];
 
-    obj_part_change_model(o->part[0], &g_res_art_model, p[g_opt_page2_work.sel]);
-    if (opt_page2_obj_in_mask(o)) {
-        obj_destroy(o);
+    obj_part_change_model(obj->part[0], &g_res_art_model, models[g_opt_page2_work.sel]);
+    if (opt_page2_obj_in_mask(obj)) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the label of the selected sound */
 void opt_page2_spawn_sound_label(short mask)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = opt_page2_tick_sound_label;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->count_c = mask;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = opt_page2_tick_sound_label;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->count_c = mask;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
     }
 }
 
 void opt_page2_run_objects_in_mask(short mask)
 {
     g_opt_page2_work.mask = mask;
-    obj_tick_class(5);
+    obj_tick_class(OBJ_CLASS_FX);
     g_opt_page2_work.mask = 0;
 }
 
-signed char opt_page2_obj_in_mask(GameObject *o)
+signed char opt_page2_obj_in_mask(GameObject *obj)
 {
-    if (o->count_c & g_opt_page2_work.mask) {
+    if (obj->count_c & g_opt_page2_work.mask) {
         return 1;
     }
     return 0;

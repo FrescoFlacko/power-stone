@@ -1,242 +1,246 @@
 /* @unit 0c08a140-0c08a6c0 */
+/* Valgas: sounds that follow the motions. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void pl_valgas_play_motion_sounds(Fighter *pl)
+/* Plays the sound effects, then the voices, of the running motion. The key is bank * 256 + motion id, and each
+   call names the frame at which its sound starts. The sounds all fighters share come first. */
+void pl_valgas_play_motion_sounds(Fighter *fighter)
 {
-    if (pl->sfx_off == 1) {
+    if (fighter->sfx_off == 1) {
         return;
     }
-    pl_play_common_motion_sounds(pl);
-    pl_play_common_motion_voices(pl);
-    switch ((pl->motion_bank << 8) + (unsigned char)((signed char)pl->motion_id)) {
-    case 0x112:
-        pl_play_side_se_at_frame(pl, 5, 7);
+    pl_play_common_motion_sounds(fighter);
+    pl_play_common_motion_voices(fighter);
+    switch ((fighter->motion_bank << 8) + (unsigned char)((signed char)fighter->motion_id)) {
+    case MOTION(MOT_BANK_ATTACK, 18):
+        pl_play_side_se_at_frame(fighter, 5, 7);
         break;
-    case 0x110:
-        pl_play_side_se_at_frame(pl, 10, 8);
+    case MOTION(MOT_BANK_ATTACK, 16):
+        pl_play_side_se_at_frame(fighter, 10, 8);
         break;
-    case 0x111:
-        pl_play_side_se_at_frame(pl, 10, 9);
+    case MOTION(MOT_BANK_ATTACK, 17):
+        pl_play_side_se_at_frame(fighter, 10, 9);
         break;
-    case 0x113:
-        pl_play_side_se_at_frame(pl, 13, 10);
+    case MOTION(MOT_BANK_ATTACK, 19):
+        pl_play_side_se_at_frame(fighter, 13, 10);
         break;
-    case 0x100:
-        pl_play_side_se_at_frame(pl, 10, 9);
+    case MOTION(MOT_BANK_ATTACK, 0):
+        pl_play_side_se_at_frame(fighter, 10, 9);
         break;
-    case 0x114:
-        pl_play_side_se_at_frame(pl, 9, 10);
+    case MOTION(MOT_BANK_ATTACK, 20):
+        pl_play_side_se_at_frame(fighter, 9, 10);
         break;
-    case 0x105:
-        pl_play_side_se_at_frame(pl, 5, 7);
+    case MOTION(MOT_BANK_ATTACK, 5):
+        pl_play_side_se_at_frame(fighter, 5, 7);
         break;
-    case 0x118:
-        pl_play_side_se_at_frame(pl, 5, 8);
+    case MOTION(MOT_BANK_ATTACK, 24):
+        pl_play_side_se_at_frame(fighter, 5, 8);
         break;
-    case 0x103:
-        pl_play_side_se_at_frame(pl, 8, 9);
+    case MOTION(MOT_BANK_ATTACK, 3):
+        pl_play_side_se_at_frame(fighter, 8, 9);
         break;
-    case 0x11d:
-        pl_play_side_se_at_frame(pl, 8, 10);
+    case MOTION(MOT_BANK_ATTACK, 29):
+        pl_play_side_se_at_frame(fighter, 8, 10);
         break;
-    case 0x119:
-        pl_play_side_se_at_frame(pl, 6, 10);
+    case MOTION(MOT_BANK_ATTACK, 25):
+        pl_play_side_se_at_frame(fighter, 6, 10);
         break;
-    case 0x10a:
-        pl_play_side_se_at_frame(pl, 4, 7);
+    case MOTION(MOT_BANK_ATTACK, 10):
+        pl_play_side_se_at_frame(fighter, 4, 7);
         break;
-    case 0x10c:
-        pl_play_side_se_at_frame(pl, 4, 9);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_side_se_at_frame(fighter, 4, 9);
         break;
-    case 0x147:
-        pl_play_side_se_at_frame(pl, 0, 7);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_KICK):
+        pl_play_side_se_at_frame(fighter, 0, 7);
         break;
-    case 0x14a:
-        pl_play_side_se_at_frame(pl, 10, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_X):
+        pl_play_side_se_at_frame(fighter, 10, 9);
         break;
-    case 0x139:
-        pl_play_side_se_at_frame(pl, 10, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_Y):
+        pl_play_side_se_at_frame(fighter, 10, 9);
         break;
-    case 0x162:
-        pl_play_side_se_at_frame(pl, 19, 9);
+    case MOTION(MOT_BANK_ATTACK, 98):
+        pl_play_side_se_at_frame(fighter, 19, 9);
         break;
-    case 0x163:
-        pl_play_side_se_at_frame(pl, 8, 9);
+    case MOTION(MOT_BANK_ATTACK, 99):
+        pl_play_side_se_at_frame(fighter, 8, 9);
         break;
-    case 0x164:
-        pl_play_side_se_at_frame(pl, 11, 10);
+    case MOTION(MOT_BANK_ATTACK, 100):
+        pl_play_side_se_at_frame(fighter, 11, 10);
         break;
-    case 0x197:
-        pl_play_side_se_at_frame(pl, 0, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP):
+        pl_play_side_se_at_frame(fighter, 0, 10);
         break;
-    case 0x19d:
-        pl_play_side_se_at_frame(pl, 0, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_RUN):
+        pl_play_side_se_at_frame(fighter, 0, 10);
         break;
-    case 0x1a0:
-        pl_play_side_se_at_frame(pl, 0, 10);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR):
+        pl_play_side_se_at_frame(fighter, 0, 10);
         break;
-    case 0x1a2:
-        pl_play_side_se_at_frame(pl, 24, 11);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_START):
+        pl_play_side_se_at_frame(fighter, 24, 11);
         break;
-    case 0x302:
-        pl_play_side_se_at_frame(pl, 28, 35);
-        pl_play_side_se_at_frame(pl, 58, 35);
-        pl_play_side_se_at_frame(pl, 98, 35);
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_A):
+        pl_play_side_se_at_frame(fighter, 28, SE_OBJECT_KICK);
+        pl_play_side_se_at_frame(fighter, 58, SE_OBJECT_KICK);
+        pl_play_side_se_at_frame(fighter, 98, SE_OBJECT_KICK);
         break;
-    case 0x400:
-        pl_play_side_se_at_frame(pl, 47, 11);
-        pl_play_side_se_at_frame(pl, 98, 11);
+    case MOTION(MOT_BANK_POWER, 0):
+        pl_play_side_se_at_frame(fighter, 47, 11);
+        pl_play_side_se_at_frame(fighter, 98, 11);
         break;
-    case 0x402:
-        pl_play_side_se_at_frame(pl, 47, 11);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_side_se_at_frame(fighter, 47, 11);
         break;
-    case 0x407:
-        pl_play_side_se_at_frame(pl, 31, 11);
+    case MOTION(MOT_BANK_POWER, 7):
+        pl_play_side_se_at_frame(fighter, 31, 11);
         break;
     }
-    switch ((pl->motion_bank << 8) + (unsigned char)((signed char)pl->motion_id)) {
-    case 0x15:
-        pl_play_voice_at_frame(pl, 4, 16);
+    switch ((fighter->motion_bank << 8) + (unsigned char)((signed char)fighter->motion_id)) {
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_B):
+        pl_play_voice_at_frame(fighter, 4, VOICE_EVADE_JUMP);
         break;
-    case 0x16:
-        pl_play_voice_at_frame(pl, 4, 16);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_C):
+        pl_play_voice_at_frame(fighter, 4, VOICE_EVADE_JUMP);
         break;
-    case 0x17:
-        pl_play_voice_at_frame(pl, 4, 16);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_D):
+        pl_play_voice_at_frame(fighter, 4, VOICE_EVADE_JUMP);
         break;
-    case 0x29:
-        pl_play_voice_at_frame(pl, 4, 16);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_CIRCLE):
+        pl_play_voice_at_frame(fighter, 4, VOICE_EVADE_JUMP);
         break;
-    case 0x37:
-        pl_play_voice_at_frame(pl, 4, 16);
+    case MOTION(MOT_BANK_BASIC, MOT_THROW_COUNTER):
+        pl_play_voice_at_frame(fighter, 4, VOICE_EVADE_JUMP);
         break;
-    case 0x112:
-        pl_play_voice_at_frame(pl, 4, 3);
+    case MOTION(MOT_BANK_ATTACK, 18):
+        pl_play_voice_at_frame(fighter, 4, 3);
         break;
-    case 0x110:
-        pl_play_voice_at_frame(pl, 10, 4);
+    case MOTION(MOT_BANK_ATTACK, 16):
+        pl_play_voice_at_frame(fighter, 10, 4);
         break;
-    case 0x111:
-        pl_play_voice_at_frame(pl, 10, 5);
+    case MOTION(MOT_BANK_ATTACK, 17):
+        pl_play_voice_at_frame(fighter, 10, 5);
         break;
-    case 0x113:
-        pl_play_voice_at_frame(pl, 13, 6);
+    case MOTION(MOT_BANK_ATTACK, 19):
+        pl_play_voice_at_frame(fighter, 13, 6);
         break;
-    case 0x100:
-        pl_play_voice_at_frame(pl, 10, 5);
+    case MOTION(MOT_BANK_ATTACK, 0):
+        pl_play_voice_at_frame(fighter, 10, 5);
         break;
-    case 0x114:
-        pl_play_voice_at_frame(pl, 9, 6);
+    case MOTION(MOT_BANK_ATTACK, 20):
+        pl_play_voice_at_frame(fighter, 9, 6);
         break;
-    case 0x105:
-        pl_play_voice_at_frame(pl, 5, 3);
+    case MOTION(MOT_BANK_ATTACK, 5):
+        pl_play_voice_at_frame(fighter, 5, 3);
         break;
-    case 0x118:
-        pl_play_voice_at_frame(pl, 5, 4);
+    case MOTION(MOT_BANK_ATTACK, 24):
+        pl_play_voice_at_frame(fighter, 5, 4);
         break;
-    case 0x103:
-        pl_play_voice_at_frame(pl, 8, 5);
+    case MOTION(MOT_BANK_ATTACK, 3):
+        pl_play_voice_at_frame(fighter, 8, 5);
         break;
-    case 0x11d:
-        pl_play_voice_at_frame(pl, 8, 6);
+    case MOTION(MOT_BANK_ATTACK, 29):
+        pl_play_voice_at_frame(fighter, 8, 6);
         break;
-    case 0x119:
-        pl_play_voice_at_frame(pl, 6, 6);
+    case MOTION(MOT_BANK_ATTACK, 25):
+        pl_play_voice_at_frame(fighter, 6, 6);
         break;
-    case 0x10a:
-        pl_play_voice_at_frame(pl, 4, 3);
+    case MOTION(MOT_BANK_ATTACK, 10):
+        pl_play_voice_at_frame(fighter, 4, 3);
         break;
-    case 0x10c:
-        pl_play_voice_at_frame(pl, 4, 3);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_voice_at_frame(fighter, 4, 3);
         break;
-    case 0x147:
-        pl_play_voice_at_frame(pl, 0, 3);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_KICK):
+        pl_play_voice_at_frame(fighter, 0, 3);
         break;
-    case 0x14a:
-        pl_play_voice_at_frame(pl, 10, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_X):
+        pl_play_voice_at_frame(fighter, 10, 5);
         break;
-    case 0x139:
-        pl_play_voice_at_frame(pl, 10, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_BEHIND_Y):
+        pl_play_voice_at_frame(fighter, 10, 5);
         break;
-    case 0x160:
-        pl_play_voice_at_frame(pl, 18, 24);
+    case MOTION(MOT_BANK_ATTACK, 96):
+        pl_play_voice_at_frame(fighter, 18, 24);
         break;
-    case 0x161:
-        pl_play_voice_at_frame(pl, 16, 24);
+    case MOTION(MOT_BANK_ATTACK, 97):
+        pl_play_voice_at_frame(fighter, 16, 24);
         break;
-    case 0x162:
-        pl_play_voice_at_frame(pl, 8, 25);
+    case MOTION(MOT_BANK_ATTACK, 98):
+        pl_play_voice_at_frame(fighter, 8, 25);
         break;
-    case 0x163:
-        pl_play_voice_at_frame(pl, 1, 26);
+    case MOTION(MOT_BANK_ATTACK, 99):
+        pl_play_voice_at_frame(fighter, 1, 26);
         break;
-    case 0x164:
-        pl_play_voice_at_frame(pl, 10, 27);
+    case MOTION(MOT_BANK_ATTACK, 100):
+        pl_play_voice_at_frame(fighter, 10, 27);
         break;
-    case 0x197:
-        pl_play_voice_at_frame(pl, 0, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_POLE_JUMP):
+        pl_play_voice_at_frame(fighter, 0, 5);
         break;
-    case 0x1a2:
-        pl_play_voice_at_frame(pl, 24, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_EDGE_START):
+        pl_play_voice_at_frame(fighter, 24, 5);
         break;
-    case 0x165:
-        pl_play_voice_at_frame(pl, 24, 27);
+    case MOTION(MOT_BANK_ATTACK, 101):
+        pl_play_voice_at_frame(fighter, 24, 27);
         break;
-    case 0x166:
-        pl_play_voice_at_frame(pl, 39, 29);
+    case MOTION(MOT_BANK_ATTACK, 102):
+        pl_play_voice_at_frame(fighter, 39, 29);
         break;
-    case 0x168:
-        pl_play_voice_at_frame(pl, 21, 29);
+    case MOTION(MOT_BANK_ATTACK, 104):
+        pl_play_voice_at_frame(fighter, 21, 29);
         break;
-    case 0x16a:
-        pl_play_voice_at_frame(pl, 18, 28);
+    case MOTION(MOT_BANK_ATTACK, 106):
+        pl_play_voice_at_frame(fighter, 18, 28);
         break;
-    case 0x16b:
-        pl_play_voice_at_frame(pl, 16, 28);
+    case MOTION(MOT_BANK_ATTACK, 107):
+        pl_play_voice_at_frame(fighter, 16, 28);
         break;
-    case 0x19d:
-        pl_play_voice_at_frame(pl, 0, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_RUN):
+        pl_play_voice_at_frame(fighter, 0, 5);
         break;
-    case 0x1a0:
-        pl_play_voice_at_frame(pl, 0, 5);
+    case MOTION(MOT_BANK_ATTACK, MOT_WALL_AIR):
+        pl_play_voice_at_frame(fighter, 0, 5);
         break;
-    case 0x25b:
-        pl_play_voice_at_frame(pl, 6, 5);
+    case MOTION(MOT_BANK_COMMON, MOT_POLE_PULL):
+        pl_play_voice_at_frame(fighter, 6, 5);
         break;
-    case 0x300:
-        pl_play_voice_at_frame(pl, 13, 0);
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_A):
+        pl_play_voice_at_frame(fighter, 13, 0);
         break;
-    case 0x301:
-        pl_play_voice_at_frame(pl, 10, 30);
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_B):
+        pl_play_voice_at_frame(fighter, 10, 30);
         break;
-    case 0x302:
-        pl_play_voice_at_frame(pl, 0, 19);
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_A):
+        pl_play_voice_at_frame(fighter, 0, 19);
         break;
-    case 0x303:
-        pl_play_voice_at_frame(pl, 0, 20);
+    case MOTION(MOT_BANK_SCENE, MOT_RESULT_B):
+        pl_play_voice_at_frame(fighter, 0, 20);
         break;
-    case 0x400:
-        pl_play_voice_at_frame(pl, 2, 7);
-        pl_play_voice_at_frame(pl, 55, 3);
-        pl_play_voice_at_frame(pl, 103, 5);
+    case MOTION(MOT_BANK_POWER, 0):
+        pl_play_voice_at_frame(fighter, 2, 7);
+        pl_play_voice_at_frame(fighter, 55, 3);
+        pl_play_voice_at_frame(fighter, 103, 5);
         break;
-    case 0x402:
-        pl_play_voice_at_frame(pl, 2, 7);
-        pl_play_voice_at_frame(pl, 61, 5);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_voice_at_frame(fighter, 2, 7);
+        pl_play_voice_at_frame(fighter, 61, 5);
         break;
-    case 0x407:
-        pl_play_voice_at_frame(pl, 31, 5);
+    case MOTION(MOT_BANK_POWER, 7):
+        pl_play_voice_at_frame(fighter, 31, 5);
         break;
     case 0x600:
-        pl_play_voice_at_frame(pl, 20, 25);
+        pl_play_voice_at_frame(fighter, 20, 25);
         break;
     case 0x601:
-        pl_play_voice_at_frame(pl, 7, 26);
+        pl_play_voice_at_frame(fighter, 7, 26);
         break;
     case 0x602:
-        pl_play_voice_at_frame(pl, 10, 27);
+        pl_play_voice_at_frame(fighter, 10, 27);
         break;
     }
 }

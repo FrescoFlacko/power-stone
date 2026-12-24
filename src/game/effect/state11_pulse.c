@@ -2,6 +2,7 @@
 
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern float _builtin_sqrtf(float x);
 extern int math_atan2_angle16(float y, float x);
@@ -20,128 +21,135 @@ extern char g_spr_bank_player_fx[];
 
 void fx_update_state11_pulse(GameObject *o);
 
-void math_calc_velocity_to_point(Vec3 *out, float speed, Vec3 *src, Vec3 *dst, int yaw)
+/* Computes a velocity toward a point with a pitch limited to 60 degrees */
+void math_calc_velocity_to_point(Vec3 *out, float speed, Vec3 *from, Vec3 *dest, int yaw)
 {
-    Vec3 d;
+    Vec3 delta;
     int pitch;
-    float cp, cy, sp, sy;
+    float cos_pitch, cos_yaw, sin_pitch, sin_yaw;
 
-    d.x = dst->x - src->x;
-    d.y = dst->y - src->y;
-    d.z = dst->z - src->z;
-    cp = _builtin_sqrtf(d.x * d.x + d.z * d.z);
-    pitch = math_atan2_angle16(d.y, cp);
+    delta.x = dest->x - from->x;
+    delta.y = dest->y - from->y;
+    delta.z = dest->z - from->z;
+    cos_pitch = _builtin_sqrtf(delta.x * delta.x + delta.z * delta.z);
+    pitch = math_atan2_angle16(delta.y, cos_pitch);
     if (pitch > 0x2AAB && pitch < 0xD555) {
-        if (pitch > 0x2AAB && pitch < 0x4000) {
+        if (pitch > 0x2AAB && pitch < ANGLE_90) {
             pitch = 0x2AAB;
-        } else if (pitch > 0xC000 && pitch < 0xD555) {
+        } else if (pitch > ANGLE_270 && pitch < 0xD555) {
             pitch = 0xD555;
         } else {
             pitch = 0;
         }
     }
-    cp = math_cos_angle16(pitch);
-    cy = math_cos_angle16(yaw);
-    sp = math_sin_angle16(pitch);
-    sy = math_sin_angle16(yaw);
-    out->x = speed * cp * sy;
-    out->y = speed * sp;
-    out->z = speed * cp * cy;
+    cos_pitch = math_cos_angle16(pitch);
+    cos_yaw = math_cos_angle16(yaw);
+    sin_pitch = math_sin_angle16(pitch);
+    sin_yaw = math_sin_angle16(yaw);
+    out->x = speed * cos_pitch * sin_yaw;
+    out->y = speed * sin_pitch;
+    out->z = speed * cos_pitch * cos_yaw;
 }
 
 void fx_spawn_state11_pulse(GameObject *owner, signed char kind, signed char variant)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->kind = kind;
-        o->flags = 5;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->update = fx_update_state11_pulse;
-        o->owner = owner;
-        o->pos = owner->pos;
-        o->pos.x += k_fx_spawn_state11_pulse_pos.x * math_cos_angle16(0x14000 - owner->rot.y);
-        o->pos.y += k_fx_spawn_state11_pulse_pos.y;
-        o->pos.z += k_fx_spawn_state11_pulse_pos.z * math_sin_angle16(0x14000 - owner->rot.y);
-        o->rot = owner->rot;
-        o->scale = k_fx_spawn_state11_pulse_scale;
-        math_calc_velocity_to_point(&o->vel, 30.0f, &owner->pos, &owner->owner->pos, owner->rot.y);
-        o->hit_a = 3;
-        o->hit_b = 0;
-        obj_set_record_char(o, (variant == 1 && kind == 2) ? 0x79 : 0x71);
-        obj_part_set_model(o->part[0], g_spr_bank_player_fx + (signed char)(owner->slot * 24), 3);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 11;
-        o->part[0]->rot.z = 0x4000;
-        obj_part_set_model(o->part[1], g_spr_bank_player_fx + (signed char)(owner->slot * 24), 4);
-        o->part[1]->active = 1;
-        o->part[1]->flags = 0x21B;
-        o->part[1]->color.r = 0.5f;
-        o->part[1]->color.g = 0.5f;
-        o->part[1]->color.b = 0.5f;
-        o->part[1]->rot.z = 0x4000;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->kind = kind;
+        obj->flags = DRAW_POS | DRAW_ROT_Y;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->update = fx_update_state11_pulse;
+        obj->owner = owner;
+        obj->pos = owner->pos;
+        obj->pos.x +=
+            k_fx_spawn_state11_pulse_pos.x * math_cos_angle16(HEADING_BASE - owner->rot.y);
+        obj->pos.y += k_fx_spawn_state11_pulse_pos.y;
+        obj->pos.z +=
+            k_fx_spawn_state11_pulse_pos.z * math_sin_angle16(HEADING_BASE - owner->rot.y);
+        obj->rot = owner->rot;
+        obj->scale = k_fx_spawn_state11_pulse_scale;
+        math_calc_velocity_to_point(&obj->vel, 30.0f, &owner->pos, &owner->owner->pos,
+                                    owner->rot.y);
+        obj->hit_a = 3;
+        obj->hit_b = 0;
+        obj_set_record_char(obj, (variant == 1 && kind == 2) ? 0x79 : 0x71);
+        obj_part_set_model(obj->part[0],
+                           g_spr_bank_player_fx + (signed char)(owner->slot * SPR_BANK_SIZE), 3);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS | DRAW_ROT_X | DRAW_ROT_Z;
+        obj->part[0]->rot.z = ANGLE_90;
+        obj_part_set_model(obj->part[1],
+                           g_spr_bank_player_fx + (signed char)(owner->slot * SPR_BANK_SIZE), 4);
+        obj->part[1]->active = 1;
+        obj->part[1]->flags = DRAW_POS | DRAW_ROT_X | DRAW_ROT_Z | DRAW_SCALE | DRAW_TINT;
+        obj->part[1]->color.r = 0.5f;
+        obj->part[1]->color.g = 0.5f;
+        obj->part[1]->color.b = 0.5f;
+        obj->part[1]->rot.z = ANGLE_90;
     }
 }
 
-void fx_update_state11_pulse(GameObject *o)
+void fx_update_state11_pulse(GameObject *obj)
 {
-    float s, amp;
+    float unused_s, amp;
     int i;
 
     if (game_should_end_effects() != 0) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if (o->owner->owner->kind != 10) {
-            if (o->owner->hitstop)
+        if (obj->owner->owner->kind != 10) {
+            if (obj->owner->hitstop)
                 return;
-            if (o->owner->owner->hitstop)
+            if (obj->owner->owner->hitstop)
                 return;
         }
-        if (hit_has_any_contact(o) != 0) {
-            o->state++;
-            o->timer = 0;
-            fx_spawn_ayame_state11_ring(&o->pos, o->slot);
-            o->hit_on[0] = 1;
-            o->part[1]->active = 0;
+        if (hit_has_any_contact(obj) != 0) {
+            obj->state++;
+            obj->timer = 0;
+            fx_spawn_ayame_state11_ring(&obj->pos, obj->slot);
+            obj->hit_on[0] = 1;
+            obj->part[1]->active = 0;
             return;
         }
-        if (o->kind == 0 && o->timer % 5 == 0) {
-            fx_spawn_ayame_state11_petals(&o->pos, o->slot);
+        if (obj->kind == 0 && obj->timer % 5 == 0) {
+            fx_spawn_ayame_state11_petals(&obj->pos, obj->slot);
         }
-        o->timer++;
-        amp = (math_sin_angle16((int)((float)(o->timer * 30) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) *
+        obj->timer++;
+        amp = (math_sin_angle16((int)((float)(obj->timer * 30) * ANGLE_TURN / DEGREES_TURN + 0.5f) &
+                                ANGLE_MASK) *
                    0.5f +
                0.5f) *
               0.5f;
-        o->part[1]->scale.x = amp + 1.0f;
-        o->part[1]->scale.y = amp + 1.0f;
-        o->part[1]->scale.z = amp + 1.0f;
-        o->part[1]->color.r = 1.0f - amp;
-        o->part[1]->color.g = 1.0f - amp;
-        o->part[1]->color.b = 1.0f - amp;
-        math_vec3_accumulate(&o->pos, &o->vel);
+        obj->part[1]->scale.x = amp + 1.0f;
+        obj->part[1]->scale.y = amp + 1.0f;
+        obj->part[1]->scale.z = amp + 1.0f;
+        obj->part[1]->color.r = 1.0f - amp;
+        obj->part[1]->color.g = 1.0f - amp;
+        obj->part[1]->color.b = 1.0f - amp;
+        math_vec3_accumulate(&obj->pos, &obj->vel);
         for (i = 0; i < 2; i++) {
-            o->part[i]->rot.x += 0x1555;
-            o->part[i]->rot.z += 0x71C;
-            if (o->part[i]->rot.z >= 0x8000) {
-                o->part[i]->rot.z = 0x8000;
+            obj->part[i]->rot.x += 0x1555;
+            obj->part[i]->rot.z += 0x71C;
+            if (obj->part[i]->rot.z >= ANGLE_180) {
+                obj->part[i]->rot.z = ANGLE_180;
             }
         }
         break;
     default:
-        o->visible = o->timer % 2;
-        if (++o->timer >= 20) {
-            obj_destroy(o);
+        obj->visible = obj->timer % 2;
+        if (++obj->timer >= 20) {
+            obj_destroy(obj);
         }
         break;
     }

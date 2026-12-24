@@ -1,5 +1,7 @@
 /* @unit 0c049e68-0c04a13c */
+/* The name that pops up over a fighter who picks up an item. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -14,85 +16,89 @@ extern int sprintf(char *out, const char *fmt, ...);
 extern void ui_draw_world_text(Vec3 *, char *, float, signed char);
 void item_tick_pickup_popup(GameObject *o);
 
+/* Creates the popup for item kind `k`, unless either of two options is set. */
 void item_spawn_pickup_popup(GameObject *owner, char k)
 {
-    GameObject *o;
+    GameObject *obj;
 
     if (!g_save_options.f18 && !g_save_options.f19) {
-        if ((o = obj_create(5, 1, 1, 0)) != 0) {
-            o->active = 1;
-            o->slot = owner->slot;
-            o->visible = 0;
-            o->update = item_tick_pickup_popup;
-            o->scale.x = 0.199999988f;
-            o->pos = owner->pos;
-            o->timer = 10;
-            o->vel.x = k_item_spawn_pickup_popup_vel[owner->kind];
-            o->vel.y = 30.0f;
-            o->step2 = k;
-            o->owner = owner;
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+            obj->active = 1;
+            obj->slot = owner->slot;
+            obj->visible = 0;
+            obj->update = item_tick_pickup_popup;
+            obj->scale.x = 0.199999988f;
+            obj->pos = owner->pos;
+            obj->timer = 10;
+            obj->vel.x = k_item_spawn_pickup_popup_vel[owner->kind];
+            obj->vel.y = 30.0f;
+            obj->step2 = k;
+            obj->owner = owner;
         }
     }
 }
 
-void item_tick_pickup_popup(GameObject *o)
+/* Animates the popup above its fighter: it grows with two bounces between 1.2 and 1.0 (10, then three times 5
+   frames), stays for 40 and is gone. scale.x is the text size and vel.y the height above the fighter; both ease to
+   the target of each step. */
+void item_tick_pickup_popup(GameObject *obj)
 {
-    char s[12];
+    char text[12];
 
-    if (o->state == 0) {
-        switch (o->sub) {
+    if (obj->state == 0) {
+        switch (obj->sub) {
         case 0:
-            o->scale.x += (-o->scale.x + 1.19999993f) / (float)o->timer;
-            o->vel.y += (-o->vel.y + 55.0f) / (float)o->timer;
-            if (--o->timer <= 0) {
-                o->timer = 5;
-                o->sub++;
+            obj->scale.x += (-obj->scale.x + 1.19999993f) / (float)obj->timer;
+            obj->vel.y += (-obj->vel.y + 55.0f) / (float)obj->timer;
+            if (--obj->timer <= 0) {
+                obj->timer = 5;
+                obj->sub++;
             }
             break;
         case 1:
-            o->scale.x += (-o->scale.x + 1.0f) / (float)o->timer;
-            o->vel.y += (-o->vel.y + 50.0f) / (float)o->timer;
-            if (--o->timer <= 0) {
-                o->timer = 5;
-                o->sub++;
+            obj->scale.x += (-obj->scale.x + 1.0f) / (float)obj->timer;
+            obj->vel.y += (-obj->vel.y + 50.0f) / (float)obj->timer;
+            if (--obj->timer <= 0) {
+                obj->timer = 5;
+                obj->sub++;
             }
             break;
         case 2:
-            o->scale.x += (-o->scale.x + 1.19999993f) / (float)o->timer;
-            o->vel.y += (-o->vel.y + 55.0f) / (float)o->timer;
-            if (--o->timer <= 0) {
-                o->timer = 5;
-                o->sub++;
+            obj->scale.x += (-obj->scale.x + 1.19999993f) / (float)obj->timer;
+            obj->vel.y += (-obj->vel.y + 55.0f) / (float)obj->timer;
+            if (--obj->timer <= 0) {
+                obj->timer = 5;
+                obj->sub++;
             }
             break;
         case 3:
-            o->scale.x += (-o->scale.x + 1.0f) / (float)o->timer;
-            o->vel.y += (-o->vel.y + 50.0f) / (float)o->timer;
-            if (--o->timer <= 0) {
-                o->timer = 40;
-                o->sub++;
+            obj->scale.x += (-obj->scale.x + 1.0f) / (float)obj->timer;
+            obj->vel.y += (-obj->vel.y + 50.0f) / (float)obj->timer;
+            if (--obj->timer <= 0) {
+                obj->timer = 40;
+                obj->sub++;
             }
             break;
         case 4:
-            o->vel.y = 50.0f;
-            if (--o->timer <= 0) {
-                o->state++;
+            obj->vel.y = 50.0f;
+            if (--obj->timer <= 0) {
+                obj->state++;
             }
             break;
         }
-        o->pos.x = o->owner->pos.x;
-        o->pos.z = o->owner->pos.z;
-        o->pos.y = o->owner->pos.y + o->vel.x + o->vel.y;
-        switch (o->step2) {
+        obj->pos.x = obj->owner->pos.x;
+        obj->pos.z = obj->owner->pos.z;
+        obj->pos.y = obj->owner->pos.y + obj->vel.x + obj->vel.y;
+        switch (obj->step2) {
         case 0:
-            sprintf(s, k_txt_power_up);
+            sprintf(text, k_txt_power_up);
             break;
         case 1:
-            sprintf(s, k_txt_life_up);
+            sprintf(text, k_txt_life_up);
             break;
         }
-        ui_draw_world_text(&o->pos, s, o->scale.x, 1);
+        ui_draw_world_text(&obj->pos, text, obj->scale.x, 1);
     } else {
-        obj_destroy(o);
+        obj_destroy(obj);
     }
 }

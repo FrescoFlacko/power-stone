@@ -17,8 +17,7 @@ unsigned long syTmrDiffCount(unsigned long count1, unsigned long count2);
 unsigned long syTmrCountToMicro(unsigned long count);
 unsigned long syTmrMicroToCount(unsigned long micro);
 long syTmrInt1Set(unsigned long count, void (*func)(void *), void *arg);
-long syTmrInt1SetEx(unsigned long count, void (*func)(void *), void *arg,
-                      unsigned short clock);
+long syTmrInt1SetEx(unsigned long count, void (*func)(void *), void *arg, unsigned short clock);
 void syTmrInt1Cancel(void);
 void sy_tmr_int1_handler(void);
 void sy_tmr_gen_handler(void);
@@ -55,14 +54,12 @@ unsigned long syTmrDiffCount(unsigned long count1, unsigned long count2)
 
 unsigned long syTmrCountToMicro(unsigned long count)
 {
-    return ((count / 100) * (64 * 2)) +
-           ((count % 100) * (64 * 2) / 100);
+    return ((count / 100) * (64 * 2)) + ((count % 100) * (64 * 2) / 100);
 }
 
 unsigned long syTmrMicroToCount(unsigned long micro)
 {
-    return ((micro / (64 * 2)) * 100) +
-           ((micro % (64 * 2)) * 100 / (64 * 2));
+    return ((micro / (64 * 2)) * 100) + ((micro % (64 * 2)) * 100 / (64 * 2));
 }
 
 long syTmrInt1Set(unsigned long count, void (*func)(void *), void *arg)
@@ -70,8 +67,7 @@ long syTmrInt1Set(unsigned long count, void (*func)(void *), void *arg)
     return syTmrInt1SetEx(count, func, arg, 2);
 }
 
-long syTmrInt1SetEx(unsigned long count, void (*func)(void *), void *arg,
-                      unsigned short clock)
+long syTmrInt1SetEx(unsigned long count, void (*func)(void *), void *arg, unsigned short clock)
 {
     if ((*(volatile Sint8 *)0xffd80004) & 0x2) {
         return (-1);
@@ -80,7 +76,8 @@ long syTmrInt1SetEx(unsigned long count, void (*func)(void *), void *arg,
     (*(volatile Sint8 *)0xffd80004) &= ~0x2;
     (*(volatile Sint16 *)0xffd8001c) = clock;
     if (func != ((void *)0)) {
-        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x420) - 0x200) >> 3))) = (Uint32)sy_tmr_int1_handler;
+        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x420) - 0x200) >> 3))) =
+            (Uint32)sy_tmr_int1_handler;
         sy_tmr_int1_func = func;
         sy_tmr_int1_arg = arg;
         (*(volatile Sint16 *)0xffd8001c) |= 0x20;
@@ -138,7 +135,8 @@ void syTmrGenSetInt(void (*func)(void *), void *arg)
     started = (*(volatile Sint8 *)0xffd80004);
     (*(volatile Sint8 *)0xffd80004) &= ~0x4;
     if (func != ((void *)0)) {
-        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x440) - 0x200) >> 3))) = (Uint32)sy_tmr_gen_handler;
+        (*(Uint32 *)((Uint32)_builtin_get_vbr() + 0x200 + (((0x440) - 0x200) >> 3))) =
+            (Uint32)sy_tmr_gen_handler;
         sy_tmr_gen_func = func;
         sy_tmr_gen_arg = arg;
         (*(volatile Sint16 *)0xffd80028) |= 0x20;
@@ -168,9 +166,7 @@ void syTmrGenCancelInt(void)
 void syTmrGenSetClock(unsigned short clock)
 {
     Sint8 started;
-    if (clock != 0 && clock != 1 &&
-        clock != 2 && clock != 3 &&
-        clock != 4) {
+    if (clock != 0 && clock != 1 && clock != 2 && clock != 3 && clock != 4) {
         clock = 2;
     }
     started = (*(volatile Sint8 *)0xffd80004);
@@ -214,8 +210,7 @@ unsigned long syTmrGenCountToMicro(unsigned long count, unsigned short clock)
         length = (64 * 2);
         break;
     }
-    return ((count / 100) * length) +
-           ((count % 100) * length / 100);
+    return ((count / 100) * length) + ((count % 100) * length / 100);
 }
 
 unsigned long syTmrGenMicroToCount(unsigned long micro, unsigned short clock)
@@ -238,8 +233,7 @@ unsigned long syTmrGenMicroToCount(unsigned long micro, unsigned short clock)
         length = (64 * 2);
         break;
     }
-    return ((micro / length) * 100) +
-           ((micro % length) * 100 / length);
+    return ((micro / length) * 100) + ((micro % length) * 100 / length);
 }
 
 unsigned long shinobi_sy_tmr_gen_diff_count(unsigned long count1, unsigned long count2)

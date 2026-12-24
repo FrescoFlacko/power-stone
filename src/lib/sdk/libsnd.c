@@ -272,7 +272,8 @@ int snd_bank_load_step(void)
             return 1;
         }
         if (g_snd_bank_load_following != 0) {
-            snd_driver_memmove_start((int)g_snd_bank_load_dst, (int)g_snd_bank_load_dst + g_snd_bank_load_size,
+            snd_driver_memmove_start((int)g_snd_bank_load_dst,
+                                     (int)g_snd_bank_load_dst + g_snd_bank_load_size,
                                      g_snd_bank_load_following);
         }
         g_snd_bank_loading = 3;
@@ -648,7 +649,8 @@ int snd_stream_alloc(short nch)
     found = 0;
     if (nch == 1) {
         for (i = 0; i < 8; i++) {
-            if (g_snd_streams[(unsigned char)i].state == 0 && g_snd_streams[(unsigned char)i].addr[1] == 0) {
+            if (g_snd_streams[(unsigned char)i].state == 0 &&
+                g_snd_streams[(unsigned char)i].addr[1] == 0) {
                 found = 1;
                 break;
             }
@@ -658,7 +660,8 @@ int snd_stream_alloc(short nch)
         }
     } else if (nch == 2) {
         for (i = 0; i < 8; i++) {
-            if (g_snd_streams[(unsigned char)i].state == 0 && g_snd_streams[(unsigned char)i].addr[1] != 0) {
+            if (g_snd_streams[(unsigned char)i].state == 0 &&
+                g_snd_streams[(unsigned char)i].addr[1] != 0) {
                 found = 1;
                 break;
             }
@@ -726,18 +729,109 @@ void snd_stream_stop(short ch)
     return;
 }
 
-typedef struct { char p0[9]; char b9; char p1[24]; short h34; char p2[13]; char b49[1]; } SndHdrS;
-void snd_stream_noop_stub_a(short a){ return; }
-void snd_stream_noop_stub_b(short a){ return; }
+typedef struct {
+    char p0[9];
+    char b9;
+    char p1[24];
+    short h34;
+    char p2[13];
+    char b49[1];
+} SndHdrS;
+void snd_stream_noop_stub_a(short a)
+{
+    return;
+}
+void snd_stream_noop_stub_b(short a)
+{
+    return;
+}
 extern char k_snd_stream_header_magic[];
-void snd_stream_header_init(char *d){ char *dst; char *src; int i; src=k_snd_stream_header_magic; dst=d; for(i=0;i<64;i++){ *dst++=*src++; } return; }
-void snd_stream_header_set_pitch(SndHdrS *p, short i, short v){ SndHdrS *s=p; s->h34=(i<<11)|v; return; }
-void snd_stream_header_set_channels(char *p, short i){ char *q=p+9; switch(i){case 1:*q=*q&128;break;case 2:*q=(*q&128)|1;break;case 4:*q=(*q&128)|2;break;} return; }
-void snd_stream_header_set_volume(char *p, short i, short v){ char *s=p; *(s+i*4+49)=v; return; }
-void snd_stream_header_set_pan(char *p, short i, short v){ char *s=p; *(s+i*4+50)=v; return; }
-void snd_stream_header_set_format(char *p, short i){ char *s=p; switch(i){case 4:s[8]=3;break;case 8:s[8]=1;break;case 16:s[8]=0;break;} return; }
-void snd_stream_header_set_fx(char *p, short i, short v){ char *q; int n; int x; q=p+51; x=(i<<4)|v; for(n=0;n<4;n++){ *q=x; q+=4; } return; }
-void snd_stream_header_set_direct_level(char *p, short v){ char *q; int n; q=p+48; for(n=0;n<4;n++){ *q=v; q+=4; } return; }
+void snd_stream_header_init(char *d)
+{
+    char *dst;
+    char *src;
+    int i;
+    src = k_snd_stream_header_magic;
+    dst = d;
+    for (i = 0; i < 64; i++) {
+        *dst++ = *src++;
+    }
+    return;
+}
+void snd_stream_header_set_pitch(SndHdrS *p, short i, short v)
+{
+    SndHdrS *s = p;
+    s->h34 = (i << 11) | v;
+    return;
+}
+void snd_stream_header_set_channels(char *p, short i)
+{
+    char *q = p + 9;
+    switch (i) {
+    case 1:
+        *q = *q & 128;
+        break;
+    case 2:
+        *q = (*q & 128) | 1;
+        break;
+    case 4:
+        *q = (*q & 128) | 2;
+        break;
+    }
+    return;
+}
+void snd_stream_header_set_volume(char *p, short i, short v)
+{
+    char *s = p;
+    *(s + i * 4 + 49) = v;
+    return;
+}
+void snd_stream_header_set_pan(char *p, short i, short v)
+{
+    char *s = p;
+    *(s + i * 4 + 50) = v;
+    return;
+}
+void snd_stream_header_set_format(char *p, short i)
+{
+    char *s = p;
+    switch (i) {
+    case 4:
+        s[8] = 3;
+        break;
+    case 8:
+        s[8] = 1;
+        break;
+    case 16:
+        s[8] = 0;
+        break;
+    }
+    return;
+}
+void snd_stream_header_set_fx(char *p, short i, short v)
+{
+    char *q;
+    int n;
+    int x;
+    q = p + 51;
+    x = (i << 4) | v;
+    for (n = 0; n < 4; n++) {
+        *q = x;
+        q += 4;
+    }
+    return;
+}
+void snd_stream_header_set_direct_level(char *p, short v)
+{
+    char *q;
+    int n;
+    q = p + 48;
+    for (n = 0; n < 4; n++) {
+        *q = v;
+        q += 4;
+    }
+    return;
+}
 
 int snd_stream_header_get_param(char *hdr, int query, short ch)
 {

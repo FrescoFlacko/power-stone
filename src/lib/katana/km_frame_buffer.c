@@ -55,7 +55,11 @@ typedef struct _tagKMVERTEXBUFFDESC {
     KMDWORD Reserved2;
     KMDWORD Reserved3;
 } KMVERTEXBUFFDESC, *PKMVERTEXBUFFDESC;
-typedef enum { KM_NTSC = 0, KM_VGA = 1, KM_PAL = 2 } KMVIDEOMODE;
+typedef enum {
+    KM_NTSC = 0,
+    KM_VGA = 1,
+    KM_PAL = 2
+} KMVIDEOMODE;
 #define KM_DSPMODE_INTERLACE 0x04
 #define KM_DSPMODE_PSEUDONONINTERLACE 0x08
 #define KM_DSPMODE_WIDTH_640 0x010
@@ -284,7 +288,12 @@ struct kmi_device_extension {
     KMDWORD punchthrough_opb;
     KMDWORD list_limit[5];
 };
-#define FLICKER_FREE                                                            ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                   : (g_kamui_device.display_mode &                                       (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE |                 KM_DSPMODE_HEIGHT_480)) == KM_DSPMODE_HEIGHT_480                       ? 1                                                                    : 0)
+#define FLICKER_FREE                                                                          \
+    ((g_kamui_device.display_mode & KM_VGA) == KM_VGA ? 0                                     \
+     : (g_kamui_device.display_mode & (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE | \
+                                       KM_DSPMODE_HEIGHT_480)) == KM_DSPMODE_HEIGHT_480       \
+         ? 1                                                                                  \
+         : 0)
 #define KMI_CONFIG_FRAME_BUFFER 0x200
 #define KMI_CONFIGURED 0x80000000
 struct kmi_frame_request {
@@ -324,16 +333,16 @@ extern volatile struct kmi_device_extension g_kamui_device;
 extern struct kmi_system_config g_kamui_config;
 extern KMINT32 g_kamui_frame_request_count;
 
-KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth, KMINT32 nHeight, KMBOOLEAN fStripBuffer, KMBOOLEAN fBufferClear);
+KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth, KMINT32 nHeight,
+                                    KMBOOLEAN fStripBuffer, KMBOOLEAN fBufferClear);
 extern KMINT32 kmiCopyToPVRMemory(void *dst, void *src, KMDWORD size);
 extern KMDWORD kmiAddSysConfigFlag(KMDWORD flag);
 extern KMDWORD kmiGetSysConfigFlag(void);
 void gfx_set_frame_buffer_size(KMDWORD bpp, KMDWORD strip_buffer, KMDWORD height);
 extern KMSTATUS kmiFBalloc(KMINT32 size, KMSURFACEDESC *surface);
 
-KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth,
-                                    KMINT32 nHeight, KMBOOLEAN fStripBuffer,
-                                    KMBOOLEAN fBufferClear)
+KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth, KMINT32 nHeight,
+                                    KMBOOLEAN fStripBuffer, KMBOOLEAN fBufferClear)
 {
     KMDWORD zero[640];
     KMDWORD bit_depth[6] = {KMI_BITDEPTH_16, KMI_BITDEPTH_16, KMI_BITDEPTH_16,
@@ -371,13 +380,11 @@ KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth,
             for (i = 0; i < 640; i = i + 1) {
                 zero[i] = 0;
             }
-            for (i = 0; i < pSurfaceDesc->uSize.dwFrameBufferSize;
-                 i += sizeof(zero)) {
+            for (i = 0; i < pSurfaceDesc->uSize.dwFrameBufferSize; i += sizeof(zero)) {
 
                 do {
 
-                    kmiCopyToPVRMemory((char *)pSurfaceDesc->pSurface + i,
-                                       &zero[0], sizeof(zero));
+                    kmiCopyToPVRMemory((char *)pSurfaceDesc->pSurface + i, &zero[0], sizeof(zero));
                 } while (0);
             }
         }
@@ -400,9 +407,8 @@ void gfx_set_frame_buffer_size(KMDWORD bpp, KMDWORD strip_buffer, KMDWORD height
     }
     if (strip_buffer == TRUE) {
         height = (height + 31) & ~31;
-        g_kamui_device.fb_read_control =
-            (g_kamui_device.fb_read_control & 0xffa0ffff) |
-            (strip_buffer << 22) | (((height >> 5) & 0x1f) << 16);
+        g_kamui_device.fb_read_control = (g_kamui_device.fb_read_control & 0xffa0ffff) |
+                                         (strip_buffer << 22) | (((height >> 5) & 0x1f) << 16);
     } else if (g_kamui_device.video_mode == KM_VGA) {
         height = 480;
     } else if (FLICKER_FREE) {
@@ -417,10 +423,8 @@ void gfx_set_frame_buffer_size(KMDWORD bpp, KMDWORD strip_buffer, KMDWORD height
     if (bpp != DISPLAY_BPP) {
         g_kamui_config.bytes_per_pixel = pixel_bits[bpp] >> 3;
     } else {
-        g_kamui_config.bytes_per_pixel =
-            pixel_bits[g_kamui_device.bpp] >> 3;
+        g_kamui_config.bytes_per_pixel = pixel_bits[g_kamui_device.bpp] >> 3;
     }
-    g_kamui_config.frame_buffer_size = g_kamui_config.width *
-                                        g_kamui_config.height *
-                                        g_kamui_config.bytes_per_pixel;
+    g_kamui_config.frame_buffer_size =
+        g_kamui_config.width * g_kamui_config.height * g_kamui_config.bytes_per_pixel;
 }

@@ -4,7 +4,9 @@ extern int gdGdcReqCmd(int, int *);
 extern void syCacheOCBI(unsigned int, unsigned int);
 extern void cache_purge_range(unsigned int, unsigned int);
 extern int gdGdcReqDmaTrans(int, int *);
-typedef struct { int error, detail, position, limit; } DriveReply;
+typedef struct {
+    int error, detail, position, limit;
+} DriveReply;
 extern int gdGdcGetCmdStat(int, DriveReply *);
 extern void gdGdcReadAbort(void);
 
@@ -97,17 +99,39 @@ int gdDcfRepStat_(int channel, int *values)
         values[1] = reply.detail;
         status = 5;
         switch (reply.error) {
-        case 0: values[0] = -27; break;
-        case 1: values[0] = -28; break;
-        case 2: values[0] = -29; break;
-        case 3: values[0] = -30; break;
-        case 4: values[0] = -31; break;
-        case 5: values[0] = -32; break;
-        case 6: values[0] = -33; break;
-        case 7: values[0] = -34; break;
-        case 11: values[0] = -35; break;
-        case 16: values[0] = -36; break;
-        default: values[0] = -26; break;
+        case 0:
+            values[0] = -27;
+            break;
+        case 1:
+            values[0] = -28;
+            break;
+        case 2:
+            values[0] = -29;
+            break;
+        case 3:
+            values[0] = -30;
+            break;
+        case 4:
+            values[0] = -31;
+            break;
+        case 5:
+            values[0] = -32;
+            break;
+        case 6:
+            values[0] = -33;
+            break;
+        case 7:
+            values[0] = -34;
+            break;
+        case 11:
+            values[0] = -35;
+            break;
+        case 16:
+            values[0] = -36;
+            break;
+        default:
+            values[0] = -26;
+            break;
         }
     }
     return status;

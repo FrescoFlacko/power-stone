@@ -2,6 +2,7 @@
 #define OWN_g_players
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -10,7 +11,7 @@ struct Obj {
     signed char kind;
     unsigned char prio;
     short flags;
-    signed char phase, f9, fa, fb, fc;
+    signed char phase, sub, step, step2, fc;
     char p0d[0x10 - 0x0D];
     void (*update)(Obj *);
     char p14[0x1C - 0x14];
@@ -23,7 +24,7 @@ struct Obj {
     float alpha;
     char p60[0x6C - 0x60];
     char f6c[0xEC - 0x6C];
-    short fec, fee, ff0, ff2;
+    short timer, fee, ff0, ff2;
     char pf4[0x101 - 0xF4];
     signed char f101, f102, f103, f104, f105, f106, f107, f108;
     char p109[0x118 - 0x109];
@@ -39,78 +40,84 @@ struct Obj {
 };
 typedef struct {
     Obj o;
-    int f308;
+    int work;
     float f30c;
 } Rope;
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
 void fx_tick_kraken_spinners(Obj *o);
 
+/* Spawns two spinning models on Kraken's chain; k is how many tenths along the chain they sit. */
 void fx_spawn_kraken_spinners(Obj *owner, char k)
 {
-    Obj *o;
+    Obj *obj;
     signed char i;
 
-    if ((o = (Obj *)obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->id = owner->id;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_tick_kraken_spinners;
-        o->owner = owner;
-        o->kind = k;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_kraken_spinners;
+        obj->owner = owner;
+        obj->kind = k;
         thunk_math_mat_get_translate(&PLAYER(owner->id)->body[PLAYER(owner->id)->power_form][8],
-                                     &o->pos);
-        o->rot.x += -0x4000;
-        o->rot.y = owner->rot.y;
+                                     &obj->pos);
+        obj->rot.x += -ANGLE_90;
+        obj->rot.y = owner->rot.y;
         for (i = 0; i < 2; i++) {
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
             obj_part_set_model(
-                o->part[i], ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * 24), i + 2);
+                obj->part[i],
+                ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * SPR_BANK_SIZE), i + 2);
         }
     }
 }
 
-void fx_tick_kraken_spinners(Obj *o)
+/* Spins the two models against each other, keeps them at their place between Kraken's joint 8 and
+   the chain's end, and stretches them with the chain's speed. They end with the chain or after 600
+   frames. */
+void fx_tick_kraken_spinners(Obj *obj)
 {
-    Obj *owner = o->owner;
-    Vec3 *v = (Vec3 *)&((Rope *)owner)->f308;
-    Obj *pl = owner->owner;
-    Vec3 a, d;
+    Obj *owner = obj->owner;
+    Vec3 *chain_vel = (Vec3 *)&((Rope *)owner)->work;
+    Obj *fighter = owner->owner;
+    Vec3 joint_pos, to_joint;
 
-    o->part[0]->rot.y += -30037;
-    o->part[1]->rot.y += 30947;
+    obj->part[0]->rot.y += -30037;
+    obj->part[1]->rot.y += 30947;
     if (owner->phase == 2) {
-        o->visible = 0;
-        o->phase = 2;
-        o->f9 = o->fa = o->fb = 0;
+        obj->visible = 0;
+        obj->phase = 2;
+        obj->sub = obj->step = obj->step2 = 0;
     }
-    switch (o->phase) {
+    switch (obj->phase) {
     case 0:
-        o->phase++;
-        o->fec = 600;
-        o->scale.x = 1.0f;
-        o->scale.z = 1.0f;
+        obj->phase++;
+        obj->timer = 600;
+        obj->scale.x = 1.0f;
+        obj->scale.z = 1.0f;
     case 1:
-        o->scale.y = _builtin_fabsf(v->y) / 10.0f / 100.0f;
-        thunk_math_mat_get_translate(&PLAYER(pl->id)->body[PLAYER(pl->id)->power_form][8], &a);
-        d.x = owner->pos.x - a.x;
-        d.y = owner->pos.y - a.y;
-        d.z = owner->pos.z - a.z;
-        o->pos.x = a.x + d.x / 10.0f * (float)o->kind;
-        o->pos.y = a.y + d.y / 10.0f * (float)o->kind;
-        o->pos.z = a.z + d.z / 10.0f * (float)o->kind;
-        if (--o->fec == 0) {
-            o->phase++;
-            o->visible = 0;
+        obj->scale.y = _builtin_fabsf(chain_vel->y) / 10.0f / 100.0f;
+        thunk_math_mat_get_translate(&PLAYER(fighter->id)->body[PLAYER(fighter->id)->power_form][8],
+                                     &joint_pos);
+        to_joint.x = owner->pos.x - joint_pos.x;
+        to_joint.y = owner->pos.y - joint_pos.y;
+        to_joint.z = owner->pos.z - joint_pos.z;
+        obj->pos.x = joint_pos.x + to_joint.x / 10.0f * (float)obj->kind;
+        obj->pos.y = joint_pos.y + to_joint.y / 10.0f * (float)obj->kind;
+        obj->pos.z = joint_pos.z + to_joint.z / 10.0f * (float)obj->kind;
+        if (--obj->timer == 0) {
+            obj->phase++;
+            obj->visible = 0;
         }
         break;
     case 2:
-        o->phase++;
+        obj->phase++;
     default:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

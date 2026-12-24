@@ -29,60 +29,64 @@ extern GameState g_game_state;
 extern const Vec3 k_burst_dust_colors_by_stage[8][6];
 extern void (*const k_fx_tick_burst_slot_handlers[])(GameObject *);
 
-void fx_tick_burst_stage_dust(GameObject *p)
+/* Burst slot variant 2: smoke parts tinted for the stage */
+void fx_tick_burst_stage_dust(GameObject *obj)
 {
-    MultiWork *s = &(*(MultiWork *)&p->rec);
+    MultiWork *work = &(*(MultiWork *)&obj->rec);
     int i;
     int active;
-    PuffPart *n;
+    PuffPart *puff;
 
-    switch (p->state) {
+    switch (obj->state) {
     case 0:
-        p->state++;
-        p->visible = 1;
-        for (i = 0; i < p->nparts; i++) {
-            s->frame[i] = 1;
-            s->timer[i] = 1;
-            ((PuffPart **)p->part)[i]->active = 1;
-            ((PuffPart **)p->part)[i]->color.a = 1.0f;
-            *(Vec3 *)((char *)((PuffPart **)p->part)[i] + 0x44) =
-                k_burst_dust_colors_by_stage[g_game_state.stage][(*(signed char *)&p->timer)];
+        obj->state++;
+        obj->visible = 1;
+        for (i = 0; i < obj->nparts; i++) {
+            work->frame[i] = 1;
+            work->timer[i] = 1;
+            ((PuffPart **)obj->part)[i]->active = 1;
+            ((PuffPart **)obj->part)[i]->color.a = 1.0f;
+            *(Vec3 *)((char *)((PuffPart **)obj->part)[i] + 0x44) =
+                k_burst_dust_colors_by_stage[g_game_state.stage][(*(signed char *)&obj->timer)];
         }
         break;
     case 1:
         active = 0;
-        for (i = 0; i < p->nparts; i++) {
-            n = ((PuffPart **)p->part)[i];
-            if (n->active) {
+        for (i = 0; i < obj->nparts; i++) {
+            puff = ((PuffPart **)obj->part)[i];
+            if (puff->active) {
                 active++;
-                math_vec3_add(&n->vel, &n->vel, &n->acc);
-                math_vec3_add(&n->pos, &n->pos, &n->vel);
-                if (--s->timer[i] == 0) {
-                    s->timer[i] = 3;
-                    obj_part_change_model((ObjPart *)n, g_res_kyoutsuu, s->frame[i] + 33);
-                    if (++s->frame[i] >= 16)
-                        n->active = 0;
+                math_vec3_add(&puff->vel, &puff->vel, &puff->acc);
+                math_vec3_add(&puff->pos, &puff->pos, &puff->vel);
+                if (--work->timer[i] == 0) {
+                    work->timer[i] = 3;
+                    obj_part_change_model((ObjPart *)puff, g_res_kyoutsuu, work->frame[i] + 33);
+                    if (++work->frame[i] >= 16)
+                        puff->active = 0;
                 }
-                if (s->frame[i] >= 8)
-                    n->color.a = ((15.0f - (float)s->frame[i]) * 3.0f + (float)s->timer[i]) / 24.0f;
-                n->scale.x = n->scale.y = n->scale.z =
-                    (s->size + ((float)s->frame[i] * 3.0f - (float)s->timer[i] + 3.0f) / 48.0f) *
+                if (work->frame[i] >= 8)
+                    puff->color.a =
+                        ((15.0f - (float)work->frame[i]) * 3.0f + (float)work->timer[i]) / 24.0f;
+                puff->scale.x = puff->scale.y = puff->scale.z =
+                    (work->size +
+                     ((float)work->frame[i] * 3.0f - (float)work->timer[i] + 3.0f) / 48.0f) *
                     0.79999995f;
             }
         }
         if (!active)
-            p->state++;
+            obj->state++;
         break;
     case 2:
-        p->state++;
+        obj->state++;
     case 3:
-        obj_destroy(p);
+        obj_destroy(obj);
         break;
     }
 }
 
+/* Runs the burst effect by its variant */
 void fx_tick_burst_slot(void *effect)
 {
-    GameObject *p = (GameObject *)effect;
-    k_fx_tick_burst_slot_handlers[p->kind](p);
+    GameObject *obj = (GameObject *)effect;
+    k_fx_tick_burst_slot_handlers[obj->kind](obj);
 }

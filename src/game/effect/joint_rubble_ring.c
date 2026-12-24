@@ -4,6 +4,7 @@
 #define OWN_g_players
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -35,111 +36,117 @@ extern void math_vec3_sub(Vec3 *out, Vec3 *a, Vec3 *b);
 extern void math_vec3_normalize_fast(Vec3 *v);
 extern void fx_spawn_dark_smoke_puff(int id, Vec3 *pos);
 extern void obj_part_change_model(ObjPart *part, void *res, int id);
-#define RND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 #define PLAYER(n) (&g_players[n])
 
 void fx_tick_joint_rubble_ring(GameObject *o);
 
-void fx_spawn_joint_rubble_ring(GameObject *src)
+/* Spawns eight animated smoke sprites for a fighter, one per table joint, each with random size
+   and timing. */
+void fx_spawn_joint_rubble_ring(GameObject *source)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
-    Spark *s;
+    Spark *spark;
     signed char i;
 
-    if ((o = obj_create(5, 1, 8, 0)) == 0)
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 8, 0)) == 0)
         return;
-    o->active = 1;
-    o->visible = 1;
-    o->slot = src->slot;
-    o->flags = 15;
-    o->prio = 1;
-    o->update = fx_tick_joint_rubble_ring;
-    o->pos = k_joint_rubble_ring_pos;
-    o->attach_mtx = 0;
-    o->rot = k_joint_rubble_ring_rot;
-    o->scale = k_joint_rubble_ring_scale;
+    obj->active = 1;
+    obj->visible = 1;
+    obj->slot = source->slot;
+    obj->flags = DRAW_POS_ROT;
+    obj->prio = LIGHT_SCENE;
+    obj->update = fx_tick_joint_rubble_ring;
+    obj->pos = k_joint_rubble_ring_pos;
+    obj->attach_mtx = 0;
+    obj->rot = k_joint_rubble_ring_rot;
+    obj->scale = k_joint_rubble_ring_scale;
     for (i = 0; i < 8; i++) {
-        part = o->part[i];
-        s = (Spark *)&part->rvel;
-        memset(s, 0, 12);
-        obj_part_set_model(part, &g_res_kyoutsuu, s->frame + 117);
+        part = obj->part[i];
+        spark = (Spark *)&part->rvel;
+        memset(spark, 0, 12);
+        obj_part_set_model(part, &g_res_kyoutsuu, spark->frame + 117);
         part->active = 1;
-        part->flags = 49;
+        part->flags = DRAW_POS | DRAW_SCALE | DRAW_BILLBOARD;
         part->scale.x = part->scale.y = part->scale.z = (RND(10) + 1) / 10.0f + 1.0f;
-        s->step = part->scale.x / 8.0f;
-        s->on = 1;
-        s->wait = RND(3) + 1;
-        s->frame = RND(4);
-        s->time = RND(8) + 1;
+        spark->step = part->scale.x / 8.0f;
+        spark->on = 1;
+        spark->wait = RND(3) + 1;
+        spark->frame = RND(4);
+        spark->time = RND(8) + 1;
     }
-    o->timer = 120;
-    o->count_a = 0;
-    o->count_b = 8;
-    o->count_c = 0;
-    o->owner = src;
+    obj->timer = 120;
+    obj->count_a = 0;
+    obj->count_b = 8;
+    obj->count_c = 0;
+    obj->owner = source;
 }
 
-void fx_tick_joint_rubble_ring(GameObject *o)
+/* Keeps each sprite on its joint, pulled 30 units towards the camera, and adds a dark smoke puff
+   at the next joint every fourth frame. When the owner's status timer runs out, each sprite blinks
+   out in four shrinking steps. */
+void fx_tick_joint_rubble_ring(GameObject *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
     ObjPart *part;
-    Spark *s;
+    Spark *spark;
     Vec3 dir;
     int i;
 
-    if (((Fighter *)o->owner)->f7226 != 64) {
-        o->state = 2;
+    if (((Fighter *)obj->owner)->status_effect != 64) {
+        obj->state = 2;
     } else {
         for (i = 0; i < 8; i++) {
             thunk_math_mat_get_translate(
-                &(pl = PLAYER(o->slot))->body[pl->power_form][k_rubble_ring_parts[i]], &o->part[i]->pos);
-            math_vec3_sub(&dir, &o->part[i]->pos, &g_cam_records[0].rec[1].v[1]);
+                &(fighter = PLAYER(obj->slot))->body[fighter->power_form][k_rubble_ring_parts[i]],
+                &obj->part[i]->pos);
+            math_vec3_sub(&dir, &obj->part[i]->pos, &g_cam_records[0].rec[1].v[1]);
             math_vec3_normalize_fast(&dir);
             dir.x *= 30.0f;
             dir.y *= 30.0f;
             dir.z *= 30.0f;
-            math_vec3_sub(&o->part[i]->pos, &o->part[i]->pos, &dir);
+            math_vec3_sub(&obj->part[i]->pos, &obj->part[i]->pos, &dir);
         }
         if (!(g_frame_counter & 3)) {
-            fx_spawn_dark_smoke_puff(o->slot, &o->part[o->count_c]->pos);
-            o->count_c = (o->count_c + 1) % 8;
+            fx_spawn_dark_smoke_puff(obj->slot, &obj->part[obj->count_c]->pos);
+            obj->count_c = (obj->count_c + 1) % 8;
         }
     }
-    if (!((Fighter *)o->owner)->f7228) {
-        if (!o->count_a)
-            o->count_a = 1;
+    if (!((Fighter *)obj->owner)->status_timer) {
+        if (!obj->count_a)
+            obj->count_a = 1;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
         for (i = 0; i < 8; i++) {
-            part = o->part[i];
-            s = (Spark *)&part->rvel;
-            if (s->on) {
-                if (--s->wait == 0) {
-                    s->wait = 2;
-                    s->frame = (s->frame + 1) % 4;
-                    obj_part_change_model(part, &g_res_kyoutsuu, s->frame + 117);
+            part = obj->part[i];
+            spark = (Spark *)&part->rvel;
+            if (spark->on) {
+                if (--spark->wait == 0) {
+                    spark->wait = 2;
+                    spark->frame = (spark->frame + 1) % 4;
+                    obj_part_change_model(part, &g_res_kyoutsuu, spark->frame + 117);
                 }
-                if (o->count_a) {
-                    if (s->hidden == 0) {
-                        if (--s->time == 0) {
-                            s->time = k_rubble_ring_blink_times[s->index][0];
-                            s->hidden++;
+                if (obj->count_a) {
+                    if (spark->hidden == 0) {
+                        if (--spark->time == 0) {
+                            spark->time = k_rubble_ring_blink_times[spark->index][0];
+                            spark->hidden++;
                             part->active = 0;
-                            part->scale.x -= s->step;
-                            part->scale.y -= s->step;
-                            part->scale.z -= s->step;
+                            part->scale.x -= spark->step;
+                            part->scale.y -= spark->step;
+                            part->scale.z -= spark->step;
                         }
                     } else {
-                        if (--s->time == 0) {
-                            s->time = k_rubble_ring_blink_times[s->index][1];
-                            s->index++;
-                            s->hidden = 0;
+                        if (--spark->time == 0) {
+                            spark->time = k_rubble_ring_blink_times[spark->index][1];
+                            spark->index++;
+                            spark->hidden = 0;
                             part->active = 1;
-                            if (s->index >= 4.0f) {
-                                s->on = 0;
-                                o->count_b--;
+                            if (spark->index >= 4.0f) {
+                                spark->on = 0;
+                                obj->count_b--;
                                 part->active = 0;
                             }
                         }
@@ -147,14 +154,14 @@ void fx_tick_joint_rubble_ring(GameObject *o)
                 }
             }
         }
-        if (o->count_b == 0)
-            o->state++;
+        if (obj->count_b == 0)
+            obj->state++;
         break;
     case 1:
     case 2:
-        o->state++;
+        obj->state++;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

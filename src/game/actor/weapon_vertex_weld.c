@@ -1,4 +1,5 @@
 /* @unit 0c05a6e8-0c05a80c -extra=a=400 */
+/* Closing the gaps between model parts. */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -17,42 +18,43 @@ typedef struct {
 } Weld;
 extern Weld *g32e2c0[][2];
 
-void pl_weld_model_seams(Fighter *p)
+/* Joins the vertices of neighbouring model parts */
+void pl_weld_model_seams(Fighter *fighter)
 {
-    Weld *w = g32e2c0[p->chara][p->power_form];
-    ModelPart *a;
-    ModelPart *b;
+    Weld *weld = g32e2c0[fighter->chara][fighter->power_form];
+    ModelPart *part_a;
+    ModelPart *part_b;
     int group = -1;
     int part = -1;
-    Mat mtx;
-    Vec3 pt;
+    Mat saved_mtx;
+    Vec3 point;
     Vec3 out;
 
-    if (((signed char)p->visible) && p->state) {
+    if (((signed char)fighter->visible) && fighter->state) {
         nlSelectMatrixStack(1);
-        for (; w->group_a != -1; w++) {
-            a = (ModelPart *)pl_get_part_by_type(p, w->group_a, w->part_a);
-            b = (ModelPart *)pl_get_part_by_type(p, w->group_b, w->part_b);
-            if (a->used == 0)
+        for (; weld->group_a != -1; weld++) {
+            part_a = (ModelPart *)pl_get_part_by_type(fighter, weld->group_a, weld->part_a);
+            part_b = (ModelPart *)pl_get_part_by_type(fighter, weld->group_b, weld->part_b);
+            if (part_a->used == 0)
                 continue;
-            if (b->used) {
-                if (group != w->group_a)
+            if (part_b->used) {
+                if (group != weld->group_a)
                     goto set;
-                else if (part != w->part_a) {
+                else if (part != weld->part_a) {
                 set:
-                    nlLoadMatrix(a);
+                    nlLoadMatrix(part_a);
                     nlInvertMatrix(0);
-                    nlStoreMatrix(&mtx);
-                    group = w->group_a;
-                    part = w->part_a;
+                    nlStoreMatrix(&saved_mtx);
+                    group = weld->group_a;
+                    part = weld->part_a;
                 }
-                nlLoadMatrix(b);
-                pt = *(Vec3 *)(b->vtx + w->vtx_b);
-                nlCalcPoint(&pt, &out);
-                nlLoadMatrix(&mtx);
-                nlCalcPoint(&out, &pt);
-                *(Vec3 *)&a->vtx[w->vtx_a] = pt;
-                a->vtx[w->vtx_a] |= 1;
+                nlLoadMatrix(part_b);
+                point = *(Vec3 *)(part_b->vtx + weld->vtx_b);
+                nlCalcPoint(&point, &out);
+                nlLoadMatrix(&saved_mtx);
+                nlCalcPoint(&out, &point);
+                *(Vec3 *)&part_a->vtx[weld->vtx_a] = point;
+                part_a->vtx[weld->vtx_a] |= 1;
             }
         }
     }

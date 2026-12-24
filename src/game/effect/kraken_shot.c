@@ -2,6 +2,7 @@
 
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p0[0x840];
@@ -35,190 +36,194 @@ void fx_update_kraken_bomb(GameObject *o);
 void item_bomb_init_fuse_parts(GameObject *o, signed char kind);
 void item_bomb_update_fuse(GameObject *o, signed char mode, signed char kind, float t);
 
+/* Spawns a bomb that Kraken throws at the opponent */
 void fx_spawn_kraken_bomb(GameObject *owner, signed char kind)
 {
-    GameObject *o;
-    ObjPart *p;
-    GameObject *ow;
-    float dist, dy, y, vy, ay;
+    GameObject *obj;
+    ObjPart *part;
+    GameObject *fighter;
+    float dist, dy, y, speed_y, gravity;
 
-    if ((o = obj_create(1, 1, 3, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->kind = kind;
-        o->visible = 1;
-        o->flags = 31;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 3, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->kind = kind;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
         if (owner->slot) {
-            o->prio = 4;
+            obj->prio = LIGHT_P2;
         } else {
-            o->prio = 2;
+            obj->prio = LIGHT_P1;
         }
-        o->update = fx_update_kraken_bomb;
+        obj->update = fx_update_kraken_bomb;
         thunk_math_mat_get_translate(&PLAYER(owner->slot)->forms[PLAYER(owner->slot)->form].m,
-                                     &o->pos);
-        o->pos.y += 30.0f;
-        o->rot = owner->rot;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->owner = owner;
-        o->hit_a = 2;
-        o->hit_b = 2;
-        obj_set_record_char(o, kind + 114);
-        p = o->part[0];
-        p->active = 1;
-        p->flags = 15;
-        obj_part_set_model(p, &g_res_item, 9);
-        item_bomb_init_fuse_parts(o, 0);
+                                     &obj->pos);
+        obj->pos.y += 30.0f;
+        obj->rot = owner->rot;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->owner = owner;
+        obj->hit_a = 2;
+        obj->hit_b = 2;
+        obj_set_record_char(obj, kind + 114);
+        part = obj->part[0];
+        part->active = 1;
+        part->flags = DRAW_POS_ROT;
+        obj_part_set_model(part, &g_res_item, 9);
+        item_bomb_init_fuse_parts(obj, 0);
 
         dist = g_fighter_distance - 80.0f;
         if (dist < 100.0f) {
             dist = 100.0f;
         }
-        ow = owner->owner;
-        dy = o->pos.y - ow->pos.y;
+        fighter = owner->owner;
+        dy = obj->pos.y - fighter->pos.y;
         if (dy < -100.0f) {
             dy = -100.0f;
         }
         if (dy > 200.0f) {
             dy = 200.0f;
         }
-        o->vel.y = (200.0f - dy) / 10.0f + dist / 40.0f - 20.0f;
-        if (o->vel.y < 0.0f) {
-            o->vel.y = 0.0f;
+        obj->vel.y = (200.0f - dy) / 10.0f + dist / 40.0f - 20.0f;
+        if (obj->vel.y < 0.0f) {
+            obj->vel.y = 0.0f;
         }
-        if (o->vel.y > 30.0f) {
-            o->vel.y = 30.0f;
+        if (obj->vel.y > 30.0f) {
+            obj->vel.y = 30.0f;
         }
-        o->acc.y = -0.75f;
-        y = o->pos.y - ow->pos.y;
+        obj->acc.y = -0.75f;
+        y = obj->pos.y - fighter->pos.y;
         if (y < -100.0f) {
             y = -100.0f;
         }
-        vy = o->vel.y;
-        ay = o->acc.y;
-        o->count_b = 0;
+        speed_y = obj->vel.y;
+        gravity = obj->acc.y;
+        obj->count_b = 0;
         do {
-            y += vy;
-            vy += ay;
-            o->count_b++;
-        } while (vy > 0.0f || y > 0.0f);
-        o->timer = o->count_b;
-        o->vel.x = math_sin_angle16(o->rot.y) * (dist / (float)o->count_b);
-        o->vel.z = math_cos_angle16(o->rot.y) * (dist / (float)o->count_b);
-        o->acc.x = 0.0f;
-        o->acc.z = 0.0f;
+            y += speed_y;
+            speed_y += gravity;
+            obj->count_b++;
+        } while (speed_y > 0.0f || y > 0.0f);
+        obj->timer = obj->count_b;
+        obj->vel.x = math_sin_angle16(obj->rot.y) * (dist / (float)obj->count_b);
+        obj->vel.z = math_cos_angle16(obj->rot.y) * (dist / (float)obj->count_b);
+        obj->acc.x = 0.0f;
+        obj->acc.z = 0.0f;
     }
 }
 
-void fx_update_kraken_bomb(GameObject *o)
+/* Moves Kraken's bomb until it hits or its fuse ends */
+void fx_update_kraken_bomb(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
-        o->vel.x += o->acc.x;
-        o->vel.y += o->acc.y;
-        o->vel.z += o->acc.z;
-        item_bomb_update_fuse(o, 0, 1, (float)o->timer / (float)o->count_b);
-        if (--o->timer == 0 || o->hit_count || o->ncontacts || o->nwalls) {
-            o->state++;
-            o->visible = 0;
-            fx_spawn_03(&o->pos, o->slot, o->kind + 85, 0.5f);
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        obj->vel.x += obj->acc.x;
+        obj->vel.y += obj->acc.y;
+        obj->vel.z += obj->acc.z;
+        item_bomb_update_fuse(obj, 0, 1, (float)obj->timer / (float)obj->count_b);
+        if (--obj->timer == 0 || obj->hit_count || obj->ncontacts || obj->nwalls) {
+            obj->state++;
+            obj->visible = 0;
+            fx_spawn_03(&obj->pos, obj->slot, obj->kind + 85, 0.5f);
         }
         break;
     case 1:
-        o->state++;
+        obj->state++;
     case 2:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void item_bomb_init_fuse_parts(GameObject *o, signed char kind)
+/* Sets the models of the bomb fuse and its flame */
+void item_bomb_init_fuse_parts(GameObject *obj, signed char kind)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    p = o->part[1];
-    p->vel.x = p->vel.y = p->vel.z = 0.0f;
-    p->active = 1;
-    p->flags = 15;
-    obj_part_set_model(p, &g_res_item, k_bomb_fuse_models[kind * 2]);
+    part = obj->part[1];
+    part->vel.x = part->vel.y = part->vel.z = 0.0f;
+    part->active = 1;
+    part->flags = DRAW_POS_ROT;
+    obj_part_set_model(part, &g_res_item, k_bomb_fuse_models[kind * 2]);
 
-    p = o->part[2];
-    p->vel.x = p->vel.y = p->vel.z = 0.0f;
-    p->active = 0;
-    p->flags = 0x21f;
-    obj_part_set_model(p, &g_res_item, 15);
+    part = obj->part[2];
+    part->vel.x = part->vel.y = part->vel.z = 0.0f;
+    part->active = 0;
+    part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+    obj_part_set_model(part, &g_res_item, 15);
 }
 
-void item_bomb_update_fuse(GameObject *o, signed char mode, signed char kind, float t)
+/* Shortens the bomb fuse and moves the flame with it */
+void item_bomb_update_fuse(GameObject *obj, signed char mode, signed char kind, float fuse)
 {
-    ObjPart *p;
-    float s;
+    ObjPart *part;
+    float step;
 
     switch (mode) {
     case 1:
-        o->part[1]->pos.y = (t + -1.0f) * 12.0f + 12.0f;
+        obj->part[1]->pos.y = (fuse + -1.0f) * 12.0f + 12.0f;
         break;
     case 2:
-        o->part[1]->pos.y = (t + -1.0f) * 30.0f + -25.0f;
+        obj->part[1]->pos.y = (fuse + -1.0f) * 30.0f + -25.0f;
         break;
     case 0:
-        o->part[1]->pos.y = (t + -1.0f) * 30.0f;
+        obj->part[1]->pos.y = (fuse + -1.0f) * 30.0f;
         break;
     }
     if (kind) {
-        p = o->part[1];
-        switch ((int)p->vel.x) {
+        part = obj->part[1];
+        switch ((int)part->vel.x) {
         case 0:
-            mdl_slot_set_model(&p->model, &g_res_item, k_bomb_fuse_models[mode * 2 + kind]);
-            p->vel.x += 1.0f;
+            mdl_slot_set_model(&part->model, &g_res_item, k_bomb_fuse_models[mode * 2 + kind]);
+            part->vel.x += 1.0f;
             break;
         }
-        p = o->part[2];
-        switch ((int)p->vel.x) {
+        part = obj->part[2];
+        switch ((int)part->vel.x) {
         case 0:
-            p->active = 1;
+            part->active = 1;
             if (mode == 0) {
-                p->scale.x = p->scale.y = p->scale.z = 0.0f;
+                part->scale.x = part->scale.y = part->scale.z = 0.0f;
             } else {
-                p->scale.x = p->scale.y = p->scale.z = 0.0f;
+                part->scale.x = part->scale.y = part->scale.z = 0.0f;
             }
-            p->color.r = p->color.g = p->color.b = 1.0f;
-            p->vel.y = 5.0f;
-            p->vel.x += 1.0f;
+            part->color.r = part->color.g = part->color.b = 1.0f;
+            part->vel.y = 5.0f;
+            part->vel.x += 1.0f;
         case 1:
-            p->pos = o->part[1]->pos;
+            part->pos = obj->part[1]->pos;
             if (mode == 1) {
-                p->pos.y += 35.1999969f;
+                part->pos.y += 35.1999969f;
             } else {
-                p->pos.y += 93.0f;
+                part->pos.y += 93.0f;
             }
             if (mode == 0) {
-                s = 0.5f;
+                step = 0.5f;
             } else {
-                s = 0.299999982f;
+                step = 0.299999982f;
             }
-            p->scale.x += s;
-            p->scale.y += s;
-            p->scale.z += s;
-            p->color.r += -0.199999988f;
-            p->color.g += -0.199999988f;
-            p->color.b += -0.199999988f;
-            p->vel.y -= 1.0f;
-            if (p->vel.y <= 0.0f) {
-                p->active = 0;
-                p->vel.x += 1.0f;
+            part->scale.x += step;
+            part->scale.y += step;
+            part->scale.z += step;
+            part->color.r += -0.199999988f;
+            part->color.g += -0.199999988f;
+            part->color.b += -0.199999988f;
+            part->vel.y -= 1.0f;
+            if (part->vel.y <= 0.0f) {
+                part->active = 0;
+                part->vel.x += 1.0f;
             }
             break;
         default:
-            p->rot.y += ((unsigned int)(math_rand_float() * 255.0f) % 32) << 11;
-            p->rot.y &= 0xFFFF;
-            p->vel.x = 0.0f;
+            part->rot.y += ((unsigned int)(math_rand_float() * RAND_SPAN) % 32) << 11;
+            part->rot.y &= ANGLE_MASK;
+            part->vel.x = 0.0f;
             break;
         }
     } else {
-        (void)o->part[1]->vel.x;
-        o->part[2]->active = 0;
+        (void)obj->part[1]->vel.x;
+        obj->part[2]->active = 0;
     }
 }

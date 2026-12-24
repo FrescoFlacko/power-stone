@@ -1,56 +1,62 @@
 /* @unit 0c0976fc-0c09788c */
+/* The states swing (41) and transform (42). */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern void pl_valgas_transform_update();
-void pl_state41_phase_launch(Fighter *p)
+/* Swing, step 0: hangs below the object, then leaps off in the direction it faces. */
+void pl_state41_phase_launch(Fighter *fighter)
 {
-    char c;
-    Fighter *q;
-    if (pl_step_motion(p) && p->count_a == 0) {
-        pl_start_motion(p, 2, 208);
-        p->count_a++;
+    char contact;
+    Fighter *bar;
+    if (pl_step_motion(fighter) && fighter->count_a == 0) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG);
+        fighter->count_a++;
     }
-    if ((c = hit_find_interactable_contact(p, 11))) {
-        q = p->contacts[c - 1];
-        p->pos.x = q->pos.x;
-        p->pos.z = q->pos.z;
-        p->pos.y = q->pos.y - hit_get_body_height(p);
+    if ((contact = hit_find_interactable_contact(fighter, INTERACT_SWING))) {
+        bar = fighter->contacts[contact - 1];
+        fighter->pos.x = bar->pos.x;
+        fighter->pos.z = bar->pos.z;
+        fighter->pos.y = bar->pos.y - hit_get_body_height(fighter);
     }
-    if (--p->timer == 0) {
-        p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 5.0f;
-        p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 5.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = 18.0f;
-        p->acc.y = -1.5f;
-        pl_start_motion(p, 0, 8);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step++;
+    if (--fighter->timer == 0) {
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 5.0f;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 5.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = 18.0f;
+        fighter->acc.y = -1.5f;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
     }
 }
-void pl_state41_phase_air(Fighter *p)
+/* Swing, step 1: flies until the landing. */
+void pl_state41_phase_air(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        pl_spawn_hit_effect_with_se(p);
-        pl_change_state(p, 6, 0);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_spawn_hit_effect_with_se(fighter);
+        pl_change_state(fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
 }
-void pl_state41_update(Fighter *p)
+/* Swing: step dispatcher. */
+void pl_state41_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 1:
-        pl_state41_phase_air(p);
+        pl_state41_phase_air(fighter);
         break;
     case 0:
     case 2:
-        pl_state41_phase_launch(p);
+        pl_state41_phase_launch(fighter);
         break;
     }
 }
+/* Transform. */
 void pl_state42_update()
 {
     pl_valgas_transform_update();

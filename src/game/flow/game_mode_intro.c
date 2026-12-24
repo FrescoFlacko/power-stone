@@ -1,4 +1,7 @@
 /* @unit 0c053680-0c054114 -macsave=1 -extra=a=400 */
+/* Match phases 3 and 4: the fight until a round is decided, and the call that ends it. (The three game_stage_intro
+   and timer functions belong to phase 4 in spite of their names.) The high nibble of results[0] tells how the
+   round ended: 0x00 KO, 0x10 double KO, 0x20 time up. */
 #define OWN_cam_force_mode
 #define OWN_g_game_state
 #define OWN_g_game_work
@@ -10,6 +13,7 @@
 #define OWN_snd_play_side_se
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct Obj {
     char p00[4];
@@ -23,19 +27,19 @@ typedef struct {
     signed char rounds; /* 32 */
     signed char clock[2]; /* 33 */
     signed char winner; /* 35 */
-    signed char f36;
+    signed char move_ok;
     char p25[39 - 37];
-    signed char f39[2]; /* 39 */
+    signed char results[2]; /* 39 */
     char p29[66 - 41];
-    signed char f66; /* 66 */
+    signed char join_locked; /* 66 */
     char p43[2];
-    signed char f69; /* 69 */
-    signed char f70; /* 70 */
-    char f71;
-    signed char f72; /* 72 */
-    signed char f73; /* 73 */
+    signed char vs_mode; /* 69 */
+    signed char prev_vs_mode; /* 70 */
+    char vs_kind;
+    signed char last_vs_mode; /* 72 */
+    signed char older_vs_mode; /* 73 */
     char p4a[2];
-    signed char f76; /* 76 */
+    signed char world_mode; /* 76 */
 } GameStateView;
 extern Fighter g_players[2];
 extern GameStateView g_game_state;
@@ -50,21 +54,22 @@ extern void pl_change_state(Fighter *p, int a, int b);
 extern void cam_force_mode(signed char a, signed char b, int c);
 extern void snd_play_char_voice(Fighter *p, int n);
 
+/* Adds a second to the time of the round for both players, unless the total has reached 60 hours. */
 void game_tick_play_time(void)
 {
-    int i, h, m, s;
+    int i, hours, minutes, seconds;
 
     for (i = 0; i < 2; i++) {
-        s = RECORD(i)->time[0][2] + RECORD(i)->time[1][2];
-        m = RECORD(i)->time[0][1] + RECORD(i)->time[1][1];
-        h = RECORD(i)->time[0][0] + RECORD(i)->time[1][0];
-        if (s >= 60) {
-            m++;
+        seconds = RECORD(i)->time[0][2] + RECORD(i)->time[1][2];
+        minutes = RECORD(i)->time[0][1] + RECORD(i)->time[1][1];
+        hours = RECORD(i)->time[0][0] + RECORD(i)->time[1][0];
+        if (seconds >= 60) {
+            minutes++;
         }
-        if (m >= 60) {
-            h++;
+        if (minutes >= 60) {
+            hours++;
         }
-        if (h < 60) {
+        if (hours < 60) {
             if (++RECORD(i)->time[1][2] == 60) {
                 RECORD(i)->time[1][2] = 0;
                 if (++RECORD(i)->time[1][1] == 60) {
@@ -76,6 +81,7 @@ void game_tick_play_time(void)
     }
 }
 
+/* Adds the time of the round to the total play time of the winner */
 void game_add_round_time_to_total(signed char id)
 {
     RECORD(id)->time[0][2] += RECORD(id)->time[1][2];
@@ -94,6 +100,7 @@ void game_add_round_time_to_total(signed char id)
     RECORD(id)->time[1][2] = 0;
 }
 
+/* Keeps the longest combo of each side. */
 void game_update_max_combo(void)
 {
     int i;
@@ -105,28 +112,29 @@ void game_update_max_combo(void)
     }
 }
 
+/* Battle mode 3: runs the fight and detects the end of the round */
 void game_mode3_battle_step(void)
 {
-    if (g_game_work.f23) {
-        g_players[0].hp = g_players[0].hp_display = g_players[0].hp_ref = 240;
-        g_players[1].hp = g_players[1].hp_display = g_players[1].hp_ref = 240;
+    if (g_game_work.attract_active) {
+        g_players[0].hp = g_players[0].hp_display = g_players[0].hp_ref = PL_HP_FULL;
+        g_players[1].hp = g_players[1].hp_display = g_players[1].hp_ref = PL_HP_FULL;
         if (g_game_state.clock[0] <= 0) {
             g_game_state.clock[0] = 1;
         }
     }
     if ((g_game_state.clock[0] <= 0 && g_game_state.clock[1] <= 1) || g_players[0].hp < 0 ||
         g_players[1].hp < 0) {
-        g_game_state.f66 = 1;
+        g_game_state.join_locked = 1;
         g_game_state.f1++;
         g_game_state.f2 = 0;
         game_tick_play_time();
         return;
-    } else if (!g_game_state.f76) {
+    } else if (!g_game_state.world_mode) {
         pl_update_health_bars_both();
         if (g_game_state.clock[0] == 20 && g_game_state.clock[1] == 1) {
             fx_spawn_banner_hurry_up();
         }
-        if (g_game_work.f23 == 0 && g_game_work.f38 != 4) {
+        if (g_game_work.attract_active == 0 && g_game_work.round_time != 4) {
             if (--g_game_state.clock[1] <= 0) {
                 g_game_state.clock[1] = 60;
                 g_game_state.clock[0]--;
@@ -141,6 +149,7 @@ void game_mode3_battle_step(void)
     game_update_max_combo();
 }
 
+/* Stores the result of the round in the win records */
 void game_record_round_result(void)
 {
     signed char i;
@@ -150,12 +159,12 @@ void game_record_round_result(void)
         RECORD(1)->result[RECORD(1)->wins] = 80;
         RECORD(0)->wins++;
         RECORD(1)->wins++;
-        g_game_state.f39[0] = 19;
+        g_game_state.results[0] = 19;
         g_game_state.winner = 0;
     } else if (g_players[0].hp < 0 || g_players[1].hp < 0) {
         i = (g_players[0].hp > g_players[1].hp) ? 0 : 1;
-        g_game_state.f39[0] = i + 1;
-        if (PLAYER(i)->hp == 240) {
+        g_game_state.results[0] = i + 1;
+        if (PLAYER(i)->hp == PL_HP_FULL) {
             RECORD(i)->result[RECORD(i)->wins] = 64;
         } else {
             if (((Obj *)PLAYER(1 - i)->recv_rec)->kind == 4 ||
@@ -176,10 +185,10 @@ void game_record_round_result(void)
         g_game_state.winner = 0;
         g_players[0].hit_on[1] = 127;
         g_players[1].hit_on[1] = 127;
-        g_game_state.f39[0] = 35;
+        g_game_state.results[0] = 35;
     } else {
         i = (g_players[0].hp > g_players[1].hp) ? 0 : 1;
-        if (PLAYER(i)->hp == 240) {
+        if (PLAYER(i)->hp == PL_HP_FULL) {
             RECORD(i)->result[RECORD(i)->wins] = 64;
         } else {
             RECORD(i)->result[RECORD(i)->wins] = 32;
@@ -187,79 +196,81 @@ void game_record_round_result(void)
         RECORD(i)->wins++;
         g_game_state.winner = i;
         PLAYER(i)->hit_on[1] = 127;
-        g_game_state.f39[0] = i + 33;
+        g_game_state.results[0] = i + 33;
     }
 }
 
+/* Battle mode 3: runs the knock-out or time-up ending of a round */
 void game_mode3_finish_round(void)
 {
     g_game_state.f1++;
     g_game_state.f2 = 0;
-    g_game_state.f36 = 0;
+    g_game_state.move_ok = 0;
     game_record_round_result();
     if (RECORD(0)->wins >= g_game_state.rounds && RECORD(1)->wins >= g_game_state.rounds) {
-        g_game_state.f39[1] = 3;
+        g_game_state.results[1] = 3;
     } else if (RECORD(0)->wins >= g_game_state.rounds) {
-        g_game_state.f39[1] = 1;
+        g_game_state.results[1] = 1;
     } else if (RECORD(1)->wins >= g_game_state.rounds) {
-        g_game_state.f39[1] = 2;
+        g_game_state.results[1] = 2;
     }
-    switch (g_game_state.f39[1]) {
+    switch (g_game_state.results[1]) {
     case 0:
         break;
     case 1:
     case 2:
-        g_game_state.winner = g_game_state.f39[1] - 1;
-        switch ((unsigned char)g_game_state.f69) {
-        case 1:
-        case 2:
-            if (g_game_state.winner == (unsigned char)g_game_state.f69 - 1) {
-                RECORD(g_game_state.winner)->f4d = 0;
+        g_game_state.winner = g_game_state.results[1] - 1;
+        switch ((unsigned char)g_game_state.vs_mode) {
+        case SLOT_MASK_P1:
+        case SLOT_MASK_P2:
+            if (g_game_state.winner == (unsigned char)g_game_state.vs_mode - 1) {
+                RECORD(g_game_state.winner)->rejoined = 0;
                 RECORD(g_game_state.winner)->beaten |= 1 << PLAYER(1 - g_game_state.winner)->chara;
                 RECORD(g_game_state.winner)->level++;
             } else {
-                RECORD((unsigned char)(g_game_state.f69 - 1))->f4e = 1;
+                RECORD((unsigned char)(g_game_state.vs_mode - 1))->lost = 1;
             }
-            game_add_round_time_to_total(g_game_state.f69 - 1);
+            game_add_round_time_to_total(g_game_state.vs_mode - 1);
             break;
         case 0:
-        case 3:
+        case SLOT_MASK_BOTH:
             RECORD(g_game_state.winner)->streak++;
             if (RECORD(g_game_state.winner)->streak > 99) {
                 RECORD(g_game_state.winner)->streak = 99;
             }
-            RECORD(1 - g_game_state.winner)->f4e = 1;
+            RECORD(1 - g_game_state.winner)->lost = 1;
             break;
         }
-        g_game_state.f69 &= g_game_state.f39[1];
-        g_game_state.f73 = g_game_state.f72;
-        g_game_state.f70 = g_game_state.f72 = g_game_state.f69;
+        g_game_state.vs_mode &= g_game_state.results[1];
+        g_game_state.older_vs_mode = g_game_state.last_vs_mode;
+        g_game_state.prev_vs_mode = g_game_state.last_vs_mode = g_game_state.vs_mode;
         break;
     case 3:
     case 4:
-        switch ((unsigned char)g_game_state.f69) {
-        case 1:
-        case 2:
-            game_add_round_time_to_total(g_game_state.f69 - 1);
-            RECORD((unsigned char)(g_game_state.f69 - 1))->f4e = 1;
+        switch ((unsigned char)g_game_state.vs_mode) {
+        case SLOT_MASK_P1:
+        case SLOT_MASK_P2:
+            game_add_round_time_to_total(g_game_state.vs_mode - 1);
+            RECORD((unsigned char)(g_game_state.vs_mode - 1))->lost = 1;
             break;
         case 0:
-        case 3:
-            RECORD(0)->f4e = 1;
-            RECORD(1)->f4e = 1;
+        case SLOT_MASK_BOTH:
+            RECORD(0)->lost = 1;
+            RECORD(1)->lost = 1;
             break;
         }
-        g_game_state.f69 &= 0xFC;
-        g_game_state.f73 = g_game_state.f72;
-        g_game_state.f70 = g_game_state.f72 = g_game_state.f69;
+        g_game_state.vs_mode &= 0xFC;
+        g_game_state.older_vs_mode = g_game_state.last_vs_mode;
+        g_game_state.prev_vs_mode = g_game_state.last_vs_mode = g_game_state.vs_mode;
         break;
     }
-    if (g_game_work.f36 && (g_game_state.f39[1] & 15)) {
-        g_game_state.f73 = g_game_state.f72;
-        g_game_state.f69 = g_game_state.f70 = g_game_state.f72 = 0;
+    if (g_game_work.f36 && (g_game_state.results[1] & 15)) {
+        g_game_state.older_vs_mode = g_game_state.last_vs_mode;
+        g_game_state.vs_mode = g_game_state.prev_vs_mode = g_game_state.last_vs_mode = 0;
     }
 }
 
+/* Match phase 3: the fight, then its last moment and a short white flash. */
 void game_mode_handler_3(void)
 {
     switch (g_game_state.f1) {
@@ -280,24 +291,25 @@ void game_mode_handler_3(void)
     }
 }
 
+/* Battle mode 4: keeps the winner untouchable after the round */
 void game_mode4_protect_winner(void)
 {
-    switch (g_game_state.f39[0] & 0xF0) {
-    case 0x10:
+    switch (g_game_state.results[0] & 0xF0) {
+    case ROUND_DOUBLE_KO:
         break;
-    case 0:
-        switch (g_game_state.f39[0] & 15) {
+    case ROUND_KO:
+        switch (g_game_state.results[0] & 15) {
         case 1:
         case 2:
-            PLAYER((g_game_state.f39[0] & 15) - 1)->hit_on[1] = 127;
+            PLAYER((g_game_state.results[0] & 15) - 1)->hit_on[1] = 127;
             break;
         }
         break;
-    case 0x20:
-        switch (g_game_state.f39[0] & 15) {
+    case ROUND_TIME_UP:
+        switch (g_game_state.results[0] & 15) {
         case 1:
         case 2:
-            PLAYER((g_game_state.f39[0] & 15) - 1)->hit_on[1] = 127;
+            PLAYER((g_game_state.results[0] & 15) - 1)->hit_on[1] = 127;
             break;
         case 3:
             break;
@@ -306,99 +318,105 @@ void game_mode4_protect_winner(void)
     }
 }
 
+/* Phase 4, step 0: shows and calls the end of the round. A KO stops the world for 90 frames with banner, sound and
+   camera shake; time up lasts 180 frames and does not stop it. Fighters who hang or climb fall down. */
 void game_stage_intro_start(void)
 {
-    int i, v;
-    int k, w, n;
-    WinRecord *r;
+    int i, state;
+    int k, result, round;
+    WinRecord *unused;
 
     g_game_state.f1++;
     g_game_state.f2 = 0;
-    switch (g_game_state.f39[0] & 0xF0) {
-    case 0:
+    switch (g_game_state.results[0] & 0xF0) {
+    case ROUND_KO:
         g_game_state.timer[0] = 90;
-        g_game_state.f76 = 1;
-        k = (g_game_state.f39[0] & 15) - 1;
-        n = RECORD(k)->wins - 1;
-        w = RECORD(k)->result[n];
-        if (0U) {
-            w = k;
+        g_game_state.world_mode = WORLD_STOPS;
+        k = (g_game_state.results[0] & 15) - 1;
+        round = RECORD(k)->wins - 1;
+        result = RECORD(k)->result[round];
+        if (0U) { /* no effect: steers SHC's registers */
+            result = k;
         }
-        if (w == 48 || w == 64) {
+        if (result == 48 || result == 64) {
             snd_play_se_indexed(10);
         } else {
-            snd_play_se_indexed(9);
+            snd_play_se_indexed(CALL_KO);
         }
         fx_spawn_banner_ko();
         snd_play_side_se(0, 47);
         snd_play_side_se(0, 48);
         cam_reset_shake(5, 30, 2, 5);
         break;
-    case 0x10:
+    case ROUND_DOUBLE_KO:
         g_game_state.timer[0] = 90;
-        g_game_state.f76 = 1;
-        snd_play_se_indexed(9);
+        g_game_state.world_mode = WORLD_STOPS;
+        snd_play_se_indexed(CALL_KO);
         fx_spawn_banner_double_ko();
         snd_play_side_se(0, 47);
         snd_play_side_se(0, 48);
         cam_reset_shake(5, 30, 2, 5);
         break;
-    case 0x20:
+    case ROUND_TIME_UP:
         g_game_state.timer[0] = 180;
-        snd_play_se_indexed(27);
+        snd_play_se_indexed(CALL_TIME_UP);
         fx_spawn_banner_time_up();
         break;
     }
     for (i = 0; i < 2; i++) {
-        v = PLAYER(i)->state_id;
-        if (v == 36 || v == 39 || v == 34) {
-            pl_change_state(PLAYER(i), 14, 0);
+        state = PLAYER(i)->state_id;
+        if (state == PL_STATE_HANG || state == PL_STATE_HANG_BAR || state == PL_STATE_CLIMB) {
+            pl_change_state(PLAYER(i), PL_STATE_FALL, 0);
         }
     }
 }
 
+/* Phase 4, step 1: lets the world run again after the banner. The loser, or both after a double KO, cry out. */
 void game_stage_intro_countdown(void)
 {
     if (--g_game_state.timer[0] <= 0) {
         g_game_state.f1++;
         g_game_state.f2 = 0;
-        g_game_state.f76 = 0;
+        g_game_state.world_mode = WORLD_RUNS;
         cam_force_mode(0, 0, 128);
         g_game_state.timer[0] = 300;
-        switch (g_game_state.f39[0] & 0xF0) {
-        case 0:
+        switch (g_game_state.results[0] & 0xF0) {
+        case ROUND_KO:
             snd_play_char_voice(PLAYER(1 - g_game_state.winner), 2);
             break;
-        case 0x10:
+        case ROUND_DOUBLE_KO:
             snd_play_char_voice(&g_players[0], 2);
             snd_play_char_voice(&g_players[1], 2);
             break;
-        case 0x20:
+        case ROUND_TIME_UP:
             break;
         }
     }
 }
 
+/* Phase 4, step 2: waits until both fighters lie or stand still, at most 300 frames. After a KO the first 60 run
+   in slow motion, one frame of four. */
 void game_state_timer_tick(void)
 {
     if (g_game_state.timer[0]) {
         g_game_state.timer[0]--;
     }
-    if (((g_players[0].state_id == 15 || g_players[0].state_id == 0) &&
-         (g_players[1].state_id == 15 || g_players[1].state_id == 0)) ||
+    if (((g_players[0].state_id == PL_STATE_DOWN || g_players[0].state_id == PL_STATE_IDLE) &&
+         (g_players[1].state_id == PL_STATE_DOWN || g_players[1].state_id == PL_STATE_IDLE)) ||
         g_game_state.timer[0] <= 0) {
         g_game_state.f1++;
         g_game_state.f2 = 0;
-        g_game_state.f76 = 0;
-    } else if ((g_game_state.f39[0] & 0xF0) != 0x20) {
+        g_game_state.world_mode = WORLD_RUNS;
+    } else if ((g_game_state.results[0] & 0xF0) != 0x20) {
         if (g_game_state.timer[0] > 240) {
-            g_game_state.f76 = (g_game_state.timer[0] & 3) ? 1 : 0;
+            g_game_state.world_mode = (g_game_state.timer[0] & 3) ? 1 : 0;
         } else {
-            g_game_state.f76 = 0;
+            g_game_state.world_mode = WORLD_RUNS;
         }
     }
 }
 
+/* Match phase 4. */
 void game_mode_handler_4(void)
 {
     game_mode4_protect_winner();

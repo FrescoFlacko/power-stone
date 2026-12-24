@@ -5,14 +5,17 @@ extern int umemcmp(const void *s1, const void *s2, size_t n);
 extern int lsfts(unsigned char *bytes, int n, short bits);
 extern int allzero(const unsigned char *bytes, int n);
 extern void pow5(int n, unsigned char *bytes);
-extern void calcnpw(short exponent, const unsigned char *fraction, int n,
-                     unsigned char *integer);
-extern void _unpack(long double value, signed char *sign, short *exponent,
-                    unsigned char *fraction);
+extern void calcnpw(short exponent, const unsigned char *fraction, int n, unsigned char *integer);
+extern void _unpack(long double value, signed char *sign, short *exponent, unsigned char *fraction);
 extern int _log10(long double value);
 #define DOUBLE_EXPONENT_MAX (0x7ff0 >> 4)
 #define DOUBLE_BIAS 1023
-enum { XTI_MINUS_INFINITY = -1, XTI_FINITE, XTI_PLUS_INFINITY, XTI_NAN };
+enum {
+    XTI_MINUS_INFINITY = -1,
+    XTI_FINITE,
+    XTI_PLUS_INFINITY,
+    XTI_NAN
+};
 
 /* a double's top byte, bytes[7], holds its sign and its exponent field's
  * high 7 bits. bytes[6] holds the field's low 4 bits over 4 fraction bits */
@@ -20,8 +23,7 @@ enum { XTI_MINUS_INFINITY = -1, XTI_FINITE, XTI_PLUS_INFINITY, XTI_NAN };
 #define TOP_BYTE_EXPONENT 0x7f
 #define NEXT_BYTE_EXPONENT 0xf0
 
-int _xti(long double value, int digits, unsigned char *integer, int *scale,
-         signed char *sign)
+int _xti(long double value, int digits, unsigned char *integer, int *scale, signed char *sign)
 {
     unsigned char *bytes;
     unsigned char fraction[8];

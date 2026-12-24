@@ -2,6 +2,7 @@
 
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char a[4];
@@ -19,91 +20,98 @@ extern void fx_tick_boss_blast(GameObject *);
 
 extern ResModel g_spr_bank_player_fx[2];
 
+/* Scatters six pillars around the parent blast at random angles, 100 to 170 units out. The first
+   four are a model plus a tinted overlay (parts 0-7) and use one of three model pairs; the last
+   two are single tinted parts (8 and 9). Each waits 4 to 11 frames before it rises. */
 void fx_spawn_boss_blast_beside(GameObject *parent)
 {
-    GameObject *o;
-    ObjPart *p;
-    ObjPart *p2;
-    ObjPart **pp;
-    const Vec2 *v2;
+    GameObject *obj;
+    ObjPart *part;
+    ObjPart *outer_part;
+    ObjPart **part_slot;
+    const Vec2 *outer_vel;
     FxMeta *meta;
     int i, j;
     int ang;
-    float spd;
-    float z, c737, c360;
+    float radius;
+    float z, angle_scale, full_turn;
     char kind;
     char model_off;
 
-    if ((o = obj_create_beside(5, parent, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->slot = parent->slot;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_boss_blast;
-        o->pos = parent->pos;
-        o->pos.y += 5.0f;
-        o->scale = k_boss_blast_tick_beside_scale;
-        o->rot = parent->rot;
-        o->attach_mtx = 0;
-        o->owner = parent;
-        o->timer = parent->timer;
-        meta = &(*(FxMeta *)&o->rec);
+    if ((obj = obj_create_beside(OBJ_CLASS_FX, parent, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = parent->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_boss_blast;
+        obj->pos = parent->pos;
+        obj->pos.y += 5.0f;
+        obj->scale = k_boss_blast_tick_beside_scale;
+        obj->rot = parent->rot;
+        obj->attach_mtx = 0;
+        obj->owner = parent;
+        obj->timer = parent->timer;
+        meta = &(*(FxMeta *)&obj->rec);
         z = 0.0f;
-        c737 = 737280.0f;
-        c360 = 360.0f;
+        angle_scale = 737280.0f;
+        full_turn = 360.0f;
 
         i = 0;
         do {
             meta->a[i / 2] = 0;
-            meta->b[i / 2] = (unsigned int)(math_rand_float() * 255.0f) % 8 + 4;
-            kind = (unsigned int)(math_rand_float() * 255.0f) % 3;
-            p = o->part[i];
-            p->active = 1;
-            obj_part_set_model(p, &g_spr_bank_player_fx[o->slot], (model_off = kind * 2) + 25);
-            p->flags = 31;
-            p->scale = k_boss_blast_tick_beside_scale;
-            p->scale.y = z;
-            ang = (float)((unsigned int)(math_rand_float() * 255.0f) % 32) * c737 / c360;
-            spd = (float)((unsigned int)(math_rand_float() * 255.0f) % 8) * 10.0f + 100.0f;
-            p->pos.x = math_sin_angle16(ang) * spd;
-            p->pos.z = math_cos_angle16(ang) * spd;
-            p->pos.y = z;
-            p->vel.y = k_boss_blast_tick_beside_vel[kind].x;
-            p->vel.x = k_boss_blast_tick_beside_vel[kind].y;
-            p->rot.y = (float)((unsigned int)(math_rand_float() * 255.0f) % 32) * c737 / c360;
+            meta->b[i / 2] = (unsigned int)(math_rand_float() * RAND_SPAN) % 8 + 4;
+            kind = (unsigned int)(math_rand_float() * RAND_SPAN) % 3;
+            part = obj->part[i];
+            part->active = 1;
+            obj_part_set_model(part, &g_spr_bank_player_fx[obj->slot], (model_off = kind * 2) + 25);
+            part->flags = DRAW_POS_ROT_SCALE;
+            part->scale = k_boss_blast_tick_beside_scale;
+            part->scale.y = z;
+            ang = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 32) * angle_scale /
+                  full_turn;
+            radius = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 8) * 10.0f + 100.0f;
+            part->pos.x = math_sin_angle16(ang) * radius;
+            part->pos.z = math_cos_angle16(ang) * radius;
+            part->pos.y = z;
+            part->vel.y = k_boss_blast_tick_beside_vel[kind].x;
+            part->vel.x = k_boss_blast_tick_beside_vel[kind].y;
+            part->rot.y = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 32) *
+                          angle_scale / full_turn;
 
-            p2 = o->part[i + 1];
-            p2->active = 1;
-            obj_part_set_model(p2, &g_spr_bank_player_fx[o->slot], model_off + 26);
-            p2->flags = 0x21f;
-            p2->mtx_ptr = (void *)o->part[i]->mtx;
-            (*(Vec3 *)&p2->color.r) = k_boss_blast_tick_beside_scale;
+            outer_part = obj->part[i + 1];
+            outer_part->active = 1;
+            obj_part_set_model(outer_part, &g_spr_bank_player_fx[obj->slot], model_off + 26);
+            outer_part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            outer_part->mtx_ptr = (void *)obj->part[i]->mtx;
+            (*(Vec3 *)&outer_part->color.r) = k_boss_blast_tick_beside_scale;
             i += 2;
         } while (i < 8);
 
         i = 8;
-        pp = &o->part[8];
-        v2 = &k_boss_blast_outer_vel;
+        part_slot = &obj->part[8];
+        outer_vel = &k_boss_blast_outer_vel;
         do {
-            p = *pp++;
+            part = *part_slot++;
             j = i - 8;
             meta->c[j] = 0;
-            meta->d[j] = (unsigned int)(math_rand_float() * 255.0f) % 8 + 4;
-            p->active = 1;
-            obj_part_set_model(p, &g_spr_bank_player_fx[o->slot], 33);
-            p->flags = 0x21f;
-            p->scale = k_boss_blast_tick_beside_scale;
-            p->scale.y = z;
-            (*(Vec3 *)&p->color.r) = k_boss_blast_tick_beside_scale;
-            ang = (float)((unsigned int)(math_rand_float() * 255.0f) % 32) * c737 / c360;
-            spd = (float)((unsigned int)(math_rand_float() * 255.0f) % 8) * 10.0f + 100.0f;
-            p->pos.x = math_sin_angle16(ang) * spd;
-            p->pos.z = math_cos_angle16(ang) * spd;
-            p->pos.y = z;
-            p->vel.y = v2->x;
-            p->vel.x = v2->y;
-            p->rot.y = (float)((unsigned int)(math_rand_float() * 255.0f) % 32) * c737 / c360;
+            meta->d[j] = (unsigned int)(math_rand_float() * RAND_SPAN) % 8 + 4;
+            part->active = 1;
+            obj_part_set_model(part, &g_spr_bank_player_fx[obj->slot], 33);
+            part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            part->scale = k_boss_blast_tick_beside_scale;
+            part->scale.y = z;
+            (*(Vec3 *)&part->color.r) = k_boss_blast_tick_beside_scale;
+            ang = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 32) * angle_scale /
+                  full_turn;
+            radius = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 8) * 10.0f + 100.0f;
+            part->pos.x = math_sin_angle16(ang) * radius;
+            part->pos.z = math_cos_angle16(ang) * radius;
+            part->pos.y = z;
+            part->vel.y = outer_vel->x;
+            part->vel.x = outer_vel->y;
+            part->rot.y = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 32) *
+                          angle_scale / full_turn;
             i++;
         } while (i < 10);
     }
@@ -112,29 +120,32 @@ void fx_spawn_boss_blast_beside(GameObject *parent)
 extern int game_should_end_effects(void);
 extern void obj_destroy(GameObject *);
 extern void obj_part_change_model(ObjPart *, void *, int);
-void fx_tick_boss_blast(GameObject *o)
+/* Runs the six pillars on their own timers: wait, rise from the ground, stand until the blast's
+   timer ends, darken the tinted part, wait again, then fly up under their own acceleration for 100
+   frames. The object is destroyed when all six are finished. */
+void fx_tick_boss_blast(GameObject *obj)
 {
-    ObjPart *p;
-    ObjPart *p2;
-    ObjPart **pp;
+    ObjPart *part;
+    ObjPart *outer_part;
+    ObjPart **part_slot;
     FxMeta *meta;
     int i, j;
     int rem;
 
     if (game_should_end_effects()) {
-        o->state = 1;
+        obj->state = 1;
     }
-    meta = &(*(FxMeta *)&o->rec);
-    if (o->timer != 0) {
-        o->timer--;
+    meta = &(*(FxMeta *)&obj->rec);
+    if (obj->timer != 0) {
+        obj->timer--;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
         rem = 6;
         for (i = 0; i < 8; i += 2) {
             j = i / 2;
-            p = o->part[i];
-            p2 = o->part[i + 1];
+            part = obj->part[i];
+            outer_part = obj->part[i + 1];
             switch (meta->a[j]) {
             case 0:
                 if (--meta->b[j] == 0) {
@@ -142,23 +153,23 @@ void fx_tick_boss_blast(GameObject *o)
                 }
                 break;
             case 1:
-                if ((p->scale.y += 0.125f) >= 1.0f) {
+                if ((part->scale.y += 0.125f) >= 1.0f) {
                     meta->a[j]++;
                 }
                 break;
             case 2:
-                if (!o->timer) {
+                if (!obj->timer) {
                     meta->a[j]++;
                 }
                 break;
             case 3:
-                p2->color.r -= 0.125f;
-                p2->color.g -= 0.125f;
-                p2->color.b -= 0.125f;
-                if (p2->color.b <= 0.0f) {
-                    p2->active = 0;
+                outer_part->color.r -= 0.125f;
+                outer_part->color.g -= 0.125f;
+                outer_part->color.b -= 0.125f;
+                if (outer_part->color.b <= 0.0f) {
+                    outer_part->active = 0;
                     meta->a[j]++;
-                    meta->b[j] = (unsigned int)(math_rand_float() * 255.0f) % 8 + 1;
+                    meta->b[j] = (unsigned int)(math_rand_float() * RAND_SPAN) % 8 + 1;
                 }
                 break;
             case 4:
@@ -168,11 +179,11 @@ void fx_tick_boss_blast(GameObject *o)
                 }
                 break;
             case 5:
-                p->pos.y += p->vel.y;
-                p->vel.y += p->vel.x;
+                part->pos.y += part->vel.y;
+                part->vel.y += part->vel.x;
                 if (--meta->b[j] == 0) {
                     meta->a[j]++;
-                    p->active = 0;
+                    part->active = 0;
                 }
                 break;
             default:
@@ -180,9 +191,9 @@ void fx_tick_boss_blast(GameObject *o)
                 break;
             }
         }
-        for (i = 8, pp = &o->part[8]; i < 10; i++) {
+        for (i = 8, part_slot = &obj->part[8]; i < 10; i++) {
             j = i - 8;
-            p = *pp++;
+            part = *part_slot++;
             switch (meta->c[j]) {
             case 0:
                 if (--meta->d[j] == 0) {
@@ -190,25 +201,27 @@ void fx_tick_boss_blast(GameObject *o)
                 }
                 break;
             case 1:
-                if ((p->scale.y += 0.125f) >= 1.0f) {
+                if ((part->scale.y += 0.125f) >= 1.0f) {
                     meta->c[j]++;
                 }
                 break;
             case 2:
-                if (!o->timer) {
+                if (!obj->timer) {
                     meta->c[j]++;
                 }
                 break;
             case 3:
-                p->color.r -= 0.125f;
-                p->color.g -= 0.125f;
-                p->color.b -= 0.125f;
-                if (p->color.b <= 0.0f) {
-                    obj_part_change_model(p, (char *)g_spr_bank_player_fx + (signed char)(o->slot * 24),
-                                 (unsigned int)(math_rand_float() * 255.0f) % 2 + 31);
-                    p->flags = 31;
+                part->color.r -= 0.125f;
+                part->color.g -= 0.125f;
+                part->color.b -= 0.125f;
+                if (part->color.b <= 0.0f) {
+                    obj_part_change_model(part,
+                                          (char *)g_spr_bank_player_fx +
+                                              (signed char)(obj->slot * SPR_BANK_SIZE),
+                                          (unsigned int)(math_rand_float() * RAND_SPAN) % 2 + 31);
+                    part->flags = DRAW_POS_ROT_SCALE;
                     meta->c[j]++;
-                    meta->d[j] = (unsigned int)(math_rand_float() * 255.0f) % 8 + 1;
+                    meta->d[j] = (unsigned int)(math_rand_float() * RAND_SPAN) % 8 + 1;
                 }
                 break;
             case 4:
@@ -218,11 +231,11 @@ void fx_tick_boss_blast(GameObject *o)
                 }
                 break;
             case 5:
-                p->pos.y += p->vel.y;
-                p->vel.y += p->vel.x;
+                part->pos.y += part->vel.y;
+                part->vel.y += part->vel.x;
                 if (--meta->d[j] == 0) {
                     meta->c[j]++;
-                    p->active = 0;
+                    part->active = 0;
                 }
                 break;
             default:
@@ -231,11 +244,11 @@ void fx_tick_boss_blast(GameObject *o)
             }
         }
         if (rem == 0) {
-            o->state++;
+            obj->state++;
         }
         break;
     case 1:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

@@ -1,23 +1,25 @@
 /* @unit 0c011dec-0c012568 -extra=a=400 */
+/* The VMU check at power-on: finds a card, loads the save file and shows a notice */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     Vec3 pos;
     signed char model;
 } VmuMsg;
 typedef struct {
-    signed char f0;
+    signed char phase;
     signed char st[3]; /* step, mode, sub-step */
     int ready;
     int space;
     int save;
     int vmgame;
-    int f14;
+    int vmgame_space;
     int port;
     short timer;
     char p1e[2];
     unsigned char done;
-    unsigned char f21;
+    unsigned char message_shown;
 } VmuWork;
 extern VmuWork g_vmu_check_work;
 extern VmuMsg k_vmu_check_messages[];
@@ -71,24 +73,26 @@ int vmu_check_run_objects(void);
 char vmu_check_start_pressed(void);
 char vmu_check_pad_pressed(int mask);
 
+/* Clears the work area of the boot VMS CHECK task */
 void vmu_check_reset_work(void)
 {
     memset(&g_vmu_check_work, 0, sizeof(VmuWork));
 }
 
+/* Task of the card check: prepares the screen once, then steps it every frame */
 void vmu_check_task(void)
 {
     if (((signed char)g_game_work.scene) == 0) {
         memset(&g_vmu_check_work, 0, sizeof(VmuWork));
         g_game_work.scene++;
     }
-    switch (g_vmu_check_work.f0) {
+    switch (g_vmu_check_work.phase) {
     case 0:
-        g_vmu_check_work.f0++;
+        g_vmu_check_work.phase++;
         gfx_set_background_color(0xff000000, 0xff000000, 0xff000000);
         game_reset_objects();
         cam_init_records();
-        fxslot_setup_scene_lights(3, 0);
+        fxslot_setup_scene_lights(SCENE_LIGHTS_MENU, 0);
         bgm_stop_streams();
         snd_stop_port(0);
         snd_stop_port(2);
@@ -97,10 +101,10 @@ void vmu_check_task(void)
         snd_stop_port(2);
         snd_stop_port(3);
         snd_stop_port(4);
-        cam_request_mode(28, 0, 240);
+        cam_request_mode(CAM_MODE_FIXED, 0, CAM_PRIORITY_MENU);
         save_reset_all_data();
     case 1:
-        if (!g_game_work.f12b && !g_game_work.f12e) {
+        if (!g_game_work.debug_pause && !g_game_work.update_off) {
             vmu_check_step();
             cam_update_view_matrices();
             fxslot_update_all();
@@ -111,355 +115,366 @@ void vmu_check_task(void)
     }
 }
 
+/* Outer states of the card check (VMU_CHECK_*) */
 void vmu_check_step(void)
 {
     switch (g_vmu_check_work.st[0]) {
-    case 0:
+    case VMU_CHECK_INIT:
         game_reset_objects();
         bgm_stop_all();
         g_screen_fade_rgb[0] = g_screen_fade_rgb[1] = g_screen_fade_rgb[2] = 0;
         cam_reset_shake(0, 0, 99, 0);
-        res_switch_scene(11);
+        res_switch_scene(RES_SCENE_VMU_CHECK);
         if (g_region_variant == 2) {
-            g_vmu_check_work.st[0] = 1;
-            g_vmu_check_work.st[1] = 9;
+            g_vmu_check_work.st[0] = VMU_CHECK_REGION_NOTICE;
+            g_vmu_check_work.st[1] = VMU_CHECK_MODE_REGION_NOTICE;
             g_vmu_check_work.st[2] = 0;
         } else {
-            g_vmu_check_work.st[0] = 3;
-            g_vmu_check_work.st[1] = 0;
+            g_vmu_check_work.st[0] = VMU_CHECK_RUN;
+            g_vmu_check_work.st[1] = VMU_CHECK_MODE_START;
             g_vmu_check_work.st[2] = 0;
         }
         break;
-    case 1:
+    case VMU_CHECK_REGION_NOTICE:
         vmu_check_dispatch(&g_vmu_check_work);
-        g_vmu_check_work.f21 = 0;
+        g_vmu_check_work.message_shown = 0;
         break;
-    case 2:
-        g_vmu_check_work.f21 = 0;
-        obj_tick_class(5);
-        g_vmu_check_work.st[0] = 3;
-        g_vmu_check_work.st[1] = 0;
+    case VMU_CHECK_RESTART:
+        g_vmu_check_work.message_shown = 0;
+        obj_tick_class(OBJ_CLASS_FX);
+        g_vmu_check_work.st[0] = VMU_CHECK_RUN;
+        g_vmu_check_work.st[1] = VMU_CHECK_MODE_START;
         g_vmu_check_work.st[2] = 0;
         break;
-    case 3:
+    case VMU_CHECK_RUN:
         vmu_check_dispatch(&g_vmu_check_work);
         break;
-    case 4:
-        g_vmu_check_work.st[0] = 5;
-        g_vmu_check_work.f21 = 0;
+    case VMU_CHECK_FINISH:
+        g_vmu_check_work.st[0] = VMU_CHECK_DONE;
+        g_vmu_check_work.message_shown = 0;
         g_vmu_check_work.done = 1;
-        obj_tick_class(5);
+        obj_tick_class(OBJ_CLASS_FX);
         break;
-    case 5:
-        g_vmu_check_work.f21 = 0;
+    case VMU_CHECK_DONE:
+        g_vmu_check_work.message_shown = 0;
         g_game_state.f44 = 1;
-        g_game_state.f42 = 1;
+        g_game_state.join_locked = 1;
         g_vmu_check_done = 1;
         break;
     }
 }
 
-void vmu_check_dispatch(VmuWork *w)
+/* Runs the current VMU_CHECK_MODE_ step */
+void vmu_check_dispatch(VmuWork *work)
 {
-    switch (w->st[1]) {
-    case 0:
-        w->st[1]++;
-        w->st[2] = 0;
+    switch (work->st[1]) {
+    case VMU_CHECK_MODE_START:
+        work->st[1]++;
+        work->st[2] = 0;
         vmu_check_create_obj();
-    case 1:
-        vmu_check_select_port(w);
+    case VMU_CHECK_MODE_SCAN:
+        vmu_check_select_port(work);
         break;
-    case 2:
-        vmu_check_mode_02(w);
+    case VMU_CHECK_MODE_NO_CARD:
+        vmu_check_mode_02(work);
         break;
-    case 3:
-        vmu_check_mode_03(w);
+    case VMU_CHECK_MODE_NO_SPACE:
+        vmu_check_mode_03(work);
         break;
-    case 4:
-        vmu_check_mode_04(w);
+    case VMU_CHECK_MODE_NO_SAVE:
+        vmu_check_mode_04(work);
         break;
-    case 6:
-        vmu_check_do_load(w);
+    case VMU_CHECK_MODE_LOAD:
+        vmu_check_do_load(work);
         break;
-    case 7:
-        vmu_check_mode_07(w);
+    case VMU_CHECK_MODE_LOADED:
+        vmu_check_mode_07(work);
         break;
-    case 8:
-        vmu_check_mode_08(w);
+    case VMU_CHECK_MODE_LOAD_FAILED:
+        vmu_check_mode_08(work);
         break;
-    case 9:
-        vmu_check_mode_09(w);
+    case VMU_CHECK_MODE_REGION_NOTICE:
+        vmu_check_mode_09(work);
         break;
     }
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
 }
 
-void vmu_check_mode_02(VmuWork *w)
+void vmu_check_mode_02(VmuWork *work)
 {
-    if (vmu_check_select_port(w)) {
+    if (vmu_check_select_port(work)) {
         return;
     }
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
         vmu_check_show_message(0);
         vmu_check_show_message(1);
         vmu_check_debug_print_stub(0, 4);
-        w->timer = 600;
+        work->timer = 600;
     case 1:
-        if (--w->timer != 0 && !vmu_check_start_pressed()) {
+        if (--work->timer != 0 && !vmu_check_start_pressed()) {
             break;
         }
         save_reset_all_data();
         vmu_check_run_objects();
-        g_vmu_check_work.st[0] = 4;
+        g_vmu_check_work.st[0] = VMU_CHECK_FINISH;
         break;
     }
 }
 
-void vmu_check_mode_03(VmuWork *w)
+void vmu_check_mode_03(VmuWork *work)
 {
-    if (vmu_check_select_port(w)) {
+    if (vmu_check_select_port(work)) {
         return;
     }
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
         vmu_check_show_message(4);
         vmu_check_show_message(5);
         vmu_check_debug_print_stub(0, 4);
-        w->timer = 600;
+        work->timer = 600;
     case 1:
-        if (--w->timer != 0 && !vmu_check_start_pressed()) {
+        if (--work->timer != 0 && !vmu_check_start_pressed()) {
             break;
         }
         save_reset_all_data();
         vmu_check_run_objects();
-        g_vmu_check_work.st[0] = 4;
+        g_vmu_check_work.st[0] = VMU_CHECK_FINISH;
         break;
     }
 }
 
-void vmu_check_do_load(VmuWork *w)
+/* Loads the save file, then the VMU game's data when the card has it */
+void vmu_check_do_load(VmuWork *work)
 {
-    int r;
+    int result;
 
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
     case 1:
-        r = vmu_step_load(w->port);
-        switch (r) {
-        case -1:
+        result = vmu_step_load(work->port);
+        switch (result) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            w->st[2]++;
+        case VMU_STEP_OK:
+            work->st[2]++;
             break;
         default:
-            w->st[1] = 8;
-            w->st[2] = 0;
+            work->st[1] = VMU_CHECK_MODE_LOAD_FAILED;
+            work->st[2] = 0;
             break;
         }
         break;
     case 2:
-        if ((w->vmgame = vmu_get_vmgame_mask()) < 0) {
+        if ((work->vmgame = vmu_get_vmgame_mask()) < 0) {
             break;
         }
-        if ((1 << w->port) & w->vmgame) {
-            w->st[2]++;
+        if ((1 << work->port) & work->vmgame) {
+            work->st[2]++;
         } else {
-            w->st[1] = 7;
-            w->st[2] = 0;
+            work->st[1] = VMU_CHECK_MODE_LOADED;
+            work->st[2] = 0;
             break;
         }
         break;
     case 3:
-        r = vmu_step_load_vmgame(w->port);
-        switch (r) {
-        case -1:
+        result = vmu_step_load_vmgame(work->port);
+        switch (result) {
+        case VMU_STEP_BUSY:
             break;
         default:
-            w->st[1] = 7;
-            w->st[2] = 0;
+            work->st[1] = VMU_CHECK_MODE_LOADED;
+            work->st[2] = 0;
             break;
         }
         break;
     }
 }
 
-void vmu_check_mode_04(VmuWork *w)
+/* No save file on any card: finish without a notice */
+void vmu_check_mode_04(VmuWork *work)
 {
     vmu_check_run_objects();
-    g_vmu_check_work.st[0] = 4;
+    g_vmu_check_work.st[0] = VMU_CHECK_FINISH;
 }
 
-void vmu_check_mode_07(VmuWork *w)
+/* "Loaded" notice for two seconds or until A or B */
+void vmu_check_mode_07(VmuWork *work)
 {
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
         vmu_check_show_message(3);
-        w->timer = 120;
+        work->timer = 120;
         break;
     case 1:
-        if (--w->timer == 0 || vmu_check_pad_pressed(6)) {
+        if (--work->timer == 0 || vmu_check_pad_pressed(BTN_AB)) {
             vmu_check_run_objects();
-            g_vmu_check_work.st[0] = 4;
+            g_vmu_check_work.st[0] = VMU_CHECK_FINISH;
         }
         break;
     }
 }
 
-void vmu_check_mode_08(VmuWork *w)
+/* "Load failed" notice; the save data goes back to its defaults */
+void vmu_check_mode_08(VmuWork *work)
 {
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
         vmu_check_show_message(2);
         save_reset_all_data();
-        w->timer = 120;
+        work->timer = 120;
         break;
     case 1:
-        if (--w->timer == 0 || vmu_check_pad_pressed(6)) {
+        if (--work->timer == 0 || vmu_check_pad_pressed(BTN_AB)) {
             vmu_check_run_objects();
-            g_vmu_check_work.st[0] = 4;
+            g_vmu_check_work.st[0] = VMU_CHECK_FINISH;
         }
         break;
     }
 }
 
-void vmu_check_mode_09(VmuWork *w)
+/* Notice shown for region variant 2 before the check starts */
+void vmu_check_mode_09(VmuWork *work)
 {
-    switch (w->st[2]) {
+    switch (work->st[2]) {
     case 0:
-        w->st[2]++;
+        work->st[2]++;
         vmu_check_run_objects();
         vmu_check_show_message(6);
         save_reset_all_data();
-        w->timer = 120;
+        work->timer = 120;
         break;
     case 1:
-        if (--w->timer == 0) {
+        if (--work->timer == 0) {
             vmu_check_run_objects();
-            g_vmu_check_work.st[0] = 2;
+            g_vmu_check_work.st[0] = VMU_CHECK_RESTART;
         }
         break;
     }
 }
 
-void vmu_first_port_from_mask(VmuWork *w)
+/* Picks the first card that has a save file */
+void vmu_first_port_from_mask(VmuWork *work)
 {
     int i;
 
-    w->port = 0;
+    work->port = 0;
     for (i = 0; i < 8; i++) {
-        if (w->save & (1 << i)) {
-            w->port = i;
+        if (work->save & (1 << i)) {
+            work->port = i;
             break;
         }
     }
 }
 
-char vmu_check_select_port(VmuWork *w)
+/* Looks at the cards and picks the next mode */
+char vmu_check_select_port(VmuWork *work)
 {
-    if ((w->ready = vmu_get_ready_mask()) < 0) {
+    if ((work->ready = vmu_get_ready_mask()) < 0) {
         return -1;
     }
-    if (w->ready == 0) {
-        if (w->st[1] == 2) {
+    if (work->ready == 0) {
+        if (work->st[1] == VMU_CHECK_MODE_NO_CARD) {
             return 0;
         }
-        g_vmu_check_work.st[1] = 2;
+        g_vmu_check_work.st[1] = VMU_CHECK_MODE_NO_CARD;
         g_vmu_check_work.st[2] = 0;
         return 1;
     } else {
-        w->save = vmu_get_savefile_mask();
-        w->space = vmu_get_free_space_mask();
-        w->vmgame = vmu_get_vmgame_mask();
-        w->f14 = vmu_get_vmgame_space_mask();
-        if (w->save) {
-            vmu_first_port_from_mask(w);
-            g_vmu_check_work.st[1] = 6;
+        work->save = vmu_get_savefile_mask();
+        work->space = vmu_get_free_space_mask();
+        work->vmgame = vmu_get_vmgame_mask();
+        work->vmgame_space = vmu_get_vmgame_space_mask();
+        if (work->save) {
+            vmu_first_port_from_mask(work);
+            g_vmu_check_work.st[1] = VMU_CHECK_MODE_LOAD;
             g_vmu_check_work.st[2] = 0;
             return 1;
         }
-        if (w->space) {
-            g_vmu_check_work.st[1] = 4;
+        if (work->space) {
+            g_vmu_check_work.st[1] = VMU_CHECK_MODE_NO_SAVE;
             g_vmu_check_work.st[2] = 0;
             return 1;
         } else {
-            if (w->st[1] == 3) {
+            if (work->st[1] == VMU_CHECK_MODE_NO_SPACE) {
                 return 0;
             }
-            g_vmu_check_work.st[1] = 3;
+            g_vmu_check_work.st[1] = VMU_CHECK_MODE_NO_SPACE;
         }
     }
     g_vmu_check_work.st[2] = 0;
     return 1;
 }
 
-void vmu_check_copy_state_to_obj(GameObject *o)
+/* Object tick that copies a VMS CHECK state byte into the object */
+void vmu_check_copy_state_to_obj(GameObject *obj)
 {
-    o->visible = g_vmu_check_work.f21;
+    obj->visible = g_vmu_check_work.message_shown;
 }
 
 void vmu_check_create_obj(void)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 0;
-        o->update = vmu_check_copy_state_to_obj;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], g_res_vms_check, 16);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 0;
+        obj->update = vmu_check_copy_state_to_obj;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], g_res_vms_check, 16);
     }
 }
 
-void vmu_check_message_update(GameObject *o)
+void vmu_check_message_update(GameObject *obj)
 {
     if (g_vmu_check_work.done)
-        obj_destroy(o);
+        obj_destroy(obj);
 }
 
-void vmu_check_show_message(signed char msg)
+void vmu_check_show_message(signed char message)
 {
-    GameObject *o;
+    GameObject *obj;
 
     g_vmu_check_work.done = 0;
-    g_vmu_check_work.f21 = 1;
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->update = vmu_check_message_update;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->kind = msg;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], g_res_vms_check, k_vmu_check_messages[msg].model);
-        o->part[0]->pos = k_vmu_check_messages[msg].pos;
+    g_vmu_check_work.message_shown = 1;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->update = vmu_check_message_update;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->kind = message;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], g_res_vms_check, k_vmu_check_messages[message].model);
+        obj->part[0]->pos = k_vmu_check_messages[message].pos;
     }
 }
 
-void vmu_check_debug_print_stub(int a, int b)
+/* Empty debug print left in the VMS CHECK states */
+void vmu_check_debug_print_stub(int unused_a, int unused_b)
 {
     char buf[4];
 }
@@ -468,14 +483,14 @@ int vmu_check_run_objects(void)
 {
     switch (g_vmu_check_running = 1) {
     default:
-        obj_tick_class(5);
+        obj_tick_class(OBJ_CLASS_FX);
     }
     g_vmu_check_running = 0;
 }
 
 char vmu_check_start_pressed(void)
 {
-    if ((g_pad_state[0].trig & 8) || (g_pad_state[1].trig & 8)) {
+    if ((g_pad_state[0].trig & BTN_START) || (g_pad_state[1].trig & BTN_START)) {
         return 1;
     }
     return 0;

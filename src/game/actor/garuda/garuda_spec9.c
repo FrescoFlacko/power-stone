@@ -1,4 +1,5 @@
 /* @unit 0c07cf8e-0c07d56c @fill 00 -extra=a=400 -macsave=1 */
+/* Garuda: throws 5 and 9, which carry the opponent up and dive to the ground. */
 #define OWN_snd_play_hit_se
 #define OWN_snd_play_floor_impact_se
 #define OWN_fx_spawn_hit_effect
@@ -22,6 +23,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     float x, z;
@@ -49,180 +51,189 @@ extern GameState g_game_state;
 extern void pl_start_hit_freeze(void *, int);
 extern void fx_spawn_spark_rings(int id, Vec3 *pos, float a, float b);
 
-void pl_garuda_special_id5_phase0(Fighter *pl)
-{
-    Vec3 v;
-
-    obj_place_linked_ahead(pl, 0, 0.0f);
-    pl_start_motion(pl, 4, 5);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    pl_start_motion_owner(pl->opponent, 4, 53);
-    pl->opponent->motion_dirty_a = pl->opponent->motion_dirty_b = 1;
-    pl->opponent->effect_flag_b = 1;
-    pl->opponent->effect_flag_c = 1;
-    if (!pl->opponent->power_form)
-        pl->opponent->effect_flag_a = 1;
-    thunk_math_mat_get_translate(&g_players[pl->slot].body[g_players[pl->slot].power_form][8], &v);
-    fx_spawn_hit_effect(&v, &pl->rot, pl->slot, 1);
-    fx_spawn_garuda_throw_fx(pl, 8);
-    cam_request_mode_03(28, pl->slot);
-    pl->vel.x = pl->vel.z = 0.0f;
-    pl->acc.x = pl->acc.z = 0.0f;
-    pl->vel.y = 60.0f;
-    pl->acc.y = 0.0f;
-    pl->timer = 40;
-    pl->count_a = 1;
-    pl->count_b = 2;
-    pl->step++;
-    pl->opponent->step2 = 5;
-    pl->opponent->f0c = 0;
-}
-
-void pl_garuda_special_id5_phase1(Fighter *p)
-{
-    if (--p->count_a == 0) {
-        pl_start_hit_freeze(p, 0);
-    }
-    if (--p->count_b == 0) {
-        snd_play_char_voice(p, 28);
-    }
-    p->hit_on[2] = 2;
-    p->opponent->hit_on[2] = 2;
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    p->opponent->pos = p->pos;
-    if (--p->timer == 0) {
-        pl_start_motion(p, 4, 6);
-        pl_start_motion_owner(p->opponent, 4, 54);
-        p->vel.x = p->vel.z = 0.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = -20.0f;
-        p->acc.y = -1.0f;
-        fx_spawn_garuda_throw_fx(p, 0);
-        cam_request_mode_03(29, p->slot);
-        p->f0f++;
-        p->pos.x = k_garuda_special_id5_phase1_pos[g_game_state.stage * 2];
-        p->pos.z = (k_garuda_special_id5_phase1_pos + g_game_state.stage * 2)[1];
-        p->opponent->pos = p->pos;
-        p->timer = 1;
-        p->step++;
-    }
-}
-
-void pl_garuda_special_id5_dive(Fighter *p)
-{
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    p->opponent->pos = p->pos;
-    if (p->pos.y <= 200.0f) {
-        p->hit_on[2] = 0;
-        p->opponent->hit_on[2] = 0;
-    } else {
-        p->hit_on[2] = 2;
-        p->opponent->hit_on[2] = 2;
-    }
-    if (--p->timer == 0) {
-        p->timer = (unsigned int)(math_rand_float() * 255.0f) % 2 + 1;
-        fx_spawn_garuda_throw_fx(p, 1);
-    }
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        obj_set_owner_hit_record(p, 56);
-        cam_set_shake_ramp(60, 60);
-        fx_spawn_garuda_throw_fx(p, 2);
-        fx_spawn_garuda_throw_fx(p, 3);
-        fx_spawn_garuda_throw_fx(p, 7);
-        fx_spawn_spark_rings(p->slot, &p->pos, 1.0f, 200.0f);
-        snd_play_floor_impact_se(p->slot, p->surface_type);
-        snd_play_char_voice(p, 52);
-        p->step++;
-        p->opponent->f0c++;
-    }
-}
-
-void pl_garuda_special_id5_finish(Fighter *p)
-{
-    if (p->motion_frame == 37) {
-        obj_force_owner_state27(p, 56);
-    }
-    pl_apply_motion_translation(p);
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
-    }
-}
-
-void pl_garuda_special_id5(Fighter *p)
-{
-    switch (p->step) {
-    case 0:
-        pl_garuda_special_id5_phase0(p);
-        break;
-    case 1:
-        pl_garuda_special_id5_phase1(p);
-        break;
-    case 2:
-        pl_garuda_special_id5_dive(p);
-        break;
-    case 3:
-        pl_garuda_special_id5_finish(p);
-        break;
-    }
-}
-
-void pl_garuda_special_id9_phase0(Fighter *p)
+/* Garuda throw 5, phase 0: grabs and flies up */
+void pl_garuda_special_id5_phase0(Fighter *fighter)
 {
     Vec3 pos;
 
-    p->opponent->pos = p->pos;
-    p->opponent->rot.y = (unsigned short)(p->rot.y + 0x8000);
-    pl_start_motion(p, 4, 8);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_start_motion_owner(p->opponent, 4, 55);
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    if (!p->opponent->power_form) {
-        p->opponent->effect_flag_a = 1;
-    }
+    obj_place_linked_ahead(fighter, 0, 0.0f);
+    pl_start_motion(fighter, MOT_BANK_POWER, 5);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 53);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    if (!fighter->opponent->power_form)
+        fighter->opponent->effect_flag_a = 1;
     thunk_math_mat_get_translate(
-        (Joint *)&g_players[p->slot].body[g_players[p->slot].power_form][8], &pos);
-    fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-    cam_request_mode_03(5, p->slot);
-    p->step++;
-    p->opponent->step2 = 9;
-    p->opponent->f0c = 0;
+        &g_players[fighter->slot].body[g_players[fighter->slot].power_form][8], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    fx_spawn_garuda_throw_fx(fighter, 8);
+    cam_request_mode_03(28, fighter->slot);
+    fighter->vel.x = fighter->vel.z = 0.0f;
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->vel.y = 60.0f;
+    fighter->acc.y = 0.0f;
+    fighter->timer = 40;
+    fighter->count_a = 1;
+    fighter->count_b = 2;
+    fighter->step++;
+    fighter->opponent->step2 = 5;
+    fighter->opponent->step3 = 0;
 }
 
-void pl_garuda_special_id9_phase1(Fighter *p)
+/* Garuda throw 5, phase 1: rises, then moves over the stage centre */
+void pl_garuda_special_id5_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    p->opponent->pos = p->pos;
-    if (pl_landed(p, 0.0f)) {
-        pl_start_motion(p, 4, 5);
-        pl_start_motion_owner(p->opponent, 4, 53);
-        cam_set_shake_ramp(30, 20);
-        p->timer = 182;
-        p->step++;
-        p->opponent->f0c++;
+    if (--fighter->count_a == 0) {
+        pl_start_hit_freeze(fighter, 0);
+    }
+    if (--fighter->count_b == 0) {
+        snd_play_char_voice(fighter, 28);
+    }
+    fighter->hit_on[2] = 2;
+    fighter->opponent->hit_on[2] = 2;
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    fighter->opponent->pos = fighter->pos;
+    if (--fighter->timer == 0) {
+        pl_start_motion(fighter, MOT_BANK_POWER, 6);
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 54);
+        fighter->vel.x = fighter->vel.z = 0.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = -20.0f;
+        fighter->acc.y = -1.0f;
+        fx_spawn_garuda_throw_fx(fighter, 0);
+        cam_request_mode_03(29, fighter->slot);
+        fighter->work_d++;
+        fighter->pos.x = k_garuda_special_id5_phase1_pos[g_game_state.stage * 2];
+        fighter->pos.z = (k_garuda_special_id5_phase1_pos + g_game_state.stage * 2)[1];
+        fighter->opponent->pos = fighter->pos;
+        fighter->timer = 1;
+        fighter->step++;
     }
 }
 
-void pl_garuda_special_id9(Fighter *p)
+/* Garuda throws 5 and 9: dives and crashes with the opponent */
+void pl_garuda_special_id5_dive(Fighter *fighter)
 {
-    switch (p->step) {
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    fighter->opponent->pos = fighter->pos;
+    if (fighter->pos.y <= 200.0f) {
+        fighter->hit_on[2] = 0;
+        fighter->opponent->hit_on[2] = 0;
+    } else {
+        fighter->hit_on[2] = 2;
+        fighter->opponent->hit_on[2] = 2;
+    }
+    if (--fighter->timer == 0) {
+        fighter->timer = (unsigned int)(math_rand_float() * RAND_SPAN) % 2 + 1;
+        fx_spawn_garuda_throw_fx(fighter, 1);
+    }
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        obj_set_owner_hit_record(fighter, 56);
+        cam_set_shake_ramp(60, 60);
+        fx_spawn_garuda_throw_fx(fighter, 2);
+        fx_spawn_garuda_throw_fx(fighter, 3);
+        fx_spawn_garuda_throw_fx(fighter, 7);
+        fx_spawn_spark_rings(fighter->slot, &fighter->pos, 1.0f, 200.0f);
+        snd_play_floor_impact_se(fighter->slot, fighter->surface_type);
+        snd_play_char_voice(fighter, 52);
+        fighter->step++;
+        fighter->opponent->step3++;
+    }
+}
+
+/* Garuda throws 5 and 9: deals the damage and ends */
+void pl_garuda_special_id5_finish(Fighter *fighter)
+{
+    if (fighter->motion_frame == 37) {
+        obj_force_owner_state27(fighter, 56);
+    }
+    pl_apply_motion_translation(fighter);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
+    }
+}
+
+/* Garuda throw 5: phase dispatcher */
+void pl_garuda_special_id5(Fighter *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_garuda_special_id9_phase0(p);
+        pl_garuda_special_id5_phase0(fighter);
         break;
     case 1:
-        pl_garuda_special_id9_phase1(p);
+        pl_garuda_special_id5_phase1(fighter);
         break;
     case 2:
-        pl_garuda_special_id5_dive(p);
+        pl_garuda_special_id5_dive(fighter);
         break;
     case 3:
-        pl_garuda_special_id5_finish(p);
+        pl_garuda_special_id5_finish(fighter);
+        break;
+    }
+}
+
+/* Garuda throw 9, phase 0: grabs the opponent in the air */
+void pl_garuda_special_id9_phase0(Fighter *fighter)
+{
+    Vec3 pos;
+
+    fighter->opponent->pos = fighter->pos;
+    fighter->opponent->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+    pl_start_motion(fighter, MOT_BANK_POWER, 8);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 55);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    if (!fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
+    }
+    thunk_math_mat_get_translate(
+        (Joint *)&g_players[fighter->slot].body[g_players[fighter->slot].power_form][8], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    cam_request_mode_03(5, fighter->slot);
+    fighter->step++;
+    fighter->opponent->step2 = 9;
+    fighter->opponent->step3 = 0;
+}
+
+/* Garuda throw 9, phase 1: lands and starts the crash */
+void pl_garuda_special_id9_phase1(Fighter *fighter)
+{
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    fighter->opponent->pos = fighter->pos;
+    if (pl_landed(fighter, 0.0f)) {
+        pl_start_motion(fighter, MOT_BANK_POWER, 5);
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 53);
+        cam_set_shake_ramp(30, 20);
+        fighter->timer = 182;
+        fighter->step++;
+        fighter->opponent->step3++;
+    }
+}
+
+/* Throw 9: phase dispatcher. It shares the crash and the end with throw 5. */
+void pl_garuda_special_id9(Fighter *fighter)
+{
+    switch (fighter->step) {
+    case 0:
+        pl_garuda_special_id9_phase0(fighter);
+        break;
+    case 1:
+        pl_garuda_special_id9_phase1(fighter);
+        break;
+    case 2:
+        pl_garuda_special_id5_dive(fighter);
+        break;
+    case 3:
+        pl_garuda_special_id5_finish(fighter);
         break;
     }
 }

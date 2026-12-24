@@ -1,10 +1,12 @@
 /* @unit 0c02d9e0-0c02f328 -macsave=1 -extra=a=400 */
+/* HUD: text strings, the round clock, and the panels of the stones and the power meter */
 
 #define OWN_g_game_state
 #define OWN_g_game_work
 #define OWN_g_player_win_records
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p00[4];
@@ -86,7 +88,7 @@ typedef struct {
 
 typedef struct {
     char p000[56];
-    signed char f038;
+    signed char round_time;
     char p039[0x148 - 0x39];
     int paused;
 } GameWorkView;
@@ -117,11 +119,11 @@ typedef struct {
     char p00[4];
     signed char chara;
     char p05[5];
-    signed char f0a;
+    signed char step;
     char p0b[0x71ba - 11];
     signed char state_id;
     char p71bb[0x71f3 - 0x71bb];
-    signed char f71f3;
+    signed char active_form;
     short power_time;
     char p71f6[0x7230 - 0x71f6];
     signed char stones;
@@ -135,9 +137,9 @@ extern GameStateView g_game_state;
 extern FighterView g_players[2];
 typedef struct {
     char p00[5];
-    signed char f05;
+    signed char unlock5;
     char p06[15];
-    signed char f15;
+    signed char option1;
     char p16[10];
 } SaveOptionsView;
 extern SaveOptionsView g_save_options;
@@ -158,120 +160,125 @@ void ui_draw_text_stub(signed char *text, signed char mode, float x, float y, fl
     ui_draw_sprite_string(text, mode, x, y, scale_x, scale_y, 7.0f);
 }
 
+/* Draws a string as sprites, one per character. The mode picks the character set: 0 the full ASCII
+   font, 1 the letters and digits with both cases, 2 the wider set, and 3 or 4 the HUD digits.
+   Spaces and characters the set does not have leave a gap. */
 void ui_draw_sprite_string(signed char *text, signed char mode, float x, float y, float scale_x,
                            float scale_y, float z)
 {
-    UiSprite s;
-    signed char c;
+    UiSprite sprite;
+    signed char glyph;
     int i;
     int j;
-    signed char *p;
+    signed char *letter;
 
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        s.x = (float)i * 32.0f;
-        s.x = (float)i * 16.0f;
-        if (c >= 'A')
-            c = 0;
-        if (c >= '0')
-            c = 0;
-        if (c >= '0')
-            c = 0;
+        sprite.x = (float)i * 32.0f;
+        sprite.x = (float)i * 16.0f;
+        if (glyph >= 'A')
+            glyph = 0;
+        if (glyph >= '0')
+            glyph = 0;
+        if (glyph >= '0')
+            glyph = 0;
     }
-    s.y = y;
-    s.z = z;
-    s.alpha = 1.0f;
-    s.rot = 0;
-    s.layer = 5;
-    s.scale_x = scale_x;
-    s.scale_y = scale_y;
+    sprite.y = y;
+    sprite.z = z;
+    sprite.alpha = 1.0f;
+    sprite.rot = 0;
+    sprite.layer = 5;
+    sprite.scale_x = scale_x;
+    sprite.scale_y = scale_y;
     switch (i = 0, mode) {
     case 0:
-        while ((c = text[i]) != 0) {
-            if (c == ' ' || c == -1) {
+        while ((glyph = text[i]) != 0) {
+            if (glyph == ' ' || glyph == -1) {
                 goto next0;
             }
             j = 0;
             do {
-                if (c == k_hud_wide_chars[j]) {
-                    c = j;
-                    c += 124;
+                if (glyph == k_hud_wide_chars[j]) {
+                    glyph = j;
+                    glyph += 124;
                     break;
                 }
                 j++;
             } while (j < 4U);
-            if (c <= 127) {
-                s.x = 16.0f * ((float)i * scale_x) + x;
-                ui_sprite_queue_add(&s, &g_res_font_model, 0, c - 32, 0, 0);
+            if (glyph <= 127) {
+                sprite.x = 16.0f * ((float)i * scale_x) + x;
+                ui_sprite_queue_add(&sprite, &g_res_font_model, 0, glyph - 32, 0, 0);
             }
         next0:
             i++;
         }
         break;
     case 1:
-        while ((c = text[i]) != 0) {
-            if (c == ' ' || c == -1) {
+        while ((glyph = text[i]) != 0) {
+            if (glyph == ' ' || glyph == -1) {
                 goto next1;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 i = 48;
                 ui_sprite_queue_add(0, 0, 0, 0, 0, 0);
                 ui_sprite_queue_add(0, 0, 0, 0, 0, 0);
             }
-            if (c >= '0' && c <= '9') {
-                c -= '0';
-            } else if (c >= 'A' && c <= 'Z') {
-                c -= 55;
-            } else if (c >= 'a' && c <= 'z') {
-                c -= 61;
+            if (glyph >= '0' && glyph <= '9') {
+                glyph -= '0';
+            } else if (glyph >= 'A' && glyph <= 'Z') {
+                glyph -= 55;
+            } else if (glyph >= 'a' && glyph <= 'z') {
+                glyph -= 61;
             } else {
-                c = 0;
+                glyph = 0;
                 j = 0;
-                p = &text[i];
+                letter = &text[i];
                 while (j < 18U) {
-                    if (*p == k_hud_half_chars[j]) {
-                        c = j;
-                        c += 62;
+                    if (*letter == k_hud_half_chars[j]) {
+                        glyph = j;
+                        glyph += 62;
                     }
                     j++;
                 }
-                if (c == 0) {
+                if (glyph == 0) {
                     goto next1;
                 }
             }
-            s.x = 16.0f * ((float)i * scale_x) + x;
-            ui_sprite_queue_add(&s, &g_res_font_model, 1, c, 0, 0);
+            sprite.x = 16.0f * ((float)i * scale_x) + x;
+            ui_sprite_queue_add(&sprite, &g_res_font_model, 1, glyph, 0, 0);
         next1:
             i++;
         }
         break;
     case 2:
-        while ((c = text[i]) != 0) {
-            if (c == ' ' || c == -1) {
+        while ((glyph = text[i]) != 0) {
+            if (glyph == ' ' || glyph == -1) {
                 goto next2;
             }
-            if (c >= '0' && c <= '9') {
-                c -= '0';
-            } else if (c >= 'A' && c <= 'Z') {
-                c -= 55;
-            } else if (c >= 'a' && c <= 'z') {
-                c -= 61;
+            if (glyph >= '0' && glyph <= '9') {
+                glyph -= '0';
+            } else if (glyph >= 'A' && glyph <= 'Z') {
+                glyph -= 55;
+            } else if (glyph >= 'a' && glyph <= 'z') {
+                glyph -= 61;
             } else {
-                c = 0;
+                glyph = 0;
                 j = 0;
-                p = &text[i];
+                letter = &text[i];
                 while (j < 21U) {
-                    if (*p == k_hud_narrow_chars[j]) {
-                        c = j;
-                        c += 36;
+                    if (*letter == k_hud_narrow_chars[j]) {
+                        glyph = j;
+                        glyph += 36;
                     }
                     j++;
                 }
-                if (c == 0) {
+                if (glyph == 0) {
                     goto next2;
                 }
             }
-            s.x = 32.0f * ((float)i * scale_x) + x;
-            ui_sprite_queue_add(&s, &g_res_font_model, 2, c, 0, 0);
+            sprite.x = 32.0f * ((float)i * scale_x) + x;
+            ui_sprite_queue_add(&sprite, &g_res_font_model, 2, glyph, 0, 0);
         next2:
             i++;
         }
@@ -279,11 +286,11 @@ void ui_draw_sprite_string(signed char *text, signed char mode, float x, float y
     case 3:
         break;
     case 4:
-        while ((c = text[i]) != 0) {
-            if (c >= '0' && c <= '9') {
-                c -= '0';
-                s.x = 32.0f * ((float)i * scale_x) + x;
-                ui_sprite_queue_add(&s, &g_res_cockpit, 0, c, 0, 0);
+        while ((glyph = text[i]) != 0) {
+            if (glyph >= '0' && glyph <= '9') {
+                glyph -= '0';
+                sprite.x = 32.0f * ((float)i * scale_x) + x;
+                ui_sprite_queue_add(&sprite, &g_res_cockpit, 0, glyph, 0, 0);
             }
         next4:
             i++;
@@ -292,28 +299,30 @@ void ui_draw_sprite_string(signed char *text, signed char mode, float x, float y
     }
 }
 
+/* The round clock: two digits, the ones rolling over each second; "infinite" without a time
+ * limit */
 void ui_draw_round_clock(void)
 {
-    UiSprite s;
-    int lo;
+    UiSprite sprite;
+    int ones;
     HudClockView *k = &g_hud_state.clock;
-    int hi;
-    int n;
+    int tens;
+    int digit;
 
-    s.rot = 0;
-    s.z = 8.0f;
-    s.x = 320.0f;
-    s.y = g_hud_state.top + 68.0f;
-    s.layer = 13;
-    s.alpha = 1.0f;
-    if (g_game_work.f038 == 4) {
-        s.x = 320.0f;
-        s.y = g_hud_state.top + 41.0f;
-        s.z = 8.09999942f;
-        s.scale_x = 1.0f;
-        s.scale_y = 1.0f;
-        s.layer = 10;
-        ui_sprite_queue_add(&s, &g_res_cockpit, 1, (s, 11), 0, 0);
+    sprite.rot = 0;
+    sprite.z = 8.0f;
+    sprite.x = 320.0f;
+    sprite.y = g_hud_state.top + 68.0f;
+    sprite.layer = 13;
+    sprite.alpha = 1.0f;
+    if (g_game_work.round_time == 4) {
+        sprite.x = 320.0f;
+        sprite.y = g_hud_state.top + 41.0f;
+        sprite.z = 8.09999942f;
+        sprite.scale_x = 1.0f;
+        sprite.scale_y = 1.0f;
+        sprite.layer = 10;
+        ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, (sprite, 11), 0, 0);
     } else {
         if (g_game_state.time[1] > 20 && k->rolling != 0) {
             k->rolling = 0;
@@ -325,18 +334,19 @@ void ui_draw_round_clock(void)
                 k->timer = 20;
                 k->last = g_game_state.time[0];
             }
-            lo = g_game_state.time[0] % 10;
-            s.x -= 2.0f;
-            s.scale_x = s.scale_y = 1.0f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 1, lo, 0, 0);
+            ones = g_game_state.time[0] % 10;
+            sprite.x -= 2.0f;
+            sprite.scale_x = sprite.scale_y = 1.0f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, ones, 0, 0);
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 ui_sprite_queue_add(0, 0, 0, 0, 0, 0);
-                n = g_game_state.time[0];
+                digit = g_game_state.time[0];
             }
-            s.layer = 15;
-            s.x += 4.0f;
-            n = g_game_state.time[0] / (k->last, 10);
-            ui_sprite_queue_add(&s, &g_res_cockpit, 1, n, 0, 0);
+            sprite.layer = 15;
+            sprite.x += 4.0f;
+            digit = g_game_state.time[0] / (k->last, 10);
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, digit, 0, 0);
             break;
         default:
             if (k->timer) {
@@ -345,388 +355,404 @@ void ui_draw_round_clock(void)
                 }
                 k->roll = (float)k->timer / 20.0f;
             }
-            lo = g_game_state.time[0] % 10;
-            s.scale_x = 1.0f;
-            s.scale_y = k->roll;
-            s.x -= 2.0f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 1, lo, 0, 0);
-            if (lo == 0) {
-                lo = 9;
+            ones = g_game_state.time[0] % 10;
+            sprite.scale_x = 1.0f;
+            sprite.scale_y = k->roll;
+            sprite.x -= 2.0f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, ones, 0, 0);
+            if (ones == 0) {
+                ones = 9;
             } else {
-                lo--;
+                ones--;
             }
-            s.y = -(k->roll * 48.0f) + g_hud_state.top + 68.0f;
-            s.scale_y = -k->roll + 1.0f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 1, lo, 0, 0);
-            s.y = g_hud_state.top + 68.0f;
-            s.x += 4.0f;
-            s.layer = 15;
-            if (lo == 9) {
-                hi = g_game_state.time[0] / 10;
-                s.scale_y = k->roll;
-                ui_sprite_queue_add(&s, &g_res_cockpit, 1, hi, 0, 0);
-                if (hi == 0) {
-                    n = 9;
+            sprite.y = -(k->roll * 48.0f) + g_hud_state.top + 68.0f;
+            sprite.scale_y = -k->roll + 1.0f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, ones, 0, 0);
+            sprite.y = g_hud_state.top + 68.0f;
+            sprite.x += 4.0f;
+            sprite.layer = 15;
+            if (ones == 9) {
+                tens = g_game_state.time[0] / 10;
+                sprite.scale_y = k->roll;
+                ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, tens, 0, 0);
+                if (tens == 0) {
+                    digit = 9;
                 } else {
-                    n = hi - 1;
+                    digit = tens - 1;
                 }
-                s.y = -(k->roll * 48.0f) + g_hud_state.top + 68.0f;
-                s.scale_y = -k->roll + 1.0f;
+                sprite.y = -(k->roll * 48.0f) + g_hud_state.top + 68.0f;
+                sprite.scale_y = -k->roll + 1.0f;
             } else {
-                n = g_game_state.time[0] / 10;
-                s.scale_y = 1.0f;
+                digit = g_game_state.time[0] / 10;
+                sprite.scale_y = 1.0f;
             }
-            ui_sprite_queue_add(&s, &g_res_cockpit, 1, n, 0, 0);
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, digit, 0, 0);
             break;
         }
     }
-    s.x = 320.0f;
-    s.y = g_hud_state.top + 41.0f;
-    s.z = 8.09999942f;
-    s.scale_x = 1.0f;
-    s.scale_y = 1.0f;
-    s.layer = 10;
-    ui_sprite_queue_add(&s, &g_res_cockpit, 1, 10, 0, 0);
+    sprite.x = 320.0f;
+    sprite.y = g_hud_state.top + 41.0f;
+    sprite.z = 8.09999942f;
+    sprite.scale_x = 1.0f;
+    sprite.scale_y = 1.0f;
+    sprite.layer = 10;
+    ui_sprite_queue_add(&sprite, &g_res_cockpit, 1, 10, 0, 0);
 }
 
-int ui_hud_slide_panel(HudPanelView *p, int dir, float lo, float hi)
+/* Slides a HUD panel in or out and reports when it is done */
+int ui_hud_slide_panel(HudPanelView *panel, int dir, float min_x, float max_x)
 {
     float speed;
     int done = 0;
 
-    if (p->side == 0) {
+    if (panel->side == 0) {
         speed = -10.0f;
     } else {
         speed = 10.0f;
     }
     if (dir == 1) {
         if (g_game_work.paused == 0) {
-            p->x += speed;
+            panel->x += speed;
         }
-        if (p->x <= lo || p->x >= hi) {
+        if (panel->x <= min_x || panel->x >= max_x) {
             done = 1;
         }
     } else {
         if (g_game_work.paused == 0) {
-            p->x -= speed;
+            panel->x -= speed;
         }
-        if (p->x >= lo && p->x <= hi) {
+        if (panel->x >= min_x && panel->x <= max_x) {
             done = 1;
         }
     }
     if (done) {
-        if (p->side == 0) {
-            p->x = lo;
+        if (panel->side == 0) {
+            panel->x = min_x;
         } else {
-            p->x = hi;
+            panel->x = max_x;
         }
     }
     return done;
 }
 
-void ui_hud_reset_stone_glint(HudPanelView *p)
+/* Resets the glint timers of the three HUD stones */
+void ui_hud_reset_stone_glint(HudPanelView *panel)
 {
-    p->glint_frame[0] = p->glint_frame[1] = p->glint_frame[2] = 0;
-    p->glint_timer[0] = 300;
-    p->glint_timer[1] = 308;
-    p->glint_timer[2] = 316;
+    panel->glint_frame[0] = panel->glint_frame[1] = panel->glint_frame[2] = 0;
+    panel->glint_timer[0] = 300;
+    panel->glint_timer[1] = 308;
+    panel->glint_timer[2] = 316;
 }
 
-void ui_hud_close_stone_gap(HudPanelView *p)
+/* Moves the HUD stones back together */
+void ui_hud_close_stone_gap(HudPanelView *panel)
 {
-    float d;
+    float step;
     float old;
 
-    if (!p->spread) {
+    if (!panel->spread) {
         return;
     }
     {
-        if (p->side == 0) {
-            d = -1.0f;
+        if (panel->side == 0) {
+            step = -1.0f;
         } else {
-            d = 1.0f;
+            step = 1.0f;
         }
-        old = p->spread;
+        old = panel->spread;
         if (g_game_paused == 0) {
-            p->spread += d;
+            panel->spread += step;
         }
-        if (((int)p->spread ^ (int)old) < 0) {
-            p->spread = 0.0f;
+        if (((int)panel->spread ^ (int)old) < 0) {
+            panel->spread = 0.0f;
         }
     }
 }
 
-void ui_hud_panel_state_stones(HudPanelView *p)
+/* HUD panel state that shows the power stones */
+void ui_hud_panel_state_stones(HudPanelView *panel)
 {
-    switch (p->step) {
+    switch (panel->step) {
     case 0:
-        p->step++;
-        p->x = k_hud_stones_hidden_x[p->side];
-        p->y = 416.0f;
-        p->stones_x = k_hud_stones_shown_x[p->side];
-        p->spread = (float)(1 - p->side * 2) * 44.0f;
-        p->show_stones = p->show_plate = 1;
-        p->show_power = 0;
-        ui_hud_reset_stone_glint(p);
+        panel->step++;
+        panel->x = k_hud_stones_hidden_x[panel->side];
+        panel->y = 416.0f;
+        panel->stones_x = k_hud_stones_shown_x[panel->side];
+        panel->spread = (float)(1 - panel->side * 2) * 44.0f;
+        panel->show_stones = panel->show_plate = 1;
+        panel->show_power = 0;
+        ui_hud_reset_stone_glint(panel);
     case 1:
-        if (g_players[p->side].state_id == 23 && g_players[p->side].f0a == 0) {
-            p->state++;
-            p->step = 0;
+        if (g_players[panel->side].state_id == PL_STATE_POWER_CHANGE &&
+            g_players[panel->side].step == 0) {
+            panel->state++;
+            panel->step = 0;
         }
         break;
     }
 }
 
-void ui_hud_panel_state_to_power(HudPanelView *p)
+/* HUD panel state that swaps the stones for the power gauge */
+void ui_hud_panel_state_to_power(HudPanelView *panel)
 {
     int paused;
-    HudStoneFxView *fx = &p->fx;
+    HudStoneFxView *stone_fx = &panel->fx;
 
-    switch (paused = g_game_paused, p->step) {
+    switch (paused = g_game_paused, panel->step) {
     case 0:
-        p->step++;
-        p->timer = 1;
-        fx->mode = 1;
-        *(short *)&fx->step = 0;
+        panel->step++;
+        panel->timer = 1;
+        stone_fx->mode = 1;
+        *(short *)&stone_fx->step = 0;
         break;
     case 1:
-        ui_hud_close_stone_gap(p);
+        ui_hud_close_stone_gap(panel);
         if (g_game_paused != 0) {
-            p->timer++;
+            panel->timer++;
         }
-        if (--p->timer == 0) {
-            fx_spawn_hud_popup_marker(p->side);
-            p->step++;
+        if (--panel->timer == 0) {
+            fx_spawn_hud_popup_marker(panel->side);
+            panel->step++;
         }
         break;
     case 2:
-        ui_hud_close_stone_gap(p);
-        if (p->show_plate != 0 && ui_hud_slide_panel(p, 1, -200.0f, 808.0f)) {
-            p->show_plate = 0;
-            p->plate_kind = 1;
-            p->y = 416.0f;
+        ui_hud_close_stone_gap(panel);
+        if (panel->show_plate != 0 && ui_hud_slide_panel(panel, 1, -200.0f, 808.0f)) {
+            panel->show_plate = 0;
+            panel->plate_kind = 1;
+            panel->y = 416.0f;
         }
-        if ((float)p->show_plate + p->spread == 0.0f) {
-            p->step++;
-            p->timer = 10;
+        if ((float)panel->show_plate + panel->spread == 0.0f) {
+            panel->step++;
+            panel->timer = 10;
         }
         break;
     case 3:
         if (paused != 0) {
-            p->timer++;
+            panel->timer++;
         }
-        if (--p->timer == 0) {
-            p->step++;
-            p->show_stones = 0;
-            p->timer = 20;
+        if (--panel->timer == 0) {
+            panel->step++;
+            panel->show_stones = 0;
+            panel->timer = 20;
         }
         break;
     case 4:
         if (paused != 0) {
-            p->timer++;
+            panel->timer++;
         }
-        if (--p->timer == 0) {
-            p->step++;
-            p->show_plate = 1;
-            p->show_power = 1;
-            p->power_x = k_hud_power_shown_x[p->side];
-            fx->mode = 2;
-            *(short *)&fx->step = 0;
+        if (--panel->timer == 0) {
+            panel->step++;
+            panel->show_plate = 1;
+            panel->show_power = 1;
+            panel->power_x = k_hud_power_shown_x[panel->side];
+            stone_fx->mode = 2;
+            *(short *)&stone_fx->step = 0;
         }
         break;
     case 5:
-        if (ui_hud_slide_panel(p, 0, 0.0f, 608.0f)) {
-            p->state = 3;
-            p->step = 0;
+        if (ui_hud_slide_panel(panel, 0, 0.0f, 608.0f)) {
+            panel->state = 3;
+            panel->step = 0;
         }
         break;
     }
 }
 
-void ui_hud_panel_state_power(HudPanelView *p)
+/* HUD panel state that waits for the end of the power form */
+void ui_hud_panel_state_power(HudPanelView *panel)
 {
-    if (g_players[p->side].f71f3 == 0) {
-        p->state++;
+    if (g_players[panel->side].active_form == 0) {
+        panel->state++;
     }
 }
 
-void ui_hud_panel_state_to_stones(HudPanelView *p)
+/* HUD panel state that swaps the power gauge for the stones */
+void ui_hud_panel_state_to_stones(HudPanelView *panel)
 {
-    HudStoneFxView *fx = &p->fx;
+    HudStoneFxView *stone_fx = &panel->fx;
 
-    switch (p->step) {
+    switch (panel->step) {
     case 0:
-        if (ui_hud_slide_panel(p, 1, -200.0f, 808.0f)) {
-            p->step++;
-            p->timer = 20;
-            p->show_plate = 0;
-            p->show_power = 0;
-            p->plate_kind = 0;
-            p->y = 416.0f;
-            p->stones_x = p->x + k_hud_stones_shown_x[p->side] - k_hud_stones_hidden_x[p->side];
-            p->spread = (float)(1 - p->side * 2) * 44.0f;
+        if (ui_hud_slide_panel(panel, 1, -200.0f, 808.0f)) {
+            panel->step++;
+            panel->timer = 20;
+            panel->show_plate = 0;
+            panel->show_power = 0;
+            panel->plate_kind = 0;
+            panel->y = 416.0f;
+            panel->stones_x =
+                panel->x + k_hud_stones_shown_x[panel->side] - k_hud_stones_hidden_x[panel->side];
+            panel->spread = (float)(1 - panel->side * 2) * 44.0f;
         }
-        p->power_x = p->x + k_hud_power_shown_x[p->side] - k_hud_power_hidden_x[p->side];
+        panel->power_x =
+            panel->x + k_hud_power_shown_x[panel->side] - k_hud_power_hidden_x[panel->side];
         break;
     case 1:
         if (g_game_paused != 0) {
-            p->timer++;
+            panel->timer++;
         }
-        if (--p->timer == 0) {
-            p->step++;
-            p->show_plate = 1;
-            p->show_stones = 1;
-            fx->mode = 0;
-            *(short *)&fx->step = 0;
+        if (--panel->timer == 0) {
+            panel->step++;
+            panel->show_plate = 1;
+            panel->show_stones = 1;
+            stone_fx->mode = 0;
+            *(short *)&stone_fx->step = 0;
         }
         break;
     case 2:
-        if (ui_hud_slide_panel(p, 0, 0.0f, 608.0f)) {
-            p->state = 1;
-            p->step = 0;
-            p->timer = 20;
+        if (ui_hud_slide_panel(panel, 0, 0.0f, 608.0f)) {
+            panel->state = 1;
+            panel->step = 0;
+            panel->timer = 20;
         }
-        p->stones_x = p->x + k_hud_stones_shown_x[p->side] - k_hud_stones_hidden_x[p->side];
+        panel->stones_x =
+            panel->x + k_hud_stones_shown_x[panel->side] - k_hud_stones_hidden_x[panel->side];
         break;
     }
 }
 
-void ui_hud_panel_update(HudPanelView *p, signed char side)
+/* Runs the HUD panel state machine of one side */
+void ui_hud_panel_update(HudPanelView *panel, signed char side)
 {
-    HudStoneFxView *fx;
+    HudStoneFxView *stone_fx;
 
-    switch (p->state) {
+    switch (panel->state) {
     case 0:
-        p->state++;
-        p->step = 0;
-        p->f06 = 0;
-        p->side = side;
-        p->plate_kind = 0;
-        ui_hud_reset_stone_glint(p);
-        fx = &p->fx;
-        fx->side = side;
-        fx->mode = 0;
-        *(short *)&fx->step = 0;
+        panel->state++;
+        panel->step = 0;
+        panel->f06 = 0;
+        panel->side = side;
+        panel->plate_kind = 0;
+        ui_hud_reset_stone_glint(panel);
+        stone_fx = &panel->fx;
+        stone_fx->side = side;
+        stone_fx->mode = 0;
+        *(short *)&stone_fx->step = 0;
     case 1:
-        ui_hud_panel_state_stones(p);
+        ui_hud_panel_state_stones(panel);
         break;
     case 2:
-        ui_hud_panel_state_to_power(p);
+        ui_hud_panel_state_to_power(panel);
         break;
     case 3:
-        ui_hud_panel_state_power(p);
+        ui_hud_panel_state_power(panel);
         break;
     case 4:
-        ui_hud_panel_state_to_stones(p);
+        ui_hud_panel_state_to_stones(panel);
         break;
     }
 }
 
-void ui_update_stone_effects(HudPanelView *p)
+/* The effect under a panel's stones: pulse, blink and fade at the power change, then the power
+ * meter's mark */
+void ui_update_stone_effects(HudPanelView *panel)
 {
-    UiSprite s;
+    UiSprite sprite;
     int i;
-    HudStoneFxView *fx = &p->fx;
+    HudStoneFxView *stone_fx = &panel->fx;
 
-    if (g_players[fx->side].chara == 10) {
+    if (g_players[stone_fx->side].chara == CHARA_VALGAS_BOSS) {
         return;
     }
-    switch (fx->mode) {
+    switch (stone_fx->mode) {
     case 0:
-        switch (fx->step) {
+        switch (stone_fx->step) {
         case 0:
-            if (g_players[p->side].stones < 2) {
+            if (g_players[panel->side].stones < 2) {
                 break;
             }
-            fx->step++;
-            fx->timer = 1;
+            stone_fx->step++;
+            stone_fx->timer = 1;
         case 1:
-            if (g_players[p->side].stones >= 2) {
-                if (--fx->timer == 0) {
-                    fx->step++;
-                    fx->alpha = 0.0f;
-                    fx->angle = 0;
+            if (g_players[panel->side].stones >= 2) {
+                if (--stone_fx->timer == 0) {
+                    stone_fx->step++;
+                    stone_fx->alpha = 0.0f;
+                    stone_fx->angle = 0;
                 }
             } else {
-                fx->step = 0;
+                stone_fx->step = 0;
             }
             break;
         case 2:
-            if (g_players[p->side].stones < 2) {
-                fx->step = 0;
+            if (g_players[panel->side].stones < 2) {
+                stone_fx->step = 0;
                 break;
             }
             if (g_game_work.paused == 0) {
-                fx->angle += 1024;
+                stone_fx->angle += 1024;
             }
-            s.scale_x = s.scale_y = 1.0f;
-            s.z = 7.699999f;
-            s.y = g_hud_state.bottom + 436.0f;
-            s.x = k_hud_stones_shown_x[fx->side] - p->spread + g_hud_state.side_x[p->side] + 16.0f;
-            s.rot = 0;
-            s.layer = 10;
-            if ((s.alpha = math_sin_angle16(fx->angle)) <= 0.0f) {
-                fx->step = 1;
-                fx->timer = 30;
+            sprite.scale_x = sprite.scale_y = 1.0f;
+            sprite.z = 7.699999f;
+            sprite.y = g_hud_state.bottom + 436.0f;
+            sprite.x = k_hud_stones_shown_x[stone_fx->side] - panel->spread +
+                       g_hud_state.side_x[panel->side] + 16.0f;
+            sprite.rot = 0;
+            sprite.layer = 10;
+            if ((sprite.alpha = math_sin_angle16(stone_fx->angle)) <= 0.0f) {
+                stone_fx->step = 1;
+                stone_fx->timer = 30;
             }
-            if (g_save_options.f05 && g_save_options.f15) {
+            if (g_save_options.unlock5 && g_save_options.option1) {
                 for (i = 2; i; i--) {
-                    ui_sprite_queue_add(&s, &g_res_cockpit, 4, 1, fx->side, 0);
-                    s.x += p->spread;
+                    ui_sprite_queue_add(&sprite, &g_res_cockpit, 4, 1, stone_fx->side, 0);
+                    sprite.x += panel->spread;
                 }
             } else {
                 for (i = 0; i < 3; i++) {
-                    if (g_players[p->side].stone_bits & (1 << i)) {
-                        ui_sprite_queue_add(&s, &g_res_cockpit, 4, 1, fx->side, 0);
+                    if (g_players[panel->side].stone_bits & (1 << i)) {
+                        ui_sprite_queue_add(&sprite, &g_res_cockpit, 4, 1, stone_fx->side, 0);
                     }
-                    s.x += p->spread;
+                    sprite.x += panel->spread;
                 }
             }
             break;
         }
         break;
     case 1:
-        switch (fx->step) {
+        switch (stone_fx->step) {
         case 0:
-            fx->step++;
-            fx->timer = 2;
-            fx->alpha = 1.0f;
-            fx->angle = 0;
-            fx->blink = 0;
-            fx->fade = 80;
+            stone_fx->step++;
+            stone_fx->timer = 2;
+            stone_fx->alpha = 1.0f;
+            stone_fx->angle = 0;
+            stone_fx->blink = 0;
+            stone_fx->fade = 80;
         case 1:
             if (g_game_work.paused == 0) {
-                fx->angle += 2048;
+                stone_fx->angle += 2048;
             }
             if (g_game_work.paused != 0) {
-                fx->timer++;
+                stone_fx->timer++;
             }
-            if (--fx->timer == 0) {
-                fx->timer = 2;
-                fx->blink ^= 1;
+            if (--stone_fx->timer == 0) {
+                stone_fx->timer = 2;
+                stone_fx->blink ^= 1;
             }
-            s.scale_x = s.scale_y = 1.0f;
-            s.alpha = fx->alpha;
-            s.z = 7.699999f;
-            s.y = g_hud_state.bottom + 436.0f;
-            s.x = k_hud_stones_shown_x[fx->side] - p->spread + g_hud_state.side_x[fx->side] + 16.0f;
-            s.rot = 0;
-            if (fx->blink) {
-                s.rot = fx->angle;
+            sprite.scale_x = sprite.scale_y = 1.0f;
+            sprite.alpha = stone_fx->alpha;
+            sprite.z = 7.699999f;
+            sprite.y = g_hud_state.bottom + 436.0f;
+            sprite.x = k_hud_stones_shown_x[stone_fx->side] - panel->spread +
+                       g_hud_state.side_x[stone_fx->side] + 16.0f;
+            sprite.rot = 0;
+            if (stone_fx->blink) {
+                sprite.rot = stone_fx->angle;
             }
-            s.layer = 10;
+            sprite.layer = 10;
             for (i = 3; i; i--) {
-                ui_sprite_queue_add(&s, &g_res_cockpit, 4, fx->blink, fx->side, 0);
-                s.x += p->spread;
+                ui_sprite_queue_add(&sprite, &g_res_cockpit, 4, stone_fx->blink, stone_fx->side, 0);
+                sprite.x += panel->spread;
             }
             if (g_game_work.paused != 0) {
-                fx->fade++;
+                stone_fx->fade++;
             }
-            if (--fx->fade <= 20) {
-                fx->alpha = (float)fx->fade / 20.0f;
+            if (--stone_fx->fade <= 20) {
+                stone_fx->alpha = (float)stone_fx->fade / 20.0f;
             }
-            if (fx->alpha == 0.0f) {
-                fx->step++;
+            if (stone_fx->alpha == 0.0f) {
+                stone_fx->step++;
             }
             break;
         case 2:
@@ -734,56 +760,56 @@ void ui_update_stone_effects(HudPanelView *p)
         }
         break;
     case 2:
-        if (p->show_power == 0) {
-            fx->step = 3;
+        if (panel->show_power == 0) {
+            stone_fx->step = 3;
         }
-        switch (fx->step) {
+        switch (stone_fx->step) {
         case 0:
-            fx->step++;
-            fx->timer = 40;
+            stone_fx->step++;
+            stone_fx->timer = 40;
         case 1:
             if (g_game_work.paused != 0) {
-                fx->timer++;
+                stone_fx->timer++;
             }
-            if (--fx->timer == 0) {
-                fx->step++;
-                fx->alpha = 0.0f;
-                fx->angle = 0;
+            if (--stone_fx->timer == 0) {
+                stone_fx->step++;
+                stone_fx->alpha = 0.0f;
+                stone_fx->angle = 0;
             }
             break;
         case 2:
-            s.rot = 0;
-            s.layer = 5;
-            s.scale_x = s.scale_y = 1.0f;
-            s.x = p->power_x + g_hud_state.side_x[p->side] + -16.0f;
-            s.y = g_hud_state.bottom + 424.0f;
-            s.z = 8.199999f;
-            i = g_players[p->side].power_time / 600;
+            sprite.rot = 0;
+            sprite.layer = 5;
+            sprite.scale_x = sprite.scale_y = 1.0f;
+            sprite.x = panel->power_x + g_hud_state.side_x[panel->side] + -16.0f;
+            sprite.y = g_hud_state.bottom + 424.0f;
+            sprite.z = 8.199999f;
+            i = g_players[panel->side].power_time / 600;
             if (g_game_work.paused == 0) {
-                fx->angle += k_hud_stone_spin_speeds[i];
+                stone_fx->angle += k_hud_stone_spin_speeds[i];
             }
-            if ((s.alpha = math_sin_angle16(fx->angle)) <= 0.0f) {
-                fx->step = 1;
-                fx->timer = k_hud_stone_effect_times[i];
+            if ((sprite.alpha = math_sin_angle16(stone_fx->angle)) <= 0.0f) {
+                stone_fx->step = 1;
+                stone_fx->timer = k_hud_stone_effect_times[i];
                 break;
             }
-            ui_sprite_queue_add(&s, &g_res_cockpit, 4, 4, p->side, 0);
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 4, 4, panel->side, 0);
             break;
         case 3:
             break;
         }
         break;
     case 3:
-        switch (fx->step) {
+        switch (stone_fx->step) {
         case 0:
-            fx->step++;
-            *(short *)&fx->blink = 600;
+            stone_fx->step++;
+            *(short *)&stone_fx->blink = 600;
         case 1:
             if (g_game_work.paused != 0) {
-                (*(short *)&fx->blink)++;
+                (*(short *)&stone_fx->blink)++;
             }
-            if (--*(short *)&fx->blink == 0) {
-                fx->step++;
+            if (--*(short *)&stone_fx->blink == 0) {
+                stone_fx->step++;
             }
             break;
         }
@@ -791,256 +817,262 @@ void ui_update_stone_effects(HudPanelView *p)
     }
 }
 
+/* Both panels: their state machines, then the plate, the stones and the power meter */
 void ui_draw_hud_panels(void)
 {
-    UiSprite s;
-    HudPanelView *p;
-    PlateFrames *pf;
+    UiSprite sprite;
+    HudPanelView *panel;
+    PlateFrames *plate;
     int i;
     int j;
 
     ui_hud_panel_update(&g_hud_state.panel[0], 0);
     ui_hud_panel_update(&g_hud_state.panel[1], 1);
     for (i = 0; i < 2; i++) {
-        if (g_players[i].chara == 10) {
+        if (g_players[i].chara == CHARA_VALGAS_BOSS) {
             continue;
         }
-        p = &g_hud_state.panel[i];
-        if (p->show_plate != 0) {
-            pf = &k_hud_plate_frames[p->plate_kind * 2 + i];
-            s.rot = 0;
-            s.alpha = 1.0f;
-            s.layer = 5;
-            s.scale_x = 1.0f;
-            s.scale_y = 1.0f;
-            s.x = p->x + g_hud_state.side_x[i];
-            s.y = p->y + g_hud_state.bottom;
-            s.z = pf->z;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 2, pf->frame[0], i, 0);
-            s.x += pf->dx;
-            s.y += pf->dy;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 2, pf->frame[1], i, 0);
+        panel = &g_hud_state.panel[i];
+        if (panel->show_plate != 0) {
+            plate = &k_hud_plate_frames[panel->plate_kind * 2 + i];
+            sprite.rot = 0;
+            sprite.alpha = 1.0f;
+            sprite.layer = 5;
+            sprite.scale_x = 1.0f;
+            sprite.scale_y = 1.0f;
+            sprite.x = panel->x + g_hud_state.side_x[i];
+            sprite.y = panel->y + g_hud_state.bottom;
+            sprite.z = plate->z;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, plate->frame[0], i, 0);
+            sprite.x += plate->dx;
+            sprite.y += plate->dy;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, plate->frame[1], i, 0);
         }
-        if (p->show_stones != 0) {
-            s.rot = 0;
-            s.alpha = 1.0f;
-            s.layer = 5;
-            s.scale_x = 1.0f;
-            s.scale_y = 1.0f;
-            s.x = p->stones_x - p->spread + g_hud_state.side_x[p->side];
-            s.y = g_hud_state.bottom + 424.0f;
+        if (panel->show_stones != 0) {
+            sprite.rot = 0;
+            sprite.alpha = 1.0f;
+            sprite.layer = 5;
+            sprite.scale_x = 1.0f;
+            sprite.scale_y = 1.0f;
+            sprite.x = panel->stones_x - panel->spread + g_hud_state.side_x[panel->side];
+            sprite.y = g_hud_state.bottom + 424.0f;
             for (j = 0; j < 3; j++) {
-                s.z = 7.799999f;
+                sprite.z = 7.799999f;
                 if (g_game_work.paused != 0) {
-                    p->glint_timer[j]++;
+                    panel->glint_timer[j]++;
                 }
-                if (--p->glint_timer[j] == 0) {
-                    if ((p->glint_frame[j] = (p->glint_frame[j] + 1) % 5) != 0) {
-                        p->glint_timer[j] = 4;
+                if (--panel->glint_timer[j] == 0) {
+                    if ((panel->glint_frame[j] = (panel->glint_frame[j] + 1) % 5) != 0) {
+                        panel->glint_timer[j] = 4;
                     } else {
-                        p->glint_timer[j] = 300;
+                        panel->glint_timer[j] = 300;
                     }
                 }
-                if (g_save_options.f05 && g_save_options.f15) {
-                    if (g_players[p->side].stones > j) {
-                        ui_sprite_queue_add(&s, &g_res_cockpit, 2, 13, p->side, 0);
-                        if (p->glint_frame[j]) {
-                            s.z -= 0.099999994f;
-                            ui_sprite_queue_add(&s, &g_res_cockpit, 2, p->glint_frame[j] + 7,
-                                                p->side, 0);
+                if (g_save_options.unlock5 && g_save_options.option1) {
+                    if (g_players[panel->side].stones > j) {
+                        ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, 13, panel->side, 0);
+                        if (panel->glint_frame[j]) {
+                            sprite.z -= 0.099999994f;
+                            ui_sprite_queue_add(&sprite, &g_res_cockpit, 2,
+                                                panel->glint_frame[j] + 7, panel->side, 0);
                         }
                     } else {
-                        ui_sprite_queue_add(&s, &g_res_cockpit, 2, 12, p->side, 0);
+                        ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, 12, panel->side, 0);
                     }
-                    s.x += p->spread;
+                    sprite.x += panel->spread;
                 } else {
-                    if (!(g_players[p->side].stone_bits & (1 << j))) {
-                        ui_sprite_queue_add(&s, &g_res_cockpit, 2, 12, p->side, 0);
+                    if (!(g_players[panel->side].stone_bits & (1 << j))) {
+                        ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, 12, panel->side, 0);
                     } else {
-                        ui_sprite_queue_add(&s, &g_res_cockpit, 2, j + 13, p->side, 0);
-                        if (p->glint_frame[j]) {
-                            s.z -= 0.099999994f;
-                            ui_sprite_queue_add(&s, &g_res_cockpit, 2, p->glint_frame[j] + 7,
-                                                p->side, 0);
+                        ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, j + 13, panel->side, 0);
+                        if (panel->glint_frame[j]) {
+                            sprite.z -= 0.099999994f;
+                            ui_sprite_queue_add(&sprite, &g_res_cockpit, 2,
+                                                panel->glint_frame[j] + 7, panel->side, 0);
                         }
                     }
-                    s.x += p->spread;
+                    sprite.x += panel->spread;
                 }
             }
         }
-        if (p->show_power != 0) {
-            s.rot = 0;
-            s.alpha = 1.0f;
-            s.layer = 5;
-            s.scale_x = 1.0f;
-            s.scale_y = 1.0f;
-            s.x = p->power_x + g_hud_state.side_x[p->side];
-            s.y = g_hud_state.bottom + 432.0f;
-            s.z = 8.299999f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 2, 7, p->side, 0);
-            s.rot = 0;
-            s.alpha = 1.0f;
-            if (p->side == 0) {
-                s.layer = 5;
-                s.x = p->power_x + 16.0f;
+        if (panel->show_power != 0) {
+            sprite.rot = 0;
+            sprite.alpha = 1.0f;
+            sprite.layer = 5;
+            sprite.scale_x = 1.0f;
+            sprite.scale_y = 1.0f;
+            sprite.x = panel->power_x + g_hud_state.side_x[panel->side];
+            sprite.y = g_hud_state.bottom + 432.0f;
+            sprite.z = 8.299999f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 2, 7, panel->side, 0);
+            sprite.rot = 0;
+            sprite.alpha = 1.0f;
+            if (panel->side == 0) {
+                sprite.layer = 5;
+                sprite.x = panel->power_x + 16.0f;
             } else {
-                s.layer = 7;
-                s.x = p->power_x + 144.0f;
+                sprite.layer = 7;
+                sprite.x = panel->power_x + 144.0f;
             }
-            s.x += g_hud_state.side_x[p->side];
-            s.y = g_hud_state.bottom + 441.0f;
-            s.z = 8.3999996f;
-            s.scale_x = (float)g_players[p->side].power_time * 0.05333333f / 8.0f;
-            s.scale_y = 14.0f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 6, g_players[p->side].power_time / 600, p->side,
-                                0);
-            if (p->side == 0) {
-                s.x += s.scale_x * 8.0f;
+            sprite.x += g_hud_state.side_x[panel->side];
+            sprite.y = g_hud_state.bottom + 441.0f;
+            sprite.z = 8.3999996f;
+            sprite.scale_x = (float)g_players[panel->side].power_time * 0.05333333f / 8.0f;
+            sprite.scale_y = 14.0f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 6, g_players[panel->side].power_time / 600,
+                                panel->side, 0);
+            if (panel->side == 0) {
+                sprite.x += sprite.scale_x * 8.0f;
             } else {
-                s.x -= s.scale_x * 8.0f;
+                sprite.x -= sprite.scale_x * 8.0f;
             }
-            s.scale_x = (128.0f - s.scale_x * 8.0f) / 8.0f;
-            s.y = g_hud_state.bottom + 441.0f;
-            s.z = 8.5f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 6, 5, p->side, 0);
+            sprite.scale_x = (128.0f - sprite.scale_x * 8.0f) / 8.0f;
+            sprite.y = g_hud_state.bottom + 441.0f;
+            sprite.z = 8.5f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 6, 5, panel->side, 0);
         }
     }
     ui_update_stone_effects(&g_hud_state.panel[0]);
     ui_update_stone_effects(&g_hud_state.panel[1]);
 }
 
+/* First empty function called by ui_draw_hud */
 void ui_draw_hud_noop_stub_a(void)
 {
 }
 
+/* Draws the round-win marks at the top of the screen. A new mark (its icon shows how the round was
+   won) appears large, flies to its place in the row while it shrinks, bounces, and then joins the
+   marks already there. The movement stops while the game is paused. */
 void ui_update_hud_indicators(void)
 {
-    UiSprite s;
-    HudWinsView *w;
+    UiSprite sprite;
+    HudWinsView *wins;
     float step;
     int i;
     int j;
     unsigned int k;
 
     for (i = 0; i < 2; i++) {
-        w = &g_hud_state.wins[i];
-        if ((w->wins = g_player_win_records[i].wins) != w->wins_shown && w->busy == 0) {
-            w->busy = 1;
-            w->side = i;
-            w->step = 0;
-            w->active = 1;
+        wins = &g_hud_state.wins[i];
+        if ((wins->wins = g_player_win_records[i].wins) != wins->wins_shown && wins->busy == 0) {
+            wins->busy = 1;
+            wins->side = i;
+            wins->step = 0;
+            wins->active = 1;
             for (k = 0; k < 5; k++) {
                 if (g_player_win_records[i].kind[g_player_win_records[i].wins - 1] ==
                     k_hud_win_mark_kinds[k]) {
                     break;
                 }
             }
-            w->icon = k;
+            wins->icon = k;
         }
     }
     for (i = 0; i < 2; i++) {
-        w = &g_hud_state.wins[i];
-        if (w->active != 0) {
-            switch (w->step) {
+        wins = &g_hud_state.wins[i];
+        if (wins->active != 0) {
+            switch (wins->step) {
             case 0:
-                w->step++;
-                w->scale = 10.0f;
-                w->y = 120.0f;
-                w->timer = k_hud_win_mark_times[w->icon];
-                if (w->side == 0) {
-                    w->x = 100.0f;
-                    w->dx = ((float)w->wins_shown * 40.0f - w->x + 28.0f) / 20.0f;
+                wins->step++;
+                wins->scale = 10.0f;
+                wins->y = 120.0f;
+                wins->timer = k_hud_win_mark_times[wins->icon];
+                if (wins->side == 0) {
+                    wins->x = 100.0f;
+                    wins->dx = ((float)wins->wins_shown * 40.0f - wins->x + 28.0f) / 20.0f;
                 } else {
-                    w->x = 540.0f;
-                    w->dx = (-((float)w->wins_shown * 40.0f) - w->x + 612.0f) / 20.0f;
+                    wins->x = 540.0f;
+                    wins->dx = (-((float)wins->wins_shown * 40.0f) - wins->x + 612.0f) / 20.0f;
                 }
-                w->dy = (120.0f - w->y) / 20.0f;
+                wins->dy = (120.0f - wins->y) / 20.0f;
                 break;
             case 1:
-                if (g_game_work.paused == 0 && --w->timer == 0) {
-                    w->step++;
-                    w->timer = 1;
-                    w->visible = 1;
+                if (g_game_work.paused == 0 && --wins->timer == 0) {
+                    wins->step++;
+                    wins->timer = 1;
+                    wins->visible = 1;
                 }
                 break;
             case 2:
-                if (g_game_work.paused == 0 && --w->timer == 0) {
-                    w->step++;
-                    w->timer = 20;
+                if (g_game_work.paused == 0 && --wins->timer == 0) {
+                    wins->step++;
+                    wins->timer = 20;
                 }
                 break;
             case 3:
                 if (g_game_work.paused == 0) {
-                    w->x += w->dx;
-                    w->scale -= 0.45f;
-                    if (--w->timer == 0) {
-                        w->timer = 12;
-                        w->step++;
+                    wins->x += wins->dx;
+                    wins->scale -= 0.45f;
+                    if (--wins->timer == 0) {
+                        wins->timer = 12;
+                        wins->step++;
                     }
                 }
                 break;
             case 4:
                 if (g_game_work.paused == 0) {
-                    w->scale += k_hud_win_mark_scales[12 - w->timer];
-                    if (--w->timer == 0) {
-                        w->step++;
+                    wins->scale += k_hud_win_mark_scales[12 - wins->timer];
+                    if (--wins->timer == 0) {
+                        wins->step++;
                     }
                 }
                 break;
             case 5:
-                w->wins_shown = w->wins;
-                w->visible = 0;
+                wins->wins_shown = wins->wins;
+                wins->visible = 0;
                 break;
             }
         }
-        if (w->visible) {
-            s.rot = w->rot;
-            s.alpha = 1.0f;
-            s.scale_x = s.scale_y = w->scale * 1.0f;
-            s.layer = 10;
-            s.x = w->x;
-            s.y = w->y + g_hud_state.top;
-            s.z = (float)w->side * 0.00099999993f + 1.0f;
-            ui_sprite_queue_add(&s, &g_res_cockpit, 5, w->icon, 0, 0);
+        if (wins->visible) {
+            sprite.rot = wins->rot;
+            sprite.alpha = 1.0f;
+            sprite.scale_x = sprite.scale_y = wins->scale * 1.0f;
+            sprite.layer = 10;
+            sprite.x = wins->x;
+            sprite.y = wins->y + g_hud_state.top;
+            sprite.z = (float)wins->side * 0.00099999993f + 1.0f;
+            ui_sprite_queue_add(&sprite, &g_res_cockpit, 5, wins->icon, 0, 0);
         }
     }
-    s.rot = 0;
-    s.alpha = 1.0f;
+    sprite.rot = 0;
+    sprite.alpha = 1.0f;
     step = 40.0f;
-    s.scale_x = 1.0f;
-    s.scale_y = 1.0f;
-    s.layer = 10;
-    s.y = g_hud_state.top + 120.0f;
-    s.z = 8.0f;
-    s.x = 28.0f;
+    sprite.scale_x = 1.0f;
+    sprite.scale_y = 1.0f;
+    sprite.layer = 10;
+    sprite.y = g_hud_state.top + 120.0f;
+    sprite.z = 8.0f;
+    sprite.x = 28.0f;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < g_hud_state.wins[i].wins_shown; j++) {
             for (k = 0; k < 5; k++) {
                 if (g_player_win_records[i].kind[j] == k_hud_win_mark_kinds[k]) {
-                    ui_sprite_queue_add(&s, &g_res_cockpit, 5, k, 0, 0);
-                    s.x += step;
+                    ui_sprite_queue_add(&sprite, &g_res_cockpit, 5, k, 0, 0);
+                    sprite.x += step;
                 }
             }
         }
         step = -step;
-        s.x = 612.0f;
+        sprite.x = 612.0f;
     }
 }
 
+/* The two fighters' faces at the ends of the gauges */
 void ui_draw_hud_cell_pair(void)
 {
-    UiSprite s;
+    UiSprite sprite;
 
-    s.x = 0.0f;
-    s.y = g_hud_state.top + -6.0f;
-    s.z = 7.7999997f;
-    s.layer = 5;
-    s.scale_x = 1.0f;
-    s.scale_y = 1.0f;
-    s.rot = 0;
-    s.alpha = g_hud_state.alpha[0];
-    ui_sprite_queue_add(&s, &g_res_cockpit_faces[g_players[0].chara], 0, 0, 0, 0);
-    s.x = 544.0f;
-    s.alpha = g_hud_state.alpha[1];
-    ui_sprite_queue_add(&s, &g_res_cockpit_faces[g_players[1].chara], 0, 0, 1, 0);
+    sprite.x = 0.0f;
+    sprite.y = g_hud_state.top + -6.0f;
+    sprite.z = 7.7999997f;
+    sprite.layer = 5;
+    sprite.scale_x = 1.0f;
+    sprite.scale_y = 1.0f;
+    sprite.rot = 0;
+    sprite.alpha = g_hud_state.alpha[0];
+    ui_sprite_queue_add(&sprite, &g_res_cockpit_faces[g_players[0].chara], 0, 0, 0, 0);
+    sprite.x = 544.0f;
+    sprite.alpha = g_hud_state.alpha[1];
+    ui_sprite_queue_add(&sprite, &g_res_cockpit_faces[g_players[1].chara], 0, 0, 1, 0);
 }

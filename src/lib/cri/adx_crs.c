@@ -2,7 +2,7 @@
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
 typedef char *va_list;
-#define va_start(ap,pn) ((ap)=(char*)&(pn)+4)
+#define va_start(ap, pn) ((ap) = (char *)&(pn) + 4)
 #define va_end(ap)
 extern int adxcrs_lvl;
 extern int adxcrs_msk;

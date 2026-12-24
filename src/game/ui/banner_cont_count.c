@@ -1,5 +1,7 @@
 /* @unit 0c057e28-0c05821c -macsave=1 -extra=a=400 */
+/* The count-down digits of the CONTINUE banner */
 #include "game/game.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     float x, y, z;
@@ -52,7 +54,7 @@ struct Obj {
     Vec3View tint; /* 0x060 */
     char p6c[0xEC - 0x6C];
     short timer; /* 0x0EC */
-    short fee;
+    short count_a;
     short ff0;
     short ff2;
     char pf4[0x101 - 0xF4];
@@ -93,116 +95,122 @@ extern signed char g_game_state[];
 extern int game_play_is_state_07(void);
 extern void fx_tick_banner_continue_count(Obj *o);
 
-void fx_tick_banner_continue_count(Obj *o)
+/* Shows the digit of the continue countdown. Each time the number changes, both parts get the new
+   digit's model and colour, fly in and flatten away. Nothing is shown while the number is above 9.
+   */
+void fx_tick_banner_continue_count(Obj *obj)
 {
     int i;
 
     if (game_play_is_state_07()) {
-        o->state = 2;
+        obj->state = 2;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
         for (i = 0; i < 2; i++) {
-            obj_part_set_model(o->part[i], g_res_font,
-                               k_banner_continue_count_parts[o->kind].model + o->fee * 2 + i);
-            o->part[i]->active = 0;
-            o->part[i]->pos = k_banner_continue_count_parts[o->kind].pos;
-            o->part[i]->scale = k_banner_continue_count_parts[o->kind].scale;
-            o->part[i]->flags = 287;
+            obj_part_set_model(obj->part[i], g_res_font,
+                               k_banner_continue_count_parts[obj->kind].model + obj->count_a * 2 +
+                                   i);
+            obj->part[i]->active = 0;
+            obj->part[i]->pos = k_banner_continue_count_parts[obj->kind].pos;
+            obj->part[i]->scale = k_banner_continue_count_parts[obj->kind].scale;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW;
             continue;
         }
-        o->timer = 1;
-        o->fee = g_cam_mode10_arg;
-        o->state++;
+        obj->timer = 1;
+        obj->count_a = g_cam_mode10_arg;
+        obj->state++;
     case 1:
         if (g_game_state != 7) {
-            o->state++;
+            obj->state++;
         }
-        if (o->fee > 9) {
-            o->visible = 0;
+        if (obj->count_a > 9) {
+            obj->visible = 0;
         } else {
-            o->visible = 1;
+            obj->visible = 1;
         }
-        if (o->fee != g_cam_mode10_arg) {
-            o->fee = g_cam_mode10_arg;
+        if (obj->count_a != g_cam_mode10_arg) {
+            obj->count_a = g_cam_mode10_arg;
             for (i = 0; i < 2; i++) {
-                obj_part_set_model(o->part[i], g_res_font,
-                                   k_banner_continue_count_parts[o->kind].model + o->fee * 2 + i);
-                o->part[i]->active = 0;
-                o->part[i]->pos = k_banner_continue_count_parts[o->kind].pos;
-                o->part[i]->scale = k_banner_continue_count_parts[o->kind].scale;
+                obj_part_set_model(obj->part[i], g_res_font,
+                                   k_banner_continue_count_parts[obj->kind].model +
+                                       obj->count_a * 2 + i);
+                obj->part[i]->active = 0;
+                obj->part[i]->pos = k_banner_continue_count_parts[obj->kind].pos;
+                obj->part[i]->scale = k_banner_continue_count_parts[obj->kind].scale;
                 if (i == 0) {
-                    o->part[i]->flags = 0x71F;
-                    o->part[i]->a = k_banner_continue_count_colors[o->fee].a;
+                    obj->part[i]->flags =
+                        DRAW_POS_ROT_SCALE | DRAW_IN_VIEW | DRAW_TINT | DRAW_ALPHA;
+                    obj->part[i]->a = k_banner_continue_count_colors[obj->count_a].a;
                 } else {
-                    o->part[i]->flags = 0x31F;
+                    obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_IN_VIEW | DRAW_TINT;
                 }
-                o->part[i]->r = k_banner_continue_count_colors[o->fee].r;
-                o->part[i]->g = k_banner_continue_count_colors[o->fee].g;
-                o->part[i]->b = k_banner_continue_count_colors[o->fee].b;
+                obj->part[i]->r = k_banner_continue_count_colors[obj->count_a].r;
+                obj->part[i]->g = k_banner_continue_count_colors[obj->count_a].g;
+                obj->part[i]->b = k_banner_continue_count_colors[obj->count_a].b;
             }
-            o->timer = 1;
-            o->sub = 0;
+            obj->timer = 1;
+            obj->sub = 0;
         }
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            if (--o->timer == 0) {
-                o->timer = 1;
-                o->sub++;
+            if (--obj->timer == 0) {
+                obj->timer = 1;
+                obj->sub++;
             }
             break;
         case 1:
-            if (--o->timer == 0) {
-                o->part[0]->active = 1;
-                o->part[1]->active = 1;
-                o->part[0]->pos.z = 0.0f;
-                o->part[1]->pos.z = 0.0f;
-                o->part[0]->scale.z = 1.0f;
-                o->part[1]->scale.z = 1.0f;
-                o->sub++;
+            if (--obj->timer == 0) {
+                obj->part[0]->active = 1;
+                obj->part[1]->active = 1;
+                obj->part[0]->pos.z = 0.0f;
+                obj->part[1]->pos.z = 0.0f;
+                obj->part[0]->scale.z = 1.0f;
+                obj->part[1]->scale.z = 1.0f;
+                obj->sub++;
             }
             break;
         case 2:
-            o->part[0]->pos.z -= 0.19999999f;
-            o->part[1]->pos.z -= 0.19999999f;
-            if (o->part[1]->pos.z <= -5.0f) {
-                o->sub++;
+            obj->part[0]->pos.z -= 0.19999999f;
+            obj->part[1]->pos.z -= 0.19999999f;
+            if (obj->part[1]->pos.z <= -5.0f) {
+                obj->sub++;
             }
             break;
         case 3:
-            o->part[0]->scale.z -= 0.04f;
-            o->part[1]->scale.z -= 0.04f;
-            if (o->part[1]->scale.z < 0.0f) {
-                o->timer = 60;
-                o->sub++;
+            obj->part[0]->scale.z -= 0.04f;
+            obj->part[1]->scale.z -= 0.04f;
+            if (obj->part[1]->scale.z < 0.0f) {
+                obj->timer = 60;
+                obj->sub++;
             }
             break;
         case 4:
-            if (--o->timer == 0) {
-                o->state++;
+            if (--obj->timer == 0) {
+                obj->state++;
             }
             break;
         }
         return;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
 void fx_spawn_banner_continue_count(void)
 {
-    Obj *o;
-    Vec3View v;
+    Obj *obj;
+    Vec3View scale;
 
-    v = k_banner_continue_count_scale;
-    if ((o = obj_create(6, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->kind = 0;
-        o->update = fx_tick_banner_continue_count;
-        o->scale = v;
+    scale = k_banner_continue_count_scale;
+    if ((obj = obj_create(OBJ_CLASS_DELAYED, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->kind = 0;
+        obj->update = fx_tick_banner_continue_count;
+        obj->scale = scale;
     }
 }

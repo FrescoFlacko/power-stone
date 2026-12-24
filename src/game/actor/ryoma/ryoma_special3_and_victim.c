@@ -1,219 +1,232 @@
 /* @unit 0c06d3d4-0c06d8b0 */
+/* Ryoma: end of throw 2, throw 3 (from the leap of mode 7), and the victim side of the throws. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
 typedef void (*PlFunc)(Fighter *);
 
-void pl_ryoma_special2_phase4(Fighter *p)
+/* Waits for the end of the motion. */
+void pl_ryoma_special2_phase4(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (pl_landed(p, 0.0f)) {
-        p->vel.y = 0.0f;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (pl_landed(fighter, 0.0f)) {
+        fighter->vel.y = 0.0f;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    if (p->key_flags) {
-        pl_end_action_choose_state(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_ryoma_special2_dispatch(Fighter *p)
+/* Throw 2: runs the handler of the phase. */
+void pl_ryoma_special2_dispatch(Fighter *fighter)
 {
-    k_ryoma_special2_dispatch_handlers[p->step](p);
+    k_ryoma_special2_dispatch_handlers[fighter->step](fighter);
 }
 
-void pl_ryoma_special3_phase0(Fighter *p)
+/* Throw 3, phase 0: grabs the opponent on the ground. */
+void pl_ryoma_special3_phase0(Fighter *fighter)
 {
-    pl_start_motion(p, 1, 165);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_start_motion_owner(p->opponent, 1, 166);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 165);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_ATTACK, 166);
     {
         char one;
 
-        one = p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-        if (!p->opponent->power_form) {
-            p->opponent->effect_flag_a = one;
+        one = fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+        if (!fighter->opponent->power_form) {
+            fighter->opponent->effect_flag_a = one;
         }
-        p->opponent->effect_flag_b = one;
-        p->opponent->effect_flag_c = one;
+        fighter->opponent->effect_flag_b = one;
+        fighter->opponent->effect_flag_c = one;
     }
-    p->pos.y = p->opponent->pos.y = p->opponent->ground_height;
+    fighter->pos.y = fighter->opponent->pos.y = fighter->opponent->ground_height;
     cam_set_shake_ramp(30, 10);
-    obj_place_linked_ahead(p, 0, 140.0f);
-    p->opponent->step2 = 3;
-    p->opponent->f0c = 0;
-    p->step++;
-    p->timer = (p->step, 0);
+    obj_place_linked_ahead(fighter, 0, 140.0f);
+    fighter->opponent->step2 = 3;
+    fighter->opponent->step3 = 0;
+    fighter->step++;
+    fighter->timer = (fighter->step, 0);
 }
 
-void pl_ryoma_special3_phase1(Fighter *p)
+/* Throw 3, phase 1: cut in frame 28; frame 49 brings the damage (hit record 54) and shakes the camera. */
+void pl_ryoma_special3_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    p->timer++;
-    if (p->timer == 28) {
-        snd_play_char_voice(p, 5);
-        snd_play_hit_se(p->opponent->slot, 9);
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    fighter->timer++;
+    if (fighter->timer == 28) {
+        snd_play_char_voice(fighter, 5);
+        snd_play_hit_se(fighter->opponent->slot, 9);
     }
-    if (p->timer == 49) {
-        p->opponent->f0c++;
-        obj_set_owner_hit_record(p, 54);
+    if (fighter->timer == 49) {
+        fighter->opponent->step3++;
+        obj_set_owner_hit_record(fighter, 54);
         cam_set_shake_ramp(40, 40);
     }
-    if (p->timer == 72) {
-        p->vel.x = p->vel.z = 0.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->step++;
+    if (fighter->timer == 72) {
+        fighter->vel.x = fighter->vel.z = 0.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->step++;
     }
 }
 
-void pl_ryoma_special3_phase2(Fighter *p)
+/* Throw 3, phase 2: waits for the end of the motion. */
+void pl_ryoma_special3_phase2(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (pl_landed(p, 0.0f)) {
-        p->vel.y = 0.0f;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (pl_landed(fighter, 0.0f)) {
+        fighter->vel.y = 0.0f;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    if (p->key_flags) {
-        pl_end_action_choose_state(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_ryoma_special3_dispatch(Fighter *p)
+/* Throw 3: phase dispatcher. */
+void pl_ryoma_special3_dispatch(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_ryoma_special3_phase0(p);
+        pl_ryoma_special3_phase0(fighter);
         break;
     case 1:
-        pl_ryoma_special3_phase1(p);
+        pl_ryoma_special3_phase1(fighter);
         break;
     case 2:
-        pl_ryoma_special3_phase2(p);
+        pl_ryoma_special3_phase2(fighter);
         break;
     }
 }
 
-void pl_ryoma_victim_phase0(Fighter *p)
+/* Follows the throw motion until the thrower lets go. */
+void pl_ryoma_victim_phase0(Fighter *fighter)
 {
-    pl_step_motion_owner(p);
-    if (p->opponent->ctrl != 2) {
-        pl_end_action_choose_state(p);
+    pl_step_motion_owner(fighter);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_ryoma_victim_phase1(Fighter *p)
+/* Follows the throw motion, then lies down. */
+void pl_ryoma_victim_phase1(Fighter *fighter)
 {
-    pl_step_motion_owner(p);
-    pl_apply_motion_translation(p);
-    if (p->key_flags) {
-        pl_change_state(p, 15, 0);
+    pl_step_motion_owner(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
     }
-    if (p->opponent->ctrl != 2) {
-        pl_end_action_choose_state(p);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_ryoma_victim_phase2(Fighter *p)
+/* Throw 2: carried up, kicked down, hits the floor and lies there until the thrower is done. */
+void pl_ryoma_victim_phase2(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
-        p->vel.x = p->vel.z = 0.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = 14.0f;
-        p->acc.y = -1.0f;
-        p->count_b = 0;
-        p->f0c++;
+        fighter->vel.x = fighter->vel.z = 0.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = 14.0f;
+        fighter->acc.y = -1.0f;
+        fighter->count_b = 0;
+        fighter->step3++;
         break;
     case 1:
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        pl_step_motion_owner(p);
-        if (++p->count_b >= 26) {
-            p->vel.y = -30.0f;
-            p->f0c++;
-            p->count_b = 2;
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        pl_step_motion_owner(fighter);
+        if (++fighter->count_b >= 26) {
+            fighter->vel.y = -30.0f;
+            fighter->step3++;
+            fighter->count_b = 2;
         }
         break;
     case 2:
-        p->count_b--;
-        if (p->count_b == 0) {
-            p->vel.y = -30.0f;
-            p->f0c++;
+        fighter->count_b--;
+        if (fighter->count_b == 0) {
+            fighter->vel.y = -30.0f;
+            fighter->step3++;
         }
         break;
     case 3:
-        pl_step_motion_owner(p);
-        pl_apply_velocity(p);
-        if (pl_landed(p, 0.0f) || p->pos.y < p->opponent->ground_height) {
-            pl_spawn_floor_impact(p);
-            pl_start_motion_owner(p, 2, 131);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->f0c++;
+        pl_step_motion_owner(fighter);
+        pl_apply_velocity(fighter);
+        if (pl_landed(fighter, 0.0f) || fighter->pos.y < fighter->opponent->ground_height) {
+            pl_spawn_floor_impact(fighter);
+            pl_start_motion_owner(fighter, MOT_BANK_COMMON, MOT_BOUNCE_FRONT);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->step3++;
         }
         break;
     case 4:
-        pl_step_motion_owner(p);
-        pl_apply_motion_translation(p);
-        if (p->key_flags) {
-            p->f0c++;
+        pl_step_motion_owner(fighter);
+        pl_apply_motion_translation(fighter);
+        if (fighter->key_flags) {
+            fighter->step3++;
         }
     case 5:
-        if (p->opponent->ctrl != 2) {
-            pl_change_state(p, 15, 1);
+        if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+            pl_change_state(fighter, PL_STATE_DOWN, 1);
         }
         return;
     }
-    if (p->opponent->ctrl != 2) {
-        pl_end_action_choose_state(p);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_ryoma_victim_phase3(Fighter *p)
+/* Throw 3: held until the cut, then thrown to the floor. */
+void pl_ryoma_victim_phase3(Fighter *fighter)
 {
-    p->hit_on[1] = 0;
-    switch (p->f0c) {
+    fighter->hit_on[1] = 0;
+    switch (fighter->step3) {
     case 0:
-        pl_step_motion_owner(p);
-        pl_apply_motion_translation(p);
+        pl_step_motion_owner(fighter);
+        pl_apply_motion_translation(fighter);
         break;
     case 1:
-        pl_spawn_floor_impact(p);
-        pl_start_motion_owner(p, 2, 185);
-        p->f0c++;
+        pl_spawn_floor_impact(fighter);
+        pl_start_motion_owner(fighter, MOT_BANK_COMMON, MOT_HIT_LYING_FRONT);
+        fighter->step3++;
     case 2:
-        pl_step_motion_owner(p);
-        pl_apply_motion_translation(p);
-        if (p->key_flags) {
-            pl_change_state(p, 15, 1);
+        pl_step_motion_owner(fighter);
+        pl_apply_motion_translation(fighter);
+        if (fighter->key_flags) {
+            pl_change_state(fighter, PL_STATE_DOWN, 1);
             return;
         }
         break;
     }
-    if (p->opponent->ctrl != 2) {
-        pl_change_state(p, 15, 0);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
     }
 }
 
-void pl_ryoma_victim_dispatch(Fighter *p)
+/* Runs the victim side of the throw that step2 names. */
+void pl_ryoma_victim_dispatch(Fighter *fighter)
 {
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        pl_ryoma_victim_phase0(p);
+        pl_ryoma_victim_phase0(fighter);
         break;
     case 1:
-        pl_ryoma_victim_phase1(p);
+        pl_ryoma_victim_phase1(fighter);
         break;
     case 2:
-        pl_ryoma_victim_phase2(p);
+        pl_ryoma_victim_phase2(fighter);
         break;
     case 3:
-        pl_ryoma_victim_phase3(p);
+        pl_ryoma_victim_phase3(fighter);
         break;
     }
 }

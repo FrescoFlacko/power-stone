@@ -1,5 +1,8 @@
 /* @unit 0c070e84-0c0712d8 */
+/* Wang Tang: the last of the unused aimed shots, and power attacks 5 and 7, the big ball, on the ground and in the
+   air. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern signed char pl_step_motion(Fighter *);
 extern void pl_start_motion(Fighter *, int, int);
@@ -10,15 +13,16 @@ extern float math_signed_sqrt(float);
 extern void fx_spawn_15(void *, int);
 extern void fx_spawn_16(GameObject *, char);
 
-void pl_wangtang_aimed_shot_last(Fighter *p)
+/* Unused Wang Tang aimed shots: aims and fires shot 2 */
+void pl_wangtang_aimed_shot_last(Fighter *fighter)
 {
     float dx, dy, dz;
-    int a;
-    int b;
+    int yaw;
+    int pitch;
 
-    dx = p->opponent->pos.x - p->pos.x;
-    dy = p->opponent->pos.y - p->pos.y;
-    dz = p->opponent->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 1e-6f;
     }
@@ -28,49 +32,51 @@ void pl_wangtang_aimed_shot_last(Fighter *p)
     if (dz == 0.0f) {
         dz = 1e-6f;
     }
-    a = math_atan_angle16(-dz / dx);
+    yaw = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        a += 0x8000;
+        yaw += ANGLE_180;
     }
-    p->rot.y = (a + 0x4000) & 0xffff;
-    b = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+    fighter->rot.y = (yaw + ANGLE_90) & ANGLE_MASK;
+    pitch = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
     if (dy < 0.0f) {
-        b += 0x8000;
+        pitch += ANGLE_180;
     }
-    p->rot.x = -((b + 0x4000) & 0xffff);
-    p->timer++;
-    if (p->timer == 14) {
-        fx_spawn_15(p, 2);
+    fighter->rot.x = -((pitch + ANGLE_90) & ANGLE_MASK);
+    fighter->timer++;
+    if (fighter->timer == 14) {
+        fx_spawn_15(fighter, 2);
     }
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_wangtang_attack_kind57_phase0(Fighter *p)
+/* Stops and starts the motion. */
+void pl_wangtang_attack_kind57_phase0(Fighter *fighter)
 {
-    p->vel.x = p->vel.z = p->vel.y = 0.0f;
-    p->acc.x = p->acc.z = p->acc.y = 0.0f;
-    if (p->ground_mode == 0) {
-        pl_start_motion(p, 1, 101);
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    if (fighter->ground_mode == GROUND_STAND) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
     } else {
-        pl_start_motion(p, 1, 112);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 112);
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->timer = 0;
-    p->count_a = 0;
-    p->step2++;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->timer = 0;
+    fighter->count_a = 0;
+    fighter->step2++;
 }
 
-void pl_wangtang_attack_kind57_phase1(Fighter *p)
+/* Creates the ball between the hands; its size depends on the power level. */
+void pl_wangtang_attack_kind57_phase1(Fighter *fighter)
 {
     float dx, dy, dz;
-    int a;
-    int b;
+    int yaw;
+    int pitch;
 
-    dx = p->opponent->pos.x - p->pos.x;
-    dy = p->opponent->pos.y - p->pos.y;
-    dz = p->opponent->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 1e-6f;
     }
@@ -80,34 +86,35 @@ void pl_wangtang_attack_kind57_phase1(Fighter *p)
     if (dz == 0.0f) {
         dz = 1e-6f;
     }
-    a = math_atan_angle16(-dz / dx);
+    yaw = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        a += 0x8000;
+        yaw += ANGLE_180;
     }
-    p->rot.y = (a + 0x4000) & 0xffff;
-    b = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+    fighter->rot.y = (yaw + ANGLE_90) & ANGLE_MASK;
+    pitch = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
     if (dy < 0.0f) {
-        b += 0x8000;
+        pitch += ANGLE_180;
     }
-    pl_step_motion(p);
-    p->timer++;
-    if (p->timer == 1) {
-        fx_spawn_16((GameObject *)p, p->power_level);
-        p->timer = 70;
-        p->count_a = 0;
-        p->step2++;
+    pl_step_motion(fighter);
+    fighter->timer++;
+    if (fighter->timer == 1) {
+        fx_spawn_16((GameObject *)fighter, fighter->power_level);
+        fighter->timer = 70;
+        fighter->count_a = 0;
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_attack_kind57_phase2(Fighter *p)
+/* Charges for 70 frames while turning with the opponent. Both fighters freeze on the way. */
+void pl_wangtang_attack_kind57_phase2(Fighter *fighter)
 {
     float dx, dy, dz;
-    int a;
-    int b;
+    int yaw;
+    int pitch;
 
-    dx = p->opponent->pos.x - p->pos.x;
-    dy = p->opponent->pos.y - p->pos.y;
-    dz = p->opponent->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 1e-6f;
     }
@@ -117,41 +124,42 @@ void pl_wangtang_attack_kind57_phase2(Fighter *p)
     if (dz == 0.0f) {
         dz = 1e-6f;
     }
-    a = math_atan_angle16(-dz / dx);
+    yaw = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        a += 0x8000;
+        yaw += ANGLE_180;
     }
-    p->rot.y = (a + 0x4000) & 0xffff;
-    b = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+    fighter->rot.y = (yaw + ANGLE_90) & ANGLE_MASK;
+    pitch = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
     if (dy < 0.0f) {
-        b += 0x8000;
+        pitch += ANGLE_180;
     }
-    pl_step_motion(p);
-    if (--p->timer == 0) {
-        if (p->ground_mode == 0) {
-            pl_start_motion(p, 1, 102);
+    pl_step_motion(fighter);
+    if (--fighter->timer == 0) {
+        if (fighter->ground_mode == GROUND_STAND) {
+            pl_start_motion(fighter, MOT_BANK_ATTACK, 102);
         } else {
-            pl_start_motion(p, 1, 113);
+            pl_start_motion(fighter, MOT_BANK_ATTACK, 113);
         }
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->timer = 0;
-        p->count_a = 0;
-        p->step2++;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->timer = 0;
+        fighter->count_a = 0;
+        fighter->step2++;
     }
-    if (p->timer == 41) {
-        pl_start_hit_freeze(p, 0);
+    if (fighter->timer == 41) {
+        pl_start_hit_freeze(fighter, 0);
     }
 }
 
-void pl_wangtang_attack_kind57_phase3(Fighter *p)
+/* Throws the ball, then goes on to the closing motion. */
+void pl_wangtang_attack_kind57_phase3(Fighter *fighter)
 {
     float dx, dy, dz;
-    int a;
-    int b;
+    int yaw;
+    int pitch;
 
-    dx = p->opponent->pos.x - p->pos.x;
-    dy = p->opponent->pos.y - p->pos.y;
-    dz = p->opponent->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 1e-6f;
     }
@@ -161,46 +169,48 @@ void pl_wangtang_attack_kind57_phase3(Fighter *p)
     if (dz == 0.0f) {
         dz = 1e-6f;
     }
-    a = math_atan_angle16(-dz / dx);
+    yaw = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        a += 0x8000;
+        yaw += ANGLE_180;
     }
-    p->rot.y = (a + 0x4000) & 0xffff;
-    b = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+    fighter->rot.y = (yaw + ANGLE_90) & ANGLE_MASK;
+    pitch = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
     if (dy < 0.0f) {
-        b += 0x8000;
+        pitch += ANGLE_180;
     }
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 1, 111);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step2++;
-    }
-}
-
-void pl_wangtang_wait_anim_end_e(Fighter *p)
-{
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 111);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_attack_kind57(Fighter *p)
+/* Waits for the end of the motion. */
+void pl_wangtang_wait_anim_end_e(Fighter *fighter)
 {
-    switch (p->step2) {
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
+    }
+}
+
+/* Phase dispatcher. */
+void pl_wangtang_attack_kind57(Fighter *fighter)
+{
+    switch (fighter->step2) {
     case 0:
-        pl_wangtang_attack_kind57_phase0(p);
+        pl_wangtang_attack_kind57_phase0(fighter);
         break;
     case 1:
-        pl_wangtang_attack_kind57_phase1(p);
+        pl_wangtang_attack_kind57_phase1(fighter);
         break;
     case 2:
-        pl_wangtang_attack_kind57_phase2(p);
+        pl_wangtang_attack_kind57_phase2(fighter);
         break;
     case 3:
-        pl_wangtang_attack_kind57_phase3(p);
+        pl_wangtang_attack_kind57_phase3(fighter);
         break;
     case 4:
-        pl_wangtang_wait_anim_end_e(p);
+        pl_wangtang_wait_anim_end_e(fighter);
         break;
     }
 }

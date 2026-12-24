@@ -27,42 +27,44 @@ typedef struct {
 } SingleWork;
 
 
-void fx_tick_burst_single_smoke(GameObject *p)
+/* Burst slot variant 1: one smoke flipbook part */
+void fx_tick_burst_single_smoke(GameObject *obj)
 {
-    SingleWork *s = &(*(SingleWork *)&p->rec);
-    PuffPart *n;
+    SingleWork *work = &(*(SingleWork *)&obj->rec);
+    PuffPart *puff;
 
-    switch (p->state) {
+    switch (obj->state) {
     case 0:
-        p->state++;
-        p->visible = 1;
-        ((PuffPart **)p->part)[0]->active = 1;
-        s->frame = 1;
-        s->timer = 1;
+        obj->state++;
+        obj->visible = 1;
+        ((PuffPart **)obj->part)[0]->active = 1;
+        work->frame = 1;
+        work->timer = 1;
     case 1:
-        n = ((PuffPart **)p->part)[0];
-        math_vec3_add(&n->vel, &n->vel, &n->acc);
-        math_vec3_add(&n->pos, &n->pos, &n->vel);
-        if (--s->timer == 0) {
-            s->timer = 3;
-            obj_part_change_model((ObjPart *)n, g_res_kyoutsuu, s->frame + 33);
-            if (++s->frame >= 16) {
-                n->active = 0;
+        puff = ((PuffPart **)obj->part)[0];
+        math_vec3_add(&puff->vel, &puff->vel, &puff->acc);
+        math_vec3_add(&puff->pos, &puff->pos, &puff->vel);
+        if (--work->timer == 0) {
+            work->timer = 3;
+            obj_part_change_model((ObjPart *)puff, g_res_kyoutsuu, work->frame + 33);
+            if (++work->frame >= 16) {
+                puff->active = 0;
             }
         }
-        if (s->frame >= 8) {
-            n->color.a = ((15.0f - (float)s->frame) * 3.0f + (float)s->timer) / 24.0f;
+        if (work->frame >= 8) {
+            puff->color.a = ((15.0f - (float)work->frame) * 3.0f + (float)work->timer) / 24.0f;
         }
-        n->scale.x = n->scale.y = n->scale.z =
-            (s->size + ((float)s->frame * 3.0f - (float)s->timer + 3.0f) / 48.0f) * 0.79999995f;
-        if (!n->active) {
-            p->state++;
+        puff->scale.x = puff->scale.y = puff->scale.z =
+            (work->size + ((float)work->frame * 3.0f - (float)work->timer + 3.0f) / 48.0f) *
+            0.79999995f;
+        if (!puff->active) {
+            obj->state++;
         }
         break;
     case 2:
-        p->state++;
+        obj->state++;
     case 3:
-        obj_destroy(p);
+        obj_destroy(obj);
         break;
     }
 }

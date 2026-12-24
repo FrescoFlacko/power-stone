@@ -1,145 +1,155 @@
 /* @unit 0c0942dc-0c09468c */
+/* The states sidestep (7) and item guard (9). */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern void fx_spawn_player_afterimage(int slot, int arg);
 extern signed char hit_calc_step_up_height(Fighter *p, float arg, float *out);
 
-void pl_state07_phase0(Fighter *p)
+/* State 7, phase 0: side hop around the opponent */
+void pl_state07_phase0(Fighter *fighter)
 {
-    p->rot.y = pl_angle_to_opponent(p);
-    pl_step_motion(p);
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 20:
-        if (p->motion_frame == 15) {
-            snd_play_floor_step_se(p->slot, p->surface_type);
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    pl_step_motion(fighter);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_A):
+        if (fighter->motion_frame == 15) {
+            snd_play_floor_step_se(fighter->slot, fighter->surface_type);
         }
         break;
-    case 21:
-        if (p->motion_frame == 15) {
-            snd_play_floor_step_se(p->slot, p->surface_type);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_B):
+        if (fighter->motion_frame == 15) {
+            snd_play_floor_step_se(fighter->slot, fighter->surface_type);
         }
         break;
-    case 22:
-        if (p->motion_frame == 10) {
-            snd_play_floor_step_se(p->slot, p->surface_type);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_C):
+        if (fighter->motion_frame == 10) {
+            snd_play_floor_step_se(fighter->slot, fighter->surface_type);
         }
         break;
-    case 23:
-        if (p->motion_frame == 10) {
-            snd_play_floor_step_se(p->slot, p->surface_type);
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_D):
+        if (fighter->motion_frame == 10) {
+            snd_play_floor_step_se(fighter->slot, fighter->surface_type);
         }
         break;
     }
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        if (pl_no_ground(p)) {
-            pl_apply_gravity(p);
+        if (pl_no_ground(fighter)) {
+            pl_apply_gravity(fighter);
         } else {
-            p->vel.y = 0.0f;
+            fighter->vel.y = 0.0f;
         }
-        if (--p->timer > 0) {
-            pl_apply_velocity(p);
-            pl_apply_acceleration(p);
-        } else if (pl_no_ground(p)) {
-            pl_start_motion(p, 0, 8);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->vel.x = p->vel.z = 0.0f;
-            p->acc.x = p->acc.z = 0.0f;
-            p->step2++;
+        if (--fighter->timer > 0) {
+            pl_apply_velocity(fighter);
+            pl_apply_acceleration(fighter);
+        } else if (pl_no_ground(fighter)) {
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->vel.x = fighter->vel.z = 0.0f;
+            fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->step2++;
         } else {
-            p->vel.x = p->vel.z = p->vel.y = 0.0f;
-            p->acc.x = p->acc.z = p->acc.y = 0.0f;
-            pl_end_action_choose_state(p);
+            fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+            fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+            pl_end_action_choose_state(fighter);
         }
         break;
     case 1:
-        pl_apply_gravity(p);
-        pl_apply_velocity(p);
-        pl_step_motion(p);
-        if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-            pl_end_action_choose_state(p);
+        pl_apply_gravity(fighter);
+        pl_apply_velocity(fighter);
+        pl_step_motion(fighter);
+        if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+            pl_end_action_choose_state(fighter);
         }
         break;
     }
-    if (p->motion_frame == 1) {
-        fx_spawn_player_afterimage(p->slot, 1);
+    if (fighter->motion_frame == 1) {
+        fx_spawn_player_afterimage(fighter->slot, 1);
     }
 }
 
-void pl_state07_phase1(Fighter *p)
+/* State 7, phase 1: circles around the opponent */
+void pl_state07_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->motion_frame == 5) {
-        snd_play_floor_step_se(p->slot, p->surface_type);
+    pl_step_motion(fighter);
+    if (fighter->motion_frame == 5) {
+        snd_play_floor_step_se(fighter->slot, fighter->surface_type);
     }
-    if (hit_calc_step_up_height(p, 60.0f, &p->f7258) == 2) {
-        p->pos.y += p->f7258;
+    if (hit_calc_step_up_height(fighter, 60.0f, &fighter->step_up_height) == 2) {
+        fighter->pos.y += fighter->step_up_height;
     }
-    if (p->timer-- != 0) {
-        p->rot.y = pl_angle_to_opponent(p);
-        p->target_yaw = (p->rot.y + (*(short *)&p->f7244)) & 0xffff;
-        p->pos.x += math_cos_angle16(0x14000 - p->target_yaw) * p->move_speed;
-        p->pos.z += math_sin_angle16(0x14000 - p->target_yaw) * p->move_speed;
+    if (fighter->timer-- != 0) {
+        fighter->rot.y = pl_angle_to_opponent(fighter);
+        fighter->target_yaw = (fighter->rot.y + (*(short *)&fighter->aim_angle)) & ANGLE_MASK;
+        fighter->pos.x +=
+            math_cos_angle16(HEADING_BASE - fighter->target_yaw) * fighter->move_speed;
+        fighter->pos.z +=
+            math_sin_angle16(HEADING_BASE - fighter->target_yaw) * fighter->move_speed;
     } else {
-        pl_end_action_choose_state(p);
+        pl_end_action_choose_state(fighter);
         return;
     }
-    if (p->motion_frame == 1) {
-        fx_spawn_player_afterimage(p->slot, 1);
+    if (fighter->motion_frame == 1) {
+        fx_spawn_player_afterimage(fighter->slot, 1);
     }
 }
 
-void pl_state07_update(Fighter *p)
+/* Sidestep: step dispatcher. */
+void pl_state07_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state07_phase0(p);
+        pl_state07_phase0(fighter);
         break;
     case 1:
-        pl_state07_phase1(p);
+        pl_state07_phase1(fighter);
         break;
     }
 }
 
-void pl_state09_phase0(Fighter *p)
+/* State 9, phase 0: starts the hit hold motion */
+void pl_state09_phase0(Fighter *fighter)
 {
-    if (p->ground_mode != 2) {
-        pl_start_motion(p, 2, 110);
+    if (fighter->ground_mode != GROUND_AIR) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_BLOCK_NEXT);
     } else {
-        pl_start_motion(p, 2, 114);
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_BLOCK_AIR_NEXT);
     }
-    p->count_a = 20;
-    p->motion_dirty_a = 0;
-    p->motion_dirty_b = 6;
-    p->step++;
+    fighter->count_a = 20;
+    fighter->motion_dirty_a = 0;
+    fighter->motion_dirty_b = 6;
+    fighter->step++;
 }
 
-void pl_state09_phase1(Fighter *p)
+/* State 9, phase 1: waits until the attack is over */
+void pl_state09_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->count_a) {
-        p->count_a--;
+    pl_step_motion(fighter);
+    if (fighter->count_a) {
+        fighter->count_a--;
     }
-    if (!p->opponent->record_id && !p->count_a) {
-        pl_end_action_choose_state(p);
+    if (!fighter->opponent->record_id && !fighter->count_a) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_state09_update(Fighter *p)
+/* Item guard: slides back, then waits for the end of the attack. */
+void pl_state09_update(Fighter *fighter)
 {
-    if (p->timer) {
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        p->timer--;
+    if (fighter->timer) {
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        fighter->timer--;
     }
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_state09_phase0(p);
+        pl_state09_phase0(fighter);
         break;
     case 1:
-        pl_state09_phase1(p);
+        pl_state09_phase1(fighter);
         break;
     }
 }

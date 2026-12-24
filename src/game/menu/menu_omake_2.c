@@ -1,4 +1,5 @@
 /* @unit 0c01d254-0c01d304 */
+/* Draws the sprite of one omake object */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -22,23 +23,23 @@ struct L {
     int r;
 };
 void ui_sprite_queue_add(void *, int, int, int, int, int);
-void ui_draw_object_sprite(GameObject *o)
+void ui_draw_object_sprite(GameObject *obj)
 {
-    struct L l;
-    struct H *hp;
-    struct E *e;
-    hp = (struct H *)((char *)o + 776);
-    e = hp->ep;
-    l.a = o->pos.x + e->s4;
-    l.b = o->pos.y + e->s6;
-    l.c = o->pos.z;
-    l.d = o->scale.x;
-    l.e = o->scale.y;
-    l.p = o->rot.z;
-    l.q = hp->h;
-    l.r = e->s2;
-    if ((unsigned short)o->rot.y < 16384)
-        ui_sprite_queue_add(&l, (int)&g_res_omake_model, e->b0, e->b1, 0, 0);
+    struct L sprite;
+    struct H *owner_ref;
+    struct E *elem;
+    owner_ref = (struct H *)((char *)obj + 776);
+    elem = owner_ref->ep;
+    sprite.a = obj->pos.x + elem->s4;
+    sprite.b = obj->pos.y + elem->s6;
+    sprite.c = obj->pos.z;
+    sprite.d = obj->scale.x;
+    sprite.e = obj->scale.y;
+    sprite.p = obj->rot.z;
+    sprite.q = owner_ref->h;
+    sprite.r = elem->s2;
+    if ((unsigned short)obj->rot.y < 16384)
+        ui_sprite_queue_add(&sprite, (int)&g_res_omake_model, elem->b0, elem->b1, 0, 0);
     else
-        ui_sprite_queue_add(&l, (int)&g_res_omake_model, e->b0, e->b1, 1, 0);
+        ui_sprite_queue_add(&sprite, (int)&g_res_omake_model, elem->b0, elem->b1, 1, 0);
 }

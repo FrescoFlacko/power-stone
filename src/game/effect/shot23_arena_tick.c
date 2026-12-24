@@ -14,7 +14,7 @@ typedef struct {
     char pad4[0x300 - 4];
     MatGroup mats[2];
     char pad1e80[0x71f1 - 0x1e80];
-    char f71f1;
+    char power_form;
     char pad71f2[0x72d0 - 0x71f2];
 } Player;
 
@@ -30,69 +30,73 @@ extern void obj_set_record_char(GameObject *o, int id);
 extern void math_vec3_accumulate(Vec3 *pos, Vec3 *vel);
 extern float _builtin_sqrtf(float x);
 
-char fx23_outside_arena_bounds(GameObject *o)
+/* Returns 1 when the object has left the arena. Stage 10 is wider and lower than the others. */
+char fx23_outside_arena_bounds(GameObject *obj)
 {
     if (g_stage_id == 10) {
-        if (o->pos.x < -1600.0f || o->pos.x > 1600.0f || o->pos.y < -100.0f || o->pos.y > 1000.0f ||
-            o->pos.z < -1600.0f || o->pos.z > 1600.0f) {
+        if (obj->pos.x < -1600.0f || obj->pos.x > 1600.0f || obj->pos.y < -100.0f ||
+            obj->pos.y > 1000.0f || obj->pos.z < -1600.0f || obj->pos.z > 1600.0f) {
             return 1;
         }
     } else {
-        if (o->pos.x < -950.0f || o->pos.x > 950.0f || o->pos.y < -100.0f || o->pos.y > 2000.0f ||
-            o->pos.z < -950.0f || o->pos.z > 950.0f) {
+        if (obj->pos.x < -950.0f || obj->pos.x > 950.0f || obj->pos.y < -100.0f ||
+            obj->pos.y > 2000.0f || obj->pos.z < -950.0f || obj->pos.z > 950.0f) {
             return 1;
         }
     }
     return 0;
 }
 
-void fx_update_23(GameObject *o)
+/* Flies the small blade for up to 180 frames. Each time it leaves the arena it turns back towards
+   the opponent, up to three times, unless the owner's sub is 3. The attack record is set again
+   every 30 frames so it can hit more than once. */
+void fx_update_23(GameObject *obj)
 {
-    Vec3 tgt;
+    Vec3 target;
 
     if (game_should_end_effects()) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if (fx23_outside_arena_bounds(o)) {
-            if (o->owner->sub == 3) {
-                o->state++;
+        if (fx23_outside_arena_bounds(obj)) {
+            if (obj->owner->sub == 3) {
+                obj->state++;
                 return;
             }
-            if (++o->count_a > 3) {
-                o->state++;
+            if (++obj->count_a > 3) {
+                obj->state++;
                 return;
             }
-            thunk_math_mat_get_translate((Joint *)&g_players[o->owner->owner->slot]
-                                             .mats[g_players[o->owner->owner->slot].f71f1],
-                                         &tgt);
-            o->vel.x = tgt.x - o->pos.x;
-            o->vel.y = tgt.y - o->pos.y;
-            o->vel.z = tgt.z - o->pos.z;
-            math_vec3_normalize_fast(&o->vel);
-            if (o->vel.z == 0.0f) {
-                o->vel.z = 0.00001f;
+            thunk_math_mat_get_translate((Joint *)&g_players[obj->owner->owner->slot]
+                                             .mats[g_players[obj->owner->owner->slot].power_form],
+                                         &target);
+            obj->vel.x = target.x - obj->pos.x;
+            obj->vel.y = target.y - obj->pos.y;
+            obj->vel.z = target.z - obj->pos.z;
+            math_vec3_normalize_fast(&obj->vel);
+            if (obj->vel.z == 0.0f) {
+                obj->vel.z = 0.00001f;
             }
-            o->rot.x = math_atan2_angle16(
-                -o->vel.y, _builtin_sqrtf(o->vel.x * o->vel.x + o->vel.z * o->vel.z));
-            o->rot.y = math_atan2_angle16(o->vel.x, o->vel.z);
-            o->vel.x *= 40.0f;
-            o->vel.y *= 40.0f;
-            o->vel.z *= 40.0f;
+            obj->rot.x = math_atan2_angle16(
+                -obj->vel.y, _builtin_sqrtf(obj->vel.x * obj->vel.x + obj->vel.z * obj->vel.z));
+            obj->rot.y = math_atan2_angle16(obj->vel.x, obj->vel.z);
+            obj->vel.x *= 40.0f;
+            obj->vel.y *= 40.0f;
+            obj->vel.z *= 40.0f;
         }
         if (g_frame_counter % 30 == 0) {
-            obj_set_record_char(o, 0x72);
+            obj_set_record_char(obj, 0x72);
         }
-        if (++o->timer >= 180) {
-            o->state++;
+        if (++obj->timer >= 180) {
+            obj->state++;
         }
-        math_vec3_accumulate(&o->pos, &o->vel);
-        o->part[0]->rot.x += 0x1555;
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        obj->part[0]->rot.x += 0x1555;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

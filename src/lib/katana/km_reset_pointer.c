@@ -6,7 +6,10 @@ typedef int KMBOOLEAN;
 typedef unsigned long KMDWORD;
 typedef KMDWORD *PKMDWORD;
 typedef void (*PKMCALLBACKFUNC)(void *pArgs);
-typedef enum { KM_LATENCYMODEL_3V = 0, KM_LATENCYMODEL_2V = 1 } KMLATENCYMODEL;
+typedef enum {
+    KM_LATENCYMODEL_3V = 0,
+    KM_LATENCYMODEL_2V = 1
+} KMLATENCYMODEL;
 struct kmi_ta_layout {
     KMDWORD region_array;
     KMDWORD object_list;
@@ -257,14 +260,10 @@ void kmResetPointer(void)
         kmiWriteRegister(SOFT_RESET, RESET_TA);
         kmiWriteRegister(SOFT_RESET, 0);
         kmiWriteRegister(TA_OL_BASE, g_kamui_device.ta_bank[bank].ol_base);
-        kmiWriteRegister(TA_OL_LIMIT,
-                         g_kamui_device.ta_bank[bank].ol_limit);
-        kmiWriteRegister(TA_ISP_BASE,
-                         g_kamui_device.ta_bank[bank].isp_base);
-        kmiWriteRegister(TA_ISP_LIMIT,
-                         g_kamui_device.ta_bank[bank].isp_limit);
-        kmiWriteRegister(TA_NEXT_OPB_INIT,
-                         g_kamui_device.ta_bank[bank].next_opb_init);
+        kmiWriteRegister(TA_OL_LIMIT, g_kamui_device.ta_bank[bank].ol_limit);
+        kmiWriteRegister(TA_ISP_BASE, g_kamui_device.ta_bank[bank].isp_base);
+        kmiWriteRegister(TA_ISP_LIMIT, g_kamui_device.ta_bank[bank].isp_limit);
+        kmiWriteRegister(TA_NEXT_OPB_INIT, g_kamui_device.ta_bank[bank].next_opb_init);
         kmiWriteRegister(TA_LIST_INIT, 0x80000000);
         kmiReadRegister(TA_LIST_INIT);
         g_kamui_device.lists_done = 0;

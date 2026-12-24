@@ -1,5 +1,8 @@
 /* @unit 0c115240-0c115270 -cpu=sh3 */
-typedef struct { char *data; int len; } SJCK;
+typedef struct {
+    char *data;
+    int len;
+} SJCK;
 void SJ_SplitChunk(SJCK *ck, int nbyte, SJCK *ck1, SJCK *ck2)
 {
     *ck1 = *ck;

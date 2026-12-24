@@ -1,77 +1,80 @@
 /* @unit 0c029ec4-0c02a1f4 -extra=a=400 */
+/* Attract demo: the jittering sparkles and the spawner of the falling debris */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
+/* Spawns five groups of falling debris */
 void demo_spawn_falling_debris(void)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
     int i, j;
 
     for (j = 0; j < 5; j++) {
-        if ((o = obj_create(5, 1, 10, 0)) != 0) {
-            o->update = demo_tick_falling_debris;
-            o->active = 1;
-            o->slot = 2;
-            o->visible = 1;
-            o->flags = 15;
-            o->prio = 0;
-            o->pos.z = 0.0f;
-            o->pos.y = 0.0f;
-            o->pos.x = 0.0f;
-            o->rot.x = o->rot.y = o->rot.z = 0;
-            for (i = 0; i < o->nparts; i++) {
-                part = o->part[i];
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+            obj->update = demo_tick_falling_debris;
+            obj->active = 1;
+            obj->slot = 2;
+            obj->visible = 1;
+            obj->flags = DRAW_POS_ROT;
+            obj->prio = 0;
+            obj->pos.z = 0.0f;
+            obj->pos.y = 0.0f;
+            obj->pos.x = 0.0f;
+            obj->rot.x = obj->rot.y = obj->rot.z = 0;
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
                 part->active = 1;
-                part->f01 = 0;
-                part->flags = 31;
+                part->timer = 0;
+                part->flags = DRAW_POS_ROT_SCALE;
                 obj_part_set_model(part, g_res_syukyaku, 73);
             }
         }
     }
 }
 
-void demo_tick_jitter_sparkle(GameObject *o)
+void demo_tick_jitter_sparkle(GameObject *obj)
 {
     ObjPart *part;
     int i;
-    float f;
-    unsigned int n;
+    float unused_f;
+    unsigned int unused_n;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->flags |= 0x200;
-        o->state++;
+        obj->flags |= DRAW_TINT;
+        obj->state++;
         break;
     }
-    if (o->count_a > 0) {
-        o->count_a--;
-        if (o->count_a == 0) {
-            for (i = 0; i < o->nparts; i++) {
-                part = o->part[i];
+    if (obj->count_a > 0) {
+        obj->count_a--;
+        if (obj->count_a == 0) {
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
                 part->rot.z = part->rvel.y;
-                part->pos.y =
-                    (float)(o->timer % 3 - 1) * ((unsigned int)(math_rand_float() * 255.0f) % 3);
-                part->pos.x =
-                    (float)(o->timer % 3 - 1) * ((unsigned int)(math_rand_float() * 255.0f) % 2);
+                part->pos.y = (float)(obj->timer % 3 - 1) *
+                              ((unsigned int)(math_rand_float() * RAND_SPAN) % 3);
+                part->pos.x = (float)(obj->timer % 3 - 1) *
+                              ((unsigned int)(math_rand_float() * RAND_SPAN) % 2);
             }
         } else {
-            for (i = 0; i < o->nparts; i++) {
-                part = o->part[i];
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
                 part->rot.z += part->rvel.z;
-                part->pos.y =
-                    (float)(o->timer % 3 - 1) * ((unsigned int)(math_rand_float() * 255.0f) % 3);
-                part->pos.x =
-                    (float)(o->timer % 3 - 1) * ((unsigned int)(math_rand_float() * 255.0f) % 2);
+                part->pos.y = (float)(obj->timer % 3 - 1) *
+                              ((unsigned int)(math_rand_float() * RAND_SPAN) % 3);
+                part->pos.x = (float)(obj->timer % 3 - 1) *
+                              ((unsigned int)(math_rand_float() * RAND_SPAN) % 2);
             }
         }
     }
-    if (!((unsigned int)(math_rand_float() * 255.0f) % 8)) {
-        o->tint.x = o->tint.y = o->tint.z = 0.5f;
+    if (!((unsigned int)(math_rand_float() * RAND_SPAN) % 8)) {
+        obj->tint.x = obj->tint.y = obj->tint.z = 0.5f;
     } else {
-        o->tint.x = o->tint.y = o->tint.z = 1.0f;
+        obj->tint.x = obj->tint.y = obj->tint.z = 1.0f;
     }
-    if (--o->timer <= 0)
-        obj_destroy(o);
+    if (--obj->timer <= 0)
+        obj_destroy(obj);
 }

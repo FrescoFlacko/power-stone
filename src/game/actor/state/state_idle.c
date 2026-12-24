@@ -1,18 +1,20 @@
 /* @unit 0c09303c-0c093998 -extra=a=400 -macsave=1 */
+/* Frame update of a fighter, and the state idle. */
 #define OWN_pl_start_motion
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct FighterView FighterView;
 struct FighterView {
     char p0000[0x1];
     signed char visible;
     char p0002[0x1];
-    signed char id;
-    signed char chr;
+    signed char slot;
+    signed char chara;
     char p0005[0x3];
-    signed char f8;
-    signed char f9;
+    signed char state;
+    signed char ctrl;
     signed char step;
     signed char step2;
     char p000c[0x14];
@@ -28,73 +30,73 @@ struct FighterView {
     signed char f105;
     signed char f106;
     signed char f107;
-    signed char f108;
+    signed char hit_count;
     char p0109[0x2];
     signed char hitstop;
     char p010c[0x1CD];
-    signed char f2d9;
+    signed char special_flag;
     char p02da[0x2];
-    unsigned int buttons;
+    unsigned int held;
     char p02e0[0x4];
-    int f2e4;
+    int pressed;
     char p02e8[0x6E23];
-    signed char f710b;
-    signed char f710c;
+    signed char effect_flag_b;
+    signed char effect_flag_c;
     char p710d[0x7F];
-    int f718c;
-    int f7190;
-    int f7194;
+    int key_data;
+    int key_data_prev;
+    int key_data_older;
     char p7198[0x6];
-    short f719e;
+    short motion_frame;
     char p71a0[0x4];
-    signed char f71a4;
-    signed char f71a5;
-    signed char f71a6;
-    signed char f71a7;
-    signed char f71a8;
-    signed char f71a9;
+    signed char motion_bank;
+    signed char motion_id;
+    signed char key_frames_left;
+    signed char key_length;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
     char p71aa[0xB];
-    signed char f71b5;
-    signed char f71b6;
+    signed char sfx_motion_bank;
+    signed char sfx_motion_id;
     char p71b7[0x1];
-    short f71b8;
+    short sfx_motion_frame;
     signed char state_id;
     char p71bb[0x1];
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0xF];
-    int f71cc;
+    int held_obj;
     char p71d0[0x20];
-    signed char f71f0;
-    signed char form;
+    signed char input_lock;
+    signed char power_form;
     char p71f2[0x2];
-    short f71f4;
+    short power_gauge;
     char p71f6[0x2];
-    int f71f8;
-    int f71fc;
+    int buttons_buffered;
+    int buttons_buffered_prev;
     char p7200[0xC];
-    short f720c;
+    short throw_protect_timer;
     char p720e[0x6];
-    signed char f7214;
-    unsigned char f7215;
+    signed char stun_meter;
+    unsigned char stun_refill_timer;
     char p7216[0x10];
-    signed char f7226;
+    signed char status_effect;
     char p7227[0x1];
-    short f7228;
+    short status_timer;
     char p722a[0x6];
-    signed char f7230;
+    signed char stones;
     char p7231[0x5];
-    signed char f7236;
+    signed char held_kind;
     char p7237[0x7];
-    signed char f723e[3];
+    signed char input_buffer[3];
     signed char f7241;
     char p7242[0x22];
-    Vec3 f7264;
+    Vec3 prev_pos;
     char p7270[0x2C];
-    float f729c;
+    float hang_y;
     short f72a0;
     short f72a2;
     char p72a4[0xC];
-    signed char f72b0;
+    signed char sfx_off;
     char p72b1[0x1F];
 };
 extern void pl_start_motion(FighterView *f, char group, int id);
@@ -105,7 +107,7 @@ typedef struct {
     signed char v[1];
 } VibByte;
 typedef struct {
-    unsigned char f0, f1, f2, f3, f4;
+    unsigned char power, freq, time, mode, inc;
 } VibTest;
 typedef struct {
     char p0[8];
@@ -115,16 +117,16 @@ typedef struct {
 } PadPair;
 typedef struct {
     char p0[0x27];
-    signed char f27[1];
+    signed char round_result[1];
     char p28[0x50 - 0x28];
-    int f50;
+    int frame;
     char p54[0x166 - 0x54];
-    signed char f166;
+    signed char freeze_mask;
     char p167[0x172 - 0x167];
     signed char f172;
 } GameStateView;
 typedef struct {
-    unsigned char f0, f1, f2, f3, f4;
+    unsigned char unit, flag, power, freq, inc;
 } VibParam;
 extern VibByte k_vib_byte_default;
 extern VibTest g_vib_test;
@@ -142,25 +144,26 @@ static void pl_idle_frame_init(FighterView *f);
 static void pl_idle_frame_update(FighterView *f);
 void pl_update_state(FighterView *f);
 
+/* Debug screen that edits and starts a vibration */
 void dbg_vibration_test_screen(void)
 {
-    VibParam v;
-    signed char a[1];
-    signed char b;
-    signed char *q;
+    VibParam param;
+    signed char vib_byte[1];
+    signed char stop_time;
+    signed char *stop_time_ptr;
 
-    *(VibByte *)a = k_vib_byte_default;
-    b = k_vib_menu_marks[0];
-    q = &b;
+    *(VibByte *)vib_byte = k_vib_byte_default;
+    stop_time = k_vib_menu_marks[0];
+    stop_time_ptr = &stop_time;
     dbg_set_cursor_cell(20, 20);
-    dbg_printf(k_fmt_power_x, g_vib_test.f0);
+    dbg_printf(k_fmt_power_x, g_vib_test.power);
     dbg_set_cursor_cell(20, 21);
-    dbg_printf(k_fmt_freq_x, g_vib_test.f1);
+    dbg_printf(k_fmt_freq_x, g_vib_test.freq);
     dbg_set_cursor_cell(20, 22);
-    dbg_printf(k_fmt_time_d, g_vib_test.f2);
+    dbg_printf(k_fmt_time_d, g_vib_test.time);
     dbg_set_cursor_cell(20, 23);
-    dbg_printf(k_fmt_inc_d, g_vib_test.f4);
-    switch (g_vib_test.f3) {
+    dbg_printf(k_fmt_inc_d, g_vib_test.inc);
+    switch (g_vib_test.mode) {
     case 0:
         dbg_set_cursor_cell(20, 24);
         dbg_printf(k_txt_continuous);
@@ -174,47 +177,47 @@ void dbg_vibration_test_screen(void)
         dbg_printf(k_txt_convergence);
         break;
     }
-    if ((*(PadPair *)g_pad_buttons).trig & 0x10)
-        g_vib_test.f0++;
-    if ((*(PadPair *)g_pad_buttons).trig & 0x20)
-        g_vib_test.f0--;
-    if ((*(PadPair *)g_pad_buttons).trig & 0x40)
-        g_vib_test.f1++;
-    if ((*(PadPair *)g_pad_buttons).trig & 0x80)
-        g_vib_test.f1--;
-    if ((*(PadPair *)g_pad_buttons).trig & 0x20000)
-        g_vib_test.f2++;
-    if ((*(PadPair *)g_pad_buttons).trig & 0x10000)
-        g_vib_test.f2--;
-    if ((*(PadPair *)g_pad_buttons).held & 0x10)
-        g_vib_test.f4++;
-    if ((*(PadPair *)g_pad_buttons).held & 0x20)
-        g_vib_test.f4--;
-    if ((*(PadPair *)g_pad_buttons).trig & 2) {
-        unsigned char *p = &g_vib_test.f3;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_UP)
+        g_vib_test.power++;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_DOWN)
+        g_vib_test.power--;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_LEFT)
+        g_vib_test.freq++;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_RIGHT)
+        g_vib_test.freq--;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_L)
+        g_vib_test.time++;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_R)
+        g_vib_test.time--;
+    if ((*(PadPair *)g_pad_buttons).held & BTN_UP)
+        g_vib_test.inc++;
+    if ((*(PadPair *)g_pad_buttons).held & BTN_DOWN)
+        g_vib_test.inc--;
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_B) {
+        unsigned char *mode = &g_vib_test.mode;
 
-        (*p)++;
-        if (*p > 2)
-            g_vib_test.f3 = 0;
+        (*mode)++;
+        if (*mode > 2)
+            g_vib_test.mode = 0;
     }
-    if ((*(PadPair *)g_pad_buttons).trig & 0x400) {
-        v.f0 = 1;
-        switch (g_vib_test.f3) {
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_X) {
+        param.unit = 1;
+        switch (g_vib_test.mode) {
         case 0:
-            v.f1 = 1;
+            param.flag = 1;
             break;
         case 1:
-            v.f1 = 8;
+            param.flag = 8;
             break;
         case 2:
-            v.f1 = 0x80;
+            param.flag = 0x80;
             break;
         }
-        v.f2 = g_vib_test.f0;
-        v.f3 = g_vib_test.f1;
-        v.f4 = g_vib_test.f4;
-        *q = g_vib_test.f2;
-        switch (pdVibStart(2, &v, 1)) {
+        param.power = g_vib_test.power;
+        param.freq = g_vib_test.freq;
+        param.inc = g_vib_test.inc;
+        *stop_time_ptr = g_vib_test.time;
+        switch (pdVibStart(2, &param, 1)) {
         case -2:
             break;
         case -1:
@@ -223,9 +226,9 @@ void dbg_vibration_test_screen(void)
             break;
         }
     }
-    if ((*(PadPair *)g_pad_buttons).trig & 0x200) {
-        *q = g_vib_test.f2;
-        switch (pdVibSetStopTime(2, a, q, 1)) {
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_Y) {
+        *stop_time_ptr = g_vib_test.time;
+        switch (pdVibSetStopTime(2, vib_byte, stop_time_ptr, 1)) {
         case -2:
             break;
         case -1:
@@ -234,7 +237,7 @@ void dbg_vibration_test_screen(void)
             break;
         }
     }
-    if ((*(PadPair *)g_pad_buttons).trig & 4) {
+    if ((*(PadPair *)g_pad_buttons).trig & BTN_A) {
         switch (pdVibMxStop(2)) {
         case -2:
             break;
@@ -246,232 +249,252 @@ void dbg_vibration_test_screen(void)
     }
 }
 
-void pl_update_frame(FighterView *f)
+/* Frame update of a fighter: the first frame sets it up. */
+void pl_update_frame(FighterView *fighter)
 {
-    switch (f->f8) {
+    switch (fighter->state) {
     case 0:
-        pl_idle_frame_init(f);
+        pl_idle_frame_init(fighter);
         break;
     case 1:
-        pl_idle_frame_update(f);
+        pl_idle_frame_update(fighter);
         break;
     }
 }
 
-static void pl_idle_frame_init(FighterView *f)
+/* First frame: idle with full stun meter. */
+static void pl_idle_frame_init(FighterView *fighter)
 {
-    f->f8++;
-    f->state_id = 0;
-    f->f71bc = 0;
-    pl_start_motion(f, 0, 0);
-    f->f7194 = f->f718c;
-    f->f7190 = f->f718c;
-    f->f7214 = k_pl_stun_limit_by_char[f->chr];
-    pl_change_state((Fighter *)f, 0, 0);
+    fighter->state++;
+    fighter->state_id = PL_STATE_IDLE;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_BASIC, MOT_IDLE);
+    fighter->key_data_older = fighter->key_data;
+    fighter->key_data_prev = fighter->key_data;
+    fighter->stun_meter = k_pl_stun_limit_by_char[fighter->chara];
+    pl_change_state((Fighter *)fighter, PL_STATE_IDLE, 0);
 }
 
-static void pl_idle_frame_update(FighterView *f)
+/* One frame of a fighter. In this order: the object in reach; pickups, where the third stone starts the change to
+   the power form; stun and status timers with the colour of the status; the power gauge, which runs out a point a
+   frame; the switches that turn hits off for some frames; the hook of the character. Then `ctrl` says who decides:
+   the own state, a hit, a throw as thrower or as victim. At the end it sets hands and face and keeps buttons and
+   motion for the next frame. */
+static void pl_idle_frame_update(FighterView *fighter)
 {
-    GameStateView *g = ((GameStateView *)&g_game_state);
-    int (*fp)(void);
+    GameStateView *game = ((GameStateView *)&g_game_state);
+    int (*is_active)(void);
 
-    obj_clear_slot_contact(f->id);
-    if ((f->f9 == 0 && k_pl_state_idle_attrs[f->state_id][0]) || f->f9 == 1 ||
-        (f->state_id == 16 && f->step == 1)) {
-        if (!pl_get_held_item_class((Fighter *)f))
-            obj_collect_slot_contacts((Fighter *)f);
+    obj_clear_slot_contact(fighter->slot);
+    if ((fighter->ctrl == PL_CTRL_SELF && k_pl_state_idle_attrs[fighter->state_id][0]) ||
+        fighter->ctrl == PL_CTRL_HIT ||
+        (fighter->state_id == PL_STATE_GET_UP && fighter->step == 1)) {
+        if (!pl_get_held_item_class((Fighter *)fighter))
+            obj_collect_slot_contacts((Fighter *)fighter);
     }
-    if (f->f9 == 0 && game_is_battle_active()) {
-        if (pl_check_item_pickup(f) == 1 || (!f->form && f->state_id != 23 && f->f7230 >= 3)) {
-            if (f->f7230 < 3) {
-                snd_play_side_se(f->id, 18);
-                item_spawn_pickup_popup((GameObject *)f, 0);
+    if (fighter->ctrl == PL_CTRL_SELF && game_is_battle_active()) {
+        if (pl_check_item_pickup(fighter) == 1 ||
+            (!fighter->power_form && fighter->state_id != PL_STATE_POWER_CHANGE &&
+             fighter->stones >= 3)) {
+            if (fighter->stones < 3) {
+                snd_play_side_se(fighter->slot, SE_STONE_PICKUP);
+                item_spawn_pickup_popup((GameObject *)fighter, 0);
             }
-            if (!f->form && f->f7230 >= 3) {
-                pl_change_state((Fighter *)f, 23, 0);
+            if (!fighter->power_form && fighter->stones >= 3) {
+                pl_change_state((Fighter *)fighter, PL_STATE_POWER_CHANGE, 0);
                 return;
             }
         }
     }
-    if (!g->f166) {
-        if (f->f720c)
-            f->f720c--;
-        if (f->f7215) {
-            if (--f->f7215 == 0)
-                f->f7214 = k_pl_stun_limit_by_char[f->chr];
+    if (!game->freeze_mask) {
+        if (fighter->throw_protect_timer)
+            fighter->throw_protect_timer--;
+        if (fighter->stun_refill_timer) {
+            if (--fighter->stun_refill_timer == 0)
+                fighter->stun_meter = k_pl_stun_limit_by_char[fighter->chara];
         }
     }
-    if (f->f7228 || f->f7226 || game_should_end_effects()) {
-        switch (f->f7226) {
-        case 32:
-            pl_set_tint_magenta((Fighter *)f);
-            pl_mash_reduce_counter((Fighter *)f, (unsigned char *)&f->f723e[2]);
-            if (f->f723e[2] == 0 && f->f7228 > 0) {
-                f->f723e[2] = 20;
-                if ((f->f7228 -= 30) <= 0)
-                    f->f7228 = 0;
+    if (fighter->status_timer || fighter->status_effect || game_should_end_effects()) {
+        switch (fighter->status_effect) {
+        case STATUS_MAGENTA:
+            pl_set_tint_magenta((Fighter *)fighter);
+            pl_mash_reduce_counter((Fighter *)fighter, (unsigned char *)&fighter->input_buffer[2]);
+            if (fighter->input_buffer[2] == 0 && fighter->status_timer > 0) {
+                fighter->input_buffer[2] = 20;
+                if ((fighter->status_timer -= 30) <= 0)
+                    fighter->status_timer = 0;
             }
             break;
-        case 64:
-            pl_set_tint_orange((Fighter *)f);
+        case STATUS_ORANGE:
+            pl_set_tint_orange((Fighter *)fighter);
             break;
-        case 96:
-            pl_set_tint_cycle((Fighter *)f);
+        case STATUS_CYCLE:
+            pl_set_tint_cycle((Fighter *)fighter);
             break;
-        case 128:
-            pl_set_tint_cyan((Fighter *)f);
+        case STATUS_CYAN:
+            pl_set_tint_cyan((Fighter *)fighter);
             break;
         }
-        if (--f->f7228 <= 0) {
-            f->f7226 = 0;
-            f->f7228 = 0;
-            pl_clear_tint_flag((Fighter *)f);
+        if (--fighter->status_timer <= 0) {
+            fighter->status_effect = 0;
+            fighter->status_timer = 0;
+            pl_clear_tint_flag((Fighter *)fighter);
         }
     } else {
-        pl_clear_tint_flag((Fighter *)f);
+        pl_clear_tint_flag((Fighter *)fighter);
     }
-    fp = game_is_battle_active;
-    if (f->form) {
-        if (fp()) {
-            if (f->form && f->f71f4 <= 0 && !f->f9 && f->state_id != 10 && f->state_id != 11 &&
-                f->state_id != 23 && !g->f27[0]) {
-                pl_change_state((Fighter *)f, 23, 0);
+    is_active = game_is_battle_active;
+    if (fighter->power_form) {
+        if (is_active()) {
+            if (fighter->power_form && fighter->power_gauge <= 0 && !fighter->ctrl &&
+                fighter->state_id != PL_STATE_ATTACK && fighter->state_id != PL_STATE_SPECIAL &&
+                fighter->state_id != PL_STATE_POWER_CHANGE && !game->round_result[0]) {
+                pl_change_state((Fighter *)fighter, PL_STATE_POWER_CHANGE, 0);
                 return;
             }
-            if (f->f71f4) {
+            if (fighter->power_gauge) {
                 if (!g_pl_effect_timer_frozen)
-                    f->f71f4--;
-                if (f->visible && !g->f172 && fp() && !(g->f50 & 7))
-                    fx_spawn_joint_glitter(f->id);
+                    fighter->power_gauge--;
+                if (fighter->visible && !game->f172 && is_active() && !(game->frame & 7))
+                    fx_spawn_joint_glitter(fighter->slot);
             }
         }
-    } else if (f->f7230 >= 2 && f->visible && !g->f172 && fp() && !(g->f50 & 7)) {
-        fx_spawn_joint_glitter(f->id);
+    } else if (fighter->stones >= 2 && fighter->visible && !game->f172 && is_active() &&
+               !(game->frame & 7)) {
+        fx_spawn_joint_glitter(fighter->slot);
     }
-    pl_update_camera_side_flag((Fighter *)f);
-    f->f7264 = f->pos;
-    if (f->f105)
-        f->f105 = f->f105 - 1;
-    if (f->f106)
-        f->f106 = f->f106 - 1;
-    if (f->f107)
-        f->f107 = f->f107 - 1;
-    if (f->f7241)
-        f->f7241 = f->f7241 - 1;
-    f->f2d9 = 0;
-    if (f->f71bc == 2 && !f->f729c && pl_is_below_wall_kind9(f)) {
-        f->f729c = f->pos.y;
-        f->f72a0 = f->pos.x;
-        f->f72a2 = f->pos.z;
+    pl_update_camera_side_flag((Fighter *)fighter);
+    fighter->prev_pos = fighter->pos;
+    if (fighter->f105)
+        fighter->f105 = fighter->f105 - 1;
+    if (fighter->f106)
+        fighter->f106 = fighter->f106 - 1;
+    if (fighter->f107)
+        fighter->f107 = fighter->f107 - 1;
+    if (fighter->f7241)
+        fighter->f7241 = fighter->f7241 - 1;
+    fighter->special_flag = PUSH_NORMAL;
+    if (fighter->ground_mode == GROUND_AIR && !fighter->hang_y && pl_is_below_wall_kind9(fighter)) {
+        fighter->hang_y = fighter->pos.y;
+        fighter->f72a0 = fighter->pos.x;
+        fighter->f72a2 = fighter->pos.z;
     }
-    g_pl_char_frame_hook_tbl[f->chr](f);
-    switch (f->f9) {
-    case 0:
-        pl_update_state(f);
+    g_pl_char_frame_hook_tbl[fighter->chara](fighter);
+    switch (fighter->ctrl) {
+    case PL_CTRL_SELF:
+        pl_update_state(fighter);
         break;
-    case 1:
-        pl_hitreact_update(f);
+    case PL_CTRL_HIT:
+        pl_hitreact_update(fighter);
         break;
-    case 2:
-        pl_state_dispatch_720a((Fighter *)f);
+    case PL_CTRL_THROWING:
+        pl_state_dispatch_720a((Fighter *)fighter);
         break;
-    case 3:
-        pl_state29_update((Fighter *)f);
+    case PL_CTRL_THROWN:
+        pl_state29_update((Fighter *)fighter);
         break;
     }
-    pl_apply_part_changes_by_motion(f, g_pl_char_param_ptr_tbl[f->chr]);
-    pl_update_hand_face_by_motion((Fighter *)f);
-    f->f71fc = f->f71f8;
-    f->f71f8 = f->f2e4;
-    f->f71cc = 0;
-    pl_update_pos_delta((Fighter *)f);
-    if (f->f71a4 == f->f71b5 && f->f71a5 == f->f71b6 && f->f719e == f->f71b8)
-        f->f72b0 = 1;
+    pl_apply_part_changes_by_motion(fighter, g_pl_char_param_ptr_tbl[fighter->chara]);
+    pl_update_hand_face_by_motion((Fighter *)fighter);
+    fighter->buttons_buffered_prev = fighter->buttons_buffered;
+    fighter->buttons_buffered = fighter->pressed;
+    fighter->held_obj = 0;
+    pl_update_pos_delta((Fighter *)fighter);
+    if (fighter->motion_bank == fighter->sfx_motion_bank &&
+        fighter->motion_id == fighter->sfx_motion_id &&
+        fighter->motion_frame == fighter->sfx_motion_frame)
+        fighter->sfx_off = 1;
     else
-        f->f72b0 = 0;
-    f->f71b5 = f->f71a4;
-    f->f71b6 = f->f71a5;
-    f->f71b8 = f->f719e;
+        fighter->sfx_off = 0;
+    fighter->sfx_motion_bank = fighter->motion_bank;
+    fighter->sfx_motion_id = fighter->motion_id;
+    fighter->sfx_motion_frame = fighter->motion_frame;
 }
 
-void pl_update_state(FighterView *f)
+/* Runs hit stop and the state handler of a fighter */
+void pl_update_state(FighterView *fighter)
 {
-    if (f->f71f0 && !f->hitstop) {
-        f->f71f0--;
+    if (fighter->input_lock && !fighter->hitstop) {
+        fighter->input_lock--;
     }
-    if (f->state_id != 10 && f->state_id != 11) {
-        if (pl_tick_hitstop((GameObject *)f)) {
+    if (fighter->state_id != PL_STATE_ATTACK && fighter->state_id != PL_STATE_SPECIAL) {
+        if (pl_tick_hitstop((GameObject *)fighter)) {
             return;
         }
     }
-    if (f->form && f->state_id != 11 && game_is_battle_active() && pl_step_extra_pushback(f)) {
-        if (f->state_id == 36) {
-            f->pos.y += 2.0f;
+    if (fighter->power_form && fighter->state_id != PL_STATE_SPECIAL && game_is_battle_active() &&
+        pl_step_extra_pushback(fighter)) {
+        if (fighter->state_id == PL_STATE_HANG) {
+            fighter->pos.y += 2.0f;
         }
         return;
     }
-    g_pl_state_update_tbl[f->state_id](f);
+    g_pl_state_update_tbl[fighter->state_id](fighter);
 }
 
-void pl_state08_update(FighterView *f)
+/* Round lost: idle again when the next fight begins. */
+void pl_state08_update(FighterView *fighter)
 {
     if (game_is_battle_active()) {
-        pl_end_action_choose_state((Fighter *)f);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_state_idle_update(FighterView *f)
+/* Idle: drops a used up item, then looks for something to do: fall, power attack, throw or grab, attack, sidestep,
+   jump, run, walk, character action. */
+void pl_state_idle_update(FighterView *fighter)
 {
-    if (f->f7236 && pl_can_release_held_item((Fighter *)f)) {
-        pl_held_item_release((Fighter *)f);
-        pl_start_idle_motion((Fighter *)f);
+    if (fighter->held_kind && pl_can_release_held_item((Fighter *)fighter)) {
+        pl_held_item_release((Fighter *)fighter);
+        pl_start_idle_motion((Fighter *)fighter);
     }
-    pl_step_motion((Fighter *)f);
-    if (pl_no_ground((Fighter *)f)) {
-        pl_change_state((Fighter *)f, 14, 0);
+    pl_step_motion((Fighter *)fighter);
+    if (pl_no_ground((Fighter *)fighter)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_FALL, 0);
         return;
     }
-    if (pl_check_power_form_attack_input((Fighter *)f) &&
-        pl_start_power_form_attack((Fighter *)f)) {
+    if (pl_check_power_form_attack_input((Fighter *)fighter) &&
+        pl_start_power_form_attack((Fighter *)fighter)) {
         return;
     }
-    if (pl_check_dual_button_input((Fighter *)f) && pl_try_dual_button_action((Fighter *)f)) {
+    if (pl_check_dual_button_input((Fighter *)fighter) &&
+        pl_try_dual_button_action((Fighter *)fighter)) {
         return;
     }
-    if (pl_try_start_move((Fighter *)f)) {
-        pl_change_state((Fighter *)f, 10, 0);
+    if (pl_try_start_move((Fighter *)fighter)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_ATTACK, MOVE_CLASS_GROUND);
         return;
     }
-    if (pl_check_evade_input((Fighter *)f)) {
-        pl_start_item_action((Fighter *)f);
+    if (pl_check_evade_input((Fighter *)fighter)) {
+        pl_start_item_action((Fighter *)fighter);
         return;
     }
-    if (pl_button_jump_pressed((Fighter *)f)) {
-        pl_change_state((Fighter *)f, 4, 0);
+    if (pl_button_jump_pressed((Fighter *)fighter)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_JUMP_START, 0);
         return;
     }
-    if (pl_has_item_action((Fighter *)f)) {
-        pl_change_state((Fighter *)f, 31, 0);
+    if (pl_has_item_action((Fighter *)fighter)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_RUN, 0);
         return;
     }
-    if (f->buttons & 0xF0) {
-        if (pl_should_walk((Fighter *)f)) {
-            if (0U) {
-                f = 0;
+    if (fighter->held & BTN_DIRS) {
+        if (pl_should_walk((Fighter *)fighter)) {
+            if (0U) { /* no effect: steers SHC's registers */
+                fighter = 0;
             }
-            pl_change_state((Fighter *)f, 2, 0);
+            pl_change_state((Fighter *)fighter, PL_STATE_WALK, 0);
             return;
         }
-        pl_change_state((Fighter *)f, 31, 1);
+        pl_change_state((Fighter *)fighter, PL_STATE_RUN, 1);
         return;
     }
-    if (pl_can_start_state33(f)) {
-        pl_change_state((Fighter *)f, 33, 0);
+    if (pl_can_start_state33(fighter)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_CHAR_ACTION, 0);
         return;
     }
-    if (f->f71bc == 1) {
-        f->f71bc = 0;
-        pl_change_state((Fighter *)f, 0, 0);
-        f->f71a6 = f->f71a7 = 10;
+    if (fighter->ground_mode == GROUND_RISE) {
+        fighter->ground_mode = GROUND_STAND;
+        pl_change_state((Fighter *)fighter, PL_STATE_IDLE, 0);
+        fighter->key_frames_left = fighter->key_length = 10;
     }
 }

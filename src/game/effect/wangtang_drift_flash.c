@@ -3,71 +3,75 @@
 #define OWN_game_should_end_effects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 extern int game_should_end_effects(GameObject *o);
 
 
+/* Leaves a flash model at Wang-Tang's position and angle. */
 void fx_spawn_wangtang_drift_flash(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->update = fx_tick_wangtang_drift_flash;
-        o->flags = 15;
-        o->prio = 25;
-        o->owner = owner;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y;
-        o->pos.z = owner->pos.z;
-        o->rot.x = owner->rot.x;
-        o->rot.y = owner->rot.y;
-        o->rot.z = owner->rot.z;
-        o->vel.x = 0.0f;
-        o->vel.y = 0.0f;
-        o->vel.z = 0.0f;
-        obj_part_set_model(o->part[0],
-                           ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 15);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_tick_wangtang_drift_flash;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->owner = owner;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
+        obj->vel.x = 0.0f;
+        obj->vel.y = 0.0f;
+        obj->vel.z = 0.0f;
+        obj_part_set_model(
+            obj->part[0],
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 15);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
     }
 }
 
-void fx_tick_wangtang_drift_flash(GameObject *o)
+/* Darkens the flash over 30 frames and destroys it. */
+void fx_tick_wangtang_drift_flash(GameObject *obj)
 {
-    if (game_should_end_effects(o)) {
-        o->state = 4;
+    if (game_should_end_effects(obj)) {
+        obj->state = 4;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->part[0]->scale.x = 1.0f;
-        o->part[0]->scale.y = 1.0f;
-        o->part[0]->scale.z = 1.0f;
-        o->timer = 1;
-        o->state++;
+        obj->part[0]->scale.x = 1.0f;
+        obj->part[0]->scale.y = 1.0f;
+        obj->part[0]->scale.z = 1.0f;
+        obj->timer = 1;
+        obj->state++;
     case 1:
-        if (--o->timer == 0) {
-            o->part[0]->flags = 0x21f;
-            o->part[0]->color.r = 1.0f;
-            o->part[0]->color.g = 1.0f;
-            o->part[0]->color.b = 1.0f;
-            o->timer = 30;
-            o->state++;
+        if (--obj->timer == 0) {
+            obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            obj->part[0]->color.r = 1.0f;
+            obj->part[0]->color.g = 1.0f;
+            obj->part[0]->color.b = 1.0f;
+            obj->timer = 30;
+            obj->state++;
         }
         break;
     case 2:
-        o->part[0]->color.r -= 0.0333333313f;
-        o->part[0]->color.g -= 0.0333333313f;
-        o->part[0]->color.b -= 0.0333333313f;
-        if (--o->timer == 0) {
-            o->state++;
+        obj->part[0]->color.r -= 0.0333333313f;
+        obj->part[0]->color.g -= 0.0333333313f;
+        obj->part[0]->color.b -= 0.0333333313f;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 3:
     case 4:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

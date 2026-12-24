@@ -1,61 +1,64 @@
 /* @unit 0c0380d4-0c0382a8 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 
+/* Leaves a flash model where the blade glint is now, with the same angle and size. */
 void fx_spawn_jack_blade_spin_flash(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->update = fx_tick_jack_blade_spin_flash;
-        o->owner = owner;
-        o->flags = 31;
-        o->prio = 25;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y;
-        o->pos.z = owner->pos.z;
-        o->rot.x = owner->rot.x;
-        o->rot.y = owner->rot.y;
-        o->rot.z = owner->rot.z;
-        o->scale.x = owner->scale.x;
-        o->scale.y = owner->scale.y;
-        o->scale.z = owner->scale.z;
-        obj_part_set_model(o->part[0], SPR(owner->slot), 1);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        o->part[0]->scale.x = 2.0f;
-        o->part[0]->scale.y = 1.7999999f;
-        o->part[0]->scale.z = 1.7999999f;
-        o->part[0]->rot.x = 0;
-        o->part[0]->rot.y = 0;
-        o->part[0]->rot.z = 0;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_tick_jack_blade_spin_flash;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
+        obj->scale.x = owner->scale.x;
+        obj->scale.y = owner->scale.y;
+        obj->scale.z = owner->scale.z;
+        obj_part_set_model(obj->part[0], SPR(owner->slot), 1);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj->part[0]->scale.x = 2.0f;
+        obj->part[0]->scale.y = 1.7999999f;
+        obj->part[0]->scale.z = 1.7999999f;
+        obj->part[0]->rot.x = 0;
+        obj->part[0]->rot.y = 0;
+        obj->part[0]->rot.z = 0;
     }
 }
 
-void fx_tick_jack_blade_spin_flash(GameObject *o)
+/* Spins the flash for 20 frames while it drifts after the glint, faster and faster. */
+void fx_tick_jack_blade_spin_flash(GameObject *obj)
 {
     if (game_should_end_effects())
-        o->state = 3;
-    switch (o->state) {
+        obj->state = 3;
+    switch (obj->state) {
     case 0:
-        o->timer = 20;
-        o->state++;
+        obj->timer = 20;
+        obj->state++;
     case 1:
-        o->pos.x += (o->owner->pos.x - o->pos.x) / (30.0f - o->timer);
-        o->pos.y += (o->owner->pos.y - o->pos.y) / (30.0f - o->timer);
-        o->pos.z += (o->owner->pos.z - o->pos.z) / (30.0f - o->timer);
-        o->rot.x += 9102;
-        if (!--o->timer)
-            o->state++;
+        obj->pos.x += (obj->owner->pos.x - obj->pos.x) / (30.0f - obj->timer);
+        obj->pos.y += (obj->owner->pos.y - obj->pos.y) / (30.0f - obj->timer);
+        obj->pos.z += (obj->owner->pos.z - obj->pos.z) / (30.0f - obj->timer);
+        obj->rot.x += 9102;
+        if (!--obj->timer)
+            obj->state++;
         break;
     case 2:
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

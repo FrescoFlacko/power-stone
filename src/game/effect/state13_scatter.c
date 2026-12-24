@@ -2,6 +2,7 @@
 #define OWN_g_players
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -22,100 +23,105 @@ extern float math_rand_float(void);
 extern void obj_part_change_model(ObjPart *part, void *res, char id);
 extern void fx_tick_state13_scatter(GameObject *o);
 
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void fx_spawn_state13_scatter(signed char id)
+/* Spawns the stun effect above a fighter: one spinning model and seven hidden sprites. */
+void fx_spawn_state13_scatter(signed char slot)
 {
-    GameObject *o;
+    GameObject *obj;
     signed char i;
-    ObjPart *p;
+    ObjPart *part;
 
-    if ((o = obj_create(5, 1, 8, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = id;
-        o->flags = 15;
-        o->prio = 1;
-        o->update = fx_tick_state13_scatter;
-        o->attach_mtx = 0;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        obj_part_set_model(o->part[7], g_res_kyoutsuu, 98);
-        o->part[7]->active = 1;
-        o->part[7]->flags = 5;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 8, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = slot;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHT_SCENE;
+        obj->update = fx_tick_state13_scatter;
+        obj->attach_mtx = 0;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj_part_set_model(obj->part[7], g_res_kyoutsuu, 98);
+        obj->part[7]->active = 1;
+        obj->part[7]->flags = DRAW_POS | DRAW_ROT_Y;
         for (i = 0; i < 7; i++) {
-            p = o->part[i];
-            p->active = 0;
-            p->flags = 33;
+            part = obj->part[i];
+            part->active = 0;
+            part->flags = DRAW_POS | DRAW_BILLBOARD;
         }
     }
 }
 
-void fx_tick_state13_scatter(GameObject *o)
+/* Spins the model above joint 4 and pops up a sprite at a random spot around it every eighth
+   frame, each playing four models. When the stun ends the model disappears and the last sprites
+   finish. */
+void fx_tick_state13_scatter(GameObject *obj)
 {
-    Work *w;
-    ObjPart *p;
+    Work *work;
+    ObjPart *part;
     int i;
 
-    w = (Work *)((signed char *)&o->rec);
-    switch (o->state) {
+    work = (Work *)((signed char *)&obj->rec);
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 8;
-        memset(w, 0, 20);
+        obj->state++;
+        obj->timer = 8;
+        memset(work, 0, 20);
     case 1:
-        p = o->part[7];
-        thunk_math_mat_get_translate(&PLAYER(o->slot)->body[PLAYER(o->slot)->power_form][4],
-                                     &p->pos);
-        p->pos.y += 40.0f;
-        p->rot.y = (unsigned short)(p->rot.y + 0xFC00);
-        if (--o->timer == 0) {
-            o->timer = 1;
-            p = o->part[w->idx];
-            if (!p->active && !w->done) {
-                o->timer = 8;
-                p->active = 1;
-                w->frame[w->idx] = 0;
-                w->timer[w->idx] = 4;
-                obj_part_change_model(p, g_res_kyoutsuu, w->frame[w->idx] + 101);
-                thunk_math_mat_get_translate(&PLAYER(o->slot)->body[PLAYER(o->slot)->power_form][4],
-                                             &p->pos);
-                p->pos.x += (float)RAND(60) - 30.0f;
-                p->pos.y += (float)RAND(40) + 30.0f;
-                p->pos.z += (float)RAND(60) - 30.0f;
-                w->idx = (w->idx + 1) % 6;
-                w->count++;
+        part = obj->part[7];
+        thunk_math_mat_get_translate(&PLAYER(obj->slot)->body[PLAYER(obj->slot)->power_form][4],
+                                     &part->pos);
+        part->pos.y += 40.0f;
+        part->rot.y = (unsigned short)(part->rot.y + 0xFC00);
+        if (--obj->timer == 0) {
+            obj->timer = 1;
+            part = obj->part[work->idx];
+            if (!part->active && !work->done) {
+                obj->timer = 8;
+                part->active = 1;
+                work->frame[work->idx] = 0;
+                work->timer[work->idx] = 4;
+                obj_part_change_model(part, g_res_kyoutsuu, work->frame[work->idx] + 101);
+                thunk_math_mat_get_translate(
+                    &PLAYER(obj->slot)->body[PLAYER(obj->slot)->power_form][4], &part->pos);
+                part->pos.x += (float)RAND(60) - 30.0f;
+                part->pos.y += (float)RAND(40) + 30.0f;
+                part->pos.z += (float)RAND(60) - 30.0f;
+                work->idx = (work->idx + 1) % 6;
+                work->count++;
             }
         }
         for (i = 0; i < 7; i++) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                w->frame[i]++;
-                w->frame[i]++;
+                work->frame[i]++;
+                work->frame[i]++;
             }
-            p = o->part[i];
-            if (p->active) {
-                if (!--w->timer[i]) {
-                    w->timer[i] = 4;
-                    if (++w->frame[i] > 3) {
-                        p->active = 0;
-                        w->count--;
+            part = obj->part[i];
+            if (part->active) {
+                if (!--work->timer[i]) {
+                    work->timer[i] = 4;
+                    if (++work->frame[i] > 3) {
+                        part->active = 0;
+                        work->count--;
                     } else {
-                        obj_part_change_model(p, g_res_kyoutsuu, w->frame[i] + 101);
+                        obj_part_change_model(part, g_res_kyoutsuu, work->frame[i] + 101);
                     }
                 }
             }
         }
-        if (PLAYER(o->slot)->state_id != 13 && !w->done) {
-            w->done = 1;
-            o->part[7]->active = 0;
+        if (PLAYER(obj->slot)->state_id != PL_STATE_STUN && !work->done) {
+            work->done = 1;
+            obj->part[7]->active = 0;
         }
-        if (w->done && !w->count) {
-            o->state = 2;
+        if (work->done && !work->count) {
+            obj->state = 2;
         }
         break;
     case 2:
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

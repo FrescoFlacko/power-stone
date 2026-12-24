@@ -1,55 +1,59 @@
 /* @unit 0c067944-0c067a68 */
+/* Falcon: start of a normal attack (state 10). */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
-void pl_falcon_state_enter(Fighter *o)
+/* Starts the attack of the current move class: 0 and 2 are his own ground and air moves (table by move slot), the
+   others share the common enter functions. */
+void pl_falcon_state_enter(Fighter *fighter)
 {
-    switch (o->move_class) {
-    case 0:
-    case 2:
-        o->count_b = 0;
-        g_pl_falcon_start_action_tbl[o->move_slot](o);
+    switch (fighter->move_class) {
+    case MOVE_CLASS_GROUND:
+    case MOVE_CLASS_RUN:
+        fighter->count_b = 0;
+        g_pl_falcon_start_action_tbl[fighter->move_slot](fighter);
         break;
-    case 1:
-    case 3:
-        pl_mode01_03_enter(o);
+    case MOVE_CLASS_AIR:
+    case MOVE_CLASS_AIR_2:
+        pl_mode01_03_enter(fighter);
         break;
-    case 4:
-        pl_mode04_enter(o);
+    case MOVE_CLASS_DIVE:
+        pl_mode04_enter(fighter);
         break;
-    case 5:
-        pl_mode05_enter(o);
+    case MOVE_CLASS_THROW_OBJECT:
+        pl_mode05_enter(fighter);
         break;
-    case 6:
-        pl_mode06_enter(o);
+    case MOVE_CLASS_KICK_OBJECT:
+        pl_mode06_enter(fighter);
         break;
-    case 7:
-        pl_mode07_enter(o);
+    case MOVE_CLASS_POLE_JUMP:
+        pl_mode07_enter(fighter);
         break;
-    case 8:
-        pl_mode08_enter(o);
+    case MOVE_CLASS_EDGE:
+        pl_mode08_enter(fighter);
         break;
-    case 9:
-        pl_mode09_enter(o);
+    case MOVE_CLASS_BAR:
+        pl_mode09_enter(fighter);
         break;
-    case 10:
-        pl_mode10_enter(o);
+    case MOVE_CLASS_POLE:
+        pl_mode10_enter(fighter);
         break;
-    case 11:
-        pl_mode11_enter(o);
+    case MOVE_CLASS_WALL_RUN:
+        pl_mode11_enter(fighter);
         break;
-    case 12:
-        pl_mode12_enter(o);
+    case MOVE_CLASS_WALL_AIR:
+        pl_mode12_enter(fighter);
         break;
-    case 13:
-        pl_mode13_enter(o);
+    case MOVE_CLASS_BEHIND:
+        pl_mode13_enter(fighter);
         break;
-    case 14:
-        pl_mode14_enter(o);
+    case MOVE_CLASS_GET_UP:
+        pl_mode14_enter(fighter);
         break;
-    case 15:
-        pl_mode15_enter(o);
+    case MOVE_CLASS_ITEM:
+        pl_mode15_enter(fighter);
         break;
     }
-    o->motion_dirty_a = o->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }

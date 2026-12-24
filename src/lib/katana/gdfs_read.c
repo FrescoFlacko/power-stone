@@ -114,8 +114,8 @@ struct GDS_DCF {
 };
 struct GDS_FS_LIF {
     void *iunknown[3];
-    Sint32 (*init)(Sint32 max_open, void *gdfs_work, Sint32 max_dirent,
-                   void *dirbuf, GDFS_LIF *lif);
+    Sint32 (*init)(Sint32 max_open, void *gdfs_work, Sint32 max_dirent, void *dirbuf,
+                   GDFS_LIF *lif);
     Sint32 (*reinit)(void);
     void (*finish)(void);
     Sint32 (*set_global_err)(Sint32 err);
@@ -144,36 +144,36 @@ struct GDS_FS_LIF {
     void (*entry_err_func_all)(void (*erfunc)(void *, Sint32), void *obj);
     Bool (*is_tray_open)(void);
 };
-typedef struct GDS_FS_HANDLE * sa2_GDS_FS_HANDLE_p1;
-typedef struct GDS_FS_DIRREC_TBL * sa2_GDS_FS_DIRREC_TBL_p1;
-long gdFsWaitCompleteReq(struct GDS_FS_HANDLE * gdfs);
-sa2_GDS_FS_HANDLE_p1 gdFsReopenHn(struct GDS_FS_HANDLE * gdfs, long fid, long fad, long fsize);
+typedef struct GDS_FS_HANDLE *sa2_GDS_FS_HANDLE_p1;
+typedef struct GDS_FS_DIRREC_TBL *sa2_GDS_FS_DIRREC_TBL_p1;
+long gdFsWaitCompleteReq(struct GDS_FS_HANDLE *gdfs);
+sa2_GDS_FS_HANDLE_p1 gdFsReopenHn(struct GDS_FS_HANDLE *gdfs, long fid, long fad, long fsize);
 sa2_GDS_FS_DIRREC_TBL_p1 gdFsCreateDirhn(void *dirbuf, long max_dirent);
 long gdFsChangeDir(const char *dirname);
-void gdFsClose(struct GDS_FS_HANDLE * gdfs);
-int gdFsGetFileSize(struct GDS_FS_HANDLE * gdfs, long *fsize);
-int gdFsGetFileSctSize(struct GDS_FS_HANDLE * gdfs, long *fsctsize);
-int gdFsGetFileFad(struct GDS_FS_HANDLE * gdfs, long *fad);
-long gdFsSeek(struct GDS_FS_HANDLE * gdfs, long sctno, long type);
-long gdFsTell(struct GDS_FS_HANDLE * gdfs);
-long gdFsCheckEof(struct GDS_FS_HANDLE * gdfs, int *iseof);
-long gdFsSetTmode(struct GDS_FS_HANDLE * gdfs, long tmode);
-long gdFsRead(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf);
-long gdfs_req_rd_cpu(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf);
-long gdFsReqRd32(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf);
-long gdFsReqGdRd(struct GDS_FS_HANDLE * gdfs, long nsct);
-long gdFsTrans32(struct GDS_FS_HANDLE * gdfs, long nbytes, void *buf);
-long gdFsGetTransStat(struct GDS_FS_HANDLE * gdfs);
-long gdFsMovePickup(struct GDS_FS_HANDLE * gdfs);
-long gdFsGetStat(struct GDS_FS_HANDLE * gdfs);
-long gdFsGetNumRd(struct GDS_FS_HANDLE * gdfs);
-long gdFsStopRd(struct GDS_FS_HANDLE * gdfs);
-long gdFsGetErrStat(struct GDS_FS_HANDLE * gdfs);
-void gdFsEntryRdEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void *obj);
-void gdFsEntryTrEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void *obj);
-void gdFsEntryErrFunc(struct GDS_FS_HANDLE * gdfs, void (*erfunc)(void *, Sint32), void *obj);
+void gdFsClose(struct GDS_FS_HANDLE *gdfs);
+int gdFsGetFileSize(struct GDS_FS_HANDLE *gdfs, long *fsize);
+int gdFsGetFileSctSize(struct GDS_FS_HANDLE *gdfs, long *fsctsize);
+int gdFsGetFileFad(struct GDS_FS_HANDLE *gdfs, long *fad);
+long gdFsSeek(struct GDS_FS_HANDLE *gdfs, long sctno, long type);
+long gdFsTell(struct GDS_FS_HANDLE *gdfs);
+long gdFsCheckEof(struct GDS_FS_HANDLE *gdfs, int *iseof);
+long gdFsSetTmode(struct GDS_FS_HANDLE *gdfs, long tmode);
+long gdFsRead(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf);
+long gdfs_req_rd_cpu(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf);
+long gdFsReqRd32(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf);
+long gdFsReqGdRd(struct GDS_FS_HANDLE *gdfs, long nsct);
+long gdFsTrans32(struct GDS_FS_HANDLE *gdfs, long nbytes, void *buf);
+long gdFsGetTransStat(struct GDS_FS_HANDLE *gdfs);
+long gdFsMovePickup(struct GDS_FS_HANDLE *gdfs);
+long gdFsGetStat(struct GDS_FS_HANDLE *gdfs);
+long gdFsGetNumRd(struct GDS_FS_HANDLE *gdfs);
+long gdFsStopRd(struct GDS_FS_HANDLE *gdfs);
+long gdFsGetErrStat(struct GDS_FS_HANDLE *gdfs);
+void gdFsEntryRdEndFunc(struct GDS_FS_HANDLE *gdfs, void (*func)(void *), void *obj);
+void gdFsEntryTrEndFunc(struct GDS_FS_HANDLE *gdfs, void (*func)(void *), void *obj);
+void gdFsEntryErrFunc(struct GDS_FS_HANDLE *gdfs, void (*erfunc)(void *, Sint32), void *obj);
 
-long gdFsWaitCompleteReq(struct GDS_FS_HANDLE * gdfs)
+long gdFsWaitCompleteReq(struct GDS_FS_HANDLE *gdfs)
 {
     Uint32 start;
     Sint32 trnsed;
@@ -212,7 +212,7 @@ long gdFsWaitCompleteReq(struct GDS_FS_HANDLE * gdfs)
     }
 }
 
-sa2_GDS_FS_HANDLE_p1 gdFsReopenHn(struct GDS_FS_HANDLE * gdfs, long fid, long fad, long fsize)
+sa2_GDS_FS_HANDLE_p1 gdFsReopenHn(struct GDS_FS_HANDLE *gdfs, long fid, long fad, long fsize)
 {
     if (gdfs == ((void *)0)) {
         return ((void *)0);
@@ -252,7 +252,7 @@ long gdFsChangeDir(const char *dirname)
     return gdFsCreateHn(dirname, ((void *)0));
 }
 
-void gdFsClose(struct GDS_FS_HANDLE * gdfs)
+void gdFsClose(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return;
@@ -260,14 +260,13 @@ void gdFsClose(struct GDS_FS_HANDLE * gdfs)
     if (gdfs->used == (0)) {
         return;
     }
-    if (gdfs->stat == 2 || gdfs->stat == 3 ||
-        gdfs->stat == 4) {
+    if (gdfs->stat == 2 || gdfs->stat == 3 || gdfs->stat == 4) {
         gdFsStopRd(gdfs);
     }
     gdfs->used = (0);
 }
 
-int gdFsGetFileSize(struct GDS_FS_HANDLE * gdfs, long *fsize)
+int gdFsGetFileSize(struct GDS_FS_HANDLE *gdfs, long *fsize)
 {
     if (gdfs == ((void *)0)) {
         return (0);
@@ -279,7 +278,7 @@ int gdFsGetFileSize(struct GDS_FS_HANDLE * gdfs, long *fsize)
     return (1);
 }
 
-int gdFsGetFileSctSize(struct GDS_FS_HANDLE * gdfs, long *fsctsize)
+int gdFsGetFileSctSize(struct GDS_FS_HANDLE *gdfs, long *fsctsize)
 {
     if (gdfs == ((void *)0)) {
         return (0);
@@ -291,7 +290,7 @@ int gdFsGetFileSctSize(struct GDS_FS_HANDLE * gdfs, long *fsctsize)
     return (1);
 }
 
-int gdFsGetFileFad(struct GDS_FS_HANDLE * gdfs, long *fad)
+int gdFsGetFileFad(struct GDS_FS_HANDLE *gdfs, long *fad)
 {
     if (gdfs == ((void *)0)) {
         return (0);
@@ -303,7 +302,7 @@ int gdFsGetFileFad(struct GDS_FS_HANDLE * gdfs, long *fad)
     return (1);
 }
 
-long gdFsSeek(struct GDS_FS_HANDLE * gdfs, long sctno, long type)
+long gdFsSeek(struct GDS_FS_HANDLE *gdfs, long sctno, long type)
 {
     Sint32 fsctsize;
     Sint32 ofs;
@@ -334,7 +333,7 @@ long gdFsSeek(struct GDS_FS_HANDLE * gdfs, long sctno, long type)
     return 0;
 }
 
-long gdFsTell(struct GDS_FS_HANDLE * gdfs)
+long gdFsTell(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return 0;
@@ -345,7 +344,7 @@ long gdFsTell(struct GDS_FS_HANDLE * gdfs)
     return gdfs->ofs;
 }
 
-long gdFsCheckEof(struct GDS_FS_HANDLE * gdfs, int *iseof)
+long gdFsCheckEof(struct GDS_FS_HANDLE *gdfs, int *iseof)
 {
     if (gdfs == ((void *)0)) {
         return (-10);
@@ -361,7 +360,7 @@ long gdFsCheckEof(struct GDS_FS_HANDLE * gdfs, int *iseof)
     return 0;
 }
 
-long gdFsSetTmode(struct GDS_FS_HANDLE * gdfs, long tmode)
+long gdFsSetTmode(struct GDS_FS_HANDLE *gdfs, long tmode)
 {
     if (gdfs == ((void *)0)) {
         return (-10);
@@ -373,7 +372,7 @@ long gdFsSetTmode(struct GDS_FS_HANDLE * gdfs, long tmode)
     return 0;
 }
 
-long gdFsRead(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
+long gdFsRead(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf)
 {
     Bool align32;
     Sint32 tries;
@@ -411,7 +410,7 @@ long gdFsRead(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
     return result;
 }
 
-long gdfs_req_rd_cpu(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
+long gdfs_req_rd_cpu(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf)
 {
     Sint32 fad;
     Sint32 end;
@@ -463,7 +462,7 @@ long gdfs_req_rd_cpu(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
     return 0;
 }
 
-long gdFsReqRd32(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
+long gdFsReqRd32(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf)
 {
     Sint32 fad;
     Sint32 end;
@@ -518,7 +517,7 @@ long gdFsReqRd32(struct GDS_FS_HANDLE * gdfs, long nsct, void *buf)
     return 0;
 }
 
-long gdFsReqGdRd(struct GDS_FS_HANDLE * gdfs, long nsct)
+long gdFsReqGdRd(struct GDS_FS_HANDLE *gdfs, long nsct)
 {
     Sint32 fad;
     Sint32 end;
@@ -571,7 +570,7 @@ long gdFsReqGdRd(struct GDS_FS_HANDLE * gdfs, long nsct)
     return 0;
 }
 
-long gdFsTrans32(struct GDS_FS_HANDLE * gdfs, long nbytes, void *buf)
+long gdFsTrans32(struct GDS_FS_HANDLE *gdfs, long nbytes, void *buf)
 {
     Sint32 result;
     Sint32 mask;
@@ -608,7 +607,7 @@ long gdFsTrans32(struct GDS_FS_HANDLE * gdfs, long nbytes, void *buf)
     return result;
 }
 
-long gdFsGetTransStat(struct GDS_FS_HANDLE * gdfs)
+long gdFsGetTransStat(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return (-10);
@@ -619,7 +618,7 @@ long gdFsGetTransStat(struct GDS_FS_HANDLE * gdfs)
     return gdfs->trflag;
 }
 
-long gdFsMovePickup(struct GDS_FS_HANDLE * gdfs)
+long gdFsMovePickup(struct GDS_FS_HANDLE *gdfs)
 {
     Sint32 mask;
     Sint32 gdchn;
@@ -652,7 +651,7 @@ long gdFsMovePickup(struct GDS_FS_HANDLE * gdfs)
     return (-13);
 }
 
-long gdFsGetStat(struct GDS_FS_HANDLE * gdfs)
+long gdFsGetStat(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return (-10);
@@ -663,7 +662,7 @@ long gdFsGetStat(struct GDS_FS_HANDLE * gdfs)
     return gdfs->stat;
 }
 
-long gdFsGetNumRd(struct GDS_FS_HANDLE * gdfs)
+long gdFsGetNumRd(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return 0;
@@ -674,7 +673,7 @@ long gdFsGetNumRd(struct GDS_FS_HANDLE * gdfs)
     return gdfs->trnsed;
 }
 
-long gdFsStopRd(struct GDS_FS_HANDLE * gdfs)
+long gdFsStopRd(struct GDS_FS_HANDLE *gdfs)
 {
     Sint32 result;
     Sint32 mask;
@@ -731,7 +730,7 @@ long gdFsStopRd(struct GDS_FS_HANDLE * gdfs)
     return result;
 }
 
-long gdFsGetErrStat(struct GDS_FS_HANDLE * gdfs)
+long gdFsGetErrStat(struct GDS_FS_HANDLE *gdfs)
 {
     if (gdfs == ((void *)0)) {
         return 0;
@@ -742,7 +741,7 @@ long gdFsGetErrStat(struct GDS_FS_HANDLE * gdfs)
     return gdfs->err;
 }
 
-void gdFsEntryRdEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void *obj)
+void gdFsEntryRdEndFunc(struct GDS_FS_HANDLE *gdfs, void (*func)(void *), void *obj)
 {
     Sint32 mask;
     if (gdfs == ((void *)0)) {
@@ -758,7 +757,7 @@ void gdFsEntryRdEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void 
     _builtin_set_imask(mask);
 }
 
-void gdFsEntryTrEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void *obj)
+void gdFsEntryTrEndFunc(struct GDS_FS_HANDLE *gdfs, void (*func)(void *), void *obj)
 {
     Sint32 mask;
     if (gdfs == ((void *)0)) {
@@ -774,7 +773,7 @@ void gdFsEntryTrEndFunc(struct GDS_FS_HANDLE * gdfs, void (*func)(void *), void 
     _builtin_set_imask(mask);
 }
 
-void gdFsEntryErrFunc(struct GDS_FS_HANDLE * gdfs, void (*erfunc)(void *, Sint32), void *obj)
+void gdFsEntryErrFunc(struct GDS_FS_HANDLE *gdfs, void (*erfunc)(void *, Sint32), void *obj)
 {
     Sint32 mask;
     if (gdfs == ((void *)0)) {

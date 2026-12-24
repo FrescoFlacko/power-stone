@@ -1,5 +1,7 @@
 /* @unit 0c01628c-0c017240 -extra=a=400 -macsave=1 */
+/* Ending scene: its sprites (static, falling, scrolling, waving) and the frame that runs them */
 #include "game/game.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     float x, y, z;
@@ -9,18 +11,18 @@ typedef struct {
 } Rot3View;
 typedef struct {
     unsigned char active; /* 0x00 */
-    unsigned char f1;
+    unsigned char f01;
     short flags; /* 0x02 */
     Vec3View pos; /* 0x04 */
     Rot3View rot; /* 0x10 */
     Vec3View scale; /* 0x1C */
-    Vec3View f28; /* 0x28 */
-    Vec3View f34; /* 0x34 */
+    Vec3View vel; /* 0x28 */
+    Vec3View rvel; /* 0x34 */
     float a, r, g, b; /* 0x40 */
     float mtx[16]; /* 0x50 */
     int f90; /* 0x90 */
     char p94[0x9C - 0x94];
-    void *f9c; /* 0x9C */
+    void *model; /* 0x9C */
 } ObjPartView;
 typedef struct Obj Obj;
 struct Obj {
@@ -51,8 +53,8 @@ struct Obj {
     Vec3View tint; /* 0x060 */
     char p6c[0xEC - 0x6C];
     short timer; /* 0x0EC */
-    short fee;
-    short ff0;
+    short count_a;
+    short count_b;
     short ff2;
     char pf4[0x101 - 0xF4];
     signed char f101, f102, f103, f104, f105, f106, f107, f108, f109, f10a;
@@ -73,19 +75,19 @@ typedef struct {
     union {
         unsigned char st[2];
         struct {
-            unsigned char f4, f5;
+            unsigned char f4, phase;
         } b;
         unsigned char ub[8];
         signed char sb[8];
     } u;
     char pc[14 - 12];
-    short fe;
-    short f10;
+    short scene_frame;
+    short wait;
     char p12[0x12B - 0x12];
-    signed char f12b;
-    signed char f12c, f12d, f12e;
+    signed char debug_pause;
+    signed char pause_latched, slow_rate, slow_count;
     char p12f[0x13E - 0x12F];
-    signed char f13e;
+    signed char viewer_step;
 } GameWorkView;
 typedef struct {
     char p0[8];
@@ -151,443 +153,464 @@ extern void res_switch_scene(int);
 extern void game_draw_frame(void);
 extern signed char testmode_check_exit_combo(void);
 
-void ending_obj_init_basic(Obj *o)
+void ending_obj_init_basic(Obj *obj)
 {
-    o->active = 1;
-    o->id = 2;
-    o->visible = 1;
-    o->flags = 15;
-    o->prio = 32;
-    o->pos.x = o->pos.y = o->pos.z = 0.0f;
-    o->rot.x = o->rot.y = o->rot.z = 0;
+    obj->active = 1;
+    obj->id = 2;
+    obj->visible = 1;
+    obj->flags = DRAW_POS_ROT;
+    obj->prio = LIGHT_STEADY;
+    obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+    obj->rot.x = obj->rot.y = obj->rot.z = 0;
 }
 
-void ending_obj_set_sprite(ObjPartView *part, int id)
+void ending_obj_set_sprite(ObjPartView *part, int model_id)
 {
     part->active = 1;
-    part->f1 = 0;
-    part->flags = 31;
-    obj_part_set_model_with_pose(part, g_res_ending_b, id);
+    part->f01 = 0;
+    part->flags = DRAW_POS_ROT_SCALE;
+    obj_part_set_model_with_pose(part, g_res_ending_b, model_id);
 }
 
-void ending_tick_scale_slide_pair(Obj *o)
+void ending_tick_scale_slide_pair(Obj *obj)
 {
     ObjPartView *part;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         break;
     }
-    switch (o->sub) {
+    switch (obj->sub) {
     case 0:
         if (g_ending_scene_timer[0] >= 5040)
-            o->sub++;
+            obj->sub++;
         break;
     default:
-        part = o->part[1];
+        part = obj->part[1];
         part->pos.y -= 1.0f;
-        part = o->part[0];
+        part = obj->part[0];
         part->pos.y += 1.0f;
         if (part->pos.y >= 300.0f)
-            obj_destroy(o);
+            obj_destroy(obj);
     }
-    if (g_game_work.u.b.f5 > 1)
-        obj_destroy(o);
+    if (g_game_work.u.b.phase > 1)
+        obj_destroy(obj);
 }
 
 void ending_spawn_sprite_pair(void)
 {
-    Obj *o;
+    Obj *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_scale_slide_pair;
-        for (i = 0; i < o->nparts; i++)
-            ending_obj_set_sprite(o->part[i], k_ending_pair_sprites[i]);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_scale_slide_pair;
+        for (i = 0; i < obj->nparts; i++)
+            ending_obj_set_sprite(obj->part[i], k_ending_pair_sprites[i]);
     }
 }
 
-void ending_tick_uv_scroll(Obj *o)
+void ending_tick_uv_scroll(Obj *obj)
 {
-    ObjPartView *p = o->part[0];
-    float u, v;
-    void *mdl;
+    ObjPartView *part = obj->part[0];
+    float tex_u, tex_v;
+    void *model;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 0;
-        p->f28.y = 0.01f;
-        o->pos.x = -100.0f;
+        obj->state++;
+        obj->timer = 0;
+        part->vel.y = 0.01f;
+        obj->pos.x = -100.0f;
         break;
     }
-    if (o->timer) {
-        mdl_vtx_iter_begin(mdl, mdl = p->f9c);
+    if (obj->timer) {
+        mdl_vtx_iter_begin(model, model = part->model);
         while (!mdl_vtx_iter_next()) {
-            mdl_vtx_get_uv(&u, &v);
-            v -= 10.0f;
-            mdl_vtx_set_uv(&u, &v);
+            mdl_vtx_get_uv(&tex_u, &tex_v);
+            tex_v -= 10.0f;
+            mdl_vtx_set_uv(&tex_u, &tex_v);
         }
-        o->timer = 0;
+        obj->timer = 0;
     }
-    if (g_game_work.fe >= 1230.0f && g_game_work.fe <= 1250.0f)
-        p->f28.y += 0.00049999996f;
-    mdl_vtx_iter_begin(mdl, mdl = p->f9c);
+    if (g_game_work.scene_frame >= 1230.0f && g_game_work.scene_frame <= 1250.0f)
+        part->vel.y += 0.00049999996f;
+    mdl_vtx_iter_begin(model, model = part->model);
     while (!mdl_vtx_iter_next()) {
-        mdl_vtx_get_uv(&u, &v);
-        v += p->f28.y;
-        if (v > 10.0f)
-            o->timer = 1;
-        mdl_vtx_set_uv(&u, &v);
+        mdl_vtx_get_uv(&tex_u, &tex_v);
+        tex_v += part->vel.y;
+        if (tex_v > 10.0f)
+            obj->timer = 1;
+        mdl_vtx_set_uv(&tex_u, &tex_v);
     }
-    o->pos.x += 0.030030029f;
-    switch (o->sub) {
+    obj->pos.x += 0.030030029f;
+    switch (obj->sub) {
     case 0:
-        if (g_game_work.fe >= 6380)
-            o->sub++;
+        if (g_game_work.scene_frame >= 6380)
+            obj->sub++;
         break;
     case 1:
-        o->pos.y -= 6.0f;
-        if (g_game_work.fe >= 6480)
-            o->sub++;
+        obj->pos.y -= 6.0f;
+        if (g_game_work.scene_frame >= 6480)
+            obj->sub++;
         break;
     default:
-        o->pos.y -= 12.0f;
+        obj->pos.y -= 12.0f;
         break;
     }
-    if (g_game_work.u.b.f5 > 1)
-        obj_destroy(o);
+    if (g_game_work.u.b.phase > 1)
+        obj_destroy(obj);
 }
 
 void ending_spawn_uv_scroll(void)
 {
-    Obj *o;
+    Obj *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 3, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_uv_scroll;
-        for (i = 0; i < o->nparts; i++)
-            ending_obj_set_sprite(o->part[i], k_ending_uv_scroll_sprites[i]);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 3, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_uv_scroll;
+        for (i = 0; i < obj->nparts; i++)
+            ending_obj_set_sprite(obj->part[i], k_ending_uv_scroll_sprites[i]);
     }
 }
 
-void ending_tick_vtx_wave(Obj *o)
+/* Flies a model through the staff roll along timed keys, either at constant speed or with
+   acceleration, bobs it, and waves the vertices of part 2. Pressing B and Y together makes it loop
+   once. */
+void ending_tick_vtx_wave(Obj *obj)
 {
-    ObjPartView *p;
-    ObjPartView *q;
-    Vec3View v;
-    void *mdl;
+    ObjPartView *part;
+    ObjPartView *other_part;
+    Vec3View vertex;
+    void *unused_model;
     int i;
     int ang;
-    float dt;
-    float d;
-    float w;
+    float duration;
+    float delta;
+    float start_vel;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 0;
-        o->fee = 0;
-        o->ff0 = 0;
+        obj->state++;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->count_b = 0;
         break;
     }
-    p = o->part[0];
-    if (g_game_work.fe >= k_ending_wave_keys[o->timer].time) {
-        o->timer++;
-        if (k_ending_wave_keys[o->timer].mode == -1) {
-            obj_destroy(o);
+    part = obj->part[0];
+    if (g_game_work.scene_frame >= k_ending_wave_keys[obj->timer].time) {
+        obj->timer++;
+        if (k_ending_wave_keys[obj->timer].mode == -1) {
+            obj_destroy(obj);
             return;
         }
-        dt = k_ending_wave_keys[o->timer].time - k_ending_wave_keys[o->timer - 1].time;
-        ((Rot3View *)&p->f34)->x = (k_ending_wave_keys[o->timer].rot.x - o->rot.x) / dt;
-        ((Rot3View *)&p->f34)->y = (k_ending_wave_keys[o->timer].rot.y - o->rot.y) / dt;
-        ((Rot3View *)&p->f34)->z = (k_ending_wave_keys[o->timer].rot.z - o->rot.z) / dt;
-        if (k_ending_wave_keys[o->timer].mode == 1) {
+        duration = k_ending_wave_keys[obj->timer].time - k_ending_wave_keys[obj->timer - 1].time;
+        ((Rot3View *)&part->rvel)->x =
+            (k_ending_wave_keys[obj->timer].rot.x - obj->rot.x) / duration;
+        ((Rot3View *)&part->rvel)->y =
+            (k_ending_wave_keys[obj->timer].rot.y - obj->rot.y) / duration;
+        ((Rot3View *)&part->rvel)->z =
+            (k_ending_wave_keys[obj->timer].rot.z - obj->rot.z) / duration;
+        if (k_ending_wave_keys[obj->timer].mode == 1) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
             }
-            o->vel.x = (k_ending_wave_keys[o->timer].pos.x - o->pos.x) / dt;
-            o->vel.y = (k_ending_wave_keys[o->timer].pos.y - o->pos.y) / dt;
-            o->vel.z = (k_ending_wave_keys[o->timer].pos.z - o->pos.z) / dt;
-            o->acc.x = 0.0f;
-            o->acc.y = 0.0f;
-            o->acc.z = 0.0f;
+            obj->vel.x = (k_ending_wave_keys[obj->timer].pos.x - obj->pos.x) / duration;
+            obj->vel.y = (k_ending_wave_keys[obj->timer].pos.y - obj->pos.y) / duration;
+            obj->vel.z = (k_ending_wave_keys[obj->timer].pos.z - obj->pos.z) / duration;
+            obj->acc.x = 0.0f;
+            obj->acc.y = 0.0f;
+            obj->acc.z = 0.0f;
         } else {
-            d = k_ending_wave_keys[o->timer].pos.x - o->pos.x;
-            w = o->vel.x;
-            o->acc.x = (d - dt * w * 2.0f) / (dt * dt);
-            d = k_ending_wave_keys[o->timer].pos.y - o->pos.y;
-            w = o->vel.y;
-            o->acc.y = (d - dt * w * 2.0f) / (dt * dt);
-            d = k_ending_wave_keys[o->timer].pos.z - o->pos.z;
-            w = o->vel.z;
-            o->acc.z = (d - dt * w * 2.0f) / (dt * dt);
+            delta = k_ending_wave_keys[obj->timer].pos.x - obj->pos.x;
+            start_vel = obj->vel.x;
+            obj->acc.x = (delta - duration * start_vel * 2.0f) / (duration * duration);
+            delta = k_ending_wave_keys[obj->timer].pos.y - obj->pos.y;
+            start_vel = obj->vel.y;
+            obj->acc.y = (delta - duration * start_vel * 2.0f) / (duration * duration);
+            delta = k_ending_wave_keys[obj->timer].pos.z - obj->pos.z;
+            start_vel = obj->vel.z;
+            obj->acc.z = (delta - duration * start_vel * 2.0f) / (duration * duration);
         }
     }
+    /* always runs: steers SHC's register and scheduling choices (README.md) */
     if (1U) {
     } else {
         return;
     }
-    math_vec3_add(&o->vel, &o->vel, &o->acc);
-    math_vec3_add(&o->pos, &o->pos, &o->vel);
-    math_vec3i_add(&o->rot, &o->rot, (Rot3View *)&p->f34);
-    if (g_game_work.fe & 0x40)
-        o->pos.y += 0.14999999f;
+    math_vec3_add(&obj->vel, &obj->vel, &obj->acc);
+    math_vec3_add(&obj->pos, &obj->pos, &obj->vel);
+    math_vec3i_add(&obj->rot, &obj->rot, (Rot3View *)&part->rvel);
+    if (g_game_work.scene_frame & 0x40)
+        obj->pos.y += 0.14999999f;
     else
-        o->pos.y -= 0.14999999f;
-    if (((g_pad_state[0].trig & 2) && (g_pad_state[0].trig & 0x200)) ||
-        ((g_pad_state[1].trig & 2) && (g_pad_state[1].trig & 0x200))) {
-        if (!o->fee && g_ending_scene_timer[0] > 780 && g_ending_scene_timer[0] < 4380) {
-            o->fee = 1;
-            q = o->part[1];
-            ((Rot3View *)&q->f34)->x = o->rot.x;
-            q->f28.y = o->pos.y;
-            q->f28.z = o->pos.z;
+        obj->pos.y -= 0.14999999f;
+    if (((g_pad_state[0].trig & BTN_B) && (g_pad_state[0].trig & BTN_Y)) ||
+        ((g_pad_state[1].trig & BTN_B) && (g_pad_state[1].trig & BTN_Y))) {
+        if (!obj->count_a && g_ending_scene_timer[0] > 780 && g_ending_scene_timer[0] < 4380) {
+            obj->count_a = 1;
+            other_part = obj->part[1];
+            ((Rot3View *)&other_part->rvel)->x = obj->rot.x;
+            other_part->vel.y = obj->pos.y;
+            other_part->vel.z = obj->pos.z;
         }
     }
-    if (o->fee) {
-        o->fee++;
-        if (o->fee >= 61) {
-            o->fee = 0;
-            o->ff0 = 0;
-            q = o->part[1];
-            o->rot.x = ((Rot3View *)&q->f34)->x;
-            o->pos.y = q->f28.y;
-            o->pos.z = q->f28.z;
+    if (obj->count_a) {
+        obj->count_a++;
+        if (obj->count_a >= 61) {
+            obj->count_a = 0;
+            obj->count_b = 0;
+            other_part = obj->part[1];
+            obj->rot.x = ((Rot3View *)&other_part->rvel)->x;
+            obj->pos.y = other_part->vel.y;
+            obj->pos.z = other_part->vel.z;
         } else {
-            o->pos.y += math_sin_angle16(o->ff0) * 30.0f;
-            o->pos.z -= math_cos_angle16(o->ff0) * 30.0f;
-            o->ff0 += 0x444;
-            o->rot.x += 0x444;
+            obj->pos.y += math_sin_angle16(obj->count_b) * 30.0f;
+            obj->pos.z -= math_cos_angle16(obj->count_b) * 30.0f;
+            obj->count_b += 0x444;
+            obj->rot.x += 0x444;
         }
     }
-    q = o->part[2];
-    mdl_vtx_iter_begin(((void **)g_res_ending_models)[32], q->f9c);
-    ang = g_game_work.fe << 12;
+    other_part = obj->part[2];
+    mdl_vtx_iter_begin(((void **)g_res_ending_models)[32], other_part->model);
+    ang = g_game_work.scene_frame << 12;
     while (!mdl_vtx_iter_next()) {
-        mdl_vtx_get_pos(&v);
-        v.y += math_cos_angle16(ang) * v.z / 14.0f;
-        mdl_vtx_set_pos(&v);
+        mdl_vtx_get_pos(&vertex);
+        vertex.y += math_cos_angle16(ang) * vertex.z / 14.0f;
+        mdl_vtx_set_pos(&vertex);
         ang += 0xE38;
     }
-    if (g_game_work.fe >= 6600) {
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            p->rot.z -= 655;
+    if (g_game_work.scene_frame >= 6600) {
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            part->rot.z -= 655;
         }
     }
-    p = o->part[3];
-    p->rot.z += 182;
+    part = obj->part[3];
+    part->rot.z += 182;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
     }
-    p->active = g_game_work.fe & 1;
+    part->active = g_game_work.scene_frame & 1;
     if (g_game_work.u.st[1] > 1)
-        obj_destroy(o);
+        obj_destroy(obj);
 }
 
 void ending_spawn_vtx_wave(void)
 {
-    Obj *o;
-    ObjPartView *p;
+    Obj *obj;
+    ObjPartView *part;
     int i;
 
-    if ((o = obj_create(5, 1, 4, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_vtx_wave;
-        o->pos = k_ending_wave_keys[0].pos;
-        o->rot = k_ending_wave_keys[0].rot;
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            ending_obj_set_sprite(p, k_ending_wave_sprites[i]);
-            p->pos = k_ending_spawn_vtx_wave_pos[i];
-            p->rot = k_ending_spawn_vtx_wave_rot[i];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 4, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_vtx_wave;
+        obj->pos = k_ending_wave_keys[0].pos;
+        obj->rot = k_ending_wave_keys[0].rot;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            ending_obj_set_sprite(part, k_ending_wave_sprites[i]);
+            part->pos = k_ending_spawn_vtx_wave_pos[i];
+            part->rot = k_ending_spawn_vtx_wave_rot[i];
         }
     }
 }
 
-void ending_tick_scene_fade(Obj *o)
+/* Fades a full-screen ending sprite to or from black */
+void ending_tick_scene_fade(Obj *obj)
 {
-    ObjPartView *p = o->part[0];
+    ObjPartView *part = obj->part[0];
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        switch (o->kind) {
+        obj->state++;
+        switch (obj->kind) {
         case 0:
-            p->r = p->g = p->b = 1.0f;
+            part->r = part->g = part->b = 1.0f;
             break;
         default:
-            p->r = p->g = p->b = 0.0f;
+            part->r = part->g = part->b = 0.0f;
             break;
         }
         break;
     }
-    switch (o->kind) {
+    switch (obj->kind) {
     case 0:
-        p->b -= 0.0055555552f;
-        if (p->b <= 0.0f) {
-            obj_destroy(o);
+        part->b -= 0.0055555552f;
+        if (part->b <= 0.0f) {
+            obj_destroy(obj);
             return;
         }
-        p->r = p->g = p->b;
+        part->r = part->g = part->b;
+        /* always runs: steers SHC's register and scheduling choices (README.md) */
         if (1U) {
         } else {
             return;
         }
         break;
     default:
-        p->b += 0.022222221f;
-        if (p->b >= 1.0f) {
-            obj_destroy(o);
+        part->b += 0.022222221f;
+        if (part->b >= 1.0f) {
+            obj_destroy(obj);
             return;
         }
-        p->r = p->g = p->b;
+        part->r = part->g = part->b;
         break;
     }
 }
 
+/* Spawns the full-screen fade sprite of the ending scene */
 void ending_spawn_scene_fade(int kind)
 {
-    Obj *o;
-    ObjPartView *p;
+    Obj *obj;
+    ObjPartView *part;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_scene_fade;
-        o->kind = kind;
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            ending_obj_set_sprite(p, 18);
-            p->flags |= 0x200;
-            p->scale.x = p->scale.y = 2.0f;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_scene_fade;
+        obj->kind = kind;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            ending_obj_set_sprite(part, 18);
+            part->flags |= DRAW_TINT;
+            part->scale.x = part->scale.y = 2.0f;
         }
     }
 }
 
-void ending_tick_falling_group(Obj *o)
+/* Moves the nine-part ending sprite group and scrolls it down near the end */
+void ending_tick_falling_group(Obj *obj)
 {
-    ObjPartView *p;
-    float s;
+    ObjPartView *part;
+    float sign;
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->pos.x = 17.015705f;
-        o->pos.y = 238.21989f;
-        o->pos.z = -10.0f;
+        obj->state++;
+        obj->pos.x = 17.015705f;
+        obj->pos.y = 238.21989f;
+        obj->pos.z = -10.0f;
         break;
     }
-    o->pos.x += 0.0025549105f;
-    switch (o->sub) {
+    obj->pos.x += 0.0025549105f;
+    switch (obj->sub) {
     case 0:
-        if (g_game_work.fe >= 6380)
-            o->sub++;
+        if (g_game_work.scene_frame >= 6380)
+            obj->sub++;
         break;
     case 1:
-        o->pos.y -= 0.51047117f;
-        if (g_game_work.fe >= 6480)
-            o->sub++;
+        obj->pos.y -= 0.51047117f;
+        if (g_game_work.scene_frame >= 6480)
+            obj->sub++;
         break;
     default:
-        o->pos.y -= 1.0209423f;
+        obj->pos.y -= 1.0209423f;
         break;
     }
-    for (i = 0; i < o->nparts; i++) {
-        p = o->part[i];
-        p->pos = o->pos;
-        p->pos.z = 0.0f;
-        s = k_ending_falling_signs[i];
-        math_vec3_mul_xyz(&p->pos, s, s, s);
+    for (i = 0; i < obj->nparts; i++) {
+        part = obj->part[i];
+        part->pos = obj->pos;
+        part->pos.z = 0.0f;
+        sign = k_ending_falling_signs[i];
+        math_vec3_mul_xyz(&part->pos, sign, sign, sign);
     }
     if (g_game_work.u.st[1] > 1)
-        obj_destroy(o);
+        obj_destroy(obj);
 }
 
+/* Spawns the nine-part ending sprite group */
 void ending_spawn_falling_group(void)
 {
-    Obj *o;
-    ObjPartView *p;
+    Obj *obj;
+    ObjPartView *part;
     int i;
 
-    if ((o = obj_create(5, 1, 9, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_falling_group;
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            ending_obj_set_sprite(p, k_ending_falling_sprites[i]);
-            p->scale.x = p->scale.y = k_ending_spawn_falling_group_scale[i];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 9, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_falling_group;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            ending_obj_set_sprite(part, k_ending_falling_sprites[i]);
+            part->scale.x = part->scale.y = k_ending_spawn_falling_group_scale[i];
         }
     }
 }
 
-void ending_tick_static_sprite_31(Obj *o)
+/* Tick of the static ending sprite 31 (only leaves its first state) */
+void ending_tick_static_sprite_31(Obj *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         break;
     }
 }
 
+/* Spawns the static ending sprite with image 31 */
 void ending_spawn_static_sprite_31(void)
 {
-    Obj *o;
+    Obj *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_static_sprite_31;
-        for (i = 0; i < o->nparts; i++)
-            ending_obj_set_sprite(o->part[i], 31);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_static_sprite_31;
+        for (i = 0; i < obj->nparts; i++)
+            ending_obj_set_sprite(obj->part[i], 31);
     }
 }
 
-void ending_tick_static_sprite_35(Obj *o)
+/* Tick of the static ending sprite 35 (only leaves its first state) */
+void ending_tick_static_sprite_35(Obj *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         break;
     }
 }
 
+/* Spawns the static ending sprite with image 35 */
 void ending_spawn_static_sprite_35(void)
 {
-    Obj *o;
+    Obj *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        ending_obj_init_basic(o);
-        o->update = ending_tick_static_sprite_35;
-        for (i = 0; i < o->nparts; i++)
-            ending_obj_set_sprite(o->part[i], 35);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        ending_obj_init_basic(obj);
+        obj->update = ending_tick_static_sprite_35;
+        for (i = 0; i < obj->nparts; i++)
+            ending_obj_set_sprite(obj->part[i], 35);
     }
 }
 
+/* Runs the staff roll. The roll lasts 6,616 frames, or until START; then comes the end picture for
+   up to 360 frames, a second picture and a white fade to the next mode. Phase 255 leaves early for
+   the ending viewer. */
 void ending_scene_main(void)
 {
-    Rgb *q;
+    Rgb *fade;
 
-    if (g_game_work.f12b)
+    if (g_game_work.debug_pause)
         return;
-    if (g_game_work.f12e)
+    if (g_game_work.slow_count)
         return;
     switch (g_game_work.u.st[1]) {
     case 0:
         g_game_work.u.st[1]++;
-        q = g_screen_fade_rgb;
-        q->r = q->g = q->b = 0x7F7FFF;
-        g_game_work.f10 = g_game_work.fe = 0;
+        fade = g_screen_fade_rgb;
+        fade->r = fade->g = fade->b = 0x7F7FFF;
+        g_game_work.wait = g_game_work.scene_frame = 0;
         game_reset_objects();
-        ui_fade_start(-1, 0, 0, 30);
-        fxslot_setup_scene_lights(3, 0);
+        ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_IN, 30);
+        fxslot_setup_scene_lights(SCENE_LIGHTS_MENU, 0);
         bgm_stop_streams();
         bgm_play_ending_start();
-        cam_force_mode(28, 0, 240);
+        cam_force_mode(CAM_MODE_FIXED, 0, CAM_PRIORITY_MENU);
         ending_spawn_sprite_pair();
         ending_spawn_uv_scroll();
         ending_spawn_vtx_wave();
@@ -595,70 +618,71 @@ void ending_scene_main(void)
         ending_spawn_falling_group();
         staffroll_create();
     case 1:
-        g_game_work.fe++;
-        if (g_game_work.fe == 6616)
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame == 6616)
             ending_spawn_scene_fade(1);
-        if (g_game_work.fe >= 6659)
+        if (g_game_work.scene_frame >= 6659)
             g_game_work.u.st[1]++;
-        if ((g_pad_state[0].trig & 8) || (g_pad_state[1].trig & 8)) {
+        if ((g_pad_state[0].trig & BTN_START) || (g_pad_state[1].trig & BTN_START)) {
             g_game_work.u.st[1] = 3;
-            q = g_screen_fade_rgb;
-            q->r = q->g = q->b = 0;
+            fade = g_screen_fade_rgb;
+            fade->r = fade->g = fade->b = 0;
             game_reset_objects();
             ending_spawn_scene_fade(0);
             ending_spawn_static_sprite_31();
-            g_game_work.fe = 0;
+            g_game_work.scene_frame = 0;
             fx_spawn_bgm_volume_fader(0, 0, 60, 1);
         }
         break;
     case 2:
         g_game_work.u.st[1]++;
-        q = g_screen_fade_rgb;
-        q->r = q->g = q->b = 0;
+        fade = g_screen_fade_rgb;
+        fade->r = fade->g = fade->b = 0;
         ending_spawn_scene_fade(0);
         ending_spawn_static_sprite_31();
-        g_game_work.fe = 0;
+        g_game_work.scene_frame = 0;
     case 3:
-        g_game_work.fe++;
-        if (g_game_work.fe >= 360 || (g_pad_state[0].trig & 8) || (g_pad_state[1].trig & 8)) {
-            if (!g_game_work.f13e)
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame >= 360 || (g_pad_state[0].trig & BTN_START) ||
+            (g_pad_state[1].trig & BTN_START)) {
+            if (!g_game_work.viewer_step)
                 goto next;
             g_game_work.u.st[1] = 255;
-            ui_fade_start(-1, 0, 1, 21);
-            g_game_work.fe = 0;
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_OUT, 21);
+            g_game_work.scene_frame = 0;
         }
         break;
     case 4:
-        g_game_work.fe++;
-        if (g_game_work.fe >= 20) {
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame >= 20) {
             g_game_work.u.st[1]++;
             game_reset_objects();
             ending_spawn_static_sprite_35();
-            ui_fade_start(-1, 0, 0, 20);
-            g_game_work.fe = 0;
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_IN, 20);
+            g_game_work.scene_frame = 0;
         }
         break;
     case 5:
-        g_game_work.fe++;
-        if (g_game_work.fe >= 120) {
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame >= 120) {
         next:
             g_game_work.u.st[1]++;
-            ui_fade_start(-1, 0, 1, 21);
-            g_game_work.fe = 0;
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_OUT, 21);
+            g_game_work.scene_frame = 0;
         }
         break;
     case 6:
-        g_game_work.fe++;
-        if (g_game_work.fe >= 20) {
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame >= 20) {
             game_reset_objects();
             g_game_work.u.st[0] = 5;
             g_game_work.u.st[1] = 0;
         }
         break;
     default:
-        g_game_work.fe++;
-        if (g_game_work.fe >= 20) {
-            ui_fade_start(-1, 0, 0, 1);
+        g_game_work.scene_frame++;
+        if (g_game_work.scene_frame >= 20) {
+            ui_fade_start(FADE_WHITE, FADE_FLAT, FADE_IN, 1);
             game_reset_objects();
             g_game_work.u.st[0] = 5;
             g_game_work.u.st[1] = 0;
@@ -667,58 +691,62 @@ void ending_scene_main(void)
     }
     cam_update_view_matrices();
     fxslot_update_all();
-    obj_tick_class(5);
-    obj_tick_class(6);
-    obj_update_matrices_class(5);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_update_matrices_class(OBJ_CLASS_FX);
 }
 
+/* Runs the staff roll from test mode. Holding L on pad 2 pauses it and L+Y locks the pause. The
+   step bytes are swapped around ending_scene_main so that both keep their own phase. The exit
+   combo returns to the test menu. */
 void ending_mode_frame(void)
 {
-    int t;
+    int phase;
 #define pad g_pad_state
-    Rgb *q;
-    signed char c;
-    PadStateView *q2;
+    Rgb *unused_fade;
+    signed char unused_c;
+    PadStateView *unused_pad;
 
     switch (g_game_work.u.ub[5]) {
     case 0:
         g_ending_character = 0;
-        res_switch_scene(9);
+        res_switch_scene(RES_SCENE_ENDING);
         g_game_work.u.sb[6] = 0;
         g_game_work.u.ub[5]++;
         break;
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
     }
-    if (g_game_work.f12c == 0) {
-        if (pad[1].hold & 0x20000) {
-            g_game_work.f12b = 1;
+    if (g_game_work.pause_latched == 0) {
+        if (pad[1].hold & BTN_L) {
+            g_game_work.debug_pause = 1;
         } else {
-            g_game_work.f12b = 0;
+            g_game_work.debug_pause = 0;
         }
     } else {
-        if (pad[1].trig & 0x200) {
-            g_game_work.f12b = 0;
+        if (pad[1].trig & BTN_Y) {
+            g_game_work.debug_pause = 0;
         } else {
-            g_game_work.f12b = 1;
+            g_game_work.debug_pause = 1;
         }
     }
-    if ((pad[1].hold & 0x20000) && (pad[1].trig & 0x200)) {
-        g_game_work.f12c = 1 - g_game_work.f12c;
+    if ((pad[1].hold & BTN_L) && (pad[1].trig & BTN_Y)) {
+        g_game_work.pause_latched = 1 - g_game_work.pause_latched;
     }
     if (pad[1].trig & 0) {
-        g_game_work.f12d = (g_game_work.f12d + 1) & 7;
+        g_game_work.slow_rate = (g_game_work.slow_rate + 1) & 7;
     }
-    g_game_work.f12e--;
-    if (g_game_work.f12e < 0) {
-        g_game_work.f12e = g_game_work.f12d;
+    g_game_work.slow_count--;
+    if (g_game_work.slow_count < 0) {
+        g_game_work.slow_count = g_game_work.slow_rate;
     }
-    t = g_game_work.u.ub[1];
+    phase = g_game_work.u.ub[1];
     g_game_work.u.ub[1] = g_game_work.u.ub[6];
     ending_scene_main();
     game_draw_frame();
     g_game_work.u.ub[6] = g_game_work.u.ub[1];
-    g_game_work.u.ub[1] = t;
+    g_game_work.u.ub[1] = phase;
     if (!g_game_work.u.sb[6]) {
         g_game_work.u.ub[0] = 1;
         g_game_work.u.ub[1] = 2;
@@ -728,6 +756,7 @@ void ending_mode_frame(void)
         g_game_work.u.ub[5] = 0;
         g_game_work.u.ub[6] = 0;
     }
+    /* always runs: steers SHC's register and scheduling choices (README.md) */
     if (1U) {
     } else {
         return;

@@ -44,9 +44,8 @@ typedef struct {
 #define HDR(hdr) ((const ADX_HDR *)(hdr))
 
 #define ADX_SWAP16(x) ((((x) >> 8) & 0xff) | (((x) << 8) & 0xff00))
-#define ADX_SWAP32(x)                                                          \
-    ((Uint8)((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) |    \
-     ((x) << 24))
+#define ADX_SWAP32(x) \
+    ((Uint8)((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
 void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Sint16 *k0, Sint16 *k1)
 {
@@ -61,9 +60,8 @@ void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Sint16 *k0, Sint16 *k1)
     *k1 = (Sint16)(-(c * c * 4096.0F));
 }
 
-Sint32 ADX_DecodeInfo(const Sint8 *hdr, Sint32 hdrsize, Sint16 *dtofs,
-                      Sint8 *enc, Sint8 *bps, Sint8 *blklen, Sint8 *nch,
-                      Sint32 *sfreq, Sint32 *total, Sint32 *blksmpl)
+Sint32 ADX_DecodeInfo(const Sint8 *hdr, Sint32 hdrsize, Sint16 *dtofs, Sint8 *enc, Sint8 *bps,
+                      Sint8 *blklen, Sint8 *nch, Sint32 *sfreq, Sint32 *total, Sint32 *blksmpl)
 {
 
     const Sint8 *data = hdr;
@@ -89,4 +87,3 @@ Sint32 ADX_DecodeInfo(const Sint8 *hdr, Sint32 hdrsize, Sint16 *dtofs,
     *blksmpl = (*blklen - 2) * 8 / *bps;
     return 0;
 }
-

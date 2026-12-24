@@ -1,4 +1,5 @@
 /* @unit 0c061094-0c0612f4 @fill 00 -extra=a=400 -macsave=1 */
+/* Reads whole files from the disc, also while ADX music streams */
 #include "game/globals.h"
 
 extern void dbg_set_cursor_cell(int x, int y);
@@ -24,10 +25,11 @@ typedef struct {
 } VmuCtl;
 extern VmuCtl g_vmu_ctl;
 
-void sys_debug_print_load_error(int x, int y, int no)
+/* Prints a load error on the debug screen */
+void sys_debug_print_load_error(int x, int y, int error)
 {
     dbg_set_cursor_cell(x, y);
-    dbg_printf(k_fmt_load_error_s, k_gdfs_error_names[no]);
+    dbg_printf(k_fmt_load_error_s, k_gdfs_error_names[error]);
     gfx_flip_frame_buffer();
 }
 
@@ -89,15 +91,15 @@ int sys_load_file_adx(char *name, void *buf, int *size)
     return 0;
 }
 
-int sys_load_file(void *dst, int no)
+int sys_load_file(void *dest, int file)
 {
     char *name;
     int size;
     int err;
 
-    name = g_file_name_tbl[no];
+    name = g_file_name_tbl[file];
     g_disc_load_name = name;
-    while (sys_load_file_adx(name, dst, &size) != 0) {
+    while (sys_load_file_adx(name, dest, &size) != 0) {
         g_disc_load_spin_count++;
         err = gdFsReinit();
         while (err != 0) {

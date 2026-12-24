@@ -4,9 +4,10 @@
 #define OWN_obj_part_set_model
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
-    signed char f0, f1, f2;
+    signed char f0, f1, attack;
 } FxMode;
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
@@ -22,816 +23,845 @@ extern int
     (o)->pos.y += ((o)->vel.y - (o)->pos.y) / (d); \
     (o)->pos.z += ((o)->vel.z - (o)->pos.z) / (d)
 
-void fx31_orbit_idle(GameObject *p)
+void fx31_orbit_idle(GameObject *obj)
 {
-    Vec3 t;
-    Fighter *q = (Fighter *)p->owner;
+    Vec3 joint_pos;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][4], &t);
-    p->rot = q->rot;
-    t.x -= math_sin_angle16(p->rot.y) * 50.0f;
-    t.z -= math_cos_angle16(p->rot.y) * 50.0f;
-    t.y += math_sin_angle16(p->count_a) * 80.0f + 50.0f;
-    p->count_a += 0x400;
-    p->pos.x += (t.x - p->pos.x) / 20.0f;
-    p->pos.y += (t.y - p->pos.y) / 20.0f;
-    p->pos.z += (t.z - p->pos.z) / 20.0f;
+    thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][4],
+                                 &joint_pos);
+    obj->rot = owner->rot;
+    joint_pos.x -= math_sin_angle16(obj->rot.y) * 50.0f;
+    joint_pos.z -= math_cos_angle16(obj->rot.y) * 50.0f;
+    joint_pos.y += math_sin_angle16(obj->count_a) * 80.0f + 50.0f;
+    obj->count_a += 0x400;
+    obj->pos.x += (joint_pos.x - obj->pos.x) / 20.0f;
+    obj->pos.y += (joint_pos.y - obj->pos.y) / 20.0f;
+    obj->pos.z += (joint_pos.z - obj->pos.z) / 20.0f;
 }
 
-void fx31_orbit_attack(GameObject *p)
+void fx31_orbit_attack(GameObject *obj)
 {
-    Vec3 t;
-    Fighter *q = (Fighter *)p->owner;
+    Vec3 joint_pos;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][4], &t);
-    p->rot = q->rot;
-    t.x -= math_sin_angle16(p->rot.y) * 50.0f;
-    t.z -= math_cos_angle16(p->rot.y) * 50.0f;
-    t.y += math_sin_angle16(p->count_a) * 80.0f + 50.0f;
-    p->count_a += 0x400;
-    p->pos.x += (t.x - p->pos.x) / 20.0f;
-    p->pos.y += (t.y - p->pos.y) / 20.0f;
-    p->pos.z += (t.z - p->pos.z) / 20.0f;
+    thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][4],
+                                 &joint_pos);
+    obj->rot = owner->rot;
+    joint_pos.x -= math_sin_angle16(obj->rot.y) * 50.0f;
+    joint_pos.z -= math_cos_angle16(obj->rot.y) * 50.0f;
+    joint_pos.y += math_sin_angle16(obj->count_a) * 80.0f + 50.0f;
+    obj->count_a += 0x400;
+    obj->pos.x += (joint_pos.x - obj->pos.x) / 20.0f;
+    obj->pos.y += (joint_pos.y - obj->pos.y) / 20.0f;
+    obj->pos.z += (joint_pos.z - obj->pos.z) / 20.0f;
 }
 
-void fx31_follow_phase_a(GameObject *p)
+void fx31_follow_phase_a(GameObject *obj)
 {
-    Vec3 t;
-    Fighter *q = (Fighter *)p->owner;
+    Vec3 joint_pos;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][4], &t);
-    t.y += 50.0f;
-    p->rot.y += 0x400;
-    p->rot.y &= 0xFFFF;
-    t.x += math_sin_angle16(p->rot.y) * 120.0f;
-    t.z += math_cos_angle16(p->rot.y) * 120.0f;
-    p->pos.x += (t.x - p->pos.x) / 20.0f;
-    p->pos.y += (t.y - p->pos.y) / 20.0f;
-    p->pos.z += (t.z - p->pos.z) / 20.0f;
+    thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][4],
+                                 &joint_pos);
+    joint_pos.y += 50.0f;
+    obj->rot.y += 0x400;
+    obj->rot.y &= ANGLE_MASK;
+    joint_pos.x += math_sin_angle16(obj->rot.y) * 120.0f;
+    joint_pos.z += math_cos_angle16(obj->rot.y) * 120.0f;
+    obj->pos.x += (joint_pos.x - obj->pos.x) / 20.0f;
+    obj->pos.y += (joint_pos.y - obj->pos.y) / 20.0f;
+    obj->pos.z += (joint_pos.z - obj->pos.z) / 20.0f;
 }
 
-void fx31_follow_circle(GameObject *p)
+void fx31_follow_circle(GameObject *obj)
 {
-    Vec3 t;
-    Fighter *q = (Fighter *)p->owner;
+    Vec3 joint_pos;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][4], &t);
-    p->rot.y += 0x400;
-    p->rot.y &= 0xFFFF;
-    t.x += math_sin_angle16(p->rot.y) * 100.0f;
-    t.z += math_cos_angle16(p->rot.y) * 100.0f;
-    p->pos.x += (t.x - p->pos.x) / 20.0f;
-    p->pos.y += (t.y - p->pos.y) / 20.0f;
-    p->pos.z += (t.z - p->pos.z) / 20.0f;
+    thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][4],
+                                 &joint_pos);
+    obj->rot.y += 0x400;
+    obj->rot.y &= ANGLE_MASK;
+    joint_pos.x += math_sin_angle16(obj->rot.y) * 100.0f;
+    joint_pos.z += math_cos_angle16(obj->rot.y) * 100.0f;
+    obj->pos.x += (joint_pos.x - obj->pos.x) / 20.0f;
+    obj->pos.y += (joint_pos.y - obj->pos.y) / 20.0f;
+    obj->pos.z += (joint_pos.z - obj->pos.z) / 20.0f;
 }
 
-void fx31_follow_phase_b(GameObject *p)
+void fx31_follow_phase_b(GameObject *obj)
 {
-    Vec3 t;
-    Fighter *q = (Fighter *)p->owner;
+    Vec3 joint_pos;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][12], &t);
-    t.y += 50.0f;
-    p->rot.y += 0x800;
-    p->rot.y &= 0xFFFF;
-    t.x += math_sin_angle16(p->rot.y) * 10.0f;
-    t.z += math_cos_angle16(p->rot.y) * 10.0f;
-    p->pos.x += (t.x - p->pos.x) / 4.0f;
-    p->pos.y += (t.y - p->pos.y) / 4.0f;
-    p->pos.z += (t.z - p->pos.z) / 4.0f;
+    thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][12],
+                                 &joint_pos);
+    joint_pos.y += 50.0f;
+    obj->rot.y += 0x800;
+    obj->rot.y &= ANGLE_MASK;
+    joint_pos.x += math_sin_angle16(obj->rot.y) * 10.0f;
+    joint_pos.z += math_cos_angle16(obj->rot.y) * 10.0f;
+    obj->pos.x += (joint_pos.x - obj->pos.x) / 4.0f;
+    obj->pos.y += (joint_pos.y - obj->pos.y) / 4.0f;
+    obj->pos.z += (joint_pos.z - obj->pos.z) / 4.0f;
 }
 
-int fx31_pick_mode1_from_owner(GameObject *p)
+int fx31_pick_mode1_from_owner(GameObject *obj)
 {
-    Fighter *q = (Fighter *)p->owner;
-    FxMode *s = &(*(FxMode *)&p->rec);
+    Fighter *owner = (Fighter *)obj->owner;
+    FxMode *work = &(*(FxMode *)&obj->rec);
 
-    if (q->state_id == 11) {
-        if (!s->f2)
-            s->f2 = q->attack_kind;
-    } else if (q->state_id == 28) {
-        if (!s->f2)
-            s->f2 = 99;
+    if (owner->state_id == PL_STATE_SPECIAL) {
+        if (!work->attack)
+            work->attack = owner->attack_kind;
+    } else if (owner->state_id == PL_STATE_THROW) {
+        if (!work->attack)
+            work->attack = 99;
     } else {
-        s->f2 = 0;
+        work->attack = 0;
     }
-    return s->f2;
+    return work->attack;
 }
 
+/* Effect 31: tests if the owner's attack changed. v is unset in every other state; the
+   Dreamcast port fills it in and looks for `int v;` and p (tools/dc_gcc_prepare.py). */
 int fx31_is_attack_changed(GameObject *p)
 {
-    Fighter *q = (Fighter *)p->owner;
-    FxMode *s = &(*(FxMode *)&p->rec);
+    Fighter *owner = (Fighter *)p->owner;
+    FxMode *work = &(*(FxMode *)&p->rec);
     int v;
 
-    if (q->state_id == 11)
-        v = q->attack_kind;
-    else if (q->state_id == 28)
+    if (owner->state_id == PL_STATE_SPECIAL)
+        v = owner->attack_kind;
+    else if (owner->state_id == PL_STATE_THROW)
         v = 99;
-    if (s->f2 != v) {
-        s->f2 = 0;
+    if (work->attack != v) {
+        work->attack = 0;
         return 1;
     }
     return 0;
 }
 
-int fx31_pick_mode2_from_owner(GameObject *p)
+int fx31_pick_mode2_from_owner(GameObject *obj)
 {
-    Fighter *q = (Fighter *)p->owner;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    if (q->hit_effect_on)
-        return q->f7213;
+    if (owner->hit_effect_on)
+        return owner->push_strength;
     return 0;
 }
 
-int fx31_pick_mode3_from_owner(GameObject *p)
+int fx31_pick_mode3_from_owner(GameObject *obj)
 {
-    Fighter *q = (Fighter *)p->owner;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    if (q->state_id == 21) {
-        if (q->step2 <= 1)
+    if (owner->state_id == PL_STATE_RESULT_POSE) {
+        if (owner->step2 <= 1)
             return 1;
         return 2;
     }
-    if (q->state_id == 33)
+    if (owner->state_id == PL_STATE_CHAR_ACTION)
         return 3;
     return 0;
 }
 
-void fx31_mode_idle(GameObject *p)
+void fx31_mode_idle(GameObject *obj)
 {
-    int m;
+    int mode;
 
-    p->hit_on[0] = p->hit_on[1] = 1;
-    p->hit_on[2] = 0;
-    if (p->scale.x < 1.0999999f && p->scale.x > 0.9f)
-        p->scale.x = 1.0f;
-    if (p->scale.y < 1.0999999f && p->scale.y > 0.9f)
-        p->scale.y = 1.0f;
-    if (p->scale.z < 1.0999999f && p->scale.z > 0.9f)
-        p->scale.z = 1.0f;
-    if (p->scale.x != 1.0f) {
-        if (p->scale.x > 1.0f)
-            p->scale.x -= 0.099999994f;
-        else if (p->scale.x < 1.0f)
-            p->scale.x += 0.099999994f;
+    obj->hit_on[0] = obj->hit_on[1] = 1;
+    obj->hit_on[2] = 0;
+    if (obj->scale.x < 1.0999999f && obj->scale.x > 0.9f)
+        obj->scale.x = 1.0f;
+    if (obj->scale.y < 1.0999999f && obj->scale.y > 0.9f)
+        obj->scale.y = 1.0f;
+    if (obj->scale.z < 1.0999999f && obj->scale.z > 0.9f)
+        obj->scale.z = 1.0f;
+    if (obj->scale.x != 1.0f) {
+        if (obj->scale.x > 1.0f)
+            obj->scale.x -= 0.099999994f;
+        else if (obj->scale.x < 1.0f)
+            obj->scale.x += 0.099999994f;
     }
-    if (p->scale.y != 1.0f) {
-        if (p->scale.y > 1.0f)
-            p->scale.y -= 0.099999994f;
-        else if (p->scale.y < 1.0f)
-            p->scale.y += 0.099999994f;
+    if (obj->scale.y != 1.0f) {
+        if (obj->scale.y > 1.0f)
+            obj->scale.y -= 0.099999994f;
+        else if (obj->scale.y < 1.0f)
+            obj->scale.y += 0.099999994f;
     }
-    if (p->scale.z != 1.0f) {
-        if (p->scale.z > 1.0f)
-            p->scale.z -= 0.099999994f;
-        else if (p->scale.z < 1.0f)
-            p->scale.z += 0.099999994f;
+    if (obj->scale.z != 1.0f) {
+        if (obj->scale.z > 1.0f)
+            obj->scale.z -= 0.099999994f;
+        else if (obj->scale.z < 1.0f)
+            obj->scale.z += 0.099999994f;
     }
-    if ((m = fx31_pick_mode1_from_owner(p)) != 0) {
-        p->sub = 1;
-        p->step = 0;
-        p->step2 = m;
-    } else if ((m = fx31_pick_mode2_from_owner(p)) != 0) {
-        p->sub = 2;
-        p->step = 0;
-        p->step2 = m;
-    } else if ((m = fx31_pick_mode3_from_owner(p)) != 0) {
-        p->sub = 3;
-        p->step = 0;
-        p->step2 = m;
+    if ((mode = fx31_pick_mode1_from_owner(obj)) != 0) {
+        obj->sub = 1;
+        obj->step = 0;
+        obj->step2 = mode;
+    } else if ((mode = fx31_pick_mode2_from_owner(obj)) != 0) {
+        obj->sub = 2;
+        obj->step = 0;
+        obj->step2 = mode;
+    } else if ((mode = fx31_pick_mode3_from_owner(obj)) != 0) {
+        obj->sub = 3;
+        obj->step = 0;
+        obj->step2 = mode;
     }
-    fx31_orbit_idle(p);
+    fx31_orbit_idle(obj);
 }
 
-void fx31_attack_throw_out(GameObject *o)
+/* Effect 31: attack that flies out from the hand */
+void fx31_attack_throw_out(GameObject *obj)
 {
-    Fighter *q = (Fighter *)o->owner;
+    Fighter *owner = (Fighter *)obj->owner;
 
-    switch (o->f0c) {
+    switch (obj->work_a) {
     case 0:
-        o->f0c++;
-        o->count_c = 0;
+        obj->work_a++;
+        obj->count_c = 0;
     case 1:
-        if (++o->count_c == 19) {
-            o->f0c++;
-            o->count_c = 60;
-            o->acc.x = math_sin_angle16(o->rot.y) * 20.0f;
-            o->acc.z = math_cos_angle16(o->rot.y) * 20.0f;
-            o->acc.y = 0.0f;
+        if (++obj->count_c == 19) {
+            obj->work_a++;
+            obj->count_c = 60;
+            obj->acc.x = math_sin_angle16(obj->rot.y) * 20.0f;
+            obj->acc.z = math_cos_angle16(obj->rot.y) * 20.0f;
+            obj->acc.y = 0.0f;
         }
-        thunk_math_mat_get_translate(&PLAYER(q->slot)->body[PLAYER(q->slot)->power_form][12],
-                                     &o->vel);
-        o->pos.x += (o->vel.x - o->pos.x) / 5.0f;
-        o->pos.y += (o->vel.y - o->pos.y) / 5.0f;
-        o->pos.z += (o->vel.z - o->pos.z) / 5.0f;
+        thunk_math_mat_get_translate(
+            &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][12], &obj->vel);
+        obj->pos.x += (obj->vel.x - obj->pos.x) / 5.0f;
+        obj->pos.y += (obj->vel.y - obj->pos.y) / 5.0f;
+        obj->pos.z += (obj->vel.z - obj->pos.z) / 5.0f;
         break;
     case 2:
-        o->vel.x += o->acc.x;
-        o->vel.y += o->acc.y;
-        o->vel.z += o->acc.z;
-        if (!(o->count_c % 8))
-            fx_spawn_26(o, 0);
-        if (!--o->count_c)
-            o->f0c++;
-        o->pos.x += (o->vel.x - o->pos.x) / 10.0f;
-        o->pos.y += (o->vel.y - o->pos.y) / 10.0f;
-        o->pos.z += (o->vel.z - o->pos.z) / 10.0f;
+        obj->vel.x += obj->acc.x;
+        obj->vel.y += obj->acc.y;
+        obj->vel.z += obj->acc.z;
+        if (!(obj->count_c % 8))
+            fx_spawn_26(obj, 0);
+        if (!--obj->count_c)
+            obj->work_a++;
+        obj->pos.x += (obj->vel.x - obj->pos.x) / 10.0f;
+        obj->pos.y += (obj->vel.y - obj->pos.y) / 10.0f;
+        obj->pos.z += (obj->vel.z - obj->pos.z) / 10.0f;
         break;
     default:
-        o->step++;
+        obj->step++;
         break;
     }
 }
 
-void fx31_attack_slam_down(GameObject *o)
+/* Effect 31: attack that grows and slams down */
+void fx31_attack_slam_down(GameObject *obj)
 {
     Fighter *own;
-    Fighter *pl;
-    Vec3 v;
+    Fighter *fighter;
+    Vec3 joint_pos;
 
-    own = (Fighter *)o->owner;
-    switch (o->f0c) {
+    own = (Fighter *)obj->owner;
+    switch (obj->work_a) {
     case 0:
-        o->f0c++;
-        o->count_c = 0;
-        obj_set_record_char(o, 124);
+        obj->work_a++;
+        obj->count_c = 0;
+        obj_set_record_char(obj, 124);
     case 1:
-        o->count_c++;
-        o->scale.x += 0.099999994f;
-        if (o->scale.x > 2.0f)
-            o->scale.x = 2.0f;
-        if (o->count_c == 31) {
-            o->f0c++;
-            o->vel.x = o->vel.z = 0.0f;
-            o->acc.x = o->acc.z = 0.0f;
-            o->vel.y = -10.0f;
-            o->acc.y = -5.0f;
+        obj->count_c++;
+        obj->scale.x += 0.099999994f;
+        if (obj->scale.x > 2.0f)
+            obj->scale.x = 2.0f;
+        if (obj->count_c == 31) {
+            obj->work_a++;
+            obj->vel.x = obj->vel.z = 0.0f;
+            obj->acc.x = obj->acc.z = 0.0f;
+            obj->vel.y = -10.0f;
+            obj->acc.y = -5.0f;
             cam_set_shake_ramp(60, 60);
-            o->hit_on[0] = 0;
-            o->scale.x += 4.0f;
+            obj->hit_on[0] = 0;
+            obj->scale.x += 4.0f;
         }
-        o->scale.y = o->scale.z = o->scale.x;
-        if (o->count_c < 16) {
-            thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &v);
-            o->vel = own->pos;
-            o->vel.y = v.y + 20.0f;
-            o->pos.x += (o->vel.x - o->pos.x) / 5.0f;
-            o->pos.y += (o->vel.y - o->pos.y) / 5.0f;
-            o->pos.z += (o->vel.z - o->pos.z) / 5.0f;
+        obj->scale.y = obj->scale.z = obj->scale.x;
+        if (obj->count_c < 16) {
+            thunk_math_mat_get_translate(
+                &(fighter = PLAYER(own->slot))->body[fighter->power_form][12], &joint_pos);
+            obj->vel = own->pos;
+            obj->vel.y = joint_pos.y + 20.0f;
+            obj->pos.x += (obj->vel.x - obj->pos.x) / 5.0f;
+            obj->pos.y += (obj->vel.y - obj->pos.y) / 5.0f;
+            obj->pos.z += (obj->vel.z - obj->pos.z) / 5.0f;
         } else {
-            thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &v);
-            o->pos = own->pos;
-            o->pos.y = v.y + 20.0f;
+            thunk_math_mat_get_translate(
+                &(fighter = PLAYER(own->slot))->body[fighter->power_form][12], &joint_pos);
+            obj->pos = own->pos;
+            obj->pos.y = joint_pos.y + 20.0f;
         }
         break;
     case 2:
-        if ((o->scale.x += 0.099999994f) > 1.0f)
-            o->scale.x = 1.0f;
-        o->scale.y = o->scale.z = o->scale.x;
-        if (o->nwalls) {
-            o->f0c++;
+        if ((obj->scale.x += 0.099999994f) > 1.0f)
+            obj->scale.x = 1.0f;
+        obj->scale.y = obj->scale.z = obj->scale.x;
+        if (obj->nwalls) {
+            obj->work_a++;
         } else {
-            o->vel.y += o->acc.y;
-            o->pos.y += o->vel.y;
+            obj->vel.y += obj->acc.y;
+            obj->pos.y += obj->vel.y;
         }
         break;
     default:
-        o->hit_on[0] = 1;
+        obj->hit_on[0] = 1;
         break;
     }
 }
 
-void fx31_popup_update(GameObject *o)
+/* Runs the fireball Rouge slams down: it gathers above her for 32 frames while it grows, then
+   drops. On the ground it spawns a ring of flame pillars (shot 29), shakes the camera and hits for
+   one frame. */
+void fx31_popup_update(GameObject *obj)
 {
     Fighter *own;
-    Fighter *pl;
-    Vec3 v;
+    Fighter *fighter;
+    Vec3 joint_pos;
 
-    own = (Fighter *)o->owner;
-    switch (o->f0c) {
+    own = (Fighter *)obj->owner;
+    switch (obj->work_a) {
     case 0:
-        o->f0c++;
-        o->count_c = 0;
-        obj_set_record_char(o, 124);
+        obj->work_a++;
+        obj->count_c = 0;
+        obj_set_record_char(obj, 124);
     case 1:
-        o->count_c++;
-        if (o->count_c == 32) {
-            o->f0c++;
-            o->vel.x = o->vel.z = 0.0f;
-            o->acc.x = o->acc.z = 0.0f;
-            o->vel.y = -10.0f;
-            o->acc.y = -5.0f;
+        obj->count_c++;
+        if (obj->count_c == 32) {
+            obj->work_a++;
+            obj->vel.x = obj->vel.z = 0.0f;
+            obj->acc.x = obj->acc.z = 0.0f;
+            obj->vel.y = -10.0f;
+            obj->acc.y = -5.0f;
         }
-        o->scale.x += 0.099999994f;
-        if (o->scale.x > 2.0f)
-            o->scale.x = 2.0f;
-        o->scale.y = o->scale.z = o->scale.x;
-        if (o->count_c < 16) {
-            thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &v);
-            o->vel = own->pos;
-            o->vel.y = v.y + 20.0f;
-            o->pos.x += (o->vel.x - o->pos.x) / 5.0f;
-            o->pos.y += (o->vel.y - o->pos.y) / 5.0f;
-            o->pos.z += (o->vel.z - o->pos.z) / 5.0f;
+        obj->scale.x += 0.099999994f;
+        if (obj->scale.x > 2.0f)
+            obj->scale.x = 2.0f;
+        obj->scale.y = obj->scale.z = obj->scale.x;
+        if (obj->count_c < 16) {
+            thunk_math_mat_get_translate(
+                &(fighter = PLAYER(own->slot))->body[fighter->power_form][12], &joint_pos);
+            obj->vel = own->pos;
+            obj->vel.y = joint_pos.y + 20.0f;
+            obj->pos.x += (obj->vel.x - obj->pos.x) / 5.0f;
+            obj->pos.y += (obj->vel.y - obj->pos.y) / 5.0f;
+            obj->pos.z += (obj->vel.z - obj->pos.z) / 5.0f;
         } else {
-            thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &v);
-            o->pos = own->pos;
-            o->pos.y = v.y + 20.0f;
+            thunk_math_mat_get_translate(
+                &(fighter = PLAYER(own->slot))->body[fighter->power_form][12], &joint_pos);
+            obj->pos = own->pos;
+            obj->pos.y = joint_pos.y + 20.0f;
         }
         break;
     case 2:
-        o->scale.x += 0.099999994f;
-        if (o->scale.x > 2.0f)
-            o->scale.x = 2.0f;
-        if (o->nwalls) {
-            o->f0c++;
-            fx29_spawn_burst8(o, 0);
+        obj->scale.x += 0.099999994f;
+        if (obj->scale.x > 2.0f)
+            obj->scale.x = 2.0f;
+        if (obj->nwalls) {
+            obj->work_a++;
+            fx29_spawn_burst8(obj, 0);
             snd_play_char_voice(own, 54);
             cam_set_shake_ramp(60, 60);
-            o->hit_on[0] = 0;
-            o->scale.x += 4.0f;
+            obj->hit_on[0] = 0;
+            obj->scale.x += 4.0f;
         } else {
-            o->vel.y += o->acc.y;
-            o->pos.y += o->vel.y;
+            obj->vel.y += obj->acc.y;
+            obj->pos.y += obj->vel.y;
         }
-        o->scale.y = o->scale.z = o->scale.x;
+        obj->scale.y = obj->scale.z = obj->scale.x;
         break;
     default:
-        o->scale.x += 0.099999994f;
-        if (o->scale.x > 1.0f)
-            o->scale.x = 1.0f;
-        o->scale.y = o->scale.z = o->scale.x;
-        o->hit_on[0] = 1;
+        obj->scale.x += 0.099999994f;
+        if (obj->scale.x > 1.0f)
+            obj->scale.x = 1.0f;
+        obj->scale.y = obj->scale.z = obj->scale.x;
+        obj->hit_on[0] = 1;
         break;
     }
 }
 
-void fx31_steer_toward_target(GameObject *o, int deg)
+void fx31_steer_toward_target(GameObject *obj, int deg)
 {
-    Vec3 v;
-    Fighter *pl;
-    int a;
+    Vec3 to_target;
+    Fighter *fighter;
+    int angle;
     int step;
 
-    thunk_math_mat_get_translate(&(pl = PLAYER(1 - o->slot))->body[pl->power_form][4], &v);
-    v.x += math_sin_angle16(PLAYER(1 - o->slot)->rot.y) * 50.0f;
-    v.z += math_cos_angle16(PLAYER(1 - o->slot)->rot.y) * 50.0f;
-    v.x -= o->pos.x;
-    v.y -= o->pos.y;
-    v.z -= o->pos.z;
-    if (v.x == 0.0f)
-        v.x = 9.99999997e-07f;
-    a = math_atan_angle16(-v.z / v.x) & 0xFFFF;
-    if (v.x < 0.0f)
-        a += 0x8000;
-    a = (a + 0x4000) & 0xFFFF;
-    a = (a - o->rot.y) & 0xFFFF;
-    if (a & 0x8000)
-        a |= 0xFFFF0000;
-    step = (float)deg * 65536.0f / 360.0f;
-    a = a > 0 ? step : -step;
-    o->rot.y = (o->rot.y + a) & 0xFFFF;
-    a = math_atan_angle16(-math_signed_sqrt(v.x * v.x + v.z * v.z) / v.y);
-    if (v.y < 0.0f)
-        a += 0x8000;
-    a = (a + 0x4000) & 0xFFFF;
-    a = -a;
-    a = (a - o->rot.x) & 0xFFFF;
-    if (a & 0x8000)
-        a |= 0xFFFF0000;
-    a = a > 0 ? step : -step;
-    o->rot.x = (o->rot.x + a) & 0xFFFF;
+    thunk_math_mat_get_translate(&(fighter = PLAYER(1 - obj->slot))->body[fighter->power_form][4],
+                                 &to_target);
+    to_target.x += math_sin_angle16(PLAYER(1 - obj->slot)->rot.y) * 50.0f;
+    to_target.z += math_cos_angle16(PLAYER(1 - obj->slot)->rot.y) * 50.0f;
+    to_target.x -= obj->pos.x;
+    to_target.y -= obj->pos.y;
+    to_target.z -= obj->pos.z;
+    if (to_target.x == 0.0f)
+        to_target.x = 9.99999997e-07f;
+    angle = math_atan_angle16(-to_target.z / to_target.x) & ANGLE_MASK;
+    if (to_target.x < 0.0f)
+        angle += ANGLE_180;
+    angle = (angle + ANGLE_90) & ANGLE_MASK;
+    angle = (angle - obj->rot.y) & ANGLE_MASK;
+    if (angle & ANGLE_SIGN)
+        angle |= ANGLE_SIGN_EXT;
+    step = (float)deg * ANGLE_TURN / DEGREES_TURN;
+    angle = angle > 0 ? step : -step;
+    obj->rot.y = (obj->rot.y + angle) & ANGLE_MASK;
+    angle = math_atan_angle16(
+        -math_signed_sqrt(to_target.x * to_target.x + to_target.z * to_target.z) / to_target.y);
+    if (to_target.y < 0.0f)
+        angle += ANGLE_180;
+    angle = (angle + ANGLE_90) & ANGLE_MASK;
+    angle = -angle;
+    angle = (angle - obj->rot.x) & ANGLE_MASK;
+    if (angle & ANGLE_SIGN)
+        angle |= ANGLE_SIGN_EXT;
+    angle = angle > 0 ? step : -step;
+    obj->rot.x = (obj->rot.x + angle) & ANGLE_MASK;
 }
 
-void fx31_thrown_update(GameObject *o)
+/* Runs the fire creature Rouge summons: the ball shrinks and changes model, grows above her while
+   the camera shakes, steers towards the opponent, opens up, spits five shots (shot 32) 20 frames
+   apart with a kick back each time, then closes, shrinks and turns back into the ball. Sparks
+   (shot 33) surround it throughout. */
+void fx31_thrown_update(GameObject *obj)
 {
-    Vec3 v;
-    Vec3 t;
-    Vec3 s;
-    Fighter *own = (Fighter *)o->owner;
-    Fighter *pl;
+    Vec3 joint_pos;
+    Vec3 unused_v;
+    Vec3 scale;
+    Fighter *own = (Fighter *)obj->owner;
+    Fighter *fighter;
 
-    switch (o->f0c) {
+    switch (obj->work_a) {
     case 0:
-        o->f0c++;
-        o->f0d = 0;
-        o->count_c = 0;
+        obj->work_a++;
+        obj->work_b = 0;
+        obj->count_c = 0;
     case 1:
-        thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &v);
-        o->vel = own->pos;
-        o->vel.y = v.y + 100.0f;
-        switch (o->f0d) {
+        thunk_math_mat_get_translate(&(fighter = PLAYER(own->slot))->body[fighter->power_form][12],
+                                     &joint_pos);
+        obj->vel = own->pos;
+        obj->vel.y = joint_pos.y + 100.0f;
+        switch (obj->work_b) {
         case 0:
-            o->scale.z -= 0.099999994f;
-            if (o->scale.z < 0.099999994f) {
-                o->scale.z = 0.099999994f;
-                o->f0d++;
-                o->f0e = 0;
-                fx31_set_kind(o, 1);
-                o->count_c = 0;
+            obj->scale.z -= 0.099999994f;
+            if (obj->scale.z < 0.099999994f) {
+                obj->scale.z = 0.099999994f;
+                obj->work_b++;
+                obj->work_c = 0;
+                fx31_set_kind(obj, 1);
+                obj->count_c = 0;
             }
-            o->scale.x = o->scale.y = o->scale.z;
+            obj->scale.x = obj->scale.y = obj->scale.z;
             break;
         case 1:
-            o->rot.y += 0x71C;
-            o->rot.y &= 0xFFFF;
-            o->scale.z += 0.099999994f;
-            o->count_c++;
+            obj->rot.y += 0x71C;
+            obj->rot.y &= ANGLE_MASK;
+            obj->scale.z += 0.099999994f;
+            obj->count_c++;
             cam_set_shake_ramp(5, 5);
-            if (o->scale.z > 3.0f) {
-                o->scale.z = 3.0f;
-                o->rot.y = pl_angle_to_opponent(own);
-                o->rot.z = 0;
-                o->rot.x = 0;
-                o->f0d++;
-                o->f0e = 0;
-                o->count_c = 0;
+            if (obj->scale.z > 3.0f) {
+                obj->scale.z = 3.0f;
+                obj->rot.y = pl_angle_to_opponent(own);
+                obj->rot.z = 0;
+                obj->rot.x = 0;
+                obj->work_b++;
+                obj->work_c = 0;
+                obj->count_c = 0;
             }
-            o->scale.x = o->scale.y = o->scale.z;
-            s.x = s.y = s.z = o->scale.x * 0.049999997f;
-            fx_spawn_33(o, 1, &o->pos, &s);
+            obj->scale.x = obj->scale.y = obj->scale.z;
+            scale.x = scale.y = scale.z = obj->scale.x * 0.049999997f;
+            fx_spawn_33(obj, 1, &obj->pos, &scale);
             break;
         case 2:
-            switch (o->f0e) {
+            switch (obj->work_c) {
             case 0:
-                o->f0e++;
-                o->count_c = 0;
+                obj->work_c++;
+                obj->count_c = 0;
             case 1:
-                fx31_steer_toward_target(o, 3);
-                if (++o->count_c == 30) {
-                    o->f0e++;
-                    o->count_c = 0;
+                fx31_steer_toward_target(obj, 3);
+                if (++obj->count_c == 30) {
+                    obj->work_c++;
+                    obj->count_c = 0;
                 }
-                if (o->count_c % 3 == 0) {
-                    s.x = s.y = s.z = o->scale.x * 0.049999997f;
-                    fx_spawn_33(o, 1, &o->pos, &s);
+                if (obj->count_c % 3 == 0) {
+                    scale.x = scale.y = scale.z = obj->scale.x * 0.049999997f;
+                    fx_spawn_33(obj, 1, &obj->pos, &scale);
                 }
                 break;
             case 2:
-                o->count_c++;
-                if (o->count_c % 3 == 0) {
-                    s.x = s.y = s.z = 0.19999999f;
-                    fx_spawn_33(o, 1, &o->pos, &s);
+                obj->count_c++;
+                if (obj->count_c % 3 == 0) {
+                    scale.x = scale.y = scale.z = 0.19999999f;
+                    fx_spawn_33(obj, 1, &obj->pos, &scale);
                 }
-                o->part[1]->rot.x += 546;
-                if (o->part[1]->rot.x >= 5461) {
-                    o->part[1]->rot.x = 5461;
-                    o->f0e++;
-                    o->count_c = 0;
+                obj->part[1]->rot.x += 546;
+                if (obj->part[1]->rot.x >= 5461) {
+                    obj->part[1]->rot.x = 5461;
+                    obj->work_c++;
+                    obj->count_c = 0;
                 }
                 break;
             default:
-                o->f0d++;
-                o->f0e = 0;
+                obj->work_b++;
+                obj->work_c = 0;
                 break;
             }
             break;
         case 3:
-            switch (o->f0e) {
+            switch (obj->work_c) {
             case 0:
-                o->f0e++;
-                o->count_b = 5;
-                o->count_c = 20;
+                obj->work_c++;
+                obj->count_b = 5;
+                obj->count_c = 20;
             }
-            fx31_steer_toward_target(o, 3);
-            if (--o->count_c == 0) {
-                o->count_c = 20;
-                if (--o->count_b == 0) {
-                    o->f0d++;
-                    o->f0e = 0;
+            fx31_steer_toward_target(obj, 3);
+            if (--obj->count_c == 0) {
+                obj->count_c = 20;
+                if (--obj->count_b == 0) {
+                    obj->work_b++;
+                    obj->work_c = 0;
                 }
-                o->pos.x -= math_sin_angle16(o->rot.y) * 100.0f;
-                o->pos.z -= math_cos_angle16(o->rot.y) * 100.0f;
-                fx_spawn_32(o, 0);
+                obj->pos.x -= math_sin_angle16(obj->rot.y) * 100.0f;
+                obj->pos.z -= math_cos_angle16(obj->rot.y) * 100.0f;
+                fx_spawn_32(obj, 0);
                 snd_play_char_voice(own, 55);
             }
-            if (o->count_c % 6 == 0) {
-                s.x = s.y = s.z = 0.19999999f;
+            if (obj->count_c % 6 == 0) {
+                scale.x = scale.y = scale.z = 0.19999999f;
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
-                    o++;
+                    obj++;
                 }
-                fx_spawn_33(o, 1, &o->pos, &s);
+                fx_spawn_33(obj, 1, &obj->pos, &scale);
             }
             break;
         case 4:
-            o->part[1]->rot.x -= 546;
-            if (o->part[1]->rot.x < 0) {
-                o->f0d++;
-                o->f0e = 0;
-                o->part[1]->rot.x = 0;
+            obj->part[1]->rot.x -= 546;
+            if (obj->part[1]->rot.x < 0) {
+                obj->work_b++;
+                obj->work_c = 0;
+                obj->part[1]->rot.x = 0;
             }
             break;
         case 5:
-            o->scale.z -= 0.099999994f;
-            if (o->scale.z < 0.099999994f) {
-                o->scale.z = 0.099999994f;
-                o->f0d++;
-                o->f0e = 0;
-                fx31_set_kind(o, 0);
+            obj->scale.z -= 0.099999994f;
+            if (obj->scale.z < 0.099999994f) {
+                obj->scale.z = 0.099999994f;
+                obj->work_b++;
+                obj->work_c = 0;
+                fx31_set_kind(obj, 0);
             }
-            o->scale.x = o->scale.y = o->scale.z;
+            obj->scale.x = obj->scale.y = obj->scale.z;
             break;
         default:
-            o->f0c++;
-            o->f0d = 0;
-            o->f0e = 0;
+            obj->work_a++;
+            obj->work_b = 0;
+            obj->work_c = 0;
             break;
         }
-        APPROACH(o, 5.0f);
+        APPROACH(obj, 5.0f);
         break;
     }
 }
 
-void fx31_shrink_follow_owner(GameObject *o)
+void fx31_shrink_follow_owner(GameObject *obj)
 {
-    Fighter *own = (Fighter *)o->owner;
-    Fighter *pl;
+    Fighter *own = (Fighter *)obj->owner;
+    Fighter *fighter;
 
-    switch (o->f0c) {
+    switch (obj->work_a) {
     case 0:
-        o->f0c++;
-        o->count_c = 60;
+        obj->work_a++;
+        obj->count_c = 60;
     case 1:
-        if (--o->count_c == 0)
-            o->f0c++;
-        thunk_math_mat_get_translate(&(pl = PLAYER(own->slot))->body[pl->power_form][12], &o->vel);
-        o->scale.x -= 0.099999994f;
-        if (o->scale.x < 0.5f)
-            o->scale.x = 0.5f;
-        o->scale.y = o->scale.z = o->scale.x;
-        APPROACH(o, 5.0f);
+        if (--obj->count_c == 0)
+            obj->work_a++;
+        thunk_math_mat_get_translate(&(fighter = PLAYER(own->slot))->body[fighter->power_form][12],
+                                     &obj->vel);
+        obj->scale.x -= 0.099999994f;
+        if (obj->scale.x < 0.5f)
+            obj->scale.x = 0.5f;
+        obj->scale.y = obj->scale.z = obj->scale.x;
+        APPROACH(obj, 5.0f);
         break;
     default:
-        o->step++;
+        obj->step++;
         break;
     }
 }
 
-void fx31_mode_attack(GameObject *o)
+void fx31_mode_attack(GameObject *obj)
 {
-    switch (o->step) {
+    switch (obj->step) {
     case 0:
-        o->step++;
-        o->f0c = 0;
-        o->count_b = 300;
-        o->hit_on[0] = o->hit_on[1] = 1;
-        o->hit_on[2] = 0;
-        fx31_set_kind(o, 0);
+        obj->step++;
+        obj->work_a = 0;
+        obj->count_b = 300;
+        obj->hit_on[0] = obj->hit_on[1] = 1;
+        obj->hit_on[2] = 0;
+        fx31_set_kind(obj, 0);
     case 1:
-        if (fx31_is_attack_changed(o)) {
-            o->step++;
+        if (fx31_is_attack_changed(obj)) {
+            obj->step++;
             return;
         }
-        switch (o->step2) {
+        switch (obj->step2) {
         case 3:
-            SPIN(o);
-            fx31_attack_throw_out(o);
+            SPIN(obj);
+            fx31_attack_throw_out(obj);
             break;
         case 5:
-            SPIN(o);
-            fx31_attack_slam_down(o);
+            SPIN(obj);
+            fx31_attack_slam_down(obj);
             return;
         case 7:
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
             }
-            SPIN(o);
-            fx31_popup_update(o);
+            SPIN(obj);
+            fx31_popup_update(obj);
             return;
         case 8:
-            fx31_thrown_update(o);
+            fx31_thrown_update(obj);
             return;
         case 1:
-            SPIN(o);
-            fx31_shrink_follow_owner(o);
+            SPIN(obj);
+            fx31_shrink_follow_owner(obj);
             break;
         case 2:
         case 4:
         case 6:
         default:
-            SPIN(o);
-            o->scale.z -= 0.099999994f;
-            if (o->scale.z < 0.19999999f)
-                o->scale.z = 0.19999999f;
-            o->scale.x = o->scale.y = o->scale.z;
-            fx31_orbit_attack(o);
+            SPIN(obj);
+            obj->scale.z -= 0.099999994f;
+            if (obj->scale.z < 0.19999999f)
+                obj->scale.z = 0.19999999f;
+            obj->scale.x = obj->scale.y = obj->scale.z;
+            fx31_orbit_attack(obj);
             break;
         }
         break;
     default:
-        o->sub = o->step = 0;
-        fx31_set_kind(o, 0);
-        fx31_orbit_attack(o);
+        obj->sub = obj->step = 0;
+        fx31_set_kind(obj, 0);
+        fx31_orbit_attack(obj);
         break;
     }
 }
 
-void fx31_mode_two(GameObject *o)
+void fx31_mode_two(GameObject *obj)
 {
-    switch (o->step) {
+    switch (obj->step) {
     case 0:
-        o->step++;
-        o->count_b = 10;
-        o->hit_on[0] = o->hit_on[1] = o->hit_on[2] = 1;
-        fx31_set_kind(o, 0);
+        obj->step++;
+        obj->count_b = 10;
+        obj->hit_on[0] = obj->hit_on[1] = obj->hit_on[2] = 1;
+        fx31_set_kind(obj, 0);
     case 1:
-        if (--o->count_b <= 0)
-            o->step++;
-        o->scale.z -= 0.099999994f;
-        if (o->scale.z < 0.5f)
-            o->scale.z = 0.5f;
-        o->scale.x = o->scale.y = o->scale.z;
+        if (--obj->count_b <= 0)
+            obj->step++;
+        obj->scale.z -= 0.099999994f;
+        if (obj->scale.z < 0.5f)
+            obj->scale.z = 0.5f;
+        obj->scale.x = obj->scale.y = obj->scale.z;
         break;
     default:
-        o->sub = o->step = 0;
-        fx31_set_kind(o, 0);
+        obj->sub = obj->step = 0;
+        fx31_set_kind(obj, 0);
         break;
     }
 }
 
-void fx31_mode_three(GameObject *o)
+void fx31_mode_three(GameObject *obj)
 {
-    switch (o->step) {
+    switch (obj->step) {
     case 0:
-        o->step++;
-        o->count_b = 0;
-        fx31_set_kind(o, 0);
+        obj->step++;
+        obj->count_b = 0;
+        fx31_set_kind(obj, 0);
     case 1:
-        if (!fx31_pick_mode3_from_owner(o))
-            o->step++;
-        switch (o->step2) {
+        if (!fx31_pick_mode3_from_owner(obj))
+            obj->step++;
+        switch (obj->step2) {
         case 1:
-            o->scale.x = o->scale.y = o->scale.z = 0.5f;
-            fx31_follow_phase_a(o);
+            obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
+            fx31_follow_phase_a(obj);
             break;
         case 2:
-            o->scale.x = o->scale.y = o->scale.z = 0.5f;
-            fx31_follow_circle(o);
+            obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
+            fx31_follow_circle(obj);
             break;
         case 3:
         default:
-            o->hit_on[2] = 1;
-            o->scale.x = o->scale.y = o->scale.z = 0.5f;
-            fx31_follow_phase_b(o);
+            obj->hit_on[2] = 1;
+            obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
+            fx31_follow_phase_b(obj);
             break;
         }
         break;
     default:
-        o->sub = o->step = 0;
-        fx31_set_kind(o, 0);
+        obj->sub = obj->step = 0;
+        fx31_set_kind(obj, 0);
         break;
     }
 }
 
-void fx_update_31(GameObject *o)
+void fx_update_31(GameObject *obj)
 {
-    Fighter *own = (Fighter *)o->owner;
+    Fighter *own = (Fighter *)obj->owner;
 
     if (own == 0) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    o->visible = own->visible;
-    switch (o->state) {
+    obj->visible = own->visible;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 60;
+        obj->state++;
+        obj->timer = 60;
     case 1:
         if (own->power_form == 0)
-            o->state++;
-        switch (o->sub) {
+            obj->state++;
+        switch (obj->sub) {
         case 1:
-            fx31_mode_attack(o);
+            fx31_mode_attack(obj);
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 fx31_sync_inner_scale((GameObject *)own);
             break;
         case 2:
-            SPIN(o);
-            fx31_mode_two(o);
+            SPIN(obj);
+            fx31_mode_two(obj);
             break;
         case 3:
-            SPIN(o);
-            fx31_mode_three(o);
+            SPIN(obj);
+            fx31_mode_three(obj);
             break;
         case 0:
         default:
-            SPIN(o);
-            fx31_mode_idle(o);
+            SPIN(obj);
+            fx31_mode_idle(obj);
             break;
         }
-        fx31_sync_inner_scale(o);
+        fx31_sync_inner_scale(obj);
         break;
     case 2:
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void fx_spawn_32(GameObject *src, char kind)
+void fx_spawn_32(GameObject *source, char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = src->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_32;
-        o->owner = (GameObject *)((Fighter *)src);
-        o->kind = kind;
-        o->rot = src->rot;
-        o->scale.x = o->scale.y = o->scale.z = 0.19999999f;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        obj_part_set_model(o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24),
-                           49);
-        o->pos = src->pos;
-        o->pos.y -= 50.0f;
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 1.0f;
-        o->hit_a = 6;
-        o->hit_b = 6;
-        obj_set_record_char(o, 121);
-        o->hit_on[1] = 1;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = source->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_32;
+        obj->owner = (GameObject *)((Fighter *)source);
+        obj->kind = kind;
+        obj->rot = source->rot;
+        obj->scale.x = obj->scale.y = obj->scale.z = 0.19999999f;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_set_model(
+            obj->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE),
+            49);
+        obj->pos = source->pos;
+        obj->pos.y -= 50.0f;
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 1.0f;
+        obj->hit_a = 6;
+        obj->hit_b = 6;
+        obj_set_record_char(obj, 121);
+        obj->hit_on[1] = 1;
     }
 }
 
-void fx_update_32(GameObject *o)
+void fx_update_32(GameObject *obj)
 {
     Vec3 unused;
-    float s;
+    float speed;
     Vec3 scale;
 
-    o->visible = ((Fighter *)o->owner)->visible;
-    o->part[0]->rot.x += 0x1555;
-    o->part[0]->rot.x &= 0xFFFF;
-    o->part[0]->rot.y += 0x71C;
-    o->part[0]->rot.y &= 0xFFFF;
-    switch (o->state) {
+    obj->visible = ((Fighter *)obj->owner)->visible;
+    obj->part[0]->rot.x += 0x1555;
+    obj->part[0]->rot.x &= ANGLE_MASK;
+    obj->part[0]->rot.y += 0x71C;
+    obj->part[0]->rot.y &= ANGLE_MASK;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->count_a = 0;
-        s = 50.0f;
-        o->vel.x = math_sin_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * s;
-        o->vel.z = math_cos_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * s;
-        o->vel.y = -(math_sin_angle16(o->rot.x) * s);
+        obj->state++;
+        obj->sub = 0;
+        obj->count_a = 0;
+        speed = 50.0f;
+        obj->vel.x = math_sin_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * speed;
+        obj->vel.z = math_cos_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * speed;
+        obj->vel.y = -(math_sin_angle16(obj->rot.x) * speed);
     case 1:
-        o->count_a++;
-        if (o->count_a <= 5)
-            o->hit_on[2] = 1;
+        obj->count_a++;
+        if (obj->count_a <= 5)
+            obj->hit_on[2] = 1;
         else
-            o->hit_on[2] = 0;
-        if (o->timer % 4 == 0) {
+            obj->hit_on[2] = 0;
+        if (obj->timer % 4 == 0) {
             scale.x = scale.y = scale.z = 0.19999999f;
-            fx_spawn_33(o, 0, &o->pos, &scale);
+            fx_spawn_33(obj, 0, &obj->pos, &scale);
         }
-        if (o->ncontacts || o->nwalls) {
-            o->state++;
-            fx_spawn_03(&o->pos, o->slot, 87, 0.39999998f);
-        } else if (--o->timer == 0) {
-            o->state++;
+        if (obj->ncontacts || obj->nwalls) {
+            obj->state++;
+            fx_spawn_03(&obj->pos, obj->slot, 87, 0.39999998f);
+        } else if (--obj->timer == 0) {
+            obj->state++;
         }
-        o->pos.x += o->vel.x;
-        o->pos.z += o->vel.z;
-        o->pos.y += o->vel.y;
+        obj->pos.x += obj->vel.x;
+        obj->pos.z += obj->vel.z;
+        obj->pos.y += obj->vel.y;
         break;
     case 2:
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void fx_spawn_33(GameObject *src, char kind, Vec3 *pos, Vec3 *scale)
+void fx_spawn_33(GameObject *source, char kind, Vec3 *pos, Vec3 *scale)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = src->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_33;
-        o->owner = (GameObject *)((Fighter *)src);
-        o->scale = *scale;
-        o->kind = kind;
-        o->rot = src->rot;
-        o->pos = *pos;
-        o->count_b = 4;
-        o->count_c = (unsigned int)(math_rand_float() * 255.0f) % 16;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 575;
-        obj_part_set_model(o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24),
-                           o->count_c + 10);
-        o->part[0]->scale.x = o->scale.x;
-        o->part[0]->scale.y = o->scale.y;
-        o->part[0]->scale.z = o->scale.z;
-        o->part[0]->color.a = 1.0f;
-        o->part[0]->color.r = 1.0f;
-        o->part[0]->color.g = 1.0f;
-        o->part[0]->color.b = 1.0f;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = source->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_33;
+        obj->owner = (GameObject *)((Fighter *)source);
+        obj->scale = *scale;
+        obj->kind = kind;
+        obj->rot = source->rot;
+        obj->pos = *pos;
+        obj->count_b = 4;
+        obj->count_c = (unsigned int)(math_rand_float() * RAND_SPAN) % 16;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD | DRAW_TINT;
+        obj_part_set_model(
+            obj->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE),
+            obj->count_c + 10);
+        obj->part[0]->scale.x = obj->scale.x;
+        obj->part[0]->scale.y = obj->scale.y;
+        obj->part[0]->scale.z = obj->scale.z;
+        obj->part[0]->color.a = 1.0f;
+        obj->part[0]->color.r = 1.0f;
+        obj->part[0]->color.g = 1.0f;
+        obj->part[0]->color.b = 1.0f;
     }
 }

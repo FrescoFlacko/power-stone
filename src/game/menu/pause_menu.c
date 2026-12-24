@@ -1,7 +1,29 @@
 /* @unit 0c01d304-0c01e798 -macsave=1 -extra=a=400 */
-/* Key configuration screen: sprite elements for the controller, button rows
-   and cursors, plus the pad query helpers used by the menu. */
+/* The menus over a match: pause, continue, "controller unplugged" and the key configuration page,
+   with their sprite elements and the pad query helpers. */
 #include "game/game.h"
+#include "../include/ps1_ui_constants.h"
+
+/* Elem.kind on the pause menu */
+#define PAUSE_ELEM_ROW 0
+#define PAUSE_ELEM_PLAYER 1
+#define PAUSE_ELEM_CURSOR 2
+#define PAUSE_ELEM_IDLE_HINT 4
+
+/* Elem.kind on the key config editor */
+#define KEYCFG_ELEM_TITLE 0
+#define KEYCFG_ELEM_BUTTON 1
+#define KEYCFG_ELEM_CURSOR 2
+#define KEYCFG_ELEM_ACTION 3
+#define KEYCFG_ELEM_IDLE_HINT 4
+
+/* Elem.kind on the end-of-battle menu */
+#define CONTINUE_ELEM_LABEL 0
+#define CONTINUE_ELEM_CURSOR 1
+
+/* Rows of the end-of-battle menu */
+#define CONTINUE_ROW_RESUME 0
+#define CONTINUE_ROW_QUIT 1
 
 typedef unsigned char u8;
 
@@ -33,7 +55,7 @@ typedef struct {
     u8 player; /* 0x06 */
     u8 visible; /* 0x07 */
     int timer; /* 0x08 */
-    char layer; /* 0x0c */
+    char flip; /* 0x0c */
     float alpha; /* 0x10 */
     float sx; /* 0x14 */
     float sy; /* 0x18 */
@@ -125,90 +147,94 @@ char continue_menu_pad_pressed(char kind, int mask);
 char pause_menu_pad_pressed(char player, char kind, int mask);
 char keycfg_menu_check_trigger_pair(u8 player);
 
+/* Opens the pause menu for the player who paused */
 void pause_menu_init(char player)
 {
     g_keycfg.st[0] = g_keycfg.st[1] = g_keycfg.st[2] = g_keycfg.st[3] = 0;
     g_keycfg.player = player;
 }
 
+/* Resets the two-row end-of-battle menu */
 void continue_menu_reset(void)
 {
     g_keycfg.st[0] = g_keycfg.st[1] = g_keycfg.st[2] = g_keycfg.st[3] = 0;
 }
 
+/* Resets the controller-disconnected display */
 void pause_pad_lost_reset(void)
 {
     g_keycfg.st[0] = g_keycfg.st[1] = g_keycfg.st[2] = g_keycfg.st[3] = 0;
 }
 
+/* Pause menu: resume, key configuration or quit; returns a PAUSE_ result */
 int pause_menu_update(void)
 {
-    int ret = 0;
+    int ret = PAUSE_RUNNING;
     char i;
 
     switch (g_keycfg.st[0]) {
-    case 0:
+    case PAUSE_STATE_INIT:
         g_keycfg.visible = 1;
         g_keycfg.hidden = 0;
-        g_keycfg.row = 0;
+        g_keycfg.row = PAUSE_ROW_RESUME;
         g_keycfg.sel[0] = 7;
         g_keycfg.sel[1] = 7;
         g_keycfg.repeat[0][0] = g_keycfg.repeat[0][1] = g_keycfg.repeat[1][0] =
             g_keycfg.repeat[1][1] = 0;
         g_keycfg.angle = 0;
         g_keycfg.st[0]++;
-    case 1:
+    case PAUSE_STATE_RUN:
         g_keycfg.angle = (unsigned short)(g_keycfg.angle + 0x5B0);
         switch (g_keycfg.st[1]) {
-        case 0:
+        case PAUSE_PAGE_MENU:
             switch (g_keycfg.st[2]) {
             case 0:
                 pause_menu_init_elements();
                 g_keycfg.st[2]++;
             case 1:
-                if (pause_menu_pad_pressed(g_keycfg.player, 2, 0x20)) {
+                if (pause_menu_pad_pressed(g_keycfg.player, PAD_TRIG, BTN_DOWN)) {
                     g_keycfg.row++;
-                    snd_play_side_se(0, 75);
+                    snd_play_side_se(0, SE_MENU_MOVE);
                     g_keycfg.row = g_keycfg.row % 3;
-                } else if (pause_menu_pad_pressed(g_keycfg.player, 2, 0x10)) {
+                } else if (pause_menu_pad_pressed(g_keycfg.player, PAD_TRIG, BTN_UP)) {
                     g_keycfg.row--;
-                    snd_play_side_se(0, 75);
+                    snd_play_side_se(0, SE_MENU_MOVE);
                     if (g_keycfg.row < 0) {
-                        g_keycfg.row = 2;
+                        g_keycfg.row = PAUSE_ROW_QUIT;
                     }
                 }
-                if (pause_menu_pad_pressed(g_keycfg.player, 2, 0x08)) {
-                    g_keycfg.st[0] = 2;
-                    g_keycfg.st[1] = 0;
+                if (pause_menu_pad_pressed(g_keycfg.player, PAD_TRIG, BTN_START)) {
+                    g_keycfg.st[0] = PAUSE_STATE_RESUME;
+                    g_keycfg.st[1] = PAUSE_PAGE_MENU;
                     g_keycfg.st[2] = 0;
                     g_keycfg.visible = 0;
-                    ret = 1;
-                } else if (pause_menu_pad_pressed(g_keycfg.player, 2, 0x04)) {
+                    ret = PAUSE_RESUME;
+                } else if (pause_menu_pad_pressed(g_keycfg.player, PAD_TRIG, BTN_A)) {
                     switch (g_keycfg.row) {
-                    case 1:
-                        snd_play_side_se(0, 77);
-                        g_keycfg.st[1] = 1;
+                    case PAUSE_ROW_KEY_CONFIG:
+                        snd_play_side_se(0, SE_MENU_CONFIRM);
+                        g_keycfg.st[1] = PAUSE_PAGE_KEY_CONFIG;
                         g_keycfg.st[2] = 0;
                         g_keycfg.hidden = 1;
                         break;
-                    case 2:
-                        g_keycfg.st[0] = 3;
-                        g_keycfg.st[1] = 0;
+                    case PAUSE_ROW_QUIT:
+                        g_keycfg.st[0] = PAUSE_STATE_QUIT;
+                        g_keycfg.st[1] = PAUSE_PAGE_MENU;
                         g_keycfg.st[2] = 0;
                         g_keycfg.visible = 0;
-                        ret = 2;
+                        ret = PAUSE_QUIT;
                         break;
-                    case 0:
+                    case PAUSE_ROW_RESUME:
                     default:
-                        g_keycfg.st[0] = 2;
-                        g_keycfg.st[1] = 0;
+                        g_keycfg.st[0] = PAUSE_STATE_RESUME;
+                        g_keycfg.st[1] = PAUSE_PAGE_MENU;
                         g_keycfg.st[2] = 0;
                         g_keycfg.visible = 0;
-                        ret = 1;
+                        ret = PAUSE_RESUME;
                         break;
                     }
                 } else if (keycfg_menu_check_trigger_pair(g_keycfg.player)) {
-                    g_keycfg.st[1] = 2;
+                    g_keycfg.st[1] = PAUSE_PAGE_HIDDEN;
                     g_keycfg.st[2] = 0;
                     g_keycfg.hidden = 2;
                     g_keycfg.visible = 0;
@@ -219,50 +245,57 @@ int pause_menu_update(void)
             }
             pause_menu_update_elements();
             break;
-        case 1:
+        case PAUSE_PAGE_KEY_CONFIG:
             switch (g_keycfg.st[2]) {
             case 0:
                 keycfg_menu_init_elements();
                 g_keycfg.st[2]++;
             case 1:
                 for (i = 0; i < 2; i++) {
-                    if (pause_menu_pad_pressed(i, 2, 0x20)) {
-                        snd_play_side_se(0, 75);
+                    if (pause_menu_pad_pressed(i, PAD_TRIG, BTN_DOWN)) {
+                        snd_play_side_se(0, SE_MENU_MOVE);
                         g_keycfg.sel[i]++;
                         g_keycfg.sel[i] = g_keycfg.sel[i] % 8;
-                    } else if (pause_menu_pad_pressed(i, 2, 0x10)) {
-                        snd_play_side_se(0, 75);
+                    } else if (pause_menu_pad_pressed(i, PAD_TRIG, BTN_UP)) {
+                        snd_play_side_se(0, SE_MENU_MOVE);
                         g_keycfg.sel[i]--;
                         if (g_keycfg.sel[i] < 0) {
                             g_keycfg.sel[i] = 7;
                         }
                     } else if (g_keycfg.sel[i] < 6) {
-                        if (pause_menu_pad_pressed(i, 2, 0x80)) {
-                            snd_play_side_se(0, 76);
-                            g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])]++;
-                            g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])] =
-                                g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])] % 9;
-                        } else if (pause_menu_pad_pressed(i, 2, 0x40)) {
-                            snd_play_side_se(0, 76);
-                            g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])]--;
-                            if (g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])] <
-                                0) {
-                                g_save_options.key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])] = 8;
+                        if (pause_menu_pad_pressed(i, PAD_TRIG, BTN_RIGHT)) {
+                            snd_play_side_se(0, SE_MENU_CHANGE);
+                            g_save_options
+                                .key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])]++;
+                            g_save_options
+                                .key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])] =
+                                g_save_options.key_config[i][keycfg_menu_map_button_index(
+                                    i, g_keycfg.sel[i])] %
+                                9;
+                        } else if (pause_menu_pad_pressed(i, PAD_TRIG, BTN_LEFT)) {
+                            snd_play_side_se(0, SE_MENU_CHANGE);
+                            g_save_options
+                                .key_config[i][keycfg_menu_map_button_index(i, g_keycfg.sel[i])]--;
+                            if (g_save_options.key_config[i][keycfg_menu_map_button_index(
+                                    i, g_keycfg.sel[i])] < 0) {
+                                g_save_options.key_config[i][keycfg_menu_map_button_index(
+                                    i, g_keycfg.sel[i])] = 8;
                             }
                         }
                     }
-                    if (pause_menu_pad_pressed(i, 2, 0x08) || pause_menu_pad_pressed(i, 2, 0x04)) {
+                    if (pause_menu_pad_pressed(i, PAD_TRIG, BTN_START) ||
+                        pause_menu_pad_pressed(i, PAD_TRIG, BTN_A)) {
                         if (g_keycfg.sel[i] == 7) {
-                            snd_play_side_se(0, 77);
+                            snd_play_side_se(0, SE_MENU_CONFIRM);
                             g_keycfg.st[1] = g_keycfg.st[2] = 0;
                             g_keycfg.hidden = 0;
                         } else if (g_keycfg.sel[i] == 6) {
-                            snd_play_side_se(0, 77);
+                            snd_play_side_se(0, SE_MENU_CONFIRM);
                             opt_reset_key_config(i);
                             g_keycfg.sel[i]++;
                             g_keycfg.sel[i] = g_keycfg.sel[i] % 8;
                         } else {
-                            snd_play_side_se(0, 75);
+                            snd_play_side_se(0, SE_MENU_MOVE);
                             g_keycfg.sel[i]++;
                             g_keycfg.sel[i] = g_keycfg.sel[i] % 8;
                         }
@@ -272,12 +305,12 @@ int pause_menu_update(void)
             }
             keycfg_menu_update_elements();
             break;
-        case 2:
-            if (pause_menu_pad_pressed(g_keycfg.player, 2, 0x08)) {
-                g_keycfg.st[0] = 2;
-                g_keycfg.st[1] = 0;
+        case PAUSE_PAGE_HIDDEN:
+            if (pause_menu_pad_pressed(g_keycfg.player, PAD_TRIG, BTN_START)) {
+                g_keycfg.st[0] = PAUSE_STATE_RESUME;
+                g_keycfg.st[1] = PAUSE_PAGE_MENU;
                 g_keycfg.visible = 0;
-                ret = 1;
+                ret = PAUSE_RESUME;
             } else if (keycfg_menu_check_trigger_pair(g_keycfg.player)) {
                 g_keycfg.st[1] = g_keycfg.st[2] = 0;
                 g_keycfg.hidden = 0;
@@ -288,55 +321,57 @@ int pause_menu_update(void)
             break;
         }
         break;
-    case 3:
-        ret = 2;
+    case PAUSE_STATE_QUIT:
+        ret = PAUSE_QUIT;
         break;
-    case 2:
+    case PAUSE_STATE_RESUME:
     default:
-        ret = 1;
+        ret = PAUSE_RESUME;
         break;
     }
     return ret;
 }
 
+/* Runs the two-row end-of-battle menu; returns 1 or 2 for the chosen row */
 int continue_menu_update(void)
 {
     int ret = 0;
 
     switch (g_keycfg.st[0]) {
-    case 0:
+    case PAUSE_STATE_INIT:
         continue_menu_init_elements();
         g_keycfg.row = 0;
         g_keycfg.angle = 0;
         g_keycfg.st[0]++;
-    case 1:
+    case PAUSE_STATE_RUN:
         g_keycfg.angle = (unsigned short)(g_keycfg.angle + 0x5B0);
-        if (continue_menu_pad_pressed(2, 0x20)) {
+        if (continue_menu_pad_pressed(PAD_TRIG, BTN_DOWN)) {
             g_keycfg.row++;
-            snd_play_side_se(0, 75);
+            snd_play_side_se(0, SE_MENU_MOVE);
             g_keycfg.row = g_keycfg.row % 2;
-        } else if (continue_menu_pad_pressed(2, 0x10)) {
+        } else if (continue_menu_pad_pressed(PAD_TRIG, BTN_UP)) {
             g_keycfg.row--;
-            snd_play_side_se(0, 75);
+            snd_play_side_se(0, SE_MENU_MOVE);
             if (g_keycfg.row < 0) {
                 g_keycfg.row = 1;
             }
         }
-        if (continue_menu_pad_pressed(2, 0x08) || continue_menu_pad_pressed(2, 0x04)) {
+        if (continue_menu_pad_pressed(PAD_TRIG, BTN_START) ||
+            continue_menu_pad_pressed(PAD_TRIG, BTN_A)) {
             switch (g_keycfg.row) {
-            case 1:
-                g_keycfg.st[0] = 3;
+            case CONTINUE_ROW_QUIT:
+                g_keycfg.st[0] = PAUSE_STATE_QUIT;
                 g_keycfg.st[1] = 0;
                 break;
-            case 0:
+            case CONTINUE_ROW_RESUME:
             default:
-                g_keycfg.st[0] = 2;
+                g_keycfg.st[0] = PAUSE_STATE_RESUME;
                 g_keycfg.st[1] = 0;
                 break;
             }
         }
         break;
-    case 3:
+    case PAUSE_STATE_QUIT:
         switch (g_keycfg.st[1]) {
         case 0:
             g_keycfg.sel[0] = 60;
@@ -347,7 +382,7 @@ int continue_menu_update(void)
             ret = 2;
         }
         break;
-    case 2:
+    case PAUSE_STATE_RESUME:
     default:
         switch (g_keycfg.st[1]) {
         case 0:
@@ -364,6 +399,7 @@ int continue_menu_update(void)
     return ret;
 }
 
+/* Runs the controller-disconnected display */
 void pause_pad_lost_update(void)
 {
     switch (g_keycfg.st[0]) {
@@ -380,365 +416,377 @@ void pause_pad_lost_update(void)
     }
 }
 
-void ui_draw_element_sprite(Elem *e)
+void ui_draw_element_sprite(Elem *elem)
 {
     SpriteReq req;
-    Cell *cell = e->cell;
+    Cell *cell = elem->cell;
 
-    req.x = e->pos.x + (float)cell->dx;
-    req.y = e->pos.y + (float)cell->dy;
-    req.z = e->pos.z;
-    req.sx = e->sx;
-    req.sy = e->sy;
-    req.color = e->color;
-    req.alpha = e->alpha;
+    req.x = elem->pos.x + (float)cell->dx;
+    req.y = elem->pos.y + (float)cell->dy;
+    req.z = elem->pos.z;
+    req.sx = elem->sx;
+    req.sy = elem->sy;
+    req.color = elem->color;
+    req.alpha = elem->alpha;
     req.tile = cell->tile;
-    ui_sprite_queue_add(&req, ((int *)&g_res_cockpit), cell->group, cell->id, e->layer, 0);
+    ui_sprite_queue_add(&req, ((int *)&g_res_cockpit), cell->group, cell->id, elem->flip, 0);
 }
 
-void pause_menu_tick_row_label(Elem *e)
+/* Draws one row label of the pause menu */
+void pause_menu_tick_row_label(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        p = &k_pause_row_label_pos[e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
-        c = &k_pause_row_label_cells[e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        pos = &k_pause_row_label_pos[elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
+        cell = &k_pause_row_label_cells[elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
     }
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
-        ui_draw_element_sprite(e);
-    }
-}
-
-void pause_menu_tick_player_label(Elem *e)
-{
-    Vec3 *p;
-    Cell **c;
-
-    switch (e->state) {
-    case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        p = &k_pause_player_label_pos;
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
-        c = &k_pause_player_label_cells[g_keycfg.player];
-        e->cell = *c;
-        e->alpha = 1.0f;
-        break;
-    }
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void pause_menu_tick_cursor(Elem *e)
+/* Draws the label of the player who paused */
+void pause_menu_tick_player_label(Elem *elem)
 {
-    CursorPos *p;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        e->cell = &k_pause_cursor_cell;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        pos = &k_pause_player_label_pos;
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
+        cell = &k_pause_player_label_cells[g_keycfg.player];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
     }
-    p = &k_pause_cursor_pos[g_keycfg.row];
-    e->pos.x = p->pos.x;
-    e->pos.y = p->pos.y;
-    e->pos.z = p->pos.z;
-    e->sx = p->sx;
-    e->sy = p->sy;
-    e->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void pause_menu_tick_idle_hint(Elem *e)
+/* Draws the pulsing pause menu cursor */
+void pause_menu_tick_cursor(Elem *elem)
 {
-    switch (e->state) {
+    CursorPos *cursor;
+
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->layer = 0;
-        e->pos.y = 0.0f;
-        e->pos.x = 0.0f;
-        e->pos.z = 9.99999997e-07f;
-        e->sy = 1.0f;
-        e->sx = 1.0f;
-        e->cell = &k_pause_idle_hint_cell;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        elem->cell = &k_pause_cursor_cell;
+        elem->alpha = 1.0f;
         break;
     }
-    switch (e->step) {
+    cursor = &k_pause_cursor_pos[g_keycfg.row];
+    elem->pos.x = cursor->pos.x;
+    elem->pos.y = cursor->pos.y;
+    elem->pos.z = cursor->pos.z;
+    elem->sx = cursor->sx;
+    elem->sy = cursor->sy;
+    elem->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 0) {
+        ui_draw_element_sprite(elem);
+    }
+}
+
+/* Shows a sprite after 18000 frames without input */
+void pause_menu_tick_idle_hint(Elem *elem)
+{
+    switch (elem->state) {
     case 0:
-        e->timer = 0;
-        e->visible = 0;
-        e->alpha = 0.0f;
-        e->step++;
+        elem->state++;
+        elem->flip = 0;
+        elem->pos.y = 0.0f;
+        elem->pos.x = 0.0f;
+        elem->pos.z = 9.99999997e-07f;
+        elem->sy = 1.0f;
+        elem->sx = 1.0f;
+        elem->cell = &k_pause_idle_hint_cell;
+        break;
+    }
+    switch (elem->step) {
+    case 0:
+        elem->timer = 0;
+        elem->visible = 0;
+        elem->alpha = 0.0f;
+        elem->step++;
     case 1:
-        if (e->timer++ >= 18000) {
-            e->step++;
-            e->visible = 1;
-            e->alpha = 1.0f;
+        if (elem->timer++ >= 18000) {
+            elem->step++;
+            elem->visible = 1;
+            elem->alpha = 1.0f;
         }
         break;
     case 2:
         if (g_pad_state[g_keycfg.player].trig) {
-            e->step = 0;
+            elem->step = 0;
         }
         break;
     }
-    if (e->visible && g_keycfg.visible) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible) {
+        ui_draw_element_sprite(elem);
     }
 }
 
+/* Resets the eight pause menu elements */
 void pause_menu_init_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 8; i++) {
-        e = &g_elems[i];
-        ((ElemInit *)e)->st[0] = ((ElemInit *)e)->st[1] = ((ElemInit *)e)->st[2] =
-            ((ElemInit *)e)->st[3] = 0;
+        elem = &g_elems[i];
+        ((ElemInit *)elem)->st[0] = ((ElemInit *)elem)->st[1] = ((ElemInit *)elem)->st[2] =
+            ((ElemInit *)elem)->st[3] = 0;
         if (i < 5) {
-            e->kind = 0;
-            e->idx = i;
+            elem->kind = PAUSE_ELEM_ROW;
+            elem->idx = i;
         } else if (i < 6) {
-            e->kind = 1;
-            e->idx = i - 5;
+            elem->kind = PAUSE_ELEM_PLAYER;
+            elem->idx = i - 5;
         } else if (i < 7) {
-            e->kind = 2;
-            e->idx = i - 6;
+            elem->kind = PAUSE_ELEM_CURSOR;
+            elem->idx = i - 6;
         } else {
-            e->kind = 4;
-            e->idx = i - 7;
+            elem->kind = PAUSE_ELEM_IDLE_HINT;
+            elem->idx = i - 7;
         }
     }
 }
 
+/* Runs the eight pause menu elements */
 void pause_menu_update_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 8; i++) {
-        e = &g_elems[i];
-        switch (e->kind) {
-        case 0:
-            pause_menu_tick_row_label(e);
+        elem = &g_elems[i];
+        switch (elem->kind) {
+        case PAUSE_ELEM_ROW:
+            pause_menu_tick_row_label(elem);
             break;
-        case 1:
-            pause_menu_tick_player_label(e);
+        case PAUSE_ELEM_PLAYER:
+            pause_menu_tick_player_label(elem);
             break;
-        case 2:
-            pause_menu_tick_cursor(e);
+        case PAUSE_ELEM_CURSOR:
+            pause_menu_tick_cursor(elem);
             break;
-        case 4:
-            pause_menu_tick_idle_hint(e);
+        case PAUSE_ELEM_IDLE_HINT:
+            pause_menu_tick_idle_hint(elem);
             break;
         }
     }
 }
 
-void keycfg_menu_tick_title(Elem *e)
+/* Draws the title of the key config editor */
+void keycfg_menu_tick_title(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        p = &k_pause_keycfg_title_pos[e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
-        c = &k_pause_keycfg_title_cells[e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        pos = &k_pause_keycfg_title_pos[elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
+        cell = &k_pause_keycfg_title_cells[elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
     }
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void keycfg_menu_tick_button_label(Elem *e)
+/* Draws one button label for the connected controller type */
+void keycfg_menu_tick_button_label(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        c = &k_pause_keycfg_button_cells[0][e->player][e->idx];
-        e->cell = *c;
-        p = &k_pause_keycfg_button_pos[e->player][e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        cell = &k_pause_keycfg_button_cells[0][elem->player][elem->idx];
+        elem->cell = *cell;
+        pos = &k_pause_keycfg_button_pos[elem->player][elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
         break;
     }
-    switch (pad_get_type(e->player)) {
-    case 1:
-        c = &k_pause_keycfg_button_cells[0][e->player][e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+    switch (pad_get_type(elem->player)) {
+    case PAD_TYPE_A:
+        cell = &k_pause_keycfg_button_cells[0][elem->player][elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
-    case 2:
-        c = &k_pause_keycfg_button_cells[1][e->player][e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+    case PAD_TYPE_B:
+        cell = &k_pause_keycfg_button_cells[1][elem->player][elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
-    case 0:
-        e->alpha = 0.5f;
+    case PAD_TYPE_NONE:
+        elem->alpha = 0.5f;
         break;
     }
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void keycfg_menu_tick_cursor(Elem *e)
+/* Draws the pulsing cursor of the key config editor */
+void keycfg_menu_tick_cursor(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
-    Scale *s;
+    Vec3 *pos;
+    Cell **cell;
+    Scale *scale;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->layer = 0;
-        c = &k_pause_keycfg_cursor_cells[e->player];
-        e->cell = *c;
+        elem->state++;
+        elem->flip = 0;
+        cell = &k_pause_keycfg_cursor_cells[elem->player];
+        elem->cell = *cell;
         break;
     }
-    switch (pad_get_type(e->player)) {
-    case 1:
-    case 2:
-        e->visible = 1;
+    switch (pad_get_type(elem->player)) {
+    case PAD_TYPE_A:
+    case PAD_TYPE_B:
+        elem->visible = 1;
         break;
-    case 0:
-        e->visible = 0;
+    case PAD_TYPE_NONE:
+        elem->visible = 0;
         break;
     }
-    p = &k_pause_keycfg_cursor_pos[e->player][g_keycfg.sel[e->player]];
-    e->pos.x = p->x;
-    e->pos.y = p->y;
-    e->pos.z = p->z;
-    if (g_keycfg.sel[e->player] == 7) {
-        e->sx = 4.0f;
-        e->sy = 1.0f;
-    } else if (g_keycfg.sel[e->player] == 6) {
-        e->sx = 15.0f;
-        e->sy = 1.5f;
+    pos = &k_pause_keycfg_cursor_pos[elem->player][g_keycfg.sel[elem->player]];
+    elem->pos.x = pos->x;
+    elem->pos.y = pos->y;
+    elem->pos.z = pos->z;
+    if (g_keycfg.sel[elem->player] == 7) {
+        elem->sx = 4.0f;
+        elem->sy = 1.0f;
+    } else if (g_keycfg.sel[elem->player] == 6) {
+        elem->sx = 15.0f;
+        elem->sy = 1.5f;
     } else {
-        s = &k_pause_keycfg_cursor_scales[g_key_config[e->player]
-                                       [keycfg_menu_map_button_index(e->player, g_keycfg.sel[e->player])]];
-        e->sx = s->sx;
-        e->sy = s->sy;
+        scale =
+            &k_pause_keycfg_cursor_scales[g_key_config[elem->player][keycfg_menu_map_button_index(
+                elem->player, g_keycfg.sel[elem->player])]];
+        elem->sx = scale->sx;
+        elem->sy = scale->sy;
     }
-    e->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
-        ui_draw_element_sprite(e);
+    elem->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void keycfg_menu_tick_action_label(Elem *e)
+/* Draws the action assigned to one button */
+void keycfg_menu_tick_action_label(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
     char k;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        k = g_key_config[e->player][keycfg_menu_map_button_index(e->player, e->idx)];
-        c = &k_pause_keycfg_action_cells[k];
-        e->cell = *c;
-        p = &k_pause_keycfg_action_pos[e->player][e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        k = g_key_config[elem->player][keycfg_menu_map_button_index(elem->player, elem->idx)];
+        cell = &k_pause_keycfg_action_cells[k];
+        elem->cell = *cell;
+        pos = &k_pause_keycfg_action_pos[elem->player][elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
         break;
     }
-    switch (pad_get_type(e->player)) {
-    case 1:
-    case 2:
-        k = g_key_config[e->player][keycfg_menu_map_button_index(e->player, e->idx)];
-        c = &k_pause_keycfg_action_cells[k];
-        e->cell = *c;
-        e->alpha = 1.0f;
+    switch (pad_get_type(elem->player)) {
+    case PAD_TYPE_A:
+    case PAD_TYPE_B:
+        k = g_key_config[elem->player][keycfg_menu_map_button_index(elem->player, elem->idx)];
+        cell = &k_pause_keycfg_action_cells[k];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
-    case 0:
-        e->alpha = 0.5f;
+    case PAD_TYPE_NONE:
+        elem->alpha = 0.5f;
         break;
     }
-    if (e->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
-        ui_draw_element_sprite(e);
+    if (elem->visible && g_keycfg.visible && g_keycfg.hidden == 1) {
+        ui_draw_element_sprite(elem);
     }
 }
 
+/* Resets the 36 key config editor elements */
 void keycfg_menu_init_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 36; i++) {
-        e = &g_elems[i];
-        ((ElemInit *)e)->st[0] = ((ElemInit *)e)->st[1] = ((ElemInit *)e)->st[2] =
-            ((ElemInit *)e)->st[3] = 0;
+        elem = &g_elems[i];
+        ((ElemInit *)elem)->st[0] = ((ElemInit *)elem)->st[1] = ((ElemInit *)elem)->st[2] =
+            ((ElemInit *)elem)->st[3] = 0;
         if (i < 1) {
-            e->kind = 0;
-            e->idx = i;
+            elem->kind = KEYCFG_ELEM_TITLE;
+            elem->idx = i;
         } else if (i < 11) {
-            e->kind = 1;
-            e->idx = i - 1;
-            e->player = 0;
+            elem->kind = KEYCFG_ELEM_BUTTON;
+            elem->idx = i - 1;
+            elem->player = 0;
         } else if (i < 21) {
-            e->kind = 1;
-            e->idx = i - 11;
-            e->player = 1;
+            elem->kind = KEYCFG_ELEM_BUTTON;
+            elem->idx = i - 11;
+            elem->player = 1;
         } else if (i < 23) {
-            e->kind = 2;
-            e->player = i - 21;
+            elem->kind = KEYCFG_ELEM_CURSOR;
+            elem->player = i - 21;
         } else if (i < 29) {
-            e->kind = 3;
-            e->idx = i - 23;
-            e->player = 0;
+            elem->kind = KEYCFG_ELEM_ACTION;
+            elem->idx = i - 23;
+            elem->player = 0;
         } else if (i < 35) {
-            e->kind = 3;
-            e->idx = i - 29;
-            e->player = 1;
+            elem->kind = KEYCFG_ELEM_ACTION;
+            elem->idx = i - 29;
+            elem->player = 1;
         } else {
-            e->kind = 4;
-            e->idx = i - 35;
+            elem->kind = KEYCFG_ELEM_IDLE_HINT;
+            elem->idx = i - 35;
         }
     }
 }
@@ -746,199 +794,207 @@ void keycfg_menu_init_elements(void)
 void keycfg_menu_update_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 36; i++) {
-        e = &g_elems[i];
-        switch (e->kind) {
-        case 0:
-            keycfg_menu_tick_title(e);
+        elem = &g_elems[i];
+        switch (elem->kind) {
+        case KEYCFG_ELEM_TITLE:
+            keycfg_menu_tick_title(elem);
             break;
-        case 1:
-            keycfg_menu_tick_button_label(e);
+        case KEYCFG_ELEM_BUTTON:
+            keycfg_menu_tick_button_label(elem);
             break;
-        case 2:
-            keycfg_menu_tick_cursor(e);
+        case KEYCFG_ELEM_CURSOR:
+            keycfg_menu_tick_cursor(elem);
             break;
-        case 3:
-            keycfg_menu_tick_action_label(e);
+        case KEYCFG_ELEM_ACTION:
+            keycfg_menu_tick_action_label(elem);
             break;
-        case 4:
-            pause_menu_tick_idle_hint(e);
+        case KEYCFG_ELEM_IDLE_HINT:
+            pause_menu_tick_idle_hint(elem);
             break;
         }
     }
 }
 
-void continue_menu_tick_label(Elem *e)
+/* Draws one label of the end-of-battle menu */
+void continue_menu_tick_label(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        p = &k_continue_label_pos[e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
-        c = &k_continue_label_cells[e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        pos = &k_continue_label_pos[elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
+        cell = &k_continue_label_cells[elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
     }
-    if (e->visible) {
-        ui_draw_element_sprite(e);
+    if (elem->visible) {
+        ui_draw_element_sprite(elem);
     }
 }
 
-void continue_menu_tick_cursor(Elem *e)
+/* Draws the end-of-battle menu cursor, flashing after the choice */
+void continue_menu_tick_cursor(Elem *elem)
 {
-    CursorPos *p;
+    CursorPos *cursor;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        e->cell = &k_pause_cursor_cell;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        elem->cell = &k_pause_cursor_cell;
+        elem->alpha = 1.0f;
     case 1:
-        p = &k_continue_cursor_pos[g_keycfg.row];
-        e->pos.x = p->pos.x;
-        e->pos.y = p->pos.y;
-        e->pos.z = p->pos.z;
-        e->sx = p->sx;
-        e->sy = p->sy;
-        e->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
+        cursor = &k_continue_cursor_pos[g_keycfg.row];
+        elem->pos.x = cursor->pos.x;
+        elem->pos.y = cursor->pos.y;
+        elem->pos.z = cursor->pos.z;
+        elem->sx = cursor->sx;
+        elem->sy = cursor->sy;
+        elem->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
         if (g_keycfg.st[0] > 1) {
-            e->alpha = 1.0f;
-            e->visible = 0;
-            e->timer = 0;
-            e->state++;
+            elem->alpha = 1.0f;
+            elem->visible = 0;
+            elem->timer = 0;
+            elem->state++;
         }
         break;
     default:
-        if (e->timer % 4 == 0) {
-            e->visible ^= 1;
+        if (elem->timer % 4 == 0) {
+            elem->visible ^= 1;
         }
-        e->timer++;
+        elem->timer++;
         break;
     }
-    if (e->visible) {
-        ui_draw_element_sprite(e);
+    if (elem->visible) {
+        ui_draw_element_sprite(elem);
     }
 }
 
+/* Resets the four end-of-battle menu elements */
 void continue_menu_init_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 4; i++) {
-        e = &g_elems[i];
-        ((ElemInit *)e)->st[0] = ((ElemInit *)e)->st[1] = ((ElemInit *)e)->st[2] =
-            ((ElemInit *)e)->st[3] = 0;
+        elem = &g_elems[i];
+        ((ElemInit *)elem)->st[0] = ((ElemInit *)elem)->st[1] = ((ElemInit *)elem)->st[2] =
+            ((ElemInit *)elem)->st[3] = 0;
         if (i < 3) {
-            e->kind = 0;
-            e->idx = i;
+            elem->kind = CONTINUE_ELEM_LABEL;
+            elem->idx = i;
         } else {
-            e->kind = 1;
-            e->idx = i - 3;
+            elem->kind = CONTINUE_ELEM_CURSOR;
+            elem->idx = i - 3;
         }
     }
 }
 
+/* Runs the four end-of-battle menu elements */
 void continue_menu_update_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 4; i++) {
-        e = &g_elems[i];
-        switch (e->kind) {
-        case 0:
-            continue_menu_tick_label(e);
+        elem = &g_elems[i];
+        switch (elem->kind) {
+        case CONTINUE_ELEM_LABEL:
+            continue_menu_tick_label(elem);
             break;
-        case 1:
-            continue_menu_tick_cursor(e);
+        case CONTINUE_ELEM_CURSOR:
+            continue_menu_tick_cursor(elem);
             break;
         }
     }
 }
 
-void pause_pad_lost_tick_sprite(Elem *e)
+/* Draws one pulsing sprite of the controller-disconnected display */
+void pause_pad_lost_tick_sprite(Elem *elem)
 {
-    Vec3 *p;
-    Cell **c;
+    Vec3 *pos;
+    Cell **cell;
 
-    switch (e->state) {
+    switch (elem->state) {
     case 0:
-        e->state++;
-        e->visible = 1;
-        e->layer = 0;
-        p = &k_pad_lost_pos[e->idx];
-        e->pos.x = p->x;
-        e->pos.y = p->y;
-        e->pos.z = p->z;
-        e->sx = e->sy = 1.0f;
-        c = &k_pad_lost_cells[e->idx];
-        e->cell = *c;
-        e->alpha = 1.0f;
+        elem->state++;
+        elem->visible = 1;
+        elem->flip = 0;
+        pos = &k_pad_lost_pos[elem->idx];
+        elem->pos.x = pos->x;
+        elem->pos.y = pos->y;
+        elem->pos.z = pos->z;
+        elem->sx = elem->sy = 1.0f;
+        cell = &k_pad_lost_cells[elem->idx];
+        elem->cell = *cell;
+        elem->alpha = 1.0f;
         break;
     }
-    e->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
-    if (e->visible) {
-        ui_draw_element_sprite(e);
+    elem->alpha = 0.75f + 0.25f * math_sin_angle16(g_keycfg.angle);
+    if (elem->visible) {
+        ui_draw_element_sprite(elem);
     }
 }
 
+/* Resets the six controller-disconnected sprites */
 void pause_pad_lost_init_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 6; i++) {
-        e = &g_elems[i];
-        ((ElemInit *)e)->st[0] = ((ElemInit *)e)->st[1] = ((ElemInit *)e)->st[2] =
-            ((ElemInit *)e)->st[3] = 0;
-        e->kind = 0;
-        e->idx = i;
+        elem = &g_elems[i];
+        ((ElemInit *)elem)->st[0] = ((ElemInit *)elem)->st[1] = ((ElemInit *)elem)->st[2] =
+            ((ElemInit *)elem)->st[3] = 0;
+        elem->kind = 0;
+        elem->idx = i;
     }
 }
 
+/* Runs the six controller-disconnected sprites */
 void pause_pad_lost_update_elements(void)
 {
     int i;
-    Elem *e;
+    Elem *elem;
 
     for (i = 0; i < 6; i++) {
-        e = &g_elems[i];
-        switch (e->kind) {
+        elem = &g_elems[i];
+        switch (elem->kind) {
         case 0:
-            pause_pad_lost_tick_sprite(e);
+            pause_pad_lost_tick_sprite(elem);
             break;
         }
     }
 }
 
+/* Tests held, pressed or repeated buttons on either pad for the end-of-battle menu */
 char continue_menu_pad_pressed(char kind, int mask)
 {
     switch (kind) {
-    case 0:
+    case PAD_HELD:
         if ((g_pad_state[0].held & mask) || (g_pad_state[1].held & mask)) {
             return 1;
         }
         break;
-    case 1:
+    case PAD_PREV:
         if ((g_pad_state[0].prev & mask) || (g_pad_state[1].prev & mask)) {
             return 1;
         }
         break;
-    case 2:
+    case PAD_TRIG:
         if ((g_pad_state[0].trig & mask) || (g_pad_state[1].trig & mask)) {
             return 1;
         }
@@ -947,20 +1003,21 @@ char continue_menu_pad_pressed(char kind, int mask)
     return 0;
 }
 
+/* Tests held, pressed or repeated buttons of one player for the pause menu */
 char pause_menu_pad_pressed(char player, char kind, int mask)
 {
     switch (kind) {
-    case 0:
+    case PAD_HELD:
         if (g_pad_state[player].held & mask) {
             return 1;
         }
         break;
-    case 1:
+    case PAD_PREV:
         if (g_pad_state[player].prev & mask) {
             return 1;
         }
         break;
-    case 2:
+    case PAD_TRIG:
         if (g_pad_state[player].trig & mask) {
             return 1;
         }
@@ -969,6 +1026,7 @@ char pause_menu_pad_pressed(char player, char kind, int mask)
     return 0;
 }
 
+/* Tests whether both triggers were pressed within five frames */
 char keycfg_menu_check_trigger_pair(u8 player)
 {
     if (g_keycfg.repeat[player][0] > 0) {
@@ -977,10 +1035,10 @@ char keycfg_menu_check_trigger_pair(u8 player)
     if (g_keycfg.repeat[player][1] > 0) {
         g_keycfg.repeat[player][1]--;
     }
-    if (g_pad_state[player].trig & 0x400) {
+    if (g_pad_state[player].trig & BTN_X) {
         g_keycfg.repeat[player][0] = 5;
     }
-    if (g_pad_state[player].trig & 0x200) {
+    if (g_pad_state[player].trig & BTN_Y) {
         g_keycfg.repeat[player][1] = 5;
     }
     if (g_keycfg.repeat[player][0] * g_keycfg.repeat[player][1]) {
@@ -989,13 +1047,14 @@ char keycfg_menu_check_trigger_pair(u8 player)
     return 0;
 }
 
+/* Maps a screen row to a button index for the connected controller type */
 char keycfg_menu_map_button_index(u8 player, char button)
 {
     switch (pad_get_type(player)) {
-    case 0:
-    case 1:
+    case PAD_TYPE_NONE:
+    case PAD_TYPE_A:
         break;
-    case 2:
+    case PAD_TYPE_B:
         button = k_keycfg_button_actions[button];
         break;
     }

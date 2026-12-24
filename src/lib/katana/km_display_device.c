@@ -28,12 +28,18 @@ typedef enum {
     KM_DSPBPP_RGB888 = 4,
     KM_DSPBPP_ARGB8888 = 5
 } KMBPPMODE;
-typedef enum { KM_NTSC = 0, KM_VGA = 1, KM_PAL = 2 } KMVIDEOMODE;
+typedef enum {
+    KM_NTSC = 0,
+    KM_VGA = 1,
+    KM_PAL = 2
+} KMVIDEOMODE;
 #define KM_DSPMODE_INTERLACE 0x04
 #define KM_DSPMODE_PSEUDONONINTERLACE 0x08
 #define KM_DSPMODE_WIDTH_640 0x010
 #define KM_DSPMODE_HEIGHT_480 0x020
-typedef enum { KM_DSPMODE_VGA = KM_VGA } KMDISPLAYMODE;
+typedef enum {
+    KM_DSPMODE_VGA = KM_VGA
+} KMDISPLAYMODE;
 struct kmi_ta_layout {
     KMDWORD region_array;
     KMDWORD object_list;
@@ -274,12 +280,14 @@ struct kmi_device_extension {
 #define FB_READ_ON 1
 #define VIDEO_BLANK 8
 #define VIDEO_OUTPUT 3
-#define TWO_FIELD_MODES                                                         (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE |                     KM_DSPMODE_HEIGHT_480)
+#define TWO_FIELD_MODES \
+    (KM_DSPMODE_INTERLACE | KM_DSPMODE_PSEUDONONINTERLACE | KM_DSPMODE_HEIGHT_480)
 
 extern volatile struct kmi_device_extension g_kamui_device;
 
 KMSTATUS kmInitDevice(KMVIDEOMODE nVideoMode);
-KMSTATUS kmi_set_display_mode(KMDISPLAYMODE nDisplayMode, KMBPPMODE nBpp, KMBOOLEAN fDither, KMBOOLEAN fAntiAlias);
+KMSTATUS kmi_set_display_mode(KMDISPLAYMODE nDisplayMode, KMBPPMODE nBpp, KMBOOLEAN fDither,
+                              KMBOOLEAN fAntiAlias);
 KMSTATUS kmStopDisplayFrameBuffer(void);
 KMSTATUS kmAdjustDisplayCenter(long nXAdjust, long nYAdjust);
 extern KMINT32 kmiWriteRegister(KMDWORD reg, KMDWORD value);
@@ -289,10 +297,12 @@ extern void kmiDiscardRenderPipeline(void);
 extern void kmiInitPAL(void);
 extern void kmiInitNTSC(void);
 extern void kmiInitVGA(void);
-extern KMINT32 kmiFBControl(KMINT32 width, KMINT32 height, KMBPPMODE bpp, KMINT32 interlace, KMBOOLEAN dither, KMBOOLEAN anti_alias);
+extern KMINT32 kmiFBControl(KMINT32 width, KMINT32 height, KMBPPMODE bpp, KMINT32 interlace,
+                            KMBOOLEAN dither, KMBOOLEAN anti_alias);
 extern void kmiInitializeDriver(void);
 extern void kmiInitializeHardware(void);
-extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params, KMDWORD tsp_params, KMDWORD options, KMDWORD unk);
+extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params,
+                                  KMDWORD tsp_params, KMDWORD options, KMDWORD unk);
 void kmi_display_registers_commit(void);
 void kmiWaitVlank(void);
 KMSTATUS kmBlankScreen(KMBOOLEAN bBlanking);
@@ -307,10 +317,8 @@ void kmi_display_registers_commit(void)
     kmiWriteRegister(Y_COEFFICIENTS, g_kamui_device.y_coefficients);
     kmiWriteRegister(SCALER_CONTROL, g_kamui_device.scaler_control);
     kmiWriteRegister(FB_WRITE_CONTROL, g_kamui_device.fb_write_control);
-    kmiWriteRegister(FB_READ_CONTROL,
-                     g_kamui_device.fb_read_control & ~FB_READ_ON);
-    kmiWriteRegister(VIDEO_CONTROL,
-                     g_kamui_device.video_control | VIDEO_BLANK);
+    kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
+    kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control | VIDEO_BLANK);
 }
 
 void kmiWaitVlank(void)
@@ -334,8 +342,8 @@ KMSTATUS kmInitDevice(KMVIDEOMODE nVideoMode)
     return KMSTATUS_SUCCESS;
 }
 
-KMSTATUS kmi_set_display_mode(KMDISPLAYMODE nDisplayMode, KMBPPMODE nBpp,
-                          KMBOOLEAN fDither, KMBOOLEAN fAntiAlias)
+KMSTATUS kmi_set_display_mode(KMDISPLAYMODE nDisplayMode, KMBPPMODE nBpp, KMBOOLEAN fDither,
+                              KMBOOLEAN fAntiAlias)
 {
     KMSTATUS status = KMSTATUS_SUCCESS;
     KMBOOLEAN anti_alias;
@@ -427,13 +435,10 @@ KMSTATUS kmi_set_display_mode(KMDISPLAYMODE nDisplayMode, KMBPPMODE nBpp,
 KMSTATUS kmBlankScreen(KMBOOLEAN bBlanking)
 {
     if (bBlanking == TRUE) {
-        kmiWriteRegister(FB_READ_CONTROL,
-                         g_kamui_device.fb_read_control & ~FB_READ_ON);
-        kmiWriteRegister(VIDEO_CONTROL,
-                         g_kamui_device.video_control | VIDEO_BLANK);
+        kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
+        kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control | VIDEO_BLANK);
     } else {
-        kmiWriteRegister(FB_READ_CONTROL,
-                         g_kamui_device.fb_read_control & ~FB_READ_ON);
+        kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
         kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control);
     }
     kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control);
@@ -488,19 +493,16 @@ KMSTATUS kmChangeDisplayFilterMode(KMBOOLEAN fDither, KMBOOLEAN fAntiAlias)
         }
     }
     kmiWaitVlank();
-    kmiFBControl(width, height, g_kamui_device.bpp, interlace, dither,
-                 anti_alias);
+    kmiFBControl(width, height, g_kamui_device.bpp, interlace, dither, anti_alias);
     kmi_display_registers_commit();
-    kmiWriteRegister(FB_READ_CONTROL,
-                     g_kamui_device.fb_read_control & ~FB_READ_ON);
+    kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
     kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control);
     kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control);
     kmiResetBoard();
-    kmi_set_system_config(g_kamui_device.ta_layout[0].region_array >> 7,
-                        g_kamui_device.ta_layout[0].object_list >> 7,
-                        g_kamui_device.ta_layout[0].isp_params >> 7,
-                        g_kamui_device.ta_layout[0].tsp_params >> 7,
-                        g_kamui_device.ta_options, 0);
+    kmi_set_system_config(
+        g_kamui_device.ta_layout[0].region_array >> 7, g_kamui_device.ta_layout[0].object_list >> 7,
+        g_kamui_device.ta_layout[0].isp_params >> 7, g_kamui_device.ta_layout[0].tsp_params >> 7,
+        g_kamui_device.ta_options, 0);
     g_kamui_device.display_changed = TRUE;
     kmiWaitVlank();
     return KMSTATUS_SUCCESS;
@@ -508,16 +510,12 @@ KMSTATUS kmChangeDisplayFilterMode(KMBOOLEAN fDither, KMBOOLEAN fAntiAlias)
 
 KMSTATUS kmStopDisplayFrameBuffer(void)
 {
-    kmiWriteRegister(FB_READ_CONTROL,
-                     g_kamui_device.fb_read_control & ~FB_READ_ON);
-    kmiWriteRegister(VIDEO_CONTROL,
-                     g_kamui_device.video_control | VIDEO_BLANK);
+    kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
+    kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control | VIDEO_BLANK);
     kmiDiscardRenderPipeline();
     kmiResetBoard();
-    kmiWriteRegister(FB_READ_CONTROL,
-                     g_kamui_device.fb_read_control & ~FB_READ_ON);
-    kmiWriteRegister(VIDEO_CONTROL,
-                     g_kamui_device.video_control | VIDEO_BLANK);
+    kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
+    kmiWriteRegister(VIDEO_CONTROL, g_kamui_device.video_control | VIDEO_BLANK);
     kmiWaitVlank();
     g_kamui_device.display_changed = TRUE;
     return KMSTATUS_SUCCESS;
@@ -532,50 +530,39 @@ KMSTATUS kmAdjustDisplayCenter(long nXAdjust, long nYAdjust)
     if (g_kamui_device.origin_x + nXAdjust > 10) {
         if (g_kamui_device.offset_x != nXAdjust) {
             g_kamui_device.offset_x = nXAdjust;
-            g_kamui_device.video_start_x =
-                g_kamui_device.origin_x + g_kamui_device.offset_x;
+            g_kamui_device.video_start_x = g_kamui_device.origin_x + g_kamui_device.offset_x;
             kmiWriteRegister(VIDEO_START_X, g_kamui_device.video_start_x);
         }
     } else {
 
         status = KMSTATUS_SUCCESS;
     }
-    if (g_kamui_device.origin_y1 + nYAdjust > 0 ||
-        g_kamui_device.origin_y2 + nYAdjust > 0) {
+    if (g_kamui_device.origin_y1 + nYAdjust > 0 || g_kamui_device.origin_y2 + nYAdjust > 0) {
         if (g_kamui_device.offset_y != nYAdjust) {
             g_kamui_device.offset_y = nYAdjust;
             g_kamui_device.video_start_y =
                 (g_kamui_device.origin_y1 + g_kamui_device.offset_y) |
-                ((g_kamui_device.origin_y2 + g_kamui_device.offset_y)
-                 << 16);
+                ((g_kamui_device.origin_y2 + g_kamui_device.offset_y) << 16);
             kmiWriteRegister(VIDEO_START_Y, g_kamui_device.video_start_y);
             if (nYAdjust > 0) {
-                size = g_kamui_device.fb_read_size &
-                       ~(READ_LINES << READ_LINES_SHIFT);
+                size = g_kamui_device.fb_read_size & ~(READ_LINES << READ_LINES_SHIFT);
                 lines = g_kamui_device.fb_lines;
-                if (g_kamui_device.skip_lines <
-                    g_kamui_device.offset_y) {
+                if (g_kamui_device.skip_lines < g_kamui_device.offset_y) {
                     lines -= g_kamui_device.offset_y;
                 } else {
                     lines -= g_kamui_device.skip_lines;
                 }
-                if (g_kamui_device.offset_y + lines >
-                    g_kamui_device.fb_lines) {
-                    lines = g_kamui_device.fb_lines -
-                            g_kamui_device.skip_lines;
+                if (g_kamui_device.offset_y + lines > g_kamui_device.fb_lines) {
+                    lines = g_kamui_device.fb_lines - g_kamui_device.skip_lines;
                 }
                 if (g_kamui_device.fb_lines < lines) {
                     g_kamui_device.fb_lines = lines;
                 }
-                g_kamui_device.fb_read_size =
-                    ((lines & READ_LINES) << READ_LINES_SHIFT) | size;
+                g_kamui_device.fb_read_size = ((lines & READ_LINES) << READ_LINES_SHIFT) | size;
 
-                kmiWriteRegister(FB_READ_CONTROL,
-                                 g_kamui_device.fb_read_control &
-                                     ~FB_READ_ON);
+                kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control & ~FB_READ_ON);
                 kmiWriteRegister(FB_READ_SIZE, g_kamui_device.fb_read_size);
-                kmiWriteRegister(FB_READ_CONTROL,
-                                 g_kamui_device.fb_read_control);
+                kmiWriteRegister(FB_READ_CONTROL, g_kamui_device.fb_read_control);
             }
         }
     } else {

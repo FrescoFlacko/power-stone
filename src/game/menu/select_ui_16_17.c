@@ -1,6 +1,8 @@
 /* @unit 0c0a80c4-0c0a8388 -macsave=1 -extra=a=400 */
+/* Update of player select UI task 16 and the spawner of task 17 */
 #define OWN_g_player_win_records
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -17,72 +19,73 @@ extern void menu_ui_task_17(GameObject *o);
 #define CHARA(o) (g_player_win_records[(o)->slot].chara[0])
 #define DIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-void menu_ui_task_16(GameObject *o)
+void menu_ui_task_16(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->kind = CHARA(o);
-        obj_part_set_model_with_pose(o->part[0], g_res_csel_csel, o->slot * 2 + 11);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->rot.x = o->part[0]->rot.x;
-        o->part[0]->rot.x = 0;
-        o->pos = o->part[0]->pos;
-        o->pos.x = k_menu_ui_task_13_pos[o->kind].x;
-        o->part[0]->pos.x = 0.0f;
-        o->part[0]->pos.y = 0.0f;
-        o->part[0]->pos.z = 0.0f;
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->kind = CHARA(obj);
+        obj_part_set_model_with_pose(obj->part[0], g_res_csel_csel, obj->slot * 2 + 11);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->rot.x = obj->part[0]->rot.x;
+        obj->part[0]->rot.x = 0;
+        obj->pos = obj->part[0]->pos;
+        obj->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
+        obj->part[0]->pos.x = 0.0f;
+        obj->part[0]->pos.y = 0.0f;
+        obj->part[0]->pos.z = 0.0f;
     case 1:
-        o->visible = (o->kind < 1 || o->kind > 8) ? 0 : 1;
+        obj->visible = (obj->kind < 1 || obj->kind > 8) ? 0 : 1;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
         }
-        if (g_select_ready_mask[0] & (o->slot + 1))
-            o->state++;
-        if (o->kind != CHARA(o)) {
-            if (DIFF(CHARA(o), o->kind) > 1)
-                o->pos.x = k_menu_ui_task_13_pos[CHARA(o)].x;
-            o->kind = CHARA(o);
+        if (g_select_ready_mask[0] & (obj->slot + 1))
+            obj->state++;
+        if (obj->kind != CHARA(obj)) {
+            if (DIFF(CHARA(obj), obj->kind) > 1)
+                obj->pos.x = k_menu_ui_task_13_pos[CHARA(obj)].x;
+            obj->kind = CHARA(obj);
         }
-        if (o->pos.x != k_menu_ui_task_13_pos[o->kind].x) {
-            if (o->pos.x > k_menu_ui_task_13_pos[o->kind].x) {
-                o->pos.x -= 10.0f;
-                o->part[0]->rot.z -= 0x1000;
-                o->part[0]->rot.z &= 0xFFFF;
-                if (o->pos.x < k_menu_ui_task_13_pos[o->kind].x)
-                    o->pos.x = k_menu_ui_task_13_pos[o->kind].x;
+        if (obj->pos.x != k_menu_ui_task_13_pos[obj->kind].x) {
+            if (obj->pos.x > k_menu_ui_task_13_pos[obj->kind].x) {
+                obj->pos.x -= 10.0f;
+                obj->part[0]->rot.z -= 0x1000;
+                obj->part[0]->rot.z &= ANGLE_MASK;
+                if (obj->pos.x < k_menu_ui_task_13_pos[obj->kind].x)
+                    obj->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
             } else {
-                o->pos.x += 10.0f;
-                o->part[0]->rot.z += 0x1000;
-                o->part[0]->rot.z &= 0xFFFF;
-                if (o->pos.x > k_menu_ui_task_13_pos[o->kind].x)
-                    o->pos.x = k_menu_ui_task_13_pos[o->kind].x;
+                obj->pos.x += 10.0f;
+                obj->part[0]->rot.z += 0x1000;
+                obj->part[0]->rot.z &= ANGLE_MASK;
+                if (obj->pos.x > k_menu_ui_task_13_pos[obj->kind].x)
+                    obj->pos.x = k_menu_ui_task_13_pos[obj->kind].x;
             }
         }
         break;
     case 2:
     case 3:
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
 void menu_ui_spawn_17(void)
 {
-    GameObject *o;
+    GameObject *obj;
     Vec3 scale;
 
     scale = k_menu_ui_spawn_17_scale;
-    if ((o = obj_create(5, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->scale = scale;
-        o->update = menu_ui_task_17;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->scale = scale;
+        obj->update = menu_ui_task_17;
     }
 }

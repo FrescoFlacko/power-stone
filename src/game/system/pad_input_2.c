@@ -1,4 +1,5 @@
 /* @unit 0c012870-0c0128a0 -extra=a=400 */
+/* Tells which kind of controller is in a port */
 #include "game/globals.h"
 #include "game/protos.h"
 

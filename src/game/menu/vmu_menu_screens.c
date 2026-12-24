@@ -1,29 +1,32 @@
 /* @unit 0c01e798-0c020258 -extra=a=400 */
+/* VMU screens: save, load and the VMU game copy, each a flow of card checks, prompts and
+ * notices */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char st[5]; /* 0x00: screen, mode, state, step, sub-step */
     char p5[0x8 - 5];
     short choice; /* 0x08 */
-    short fa; /* 0x0A */
+    short f0a; /* 0x0A */
     int ready; /* 0x0C */
     int space; /* 0x10 */
     int save; /* 0x14 */
     int vmgame; /* 0x18 */
-    int f1c;
+    int vmgame_space;
     int port; /* 0x20 */
     int foreign; /* 0x24 */
-    float f28; /* 0x28 */
+    float message_y; /* 0x28 */
     signed char cur_x; /* 0x2C */
     signed char cur_y; /* 0x2D */
     signed char done; /* 0x2E */
-    char f2f; /* 0x2F */
-    char f30; /* 0x30 */
-    char f31; /* 0x31 */
-    char f32; /* 0x32 */
-    char f33; /* 0x33 */
-    char f34; /* 0x34 */
-    char f35; /* 0x35 */
+    char screen_done; /* 0x2F */
+    char screen_back; /* 0x30 */
+    char flow; /* 0x31 */
+    char busy_timer; /* 0x32 */
+    char notice; /* 0x33 */
+    char vmgame_option; /* 0x34 */
+    char close_delay; /* 0x35 */
     char p36[2];
 } VmuMenu;
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
@@ -125,10 +128,11 @@ void vmu_menu_reset(void)
     memset(&g_vmu_menu_work, 0, sizeof(VmuMenu));
 }
 
+/* Asks whether to save, runs the save flow and ends after a short wait */
 void vmu_menu_autosave_prompt_main(void)
 {
-    if (g_vmu_menu_work.f35) {
-        if (--g_vmu_menu_work.f35 == 0) {
+    if (g_vmu_menu_work.close_delay) {
+        if (--g_vmu_menu_work.close_delay == 0) {
             ((signed char *)&g_game_work_sub)[0] = 2;
         }
         return;
@@ -136,23 +140,23 @@ void vmu_menu_autosave_prompt_main(void)
     switch (g_vmu_menu_work.st[0]) {
     case 0:
         g_vmu_menu_work.st[0]++;
-        g_vmu_menu_work.fa = 0;
+        g_vmu_menu_work.f0a = 0;
         g_vmu_menu_work.choice = 1;
-        g_vmu_menu_work.f2f = 99;
-        g_vmu_menu_work.f30 = 0;
+        g_vmu_menu_work.screen_done = 99;
+        g_vmu_menu_work.screen_back = 0;
     case 1:
         g_vmu_menu_work.st[0]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(14);
+        vmu_menu_spawn_message(VMU_MSG_AUTOSAVE_PROMPT);
         vmu_menu_spawn_choice_cursor(14);
     case 2:
         switch (vmu_menu_poll_yes_no_delayed(&g_vmu_menu_work)) {
-        case 0:
+        case VMU_ANSWER_YES:
             g_vmu_menu_work.st[0]++;
             g_vmu_menu_work.st[2] = g_vmu_menu_work.st[3] = 0;
             break;
-        case 1:
-            g_vmu_menu_work.st[0] = 99;
+        case VMU_ANSWER_NO:
+            g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
             break;
         }
         break;
@@ -160,48 +164,49 @@ void vmu_menu_autosave_prompt_main(void)
         vmu_menu_run_save(&g_vmu_menu_work);
         break;
     default:
-        g_vmu_menu_work.f35 = 45;
+        g_vmu_menu_work.close_delay = 45;
         break;
     }
 }
 
+/* VMU menu with a save and a load button */
 void vmu_menu_save_load_main(void)
 {
     switch (g_vmu_menu_work.st[0]) {
     case 0:
         g_vmu_menu_work.st[0]++;
-        g_vmu_menu_work.st[1] = 1;
-        g_vmu_menu_work.fa = 0;
-        g_vmu_menu_work.f2f = 1;
-        g_vmu_menu_work.f30 = 1;
+        g_vmu_menu_work.st[1] = VMU_MENU_LOAD;
+        g_vmu_menu_work.f0a = 0;
+        g_vmu_menu_work.screen_done = 1;
+        g_vmu_menu_work.screen_back = 1;
     case 1:
         g_vmu_menu_work.st[0]++;
         vmu_menu_update_objs();
     case 2:
-        if (vmu_menu_pad_pressed(0x40)) {
-            g_vmu_menu_work.st[1] = 0;
-            snd_play_side_se(0, 76);
-        } else if (vmu_menu_pad_pressed(0x80)) {
-            g_vmu_menu_work.st[1] = 1;
-            snd_play_side_se(0, 76);
+        if (vmu_menu_pad_pressed(BTN_LEFT)) {
+            g_vmu_menu_work.st[1] = VMU_MENU_SAVE;
+            snd_play_side_se(0, SE_MENU_CHANGE);
+        } else if (vmu_menu_pad_pressed(BTN_RIGHT)) {
+            g_vmu_menu_work.st[1] = VMU_MENU_LOAD;
+            snd_play_side_se(0, SE_MENU_CHANGE);
         }
         vmu_menu_draw_buttons();
-        if (vmu_menu_pad_pressed(4)) {
+        if (vmu_menu_pad_pressed(BTN_A)) {
             g_vmu_menu_work.st[0]++;
             g_vmu_menu_work.st[2] = g_vmu_menu_work.st[3] = 0;
-            snd_play_side_se(0, 77);
+            snd_play_side_se(0, SE_MENU_CONFIRM);
             break;
-        } else if (vmu_menu_pad_pressed(8)) {
-            g_vmu_menu_work.st[0] = 99;
-            snd_play_side_se(0, 77);
+        } else if (vmu_menu_pad_pressed(BTN_START)) {
+            g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
+            snd_play_side_se(0, SE_MENU_CONFIRM);
         }
         break;
     case 3:
         switch (g_vmu_menu_work.st[1]) {
-        case 0:
+        case VMU_MENU_SAVE:
             vmu_menu_run_save(&g_vmu_menu_work);
             break;
-        case 1:
+        case VMU_MENU_LOAD:
             vmu_menu_run_load(&g_vmu_menu_work);
             break;
         }
@@ -212,29 +217,30 @@ void vmu_menu_save_load_main(void)
     }
 }
 
+/* Asks whether to save, then runs the save flow */
 void vmu_menu_save_prompt_main(void)
 {
     switch (g_vmu_menu_work.st[0]) {
     case 0:
         g_vmu_menu_work.st[0]++;
-        g_vmu_menu_work.st[1] = 0;
-        g_vmu_menu_work.fa = 0;
+        g_vmu_menu_work.st[1] = VMU_MENU_SAVE;
+        g_vmu_menu_work.f0a = 0;
         g_vmu_menu_work.choice = 1;
-        g_vmu_menu_work.f2f = 99;
-        g_vmu_menu_work.f30 = 0;
+        g_vmu_menu_work.screen_done = 99;
+        g_vmu_menu_work.screen_back = 0;
     case 1:
         g_vmu_menu_work.st[0]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(13);
+        vmu_menu_spawn_message(VMU_MSG_SAVE_PROMPT);
         vmu_menu_spawn_choice_cursor(13);
     case 2:
         switch (vmu_menu_poll_yes_no(&g_vmu_menu_work)) {
-        case 0:
+        case VMU_ANSWER_YES:
             g_vmu_menu_work.st[0]++;
             g_vmu_menu_work.st[2] = g_vmu_menu_work.st[3] = 0;
             break;
-        case 1:
-            g_vmu_menu_work.st[0] = 99;
+        case VMU_ANSWER_NO:
+            g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
             break;
         }
         break;
@@ -247,58 +253,59 @@ void vmu_menu_save_prompt_main(void)
     }
 }
 
+/* Flow that saves the game and writes the VMU mini-game */
 int vmu_menu_vmgame_main(char arg)
 {
     switch (g_vmu_menu_work.st[0]) {
     case 0:
         g_vmu_menu_work.st[0]++;
-        g_vmu_menu_work.fa = 0;
+        g_vmu_menu_work.f0a = 0;
         g_vmu_menu_work.choice = 1;
-        g_vmu_menu_work.f28 = 100.0f;
-        g_vmu_menu_work.f34 = arg;
+        g_vmu_menu_work.message_y = 100.0f;
+        g_vmu_menu_work.vmgame_option = arg;
     case 1:
         g_vmu_menu_work.st[0]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(15);
+        vmu_menu_spawn_message(VMU_MSG_VMGAME_PROMPT_1);
         vmu_menu_spawn_choice_cursor(15);
     case 2:
         switch (vmu_menu_poll_yes_no(&g_vmu_menu_work)) {
-        case 0:
+        case VMU_ANSWER_YES:
             g_vmu_menu_work.st[0]++;
             break;
-        case 1:
-            g_vmu_menu_work.st[0] = 99;
+        case VMU_ANSWER_NO:
+            g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
         }
         return 0;
     case 3:
         g_vmu_menu_work.st[0]++;
         vmu_menu_update_objs();
         g_vmu_menu_work.choice = 1;
-        vmu_menu_spawn_message(16);
+        vmu_menu_spawn_message(VMU_MSG_VMGAME_PROMPT_2);
         vmu_menu_spawn_choice_cursor(16);
     case 4:
         switch (vmu_menu_poll_yes_no(&g_vmu_menu_work)) {
-        case 0:
+        case VMU_ANSWER_YES:
             g_vmu_menu_work.st[0]++;
             break;
-        case 1:
-            g_vmu_menu_work.st[0] = 99;
+        case VMU_ANSWER_NO:
+            g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
         }
         return 0;
     case 5:
         g_vmu_menu_work.st[0]++;
-        g_vmu_menu_work.f2f = 7;
-        g_vmu_menu_work.f30 = 99;
-        g_vmu_menu_work.st[1] = 0;
-        g_vmu_menu_work.st[2] = 0;
-        g_vmu_menu_work.f31 = 0;
+        g_vmu_menu_work.screen_done = 7;
+        g_vmu_menu_work.screen_back = 99;
+        g_vmu_menu_work.st[1] = VMU_MENU_SAVE;
+        g_vmu_menu_work.st[2] = VMU_SLOTS_INIT;
+        g_vmu_menu_work.flow = VMU_FLOW_CHECK;
     case 6:
         return vmu_menu_run_vmgame_save(&g_vmu_menu_work);
         break;
     case 7:
         g_vmu_menu_work.st[0]++;
         g_vmu_menu_work.st[2] = g_vmu_menu_work.st[3] = 0;
-        g_vmu_menu_work.f31 = 0;
+        g_vmu_menu_work.flow = VMU_FLOW_CHECK;
     case 8:
         return vmu_menu_run_vmgame_write(&g_vmu_menu_work);
         break;
@@ -308,299 +315,308 @@ int vmu_menu_vmgame_main(char arg)
     }
 }
 
-void vmu_menu_run_save(VmuMenu *w)
+/* Save flow: scan the ports, handle no card, then choose a slot */
+void vmu_menu_run_save(VmuMenu *menu)
 {
-    switch (w->st[2]) {
-    case 0:
-        w->st[2]++;
-        w->st[3] = 0;
-        w->cur_x = 0;
-        w->cur_y = 0;
-    case 1:
-        vmu_menu_scan_port_masks(w);
+    switch (menu->st[2]) {
+    case VMU_SLOTS_INIT:
+        menu->st[2]++;
+        menu->st[3] = 0;
+        menu->cur_x = 0;
+        menu->cur_y = 0;
+    case VMU_SLOTS_SCAN:
+        vmu_menu_scan_port_masks(menu);
         break;
-    case 2:
-        if (!vmu_menu_scan_port_masks(w)) {
-            vmu_menu_step_no_card_save(w);
+    case VMU_SLOTS_NO_CARD:
+        if (!vmu_menu_scan_port_masks(menu)) {
+            vmu_menu_step_no_card_save(menu);
         }
         break;
-    case 3:
-    case 4:
-        vmu_menu_step_save_slot_select(w);
+    case VMU_SLOTS_NONE_FIT:
+    case VMU_SLOTS_SELECT:
+        vmu_menu_step_save_slot_select(menu);
         break;
     default:
         vmu_menu_update_objs();
-        g_vmu_menu_work.st[0] = w->f30;
+        g_vmu_menu_work.st[0] = menu->screen_back;
         break;
     }
 }
 
-int vmu_menu_run_vmgame_save(VmuMenu *w)
+/* Save flow that runs before the mini-game is written */
+int vmu_menu_run_vmgame_save(VmuMenu *menu)
 {
-    switch (w->st[2]) {
-    case 0:
-        w->st[2]++;
-        w->st[3] = 0;
-        w->cur_x = 0;
-        w->cur_y = 0;
-    case 1:
-        vmu_menu_scan_port_masks(w);
+    switch (menu->st[2]) {
+    case VMU_SLOTS_INIT:
+        menu->st[2]++;
+        menu->st[3] = 0;
+        menu->cur_x = 0;
+        menu->cur_y = 0;
+    case VMU_SLOTS_SCAN:
+        vmu_menu_scan_port_masks(menu);
         break;
-    case 2:
-        if (!vmu_menu_scan_port_masks(w)) {
-            vmu_menu_step_no_card_vmgame_save(w);
+    case VMU_SLOTS_NO_CARD:
+        if (!vmu_menu_scan_port_masks(menu)) {
+            vmu_menu_step_no_card_vmgame_save(menu);
         }
         break;
-    case 3:
-    case 4:
-        vmu_menu_step_vmgame_slot_select(w);
+    case VMU_SLOTS_NONE_FIT:
+    case VMU_SLOTS_SELECT:
+        vmu_menu_step_vmgame_slot_select(menu);
         break;
     default:
         vmu_menu_update_objs();
-        g_vmu_menu_work.st[0] = w->f30;
+        g_vmu_menu_work.st[0] = menu->screen_back;
         break;
     }
     return 0;
 }
 
-void vmu_menu_run_load(VmuMenu *w)
+/* Load flow: scan the ports, handle no card, then choose a slot */
+void vmu_menu_run_load(VmuMenu *menu)
 {
-    switch (w->st[2]) {
-    case 0:
-        w->st[2]++;
-        w->st[3] = 0;
-        w->cur_x = 0;
-        w->cur_y = 0;
-    case 1:
-        vmu_menu_scan_port_masks(w);
+    switch (menu->st[2]) {
+    case VMU_SLOTS_INIT:
+        menu->st[2]++;
+        menu->st[3] = 0;
+        menu->cur_x = 0;
+        menu->cur_y = 0;
+    case VMU_SLOTS_SCAN:
+        vmu_menu_scan_port_masks(menu);
         break;
-    case 2:
-        if (!vmu_menu_scan_port_masks(w)) {
-            vmu_menu_step_no_card_load(w);
+    case VMU_SLOTS_NO_CARD:
+        if (!vmu_menu_scan_port_masks(menu)) {
+            vmu_menu_step_no_card_load(menu);
         }
         break;
-    case 3:
-    case 4:
-        vmu_menu_step_load_slot_select(w);
+    case VMU_SLOTS_NONE_FIT:
+    case VMU_SLOTS_SELECT:
+        vmu_menu_step_load_slot_select(menu);
         break;
     default:
         vmu_menu_update_objs();
-        w->st[0] = w->f30;
+        menu->st[0] = menu->screen_back;
         break;
     }
 }
 
-int vmu_menu_run_vmgame_write(VmuMenu *w)
+/* Runs the states that write or rewrite the VMU mini-game */
+int vmu_menu_run_vmgame_write(VmuMenu *menu)
 {
-    switch (w->f31) {
-    case 0:
-        vmu_menu_check_vmgame_card(w);
+    switch (menu->flow) {
+    case VMU_FLOW_CHECK:
+        vmu_menu_check_vmgame_card(menu);
         return 0;
-    case 2:
-        vmu_menu_step_card_lost_vmgame(w);
+    case VMU_FLOW_NO_CARD:
+        vmu_menu_step_card_lost_vmgame(menu);
         return 0;
-    case 3:
-    case 17:
-        if (vmu_menu_check_vmgame_card(w) >= 0) {
-            vmu_menu_step_notice_by_kind(w);
+    case VMU_FLOW_NO_SPACE:
+    case VMU_FLOW_VMGAME_FOREIGN:
+        if (vmu_menu_check_vmgame_card(menu) >= 0) {
+            vmu_menu_step_notice_by_kind(menu);
         }
         break;
-    case 16:
-        vmu_menu_state_rewrite_vmgame(w);
+    case VMU_FLOW_VMGAME_REWRITE:
+        vmu_menu_state_rewrite_vmgame(menu);
         return 1;
-    case 14:
-        vmu_menu_state_write_vmgame(w);
+    case VMU_FLOW_VMGAME_WRITE:
+        vmu_menu_state_write_vmgame(menu);
         return 1;
-    case 15:
-        switch (w->st[4]) {
+    case VMU_FLOW_VMGAME_DONE:
+        switch (menu->st[4]) {
         case 0:
-            w->st[4]++;
+            menu->st[4]++;
             vmu_menu_update_objs();
-            vmu_menu_spawn_message(19);
-            vmu_menu_spawn_message(22);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_DONE);
+            vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
         case 1:
-            if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+            if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
                 vmu_menu_update_objs();
-                g_vmu_menu_work.st[0] = 99;
+                g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
             }
             break;
         }
         return 1;
-    case 13:
-        switch (w->st[4]) {
+    case VMU_FLOW_VMGAME_FAILED:
+        switch (menu->st[4]) {
         case 0:
-            w->st[4]++;
+            menu->st[4]++;
             vmu_menu_update_objs();
-            vmu_menu_spawn_message(17);
-            vmu_menu_spawn_message(22);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_FAILED);
+            vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
         case 1:
-            if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+            if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
                 vmu_menu_update_objs();
-                g_vmu_menu_work.st[0] = 99;
+                g_vmu_menu_work.st[0] = VMU_MENU_EXIT;
             }
             break;
         }
         return 1;
     default:
         vmu_menu_update_objs();
-        g_vmu_menu_work.st[0] = w->f30;
+        g_vmu_menu_work.st[0] = menu->screen_back;
         break;
     }
     return 0;
 }
 
-void vmu_menu_save_flow_dispatch(VmuMenu *w)
+/* Save: runs the current VMU_FLOW_ step */
+void vmu_menu_save_flow_dispatch(VmuMenu *menu)
 {
-    switch (w->f31) {
-    case 0:
-        if (vmu_menu_check_save_card(w) < 0) {
+    switch (menu->flow) {
+    case VMU_FLOW_CHECK:
+        if (vmu_menu_check_save_card(menu) < 0) {
             return;
         }
         break;
-    case 2:
-        if (vmu_menu_check_save_card(w) < 0) {
+    case VMU_FLOW_NO_CARD:
+        if (vmu_menu_check_save_card(menu) < 0) {
             return;
         }
-        g_vmu_menu_work.st[2] = 2;
+        g_vmu_menu_work.st[2] = VMU_SLOTS_NO_CARD;
         g_vmu_menu_work.st[3] = 0;
         break;
-    case 5:
-        if (vmu_menu_check_save_card(w) < 0) {
+    case VMU_FLOW_FILE_EXISTS:
+        if (vmu_menu_check_save_card(menu) < 0) {
             return;
         }
-        vmu_menu_step_choose_yes_no(w);
+        vmu_menu_step_choose_yes_no(menu);
         break;
-    case 3:
-        if (vmu_menu_check_save_card(w) < 0) {
+    case VMU_FLOW_NO_SPACE:
+        if (vmu_menu_check_save_card(menu) < 0) {
             return;
         }
-        vmu_menu_step_notice_no_space(w);
+        vmu_menu_step_notice_no_space(menu);
         break;
-    case 4:
-        g_vmu_menu_work.f31 = 6;
+    case VMU_FLOW_NO_FILE:
+        g_vmu_menu_work.flow = VMU_FLOW_SAVING;
         g_vmu_menu_work.st[4] = 0;
-    case 6:
-        vmu_menu_state_save(w);
+    case VMU_FLOW_SAVING:
+        vmu_menu_state_save(menu);
         break;
-    case 7:
-        vmu_menu_step_save_done_notice(w);
+    case VMU_FLOW_SAVED:
+        vmu_menu_step_save_done_notice(menu);
         break;
-    case 8:
-        vmu_menu_step_notice_wait_ok(w);
+    case VMU_FLOW_SAVE_FAILED:
+        vmu_menu_step_notice_wait_ok(menu);
         break;
     }
 }
 
-void vmu_menu_vmgame_save_flow_dispatch(VmuMenu *w)
+/* Dispatches the states of the save that comes before the mini-game write */
+void vmu_menu_vmgame_save_flow_dispatch(VmuMenu *menu)
 {
-    switch (w->f31) {
-    case 0:
-        if (vmu_menu_check_vmgame_save_card(w) < 0) {
+    switch (menu->flow) {
+    case VMU_FLOW_CHECK:
+        if (vmu_menu_check_vmgame_save_card(menu) < 0) {
             return;
         }
         break;
-    case 2:
-        if (vmu_menu_check_vmgame_save_card(w) < 0) {
+    case VMU_FLOW_NO_CARD:
+        if (vmu_menu_check_vmgame_save_card(menu) < 0) {
             return;
         }
-        g_vmu_menu_work.st[2] = 2;
+        g_vmu_menu_work.st[2] = VMU_SLOTS_NO_CARD;
         g_vmu_menu_work.st[3] = 0;
         break;
-    case 5:
-        if (vmu_menu_check_vmgame_save_card(w) < 0) {
+    case VMU_FLOW_FILE_EXISTS:
+        if (vmu_menu_check_vmgame_save_card(menu) < 0) {
             return;
         }
-        vmu_menu_step_choose_yes_no(w);
+        vmu_menu_step_choose_yes_no(menu);
         break;
-    case 3:
-    case 17:
-        if (vmu_menu_check_vmgame_save_card(w) < 0) {
+    case VMU_FLOW_NO_SPACE:
+    case VMU_FLOW_VMGAME_FOREIGN:
+        if (vmu_menu_check_vmgame_save_card(menu) < 0) {
             return;
         }
-        vmu_menu_step_notice_by_kind(w);
+        vmu_menu_step_notice_by_kind(menu);
         break;
-    case 6:
-        vmu_menu_state_save(w);
+    case VMU_FLOW_SAVING:
+        vmu_menu_state_save(menu);
         break;
-    case 7:
-        g_vmu_menu_work.st[0] = w->f2f;
+    case VMU_FLOW_SAVED:
+        g_vmu_menu_work.st[0] = menu->screen_done;
         break;
-    case 8:
-        vmu_menu_step_notice_wait_ok(w);
+    case VMU_FLOW_SAVE_FAILED:
+        vmu_menu_step_notice_wait_ok(menu);
         break;
     }
 }
 
-void vmu_menu_load_flow_dispatch(VmuMenu *w)
+/* Dispatches the states of the load flow */
+void vmu_menu_load_flow_dispatch(VmuMenu *menu)
 {
-    switch (w->f31) {
-    case 0:
-        if (vmu_menu_check_load_card(w) < 0) {
+    switch (menu->flow) {
+    case VMU_FLOW_CHECK:
+        if (vmu_menu_check_load_card(menu) < 0) {
             return;
         }
         break;
-    case 2:
-        if (vmu_menu_check_load_card(w) < 0) {
+    case VMU_FLOW_NO_CARD:
+        if (vmu_menu_check_load_card(menu) < 0) {
             return;
         }
-        g_vmu_menu_work.st[2] = 2;
+        g_vmu_menu_work.st[2] = VMU_SLOTS_NO_CARD;
         g_vmu_menu_work.st[3] = 0;
         break;
-    case 5:
-        if (vmu_menu_check_load_card(w) < 0) {
+    case VMU_FLOW_FILE_EXISTS:
+        if (vmu_menu_check_load_card(menu) < 0) {
             return;
         }
-        g_vmu_menu_work.f31 = 9;
+        g_vmu_menu_work.flow = VMU_FLOW_LOADING;
         g_vmu_menu_work.st[4] = 0;
         break;
-    case 4:
-        if (vmu_menu_check_load_card(w) < 0) {
+    case VMU_FLOW_NO_FILE:
+        if (vmu_menu_check_load_card(menu) < 0) {
             return;
         }
-        vmu_menu_step_notice_no_save_file(w);
+        vmu_menu_step_notice_no_save_file(menu);
         break;
-    case 9:
-        vmu_menu_state_load(w);
+    case VMU_FLOW_LOADING:
+        vmu_menu_state_load(menu);
         break;
-    case 10:
-        vmu_menu_step_load_done_notice(w);
+    case VMU_FLOW_LOADED:
+        vmu_menu_step_load_done_notice(menu);
         break;
-    case 11:
-        vmu_menu_step_notice_wait_ok_flag(w);
+    case VMU_FLOW_LOAD_FAILED:
+        vmu_menu_step_notice_wait_ok_flag(menu);
         break;
     default:
         vmu_menu_update_objs();
-        g_vmu_menu_work.st[0] = w->f30;
+        g_vmu_menu_work.st[0] = menu->screen_back;
         break;
     }
 }
 
-void vmu_menu_step_no_card_save(VmuMenu *w)
+/* Shows the no-card message of the save flow */
+void vmu_menu_step_no_card_save(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(1);
+        vmu_menu_spawn_message(VMU_MSG_NO_CARD_SAVE);
         vmu_menu_debug_print_stub(0, 4);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             vmu_menu_update_objs();
-            g_vmu_menu_work.st[0] = g_vmu_menu_work.f30;
+            g_vmu_menu_work.st[0] = g_vmu_menu_work.screen_back;
         }
         break;
     }
 }
 
-void vmu_menu_step_no_card_load(VmuMenu *w)
+/* Shows the no-card message of the load flow */
+void vmu_menu_step_no_card_load(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(0);
+        vmu_menu_spawn_message(VMU_MSG_NO_CARD_LOAD);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             vmu_menu_update_objs();
             g_vmu_menu_work.st[0] = 1;
         }
@@ -608,144 +624,151 @@ void vmu_menu_step_no_card_load(VmuMenu *w)
     }
 }
 
-void vmu_menu_step_no_card_vmgame_save(VmuMenu *w)
+/* Shows the no-card message before the mini-game save */
+void vmu_menu_step_no_card_vmgame_save(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(2);
+        vmu_menu_spawn_message(VMU_MSG_NO_CARD_VMGAME);
         vmu_menu_debug_print_stub(1, 4);
         vmu_menu_debug_print_stub(2, 128);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             vmu_menu_update_objs();
-            g_vmu_menu_work.st[0] = g_vmu_menu_work.f30;
+            g_vmu_menu_work.st[0] = g_vmu_menu_work.screen_back;
         }
         break;
     }
 }
 
-void vmu_menu_step_card_lost_vmgame(VmuMenu *w)
+/* Shows the no-card message during the mini-game write */
+void vmu_menu_step_card_lost_vmgame(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(2);
+        vmu_menu_spawn_message(VMU_MSG_NO_CARD_VMGAME);
         vmu_menu_debug_print_stub(1, 4);
         vmu_menu_debug_print_stub(2, 128);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             vmu_menu_update_objs();
-            g_vmu_menu_work.st[0] = g_vmu_menu_work.f30;
+            g_vmu_menu_work.st[0] = g_vmu_menu_work.screen_back;
         }
         break;
     }
 }
 
-void vmu_menu_step_notice_no_space(VmuMenu *w)
+/* Shows the not-enough-space message and returns to the scan */
+void vmu_menu_step_notice_no_space(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(8);
+        vmu_menu_spawn_message(VMU_MSG_NO_SPACE);
         vmu_menu_debug_print_stub(0, 4);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
-            w->st[2] = 0;
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
+            menu->st[2] = VMU_SLOTS_INIT;
         }
         break;
     }
 }
 
-void vmu_menu_step_notice_by_kind(VmuMenu *w)
+/* Notice for a card that cannot take the VMU game: no room, or another game's file */
+void vmu_menu_step_notice_by_kind(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        switch (w->f33) {
+        switch (menu->notice) {
         case 0:
-            vmu_menu_spawn_message(20);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_SPACE_1);
             vmu_menu_debug_print_stub(0, 4);
             vmu_menu_debug_print_stub(2, 128);
             break;
         case 1:
-            vmu_menu_spawn_message(21);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_SPACE_2);
             vmu_menu_debug_print_stub(0, 128);
             break;
         case 2:
-            vmu_menu_spawn_message(24);
-            vmu_menu_spawn_message(25);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_FOREIGN_1);
+            vmu_menu_spawn_message(VMU_MSG_VMGAME_FOREIGN_2);
             break;
         }
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
-            w->st[0] = 5;
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
+            menu->st[0] = 5;
         }
         break;
     }
 }
 
-void vmu_menu_step_notice_no_save_file(VmuMenu *w)
+/* Shows the no-save-file message and returns to the scan */
+void vmu_menu_step_notice_no_save_file(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(3);
-        vmu_menu_spawn_message(22);
+        vmu_menu_spawn_message(VMU_MSG_NO_SAVE_FILE);
+        vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
-            w->st[2] = 0;
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
+            menu->st[2] = VMU_SLOTS_INIT;
         }
         break;
     }
 }
 
-void vmu_menu_step_choose_yes_no(VmuMenu *w)
+/* Asks before overwriting an existing save */
+void vmu_menu_step_choose_yes_no(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(9);
-        w->choice = 1;
+        vmu_menu_spawn_message(VMU_MSG_OVERWRITE);
+        menu->choice = 1;
         vmu_menu_spawn_choice_cursor(9);
     case 1:
-        switch (vmu_menu_poll_yes_no(w)) {
-        case 0:
-            g_vmu_menu_work.f31 = 6;
+        switch (vmu_menu_poll_yes_no(menu)) {
+        case VMU_ANSWER_YES:
+            g_vmu_menu_work.flow = VMU_FLOW_SAVING;
             g_vmu_menu_work.st[4] = 0;
             break;
-        case 1:
-            w->st[2] = 0;
+        case VMU_ANSWER_NO:
+            menu->st[2] = VMU_SLOTS_INIT;
             break;
         }
         break;
     }
 }
 
-void vmu_menu_state_save(VmuMenu *w)
+/* Writes the save file, then goes to SAVED or SAVE_FAILED */
+void vmu_menu_state_save(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(10);
-        w->f32 = 60;
+        vmu_menu_spawn_message(VMU_MSG_SAVING);
+        menu->busy_timer = 60;
     case 1:
-        switch (vmu_step_save(w->port)) {
-        case -1:
+        switch (vmu_step_save(menu->port)) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            g_vmu_menu_work.f31 = 7;
+        case VMU_STEP_OK:
+            g_vmu_menu_work.flow = VMU_FLOW_SAVED;
             g_vmu_menu_work.st[4] = 0;
             break;
         default:
-            g_vmu_menu_work.f31 = 8;
+            g_vmu_menu_work.flow = VMU_FLOW_SAVE_FAILED;
             g_vmu_menu_work.st[4] = 0;
             break;
         }
@@ -753,76 +776,79 @@ void vmu_menu_state_save(VmuMenu *w)
     }
 }
 
-void vmu_menu_step_save_done_notice(VmuMenu *w)
+/* "Saved" notice */
+void vmu_menu_step_save_done_notice(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(11);
-        vmu_menu_spawn_message(22);
+        vmu_menu_spawn_message(VMU_MSG_SAVED);
+        vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
-            w->st[4]++;
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
+            menu->st[4]++;
             vmu_menu_update_objs();
-            g_vmu_menu_work.st[0] = w->f2f;
+            g_vmu_menu_work.st[0] = menu->screen_done;
         }
         break;
     }
 }
 
-void vmu_menu_step_notice_wait_ok(VmuMenu *w)
+/* "Save failed" notice */
+void vmu_menu_step_notice_wait_ok(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(12);
-        vmu_menu_spawn_message(22);
+        vmu_menu_spawn_message(VMU_MSG_SAVE_FAILED);
+        vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
-            w->st[2] = 0;
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
+            menu->st[2] = VMU_SLOTS_INIT;
         }
         break;
     }
 }
 
-void vmu_menu_state_load(VmuMenu *w)
+/* Loads the save file, then the VMU game's data when the card has it */
+void vmu_menu_state_load(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(5);
-        w->f32 = 60;
+        vmu_menu_spawn_message(VMU_MSG_LOADING);
+        menu->busy_timer = 60;
     case 1:
-        switch (vmu_step_load(w->port)) {
-        case -1:
+        switch (vmu_step_load(menu->port)) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            if (w->vmgame & (1 << w->port)) {
-                w->st[4]++;
+        case VMU_STEP_OK:
+            if (menu->vmgame & (1 << menu->port)) {
+                menu->st[4]++;
                 break;
             }
-            g_vmu_menu_work.f31 = 10;
+            g_vmu_menu_work.flow = VMU_FLOW_LOADED;
             g_vmu_menu_work.st[4] = 0;
             break;
         default:
-            g_vmu_menu_work.f31 = 11;
+            g_vmu_menu_work.flow = VMU_FLOW_LOAD_FAILED;
             g_vmu_menu_work.st[4] = 0;
             break;
         }
         break;
     case 2:
-        switch (vmu_step_load_vmgame(w->port)) {
-        case -1:
+        switch (vmu_step_load_vmgame(menu->port)) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            g_vmu_menu_work.f31 = 10;
+        case VMU_STEP_OK:
+            g_vmu_menu_work.flow = VMU_FLOW_LOADED;
             g_vmu_menu_work.st[4] = 0;
             break;
         default:
-            g_vmu_menu_work.f31 = 11;
+            g_vmu_menu_work.flow = VMU_FLOW_LOAD_FAILED;
             g_vmu_menu_work.st[4] = 0;
             break;
         }
@@ -830,16 +856,17 @@ void vmu_menu_state_load(VmuMenu *w)
     }
 }
 
-void vmu_menu_step_load_done_notice(VmuMenu *w)
+/* Shows the load-finished message */
+void vmu_menu_step_load_done_notice(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(6);
-        vmu_menu_spawn_message(22);
+        vmu_menu_spawn_message(VMU_MSG_LOADED);
+        vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             vmu_menu_update_objs();
             g_vmu_menu_work.st[0] = 1;
         }
@@ -847,41 +874,43 @@ void vmu_menu_step_load_done_notice(VmuMenu *w)
     }
 }
 
-void vmu_menu_step_notice_wait_ok_flag(VmuMenu *w)
+/* "Load failed" notice */
+void vmu_menu_step_notice_wait_ok_flag(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(7);
-        vmu_menu_spawn_message(22);
+        vmu_menu_spawn_message(VMU_MSG_LOAD_FAILED);
+        vmu_menu_spawn_message(VMU_MSG_PRESS_BUTTON);
     case 1:
-        if (vmu_menu_poll_confirm_cancel(0x3060E, 0)) {
+        if (vmu_menu_poll_confirm_cancel(BTN_ANY, 0)) {
             g_vmu_menu_work.st[0] = 1;
-            w->st[2] = 0;
+            menu->st[2] = VMU_SLOTS_INIT;
         }
         break;
     }
 }
 
-void vmu_menu_state_write_vmgame(VmuMenu *w)
+/* Writes the VMU game to the card */
+void vmu_menu_state_write_vmgame(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(18);
-        w->f32 = 60;
+        vmu_menu_spawn_message(VMU_MSG_VMGAME_WRITING);
+        menu->busy_timer = 60;
     case 1:
-        switch (vmu_step_write_vmgame(w->port, w->f34)) {
-        case -1:
+        switch (vmu_step_write_vmgame(menu->port, menu->vmgame_option)) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            g_vmu_menu_work.f31 = 15;
+        case VMU_STEP_OK:
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_DONE;
             g_vmu_menu_work.st[4] = 0;
             break;
         default:
-            g_vmu_menu_work.f31 = 13;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_FAILED;
             g_vmu_menu_work.st[4] = 0;
             break;
         }
@@ -889,24 +918,25 @@ void vmu_menu_state_write_vmgame(VmuMenu *w)
     }
 }
 
-void vmu_menu_state_rewrite_vmgame(VmuMenu *w)
+/* Writes over the VMU game already on the card */
+void vmu_menu_state_rewrite_vmgame(VmuMenu *menu)
 {
-    switch (w->st[4]) {
+    switch (menu->st[4]) {
     case 0:
-        w->st[4]++;
+        menu->st[4]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(18);
-        w->f32 = 60;
+        vmu_menu_spawn_message(VMU_MSG_VMGAME_WRITING);
+        menu->busy_timer = 60;
     case 1:
-        switch (vmu_step_rewrite_vmgame(w->port, w->f34)) {
-        case -1:
+        switch (vmu_step_rewrite_vmgame(menu->port, menu->vmgame_option)) {
+        case VMU_STEP_BUSY:
             break;
-        case 0:
-            g_vmu_menu_work.f31 = 15;
+        case VMU_STEP_OK:
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_DONE;
             g_vmu_menu_work.st[4] = 0;
             break;
         default:
-            g_vmu_menu_work.f31 = 13;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_FAILED;
             g_vmu_menu_work.st[4] = 0;
             break;
         }
@@ -914,83 +944,85 @@ void vmu_menu_state_rewrite_vmgame(VmuMenu *w)
     }
 }
 
+/* Stores the selected port from its grid column and row */
 void vmu_menu_select_port(char x, char y)
 {
     g_vmu_menu_work.port = x * 2 + y;
 }
 
-void vmu_menu_tick_message(GameObject *o)
+void vmu_menu_tick_message(GameObject *obj)
 {
     if (g_vmu_menu_work.done) {
-        obj_destroy(o);
+        obj_destroy(obj);
     }
 }
 
 void vmu_menu_spawn_message(signed char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
     g_vmu_menu_work.done = 0;
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->update = vmu_menu_tick_message;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->kind = kind;
-        o->pos.y = g_vmu_menu_work.f28;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], g_res_system_font, k_vmu_message_parts[kind].model);
-        o->part[0]->pos = k_vmu_message_parts[kind].pos;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->update = vmu_menu_tick_message;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->kind = kind;
+        obj->pos.y = g_vmu_menu_work.message_y;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], g_res_system_font, k_vmu_message_parts[kind].model);
+        obj->part[0]->pos = k_vmu_message_parts[kind].pos;
     }
 }
 
-void vmu_menu_tick_choice_cursor(GameObject *o)
+void vmu_menu_tick_choice_cursor(GameObject *obj)
 {
-    if (o->f0f != g_vmu_sel.s) {
-        o->f0f = g_vmu_sel.b;
-        o->part[0]->pos.x = -60.0f + o->f0f * 120.0f;
+    if (obj->work_d != g_vmu_sel.s) {
+        obj->work_d = g_vmu_sel.b;
+        obj->part[0]->pos.x = -60.0f + obj->work_d * 120.0f;
     }
-    o->timer = 0x5B0 + o->timer;
-    o->part[0]->color.a = 0.75f + math_sin_angle16(o->timer) * 0.25f;
+    obj->timer = 0x5B0 + obj->timer;
+    obj->part[0]->color.a = 0.75f + math_sin_angle16(obj->timer) * 0.25f;
     if (g_vmu_menu_work.done) {
-        obj_destroy(o);
+        obj_destroy(obj);
     }
 }
 
 void vmu_menu_spawn_choice_cursor(signed char kind)
 {
-    GameObject *o;
+    GameObject *obj;
     VmuMenu *work = &g_vmu_menu_work;
 
     work->done = 0;
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->update = vmu_menu_tick_choice_cursor;
-        o->flags = 15;
-        o->prio = 0;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->f0f = *(signed char *)&work->choice;
-        o->timer = 0;
-        o->pos = k_vmu_message_parts[kind].pos;
-        o->pos.y = work->f28;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 0x40F;
-        obj_part_set_model(o->part[0], g_res_system_font, 15);
-        o->part[0]->pos.x = -60.0f + o->f0f * 120.0f;
-        o->part[0]->color.a = 0.75f + math_sin_angle16(o->timer) * 0.25f;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->update = vmu_menu_tick_choice_cursor;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->work_d = *(signed char *)&work->choice;
+        obj->timer = 0;
+        obj->pos = k_vmu_message_parts[kind].pos;
+        obj->pos.y = work->message_y;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT | DRAW_ALPHA;
+        obj_part_set_model(obj->part[0], g_res_system_font, 15);
+        obj->part[0]->pos.x = -60.0f + obj->work_d * 120.0f;
+        obj->part[0]->color.a = 0.75f + math_sin_angle16(obj->timer) * 0.25f;
     }
 }
 
-void vmu_menu_tick_slot_grid(GameObject *o)
+/* Updates the eight VMU slot icons and the slot cursor */
+void vmu_menu_tick_slot_grid(GameObject *obj)
 {
     int i;
     int mask;
@@ -998,129 +1030,135 @@ void vmu_menu_tick_slot_grid(GameObject *o)
     ObjPart *part;
     VmuMenu *work = &g_vmu_menu_work;
 
-    if (o->kind) {
+    if (obj->kind) {
     }
     mask = work->ready;
     for (i = 0; i < 8; i++) {
-        part = o->part[i];
+        part = obj->part[i];
         part->pos.x = 0.0f + (i & 1) * 120.0f;
         part->pos.y = 0.0f - (i >> 1) * 30.0f;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            o->alpha = mask;
+            obj->alpha = mask;
         }
         if (mask & (1 << i)) {
-            o->part[i]->color.a = 1.0f;
+            obj->part[i]->color.a = 1.0f;
         } else {
-            o->part[i]->color.a = 0.5f;
+            obj->part[i]->color.a = 0.5f;
         }
     }
     cur = work->cur_x;
-    if (o->f0e != cur || o->f0f != work->cur_y) {
-        o->f0e = cur;
-        o->f0f = work->cur_y;
-        part = o->part[8];
-        part->pos.x = 0.0f + o->f0f * 120.0f;
-        part->pos.y = -(o->f0e * 30.0f) + 0.0f;
+    if (obj->work_c != cur || obj->work_d != work->cur_y) {
+        obj->work_c = cur;
+        obj->work_d = work->cur_y;
+        part = obj->part[8];
+        part->pos.x = 0.0f + obj->work_d * 120.0f;
+        part->pos.y = -(obj->work_c * 30.0f) + 0.0f;
     }
-    o->timer = o->timer + 0x5B0;
-    o->part[8]->color.a = 0.75f + math_sin_angle16(o->timer) * 0.25f;
+    obj->timer = obj->timer + 0x5B0;
+    obj->part[8]->color.a = 0.75f + math_sin_angle16(obj->timer) * 0.25f;
     if (work->done) {
-        obj_destroy(o);
+        obj_destroy(obj);
     }
 }
 
+/* Spawns the eight VMU slot icons and the slot cursor */
 void vmu_menu_spawn_slot_grid(char kind)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
-    char c;
+    char unused_c;
 
     g_vmu_slot_grid_state = 0;
-    if ((o = obj_create(5, 1, 9, 0)) != 0) {
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->update = vmu_menu_tick_slot_grid;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->f0e = 99;
-        o->f0f = 99;
-        o->kind = kind;
-        o->timer = 0;
-        o->pos.y = g_vmu_slot_grid_pos;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 9, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->update = vmu_menu_tick_slot_grid;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->work_c = 99;
+        obj->work_d = 99;
+        obj->kind = kind;
+        obj->timer = 0;
+        obj->pos.y = g_vmu_slot_grid_pos;
         for (i = 0; i < 8; i++) {
-            o->part[i]->active = 1;
-            o->part[i]->f01 = 0;
-            o->part[i]->flags = 1039;
-            obj_part_set_model(o->part[i], g_res_system_font, (i & 1) + 12);
+            obj->part[i]->active = 1;
+            obj->part[i]->timer = 0;
+            obj->part[i]->flags = DRAW_POS_ROT | DRAW_ALPHA;
+            obj_part_set_model(obj->part[i], g_res_system_font, (i & 1) + 12);
         }
-        o->part[8]->active = 1;
-        o->part[8]->f01 = 0;
-        o->part[8]->flags = 1039;
-        obj_part_set_model(o->part[8], g_res_system_font, 35);
-        o->part[8]->color.a = math_sin_angle16(o->timer) * 0.25f + 0.75f;
+        obj->part[8]->active = 1;
+        obj->part[8]->timer = 0;
+        obj->part[8]->flags = DRAW_POS_ROT | DRAW_ALPHA;
+        obj_part_set_model(obj->part[8], g_res_system_font, 35);
+        obj->part[8]->color.a = math_sin_angle16(obj->timer) * 0.25f + 0.75f;
     }
 }
 
-void vmu_menu_tick_destroy_if_closed(GameObject *o)
+/* Destroys a menu object once the menu objects are closed */
+void vmu_menu_tick_destroy_if_closed(GameObject *obj)
 {
     if (g_vmu_slot_grid_state)
-        obj_destroy(o);
+        obj_destroy(obj);
 }
 
-void vmu_menu_debug_print_stub(int a, int b)
+/* Empty debug print left in the VMU menu */
+void vmu_menu_debug_print_stub(int unused_a, int unused_b)
 {
     int x[1];
 }
 
-char vmu_menu_scan_port_masks(VmuMenu *w)
+/* Refreshes the card masks and picks the slot screen that fits; 1 when the screen changes, -1
+ * while busy */
+char vmu_menu_scan_port_masks(VmuMenu *menu)
 {
-    int m;
+    int ready;
 
-    if ((m = vmu_get_ready_mask()) < 0)
+    if ((ready = vmu_get_ready_mask()) < 0)
         return -1;
-    w->ready = m;
-    if (m == 0) {
-        if (w->st[2] == 2)
+    menu->ready = ready;
+    if (ready == 0) {
+        if (menu->st[2] == VMU_SLOTS_NO_CARD)
             return 0;
-        g_vmu_menu_work.st[2] = 2;
+        g_vmu_menu_work.st[2] = VMU_SLOTS_NO_CARD;
         g_vmu_menu_work.st[3] = 0;
         return 1;
     }
-    w->save = vmu_get_savefile_mask();
-    w->space = vmu_get_free_space_mask();
-    w->vmgame = vmu_get_vmgame_mask();
-    w->f1c = vmu_get_vmgame_space_mask();
-    switch (w->st[1]) {
-    case 0:
-        if (w->save | w->space) {
-            if (w->st[2] == 4)
+    menu->save = vmu_get_savefile_mask();
+    menu->space = vmu_get_free_space_mask();
+    menu->vmgame = vmu_get_vmgame_mask();
+    menu->vmgame_space = vmu_get_vmgame_space_mask();
+    switch (menu->st[1]) {
+    case VMU_MENU_SAVE:
+        if (menu->save | menu->space) {
+            if (menu->st[2] == VMU_SLOTS_SELECT)
                 return 0;
-            g_vmu_menu_work.st[2] = 4;
+            g_vmu_menu_work.st[2] = VMU_SLOTS_SELECT;
             g_vmu_menu_work.st[3] = 0;
             return 1;
         } else {
-            if (w->st[2] == 3)
+            if (menu->st[2] == VMU_SLOTS_NONE_FIT)
                 return 0;
-            g_vmu_menu_work.st[2] = 3;
+            g_vmu_menu_work.st[2] = VMU_SLOTS_NONE_FIT;
             g_vmu_menu_work.st[3] = 0;
             return 1;
         }
         break;
-    case 1:
+    case VMU_MENU_LOAD:
     case 2:
-        if (w->save) {
-            if (w->st[2] == 4)
+        if (menu->save) {
+            if (menu->st[2] == VMU_SLOTS_SELECT)
                 return 0;
-            g_vmu_menu_work.st[2] = 4;
+            g_vmu_menu_work.st[2] = VMU_SLOTS_SELECT;
             g_vmu_menu_work.st[3] = 0;
             return 1;
         } else {
-            if (w->st[2] == 3)
+            if (menu->st[2] == VMU_SLOTS_NONE_FIT)
                 return 0;
-            g_vmu_menu_work.st[2] = 3;
+            g_vmu_menu_work.st[2] = VMU_SLOTS_NONE_FIT;
             g_vmu_menu_work.st[3] = 0;
             return 1;
         }
@@ -1129,121 +1167,124 @@ char vmu_menu_scan_port_masks(VmuMenu *w)
     return 0;
 }
 
-char vmu_menu_check_save_card(VmuMenu *w)
+/* Checks the chosen card for the save flow and selects the next state */
+char vmu_menu_check_save_card(VmuMenu *menu)
 {
-    int bit, s, f;
-    int m;
-    int r;
+    int bit, has_save, has_space;
+    int ready;
+    int unused_r;
 
-    if ((m = vmu_get_ready_mask()) < 0)
+    if ((ready = vmu_get_ready_mask()) < 0)
         return -1;
-    bit = 1 << w->port;
-    w->ready = m;
-    if (!(w->ready & bit)) {
-        if (w->f31 == 2)
+    bit = 1 << menu->port;
+    menu->ready = ready;
+    if (!(menu->ready & bit)) {
+        if (menu->flow == VMU_FLOW_NO_CARD)
             return 0;
-        g_vmu_menu_work.f31 = 2;
+        g_vmu_menu_work.flow = VMU_FLOW_NO_CARD;
         g_vmu_menu_work.st[4] = 0;
         return 1;
     } else {
-        s = w->save = vmu_get_savefile_mask();
-        s &= bit;
-        f = w->space = vmu_get_free_space_mask();
-        f &= bit;
-        if (s) {
-            if (w->f31 == 5)
+        has_save = menu->save = vmu_get_savefile_mask();
+        has_save &= bit;
+        has_space = menu->space = vmu_get_free_space_mask();
+        has_space &= bit;
+        if (has_save) {
+            if (menu->flow == VMU_FLOW_FILE_EXISTS)
                 return 0;
-            g_vmu_menu_work.f31 = 5;
+            g_vmu_menu_work.flow = VMU_FLOW_FILE_EXISTS;
             g_vmu_menu_work.st[4] = 0;
             return 1;
-        } else if (f && !s) {
-            if (w->f31 == 4)
+        } else if (has_space && !has_save) {
+            if (menu->flow == VMU_FLOW_NO_FILE)
                 return 0;
-            g_vmu_menu_work.f31 = 4;
+            g_vmu_menu_work.flow = VMU_FLOW_NO_FILE;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         } else {
-            if (w->f31 == 3)
+            if (menu->flow == VMU_FLOW_NO_SPACE)
                 return 0;
-            g_vmu_menu_work.f31 = 3;
+            g_vmu_menu_work.flow = VMU_FLOW_NO_SPACE;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         }
     }
 }
 
-char vmu_menu_check_vmgame_save_card(VmuMenu *w)
+/* Checks the chosen card for the save before the mini-game write */
+char vmu_menu_check_vmgame_save_card(VmuMenu *menu)
 {
-    int bit, s, f, x, v, e;
-    int m;
+    int bit, has_save, has_space, x, has_vmgame, has_foreign;
+    int ready;
 
-    if ((m = vmu_get_ready_mask()) < 0)
+    if ((ready = vmu_get_ready_mask()) < 0)
         return -1;
-    bit = 1 << w->port;
-    w->ready = m;
-    if (!(w->ready & bit)) {
-        if (w->f31 == 2)
+    bit = 1 << menu->port;
+    menu->ready = ready;
+    if (!(menu->ready & bit)) {
+        if (menu->flow == VMU_FLOW_NO_CARD)
             return 0;
-        g_vmu_menu_work.f31 = 2;
+        g_vmu_menu_work.flow = VMU_FLOW_NO_CARD;
         g_vmu_menu_work.st[4] = 0;
         return 1;
     } else {
-        s = (w->save = vmu_get_savefile_mask()) & bit;
-        f = (w->space = vmu_get_free_space_mask()) & bit;
-        x = (w->f1c = vmu_get_vmgame_space_mask()) & bit;
-        v = (w->vmgame = vmu_get_vmgame_mask()) & bit;
-        e = (w->foreign = vmu_get_foreign_exec_mask()) & bit;
-        if (e) {
-            if (w->f31 == 17)
+        has_save = (menu->save = vmu_get_savefile_mask()) & bit;
+        has_space = (menu->space = vmu_get_free_space_mask()) & bit;
+        x = (menu->vmgame_space = vmu_get_vmgame_space_mask()) & bit;
+        has_vmgame = (menu->vmgame = vmu_get_vmgame_mask()) & bit;
+        has_foreign = (menu->foreign = vmu_get_foreign_exec_mask()) & bit;
+        if (has_foreign) {
+            if (menu->flow == VMU_FLOW_VMGAME_FOREIGN)
                 return 0;
-            g_vmu_menu_work.f31 = 17;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_FOREIGN;
             g_vmu_menu_work.st[4] = 0;
-            w->f33 = 2;
+            menu->notice = 2;
             return 1;
         } else {
-            if (s & bit & x) {
-                if (w->f31 == 5)
+            if (has_save & bit & x) {
+                if (menu->flow == VMU_FLOW_FILE_EXISTS)
                     return 0;
-                g_vmu_menu_work.f31 = 5;
+                g_vmu_menu_work.flow = VMU_FLOW_FILE_EXISTS;
                 g_vmu_menu_work.st[4] = 0;
                 return 1;
-            } else if (f & bit & x) {
-                if (w->f31 == 6)
+            } else if (has_space & bit & x) {
+                if (menu->flow == VMU_FLOW_SAVING)
                     return 0;
-                g_vmu_menu_work.f31 = 6;
+                g_vmu_menu_work.flow = VMU_FLOW_SAVING;
                 g_vmu_menu_work.st[4] = 0;
                 return 1;
-            } else if (s & bit & v) {
-                if (w->f31 == 5)
+            } else if (has_save & bit & has_vmgame) {
+                if (menu->flow == VMU_FLOW_FILE_EXISTS)
                     return 0;
-                g_vmu_menu_work.f31 = 5;
+                g_vmu_menu_work.flow = VMU_FLOW_FILE_EXISTS;
                 g_vmu_menu_work.st[4] = 0;
                 return 1;
-            } else if (f & bit & v) {
-                if (w->f31 == 6)
+            } else if (has_space & bit & has_vmgame) {
+                if (menu->flow == VMU_FLOW_SAVING)
                     return 0;
-                g_vmu_menu_work.f31 = 6;
+                g_vmu_menu_work.flow = VMU_FLOW_SAVING;
                 g_vmu_menu_work.st[4] = 0;
                 return 1;
             } else {
-                if (w->f31 == 3)
+                if (menu->flow == VMU_FLOW_NO_SPACE)
                     return 0;
-                g_vmu_menu_work.f31 = 3;
+                g_vmu_menu_work.flow = VMU_FLOW_NO_SPACE;
                 g_vmu_menu_work.st[4] = 0;
-                if (s & bit)
-                    w->f33 = 1;
-                else if (!(f & bit))
-                    w->f33 = 0;
+                if (has_save & bit)
+                    menu->notice = 1;
+                else if (!(has_space & bit))
+                    menu->notice = 0;
                 else if (bit & x)
-                    w->f33 = 1;
+                    menu->notice = 1;
                 else
-                    w->f33 = 1;
+                    menu->notice = 1;
                 return 1;
             }
         }
     }
 }
 
+/* Checks the chosen card for the mini-game write */
 char vmu_menu_check_vmgame_card(VmuMenu *work)
 {
     int ready;
@@ -1260,60 +1301,61 @@ char vmu_menu_check_vmgame_card(VmuMenu *work)
     bit = 1 << work->port;
     work->ready = ready;
     if (!(work->ready & bit)) {
-        if (work->f31 == 2) {
+        if (work->flow == VMU_FLOW_NO_CARD) {
             return 0;
         }
-        g_vmu_menu_work.f31 = 2;
+        g_vmu_menu_work.flow = VMU_FLOW_NO_CARD;
         g_vmu_menu_work.st[4] = 0;
         return 1;
     } else {
         has_save = (work->save = vmu_get_savefile_mask()) & bit;
         has_free = (work->space = vmu_get_free_space_mask()) & bit;
-        has_1c = (work->f1c = vmu_get_vmgame_space_mask()) & bit;
+        has_1c = (work->vmgame_space = vmu_get_vmgame_space_mask()) & bit;
         has_vmgame = (work->vmgame = vmu_get_vmgame_mask()) & bit;
         has_foreign = (work->foreign = vmu_get_foreign_exec_mask()) & bit;
         if (has_foreign) {
-            if (work->f31 == 17) {
+            if (work->flow == VMU_FLOW_VMGAME_FOREIGN) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 17;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_FOREIGN;
             g_vmu_menu_work.st[4] = 0;
-            work->f33 = 2;
+            work->notice = 2;
             return 1;
         } else if (has_1c & bit) {
-            if (work->f31 == 14) {
+            if (work->flow == VMU_FLOW_VMGAME_WRITE) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 14;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_WRITE;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         } else if (has_vmgame & bit) {
-            if (work->f31 == 16) {
+            if (work->flow == VMU_FLOW_VMGAME_REWRITE) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 16;
+            g_vmu_menu_work.flow = VMU_FLOW_VMGAME_REWRITE;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         } else {
-            if (work->f31 == 3) {
+            if (work->flow == VMU_FLOW_NO_SPACE) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 3;
+            g_vmu_menu_work.flow = VMU_FLOW_NO_SPACE;
             g_vmu_menu_work.st[4] = 0;
             if (has_save & bit) {
-                work->f33 = 1;
+                work->notice = 1;
             } else if (!(has_free & bit)) {
-                work->f33 = 0;
+                work->notice = 0;
             } else if (has_1c & bit) {
-                work->f33 = 1;
+                work->notice = 1;
             } else {
-                work->f33 = 1;
+                work->notice = 1;
             }
             return 1;
         }
     }
 }
 
+/* Checks the chosen card for the load flow */
 char vmu_menu_check_load_card(VmuMenu *work)
 {
     int ready;
@@ -1326,27 +1368,27 @@ char vmu_menu_check_load_card(VmuMenu *work)
     bit = 1 << work->port;
     work->ready = ready;
     if (!(work->ready & bit)) {
-        if (work->f31 == 2) {
+        if (work->flow == VMU_FLOW_NO_CARD) {
             return 0;
         }
-        g_vmu_menu_work.f31 = 2;
+        g_vmu_menu_work.flow = VMU_FLOW_NO_CARD;
         g_vmu_menu_work.st[4] = 0;
         return 1;
     } else {
         work->vmgame = vmu_get_vmgame_mask();
         save = (work->save = vmu_get_savefile_mask()) & bit;
         if (save) {
-            if (work->f31 == 5) {
+            if (work->flow == VMU_FLOW_FILE_EXISTS) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 5;
+            g_vmu_menu_work.flow = VMU_FLOW_FILE_EXISTS;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         } else {
-            if (work->f31 == 4) {
+            if (work->flow == VMU_FLOW_NO_FILE) {
                 return 0;
             }
-            g_vmu_menu_work.f31 = 4;
+            g_vmu_menu_work.flow = VMU_FLOW_NO_FILE;
             g_vmu_menu_work.st[4] = 0;
             return 1;
         }
@@ -1355,21 +1397,22 @@ char vmu_menu_check_load_card(VmuMenu *work)
 
 void vmu_menu_update_objs(void)
 {
-    GameObject *o;
+    GameObject *obj;
 
     g_vmu_slot_grid_state = 1;
-    o = g_obj_class_head[5];
+    obj = g_obj_class_head[5];
     goto check;
 loop:
-    if (o->active) {
-        if (o->update == vmu_menu_tick_message || o->update == vmu_menu_tick_choice_cursor ||
-            o->update == vmu_menu_tick_slot_grid || o->update == vmu_menu_tick_destroy_if_closed) {
-            o->update(o);
+    if (obj->active) {
+        if (obj->update == vmu_menu_tick_message || obj->update == vmu_menu_tick_choice_cursor ||
+            obj->update == vmu_menu_tick_slot_grid ||
+            obj->update == vmu_menu_tick_destroy_if_closed) {
+            obj->update(obj);
         }
     }
-    o = o->next;
+    obj = obj->next;
 check:
-    if (o != 0) {
+    if (obj != 0) {
         goto loop;
     } else {
         g_vmu_slot_grid_state = 0;
@@ -1384,23 +1427,24 @@ signed char vmu_menu_pad_pressed(int mask)
     return 0;
 }
 
+/* Moves the slot cursor on the four-by-two grid */
 void vmu_menu_move_slot_cursor(VmuMenu *work)
 {
-    if (vmu_menu_pad_pressed(0x10)) {
-        snd_play_side_se(0, 75);
+    if (vmu_menu_pad_pressed(BTN_UP)) {
+        snd_play_side_se(0, SE_MENU_MOVE);
         if (--work->cur_x < 0) {
             work->cur_x = 3;
         }
-    } else if (vmu_menu_pad_pressed(0x20)) {
-        snd_play_side_se(0, 75);
+    } else if (vmu_menu_pad_pressed(BTN_DOWN)) {
+        snd_play_side_se(0, SE_MENU_MOVE);
         if (++work->cur_x > 3) {
             work->cur_x = 0;
         }
-    } else if (vmu_menu_pad_pressed(0x40)) {
-        snd_play_side_se(0, 76);
+    } else if (vmu_menu_pad_pressed(BTN_LEFT)) {
+        snd_play_side_se(0, SE_MENU_CHANGE);
         work->cur_y = 0;
-    } else if (vmu_menu_pad_pressed(0x80)) {
-        snd_play_side_se(0, 76);
+    } else if (vmu_menu_pad_pressed(BTN_RIGHT)) {
+        snd_play_side_se(0, SE_MENU_CHANGE);
         work->cur_y = 1;
     }
 }
@@ -1409,47 +1453,48 @@ char vmu_menu_poll_yes_no(VmuMenu *work)
 {
     short old = work->choice;
 
-    if (vmu_menu_pad_pressed(0x40)) {
+    if (vmu_menu_pad_pressed(BTN_LEFT)) {
         work->choice = 0;
     }
-    if (vmu_menu_pad_pressed(0x80)) {
+    if (vmu_menu_pad_pressed(BTN_RIGHT)) {
         work->choice = 1;
     }
     if (work->choice != old) {
-        snd_play_side_se(0, 76);
+        snd_play_side_se(0, SE_MENU_CHANGE);
     }
-    if (vmu_menu_pad_pressed(4)) {
-        snd_play_side_se(0, 77);
+    if (vmu_menu_pad_pressed(BTN_A)) {
+        snd_play_side_se(0, SE_MENU_CONFIRM);
         return work->choice;
-    } else if (vmu_menu_pad_pressed(2)) {
-        snd_play_side_se(0, 78);
+    } else if (vmu_menu_pad_pressed(BTN_B)) {
+        snd_play_side_se(0, SE_MENU_CANCEL);
         return 1;
     }
     return -1;
 }
 
+/* Yes/no choice that starts an exit delay after an answer */
 char vmu_menu_poll_yes_no_delayed(VmuMenu *work)
 {
     short old = work->choice;
 
-    if (vmu_menu_pad_pressed(0x40)) {
+    if (vmu_menu_pad_pressed(BTN_LEFT)) {
         work->choice = 0;
     }
-    if (vmu_menu_pad_pressed(0x80)) {
+    if (vmu_menu_pad_pressed(BTN_RIGHT)) {
         work->choice = 1;
     }
     if (work->choice != old) {
-        snd_play_side_se(0, 76);
+        snd_play_side_se(0, SE_MENU_CHANGE);
     }
-    if (vmu_menu_pad_pressed(4)) {
-        snd_play_side_se(0, 77);
+    if (vmu_menu_pad_pressed(BTN_A)) {
+        snd_play_side_se(0, SE_MENU_CONFIRM);
         if (work->choice == 1) {
-            work->f35 = 45;
+            work->close_delay = 45;
         }
         return work->choice;
-    } else if (vmu_menu_pad_pressed(2)) {
-        snd_play_side_se(0, 78);
-        work->f35 = 30;
+    } else if (vmu_menu_pad_pressed(BTN_B)) {
+        snd_play_side_se(0, SE_MENU_CANCEL);
+        work->close_delay = 30;
         return 1;
     }
     return -1;
@@ -1458,117 +1503,120 @@ char vmu_menu_poll_yes_no_delayed(VmuMenu *work)
 char vmu_menu_poll_confirm_cancel(int confirm, int cancel)
 {
     if (vmu_menu_pad_pressed(confirm)) {
-        snd_play_side_se(0, 77);
+        snd_play_side_se(0, SE_MENU_CONFIRM);
         return 1;
     }
     if (vmu_menu_pad_pressed(cancel)) {
-        snd_play_side_se(0, 78);
+        snd_play_side_se(0, SE_MENU_CANCEL);
         return 1;
     }
     return 0;
 }
 
-void vmu_menu_step_save_slot_select(VmuMenu *w)
+/* Slot selection of the save flow */
+void vmu_menu_step_save_slot_select(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(4);
-        w->cur_x = w->cur_y = 0;
+        vmu_menu_spawn_message(VMU_MSG_CHOOSE_SLOT);
+        menu->cur_x = menu->cur_y = 0;
         vmu_menu_spawn_slot_grid(0);
     case 1:
-        if (vmu_menu_scan_port_masks(w)) {
+        if (vmu_menu_scan_port_masks(menu)) {
             return;
         }
-        vmu_menu_move_slot_cursor(w);
-        if (vmu_menu_pad_pressed(2)) {
+        vmu_menu_move_slot_cursor(menu);
+        if (vmu_menu_pad_pressed(BTN_B)) {
             vmu_menu_update_objs();
-            snd_play_side_se(0, 78);
-            w->st[0] = w->f30;
-        } else if (vmu_menu_pad_pressed(4)) {
-            if (w->ready & (1 << (w->cur_x * 2 + w->cur_y))) {
-                w->st[3] = 2;
-                w->f31 = 0;
-                vmu_menu_select_port(w->cur_x, w->cur_y);
-                snd_play_side_se(0, 77);
+            snd_play_side_se(0, SE_MENU_CANCEL);
+            menu->st[0] = menu->screen_back;
+        } else if (vmu_menu_pad_pressed(BTN_A)) {
+            if (menu->ready & (1 << (menu->cur_x * 2 + menu->cur_y))) {
+                menu->st[3] = 2;
+                menu->flow = VMU_FLOW_CHECK;
+                vmu_menu_select_port(menu->cur_x, menu->cur_y);
+                snd_play_side_se(0, SE_MENU_CONFIRM);
             } else {
-                snd_play_side_se(0, 78);
+                snd_play_side_se(0, SE_MENU_CANCEL);
             }
         }
         break;
     case 2:
-        vmu_menu_save_flow_dispatch(w);
+        vmu_menu_save_flow_dispatch(menu);
         break;
     }
 }
 
-void vmu_menu_step_vmgame_slot_select(VmuMenu *w)
+/* Slot selection of the mini-game save flow */
+void vmu_menu_step_vmgame_slot_select(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(4);
-        w->cur_x = w->cur_y = 0;
+        vmu_menu_spawn_message(VMU_MSG_CHOOSE_SLOT);
+        menu->cur_x = menu->cur_y = 0;
         vmu_menu_spawn_slot_grid(0);
     case 1:
-        if (vmu_menu_scan_port_masks(w)) {
+        if (vmu_menu_scan_port_masks(menu)) {
             return;
         }
-        vmu_menu_move_slot_cursor(w);
-        if (vmu_menu_pad_pressed(2)) {
+        vmu_menu_move_slot_cursor(menu);
+        if (vmu_menu_pad_pressed(BTN_B)) {
             vmu_menu_update_objs();
-            w->st[0] = g_vmu_menu_work.f30;
-            snd_play_side_se(0, 78);
-        } else if (vmu_menu_pad_pressed(4)) {
-            if (w->ready & (1 << (w->cur_x * 2 + w->cur_y))) {
-                w->st[3] = 2;
-                w->f31 = 0;
-                vmu_menu_select_port(w->cur_x, w->cur_y);
-                snd_play_side_se(0, 77);
+            menu->st[0] = g_vmu_menu_work.screen_back;
+            snd_play_side_se(0, SE_MENU_CANCEL);
+        } else if (vmu_menu_pad_pressed(BTN_A)) {
+            if (menu->ready & (1 << (menu->cur_x * 2 + menu->cur_y))) {
+                menu->st[3] = 2;
+                menu->flow = VMU_FLOW_CHECK;
+                vmu_menu_select_port(menu->cur_x, menu->cur_y);
+                snd_play_side_se(0, SE_MENU_CONFIRM);
             } else {
-                snd_play_side_se(0, 78);
+                snd_play_side_se(0, SE_MENU_CANCEL);
             }
         }
         break;
     case 2:
-        vmu_menu_vmgame_save_flow_dispatch(w);
+        vmu_menu_vmgame_save_flow_dispatch(menu);
         break;
     }
 }
 
-void vmu_menu_step_load_slot_select(VmuMenu *w)
+/* Slot selection of the load flow */
+void vmu_menu_step_load_slot_select(VmuMenu *menu)
 {
-    switch (w->st[3]) {
+    switch (menu->st[3]) {
     case 0:
-        w->st[3]++;
+        menu->st[3]++;
         vmu_menu_update_objs();
-        vmu_menu_spawn_message(4);
-        w->cur_x = w->cur_y = 0;
+        vmu_menu_spawn_message(VMU_MSG_CHOOSE_SLOT);
+        menu->cur_x = menu->cur_y = 0;
         vmu_menu_spawn_slot_grid(1);
     case 1:
-        if (vmu_menu_scan_port_masks(w)) {
+        if (vmu_menu_scan_port_masks(menu)) {
             return;
         }
-        vmu_menu_move_slot_cursor(w);
-        if (vmu_menu_pad_pressed(2)) {
+        vmu_menu_move_slot_cursor(menu);
+        if (vmu_menu_pad_pressed(BTN_B)) {
             vmu_menu_update_objs();
-            w->st[0] = g_vmu_menu_work.f30;
-            snd_play_side_se(0, 78);
-        } else if (vmu_menu_pad_pressed(4)) {
-            if (w->ready & (1 << (w->cur_x * 2 + w->cur_y))) {
-                w->st[3] = 2;
-                w->f31 = 0;
-                vmu_menu_select_port(w->cur_x, w->cur_y);
-                snd_play_side_se(0, 77);
+            menu->st[0] = g_vmu_menu_work.screen_back;
+            snd_play_side_se(0, SE_MENU_CANCEL);
+        } else if (vmu_menu_pad_pressed(BTN_A)) {
+            if (menu->ready & (1 << (menu->cur_x * 2 + menu->cur_y))) {
+                menu->st[3] = 2;
+                menu->flow = VMU_FLOW_CHECK;
+                vmu_menu_select_port(menu->cur_x, menu->cur_y);
+                snd_play_side_se(0, SE_MENU_CONFIRM);
             } else {
-                snd_play_side_se(0, 78);
+                snd_play_side_se(0, SE_MENU_CANCEL);
             }
         }
         break;
     case 2:
-        vmu_menu_load_flow_dispatch(w);
+        vmu_menu_load_flow_dispatch(menu);
         break;
     }
 }

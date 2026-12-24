@@ -853,15 +853,7 @@ fx_spark_pair_update_flash
 fx_spawn_01
 fx_spawn_02
 fx_spawn_03
-fx_spawn_ayame_throw3_sparks_default
-fx_spawn_rouge_spark_burst_set
-fx_spawn_rouge_joint_flame_set
 fx_spawn_04
-fx_spawn_boss_blast_beside
-fx_spawn_falling_random_sprites_count
-fx_spawn_impact_burst_kind0
-fx_spawn_impact_burst_kind1
-fx_spawn_perturbed_rows_both_players
 fx_spawn_05
 fx_spawn_06
 fx_spawn_07
@@ -906,6 +898,7 @@ fx_spawn_ayame_state22_glint
 fx_spawn_ayame_state22_petals
 fx_spawn_ayame_throw3_flash
 fx_spawn_ayame_throw3_sparks
+fx_spawn_ayame_throw3_sparks_default
 fx_spawn_ayame_throw3_spin_pair
 fx_spawn_banner_action
 fx_spawn_banner_challenge
@@ -927,6 +920,7 @@ fx_spawn_banner_winner_name
 fx_spawn_bgm_volume_fader
 fx_spawn_boss_beam
 fx_spawn_boss_blast
+fx_spawn_boss_blast_beside
 fx_spawn_boss_random_shards
 fx_spawn_boss_scatter
 fx_spawn_boss_segment_flash
@@ -950,6 +944,7 @@ fx_spawn_falcon_attack68_burst
 fx_spawn_falcon_shot
 fx_spawn_falcon_whirl
 fx_spawn_falling_random_sprites
+fx_spawn_falling_random_sprites_count
 fx_spawn_falling_sprite_kind84
 fx_spawn_falling_sprite_kind85
 fx_spawn_four_particle_trail
@@ -976,6 +971,8 @@ fx_spawn_hitreact_rubble
 fx_spawn_hud_enable_mover
 fx_spawn_hud_popup_marker
 fx_spawn_impact_burst
+fx_spawn_impact_burst_kind0
+fx_spawn_impact_burst_kind1
 fx_spawn_item_grow_shrink
 fx_spawn_item_light_column
 fx_spawn_item_model_flash
@@ -1006,6 +1003,7 @@ fx_spawn_on_player_model_part
 fx_spawn_on_player_part
 fx_spawn_periodic_trail
 fx_spawn_perturbed_rows
+fx_spawn_perturbed_rows_both_players
 fx_spawn_pickup_spin_rings
 fx_spawn_player_afterimage
 fx_spawn_player_fan_piece
@@ -1018,10 +1016,12 @@ fx_spawn_rouge_flame_burst
 fx_spawn_rouge_flame_pair
 fx_spawn_rouge_growing_flash
 fx_spawn_rouge_joint_flame
+fx_spawn_rouge_joint_flame_set
 fx_spawn_rouge_part_flash
 fx_spawn_rouge_shot_afterglow
 fx_spawn_rouge_shot_marker
 fx_spawn_rouge_spark_burst
+fx_spawn_rouge_spark_burst_set
 fx_spawn_rouge_sparks
 fx_spawn_rouge_spin_burst
 fx_spawn_rouge_spin_sparks
@@ -1081,11 +1081,6 @@ fx_thrown_object_create
 fx_thrown_object_emit_sprite
 fx_thrown_object_pulse_parts
 fx_thrown_object_update
-fx_tick_falcon_attack68_burst_core
-fx_tick_falcon_attack68_burst_ring
-fx_tick_falcon_attack68_burst_shell
-fx_tick_boss_blast_first
-fx_tick_item_ring_column_sequence
 fx_tick_aimed_growing_streaks
 fx_tick_ayame_atk_flash
 fx_tick_ayame_atk_glint
@@ -1118,6 +1113,7 @@ fx_tick_banner_victory
 fx_tick_banner_winner_name
 fx_tick_bgm_volume_fader
 fx_tick_boss_blast
+fx_tick_boss_blast_first
 fx_tick_boss_random_shards
 fx_tick_boss_scatter
 fx_tick_boss_segment_flash
@@ -1132,6 +1128,9 @@ fx_tick_debug_font_viewer
 fx_tick_falcon_atk57
 fx_tick_falcon_atk68_ring
 fx_tick_falcon_attack68_burst
+fx_tick_falcon_attack68_burst_core
+fx_tick_falcon_attack68_burst_ring
+fx_tick_falcon_attack68_burst_shell
 fx_tick_falcon_whirl
 fx_tick_falling_random_sprites
 fx_tick_falling_sprite_kind84
@@ -1151,6 +1150,7 @@ fx_tick_item_grow_shrink
 fx_tick_item_light_column
 fx_tick_item_model_flash
 fx_tick_item_ring_column
+fx_tick_item_ring_column_sequence
 fx_tick_item_sparkle
 fx_tick_jack_blade_glint
 fx_tick_jack_blade_spin_flash

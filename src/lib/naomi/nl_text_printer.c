@@ -6,12 +6,12 @@ typedef char *va_list;
     ((ap) = ((unsigned int)((char *)&(param) + sizeof(param)) % 4u              \
                  ? (char *)&(param) + sizeof(param) + (4u - sizeof(param) % 4u) \
                  : (char *)&(param) + sizeof(param)))
-#define va_arg(ap, type)                                                        \
-    ((ap) = ((unsigned int)((ap) + sizeof(type)) % 4u                           \
-                 ? (ap) + sizeof(type) + (4u - sizeof(type) % 4u)               \
-                 : (ap) + sizeof(type)),                                        \
-     *(type *)((unsigned int)((ap) - sizeof(type)) % 4u                         \
-                   ? (ap) - sizeof(type) - (4u - sizeof(type) % 4u)             \
+#define va_arg(ap, type)                                            \
+    ((ap) = ((unsigned int)((ap) + sizeof(type)) % 4u               \
+                 ? (ap) + sizeof(type) + (4u - sizeof(type) % 4u)   \
+                 : (ap) + sizeof(type)),                            \
+     *(type *)((unsigned int)((ap) - sizeof(type)) % 4u             \
+                   ? (ap) - sizeof(type) - (4u - sizeof(type) % 4u) \
                    : (ap) - sizeof(type)))
 
 typedef struct {
@@ -215,7 +215,7 @@ int dbg_text_delay_loop(void)
 
 int printf_hex_digits(int value, char *out, int upper)
 {
-    char *digits[2] = { "0123456789abcdef\0\0\0", "0123456789ABCDEF" };
+    char *digits[2] = {"0123456789abcdef\0\0\0", "0123456789ABCDEF"};
     char buffer[32];
     char *table;
     int count;
@@ -281,25 +281,24 @@ void dbg_vsprintf(char *format, va_list arguments)
                     FORMAT.sharp = 1;
                 else if (c == '0')
                     FORMAT.zero = 1;
-                else if (c == 'd' || c == 'x' || c == 'X' || c == 's' || c == 'f' ||
-                         c == 'p' || c == 'c' || c == 0)
+                else if (c == 'd' || c == 'x' || c == 'X' || c == 's' || c == 'f' || c == 'p' ||
+                         c == 'c' || c == 0)
                     break;
             }
             switch (c) {
             case 'd':
-                length += printf_decimal_digits(va_arg(arguments, int), g_dbg_vsprintf_buf + length);
+                length +=
+                    printf_decimal_digits(va_arg(arguments, int), g_dbg_vsprintf_buf + length);
                 break;
             case 'p':
                 FORMAT.is_long = 1;
                 FORMAT.has_precision = 1;
                 FORMAT.precision = 8;
             case 'x':
-                length += printf_hex_digits(va_arg(arguments, int),
-                                            g_dbg_vsprintf_buf + length, 0);
+                length += printf_hex_digits(va_arg(arguments, int), g_dbg_vsprintf_buf + length, 0);
                 break;
             case 'X':
-                length += printf_hex_digits(va_arg(arguments, int),
-                                            g_dbg_vsprintf_buf + length, 1);
+                length += printf_hex_digits(va_arg(arguments, int), g_dbg_vsprintf_buf + length, 1);
                 break;
             case 'c':
                 c = va_arg(arguments, int);
@@ -349,7 +348,27 @@ void dbg_print_string(signed char *text)
     packet[4] = HEADER.color;
     _builtin_prefetch(packet);
     packet += 8;
-    while (*text) { if (*text != ' ') { if (*text == '\n') { x = 0; if (origin) x = g_dbg_line_start_x; y += g_dbg_cell_h; goto next; } else if (*text == '\r') { x = 0; if (origin) x = g_dbg_line_start_x; goto next; } else { packet = dbg_emit_glyph_quad(x, y, *text, packet); } } x += g_dbg_cell_w; next: text++; }
+    while (*text) {
+        if (*text != ' ') {
+            if (*text == '\n') {
+                x = 0;
+                if (origin)
+                    x = g_dbg_line_start_x;
+                y += g_dbg_cell_h;
+                goto next;
+            } else if (*text == '\r') {
+                x = 0;
+                if (origin)
+                    x = g_dbg_line_start_x;
+                goto next;
+            } else {
+                packet = dbg_emit_glyph_quad(x, y, *text, packet);
+            }
+        }
+        x += g_dbg_cell_w;
+    next:
+        text++;
+    }
     g_dbg_cursor_x = x;
     g_dbg_cursor_y = y;
     RENDER_COUNTERS[slot] =

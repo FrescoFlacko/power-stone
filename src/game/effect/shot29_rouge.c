@@ -1,5 +1,6 @@
 /* @unit 0c0c2a20-0c0c2e5c -macsave=1 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char timer, frame, gen;
@@ -15,48 +16,52 @@ extern void obj_part_change_model(ObjPart *p, void *res, int id);
 extern void obj_destroy(GameObject *o);
 extern void fx_update_29(GameObject *o);
 
+/* Spawns one flame pillar (shot 29) around Rouge. idx is its direction in eighths of a turn from
+   the opponent, and k the ring it belongs to: 200 units out plus 150 per ring. */
 void fx_spawn_29(owner, idx, k) GameObject *owner;
 char idx;
 char k;
 {
-    GameObject *o;
-    int a;
+    GameObject *obj;
+    int heading;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->kind = idx;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_29;
-        a = pl_angle_to_opponent(PLAYER(o->slot));
-        o->pos.x =
-            PLAYER(o->slot)->pos.x +
-            math_sin_angle16((unsigned short)(o->kind * 0x2000 + a)) * (float)(k * 150 + 200);
-        o->pos.z =
-            PLAYER(o->slot)->pos.z +
-            math_cos_angle16((unsigned short)(o->kind * 0x2000 + a)) * (float)(k * 150 + 200);
-        o->pos.y = PLAYER(o->slot)->ground_height;
-        o->scale = k_rouge_shot29_scale;
-        o->timer = 0;
-        o->hit_on[0] = 1;
-        o->hit_on[2] = 1;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        obj_part_set_model(o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24),
-                           29);
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 1.0f;
-        o->hit_a = 5;
-        o->hit_b = 5;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->kind = idx;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_29;
+        heading = pl_angle_to_opponent(PLAYER(obj->slot));
+        obj->pos.x = PLAYER(obj->slot)->pos.x +
+                     math_sin_angle16((unsigned short)(obj->kind * ANGLE_45 + heading)) *
+                         (float)(k * 150 + 200);
+        obj->pos.z = PLAYER(obj->slot)->pos.z +
+                     math_cos_angle16((unsigned short)(obj->kind * ANGLE_45 + heading)) *
+                         (float)(k * 150 + 200);
+        obj->pos.y = PLAYER(obj->slot)->ground_height;
+        obj->scale = k_rouge_shot29_scale;
+        obj->timer = 0;
+        obj->hit_on[0] = 1;
+        obj->hit_on[2] = 1;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_set_model(
+            obj->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE),
+            29);
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 1.0f;
+        obj->hit_a = 5;
+        obj->hit_b = 5;
         {
-            signed char *p = ((signed char *)&o->rec);
-            p[0] = p[1] = 0;
-            p[2] = k;
+            signed char *work = ((signed char *)&obj->rec);
+            work[0] = work[1] = 0;
+            work[2] = k;
         }
-        obj_set_record_char(o, 124);
+        obj_set_record_char(obj, 124);
     }
 }
 
+/* Spawns a full ring of eight flame pillars. */
 void fx29_spawn_burst8(GameObject *owner, signed char k)
 {
     int i;
@@ -65,79 +70,86 @@ void fx29_spawn_burst8(GameObject *owner, signed char k)
         fx_spawn_29(owner, i, k);
 }
 
-void fx29_advance_kid_frame(GameObject *o)
+/* Steps the pillar through its six models. */
+void fx29_advance_kid_frame(GameObject *obj)
 {
-    FxRec *rec = (FxRec *)((signed char *)&o->rec);
+    FxRec *rec = (FxRec *)((signed char *)&obj->rec);
 
     if (--rec->timer) {
         rec->timer = 2;
         if (++rec->frame > 5)
             rec->frame = 0;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 31;
-        obj_part_change_model(o->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24),
-                     rec->frame + 29);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_change_model(
+            obj->part[0], ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE),
+            rec->frame + 29);
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U)
         rec = 0;
 }
 
-void fx_update_29(GameObject *o)
+/* Raises the pillar over ten frames; the first pillar of a ring then spawns the next ring, up to
+   ring 3. After that the pillar darkens and narrows. The turn speed is computed from n, which is
+   never set: the original code has the same bug. The Dreamcast port fills it in and looks for
+   `int n;` (tools/dc_gcc_prepare.py). */
+void fx_update_29(GameObject *obj)
 {
     int n;
-    ObjPart **pp;
-    FxRec *rec = (FxRec *)((signed char *)&o->rec);
-    int da = (int)((n * 60 + 120) * 65536.0f / 360.0f);
+    ObjPart **part_slot;
+    FxRec *rec = (FxRec *)((signed char *)&obj->rec);
+    int turn = (int)((n * 60 + 120) * ANGLE_TURN / DEGREES_TURN);
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->visible = 1;
-        o->timer = 10;
-        o->hit_on[0] = 0;
+        obj->state++;
+        obj->visible = 1;
+        obj->timer = 10;
+        obj->hit_on[0] = 0;
     case 1:
-        fx29_advance_kid_frame(o);
-        o->scale.y += 0.099999994f;
-        if (o->scale.y > 1.0f)
-            o->scale.y = 1.0f;
-        o->rot.y += da;
-        o->rot.y &= 0xFFFF;
-        if (--o->timer == 0) {
-            o->state++;
-            o->timer = 10;
-            if (o->kind == 0 && rec->gen < 3)
-                fx29_spawn_burst8(o, rec->gen + 1);
-            o->part[0]->flags = 543;
-            o->part[0]->color.a = 1.0f;
-            o->part[0]->color.r = 1.0f;
-            o->part[0]->color.g = 1.0f;
-            o->part[0]->color.b = 1.0f;
+        fx29_advance_kid_frame(obj);
+        obj->scale.y += 0.099999994f;
+        if (obj->scale.y > 1.0f)
+            obj->scale.y = 1.0f;
+        obj->rot.y += turn;
+        obj->rot.y &= ANGLE_MASK;
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->timer = 10;
+            if (obj->kind == 0 && rec->gen < 3)
+                fx29_spawn_burst8(obj, rec->gen + 1);
+            obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+            obj->part[0]->color.a = 1.0f;
+            obj->part[0]->color.r = 1.0f;
+            obj->part[0]->color.g = 1.0f;
+            obj->part[0]->color.b = 1.0f;
         }
         break;
     case 2:
-        if (--o->timer < 0)
-            o->state++;
-        o->rot.y += da;
-        o->rot.y &= 0xFFFF;
-        pp = o->part;
-        o->part[0]->color.r -= 0.0799999982f;
-        o->part[0]->color.g -= 0.0799999982f;
-        o->part[0]->color.b -= 0.0799999982f;
-        if (o->part[0]->color.r < 0.0f)
-            o->part[0]->color.r = 0.0f;
-        if (o->part[0]->color.g < 0.0f)
-            (*pp)->color.g = 0.0f;
-        if ((*pp)->color.b < 0.0f)
-            (*pp)->color.b = 0.0f;
-        o->scale.x -= 0.049999997f;
-        if (o->scale.x < 9.99999975e-05f)
-            o->scale.x = 9.99999975e-05f;
-        o->scale.z -= 0.049999997f;
-        if (o->scale.z < 9.99999975e-05f)
-            o->scale.z = 9.99999975e-05f;
+        if (--obj->timer < 0)
+            obj->state++;
+        obj->rot.y += turn;
+        obj->rot.y &= ANGLE_MASK;
+        part_slot = obj->part;
+        obj->part[0]->color.r -= 0.0799999982f;
+        obj->part[0]->color.g -= 0.0799999982f;
+        obj->part[0]->color.b -= 0.0799999982f;
+        if (obj->part[0]->color.r < 0.0f)
+            obj->part[0]->color.r = 0.0f;
+        if (obj->part[0]->color.g < 0.0f)
+            (*part_slot)->color.g = 0.0f;
+        if ((*part_slot)->color.b < 0.0f)
+            (*part_slot)->color.b = 0.0f;
+        obj->scale.x -= 0.049999997f;
+        if (obj->scale.x < 9.99999975e-05f)
+            obj->scale.x = 9.99999975e-05f;
+        obj->scale.z -= 0.049999997f;
+        if (obj->scale.z < 9.99999975e-05f)
+            obj->scale.z = 9.99999975e-05f;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

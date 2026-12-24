@@ -1,84 +1,87 @@
 /* @unit 0c040260-0c040550 -macsave=1 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void fx_emit_part_boss_scatter(GameObject *o)
+/* Emits a part that flies from a random point to the centre */
+void fx_emit_part_boss_scatter(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    if (--o->timer == 0) {
-        if (o->part[o->count_a]->active == 0) {
-            o->timer = 1;
-            o->count_b++;
-            p = o->part[o->count_a];
-            o->count_a = (o->count_a + 1) % 10;
-            p->active = 1;
-            (*(Vec3 *)&p->color.r) = k_boss_scatter_zero;
-            p->pos.x = (float)(RAND(21U) * 50) - 500.0f;
-            p->pos.y = (float)(RAND(21U) * 50) - 500.0f;
-            p->pos.z = (float)(RAND(21U) * 50) - 500.0f;
-            p->vel.x = -(p->pos.x / 20.0f);
-            p->vel.y = -(p->pos.y / 20.0f);
-            p->vel.z = -(p->pos.z / 20.0f);
-            p->rot.x = 20;
+    if (--obj->timer == 0) {
+        if (obj->part[obj->count_a]->active == 0) {
+            obj->timer = 1;
+            obj->count_b++;
+            part = obj->part[obj->count_a];
+            obj->count_a = (obj->count_a + 1) % 10;
+            part->active = 1;
+            (*(Vec3 *)&part->color.r) = k_boss_scatter_zero;
+            part->pos.x = (float)(RAND(21U) * 50) - 500.0f;
+            part->pos.y = (float)(RAND(21U) * 50) - 500.0f;
+            part->pos.z = (float)(RAND(21U) * 50) - 500.0f;
+            part->vel.x = -(part->pos.x / 20.0f);
+            part->vel.y = -(part->pos.y / 20.0f);
+            part->vel.z = -(part->pos.z / 20.0f);
+            part->rot.x = 20;
         } else {
-            o->timer = 1;
+            obj->timer = 1;
         }
     }
 }
 
-char fx_move_parts_boss_scatter(GameObject *o)
+/* Moves and brightens the parts of this effect and counts the live ones */
+char fx_move_parts_boss_scatter(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
 
     for (i = 0; i < 10; i++) {
-        if (o->part[i]->active) {
-            p = o->part[i];
-            if (p->color.r < 1.0f) {
-                p->color.r += 0.125f;
-                p->color.g += 0.125f;
-                if ((p->color.b += 0.125f) >= 1.0f) {
-                    (*(Vec3 *)&p->color.r) = k_boss_scatter_one;
+        if (obj->part[i]->active) {
+            part = obj->part[i];
+            if (part->color.r < 1.0f) {
+                part->color.r += 0.125f;
+                part->color.g += 0.125f;
+                if ((part->color.b += 0.125f) >= 1.0f) {
+                    (*(Vec3 *)&part->color.r) = k_boss_scatter_one;
                 }
             }
-            math_vec3_add(&p->pos, &p->pos, &p->vel);
-            if (--p->rot.x == 0) {
-                p->active = 0;
-                o->count_b--;
+            math_vec3_add(&part->pos, &part->pos, &part->vel);
+            if (--part->rot.x == 0) {
+                part->active = 0;
+                obj->count_b--;
             }
         }
     }
-    return o->count_b;
+    return obj->count_b;
 }
 
-void fx_tick_boss_scatter(GameObject *o)
+void fx_tick_boss_scatter(GameObject *obj)
 {
-    if (((GameObject *)((Fighter *)o->owner))->active == 0) {
-        o->state = 3;
+    if (((GameObject *)((Fighter *)obj->owner))->active == 0) {
+        obj->state = 3;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 1;
-        o->count_a = 0;
-        o->count_b = 0;
+        obj->state++;
+        obj->timer = 1;
+        obj->count_a = 0;
+        obj->count_b = 0;
     case 1:
-        fx_emit_part_boss_scatter(o);
-        fx_move_parts_boss_scatter(o);
-        if (((GameObject *)((Fighter *)o->owner))->count_c != 0) {
-            o->state++;
+        fx_emit_part_boss_scatter(obj);
+        fx_move_parts_boss_scatter(obj);
+        if (((GameObject *)((Fighter *)obj->owner))->count_c != 0) {
+            obj->state++;
         }
         break;
     case 2:
-        if (fx_move_parts_boss_scatter(o) == 0) {
-            o->state++;
+        if (fx_move_parts_boss_scatter(obj) == 0) {
+            obj->state++;
         }
         break;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

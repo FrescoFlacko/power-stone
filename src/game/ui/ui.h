@@ -29,7 +29,7 @@ extern int g_res_font_model[];
 #define PLAYER_WINS(i) \
     (*(signed char *)(g_player_win_records + (unsigned char)((unsigned short)(i)*120) + 0x4F))
 
-/* --- ui_hud_init.c ------------------------------------------------------------------------------------------------------ */
+/* --- hud_init_and_enable.c ------------------------------------------------------------------- */
 void ui_init_hud(void);
 void ui_enable_hud(void);
 void ui_disable_hud(void);
@@ -39,18 +39,18 @@ int ui_hud_enabled(void);
 void ui_reset_hud_wins(void);
 void ui_reset_hud_gauges(void);
 
-/* --- ui_hud_indicators.c ---------------------------------------------------------------------------------------------- */
+/* --- hud_text_clock.c ------------------------------------------------------------------------ */
 void ui_update_hud_indicators(void);
 void ui_draw_hud_cell_pair(void);
 
-/* --- ui_hud_gauge.c --------------------------------------------------------------------------------------------------- */
+/* --- hud_gauges.c ---------------------------------------------------------------------------- */
 void ui_draw_mash_prompt(char slot);
 void ui_gauge_break_segment(HudChip *c, HudGauge *g);
 void ui_update_gauge(HudGauge *g);
 void ui_update_gauge_shards(void);
 void ui_draw_hud_gauges(void);
 
-/* --- ui_hud_counter.c ------------------------------------------------------------------------------------------------- */
+/* --- hud_faces_counter.c --------------------------------------------------------------------- */
 void ui_draw_hud_faces(void);
 struct HudMessage;
 void ui_hud_slide_text(struct HudMessage *m);
@@ -61,7 +61,7 @@ void ui_hit_counter_play_voice(int slot);
 void ui_hit_counter_show_message(int slot, int frames);
 void ui_update_hit_counter(void);
 
-/* --- ui_hud_world.c ----------------------------------------------------------------------------------------------------- */
+/* --- hud_faces_counter.c --------------------------------------------------------------------- */
 void ui_project_fighter_to_screen(char slot, Vec3 *out);
 void ui_update_hud_transparency(void);
 void ui_project_world_to_screen(Vec3 *out, Vec3 *world, float *scale, float height);
@@ -73,7 +73,7 @@ void ui_update_item_radar(void);
 void ui_draw_no_intro_bar(void);
 void ui_draw_hud(void);
 
-/* --- ui_hud_draw.c ------------------------------------------------------------------------------------------------------ */
+/* --- hud_text_clock.c, hud_faces_counter.c --------------------------------------------------- */
 void ui_draw_text_stub(char *str, int mode, float x, float y, float scale_x, float scale_y);
 void ui_draw_sprite_string(char *str, int mode, float x, float y, float scale_x, float scale_y,
                            float z);
@@ -89,11 +89,11 @@ void ui_hud_panel_update(HudPanel *p, char side);
 void ui_update_stone_effects(HudPanel *p);
 void ui_draw_hud_panels(void);
 
-/* --- stub units ---------------------------------------------------------------------------------------------------------- */
+/* --- hud_text_clock.c, hud_faces_counter.c --------------------------------------------------- */
 void ui_draw_hud_noop_stub_a(void);
 void ui_draw_hud_noop_stub_b(void);
 
-/* --- ui_fade.c ---------------------------------------------------------------------------------------------------------- */
+/* --- screen_fade.c, effect/hud_enable_mover_spawn.c, render/nl_object_put.c ------------------ */
 extern FadeState g_fade_state;
 extern char g_ui_fade_obj[]; /* the NAOMI object the fade quad is drawn with */
 extern char g_ui_fade_obj_data[];

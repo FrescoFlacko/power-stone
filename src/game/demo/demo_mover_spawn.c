@@ -1,103 +1,106 @@
 /* @unit 0c028a4c-0c028c88 -extra=a=400 */
+/* Attract demo: sliding text and the spawner of the keyframe movers */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
-void demo_spawn_keyframe_mover(int a, int b, float c)
+void demo_spawn_keyframe_mover(int kind, int step, float tint)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = demo_tick_keyframe_mover;
-        o->active = 1;
-        o->slot = 2;
-        o->visible = 1;
-        o->kind = a;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 0x101f;
-        o->part[0]->size = 1.0f;
-        obj_part_set_model(o->part[0], g_res_syukyaku, a);
-        o->state = 0;
-        o->step = b;
-        if (c != 1.0f) {
-            o->flags |= 0x200;
-            o->tint.x = c;
-            o->tint.y = c;
-            o->tint.z = c;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = demo_tick_keyframe_mover;
+        obj->active = 1;
+        obj->slot = 2;
+        obj->visible = 1;
+        obj->kind = kind;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_CULL_RADIUS;
+        obj->part[0]->size = 1.0f;
+        obj_part_set_model(obj->part[0], g_res_syukyaku, kind);
+        obj->state = 0;
+        obj->step = step;
+        if (tint != 1.0f) {
+            obj->flags |= DRAW_TINT;
+            obj->tint.x = tint;
+            obj->tint.y = tint;
+            obj->tint.z = tint;
         }
     }
 }
 
-void demo_tick_text_slide(GameObject *o)
+/* Slides a line of demo text in, holds it and slides it out */
+void demo_tick_text_slide(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->flags |= 0x200;
+        obj->state++;
+        obj->flags |= DRAW_TINT;
     case 1:
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            switch (o->step) {
+            switch (obj->step) {
             case 0:
-                o->step++;
-                o->count_c = o->timer;
+                obj->step++;
+                obj->count_c = obj->timer;
             case 1:
-                if (o->timer != 0) {
-                    o->pos.y = o->vel.x + ((o->vel.y - o->vel.x) / (float)o->timer) *
-                                              (float)(o->timer - o->count_c);
+                if (obj->timer != 0) {
+                    obj->pos.y = obj->vel.x + ((obj->vel.y - obj->vel.x) / (float)obj->timer) *
+                                                  (float)(obj->timer - obj->count_c);
                 } else {
-                    o->pos.y = o->vel.y;
+                    obj->pos.y = obj->vel.y;
                 }
-                o->count_c--;
-                if (o->count_c <= 0) {
-                    o->step = 0;
-                    o->sub++;
+                obj->count_c--;
+                if (obj->count_c <= 0) {
+                    obj->step = 0;
+                    obj->sub++;
                 }
                 break;
             }
             break;
         case 1:
-            switch (o->step) {
+            switch (obj->step) {
             case 0:
-                o->step++;
-                o->count_c = o->count_a;
-                o->pos.y = o->vel.y;
+                obj->step++;
+                obj->count_c = obj->count_a;
+                obj->pos.y = obj->vel.y;
             case 1:
-                o->count_c--;
-                if (o->count_c <= 0) {
-                    o->step = 0;
-                    o->sub++;
+                obj->count_c--;
+                if (obj->count_c <= 0) {
+                    obj->step = 0;
+                    obj->sub++;
                 }
                 break;
             }
             break;
         case 2:
-            switch (o->step) {
+            switch (obj->step) {
             case 0:
-                o->step++;
-                o->count_c = o->count_b;
+                obj->step++;
+                obj->count_c = obj->count_b;
             case 1:
-                if (o->count_b != 0) {
-                    o->pos.y = o->vel.y + ((o->vel.z - o->vel.y) / (float)o->count_b) *
-                                              (float)(o->count_b - o->count_c);
+                if (obj->count_b != 0) {
+                    obj->pos.y = obj->vel.y + ((obj->vel.z - obj->vel.y) / (float)obj->count_b) *
+                                                  (float)(obj->count_b - obj->count_c);
                 } else {
-                    o->pos.y = o->vel.z;
+                    obj->pos.y = obj->vel.z;
                 }
-                o->count_c--;
-                if (o->count_c <= 0) {
-                    obj_destroy(o);
+                obj->count_c--;
+                if (obj->count_c <= 0) {
+                    obj_destroy(obj);
                 }
                 break;
             }
             break;
         }
-        o->tint.x = o->tint.y = o->tint.z = 1.0f;
+        obj->tint.x = obj->tint.y = obj->tint.z = 1.0f;
         break;
     }
 }

@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Seg {
     unsigned char active; /* 0x000 */
@@ -30,35 +31,40 @@ typedef struct Seg {
 
 extern void fx_update_trail_segment();
 
+/* Spawns one hidden segment of a trail beside its owner. The segment's size depends on the owner's
+   frame, and it links back to the trail that made it. */
 Seg *fx_trail_spawn_segment(Seg *owner)
 {
-    Seg *s;
+    Seg *segment;
     float zero;
 
-    if ((s = (Seg *)obj_create_beside(1, (GameObject *)owner, 1, 1, 0)) != 0) {
-        s->active = 1;
-        s->slot = owner->slot;
-        s->visible = 0;
-        s->kind = 15;
-        s->prio = 25;
-        s->update = fx_update_trail_segment;
-        s->pos = owner->pos;
-        s->rot = owner->rot;
+    if ((segment = (Seg *)obj_create_beside(OBJ_CLASS_FIGHTER_FX, (GameObject *)owner, 1, 1, 0)) !=
+        0) {
+        segment->active = 1;
+        segment->slot = owner->slot;
+        segment->visible = 0;
+        segment->kind = 15;
+        segment->prio = LIGHTS_DEFAULT;
+        segment->update = fx_update_trail_segment;
+        segment->pos = owner->pos;
+        segment->rot = owner->rot;
         zero = 0.0f;
-        s->vel.x = zero;
-        s->vel.y = zero;
-        s->vel.z = zero;
-        s->scale.x = s->scale.y = s->scale.z = (s->frame = owner->frame) <= 2 ? 1.5f : 3.0f;
-        obj_part_set_model(s->part,
-                           ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 0);
-        s->part->active = 1;
-        s->part->flags = 0x61F;
-        s->part->color.a = 0.9f;
-        s->part->color.r = zero;
-        s->part->color.g = zero;
-        s->part->color.b = zero;
-        s->owner = owner->owner;
-        s->chain = owner;
+        segment->vel.x = zero;
+        segment->vel.y = zero;
+        segment->vel.z = zero;
+        segment->scale.x = segment->scale.y = segment->scale.z =
+            (segment->frame = owner->frame) <= 2 ? 1.5f : 3.0f;
+        obj_part_set_model(
+            segment->part,
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 0);
+        segment->part->active = 1;
+        segment->part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT | DRAW_ALPHA;
+        segment->part->color.a = 0.9f;
+        segment->part->color.r = zero;
+        segment->part->color.g = zero;
+        segment->part->color.b = zero;
+        segment->owner = owner->owner;
+        segment->chain = owner;
     }
-    return s;
+    return segment;
 }

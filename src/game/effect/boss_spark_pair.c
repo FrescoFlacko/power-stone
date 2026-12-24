@@ -3,182 +3,188 @@
 #define OWN_g_players
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
 extern char g_spr_bank_player_fx[];
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
 extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
 extern CamRecord g_cam_records[];
 extern float math_rand_float(void);
 extern int game_should_end_effects(void);
 extern void obj_set_record_char(GameObject *o, int id);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 void fx_update_spark_pair(GameObject *o);
 void fx_spawn_spark_pair_hit(GameObject *src);
 void fx_update_spark_pair_hit(GameObject *o);
 
 void fx_spawn_spark_pair(GameObject *owner)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
 
-    if ((o = obj_create(1, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_update_spark_pair;
-        o->pos = owner->pos;
-        o->scale = k_fx_spawn_spark_pair_scale;
-        o->rot = k_fx_spawn_spark_pair_rot;
-        o->attach_mtx = 0;
-        o->hit_a = 0;
-        o->hit_b = 0;
-        o->hit_on[0] = 1;
-        o->hit_on[1] = 1;
-        o->hit_on[2] = 1;
-        p = o->part[0];
-        p->active = 1;
-        obj_part_set_model(p, SPR(o->slot), 8);
-        p->flags = 0x21F;
-        p->pos = k_fx_spawn_spark_pair_pos;
-        p->rot = k_fx_spawn_spark_pair_rot;
-        p->scale.x = 0.9f;
-        p->scale.y = 0.099999994f;
-        p->vel.x = 0.02f;
-        p->vel.y = 0.39999998f;
-        p->rvel.x = 8;
-        (*(Vec3 *)&p->color.r) = k_fx_spawn_spark_pair_scale;
-        p = o->part[1];
-        p->active = 0;
-        obj_part_set_model(p, SPR(o->slot), 34);
-        p->flags = 0x41F;
-        p->pos = k_fx_spawn_spark_pair_pos;
-        p->pos.z += 30.0f;
-        p->rot = k_fx_spawn_spark_pair_rot;
-        p->scale = k_fx_spawn_spark_pair_scale;
-        p->color.a = 0.0f;
-        p->color.r = (float)RAND(6) / 10.0f + 0.5f;
-        p->color.g = p->color.r / 4.0f;
-        p->rvel.x = RAND(4) + 1;
-        p->vel.y = 50.0f;
-        p->vel.z = 8.0f;
-        fx_spawn_spark_pair_hit(o);
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_spark_pair;
+        obj->pos = owner->pos;
+        obj->scale = k_fx_spawn_spark_pair_scale;
+        obj->rot = k_fx_spawn_spark_pair_rot;
+        obj->attach_mtx = 0;
+        obj->hit_a = 0;
+        obj->hit_b = 0;
+        obj->hit_on[0] = 1;
+        obj->hit_on[1] = 1;
+        obj->hit_on[2] = 1;
+        part = obj->part[0];
+        part->active = 1;
+        obj_part_set_model(part, SPR(obj->slot), 8);
+        part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+        part->pos = k_fx_spawn_spark_pair_pos;
+        part->rot = k_fx_spawn_spark_pair_rot;
+        part->scale.x = 0.9f;
+        part->scale.y = 0.099999994f;
+        part->vel.x = 0.02f;
+        part->vel.y = 0.39999998f;
+        part->rvel.x = 8;
+        (*(Vec3 *)&part->color.r) = k_fx_spawn_spark_pair_scale;
+        part = obj->part[1];
+        part->active = 0;
+        obj_part_set_model(part, SPR(obj->slot), 34);
+        part->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        part->pos = k_fx_spawn_spark_pair_pos;
+        part->pos.z += 30.0f;
+        part->rot = k_fx_spawn_spark_pair_rot;
+        part->scale = k_fx_spawn_spark_pair_scale;
+        part->color.a = 0.0f;
+        part->color.r = (float)RAND(6) / 10.0f + 0.5f;
+        part->color.g = part->color.r / 4.0f;
+        part->rvel.x = RAND(4) + 1;
+        part->vel.y = 50.0f;
+        part->vel.z = 8.0f;
+        fx_spawn_spark_pair_hit(obj);
     }
 }
 
-signed char fx_spark_pair_update_flash(GameObject *o)
+/* Spark pair: grows and fades the flash */
+signed char fx_spark_pair_update_flash(GameObject *obj)
 {
-    ObjPart *p = o->part[0];
+    ObjPart *part = obj->part[0];
 
-    p->scale.x += p->vel.x;
-    p->scale.y += p->vel.y;
-    if (p->rvel.x) {
-        p->rvel.x--;
+    part->scale.x += part->vel.x;
+    part->scale.y += part->vel.y;
+    if (part->rvel.x) {
+        part->rvel.x--;
     } else {
-        p->color.r -= 0.099999994f;
-        p->color.g -= 0.099999994f;
-        p->color.b -= 0.099999994f;
-        if (p->color.b <= 0.0f) {
-            p->active = 0;
+        part->color.r -= 0.099999994f;
+        part->color.g -= 0.099999994f;
+        part->color.b -= 0.099999994f;
+        if (part->color.b <= 0.0f) {
+            part->active = 0;
         }
     }
-    return p->active;
+    return part->active;
 }
 
-void fx_spark_pair_update_column(GameObject *o)
+/* Spark pair: raises the second part */
+void fx_spark_pair_update_column(GameObject *obj)
 {
-    ObjPart *p = o->part[1];
+    ObjPart *part = obj->part[1];
 
-    if (p->rvel.x) {
-        p->rvel.x--;
+    if (part->rvel.x) {
+        part->rvel.x--;
     } else {
-        p->active = 1;
-        if (p->color.a < p->color.r) {
-            p->color.a += p->color.r;
+        part->active = 1;
+        if (part->color.a < part->color.r) {
+            part->color.a += part->color.r;
         }
-        p->pos.y += p->vel.y;
-        p->vel.y += p->vel.z;
-        if (!(p->color.a < o->part[0]->color.r)) {
-            p->color.a = o->part[0]->color.r;
+        part->pos.y += part->vel.y;
+        part->vel.y += part->vel.z;
+        if (!(part->color.a < obj->part[0]->color.r)) {
+            part->color.a = obj->part[0]->color.r;
         }
     }
 }
 
-void fx_update_spark_pair(GameObject *o)
+/* Spark pair: tick */
+void fx_update_spark_pair(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->state = 2;
+        obj->state = 2;
     }
-    o->rot.y = g_cam_records[0].yaw[1];
-    switch (o->state) {
+    obj->rot.y = g_cam_records[0].yaw[1];
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
     case 1:
-        if (!fx_spark_pair_update_flash(o)) {
-            o->state++;
+        if (!fx_spark_pair_update_flash(obj)) {
+            obj->state++;
         }
-        fx_spark_pair_update_column(o);
+        fx_spark_pair_update_column(obj);
         break;
     case 2:
-        o->state++;
+        obj->state++;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void fx_spawn_spark_pair_hit(GameObject *src)
+/* Spark pair: spawns the rising hit body */
+void fx_spawn_spark_pair_hit(GameObject *source)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 0, 0)) != 0) {
-        o->active = 1;
-        o->slot = src->slot;
-        o->visible = 0;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_update_spark_pair_hit;
-        o->pos = src->pos;
-        o->rot = PLAYER(o->slot)->rot;
-        o->scale = k_fx_spawn_spark_pair_scale;
-        o->attach_mtx = 0;
-        o->vel.x = o->pos.y + 1000.0f;
-        o->timer = 4;
-        o->hit_a = 2;
-        o->hit_b = 0;
-        o->hit_on[0] = 1;
-        o->special_flag = 2;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 0, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = source->slot;
+        obj->visible = 0;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_spark_pair_hit;
+        obj->pos = source->pos;
+        obj->rot = PLAYER(obj->slot)->rot;
+        obj->scale = k_fx_spawn_spark_pair_scale;
+        obj->attach_mtx = 0;
+        obj->vel.x = obj->pos.y + 1000.0f;
+        obj->timer = 4;
+        obj->hit_a = 2;
+        obj->hit_b = 0;
+        obj->hit_on[0] = 1;
+        obj->special_flag = 2;
     }
 }
 
-void fx_update_spark_pair_hit(GameObject *o)
+/* Spark pair: raises the hit body by 1000 units */
+void fx_update_spark_pair_hit(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->state = 2;
+        obj->state = 2;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if (--o->timer == 0) {
-            o->state++;
-            o->hit_on[0] = 0;
-            obj_set_record_char(o, 113);
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->hit_on[0] = 0;
+            obj_set_record_char(obj, 113);
         }
         break;
     case 1:
-        o->pos.y += 100.0f;
-        if (o->vel.x <= o->pos.y) {
-            o->state++;
+        obj->pos.y += 100.0f;
+        if (obj->vel.x <= obj->pos.y) {
+            obj->state++;
         }
         break;
     case 2:
-        o->state++;
+        obj->state++;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

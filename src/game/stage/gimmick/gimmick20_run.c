@@ -1,6 +1,9 @@
 /* @unit 0c0b13c8-0c0b1b34 -macsave=1 -extra=a=400 */
+/* Gimmick 20: three birds that hop about and fly up when a fighter comes near. The stage is divided into zones
+   with places to land. */
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     signed char state; /* 0x00 */
@@ -31,216 +34,227 @@ extern float math_rand_float(void);
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void stage_gimmick_20_update_zone(ObjPart *p, Bird *b)
+/* Gimmick 20 (bird): finds the zone of a bird */
+void stage_gimmick_20_update_zone(ObjPart *part, Bird *bird)
 {
     goto L0;
 L0:
-    b->prev_zone = b->zone;
-    b->zone = 0;
-    if (p->pos.x >= -250.0f) {
-        b->zone += 1;
+    bird->prev_zone = bird->zone;
+    bird->zone = 0;
+    if (part->pos.x >= -250.0f) {
+        bird->zone += 1;
     }
-    if (p->pos.x >= 250.0f) {
-        b->zone += 1;
+    if (part->pos.x >= 250.0f) {
+        bird->zone += 1;
     }
-    if (p->pos.z > -230.0f) {
-        b->zone += 3;
+    if (part->pos.z > -230.0f) {
+        bird->zone += 3;
     }
-    if (p->pos.z > 300.0f) {
-        b->zone += 3;
+    if (part->pos.z > 300.0f) {
+        bird->zone += 3;
     }
-    if (p->pos.x <= -500.0f) {
-        b->zone = 9;
+    if (part->pos.x <= -500.0f) {
+        bird->zone = 9;
     }
-    if (p->pos.x >= 600.0f) {
-        b->zone = 10;
+    if (part->pos.x >= 600.0f) {
+        bird->zone = 10;
     }
-    if (p->pos.z <= -500.0f) {
-        b->zone = 11;
+    if (part->pos.z <= -500.0f) {
+        bird->zone = 11;
     }
-    if (p->pos.z >= 500.0f) {
-        b->zone = 12;
+    if (part->pos.z >= 500.0f) {
+        bird->zone = 12;
     }
 }
 
-signed char stage_gimmick_20_is_turn_negative(int a, int b)
+/* Gimmick 20 (bird): tests the turn direction between two angles */
+signed char stage_gimmick_20_is_turn_negative(int from, int to)
 {
-    if ((unsigned short)(a - b) >= 0x8000) {
+    if ((unsigned short)(from - to) >= ANGLE_180) {
         return 1;
     }
     return 0;
 }
 
-void stage_gimmick_20_turn_to_target(ObjPart *p, Bird *b, int deg)
+/* Gimmick 20 (bird): turns to the target angle and stops there */
+void stage_gimmick_20_turn_to_target(ObjPart *part, Bird *bird, int deg)
 {
-    if (b->turn_dir != 0xFF) {
-        if (b->turn_dir) {
-            p->rot.y -= (int)((float)deg * 65536.0f / 360.0f);
+    if (bird->turn_dir != 0xFF) {
+        if (bird->turn_dir) {
+            part->rot.y -= (int)((float)deg * ANGLE_TURN / DEGREES_TURN);
         } else {
-            p->rot.y += (int)((float)deg * 65536.0f / 360.0f);
+            part->rot.y += (int)((float)deg * ANGLE_TURN / DEGREES_TURN);
         }
-        if (b->turn_dir != stage_gimmick_20_is_turn_negative(b->target_angle, p->rot.y)) {
-            b->turn_dir = 0xFF;
+        if (bird->turn_dir != stage_gimmick_20_is_turn_negative(bird->target_angle, part->rot.y)) {
+            bird->turn_dir = 0xFF;
         }
     }
 }
 
-void stage_gimmick_20_turn_step(ObjPart *p, Bird *b, int deg)
+/* Gimmick 20 (bird): turns by some degrees */
+void stage_gimmick_20_turn_step(ObjPart *part, Bird *bird, int deg)
 {
-    if (b->turn_dir) {
-        p->rot.y -= (int)((float)deg * 65536.0f / 360.0f);
+    if (bird->turn_dir) {
+        part->rot.y -= (int)((float)deg * ANGLE_TURN / DEGREES_TURN);
     } else {
-        p->rot.y += (int)((float)deg * 65536.0f / 360.0f);
+        part->rot.y += (int)((float)deg * ANGLE_TURN / DEGREES_TURN);
     }
 }
 
-void stage_gimmick_20_set_target_angle(ObjPart *p, Bird *b)
+/* Gimmick 20 (bird): computes the angle to the target point */
+void stage_gimmick_20_set_target_angle(ObjPart *part, Bird *bird)
 {
-    Vec3 v;
+    Vec3 target;
 
-    v.x = b->target.x;
-    v.y = 22.0f;
-    v.z = b->target.z;
-    math_vec3_sub(&v, &v, &p->pos);
-    b->target_angle = math_atan_angle16(v.x / v.z);
-    if (v.z < 0.0f) {
-        b->target_angle += 0x8000;
+    target.x = bird->target.x;
+    target.y = 22.0f;
+    target.z = bird->target.z;
+    math_vec3_sub(&target, &target, &part->pos);
+    bird->target_angle = math_atan_angle16(target.x / target.z);
+    if (target.z < 0.0f) {
+        bird->target_angle += ANGLE_180;
     }
-    b->turn_dir = stage_gimmick_20_is_turn_negative(b->target_angle, p->rot.y);
+    bird->turn_dir = stage_gimmick_20_is_turn_negative(bird->target_angle, part->rot.y);
 }
 
-void stage_gimmick_20_pick_random_point(ObjPart *p, Bird *b)
+/* Gimmick 20 (bird): picks a point on the edge of a neighbouring place. */
+void stage_gimmick_20_pick_random_point(ObjPart *part, Bird *bird)
 {
     signed char idx;
-    float r;
+    float radius;
     int angle;
 
-    idx = k_stage_gimmick_20_next_points[b->zone][RAND(2)];
-    r = k_stage_gimmick_20_points[idx].r;
+    idx = k_stage_gimmick_20_next_points[bird->zone][RAND(2)];
+    radius = k_stage_gimmick_20_points[idx].r;
     angle = RAND(32) << 11;
-    b->target.x = k_stage_gimmick_20_points[idx].x + r * math_sin_angle16(angle);
-    b->target.z = k_stage_gimmick_20_points[idx].z + r * math_cos_angle16(angle);
+    bird->target.x = k_stage_gimmick_20_points[idx].x + radius * math_sin_angle16(angle);
+    bird->target.z = k_stage_gimmick_20_points[idx].z + radius * math_cos_angle16(angle);
 }
 
-float stage_gimmick_20_target_distance(ObjPart *p, Bird *b)
+/* Gimmick 20 (bird): distance to the target point */
+float stage_gimmick_20_target_distance(ObjPart *part, Bird *bird)
 {
-    Vec3 a;
-    Vec3 c;
+    Vec3 target_pos;
+    Vec3 own_pos;
 
-    a = b->target;
-    a.y = 0.0f;
-    c = p->pos;
-    c.y = 0.0f;
-    math_vec3_sub(&a, &a, &c);
-    return math_vec3_length(&a);
+    target_pos = bird->target;
+    target_pos.y = 0.0f;
+    own_pos = part->pos;
+    own_pos.y = 0.0f;
+    math_vec3_sub(&target_pos, &target_pos, &own_pos);
+    return math_vec3_length(&target_pos);
 }
 
-void stage_gimmick_20_run(ObjPart *p, Bird *b)
+/* Gimmick 20 (bird): one bird. State 1 stands for one or two seconds, then draws the next state by chance. State 2
+   makes six hops toward a point. State 3, also when a fighter comes within 100 units, flies to another place with
+   beating wings; if that zone is no good for landing it flies on. */
+void stage_gimmick_20_run(ObjPart *part, Bird *bird)
 {
     int i;
-    Vec3 v;
+    Vec3 diff;
     float dist;
 
-    if (b->state == 1 || b->state == 2) {
+    if (bird->state == 1 || bird->state == 2) {
         for (i = 0; i < 2; i++) {
-            math_vec3_sub(&v, &g_players[i].pos, &p->pos);
-            dist = math_vec3_length(&v);
+            math_vec3_sub(&diff, &g_players[i].pos, &part->pos);
+            dist = math_vec3_length(&diff);
             if (dist <= 100.0f) {
-                b->state = 3;
-                b->sub = 0;
+                bird->state = 3;
+                bird->sub = 0;
                 break;
             }
         }
     }
-    switch (b->state) {
+    switch (bird->state) {
     case 0:
-        b->state = 1;
-        b->sub = 0;
-        b->zone = -1;
+        bird->state = 1;
+        bird->sub = 0;
+        bird->zone = -1;
     case 1:
-        switch (b->sub) {
+        switch (bird->sub) {
         case 0:
-            b->sub++;
-            b->timer = (RAND(2) + 1) * 60;
-            b->wing = 0;
-            stage_gimmick_20_update_zone(p, b);
-            if (b->prev_zone != b->zone) {
-                stage_gimmick_20_pick_random_point(p, b);
+            bird->sub++;
+            bird->timer = (RAND(2) + 1) * 60;
+            bird->wing = 0;
+            stage_gimmick_20_update_zone(part, bird);
+            if (bird->prev_zone != bird->zone) {
+                stage_gimmick_20_pick_random_point(part, bird);
             }
         case 1:
-            if (--b->timer == 0) {
-                b->state = k_stage_gimmick_20_run_states[RAND(16)];
-                b->sub = 0;
+            if (--bird->timer == 0) {
+                bird->state = k_stage_gimmick_20_run_states[RAND(16)];
+                bird->sub = 0;
             }
             break;
         }
         break;
     case 2:
-        switch (b->sub) {
+        switch (bird->sub) {
         case 0:
-            b->sub++;
-            b->timer = 6;
-            b->target.y = -0.5f;
-            stage_gimmick_20_set_target_angle(p, b);
+            bird->sub++;
+            bird->timer = 6;
+            bird->target.y = -0.5f;
+            stage_gimmick_20_set_target_angle(part, bird);
         case 1:
-            stage_gimmick_20_turn_to_target(p, b, 2);
-            p->pos.x += math_sin_angle16(p->rot.y) * 0.79999995f;
-            p->pos.z += math_cos_angle16(p->rot.y) * 0.79999995f;
-            p->pos.y += b->target.y;
-            b->target.y += 0.08f;
-            if (p->pos.y >= 22.0f && b->target.y >= 0.0f) {
-                p->pos.y = 22.0f;
-                b->target.y = -0.5f;
-                if (--b->timer == 0) {
-                    b->state = 1;
-                    b->sub = 0;
+            stage_gimmick_20_turn_to_target(part, bird, 2);
+            part->pos.x += math_sin_angle16(part->rot.y) * 0.79999995f;
+            part->pos.z += math_cos_angle16(part->rot.y) * 0.79999995f;
+            part->pos.y += bird->target.y;
+            bird->target.y += 0.08f;
+            if (part->pos.y >= 22.0f && bird->target.y >= 0.0f) {
+                part->pos.y = 22.0f;
+                bird->target.y = -0.5f;
+                if (--bird->timer == 0) {
+                    bird->state = 1;
+                    bird->sub = 0;
                 }
             }
             break;
         }
         break;
     case 3:
-        switch (b->sub) {
+        switch (bird->sub) {
         case 0:
-            b->sub++;
-            b->timer = 4;
-            b->flag = 0;
-            b->wing = 1;
-            b->target.y = 8.0f;
-            stage_gimmick_20_pick_random_point(p, b);
-            stage_gimmick_20_set_target_angle(p, b);
+            bird->sub++;
+            bird->timer = 4;
+            bird->flag = 0;
+            bird->wing = 1;
+            bird->target.y = 8.0f;
+            stage_gimmick_20_pick_random_point(part, bird);
+            stage_gimmick_20_set_target_angle(part, bird);
             break;
         case 1:
-            dist = stage_gimmick_20_target_distance(p, b);
-            if (!b->flag) {
-                stage_gimmick_20_turn_to_target(p, b, 4);
+            dist = stage_gimmick_20_target_distance(part, bird);
+            if (!bird->flag) {
+                stage_gimmick_20_turn_to_target(part, bird, 4);
             } else {
-                stage_gimmick_20_turn_step(p, b, 10);
+                stage_gimmick_20_turn_step(part, bird, 10);
             }
-            p->pos.x += math_sin_angle16(p->rot.y) * 8.0f;
-            p->pos.z += math_cos_angle16(p->rot.y) * 8.0f;
-            p->pos.y += b->target.y;
-            b->target.y += -0.39999998f;
-            if (b->turn_dir == 0xFF && b->flag == 0 && stage_gimmick_20_target_distance(p, b) > dist) {
-                b->flag = 1;
-                stage_gimmick_20_set_target_angle(p, b);
+            part->pos.x += math_sin_angle16(part->rot.y) * 8.0f;
+            part->pos.z += math_cos_angle16(part->rot.y) * 8.0f;
+            part->pos.y += bird->target.y;
+            bird->target.y += -0.39999998f;
+            if (bird->turn_dir == 0xFF && bird->flag == 0 &&
+                stage_gimmick_20_target_distance(part, bird) > dist) {
+                bird->flag = 1;
+                stage_gimmick_20_set_target_angle(part, bird);
             }
-            if (p->pos.y <= 22.0f) {
-                p->pos.y = 22.0f;
-                stage_gimmick_20_update_zone(p, b);
-                if (b->zone == 4 || b->zone >= 9) {
-                    b->sub = 0;
+            if (part->pos.y <= 22.0f) {
+                part->pos.y = 22.0f;
+                stage_gimmick_20_update_zone(part, bird);
+                if (bird->zone == 4 || bird->zone >= 9) {
+                    bird->sub = 0;
                 } else {
-                    b->state = 1;
-                    b->sub = 0;
-                    b->wing = 0;
+                    bird->state = 1;
+                    bird->sub = 0;
+                    bird->wing = 0;
                 }
-            } else if (--b->timer == 0) {
-                b->timer = 4;
-                if (++b->wing == 3) {
-                    b->wing = 1;
+            } else if (--bird->timer == 0) {
+                bird->timer = 4;
+                if (++bird->wing == 3) {
+                    bird->wing = 1;
                 }
             }
             break;
@@ -249,21 +263,22 @@ void stage_gimmick_20_run(ObjPart *p, Bird *b)
     }
 }
 
-void stage_gimmick_20_update(GameObject *o)
+/* Gimmick 20 (bird): runs the three birds and sets the wings for the frame. */
+void stage_gimmick_20_update(GameObject *obj)
 {
     int i;
-    ObjPart *p;
-    Bird *b;
+    ObjPart *part;
+    Bird *bird;
 
     for (i = 0; i < 3; i++) {
-        p = o->part[i * 3];
-        b = &(*(Bird *)&p->vel);
-        stage_gimmick_20_run(p, b);
-        p = o->part[i * 3 + 1];
-        p->pos = k_gimmick_20_pos_b[0][b->wing];
-        p->rot = k_gimmick_20_rot_b[0][b->wing];
-        p = o->part[i * 3 + 2];
-        p->pos = k_gimmick_20_pos_b[1][b->wing];
-        p->rot = k_gimmick_20_rot_b[1][b->wing];
+        part = obj->part[i * 3];
+        bird = &(*(Bird *)&part->vel);
+        stage_gimmick_20_run(part, bird);
+        part = obj->part[i * 3 + 1];
+        part->pos = k_gimmick_20_pos_b[0][bird->wing];
+        part->rot = k_gimmick_20_rot_b[0][bird->wing];
+        part = obj->part[i * 3 + 2];
+        part->pos = k_gimmick_20_pos_b[1][bird->wing];
+        part->rot = k_gimmick_20_rot_b[1][bird->wing];
     }
 }

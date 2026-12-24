@@ -2,10 +2,11 @@
 /* Ribbon trail behind a player's weapon: keeps a short history of edge positions and
    rebuilds the strip model's vertices from it by quadratic interpolation. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     unsigned char active;
-    unsigned char f1;
+    unsigned char f01;
     short flags;
     Vec3 pos; /* 0x04 */
     char p10[0x90 - 0x10];
@@ -38,137 +39,148 @@ void fx_tick_model_effect(GameObject *o);
 #define VTX(i) (*(Vec3 *)&part->model[(i)*8 + 28])
 #define TAG(f) *(int *)&(f) |= 1
 #define SCALE(v, s) math_vec3_mul_xyz(v, s, s, s)
-#define SHIFT_TRAIL()                                                \
-    for (n[0] = 5; n[0] > 0; n[0]--) {                               \
-        part->trail[n[0] * 2] = part->trail[(n[0] - 1) * 2];         \
-        part->trail[n[0] * 2 + 1] = part->trail[(n[0] - 1) * 2 + 1]; \
+#define SHIFT_TRAIL()                                                    \
+    for (idx[0] = 5; idx[0] > 0; idx[0]--) {                             \
+        part->trail[idx[0] * 2] = part->trail[(idx[0] - 1) * 2];         \
+        part->trail[idx[0] * 2 + 1] = part->trail[(idx[0] - 1) * 2 + 1]; \
     }
-#define PUSH_TRAIL()       \
-    part->trail[0] = v[0]; \
-    part->trail[1] = v[1]
-#define READ_EDGE()              \
-    nlCalcPoint(&o->pos, &v[0]); \
-    nlCalcPoint(&part->pos, &v[1])
-#define SQUEEZE_BEGIN()                                                       \
-    math_vec3_add(&v[0], &part->trail[n[0] * 2], &part->trail[n[0] * 2 + 1]); \
-    SCALE(&v[0], 0.5f);                                                       \
-    math_vec3_sub(&v[1], &part->trail[n[0] * 2], &v[0])
-#define SQUEEZE_END()                                    \
-    math_vec3_add(&part->trail[n[0] * 2], &v[0], &v[1]); \
-    SCALE(&v[1], -1.0f);                                 \
-    math_vec3_add(&part->trail[n[0] * 2 + 1], &v[0], &v[1])
+#define PUSH_TRAIL()          \
+    part->trail[0] = vecs[0]; \
+    part->trail[1] = vecs[1]
+#define READ_EDGE()                   \
+    nlCalcPoint(&obj->pos, &vecs[0]); \
+    nlCalcPoint(&part->pos, &vecs[1])
+#define SQUEEZE_BEGIN()                                                              \
+    math_vec3_add(&vecs[0], &part->trail[idx[0] * 2], &part->trail[idx[0] * 2 + 1]); \
+    SCALE(&vecs[0], 0.5f);                                                           \
+    math_vec3_sub(&vecs[1], &part->trail[idx[0] * 2], &vecs[0])
+#define SQUEEZE_END()                                            \
+    math_vec3_add(&part->trail[idx[0] * 2], &vecs[0], &vecs[1]); \
+    SCALE(&vecs[1], -1.0f);                                      \
+    math_vec3_add(&part->trail[idx[0] * 2 + 1], &vecs[0], &vecs[1])
 
-void fx_tick_on_player_part(register GameObject *o)
+/* Ends an effect bound to a fighter part when the attack or motion changes */
+void fx_tick_on_player_part(register GameObject *obj)
 {
-    if (g_players[o->slot].ctrl != 0 && g_players[o->slot].ctrl != 2) {
-        o->visible = 0;
-        obj_destroy(o);
+    if (g_players[obj->slot].ctrl != PL_CTRL_SELF &&
+        g_players[obj->slot].ctrl != PL_CTRL_THROWING) {
+        obj->visible = 0;
+        obj_destroy(obj);
         return;
     }
-    if (g_players[o->slot].ctrl != 2) {
-        if (g_players[o->slot].state_id != 10 && g_players[o->slot].state_id != 11 &&
-            g_players[o->slot].state_id != 12 && g_players[o->slot].state_id != 22 &&
-            g_players[o->slot].state_id != 21) {
-            o->visible = 0;
-            obj_destroy(o);
+    if (g_players[obj->slot].ctrl != PL_CTRL_THROWING) {
+        if (g_players[obj->slot].state_id != PL_STATE_ATTACK &&
+            g_players[obj->slot].state_id != PL_STATE_SPECIAL &&
+            g_players[obj->slot].state_id != 12 &&
+            g_players[obj->slot].state_id != PL_STATE_ENTRANCE &&
+            g_players[obj->slot].state_id != PL_STATE_RESULT_POSE) {
+            obj->visible = 0;
+            obj_destroy(obj);
             return;
         }
     }
-    if (o->count_b != ((short)g_players[o->slot].motion_base)) {
-        if (o->count_a > 8) {
-            o->count_a = 8;
-            o->count_b = ((short)g_players[o->slot].motion_base);
+    if (obj->count_b != ((short)g_players[obj->slot].motion_base)) {
+        if (obj->count_a > 8) {
+            obj->count_a = 8;
+            obj->count_b = ((short)g_players[obj->slot].motion_base);
         }
     }
-    fx_tick_model_effect(o);
+    fx_tick_model_effect(obj);
 }
 
-void fx_tick_model_effect(register GameObject *o)
+/* Draws the ribbon behind a moving weapon. It keeps the last six edge lines (pairs of points) in
+   part->trail and adds the current one every frame. Bits 4 to 6 of step choose how the older lines
+   grow, shrink or fade, and the low bits how strongly. It then rebuilds the 48 vertices with a
+   curve through those lines and updates the bounding radius. The ribbon fades over its last eight
+   frames. The dead blocks that read and write address 1 never run. */
+void fx_tick_model_effect(register GameObject *obj)
 {
-    signed char n[3];
-    Vec3 v[4];
+    signed char idx[3];
+    Vec3 vecs[4];
     Vec3 max, min;
     register ObjPartView *part;
-    float f, g;
-    float *p;
+    float grow, fade;
+    float *coord;
 
-    part = ((ObjPartView **)o->part)[0];
-    switch (o->state) {
+    part = ((ObjPartView **)obj->part)[0];
+    switch (obj->state) {
     case 0:
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            o->visible = 0;
+            obj->visible = 0;
             nlSelectMatrixStack(1);
             nlLoadMatrix(part->matrix);
             READ_EDGE();
             PUSH_TRAIL();
-            TAG(v[0].x);
-            TAG(v[1].x);
-            o->sub++;
+            TAG(vecs[0].x);
+            TAG(vecs[1].x);
+            obj->sub++;
             break;
         default:
             nlSelectMatrixStack(1);
             nlLoadMatrix(part->matrix);
             READ_EDGE();
-            v[2] = part->trail[0];
-            v[3] = part->trail[1];
+            vecs[2] = part->trail[0];
+            vecs[3] = part->trail[1];
             PUSH_TRAIL();
-            math_vec3_sub(&v[2], &v[2], &v[0]);
-            math_vec3_sub(&v[3], &v[3], &v[1]);
-            SCALE(&v[2], 0.199999988f);
-            SCALE(&v[3], 0.199999988f);
-            for (n[0] = 1; n[0] < 6; n[0]++) {
-                part->trail[n[0] * 2] = part->trail[(n[0] - 1) * 2];
-                part->trail[n[0] * 2 + 1] = part->trail[(n[0] - 1) * 2 + 1];
-                math_vec3_add(&part->trail[n[0] * 2], &part->trail[n[0] * 2], &v[2]);
-                math_vec3_add(&part->trail[n[0] * 2 + 1], &part->trail[n[0] * 2 + 1], &v[3]);
+            math_vec3_sub(&vecs[2], &vecs[2], &vecs[0]);
+            math_vec3_sub(&vecs[3], &vecs[3], &vecs[1]);
+            SCALE(&vecs[2], 0.199999988f);
+            SCALE(&vecs[3], 0.199999988f);
+            for (idx[0] = 1; idx[0] < 6; idx[0]++) {
+                part->trail[idx[0] * 2] = part->trail[(idx[0] - 1) * 2];
+                part->trail[idx[0] * 2 + 1] = part->trail[(idx[0] - 1) * 2 + 1];
+                math_vec3_add(&part->trail[idx[0] * 2], &part->trail[idx[0] * 2], &vecs[2]);
+                math_vec3_add(&part->trail[idx[0] * 2 + 1], &part->trail[idx[0] * 2 + 1], &vecs[3]);
             }
             READ_EDGE();
-            v[2] = part->trail[0];
-            v[3] = part->trail[1];
-            math_vec3_sub(&v[2], &v[2], &v[0]);
-            math_vec3_sub(&v[3], &v[3], &v[1]);
-            SCALE(&v[2], 0.043478258f);
-            SCALE(&v[3], 0.043478258f);
-            TAG(v[0].x);
-            TAG(v[1].x);
-            VTX(0) = v[0];
-            VTX(1) = v[1];
-            for (n[0] = 1; n[0] < 24; n[0]++) {
-                VTX(n[0] * 2) = VTX((n[0] - 1) * 2);
-                VTX(n[0] * 2 + 1) = VTX((n[0] - 1) * 2 + 1);
-                math_vec3_add(&VTX(n[0] * 2), &VTX(n[0] * 2), &v[2]);
-                math_vec3_add(&VTX(n[0] * 2 + 1), &VTX(n[0] * 2 + 1), &v[3]);
-                *(int *)&VTX(n[0] * 2) |= 1;
-                *(int *)&VTX(n[0] * 2 + 1) |= 1;
+            vecs[2] = part->trail[0];
+            vecs[3] = part->trail[1];
+            math_vec3_sub(&vecs[2], &vecs[2], &vecs[0]);
+            math_vec3_sub(&vecs[3], &vecs[3], &vecs[1]);
+            SCALE(&vecs[2], 0.043478258f);
+            SCALE(&vecs[3], 0.043478258f);
+            TAG(vecs[0].x);
+            TAG(vecs[1].x);
+            VTX(0) = vecs[0];
+            VTX(1) = vecs[1];
+            for (idx[0] = 1; idx[0] < 24; idx[0]++) {
+                VTX(idx[0] * 2) = VTX((idx[0] - 1) * 2);
+                VTX(idx[0] * 2 + 1) = VTX((idx[0] - 1) * 2 + 1);
+                math_vec3_add(&VTX(idx[0] * 2), &VTX(idx[0] * 2), &vecs[2]);
+                math_vec3_add(&VTX(idx[0] * 2 + 1), &VTX(idx[0] * 2 + 1), &vecs[3]);
+                *(int *)&VTX(idx[0] * 2) |= 1;
+                *(int *)&VTX(idx[0] * 2 + 1) |= 1;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                int z = ((signed char)o->visible);
-                o->state = z;
-                o->sub = z;
-                o->step = z;
+                int z = ((signed char)obj->visible);
+                obj->state = z;
+                obj->sub = z;
+                obj->step = z;
             }
-            o->visible = 1;
-            o->sub = 0;
-            o->state++;
+            obj->visible = 1;
+            obj->sub = 0;
+            obj->state++;
             break;
         }
         break;
     case 1:
         nlSelectMatrixStack(1);
         nlLoadMatrix(part->matrix);
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            int z = ((signed char)o->visible);
-            int w = o->state;
-            o->sub = z;
-            o->step = w;
+            int z = ((signed char)obj->visible);
+            int state = obj->state;
+            obj->sub = z;
+            obj->step = state;
         }
         READ_EDGE();
-        if (v[0].x == part->trail[0].x && v[0].y == part->trail[0].y &&
-            v[0].z == part->trail[0].z && v[1].x == part->trail[1].x &&
-            v[1].y == part->trail[1].y && v[1].z == part->trail[1].z)
+        if (vecs[0].x == part->trail[0].x && vecs[0].y == part->trail[0].y &&
+            vecs[0].z == part->trail[0].z && vecs[1].x == part->trail[1].x &&
+            vecs[1].y == part->trail[1].y && vecs[1].z == part->trail[1].z)
             return;
-        switch (o->step & 0x70) {
+        switch (obj->step & 0x70) {
         case 0x00:
             SHIFT_TRAIL();
             PUSH_TRAIL();
@@ -176,102 +188,107 @@ void fx_tick_model_effect(register GameObject *o)
         case 0x10:
             SHIFT_TRAIL();
             PUSH_TRAIL();
-            f = k_fx_model_effect_grow_a[o->step & 15];
-            for (n[0] = 5; n[0] > 0; n[0]--) {
+            grow = k_fx_model_effect_grow_a[obj->step & 15];
+            for (idx[0] = 5; idx[0] > 0; idx[0]--) {
                 SQUEEZE_BEGIN();
-                SCALE(&v[1], f);
+                SCALE(&vecs[1], grow);
                 SQUEEZE_END();
             }
             break;
         case 0x20:
             SHIFT_TRAIL();
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 int z = part->active;
-                part->f1 = z;
+                part->f01 = z;
                 part->flags = z;
             }
             PUSH_TRAIL();
-            f = k_fx_model_effect_shrink_a[o->step & 15];
+            grow = k_fx_model_effect_shrink_a[obj->step & 15];
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                int z = ((signed char)o->visible);
-                o->state = z;
-                o->sub = z;
-                o->step = z;
+                int z = ((signed char)obj->visible);
+                obj->state = z;
+                obj->sub = z;
+                obj->step = z;
             }
-            for (n[0] = 5; n[0] > 0; n[0]--) {
+            for (idx[0] = 5; idx[0] > 0; idx[0]--) {
                 SQUEEZE_BEGIN();
-                SCALE(&v[1], f);
+                SCALE(&vecs[1], grow);
                 SQUEEZE_END();
             }
             break;
         case 0x30:
             SHIFT_TRAIL();
             PUSH_TRAIL();
-            f = k_fx_model_effect_grow_b[o->step & 15];
-            g = k_fx_model_effect_fade_a[o->step & 15];
-            for (n[0] = 5; n[0] >= 0; n[0]--) {
+            grow = k_fx_model_effect_grow_b[obj->step & 15];
+            fade = k_fx_model_effect_fade_a[obj->step & 15];
+            for (idx[0] = 5; idx[0] >= 0; idx[0]--) {
                 SQUEEZE_BEGIN();
-                if (n[0] > 1)
-                    SCALE(&v[1], g);
+                if (idx[0] > 1)
+                    SCALE(&vecs[1], fade);
                 else
-                    SCALE(&v[1], f);
+                    SCALE(&vecs[1], grow);
                 SQUEEZE_END();
             }
             break;
         case 0x40:
             SHIFT_TRAIL();
             PUSH_TRAIL();
-            f = k_fx_model_effect_shrink_b[o->step & 15];
-            for (n[0] = 5; n[0] > 0; n[0]--) {
+            grow = k_fx_model_effect_shrink_b[obj->step & 15];
+            for (idx[0] = 5; idx[0] > 0; idx[0]--) {
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
-                    int z0 = *(volatile int *)1;
-                    int z1 = *(volatile int *)1;
-                    *(volatile int *)1 = z0;
-                    *(volatile int *)1 = z1;
-                    *(volatile int *)1 = z0;
+                    int saved0 = *(volatile int *)1;
+                    int saved1 = *(volatile int *)1;
+                    *(volatile int *)1 = saved0;
+                    *(volatile int *)1 = saved1;
+                    *(volatile int *)1 = saved0;
                 }
-                math_vec3_sub(&v[0], &part->trail[n[0] * 2], &part->trail[n[0] * 2 + 1]);
-                SCALE(&v[0], f);
-                math_vec3_add(&part->trail[n[0] * 2], &part->trail[n[0] * 2 + 1], &v[0]);
+                math_vec3_sub(&vecs[0], &part->trail[idx[0] * 2], &part->trail[idx[0] * 2 + 1]);
+                SCALE(&vecs[0], grow);
+                math_vec3_add(&part->trail[idx[0] * 2], &part->trail[idx[0] * 2 + 1], &vecs[0]);
             }
             break;
         case 0x50:
             SHIFT_TRAIL();
             PUSH_TRAIL();
-            f = k_fx_model_effect_shrink_c[o->step & 15];
-            g = k_fx_model_effect_fade_b[o->step & 15];
-            for (n[0] = 5; n[0] > 0; n[0]--) {
+            grow = k_fx_model_effect_shrink_c[obj->step & 15];
+            fade = k_fx_model_effect_fade_b[obj->step & 15];
+            for (idx[0] = 5; idx[0] > 0; idx[0]--) {
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
-                    int z0 = *(volatile int *)1;
-                    *(volatile int *)1 = z0;
+                    int saved0 = *(volatile int *)1;
+                    *(volatile int *)1 = saved0;
                 }
-                math_vec3_sub(&v[0], &part->trail[n[0] * 2], &part->trail[n[0] * 2 + 1]);
-                v[1] = v[0];
-                SCALE(&v[0], f);
-                SCALE(&v[1], g);
-                math_vec3_add(&part->trail[n[0] * 2], &part->trail[n[0] * 2 + 1], &v[0]);
-                math_vec3_add(&part->trail[n[0] * 2 + 1], &part->trail[n[0] * 2 + 1], &v[1]);
+                math_vec3_sub(&vecs[0], &part->trail[idx[0] * 2], &part->trail[idx[0] * 2 + 1]);
+                vecs[1] = vecs[0];
+                SCALE(&vecs[0], grow);
+                SCALE(&vecs[1], fade);
+                math_vec3_add(&part->trail[idx[0] * 2], &part->trail[idx[0] * 2 + 1], &vecs[0]);
+                math_vec3_add(&part->trail[idx[0] * 2 + 1], &part->trail[idx[0] * 2 + 1], &vecs[1]);
             }
             break;
         case 0x60:
-            if (o->count_a % (o->step & 15) == 0) {
+            if (obj->count_a % (obj->step & 15) == 0) {
                 SHIFT_TRAIL();
             }
             PUSH_TRAIL();
             break;
         case 0x70:
-            if (o->count_a % (o->step & 15) == 0) {
-                f = k_fx_model_effect_shrink_a[0];
+            if (obj->count_a % (obj->step & 15) == 0) {
+                grow = k_fx_model_effect_shrink_a[0];
                 SHIFT_TRAIL();
                 PUSH_TRAIL();
-                for (n[0] = 5; n[0] > 0; n[0]--) {
+                for (idx[0] = 5; idx[0] > 0; idx[0]--) {
+                    /* never runs: steers SHC's register and scheduling choices (README.md) */
                     if (0U) {
-                        int z = ((signed char)o->visible);
-                        o->state = z;
-                        o->sub = z;
+                        int z = ((signed char)obj->visible);
+                        obj->state = z;
+                        obj->sub = z;
                     }
                     SQUEEZE_BEGIN();
-                    SCALE(&v[1], f);
+                    SCALE(&vecs[1], grow);
                     SQUEEZE_END();
                 }
             } else {
@@ -281,89 +298,96 @@ void fx_tick_model_effect(register GameObject *o)
         }
         max.x = max.y = max.z = -99999.0f;
         min.x = min.y = min.z = 99999.0f;
-        for (n[0] = 0; n[0] < 4; n[0]++) {
-            for (n[1] = 0; n[1] < 2; n[1]++) {
-                if (n[0]) {
-                    math_vec3_add(&v[0], &part->trail[n[0] * 2 + n[1]],
-                                  &part->trail[(n[0] + 1) * 2 + n[1]]);
-                    SCALE(&v[0], 0.5f);
+        for (idx[0] = 0; idx[0] < 4; idx[0]++) {
+            for (idx[1] = 0; idx[1] < 2; idx[1]++) {
+                if (idx[0]) {
+                    math_vec3_add(&vecs[0], &part->trail[idx[0] * 2 + idx[1]],
+                                  &part->trail[(idx[0] + 1) * 2 + idx[1]]);
+                    SCALE(&vecs[0], 0.5f);
                 } else {
-                    v[0] = part->trail[n[1]];
+                    vecs[0] = part->trail[idx[1]];
                 }
-                v[1] = part->trail[(n[0] + 1) * 2 + n[1]];
-                math_vec3_add(&v[2], &part->trail[(n[0] + 1) * 2 + n[1]],
-                              &part->trail[(n[0] + 2) * 2 + n[1]]);
-                SCALE(&v[2], 0.5f);
-                for (n[2] = 0; n[2] < 6; n[2]++) {
-                    p = &VTX(n[1] - n[0] * 12 - n[2] * 2 + 46).x;
-                    *p = v[0].x * k_fx_model_effect_basis[n[2]][0] + v[1].x * k_fx_model_effect_basis[n[2]][1] +
-                         v[2].x * k_fx_model_effect_basis[n[2]][2];
-                    if (max.x < *p)
-                        max.x = *p;
-                    if (min.x > *p)
-                        min.x = *p;
-                    *(int *)p |= 1;
-                    p++;
-                    *p = v[0].y * k_fx_model_effect_basis[n[2]][0] + v[1].y * k_fx_model_effect_basis[n[2]][1] +
-                         v[2].y * k_fx_model_effect_basis[n[2]][2];
-                    if (max.y < *p)
-                        max.y = *p;
-                    if (min.y > *p)
-                        min.y = *p;
-                    p++;
-                    *p = v[0].z * k_fx_model_effect_basis[n[2]][0] + v[1].z * k_fx_model_effect_basis[n[2]][1] +
-                         v[2].z * k_fx_model_effect_basis[n[2]][2];
-                    if (max.z < *p)
-                        max.z = *p;
-                    if (min.z > *p)
-                        min.z = *p;
+                vecs[1] = part->trail[(idx[0] + 1) * 2 + idx[1]];
+                math_vec3_add(&vecs[2], &part->trail[(idx[0] + 1) * 2 + idx[1]],
+                              &part->trail[(idx[0] + 2) * 2 + idx[1]]);
+                SCALE(&vecs[2], 0.5f);
+                for (idx[2] = 0; idx[2] < 6; idx[2]++) {
+                    coord = &VTX(idx[1] - idx[0] * 12 - idx[2] * 2 + 46).x;
+                    *coord = vecs[0].x * k_fx_model_effect_basis[idx[2]][0] +
+                             vecs[1].x * k_fx_model_effect_basis[idx[2]][1] +
+                             vecs[2].x * k_fx_model_effect_basis[idx[2]][2];
+                    if (max.x < *coord)
+                        max.x = *coord;
+                    if (min.x > *coord)
+                        min.x = *coord;
+                    *(int *)coord |= 1;
+                    coord++;
+                    *coord = vecs[0].y * k_fx_model_effect_basis[idx[2]][0] +
+                             vecs[1].y * k_fx_model_effect_basis[idx[2]][1] +
+                             vecs[2].y * k_fx_model_effect_basis[idx[2]][2];
+                    if (max.y < *coord)
+                        max.y = *coord;
+                    if (min.y > *coord)
+                        min.y = *coord;
+                    coord++;
+                    *coord = vecs[0].z * k_fx_model_effect_basis[idx[2]][0] +
+                             vecs[1].z * k_fx_model_effect_basis[idx[2]][1] +
+                             vecs[2].z * k_fx_model_effect_basis[idx[2]][2];
+                    if (max.z < *coord)
+                        max.z = *coord;
+                    if (min.z > *coord)
+                        min.z = *coord;
                 }
             }
         }
-        f = math_vec3_length(&max);
-        g = math_vec3_length(&min);
+        grow = math_vec3_length(&max);
+        fade = math_vec3_length(&min);
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            int z = ((signed char)o->visible);
-            o->state = z;
-            o->sub = z;
-            o->step = z;
+            int z = ((signed char)obj->visible);
+            obj->state = z;
+            obj->sub = z;
+            obj->step = z;
         }
-        if (f > g) {
+        if (grow > fade) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 float z = max.x;
                 min.x = z;
             }
-            *(float *)&part->model[5] = f;
-            *(float *)&part->model[13] = f;
+            *(float *)&part->model[5] = grow;
+            *(float *)&part->model[13] = grow;
         } else {
-            *(float *)&part->model[5] = g;
+            *(float *)&part->model[5] = fade;
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 float z = max.x;
                 min.x = z;
             }
-            *(float *)&part->model[13] = g;
+            *(float *)&part->model[13] = fade;
         }
-        if (--o->count_a <= 0)
-            o->state++;
-        if (o->count_a < 8) {
-            f = (float)(o->count_a << 4) / 255.0f;
-            o->alpha = (float)(o->count_a << 5) / 255.0f;
-            o->tint.x -= f;
-            if (o->tint.x < 0.0f)
-                o->tint.x = 0.0f;
+        if (--obj->count_a <= 0)
+            obj->state++;
+        if (obj->count_a < 8) {
+            grow = (float)(obj->count_a << 4) / 255.0f;
+            obj->alpha = (float)(obj->count_a << 5) / 255.0f;
+            obj->tint.x -= grow;
+            if (obj->tint.x < 0.0f)
+                obj->tint.x = 0.0f;
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 part->active = 0;
             }
-            o->tint.y -= f;
-            if (o->tint.y < 0.0f)
-                o->tint.y = 0.0f;
-            o->tint.z -= f;
-            if (o->tint.z < 0.0f)
-                o->tint.z = 0.0f;
+            obj->tint.y -= grow;
+            if (obj->tint.y < 0.0f)
+                obj->tint.y = 0.0f;
+            obj->tint.z -= grow;
+            if (obj->tint.z < 0.0f)
+                obj->tint.z = 0.0f;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

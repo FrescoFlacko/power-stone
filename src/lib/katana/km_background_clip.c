@@ -2,7 +2,9 @@
 /* Kamui: background plane dispatch, sort mode, clipping, display position and scaling. */
 typedef unsigned int U32;
 
-typedef struct { U32 v; } VType;
+typedef struct {
+    U32 v;
+} VType;
 typedef int (*BackgroundWriter)(void *vertex);
 
 /* the part of Kamui's device record this file uses */
@@ -57,7 +59,10 @@ void kmSetBackGroundPlane(void *vertex, U32 type, int size)
 int kmSetAutoSortMode(int bEnable)
 {
     int ret;
-    if (0U) { return 0; }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
+    if (0U) {
+        return 0;
+    }
     if (DEVICE.auto_sort == bEnable) {
         DEVICE.changed = 3;
         if (bEnable == 1) {

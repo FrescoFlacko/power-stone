@@ -1,55 +1,61 @@
 /* @unit 0c08a06c-0c08a140 */
+/* Valgas: the victim side of the throws. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void pl_valgas_victim_phase0(Fighter *p)
+/* Valgas throw victim, phase 0: waits until the thrower lets go */
+void pl_valgas_victim_phase0(Fighter *fighter)
 {
-    if (p->opponent->ctrl != 2) {
-        pl_end_action_choose_state(p);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_end_action_choose_state(fighter);
     }
-    switch (p->motion_frame) {
+    switch (fighter->motion_frame) {
     case 55:
-        snd_play_char_voice(p, 10);
+        snd_play_char_voice(fighter, 10);
         break;
     }
 }
 
-void pl_valgas_victim_phase1(Fighter *p)
+/* Valgas throw victim, phase 1: waits for the motion, then lies down */
+void pl_valgas_victim_phase1(Fighter *fighter)
 {
-    pl_step_motion_owner(p);
-    pl_apply_motion_translation(p);
-    if (p->key_flags) {
-        pl_change_state(p, 15, 0);
+    pl_step_motion_owner(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        pl_change_state(fighter, PL_STATE_DOWN, 0);
     }
 }
 
-void pl_valgas_victim_phase2(Fighter *p)
+/* Valgas throw victim, phase 2: motion up to frame 60 */
+void pl_valgas_victim_phase2(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
-        p->f0c++;
+        fighter->step3++;
         break;
     case 1:
-        if (p->motion_frame < 60) {
-            pl_step_motion_owner(p);
-            pl_apply_motion_translation(p);
+        if (fighter->motion_frame < 60) {
+            pl_step_motion_owner(fighter);
+            pl_apply_motion_translation(fighter);
         }
         break;
     }
 }
 
-void pl_valgas_victim_dispatch(Fighter *p)
+/* Runs the victim side of the throw that step2 names. */
+void pl_valgas_victim_dispatch(Fighter *fighter)
 {
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        pl_valgas_victim_phase0(p);
+        pl_valgas_victim_phase0(fighter);
         break;
     case 1:
-        pl_valgas_victim_phase1(p);
+        pl_valgas_victim_phase1(fighter);
         break;
     case 2:
-        pl_valgas_victim_phase2(p);
+        pl_valgas_victim_phase2(fighter);
         break;
     }
 }

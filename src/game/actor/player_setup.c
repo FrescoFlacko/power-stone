@@ -1,5 +1,7 @@
 /* @unit 0c098c48-0c098fbe -extra=a=400 */
+/* Hit reaction 12: caught by a stage object of kind 14. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern void pl_start_motion(Fighter *p, int a, int b);
 extern signed char pl_step_motion(Fighter *);
@@ -11,168 +13,173 @@ extern void pl_change_state(Fighter *p, int a, int b);
 extern void cam_request_mode_25(char, char);
 extern void ui_draw_mash_prompt(int slot);
 
-GameObject *pl_find_contact_obj_kind14(Fighter *p)
+/* Finds a touched object of kind 14 */
+GameObject *pl_find_contact_obj_kind14(Fighter *fighter)
 {
     char i;
 
-    for (i = 0; i < p->ncontacts; i++) {
-        if (((GameObject **)p->contacts)[i] == 0)
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (((GameObject **)fighter->contacts)[i] == 0)
             continue;
-        if ((((GameObject **)p->contacts)[i])->kind == 14)
-            return ((GameObject **)p->contacts)[i];
+        if ((((GameObject **)fighter->contacts)[i])->kind == 14)
+            return ((GameObject **)fighter->contacts)[i];
     }
     return 0;
 }
 
+/* Always returns 0. */
 int pl_setup_return_zero(void)
 {
     return 0;
 }
 
-int pl_hitreact_check_obj_kind14(Fighter *p)
+/* Starts hit reaction 12 when a launched fighter touches an object of kind 14 */
+int pl_hitreact_check_obj_kind14(Fighter *fighter)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = pl_find_contact_obj_kind14(p)) != 0) {
-        o->f2db = 1;
-        if (o->f30e == 38) {
-            p->hit_reaction_id = 12;
-            p->step2 = 4;
-            p->f0c = 0;
+    if ((obj = pl_find_contact_obj_kind14(fighter)) != 0) {
+        obj->f2db = 1;
+        if (obj->variant == 38) {
+            fighter->hit_reaction_id = HITREACT_OBJECT_HOLD;
+            fighter->step2 = 4;
+            fighter->step3 = 0;
         }
-        if (o->f30e == 1) {
-            p->hit_reaction_id = 12;
-            p->step2 = 1;
-            p->f0c = 0;
+        if (obj->variant == 1) {
+            fighter->hit_reaction_id = HITREACT_OBJECT_HOLD;
+            fighter->step2 = 1;
+            fighter->step3 = 0;
         }
-        if (o->f30e == 2) {
-            p->hit_reaction_id = 12;
-            p->step2 = 2;
-            p->f0c = 0;
+        if (obj->variant == 2) {
+            fighter->hit_reaction_id = HITREACT_OBJECT_HOLD;
+            fighter->step2 = 2;
+            fighter->step3 = 0;
         }
-        if (o->f30e == 3) {
-            p->hit_reaction_id = 12;
-            p->step2 = 3;
-            p->f0c = 0;
+        if (obj->variant == 3) {
+            fighter->hit_reaction_id = HITREACT_OBJECT_HOLD;
+            fighter->step2 = 3;
+            fighter->step3 = 0;
         }
-        if (o->f30e) {
-            p->hit_reaction_id = 12;
-            p->step2 = 4;
-            p->f0c = 0;
+        if (obj->variant) {
+            fighter->hit_reaction_id = HITREACT_OBJECT_HOLD;
+            fighter->step2 = 4;
+            fighter->step3 = 0;
         }
         return 1;
     }
     return 0;
 }
 
-void pl_hitreact_12_sub01_update(Fighter *p)
+/* Hit reaction 12, subs 0 and 1: falls and is held until mashed free */
+void pl_hitreact_12_sub01_update(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
-        p->f0c = 1;
-        pl_start_motion(p, 2, 152);
-        p->vel.x = 0.0f;
-        p->vel.y = 0.0f;
-        p->vel.z = 0.0f;
-        p->acc.y = -1.08799994f;
-        p->count_b = 40;
+        fighter->step3 = 1;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_KNOCKBACK);
+        fighter->vel.x = 0.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = 0.0f;
+        fighter->acc.y = -1.08799994f;
+        fighter->count_b = 40;
         break;
     case 1:
-        if (!(p->vel.y < 0.0f && pl_landed(p))) {
-            pl_step_motion(p);
-            pl_apply_velocity(p);
-            pl_apply_acceleration(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (!(fighter->vel.y < 0.0f && pl_landed(fighter))) {
+            pl_step_motion(fighter);
+            pl_apply_velocity(fighter);
+            pl_apply_acceleration(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 2;
-            pl_start_motion(p, 2, 145);
-            p->count_c = 240;
+            fighter->step3 = 2;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_DOWN_FRONT);
+            fighter->count_c = 240;
         }
         break;
     case 2:
-        if (p->count_c)
-            p->count_c--;
-        if (p->count_b && p->count_c) {
-            pl_step_motion(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (fighter->count_c)
+            fighter->count_c--;
+        if (fighter->count_b && fighter->count_c) {
+            pl_step_motion(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 3;
+            fighter->step3 = 3;
         }
         break;
     case 3:
-        pl_change_state(p, 15, 1);
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
         break;
     }
 }
 
-void pl_hitreact_12_sub2_update(Fighter *p)
+/* Hit reaction 12, sub 2: carried away and back along Z, then falls */
+void pl_hitreact_12_sub2_update(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
-        p->f0c = 1;
-        cam_request_mode_25(p->slot, 3);
-        pl_start_motion(p, 2, 152);
-        p->vel.x = 0.0f;
-        p->vel.y = 0.0f;
-        p->vel.z = -20.0f;
-        p->count_b = 20;
-        p->count_c = 20;
+        fighter->step3 = 1;
+        cam_request_mode_25(fighter->slot, 3);
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_KNOCKBACK);
+        fighter->vel.x = 0.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = -20.0f;
+        fighter->count_b = 20;
+        fighter->count_c = 20;
         break;
     case 1:
-        p->hit_on[2] = 1;
-        if (--p->count_c == 0) {
-            p->f0c = 2;
-            p->count_c = 20;
+        fighter->hit_on[2] = 1;
+        if (--fighter->count_c == 0) {
+            fighter->step3 = 2;
+            fighter->count_c = 20;
         } else {
-            pl_step_motion(p);
-            pl_apply_velocity(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+            pl_step_motion(fighter);
+            pl_apply_velocity(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         }
         break;
     case 2:
-        p->hit_on[2] = 1;
-        if (--p->count_c == 0) {
-            p->f0c = 3;
-            pl_start_motion(p, 2, 145);
-            p->vel.z = 20.0f;
-            p->count_c = 20;
+        fighter->hit_on[2] = 1;
+        if (--fighter->count_c == 0) {
+            fighter->step3 = 3;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_DOWN_FRONT);
+            fighter->vel.z = 20.0f;
+            fighter->count_c = 20;
         } else {
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         }
         break;
     case 3:
-        p->hit_on[2] = 1;
-        if (--p->count_c != 0) {
-            pl_step_motion(p);
-            pl_apply_velocity(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        fighter->hit_on[2] = 1;
+        if (--fighter->count_c != 0) {
+            pl_step_motion(fighter);
+            pl_apply_velocity(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 4;
-            p->vel.y = -0.099999994f;
-            p->vel.z = 20.0f;
-            p->acc.y = -1.08799994f;
+            fighter->step3 = 4;
+            fighter->vel.y = -0.099999994f;
+            fighter->vel.z = 20.0f;
+            fighter->acc.y = -1.08799994f;
         }
         break;
     case 4:
-        p->hit_on[2] = 0;
-        if (!(p->vel.y < 0.0f && pl_landed(p))) {
-            pl_step_motion(p);
-            pl_apply_velocity(p);
-            pl_apply_acceleration(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        fighter->hit_on[2] = 0;
+        if (!(fighter->vel.y < 0.0f && pl_landed(fighter))) {
+            pl_step_motion(fighter);
+            pl_apply_velocity(fighter);
+            pl_apply_acceleration(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 5;
+            fighter->step3 = 5;
         }
         break;
     case 5:
-        p->hit_on[2] = 0;
-        pl_change_state(p, 15, 1);
+        fighter->hit_on[2] = 0;
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
         break;
     }
 }

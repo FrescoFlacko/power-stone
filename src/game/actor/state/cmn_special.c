@@ -1,6 +1,10 @@
 /* @unit 0c06734c-0c067870 -macsave=1 -extra=a=400 */
+/* Three throws that look alike: a, b and c differ in the frame at which the victim is let go and in the direction
+   the thrower faces at the end. The thrower drives both fighters: the victim plays a motion of the thrower's file
+   (pl_start_motion_owner), then gets record 51 as damage and flies off. */
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
 extern char g_players[];
@@ -16,164 +20,177 @@ extern void pl_step_motion_owner(Fighter *p);
 extern void obj_set_owner_hit_record(Fighter *p, int id);
 extern void obj_force_owner_state27(Fighter *p, int id);
 
-void pl_special_a_start(Fighter *p)
+/* Throw a: takes hold of the opponent and starts both motions. */
+void pl_special_a_start(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_start_motion(p, 4, 7);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_start_motion_owner(p->opponent, 4, 66);
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    thunk_math_mat_get_translate(&PLAYER(p->slot)->body[PLAYER(p->slot)->power_form][12], &pos);
-    fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-    obj_place_linked_ahead(p, 1, 150.0f);
-    p->opponent->step = 1;
-    p->count_a = 10;
-    p->f7243 = 0;
-    p->step++;
+    pl_start_motion(fighter, MOT_BANK_POWER, 7);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 66);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    thunk_math_mat_get_translate(
+        &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][12], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    obj_place_linked_ahead(fighter, 1, 150.0f);
+    fighter->opponent->step = 1;
+    fighter->count_a = 10;
+    fighter->step_up_timer = 0;
+    fighter->step++;
 }
 
-void pl_special_a_update(Fighter *p)
+/* Throw a: lets go at frame 76. */
+void pl_special_a_update(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
         return;
     }
-    pl_apply_motion_translation(p);
-    if (p->motion_frame < 76) {
-        pl_step_motion_owner(p->opponent);
-        pl_apply_motion_translation(p->opponent);
+    pl_apply_motion_translation(fighter);
+    if (fighter->motion_frame < 76) {
+        pl_step_motion_owner(fighter->opponent);
+        pl_apply_motion_translation(fighter->opponent);
     }
-    if (p->motion_frame == 76) {
-        obj_set_owner_hit_record(p, 51);
-        obj_force_owner_state27(p, 51);
+    if (fighter->motion_frame == 76) {
+        obj_set_owner_hit_record(fighter, 51);
+        obj_force_owner_state27(fighter, 51);
     }
-    if (--p->count_a == 0 && !p->opponent->power_form) {
-        p->opponent->effect_flag_a = 1;
+    if (--fighter->count_a == 0 && !fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
 }
 
-void pl_special_a_dispatch(Fighter *p)
+/* Throw a: phase dispatcher. */
+void pl_special_a_dispatch(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_special_a_start(p);
+        pl_special_a_start(fighter);
         break;
     case 1:
-        pl_special_a_update(p);
+        pl_special_a_update(fighter);
         break;
     }
 }
 
-void pl_special_b_start(Fighter *p)
+/* Throw b: takes hold of the opponent and starts both motions. */
+void pl_special_b_start(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_start_motion(p, 4, 7);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_start_motion_owner(p->opponent, 4, 66);
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    thunk_math_mat_get_translate(&PLAYER(p->slot)->body[PLAYER(p->slot)->power_form][12], &pos);
-    fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-    obj_place_linked_ahead(p, 1, 150.0f);
-    p->opponent->step = 1;
-    p->count_a = 10;
-    p->f7243 = 0;
-    p->step++;
+    pl_start_motion(fighter, MOT_BANK_POWER, 7);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 66);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    thunk_math_mat_get_translate(
+        &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][12], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    obj_place_linked_ahead(fighter, 1, 150.0f);
+    fighter->opponent->step = 1;
+    fighter->count_a = 10;
+    fighter->step_up_timer = 0;
+    fighter->step++;
 }
 
-void pl_special_b_update(Fighter *p)
+/* Throw b: lets go at frame 32 and ends turned around. */
+void pl_special_b_update(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->rot.y = (p->rot.y + 0x8000) & 0xFFFF;
-        pl_end_action_choose_state(p);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    if (pl_step_motion(fighter)) {
+        fighter->rot.y = (fighter->rot.y + ANGLE_180) & ANGLE_MASK;
+        pl_end_action_choose_state(fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         return;
     }
-    pl_apply_motion_translation(p);
-    if (p->motion_frame < 32) {
-        pl_step_motion_owner(p->opponent);
-        pl_apply_motion_translation(p->opponent);
+    pl_apply_motion_translation(fighter);
+    if (fighter->motion_frame < 32) {
+        pl_step_motion_owner(fighter->opponent);
+        pl_apply_motion_translation(fighter->opponent);
     }
-    if (p->motion_frame == 32) {
-        obj_set_owner_hit_record(p, 51);
-        obj_force_owner_state27(p, 51);
+    if (fighter->motion_frame == 32) {
+        obj_set_owner_hit_record(fighter, 51);
+        obj_force_owner_state27(fighter, 51);
     }
-    if (--p->count_a == 0 && !p->opponent->power_form) {
-        p->opponent->effect_flag_a = 1;
+    if (--fighter->count_a == 0 && !fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
 }
 
-void pl_special_b_dispatch(Fighter *p)
+/* Throw b: phase dispatcher. */
+void pl_special_b_dispatch(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_special_b_start(p);
+        pl_special_b_start(fighter);
         break;
     case 1:
-        pl_special_b_update(p);
+        pl_special_b_update(fighter);
         break;
     }
 }
 
-void pl_special_c_start(Fighter *p)
+/* Throw c: takes hold; tall opponents have their own motion and distance. */
+void pl_special_c_start(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_start_motion(p, 4, 7);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    if (p->opponent->chara == 3 || p->opponent->chara == 4 || p->opponent->chara == 5) {
-        pl_start_motion_owner(p->opponent, 4, 66);
-        obj_place_linked_ahead(p, 1, 170.0f);
+    pl_start_motion(fighter, MOT_BANK_POWER, 7);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->opponent->chara == CHARA_JACK || fighter->opponent->chara == CHARA_GUNROCK ||
+        fighter->opponent->chara == CHARA_GARUDA) {
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 66);
+        obj_place_linked_ahead(fighter, 1, 170.0f);
     } else {
-        pl_start_motion_owner(p->opponent, 4, 67);
-        obj_place_linked_ahead(p, 1, 192.0f);
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 67);
+        obj_place_linked_ahead(fighter, 1, 192.0f);
     }
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    thunk_math_mat_get_translate(&PLAYER(p->slot)->body[PLAYER(p->slot)->power_form][12], &pos);
-    fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-    p->opponent->step = 1;
-    p->count_a = 10;
-    p->f7243 = 0;
-    p->step++;
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    thunk_math_mat_get_translate(
+        &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][12], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    fighter->opponent->step = 1;
+    fighter->count_a = 10;
+    fighter->step_up_timer = 0;
+    fighter->step++;
 }
 
-void pl_special_c_update(Fighter *p)
+/* Throw c: lifts the opponent from frame 7, lets go at frame 40 and ends turned around. */
+void pl_special_c_update(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->rot.y = (p->rot.y + 0x8000) & 0xFFFF;
-        pl_end_action_choose_state(p);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    if (pl_step_motion(fighter)) {
+        fighter->rot.y = (fighter->rot.y + ANGLE_180) & ANGLE_MASK;
+        pl_end_action_choose_state(fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         return;
     }
-    pl_apply_motion_translation(p);
-    if (p->motion_frame >= 7 && p->motion_frame <= 40) {
-        pl_step_motion_owner(p->opponent);
-        pl_apply_motion_translation(p->opponent);
+    pl_apply_motion_translation(fighter);
+    if (fighter->motion_frame >= 7 && fighter->motion_frame <= 40) {
+        pl_step_motion_owner(fighter->opponent);
+        pl_apply_motion_translation(fighter->opponent);
     }
-    if (p->motion_frame == 40) {
-        obj_set_owner_hit_record(p, 51);
-        obj_force_owner_state27(p, 51);
+    if (fighter->motion_frame == 40) {
+        obj_set_owner_hit_record(fighter, 51);
+        obj_force_owner_state27(fighter, 51);
     }
-    if (--p->count_a == 0 && !p->opponent->power_form) {
-        p->opponent->effect_flag_a = 1;
+    if (--fighter->count_a == 0 && !fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
 }
 
-void pl_special_c_dispatch(Fighter *p)
+/* Throw c: phase dispatcher. */
+void pl_special_c_dispatch(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_special_c_start(p);
+        pl_special_c_start(fighter);
         break;
     case 1:
-        pl_special_c_update(p);
+        pl_special_c_update(fighter);
         break;
     }
 }

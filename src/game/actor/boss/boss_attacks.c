@@ -1,7 +1,10 @@
 /* @unit 0c08a7d4-0c08b7d6 -extra=a=400 -macsave=1 */
+/* Final boss: the attacks of attack_kind 1 to 8 and 11. Many exist twice, for the left and the right arm; the side
+   on which the opponent stands decides. */
 #define OWN_pl_start_motion
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p0[0x6C];
@@ -11,35 +14,35 @@ typedef struct {
 typedef struct Pl Pl;
 struct Pl {
     char p0[3];
-    signed char id;
+    signed char slot;
     char p4[0xA - 4];
-    signed char fa;
+    signed char step;
     char pb[0x1C - 0xB];
-    Pl *link;
+    Pl *opponent;
     Vec3 pos;
     char p2c[4];
     int ang;
     char p34[0xEC - 0x34];
-    short fec;
-    short fee;
-    short ff0;
-    short ff2;
+    short timer;
+    short count_a;
+    short count_b;
+    short count_c;
     char pf4[0x300 - 0xF4];
-    Joint mats[2][20];
-    Bone bones[2][20];
+    Joint body[2][20];
+    Bone face[2][20];
     Joint m47c0;
     char p4870[0x719E - 0x4870];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[0x71A8 - 0x71A0];
-    signed char f71a8;
-    signed char f71a9;
-    signed char f71aa;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
+    signed char key_flags;
     char p71ab[0x71F1 - 0x71AB];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x7223 - 0x71F2];
-    signed char f7223;
+    signed char attack_kind;
     char p7224[0x7244 - 0x7224];
-    int f7244;
+    int aim_pitch;
 };
 int pl_boss_calc_opponent_side(Pl *pl);
 extern void pl_start_motion(Pl *p, int kind, unsigned char id);
@@ -87,760 +90,808 @@ void pl_boss_slant_beam_phase1(Pl *p);
 void pl_boss_slant_beam_phase2(Pl *p);
 void pl_boss_slant_beam(Pl *p);
 
-void pl_boss_spawn_footstep_fx(Pl *pl, signed char flag)
+/* Sound and dust under one foot of the walking boss */
+void pl_boss_spawn_footstep_fx(Pl *fighter, signed char flag)
 {
-    Vec3 v;
+    Vec3 pos;
     int idx;
 
     idx = 8;
     if (flag)
         idx = 12;
-    snd_play_floor_impact_se(pl->id, 2);
-    v.x = 0.0f;
-    v.y = 50.0f;
-    v.z = 0.0f;
-    math_mat_transform_point(&v, &pl->mats[pl->f71f1][idx]);
-    v.y = 0.0f;
-    fx_spawn_ground_burst(&v, 2);
+    snd_play_floor_impact_se(fighter->slot, 2);
+    pos.x = 0.0f;
+    pos.y = 50.0f;
+    pos.z = 0.0f;
+    math_mat_transform_point(&pos, &fighter->body[fighter->power_form][idx]);
+    pos.y = 0.0f;
+    fx_spawn_ground_burst(&pos, 2);
 }
 
-int pl_boss_get_grab_side(Pl *pl)
+/* Returns the side of the opponent for the choice of the grab */
+int pl_boss_get_grab_side(Pl *fighter)
 {
-    return pl_boss_calc_opponent_side(pl);
+    return pl_boss_calc_opponent_side(fighter);
 }
 
-int pl_boss_calc_opponent_side(Pl *pl)
+/* Tests on which side of the boss the opponent stands */
+int pl_boss_calc_opponent_side(Pl *fighter)
 {
-    Vec3 d;
-    int ang;
+    Vec3 to_opponent;
+    int angle;
 
-    math_vec3_sub(&d, &pl->link->pos, &pl->pos);
-    if (d.z == 0.0f)
-        d.z = 0.0001f;
-    ang = math_atan_angle16(d.x / d.z);
-    if (d.z < 0.0f)
-        ang += 0x8000;
-    ang = (unsigned short)(ang - pl->ang);
-    if (ang >= 0x8000)
+    math_vec3_sub(&to_opponent, &fighter->opponent->pos, &fighter->pos);
+    if (to_opponent.z == 0.0f)
+        to_opponent.z = 0.0001f;
+    angle = math_atan_angle16(to_opponent.x / to_opponent.z);
+    if (to_opponent.z < 0.0f)
+        angle += ANGLE_180;
+    angle = (unsigned short)(angle - fighter->ang);
+    if (angle >= ANGLE_180)
         return 0;
     return 1;
 }
 
-int pl_rel_angle_to_linked(Pl *pl)
+/* Angle from the facing of the boss to the opponent. */
+int pl_rel_angle_to_linked(Pl *fighter)
 {
-    Vec3 d;
-    int ang;
+    Vec3 to_opponent;
+    int angle;
 
-    math_vec3_sub(&d, &pl->link->pos, &pl->pos);
-    if (d.z == 0.0f)
-        d.z = 0.0001f;
-    ang = math_atan_angle16(d.x / d.z);
-    if (d.z < 0.0f)
-        ang += 0x8000;
-    ang = (unsigned short)(ang - pl->ang);
-    return ang;
+    math_vec3_sub(&to_opponent, &fighter->opponent->pos, &fighter->pos);
+    if (to_opponent.z == 0.0f)
+        to_opponent.z = 0.0001f;
+    angle = math_atan_angle16(to_opponent.x / to_opponent.z);
+    if (to_opponent.z < 0.0f)
+        angle += ANGLE_180;
+    angle = (unsigned short)(angle - fighter->ang);
+    return angle;
 }
 
-int pl_boss_is_opponent_close_ahead(Pl *pl)
+/* Tests if the opponent is within 500 units and 45 degrees ahead */
+int pl_boss_is_opponent_close_ahead(Pl *fighter)
 {
-    Vec3 d;
-    int ang;
+    Vec3 to_opponent;
+    int angle;
 
-    math_vec3_sub(&d, &pl->link->pos, &pl->pos);
-    d.y = 0.0f;
-    if (math_vec3_length(&d) < 500.0f) {
-        if (d.z == 0.0f)
-            d.z = 0.00001f;
-        ang = math_atan_angle16(d.x / d.z);
-        if (d.z < 0.0f)
-            ang += 0x8000;
-        ang = (unsigned short)(ang - pl->ang);
-        ang += 0x2000;
-        ang = (unsigned short)ang;
-        if (ang <= 0x4000)
+    math_vec3_sub(&to_opponent, &fighter->opponent->pos, &fighter->pos);
+    to_opponent.y = 0.0f;
+    if (math_vec3_length(&to_opponent) < 500.0f) {
+        if (to_opponent.z == 0.0f)
+            to_opponent.z = 0.00001f;
+        angle = math_atan_angle16(to_opponent.x / to_opponent.z);
+        if (to_opponent.z < 0.0f)
+            angle += ANGLE_180;
+        angle = (unsigned short)(angle - fighter->ang);
+        angle += ANGLE_45;
+        angle = (unsigned short)angle;
+        if (angle <= ANGLE_90)
             return 1;
     }
     return 0;
 }
 
-void pl_boss_attack_dispatch(Pl *p)
+/* Boss attacks: dispatches by attack kind */
+void pl_boss_attack_dispatch(Pl *fighter)
 {
-    switch (p->f7223) {
+    switch (fighter->attack_kind) {
     case 1:
-        pl_boss_lunge(p);
+        pl_boss_lunge(fighter);
         break;
     case 2:
-        pl_boss_shot_barrage(p);
+        pl_boss_shot_barrage(fighter);
         break;
     case 3:
-        pl_boss_ground_slam(p);
+        pl_boss_ground_slam(fighter);
         break;
     case 4:
-        pl_boss_swing_a(p);
+        pl_boss_swing_a(fighter);
         break;
     case 5:
-        pl_boss_swing_b(p);
+        pl_boss_swing_b(fighter);
         break;
     case 7:
-        pl_boss_six_shots(p);
+        pl_boss_six_shots(fighter);
         break;
     case 8:
-        pl_boss_slant_beam(p);
+        pl_boss_slant_beam(fighter);
         break;
     case 9:
-        pl_boss_attack9(p);
+        pl_boss_attack9(fighter);
         break;
     case 10:
-        pl_boss_attack10(p);
+        pl_boss_attack10(fighter);
         break;
     case 6:
     case 11:
-        pl_boss_target_beam(p);
+        pl_boss_target_beam(fighter);
         break;
     }
 }
 
-void pl_boss_lunge_phase0(Pl *p)
+/* Picks one of four motions: arm by the side of the opponent, high version if the opponent is 50 units above. */
+void pl_boss_lunge_phase0(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    m = 0;
-    if (p->pos.y + 50.0f <= p->link->pos.y) {
-        m = 14;
+    motion = 0;
+    if (fighter->pos.y + 50.0f <= fighter->opponent->pos.y) {
+        motion = 14;
     }
-    if (pl_boss_calc_opponent_side(p)) {
-        m++;
+    if (pl_boss_calc_opponent_side(fighter)) {
+        motion++;
     }
-    p->fa++;
-    pl_start_motion(p, 1, m);
-    p->f71a8 = p->f71a9 = 1;
+    fighter->step++;
+    pl_start_motion(fighter, 1, motion);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_boss_lunge_phase1(Pl *p)
+/* Follows the motion to its end. */
+void pl_boss_lunge_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_lunge_phase2(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_lunge_phase2(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_lunge(Pl *p)
+/* Attack 1, a swing with one arm: phase dispatcher. */
+void pl_boss_lunge(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_lunge_phase0(p);
+        pl_boss_lunge_phase0(fighter);
         break;
     case 1:
-        pl_boss_lunge_phase1(p);
+        pl_boss_lunge_phase1(fighter);
         break;
     case 2:
-        pl_boss_lunge_phase2(p);
+        pl_boss_lunge_phase2(fighter);
         break;
     }
 }
 
-void pl_boss_shot_barrage_phase0(Pl *p)
+/* Starts the wind-up. count_b and count_c are the frames of two later voices. */
+void pl_boss_shot_barrage_phase0(Pl *fighter)
 {
-    p->fa++;
-    p->fec = 30;
-    p->ff0 = 54;
-    p->ff2 = 88;
-    pl_start_motion(p, 1, 97);
-    p->f71a8 = p->f71a9 = 1;
+    fighter->step++;
+    fighter->timer = 30;
+    fighter->count_b = 54;
+    fighter->count_c = 88;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 97);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_boss_shot_barrage_phase1(Pl *p)
+/* After 30 frames the shooting starts, for 30, 60 or 90 frames at random. */
+void pl_boss_shot_barrage_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 10) {
-        snd_play_char_voice((Fighter *)p, 9);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 10) {
+        snd_play_char_voice((Fighter *)fighter, VOICE_THROW_OBJECT);
     }
-    if (--p->fec == 0) {
-        p->fa++;
-        p->fec = ((unsigned int)(math_rand_float() * 255.0f) % 3 + 1) * 30;
-        p->fee = 1;
-        pl_start_motion(p, 1, 98);
-        p->f71a8 = p->f71a9 = 1;
+    if (--fighter->timer == 0) {
+        fighter->step++;
+        fighter->timer = ((unsigned int)(math_rand_float() * RAND_SPAN) % 3 + 1) * 30;
+        fighter->count_a = 1;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 98);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
-    if (p->ff0) {
-        if (--p->ff0 == 0) {
-            snd_play_char_voice((Fighter *)p, 51);
+    if (fighter->count_b) {
+        if (--fighter->count_b == 0) {
+            snd_play_char_voice((Fighter *)fighter, 51);
         }
     }
-    if (p->ff2) {
-        if (--p->ff2 == 0) {
-            snd_play_char_voice((Fighter *)p, 52);
-        }
-    }
-}
-
-void pl_boss_shot_barrage_phase2(Pl *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fee == 0) {
-        p->fee = 30;
-        fx_spawn_boss_shot(p, (unsigned int)(math_rand_float() * 255.0f) % 6);
-    }
-    if (--p->fec == 0) {
-        p->fa++;
-        pl_start_motion(p, 1, 104);
-        p->f71a8 = p->f71a9 = 1;
-    }
-    if (p->ff0) {
-        if (--p->ff0 == 0) {
-            snd_play_char_voice((Fighter *)p, 51);
-        }
-    }
-    if (p->ff2) {
-        if (--p->ff2 == 0) {
-            snd_play_char_voice((Fighter *)p, 52);
+    if (fighter->count_c) {
+        if (--fighter->count_c == 0) {
+            snd_play_char_voice((Fighter *)fighter, 52);
         }
     }
 }
 
-void pl_boss_shot_barrage_phase3(Pl *p)
+/* One shot of a random kind every 30 frames. */
+void pl_boss_shot_barrage_phase2(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        fighter->count_a = 30;
+        fx_spawn_boss_shot(fighter, (unsigned int)(math_rand_float() * RAND_SPAN) % 6);
     }
-    if (p->ff0) {
-        if (--p->ff0 == 0) {
-            snd_play_char_voice((Fighter *)p, 51);
+    if (--fighter->timer == 0) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 104);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    }
+    if (fighter->count_b) {
+        if (--fighter->count_b == 0) {
+            snd_play_char_voice((Fighter *)fighter, 51);
         }
     }
-    if (p->ff2) {
-        if (--p->ff2 == 0) {
-            snd_play_char_voice((Fighter *)p, 52);
+    if (fighter->count_c) {
+        if (--fighter->count_c == 0) {
+            snd_play_char_voice((Fighter *)fighter, 52);
         }
     }
 }
 
-void pl_boss_shot_barrage_phase4(Pl *p)
+/* Waits for the end of the last motion. */
+void pl_boss_shot_barrage_phase3(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
+    }
+    if (fighter->count_b) {
+        if (--fighter->count_b == 0) {
+            snd_play_char_voice((Fighter *)fighter, 51);
+        }
+    }
+    if (fighter->count_c) {
+        if (--fighter->count_c == 0) {
+            snd_play_char_voice((Fighter *)fighter, 52);
+        }
+    }
 }
 
-void pl_boss_shot_barrage(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_shot_barrage_phase4(Pl *fighter)
 {
-    switch (p->fa) {
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
+}
+
+/* Attack 2, single shots for a random time: phase dispatcher. */
+void pl_boss_shot_barrage(Pl *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_boss_shot_barrage_phase0(p);
+        pl_boss_shot_barrage_phase0(fighter);
         break;
     case 1:
-        pl_boss_shot_barrage_phase1(p);
+        pl_boss_shot_barrage_phase1(fighter);
         break;
     case 2:
-        pl_boss_shot_barrage_phase2(p);
+        pl_boss_shot_barrage_phase2(fighter);
         break;
     case 3:
-        pl_boss_shot_barrage_phase3(p);
+        pl_boss_shot_barrage_phase3(fighter);
         break;
     case 4:
-        pl_boss_shot_barrage_phase4(p);
+        pl_boss_shot_barrage_phase4(fighter);
         break;
     }
 }
 
-void pl_boss_ground_slam_phase0(Pl *p)
+/* Raises the arm on the side of the opponent. timer remembers which one. */
+void pl_boss_ground_slam_phase0(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    m = 6;
-    p->fa++;
-    p->fec = 0;
-    if (pl_boss_calc_opponent_side(p)) {
-        p->fec = 1;
-        m = 10;
+    motion = 6;
+    fighter->step++;
+    fighter->timer = 0;
+    if (pl_boss_calc_opponent_side(fighter)) {
+        fighter->timer = 1;
+        motion = 10;
     }
-    pl_start_motion(p, 1, m);
-    p->f71a8 = p->f71a9 = 1;
+    pl_start_motion(fighter, 1, motion);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_boss_ground_slam_phase1(Pl *p)
+/* Arm is up: picks the blow that falls ahead, to the left or to the right, by the angle to the opponent. */
+void pl_boss_ground_slam_phase1(Pl *fighter)
 {
-    signed char m;
-    int a;
+    signed char motion;
+    int angle;
 
-    pl_step_motion((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
-        a = pl_rel_angle_to_linked(p);
-        m = 9;
-        if (p->fec) {
-            m = 13;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
+        angle = pl_rel_angle_to_linked(fighter);
+        motion = 9;
+        if (fighter->timer) {
+            motion = 13;
         }
-        if ((unsigned short)(a + 2275) > 4096) {
-            a += 4096;
-            a = (unsigned short)a;
-            m--;
-            if (a < 8192) {
-                m--;
+        if ((unsigned short)(angle + 2275) > 4096) {
+            angle += 4096;
+            angle = (unsigned short)angle;
+            motion--;
+            if (angle < ANGLE_45) {
+                motion--;
             }
         }
-        pl_start_motion(p, 1, m);
-        p->f71a8 = p->f71a9 = 1;
+        pl_start_motion(fighter, 1, motion);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_boss_ground_slam_phase2(Pl *p)
+/* The fist lands in frame 7: impact sound and a burst from the ground under the hand. */
+void pl_boss_ground_slam_phase2(Pl *fighter)
 {
-    Vec3 v;
+    Vec3 pos;
     int idx;
 
-    pl_step_motion((Fighter *)p);
-    if (p->f719e == 7) {
-        snd_play_floor_impact_se(p->id, 2);
-        v.x = 0.0f;
-        v.y = 50.0f;
-        v.z = 0.0f;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->motion_frame == 7) {
+        snd_play_floor_impact_se(fighter->slot, 2);
+        pos.x = 0.0f;
+        pos.y = 50.0f;
+        pos.z = 0.0f;
         idx = 8;
-        if (p->fec) {
+        if (fighter->timer) {
             idx = 12;
         }
-        math_mat_transform_point(&v, &p->mats[p->f71f1][idx]);
-        v.y = 0.0f;
-        fx_spawn_ground_burst(&v, 2);
+        math_mat_transform_point(&pos, &fighter->body[fighter->power_form][idx]);
+        pos.y = 0.0f;
+        fx_spawn_ground_burst(&pos, 2);
     }
-    if (p->f71aa) {
-        p->fa++;
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_ground_slam_phase3(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_ground_slam_phase3(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_ground_slam(Pl *p)
+/* Attack 3, a fist on the ground: phase dispatcher. */
+void pl_boss_ground_slam(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_ground_slam_phase0(p);
+        pl_boss_ground_slam_phase0(fighter);
         break;
     case 1:
-        pl_boss_ground_slam_phase1(p);
+        pl_boss_ground_slam_phase1(fighter);
         break;
     case 2:
-        pl_boss_ground_slam_phase2(p);
+        pl_boss_ground_slam_phase2(fighter);
         break;
     case 3:
-        pl_boss_ground_slam_phase3(p);
+        pl_boss_ground_slam_phase3(fighter);
         break;
     }
 }
 
-void pl_boss_swing_a_phase0(Pl *p)
+/* Starts the swing with the arm on the side of the opponent (count_a). count_b becomes 1 if a press of A asks for the second blow (see pl_boss_update_limits). */
+void pl_boss_swing_a_phase0(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    m = 2;
-    p->fa++;
-    if (p->fee = pl_boss_calc_opponent_side(p)) {
-        m = 3;
+    motion = 2;
+    fighter->step++;
+    if (fighter->count_a = pl_boss_calc_opponent_side(fighter)) {
+        motion = 3;
     }
-    pl_start_motion(p, 1, m);
-    p->f71a8 = p->f71a9 = 1;
-    if (!p->fee) {
-        p->fec = 40;
+    pl_start_motion(fighter, 1, motion);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (!fighter->count_a) {
+        fighter->timer = 40;
     } else {
-        p->fec = 45;
+        fighter->timer = 45;
     }
-    p->ff0 = 0;
+    fighter->count_b = 0;
 }
 
-void pl_boss_swing_a_phase1(Pl *p)
+/* First blow. At the timer's end it runs on into the second blow if that was asked for. */
+void pl_boss_swing_a_phase1(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    pl_step_motion((Fighter *)p);
-    if (p->fee == 0) {
-        if (p->f719e == 23) {
-            snd_play_char_voice((Fighter *)p, 5);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->count_a == 0) {
+        if (fighter->motion_frame == 23) {
+            snd_play_char_voice((Fighter *)fighter, 5);
         }
-    } else if (p->f719e == 16) {
-        snd_play_char_voice((Fighter *)p, 5);
+    } else if (fighter->motion_frame == 16) {
+        snd_play_char_voice((Fighter *)fighter, 5);
     }
-    if (--p->fec == 0 && p->ff0) {
-        p->fa++;
-        m = 16;
-        if (p->fee) {
-            m = 17;
+    if (--fighter->timer == 0 && fighter->count_b) {
+        fighter->step++;
+        motion = 16;
+        if (fighter->count_a) {
+            motion = 17;
         }
-        pl_start_motion(p, 1, m);
-        p->f71a8 = p->f71a9 = 1;
+        pl_start_motion(fighter, 1, motion);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         return;
     }
-    if (p->f71aa) {
-        p->fa = 3;
+    if (fighter->key_flags) {
+        fighter->step = 3;
     }
 }
 
-void pl_boss_swing_a_phase2(Pl *p)
+/* Second blow. */
+void pl_boss_swing_a_phase2(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->fee && p->f719e == 9) {
-        snd_play_char_voice((Fighter *)p, 3);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->count_a && fighter->motion_frame == 9) {
+        snd_play_char_voice((Fighter *)fighter, 3);
     }
-    if (p->f71aa) {
-        p->fa++;
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_swing_a_phase3(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_swing_a_phase3(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_swing_a(Pl *p)
+/* Attack 4, a swing that can be followed by a second one: phase dispatcher. */
+void pl_boss_swing_a(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_swing_a_phase0(p);
+        pl_boss_swing_a_phase0(fighter);
         break;
     case 1:
-        pl_boss_swing_a_phase1(p);
+        pl_boss_swing_a_phase1(fighter);
         break;
     case 2:
-        pl_boss_swing_a_phase2(p);
+        pl_boss_swing_a_phase2(fighter);
         break;
     case 3:
-        pl_boss_swing_a_phase3(p);
+        pl_boss_swing_a_phase3(fighter);
         break;
     }
 }
 
-void pl_boss_swing_b_phase0(Pl *p)
+/* Starts the swing with the arm on the side of the opponent. */
+void pl_boss_swing_b_phase0(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    m = 4;
-    p->fa++;
-    if (p->fee = pl_boss_calc_opponent_side(p)) {
-        m = 5;
+    motion = 4;
+    fighter->step++;
+    if (fighter->count_a = pl_boss_calc_opponent_side(fighter)) {
+        motion = 5;
     }
-    pl_start_motion(p, 1, m);
-    p->f71a8 = p->f71a9 = 1;
+    pl_start_motion(fighter, 1, motion);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_boss_swing_b_phase1(Pl *p)
+/* First blow, then always the second. */
+void pl_boss_swing_b_phase1(Pl *fighter)
 {
-    signed char m;
+    signed char motion;
 
-    pl_step_motion((Fighter *)p);
-    if (p->fee == 0) {
-        if (p->f719e == 2) {
-            snd_play_char_voice((Fighter *)p, 5);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->count_a == 0) {
+        if (fighter->motion_frame == 2) {
+            snd_play_char_voice((Fighter *)fighter, 5);
         }
-    } else if (p->f719e == 9) {
-        snd_play_char_voice((Fighter *)p, 5);
+    } else if (fighter->motion_frame == 9) {
+        snd_play_char_voice((Fighter *)fighter, 5);
     }
-    if (p->f71aa) {
-        p->fa++;
-        m = 16;
-        if (p->fee) {
-            m = 17;
+    if (fighter->key_flags) {
+        fighter->step++;
+        motion = 16;
+        if (fighter->count_a) {
+            motion = 17;
         }
-        pl_start_motion(p, 1, m);
-        p->f71a8 = p->f71a9 = 1;
+        pl_start_motion(fighter, 1, motion);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_boss_swing_b_phase2(Pl *p)
+/* Second blow. */
+void pl_boss_swing_b_phase2(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_swing_b_phase3(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_swing_b_phase3(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_swing_b(Pl *p)
+/* Attack 5, two blows in a row: phase dispatcher. */
+void pl_boss_swing_b(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_swing_b_phase0(p);
+        pl_boss_swing_b_phase0(fighter);
         break;
     case 1:
-        pl_boss_swing_b_phase1(p);
+        pl_boss_swing_b_phase1(fighter);
         break;
     case 2:
-        pl_boss_swing_b_phase2(p);
+        pl_boss_swing_b_phase2(fighter);
         break;
     case 3:
-        pl_boss_swing_b_phase3(p);
+        pl_boss_swing_b_phase3(fighter);
         break;
     }
 }
 
-void pl_boss_target_beam_phase0(Pl *p)
+/* Starts the aiming motion with its target mark. */
+void pl_boss_target_beam_phase0(Pl *fighter)
 {
-    p->fa++;
-    pl_start_motion(p, 1, 99);
-    p->f71a8 = p->f71a9 = 1;
-    fx_spawn_boss_target_beam((Fighter *)p);
+    fighter->step++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 99);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fx_spawn_boss_target_beam((Fighter *)fighter);
 }
 
-void pl_boss_target_beam_phase1(Pl *p)
+/* End of the aiming: fires the beam. Attack 11 starts flat and sweeps. Attack 6 aims at the feet of the opponent:
+   aim_pitch is the angle below the horizon, 10 to 60 degrees, or 30 when the opponent is behind. */
+void pl_boss_target_beam_phase1(Pl *fighter)
 {
     float x;
     float z;
-    Vec3 b;
-    Vec3 a;
-    float d;
-    int ang;
+    Vec3 target_pos;
+    Vec3 to_target;
+    float flat_dist;
+    int angle;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
-        pl_start_motion(p, 1, 100);
-        p->f71a8 = p->f71a9 = 1;
-        p->fec = 46;
-        p->fee = 0;
-        p->ff0 = 0;
-        if (p->f7223 == 11) {
-            fx_spawn_boss_beam((GameObject *)p, 1);
-            p->f7244 = 1820;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->timer = 46;
+        fighter->count_a = 0;
+        fighter->count_b = 0;
+        if (fighter->attack_kind == 11) {
+            fx_spawn_boss_beam((GameObject *)fighter, 1);
+            fighter->aim_pitch = ANGLE_10;
         } else {
-            fx_spawn_boss_beam((GameObject *)p, 0);
-            ang = pl_rel_angle_to_linked(p);
-            ang += 0x4000;
-            ang = (unsigned short)ang;
-            if (ang > 0x8000) {
-                p->f7244 = 5461;
+            fx_spawn_boss_beam((GameObject *)fighter, 0);
+            angle = pl_rel_angle_to_linked(fighter);
+            angle += ANGLE_90;
+            angle = (unsigned short)angle;
+            if (angle > ANGLE_180) {
+                fighter->aim_pitch = ANGLE_30;
             } else {
-                a = k_boss_beam_offsets[0];
-                math_mat_transform_point(&a, &p->m47c0);
-                a.y = p->pos.y + 200.0f;
-                b = p->link->pos;
-                b.y = 0.0f;
-                math_vec3_sub(&a, &b, &a);
-                d = math_signed_sqrt((x = a.x) * x + (z = a.z) * z);
-                if (d == 0.0f) {
-                    d = 0.00001f;
+                to_target = k_boss_beam_offsets[0];
+                math_mat_transform_point(&to_target, &fighter->m47c0);
+                to_target.y = fighter->pos.y + 200.0f;
+                target_pos = fighter->opponent->pos;
+                target_pos.y = 0.0f;
+                math_vec3_sub(&to_target, &target_pos, &to_target);
+                flat_dist = math_signed_sqrt((x = to_target.x) * x + (z = to_target.z) * z);
+                if (flat_dist == 0.0f) {
+                    flat_dist = 0.00001f;
                 }
-                ang = (0x10000 - math_atan_angle16(a.y / d)) & 0xFFFF;
-                if (ang > 10922) {
-                    ang = 10922;
+                angle = (ANGLE_360 - math_atan_angle16(to_target.y / flat_dist)) & ANGLE_MASK;
+                if (angle > ANGLE_60) {
+                    angle = ANGLE_60;
                 }
-                if (ang < 1820) {
-                    ang = 1820;
+                if (angle < ANGLE_10) {
+                    angle = ANGLE_10;
                 }
-                p->f7244 = ang;
+                fighter->aim_pitch = angle;
             }
         }
-        snd_play_char_voice((Fighter *)p, 49);
+        snd_play_char_voice((Fighter *)fighter, 49);
     }
 }
 
-void pl_boss_target_beam_phase2(Pl *p)
+/* Holds the beam for 46 frames, then lets the motion end. */
+void pl_boss_target_beam_phase2(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fec == 0 && p->fee == 0) {
-        p->fee = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0 && fighter->count_a == 0) {
+        fighter->count_a = 1;
     }
-    if (p->f71aa) {
-        p->fa = 5;
+    if (fighter->key_flags) {
+        fighter->step = 5;
     }
 }
 
-void pl_boss_target_beam_phase3(Pl *p)
+/* A press of A with X held during attack 6 (see pl_boss_update_limits) fires once more: ahead, or turning to the side of the opponent. */
+void pl_boss_target_beam_phase3(Pl *fighter)
 {
-    signed char m;
-    int a;
+    signed char motion;
+    int angle;
 
-    p->fec = 46;
-    p->fa = 2;
-    a = pl_rel_angle_to_linked(p);
-    a += 1820;
-    a = (unsigned short)a;
-    if (a <= 3640) {
-        if (p->f7244 >= 5461) {
-            p->fa = 4;
+    fighter->timer = 46;
+    fighter->step = 2;
+    angle = pl_rel_angle_to_linked(fighter);
+    angle += ANGLE_10;
+    angle = (unsigned short)angle;
+    if (angle <= ANGLE_20) {
+        if (fighter->aim_pitch >= ANGLE_30) {
+            fighter->step = 4;
         }
-        m = 100;
-    } else if (pl_boss_calc_opponent_side(p)) {
-        m = 101;
+        motion = 100;
+    } else if (pl_boss_calc_opponent_side(fighter)) {
+        motion = 101;
     } else {
-        m = 103;
+        motion = 103;
     }
-    pl_start_motion(p, 1, m);
-    p->f71a8 = p->f71a9 = 1;
+    pl_start_motion(fighter, 1, motion);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_boss_target_beam_phase4(Pl *p)
+/* The beam rises by 0.43 degrees per frame while it burns. Phase 3 leads here if the angle is 30 degrees or steeper. */
+void pl_boss_target_beam_phase4(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fec == 0 && p->fee == 0) {
-        p->fee = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0 && fighter->count_a == 0) {
+        fighter->count_a = 1;
     }
-    if (p->fee == 0) {
-        p->f7244 -= 79.1304321f;
+    if (fighter->count_a == 0) {
+        fighter->aim_pitch -= 79.1304321f;
     }
-    if (p->f71aa) {
-        p->fa = 5;
+    if (fighter->key_flags) {
+        fighter->step = 5;
     }
 }
 
-void pl_boss_target_beam_phase5(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_target_beam_phase5(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_target_beam(Pl *p)
+/* Attacks 6 and 11, the aimed beam: phase dispatcher. */
+void pl_boss_target_beam(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_target_beam_phase0(p);
+        pl_boss_target_beam_phase0(fighter);
         break;
     case 1:
-        pl_boss_target_beam_phase1(p);
+        pl_boss_target_beam_phase1(fighter);
         break;
     case 2:
-        pl_boss_target_beam_phase2(p);
+        pl_boss_target_beam_phase2(fighter);
         break;
     case 3:
-        pl_boss_target_beam_phase3(p);
+        pl_boss_target_beam_phase3(fighter);
         break;
     case 4:
-        pl_boss_target_beam_phase4(p);
+        pl_boss_target_beam_phase4(fighter);
         break;
     case 5:
-        pl_boss_target_beam_phase5(p);
+        pl_boss_target_beam_phase5(fighter);
         break;
     }
 }
 
-void pl_boss_six_shots_phase0(Pl *p)
+/* Starts the motion. */
+void pl_boss_six_shots_phase0(Pl *fighter)
 {
-    p->fa++;
-    pl_start_motion(p, 1, 102);
-    p->f71a8 = p->f71a9 = 1;
-    p->fec = 12;
+    fighter->step++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 102);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->timer = 12;
 }
 
-void pl_boss_six_shots_phase1(Pl *p)
+/* Fires all six kinds of shot at once in frame 12. One part of the model shrinks away before and grows back at the
+   end. */
+void pl_boss_six_shots_phase1(Pl *fighter)
 {
     int i;
 
-    if (--p->fec == 0) {
+    if (--fighter->timer == 0) {
         for (i = 0; i < 6; i++) {
-            fx_spawn_boss_shot(p, i);
+            fx_spawn_boss_shot(fighter, i);
         }
-        snd_play_char_voice((Fighter *)p, 10);
+        snd_play_char_voice((Fighter *)fighter, 10);
     }
-    if (p->f719e >= 1 && p->f719e <= 21) {
-        p->bones[p->f71f1][4].v.x -= 0.0499999970f;
-        p->bones[p->f71f1][4].v.y -= 0.0499999970f;
-        p->bones[p->f71f1][4].v.z -= 0.0499999970f;
+    if (fighter->motion_frame >= 1 && fighter->motion_frame <= 21) {
+        fighter->face[fighter->power_form][4].v.x -= 0.0499999970f;
+        fighter->face[fighter->power_form][4].v.y -= 0.0499999970f;
+        fighter->face[fighter->power_form][4].v.z -= 0.0499999970f;
     }
-    if (p->f719e >= 98 && p->f719e <= 108) {
-        p->bones[p->f71f1][4].v.x += 0.0999999940f;
-        p->bones[p->f71f1][4].v.y += 0.0999999940f;
-        p->bones[p->f71f1][4].v.z += 0.0999999940f;
+    if (fighter->motion_frame >= 98 && fighter->motion_frame <= 108) {
+        fighter->face[fighter->power_form][4].v.x += 0.0999999940f;
+        fighter->face[fighter->power_form][4].v.y += 0.0999999940f;
+        fighter->face[fighter->power_form][4].v.z += 0.0999999940f;
     }
-    pl_step_motion((Fighter *)p);
-    if (p->f71aa) {
-        p->fa++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_six_shots_phase2(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_six_shots_phase2(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_six_shots(Pl *p)
+/* Attack 7, six shots at once: phase dispatcher. */
+void pl_boss_six_shots(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_six_shots_phase0(p);
+        pl_boss_six_shots_phase0(fighter);
         break;
     case 1:
-        pl_boss_six_shots_phase1(p);
+        pl_boss_six_shots_phase1(fighter);
         break;
     case 2:
-        pl_boss_six_shots_phase2(p);
+        pl_boss_six_shots_phase2(fighter);
         break;
     }
 }
 
-void pl_boss_slant_beam_phase0(Pl *p)
+/* Starts the motion. */
+void pl_boss_slant_beam_phase0(Pl *fighter)
 {
-    p->fa++;
-    pl_start_motion(p, 1, 96);
-    p->f71a8 = p->f71a9 = 1;
-    p->ff0 = 0;
+    fighter->step++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 96);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->count_b = 0;
 }
 
-void pl_boss_slant_beam_phase1(Pl *p)
+/* Beam in frame 42 with flashes around it, then two shock waves in frames 59 and 61. */
+void pl_boss_slant_beam_phase1(Pl *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    switch (p->f719e) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    switch (fighter->motion_frame) {
     case 30:
-        fx_spawn_state11_accent((GameObject *)p, 0);
+        fx_spawn_state11_accent((GameObject *)fighter, 0);
         break;
     case 42:
-        fx_spawn_boss_slant_beam((GameObject *)p, 0);
+        fx_spawn_boss_slant_beam((GameObject *)fighter, 0);
         break;
     case 43:
-        fx_spawn_state11_accent((GameObject *)p, 1);
-        fx_spawn_state11_accent((GameObject *)p, 3);
+        fx_spawn_state11_accent((GameObject *)fighter, 1);
+        fx_spawn_state11_accent((GameObject *)fighter, 3);
         break;
     case 53:
-        fx_spawn_state11_accent((GameObject *)p, 2);
+        fx_spawn_state11_accent((GameObject *)fighter, 2);
     case 59:
     case 61:
-        fx_spawn_boss_shockwave((GameObject *)p, p->ff0);
-        p->ff0++;
+        fx_spawn_boss_shockwave((GameObject *)fighter, fighter->count_b);
+        fighter->count_b++;
         break;
     }
-    if (p->f71aa) {
-        p->fa++;
+    if (fighter->key_flags) {
+        fighter->step++;
     }
 }
 
-void pl_boss_slant_beam_phase2(Pl *p)
+/* Back to a neutral state. */
+void pl_boss_slant_beam_phase2(Pl *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_reset((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_reset((Fighter *)fighter);
 }
 
-void pl_boss_slant_beam(Pl *p)
+/* Attack 8, the slanted beam: phase dispatcher. */
+void pl_boss_slant_beam(Pl *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_boss_slant_beam_phase0(p);
+        pl_boss_slant_beam_phase0(fighter);
         break;
     case 1:
-        pl_boss_slant_beam_phase1(p);
+        pl_boss_slant_beam_phase1(fighter);
         break;
     case 2:
-        pl_boss_slant_beam_phase2(p);
+        pl_boss_slant_beam_phase2(fighter);
         break;
     }
 }

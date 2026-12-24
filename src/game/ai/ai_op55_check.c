@@ -1,34 +1,38 @@
 /* @unit 0c051e2c-0c05203c -macsave=1 */
+/* AI op 55, the run to a point. */
 #define OWN_g_ai_slots
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern AiSlot g_ai_slots[2];
 extern int ai_calc_angle_to_goal_point(Fighter *f);
 extern int ai_calc_dist_to_goal_point(Fighter *f);
 
-void ai_op55(Fighter *f)
+/* Op 55: op 4 with the goal point: double taps the stick, then runs until the point is `arg` away (within 20
+   units). */
+void ai_op55(Fighter *fighter)
 {
     unsigned short away;
     short dist;
     unsigned short toward;
     short range;
-    int ang;
+    int angle;
 
-    ang = ai_calc_angle_to_goal_point(f);
-    if ((unsigned short)(ang - (short)g_ai_slots[g_ai_cur_slot].goal_angle + 0x1000) < 0x2000) {
-        ang = g_ai_slots[g_ai_cur_slot].goal_angle;
+    angle = ai_calc_angle_to_goal_point(fighter);
+    if ((unsigned short)(angle - (short)g_ai_slots[g_ai_cur_slot].goal_angle + 0x1000) < ANGLE_45) {
+        angle = g_ai_slots[g_ai_cur_slot].goal_angle;
     } else {
-        g_ai_slots[g_ai_cur_slot].goal_angle = ang;
+        g_ai_slots[g_ai_cur_slot].goal_angle = angle;
     }
-    toward = ai_angle_to_pad_dir(ang);
-    away = ai_angle_to_pad_dir(ang + 0x8000);
+    toward = ai_angle_to_pad_dir(angle);
+    away = ai_angle_to_pad_dir(angle + ANGLE_180);
     range = *g_ai_pc++;
-    dist = ai_calc_dist_to_goal_point(f);
+    dist = ai_calc_dist_to_goal_point(fighter);
     switch (g_ai_slots[g_ai_cur_slot].phase) {
     case 0:
         g_ai_run_flag = 0;
-        if (31 == f->state_id) {
+        if (31 == fighter->state_id) {
             g_ai_slots[g_ai_cur_slot].phase = 4;
             goto case4;
         }
@@ -36,7 +40,7 @@ void ai_op55(Fighter *f)
         g_ai_slots[g_ai_cur_slot].phase++;
     case 1:
         g_ai_run_flag = 0;
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
             ai_clear_op_state();
             ai_calc_dist_to_goal_point(0);
         }
@@ -48,10 +52,10 @@ void ai_op55(Fighter *f)
     case 2:
         g_ai_run_flag = 0;
         if (range < dist - 20) {
-            f->held |= toward;
+            fighter->held |= toward;
         }
         if (range > dist + 20) {
-            f->held |= away;
+            fighter->held |= away;
         }
         g_ai_slots[g_ai_cur_slot].phase++;
         break;
@@ -63,25 +67,25 @@ void ai_op55(Fighter *f)
     case4:;
         g_ai_run_flag = 0;
         if (range < dist - 20) {
-            f->held |= toward;
+            fighter->held |= toward;
             break;
         } else if (range > dist + 20) {
-            f->held |= away;
+            fighter->held |= away;
             break;
         }
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
         }
         if (range < dist - 10) {
-            f->held |= toward;
+            fighter->held |= toward;
         }
         if (range > dist + 10) {
-            f->held |= away;
+            fighter->held |= away;
         }
         g_ai_slots[g_ai_cur_slot].phase++;
         break;
     case 5:
         g_ai_run_flag = 1;
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
         }
         ai_clear_op_state();
         g_ai_slots[g_ai_cur_slot].pc = (unsigned short *)g_ai_pc;

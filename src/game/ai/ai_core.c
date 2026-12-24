@@ -2,46 +2,62 @@
 /* CPU opponent core: per-fighter AI slots, sensing helpers, the prioritised decision pass (ai_think) and the AI script runner. */
 #define OWN_g_ai_slots
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
+
+/* Why ai_think starts a script: the first index of the script tables (ai_select_script). */
+#define AI_SITUATION_DEFAULT 1
+#define AI_SITUATION_ITEM 3 /* variant 0 a stage object, 1 an item, 2 an object of kind 7 */
+#define AI_SITUATION_NEAR 4 /* variant 0 the opponent is ahead, 1 only near */
+#define AI_SITUATION_ATTACKED 5 /* variant by the attack record */
+#define AI_SITUATION_STUCK 6
+#define AI_SITUATION_TARGET_CLIMBS 7
+#define AI_SITUATION_BLOCKED 8 /* by a wall */
+#define AI_SITUATION_THREAT 9
+#define AI_SITUATION_OBSTACLE 10 /* variant 1 an object of kind 12 */
+#define AI_SITUATION_HIT 11 /* or thrown */
+#define AI_SITUATION_DOWN 12 /* variant 1 stunned */
+#define AI_SITUATION_CLIMB 13
+#define AI_SITUATION_TARGET_DOWN 14
 
 typedef struct FighterView FighterView;
 struct FighterView {
     signed char active; /* 0x0000 */
     char p0001;
     signed char cls; /* 0x0002 */
-    signed char id; /* 0x0003 */
-    signed char kind; /* 0x0004 */
+    signed char slot; /* 0x0003 */
+    signed char kind; /* 0x0004 character of a fighter, kind of an object */
     char p0005[0x18 - 5];
     FighterView *next; /* 0x0018 */
-    FighterView *target; /* 0x001C */
+    FighterView *opponent; /* 0x001C */
     Vec3 pos; /* 0x0020 */
     int rot_x;
     int yaw; /* 0x0030 */
     char p0034[0x100 - 0x34];
     struct {
         signed char v;
-    } f100; /* 0x0100 */
+    } record_id; /* 0x0100 */
     char p0101[0x294 - 0x101];
-    FighterView *hits[5]; /* 0x0294 */
-    signed char hit_count; /* 0x02A8 */
+    FighterView *contacts[5]; /* 0x0294 */
+    signed char ncontacts; /* 0x02A8 */
     char p02a9[0x2B8 - 0x2A9];
-    signed char geo_kind[8]; /* 0x02B8 */
+    signed char wall_shape[8]; /* 0x02B8 */
     void *geo[6]; /* 0x02C0 */
-    signed char geo_count; /* 0x02D8 */
+    signed char nwalls; /* 0x02D8 */
     char p02d9[3];
-    int buttons; /* 0x02DC */
-    int prev_buttons; /* 0x02E0 */
+    int held; /* 0x02DC */
+    int held_prev; /* 0x02E0 */
     int pressed; /* 0x02E4 */
     int released; /* 0x02E8 */
     char p02ec[0x30D - 0x2EC];
     signed char state; /* 0x030D */
     char p030e[0x71BA - 0x30E];
-    signed char move; /* 0x71BA */
+    signed char state_id; /* 0x71BA */
     char p71bb[0x71C8 - 0x71BB];
-    FighterView *linked; /* 0x71C8 */
+    FighterView *near_obj; /* 0x71C8 */
     char p71cc[0x71F3 - 0x71CC];
-    signed char f71f3; /* 0x71F3 */
+    signed char power_active; /* 0x71F3 */
     char p71f4[0x7236 - 0x71F4];
-    signed char f7236; /* 0x7236 */
+    signed char held_kind; /* 0x7236 */
     char p7237[0x72D0 - 0x7237];
 };
 typedef struct {
@@ -54,32 +70,32 @@ typedef struct {
     unsigned short f10;
     unsigned short f12;
     unsigned short timer; /* 0x014 */
-    unsigned short f16;
+    unsigned short branch_index;
     unsigned short f18;
-    unsigned short f1a;
+    unsigned short timer1a;
     char p1c[0x24 - 0x1C];
     signed char f24;
     signed char f25;
-    short f26; /* 0x026 */
-    unsigned short f28; /* 0x028 */
+    short reg; /* 0x026 */
+    unsigned short opponent_hit; /* 0x028 */
     short f2a;
-    unsigned short f2c; /* 0x02C */
+    unsigned short script_id; /* 0x02C */
     char p2e[2];
-    FighterView *f30; /* 0x030 */
+    FighterView *last_item; /* 0x030 */
     char p34[4];
-    short f38; /* 0x038 */
-    short f3a;
-    short f3c;
-    short f3e;
-    short f40; /* 0x040 */
-    unsigned short f42;
-    unsigned short f44;
-    unsigned short f46;
-    unsigned short f48;
-    unsigned short f4a;
+    short script_running; /* 0x038 */
+    short hit_roll_done;
+    short thrown_roll_done;
+    short blocked_latch;
+    short near_latch; /* 0x040 */
+    unsigned short last_opponent_attack;
+    unsigned short own_form;
+    unsigned short target_form;
+    unsigned short own_state;
+    unsigned short last_move_ok;
     char p4c[0x50 - 0x4C];
     Vec3 saved_pos; /* 0x050 */
-    unsigned short f5c; /* 0x05C */
+    unsigned short idle_frames; /* 0x05C */
     char p5e[2];
     Vec3 goal_pos; /* 0x060 */
     FighterView *goal_obj; /* 0x06C */
@@ -126,7 +142,7 @@ int ai_get_blocking_contact_side(FighterView *p);
 void ai_push_state(void);
 void ai_nop(void);
 void ai_clear_op_state(void);
-void ai_select_script(FighterView *f, unsigned char a, unsigned char b);
+void ai_select_script(FighterView *f, unsigned char situation, unsigned char variant);
 void ai_think(FighterView *f);
 void ai_script_branch(void);
 void ai_op_end_frame(FighterView *f);
@@ -140,66 +156,72 @@ void ai_op_end_frame(FighterView *f);
     sprintf(g_dbg_text_buf, fmt, v); \
     DBG(y)
 
-int ai_calc_angle_to_target(FighterView *f)
+/* Angle of the opponent as the fighter sees it, plus 45 degrees: 0x2000 is straight ahead, 0 to 0x4000 the quarter in
+   front. */
+int ai_calc_angle_to_target(FighterView *fighter)
 {
     float dx, dz;
     int angle;
 
-    dx = f->target->pos.x - f->pos.x;
-    dz = f->target->pos.z - f->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 0.000001f;
     }
     angle = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        angle += 0x8000;
+        angle += ANGLE_180;
     }
     angle += 0x5000;
-    angle -= f->yaw;
+    angle -= fighter->yaw;
     angle += 0x1000;
     return (unsigned short)angle;
 }
 
-unsigned short ai_calc_gap_to_target(FighterView *f)
+/* Distance on the ground to the opponent, less its body radius. */
+unsigned short ai_calc_gap_to_target(FighterView *fighter)
 {
-    FighterView *t = f->target;
-    float dx, dz, x, z, tx, tz;
+    FighterView *target = fighter->opponent;
+    float dx, dz, x, z, target_x, target_z;
     int dist;
 
-    x = f->pos.x;
-    z = f->pos.z;
-    tx = t->pos.x;
-    tz = t->pos.z;
-    dx = x - tx;
-    dz = z - tz;
+    x = fighter->pos.x;
+    z = fighter->pos.z;
+    target_x = target->pos.x;
+    target_z = target->pos.z;
+    dx = x - target_x;
+    dz = z - target_z;
     dist = (int)math_signed_sqrt(dx * dx + dz * dz);
-    if (t->cls == 0) {
-        dist -= g_tab_char_radius[t->kind];
+    if (target->cls == OBJ_CLASS_FIGHTER) {
+        dist -= g_tab_char_radius[target->kind];
     }
     return dist;
 }
 
-unsigned short ai_calc_dist_to_saved_pos(FighterView *f)
+/* Distance on the ground to the saved position; ai_think uses it to see that the fighter is stuck. */
+unsigned short ai_calc_dist_to_saved_pos(FighterView *fighter)
 {
-    float dx, dz, x, z, tx, tz;
+    float dx, dz, x, z, saved_x, saved_z;
     int dist;
 
-    x = f->pos.x;
-    z = f->pos.z;
-    tx = SLOT.saved_pos.x;
-    tz = SLOT.saved_pos.z;
-    dx = x - tx;
-    dz = z - tz;
+    x = fighter->pos.x;
+    z = fighter->pos.z;
+    saved_x = SLOT.saved_pos.x;
+    saved_z = SLOT.saved_pos.z;
+    dx = x - saved_x;
+    dz = z - saved_z;
     dist = (int)math_signed_sqrt(dx * dx + dz * dz);
     return dist;
 }
 
-void ai_set_command_pair(signed char v)
+/* Offers a command to both sides of a scripted pair (read back by ai_op65). */
+void ai_set_command_pair(signed char value)
 {
-    g8_c3f1[0] = v;
-    g8_c3f1[1] = v;
+    g8_c3f1[0] = value;
+    g8_c3f1[1] = value;
 }
 
+/* Returns the command both sides agreed on, 0 when they differ. */
 int ai_get_matched_command(void)
 {
     if (g8_c3f3[0] == g8_c3f3[1]) {
@@ -208,14 +230,15 @@ int ai_get_matched_command(void)
     return 0;
 }
 
+/* Resets both AI slots and their goals */
 void ai_init_slots(void)
 {
     for (g_ai_cur_slot = 0; g_ai_cur_slot < 2; g_ai_cur_slot++) {
         g_ai_slots[g_ai_cur_slot].pc = 0;
         g_ai_slots[g_ai_cur_slot].f10 = 0;
-        g_ai_slots[g_ai_cur_slot].timer = 600;
+        g_ai_slots[g_ai_cur_slot].timer = AI_TIMER_START;
         g_ai_slots[g_ai_cur_slot].sp = 0;
-        g_ai_slots[g_ai_cur_slot].f16 = 0;
+        g_ai_slots[g_ai_cur_slot].branch_index = 0;
         g_ai_slots[g_ai_cur_slot].phase = 0;
         g_ai_slots[g_ai_cur_slot].f1 = 0;
         g_ai_slots[g_ai_cur_slot].f2 = 0;
@@ -223,39 +246,42 @@ void ai_init_slots(void)
         g_ai_slots[g_ai_cur_slot].f24 = 0;
         g_ai_slots[g_ai_cur_slot].f25 = 0;
         g_ai_slots[g_ai_cur_slot].mode = 0;
-        g_ai_slots[g_ai_cur_slot].f38 = 0;
-        g_ai_slots[g_ai_cur_slot].level = 1;
-        g_ai_slots[g_ai_cur_slot].mask = 1;
+        g_ai_slots[g_ai_cur_slot].script_running = 0;
+        g_ai_slots[g_ai_cur_slot].level = AI_INT_NONE;
+        g_ai_slots[g_ai_cur_slot].mask = AI_INT_NONE;
     }
     g_ai_slots[0].goal_obj = (FighterView *)&g_players[1];
     g_ai_slots[1].goal_obj = (FighterView *)&g_players[0];
 }
 
-void ai_draw_debug_info(FighterView *f)
+/* One AI frame of a fighter, in spite of the name: picks and runs a script with an empty pad, then derives the
+   pressed and released buttons from what the script holds down. The rest prints the slot when the debug display is
+   on (kyori = distance, nando = difficulty). */
+void ai_draw_debug_info(FighterView *fighter)
 {
-    f->prev_buttons = f->buttons;
-    f->buttons = 0;
-    g_ai_cur_slot = f->id;
-    g_ai_script_group = f->kind;
-    ai_think(f);
-    ai_run_script(f);
-    f->pressed = ~f->prev_buttons & f->buttons;
-    f->released = ~f->buttons & f->prev_buttons;
+    fighter->held_prev = fighter->held;
+    fighter->held = 0;
+    g_ai_cur_slot = fighter->slot;
+    g_ai_script_group = fighter->kind;
+    ai_think(fighter);
+    ai_run_script(fighter);
+    fighter->pressed = ~fighter->held_prev & fighter->held;
+    fighter->released = ~fighter->held & fighter->held_prev;
     if (g_ai_debug_info_on[0]) {
-        SLOT.f28 = f->target->f100.v;
-        SHOW(k_fmt_kyori_d, ai_calc_gap_to_target(f), 64.0f);
+        SLOT.opponent_hit = fighter->opponent->record_id.v;
+        SHOW(k_fmt_kyori_d, ai_calc_gap_to_target(fighter), 64.0f);
         SHOW(k_fmt_timer_d, SLOT.timer, 72.0f);
-        SHOW(k_fmt_lever_x, f->buttons, 80.0f);
+        SHOW(k_fmt_lever_x, fighter->held, 80.0f);
         SHOW(k_fmt_mode_x, SLOT.mode, 88.0f);
-        SHOW(k_fmt_hitdt_x, SLOT.f28, 96.0f);
+        SHOW(k_fmt_hitdt_x, SLOT.opponent_hit, 96.0f);
         SHOW(k_fmt_mask_x, SLOT.mask, 112.0f);
         SHOW(k_fmt_intlv_x, SLOT.level, 120.0f);
-        SHOW(k_fmt_table_x, SLOT.f2c, 128.0f);
+        SHOW(k_fmt_table_x, SLOT.script_id, 128.0f);
         SHOW(k_fmt_targetx, SLOT.goal_obj, 136.0f);
-        SHOW(k_fmt_pos_x_d_a, (short)f->pos.x, 152.0f);
-        SHOW(k_fmt_pos_y_d_a, (short)f->pos.y, 160.0f);
-        SHOW(k_fmt_pos_z_d_a, (short)f->pos.z, 168.0f);
-        SHOW(k_fmt_tbl_d, SLOT.f2c, 184.0f);
+        SHOW(k_fmt_pos_x_d_a, (short)fighter->pos.x, 152.0f);
+        SHOW(k_fmt_pos_y_d_a, (short)fighter->pos.y, 160.0f);
+        SHOW(k_fmt_pos_z_d_a, (short)fighter->pos.z, 168.0f);
+        SHOW(k_fmt_tbl_d, SLOT.script_id, 184.0f);
         SHOW(k_fmt_ret_d, SLOT.sp, 200.0f);
         SHOW(k_fmt_pos_x_d_b, (short)SLOT.goal_pos.x, 216.0f);
         SHOW(k_fmt_pos_y_d_b, (short)SLOT.goal_pos.y, 224.0f);
@@ -264,17 +290,19 @@ void ai_draw_debug_info(FighterView *f)
         SHOW(k_fmt_tar_y_d, (short)SLOT.goal_obj->pos.y, 256.0f);
         SHOW(k_fmt_tar_z_d, (short)SLOT.goal_obj->pos.z, 264.0f);
         SLOT.mode;
-        SHOW(k_fmt_set_w_x, f->linked, 280.0f);
+        SHOW(k_fmt_set_w_x, fighter->near_obj, 280.0f);
         SHOW(k_fmt_nando_d, g_game_state.cpu[0], 288.0f);
         SHOW(k_fmt_nando_d, g_game_state.cpu[1], 296.0f);
-        SHOW(k_fmt_enp_x_d, (short)f->target->pos.x, 312.0f);
-        SHOW(k_fmt_enp_y_d, (short)f->target->pos.y, 320.0f);
-        SHOW(k_fmt_enp_z_d, (short)f->target->pos.z, 328.0f);
-        SHOW(k_fmt_mv_ok_d, g_game_state.f24, 344.0f);
+        SHOW(k_fmt_enp_x_d, (short)fighter->opponent->pos.x, 312.0f);
+        SHOW(k_fmt_enp_y_d, (short)fighter->opponent->pos.y, 320.0f);
+        SHOW(k_fmt_enp_z_d, (short)fighter->opponent->pos.z, 328.0f);
+        SHOW(k_fmt_mv_ok_d, g_game_state.move_ok, 344.0f);
     }
 }
 
-void ai_run_script(FighterView *f)
+/* Runs script ops until one of them ends the frame. An op that must go on next frame leaves pc alone, so it starts
+   again with its phase counter where it was. 0xFFFF pauses the script. */
+void ai_run_script(FighterView *fighter)
 {
     g_ai_pc = SLOT.pc;
     g_ai_run_flag = 1;
@@ -287,41 +315,44 @@ void ai_run_script(FighterView *f)
         if (*g_ai_pc == 0xFFFF) {
             break;
         }
-        g_tab_ai_ops[*g_ai_pc++](f);
+        g_tab_ai_ops[*g_ai_pc++](fighter);
     }
 }
 
-FighterView *ai_get_linked_obj_if_kind2(FighterView *f)
+/* Returns the object in reach when it is a stage object (class 2). */
+FighterView *ai_get_linked_obj_if_kind2(FighterView *fighter)
 {
-    if (f->linked) {
-        if (f->linked->cls == 2) {
-            return f->linked;
+    if (fighter->near_obj) {
+        if (fighter->near_obj->cls == OBJ_CLASS_STAGE) {
+            return fighter->near_obj;
         }
     }
     return 0;
 }
 
-FighterView *ai_get_linked_obj_if_kind6(FighterView *f)
+/* Returns the linked class 3 object if its kind is 6 */
+FighterView *ai_get_linked_obj_if_kind6(FighterView *fighter)
 {
-    if (f->linked) {
-        if (f->linked->cls == 3) {
-            if (f->linked->kind == 6) {
-                return f->linked;
+    if (fighter->near_obj) {
+        if (fighter->near_obj->cls == OBJ_CLASS_SHOT) {
+            if (fighter->near_obj->kind == OBJ_KIND_ITEM) {
+                return fighter->near_obj;
             }
         }
     }
     return 0;
 }
 
-FighterView *ai_find_contact_obj_kind7(FighterView *f)
+/* Finds a touched class 2 object of kind 7 */
+FighterView *ai_find_contact_obj_kind7(FighterView *fighter)
 {
     signed char i;
 
-    for (i = 0; i < f->hit_count; i++) {
-        if (f->hits[i]) {
-            if (f->hits[i]->cls == 2) {
-                if (f->hits[i]->kind == 7) {
-                    return f->hits[i];
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (fighter->contacts[i]) {
+            if (fighter->contacts[i]->cls == OBJ_CLASS_STAGE) {
+                if (fighter->contacts[i]->kind == 7) {
+                    return fighter->contacts[i];
                 }
             }
         }
@@ -329,16 +360,17 @@ FighterView *ai_find_contact_obj_kind7(FighterView *f)
     return 0;
 }
 
-FighterView *ai_find_contact_obj_kind8_16(FighterView *f)
+/* Finds a touched class 2 object of kind 8 or 16 */
+FighterView *ai_find_contact_obj_kind8_16(FighterView *fighter)
 {
     signed char i;
     signed char k;
 
-    for (i = 0; i < f->hit_count; i++) {
-        if (f->hits[i]) {
-            if (f->hits[i]->cls == 2) {
-                if ((k = f->hits[i]->kind) == 8 || k == 16) {
-                    return f->hits[i];
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (fighter->contacts[i]) {
+            if (fighter->contacts[i]->cls == OBJ_CLASS_STAGE) {
+                if ((k = fighter->contacts[i]->kind) == 8 || k == 16) {
+                    return fighter->contacts[i];
                 }
             }
         }
@@ -346,15 +378,16 @@ FighterView *ai_find_contact_obj_kind8_16(FighterView *f)
     return 0;
 }
 
-FighterView *ai_find_contact_obj_kind12(FighterView *f)
+/* Finds a touched class 2 object of kind 12 */
+FighterView *ai_find_contact_obj_kind12(FighterView *fighter)
 {
     signed char i;
 
-    for (i = 0; i < f->hit_count; i++) {
-        if (f->hits[i]) {
-            if (f->hits[i]->cls == 2) {
-                if (f->hits[i]->kind == 12) {
-                    return f->hits[i];
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (fighter->contacts[i]) {
+            if (fighter->contacts[i]->cls == OBJ_CLASS_STAGE) {
+                if (fighter->contacts[i]->kind == 12) {
+                    return fighter->contacts[i];
                 }
             }
         }
@@ -362,64 +395,68 @@ FighterView *ai_find_contact_obj_kind12(FighterView *f)
     return 0;
 }
 
-FighterView *ai_find_incoming_threat(FighterView *f)
+/* Looks for an object that was thrown by the other side: a carried object in one of its flight modes, or an item
+   that is in use or exploding. */
+FighterView *ai_find_incoming_threat(FighterView *fighter)
 {
-    FighterView *o, *next;
+    FighterView *obj, *next;
     int id;
     int k;
 
-    o = (FighterView *)g_obj_class_head[2];
+    obj = (FighterView *)g_obj_class_head[OBJ_CLASS_STAGE];
     id = g_ai_cur_slot;
-    for (; o; o = next) {
-        next = o->next;
-        if (o->active && o->id != id) {
-            k = o->kind;
+    for (; obj; obj = next) {
+        next = obj->next;
+        if (obj->active && obj->slot != id) {
+            k = obj->kind;
             if (k == 1 || k == 18) {
-                k = o->state;
+                k = obj->state;
                 if (k == 6 || k == 7 || k == 8 || k == 9 || k == 10 || k == 11 || k == 12) {
-                    return o;
+                    return obj;
                 }
             }
         }
     }
-    for (o = (FighterView *)g_obj_class_head[3]; o; o = next) {
-        next = o->next;
-        if (o->active && o->id != id && o->kind == 6) {
-            k = o->state;
+    for (obj = (FighterView *)g_obj_class_head[OBJ_CLASS_SHOT]; obj; obj = next) {
+        next = obj->next;
+        if (obj->active && obj->slot != id && obj->kind == OBJ_KIND_ITEM) {
+            k = obj->state;
             if (k == 13 || k == 14 || k == 15) {
-                return o;
+                return obj;
             }
         }
     }
     return 0;
 }
 
-int ai_get_blocking_contact_side(FighterView *p)
+/* Returns the contact side that blocks the way to the opponent */
+int ai_get_blocking_contact_side(FighterView *fighter)
 {
-    int d;
+    int side;
 
-    d = hit_find_contact_direction((Fighter *)p);
-    if (d == 2) {
+    side = hit_find_contact_direction((Fighter *)fighter);
+    if (side == 2) {
         return 0;
     }
-    if (d == 3) {
+    if (side == 3) {
         return 0;
     }
-    if (d == 4 && p->pos.z < p->target->pos.z) {
+    if (side == 4 && fighter->pos.z < fighter->opponent->pos.z) {
         return 0;
     }
-    if (d == 6 && p->pos.z > p->target->pos.z) {
+    if (side == 6 && fighter->pos.z > fighter->opponent->pos.z) {
         return 0;
     }
-    if (d == 5 && p->pos.x < p->target->pos.x) {
+    if (side == 5 && fighter->pos.x < fighter->opponent->pos.x) {
         return 0;
     }
-    if (d == 7 && p->pos.x > p->target->pos.x) {
+    if (side == 7 && fighter->pos.x > fighter->opponent->pos.x) {
         return 0;
     }
-    return d;
+    return side;
 }
 
+/* Saves script position, goal, mask and level before an interrupt; ai_op11_return takes them back. */
 void ai_push_state(void)
 {
     ABS.pc_stack[ABS.sp] = ABS.pc;
@@ -432,10 +469,12 @@ void ai_push_state(void)
     ABS.sp++;
 }
 
+/* Left empty; ai_think calls it before some interrupts. */
 void ai_nop(void)
 {
 }
 
+/* Resets the step counters for the next op. */
 void ai_clear_op_state(void)
 {
     ABS.phase = 0;
@@ -444,513 +483,534 @@ void ai_clear_op_state(void)
     ABS.f3 = 0;
 }
 
-void ai_select_script(FighterView *f, unsigned char a, unsigned char b)
+/* Picks a random script for a situation. The tables depend on which of the two fighters is in the power form.
+   A row holds the CPU level limits, then one list of script numbers per limit. */
+void ai_select_script(FighterView *fighter, unsigned char situation, unsigned char variant)
 {
-    unsigned char ***t;
-    unsigned short ***u;
-    unsigned short **q;
-    unsigned char *s;
-    unsigned char **r;
-    unsigned char n, i, j, k;
+    unsigned char ***pick_tables;
+    unsigned short ***script_tables;
+    unsigned short **scripts;
+    unsigned char *row;
+    unsigned char **variants;
+    unsigned char count, i, j, k;
 
-    if (!f->f71f3) {
-        if (!f->target->f71f3) {
-            t = k_ai_script_picks_normal[g_ai_script_group];
+    if (!fighter->power_active) {
+        if (!fighter->opponent->power_active) {
+            pick_tables = k_ai_script_picks_normal[g_ai_script_group];
         } else {
-            t = k_ai_script_picks_vs_powered[g_ai_script_group];
+            pick_tables = k_ai_script_picks_vs_powered[g_ai_script_group];
         }
     } else {
-        t = k_ai_script_picks_when_powered[g_ai_script_group];
+        pick_tables = k_ai_script_picks_when_powered[g_ai_script_group];
     }
-    r = t[a];
-    s = r[b];
-    n = *s++;
-    for (i = 0; i < n; i++) {
-        if (s[i] > g_game_state.cpu[0]) {
-            s += n;
+    variants = pick_tables[situation];
+    row = variants[variant];
+    count = *row++;
+    for (i = 0; i < count; i++) {
+        if (row[i] > g_game_state.cpu[0]) {
+            row += count;
             break;
         }
     }
     for (j = 0; j < i; j++) {
-        k = *s++;
-        s += k;
+        k = *row++;
+        row += k;
     }
-    n = *s++;
-    k = s[(short)((unsigned int)(math_rand_float() * 255.0f) % n)];
-    SLOT.f2c = k;
-    if (!f->f71f3) {
-        if (!f->target->f71f3) {
-            u = k_ai_scripts_normal[g_ai_script_group];
+    count = *row++;
+    k = row[(short)((unsigned int)(math_rand_float() * RAND_SPAN) % count)];
+    SLOT.script_id = k;
+    if (!fighter->power_active) {
+        if (!fighter->opponent->power_active) {
+            script_tables = k_ai_scripts_normal[g_ai_script_group];
         } else {
-            u = k_ai_scripts_vs_powered[g_ai_script_group];
+            script_tables = k_ai_scripts_vs_powered[g_ai_script_group];
         }
     } else {
-        u = k_ai_scripts_when_powered[g_ai_script_group];
+        script_tables = k_ai_scripts_when_powered[g_ai_script_group];
     }
-    q = u[a];
-    SLOT.pc = q[k];
+    scripts = script_tables[situation];
+    SLOT.pc = scripts[k];
 }
 
-void ai_think(FighterView *f)
+/* Looks for a reason to interrupt the running AI script, the most urgent first (AI_INT_*).
+   An interrupt needs its bit in CUR.mask and a higher level than the running one. It saves the current
+   script, notes the new level and mode, and picks a script for the situation. When nothing runs
+   (script_running is 0), the default script starts. A change of the round phase (move_ok) or form, a hit, or
+   AI_TIMER_START frames clear script_running and so restart the choice. */
+void ai_think(FighterView *fighter)
 {
-    float k;
+    float rand_scale;
     register AiCur *cur = (AiCur *)&g_ai_cur_slot;
 
     {
-        signed char v;
-        v = g_game_state.f24;
-        if (CUR.f4a != v) {
-            CUR.f4a = v;
-            CUR.timer = 600;
-            CUR.f38 = 0;
-            CUR.mask = 1;
+        signed char move_ok;
+        move_ok = g_game_state.move_ok;
+        if (CUR.last_move_ok != move_ok) {
+            CUR.last_move_ok = move_ok;
+            CUR.timer = AI_TIMER_START;
+            CUR.script_running = 0;
+            CUR.mask = AI_INT_NONE;
         }
     }
-    if (CUR.f44 != f->f71f3) {
-        CUR.f44 = f->f71f3;
-        CUR.timer = 600;
-        CUR.f38 = 0;
-        CUR.mask = 1;
+    if (CUR.own_form != fighter->power_active) {
+        CUR.own_form = fighter->power_active;
+        CUR.timer = AI_TIMER_START;
+        CUR.script_running = 0;
+        CUR.mask = AI_INT_NONE;
     }
-    if (CUR.f46 != f->target->f71f3) {
-        CUR.f46 = f->target->f71f3;
-        CUR.timer = 600;
-        CUR.f38 = 0;
-        CUR.mask = 1;
+    if (CUR.target_form != fighter->opponent->power_active) {
+        CUR.target_form = fighter->opponent->power_active;
+        CUR.timer = AI_TIMER_START;
+        CUR.script_running = 0;
+        CUR.mask = AI_INT_NONE;
     }
-    if (CUR.f48 != f->move) {
-        CUR.f48 = f->move;
-        if (f->move == 27) {
-            CUR.timer = 600;
-            CUR.f38 = 0;
-            CUR.mask = 1;
+    if (CUR.own_state != fighter->state_id) {
+        CUR.own_state = fighter->state_id;
+        if (fighter->state_id == PL_STATE_HIT) {
+            CUR.timer = AI_TIMER_START;
+            CUR.script_running = 0;
+            CUR.mask = AI_INT_NONE;
         }
     }
     if (--CUR.timer == 0) {
-        CUR.timer = 600;
-        CUR.f38 = 0;
-        CUR.mask = 1;
+        CUR.timer = AI_TIMER_START;
+        CUR.script_running = 0;
+        CUR.mask = AI_INT_NONE;
     }
-    if (ai_calc_dist_to_saved_pos(f) < 5) {
-        int m;
+    if (ai_calc_dist_to_saved_pos(fighter) < 5) {
+        int state;
 
-        m = f->move;
-        if (m == 2 || m == 31) {
-            CUR.f5c++;
+        state = fighter->state_id;
+        if (state == PL_STATE_WALK || state == PL_STATE_RUN) {
+            CUR.idle_frames++;
         } else {
-            CUR.f5c = 0;
+            CUR.idle_frames = 0;
         }
     } else {
-        CUR.f5c = 0;
+        CUR.idle_frames = 0;
     }
-    CUR.saved_pos.x = f->pos.x;
-    CUR.saved_pos.z = f->pos.z;
-    if ((CUR.mask & 4096) && CUR.level < 4096) {
-        if (f->move == 34 || f->move == 26 || f->move == 36 || f->move == 39) {
+    CUR.saved_pos.x = fighter->pos.x;
+    CUR.saved_pos.z = fighter->pos.z;
+    if ((CUR.mask & AI_INT_CLIMB) && CUR.level < AI_INT_CLIMB) {
+        if (fighter->state_id == PL_STATE_CLIMB || fighter->state_id == PL_STATE_CLIMB_FRONT ||
+            fighter->state_id == PL_STATE_HANG || fighter->state_id == PL_STATE_HANG_BAR) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 4096;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_CLIMB;
             CUR.mode = 48;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 13, 0);
+            ai_select_script(fighter, AI_SITUATION_CLIMB, 0);
             return;
         }
-        if (ai_get_blocking_contact_side(f)) {
-            if (!CUR.f3e) {
-                CUR.f3e = 1;
+        if (ai_get_blocking_contact_side(fighter)) {
+            if (!CUR.blocked_latch) {
+                CUR.blocked_latch = 1;
                 ai_push_state();
-                CUR.f38 = 1;
-                CUR.level = 4096;
+                CUR.script_running = 1;
+                CUR.level = AI_INT_CLIMB;
                 CUR.mode = 128;
                 ai_nop();
                 ai_clear_op_state();
-                ai_select_script(f, 8, 0);
+                ai_select_script(fighter, AI_SITUATION_BLOCKED, 0);
                 return;
             }
         } else {
-            CUR.f3e = 0;
+            CUR.blocked_latch = 0;
         }
     }
-    k = 255.0f;
-    if ((CUR.mask & 2048) && CUR.level < 2048) {
-        if (pl_is_in_air_hit_reaction(f)) {
-            if (!CUR.f3a) {
-                if ((unsigned int)(math_rand_float() * k) % 100 <
+    rand_scale = 255.0f;
+    if ((CUR.mask & AI_INT_HIT) && CUR.level < AI_INT_HIT) {
+        if (pl_is_in_air_hit_reaction(fighter)) {
+            if (!CUR.hit_roll_done) {
+                if ((unsigned int)(math_rand_float() * rand_scale) % 100 <
                     k_ai_think_chance_a.v[g_ai_difficulty_level[0]]) {
                     ai_push_state();
-                    CUR.f38 = 1;
-                    CUR.level = 2048;
+                    CUR.script_running = 1;
+                    CUR.level = AI_INT_HIT;
                     CUR.mode = 16;
                     ai_nop();
                     ai_clear_op_state();
-                    ai_select_script(f, 11, 0);
+                    ai_select_script(fighter, AI_SITUATION_HIT, 0);
                     return;
                 }
             }
-            CUR.f3a = 1;
+            CUR.hit_roll_done = 1;
         } else {
-            CUR.f3a = 0;
+            CUR.hit_roll_done = 0;
         }
-        if (f->move == 29) {
-            if (!CUR.f3c) {
-                if ((unsigned int)(math_rand_float() * k) % 100 <
+        if (fighter->state_id == PL_STATE_THROWN) {
+            if (!CUR.thrown_roll_done) {
+                if ((unsigned int)(math_rand_float() * rand_scale) % 100 <
                     k_ai_think_chance_b.v[g_ai_difficulty_level[0]]) {
                     ai_push_state();
-                    CUR.f38 = 1;
-                    CUR.level = 2048;
+                    CUR.script_running = 1;
+                    CUR.level = AI_INT_HIT;
                     CUR.mode = 16;
                     ai_nop();
                     ai_clear_op_state();
-                    ai_select_script(f, 11, 0);
+                    ai_select_script(fighter, AI_SITUATION_HIT, 0);
                     return;
                 }
             }
-            CUR.f3c = 1;
+            CUR.thrown_roll_done = 1;
         } else {
-            CUR.f3c = 0;
+            CUR.thrown_roll_done = 0;
         }
     }
-    if ((CUR.mask & 1024) && CUR.level < 1024) {
-        if (f->move == 0 || f->move == 2 || f->move == 31 || f->move == 5) {
+    if ((CUR.mask & AI_INT_OBSTACLE) && CUR.level < AI_INT_OBSTACLE) {
+        if (fighter->state_id == PL_STATE_IDLE || fighter->state_id == PL_STATE_WALK ||
+            fighter->state_id == PL_STATE_RUN || fighter->state_id == PL_STATE_JUMP) {
             unsigned short i;
-            FighterView *t;
-            FighterView *o;
+            FighterView *contact;
+            FighterView *obj;
 
-            for (i = 0; i < f->geo_count; i++) {
-                if (hit_get_volume_top(f->geo_kind[i], f->geo[i]) > f->pos.y + 60.0f &&
-                    hit_get_volume_top(f->geo_kind[i], f->geo[i]) < f->pos.y + 440.0f) {
+            for (i = 0; i < fighter->nwalls; i++) {
+                if (hit_get_volume_top(fighter->wall_shape[i], fighter->geo[i]) >
+                        fighter->pos.y + 60.0f &&
+                    hit_get_volume_top(fighter->wall_shape[i], fighter->geo[i]) <
+                        fighter->pos.y + 440.0f) {
                     ai_push_state();
-                    CUR.f38 = 1;
-                    CUR.level = 1024;
+                    CUR.script_running = 1;
+                    CUR.level = AI_INT_OBSTACLE;
                     CUR.mode = 0;
                     ai_nop();
                     ai_clear_op_state();
-                    ai_select_script(f, 10, 0);
+                    ai_select_script(fighter, AI_SITUATION_OBSTACLE, 0);
                     return;
                 }
             }
-            if ((t = ai_find_contact_obj_kind8_16(f)) != 0 && f->pos.y <= t->pos.y) {
+            if ((contact = ai_find_contact_obj_kind8_16(fighter)) != 0 &&
+                fighter->pos.y <= contact->pos.y) {
                 ai_push_state();
-                CUR.f38 = 1;
-                CUR.level = 1024;
+                CUR.script_running = 1;
+                CUR.level = AI_INT_OBSTACLE;
                 CUR.mode = 0;
                 ai_nop();
                 ai_clear_op_state();
-                ai_select_script(f, 10, 0);
+                ai_select_script(fighter, AI_SITUATION_OBSTACLE, 0);
                 return;
             }
-            if ((o = ai_find_contact_obj_kind12(f)) != 0 && f->pos.y <= o->pos.y &&
-                (ai_calc_gap_to_target(f) > 300 ||
-                 f->target->pos.y - f->pos.y + 100.0f >= 200.0f)) {
+            if ((obj = ai_find_contact_obj_kind12(fighter)) != 0 && fighter->pos.y <= obj->pos.y &&
+                (ai_calc_gap_to_target(fighter) > 300 ||
+                 fighter->opponent->pos.y - fighter->pos.y + 100.0f >= 200.0f)) {
                 ai_push_state();
-                CUR.f38 = 1;
-                CUR.level = 1024;
+                CUR.script_running = 1;
+                CUR.level = AI_INT_OBSTACLE;
                 CUR.mode = 1;
-                CUR.goal_obj = o;
-                CUR.goal_pos.x = o->pos.x;
-                CUR.goal_pos.y = o->pos.y;
-                CUR.goal_pos.z = o->pos.z;
+                CUR.goal_obj = obj;
+                CUR.goal_pos.x = obj->pos.x;
+                CUR.goal_pos.y = obj->pos.y;
+                CUR.goal_pos.z = obj->pos.z;
                 ai_clear_op_state();
-                ai_select_script(f, 10, 1);
+                ai_select_script(fighter, AI_SITUATION_OBSTACLE, 1);
                 return;
             }
         }
     }
-    if ((CUR.mask & 512) && CUR.level < 512) {
-        if (f->move == 15 || f->move == 16) {
+    if ((CUR.mask & AI_INT_DOWN) && CUR.level < AI_INT_DOWN) {
+        if (fighter->state_id == PL_STATE_DOWN || fighter->state_id == PL_STATE_GET_UP) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 512;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_DOWN;
             CUR.mode = 144;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 12, 0);
+            ai_select_script(fighter, AI_SITUATION_DOWN, 0);
             return;
         }
-        if (f->move == 13) {
+        if (fighter->state_id == PL_STATE_STUN) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 512;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_DOWN;
             CUR.mode = 145;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 12, 1);
+            ai_select_script(fighter, AI_SITUATION_DOWN, 1);
             return;
         }
     }
-    if ((CUR.mask & 256) && CUR.level < 256) {
-        if (ai_find_incoming_threat(f)) {
+    if ((CUR.mask & AI_INT_THREAT) && CUR.level < AI_INT_THREAT) {
+        if (ai_find_incoming_threat(fighter)) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 256;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_THREAT;
             CUR.mode = 144;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 9, 0);
+            ai_select_script(fighter, AI_SITUATION_THREAT, 0);
             return;
         }
     }
-    if ((CUR.mask & 128) && CUR.level < 128) {
-        if (f->target->move == 36 || f->target->move == 34) {
+    if ((CUR.mask & AI_INT_TARGET_CLIMBS) && CUR.level < AI_INT_TARGET_CLIMBS) {
+        if (fighter->opponent->state_id == PL_STATE_HANG ||
+            fighter->opponent->state_id == PL_STATE_CLIMB) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 128;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_TARGET_CLIMBS;
             CUR.mode = 112;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 7, 0);
+            ai_select_script(fighter, AI_SITUATION_TARGET_CLIMBS, 0);
             return;
         }
     }
-    if ((CUR.mask & 64) && CUR.level < 64) {
-        if (CUR.f5c > 60 && (f->move == 2 || f->move == 31)) {
+    if ((CUR.mask & AI_INT_STUCK) && CUR.level < AI_INT_STUCK) {
+        if (CUR.idle_frames > 60 &&
+            (fighter->state_id == PL_STATE_WALK || fighter->state_id == PL_STATE_RUN)) {
             ai_push_state();
-            CUR.f5c = 0;
-            CUR.f38 = 1;
-            CUR.level = 64;
+            CUR.idle_frames = 0;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_STUCK;
             CUR.mode = 96;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 6, 0);
+            ai_select_script(fighter, AI_SITUATION_STUCK, 0);
             return;
         }
     }
-    if ((CUR.mask & 32) && CUR.level < 32) {
-        if (f->target->move == 15) {
+    if ((CUR.mask & AI_INT_TARGET_DOWN) && CUR.level < AI_INT_TARGET_DOWN) {
+        if (fighter->opponent->state_id == PL_STATE_DOWN) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 32;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_TARGET_DOWN;
             CUR.mode = 64;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 14, 0);
+            ai_select_script(fighter, AI_SITUATION_TARGET_DOWN, 0);
             return;
         }
     }
-    if ((CUR.mask & 16) && CUR.level < 16) {
-        if (CUR.f42 != f->target->f100.v) {
-            CUR.f42 = f->target->f100.v;
-            if (f->target->f100.v) {
-                if ((unsigned int)(math_rand_float() * k) % 100 < 100) {
+    if ((CUR.mask & AI_INT_ATTACKED) && CUR.level < AI_INT_ATTACKED) {
+        if (CUR.last_opponent_attack != fighter->opponent->record_id.v) {
+            CUR.last_opponent_attack = fighter->opponent->record_id.v;
+            if (fighter->opponent->record_id.v) {
+                if ((unsigned int)(math_rand_float() * rand_scale) % 100 < 100) {
                     ai_push_state();
-                    CUR.f38 = 1;
-                    CUR.level = 16;
+                    CUR.script_running = 1;
+                    CUR.level = AI_INT_ATTACKED;
                     CUR.mode = 80;
                     ai_nop();
                     ai_clear_op_state();
                     {
-                        FighterView *t;
+                        FighterView *target;
                         signed char *tab;
 
-                        tab = k_ai_scripts_by_target_kind[(t = f->target)->kind];
+                        tab = k_ai_scripts_by_target_kind[(target = fighter->opponent)->kind];
                         cur->c;
-                        if (0U) {
-                            t = 0;
+                        if (0U) { /* no effect: steers SHC's registers */
+                            target = 0;
                         }
-                        ai_select_script(f, 5, tab[(unsigned char)t->f100.v]);
+                        ai_select_script(fighter, AI_SITUATION_ATTACKED,
+                                         tab[(unsigned char)target->record_id.v]);
                     }
                     return;
                 }
             }
         }
     }
-    if ((CUR.mask & 8) && CUR.level < 8) {
-        if (ai_calc_gap_to_target(f) < 300 &&
-            (unsigned short)(f->target->pos.y - f->pos.y + 100.0f) < 200 &&
-            ai_calc_angle_to_target(f) < 0x2000 && f->target->move != 15) {
+    if ((CUR.mask & AI_INT_NEAR_AHEAD) && CUR.level < AI_INT_NEAR_AHEAD) {
+        if (ai_calc_gap_to_target(fighter) < 300 &&
+            (unsigned short)(fighter->opponent->pos.y - fighter->pos.y + 100.0f) < 200 &&
+            ai_calc_angle_to_target(fighter) < ANGLE_45 &&
+            fighter->opponent->state_id != PL_STATE_DOWN) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 8;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_NEAR_AHEAD;
             CUR.mode = 64;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 4, 0);
+            ai_select_script(fighter, AI_SITUATION_NEAR, 0);
             return;
         }
     }
-    if ((CUR.mask & 4) && CUR.level < 4) {
-        if (ai_calc_gap_to_target(f) < 300 &&
-            (unsigned short)(f->target->pos.y - f->pos.y + 100.0f) < 200) {
-            if (f->target->move != 15) {
-                if (!CUR.f40) {
-                    CUR.f40 = 1;
+    if ((CUR.mask & AI_INT_NEAR) && CUR.level < AI_INT_NEAR) {
+        if (ai_calc_gap_to_target(fighter) < 300 &&
+            (unsigned short)(fighter->opponent->pos.y - fighter->pos.y + 100.0f) < 200) {
+            if (fighter->opponent->state_id != PL_STATE_DOWN) {
+                if (!CUR.near_latch) {
+                    CUR.near_latch = 1;
                     ai_push_state();
-                    CUR.f38 = 1;
-                    CUR.level = 4;
+                    CUR.script_running = 1;
+                    CUR.level = AI_INT_NEAR;
                     CUR.mode = 65;
                     ai_nop();
                     ai_clear_op_state();
-                    ai_select_script(f, 4, 1);
+                    ai_select_script(fighter, AI_SITUATION_NEAR, 1);
                     return;
                 }
             } else {
-                CUR.f40 = 0;
+                CUR.near_latch = 0;
             }
         } else {
-            CUR.f40 = 0;
+            CUR.near_latch = 0;
         }
     }
-    if ((CUR.mask & 2) && CUR.level < 2) {
-        FighterView *o;
+    if ((CUR.mask & AI_INT_ITEM) && CUR.level < AI_INT_ITEM) {
+        FighterView *obj;
 
-        o = ai_get_linked_obj_if_kind6(f);
-        if (CUR.f30 != o) {
-            CUR.f30 = o;
-            if (o) {
+        obj = ai_get_linked_obj_if_kind6(fighter);
+        if (CUR.last_item != obj) {
+            CUR.last_item = obj;
+            if (obj) {
                 ai_push_state();
-                CUR.f38 = 1;
-                CUR.level = 2;
+                CUR.script_running = 1;
+                CUR.level = AI_INT_ITEM;
                 CUR.mode = 49;
-                CUR.f26 = o->kind;
+                CUR.reg = obj->kind;
                 ai_nop();
                 ai_clear_op_state();
-                ai_select_script(f, 3, 1);
+                ai_select_script(fighter, AI_SITUATION_ITEM, 1);
                 return;
             }
         }
     }
-    if ((CUR.mask & 2) && CUR.level < 2) {
-        FighterView *o;
+    if ((CUR.mask & AI_INT_ITEM) && CUR.level < AI_INT_ITEM) {
+        FighterView *obj;
 
-        o = ai_get_linked_obj_if_kind2(f);
-        if (o) {
+        obj = ai_get_linked_obj_if_kind2(fighter);
+        if (obj) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 2;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_ITEM;
             CUR.mode = 48;
-            CUR.f26 = o->kind;
+            CUR.reg = obj->kind;
             ai_nop();
             ai_clear_op_state();
-            ai_select_script(f, 3, 0);
+            ai_select_script(fighter, AI_SITUATION_ITEM, 0);
             return;
         }
     }
-    if ((CUR.mask & 2) && CUR.level < 2) {
-        FighterView *o;
+    if ((CUR.mask & AI_INT_ITEM) && CUR.level < AI_INT_ITEM) {
+        FighterView *obj;
 
-        o = ai_find_contact_obj_kind7(f);
-        if (o) {
+        obj = ai_find_contact_obj_kind7(fighter);
+        if (obj) {
             ai_push_state();
-            CUR.f38 = 1;
-            CUR.level = 2;
+            CUR.script_running = 1;
+            CUR.level = AI_INT_ITEM;
             CUR.mode = 50;
-            CUR.f26 = o->kind;
-            CUR.goal_obj = o;
-            CUR.goal_pos.x = o->pos.x;
-            CUR.goal_pos.y = o->pos.y;
-            CUR.goal_pos.z = o->pos.z;
+            CUR.reg = obj->kind;
+            CUR.goal_obj = obj;
+            CUR.goal_pos.x = obj->pos.x;
+            CUR.goal_pos.y = obj->pos.y;
+            CUR.goal_pos.z = obj->pos.z;
             ai_clear_op_state();
-            ai_select_script(f, 3, 2);
+            ai_select_script(fighter, AI_SITUATION_ITEM, 2);
             return;
         }
     }
-    if (!CUR.f38) {
-        CUR.f38 = 1;
-        CUR.level = 1;
+    if (!CUR.script_running) {
+        CUR.script_running = 1;
+        CUR.level = AI_INT_NONE;
         CUR.mask = 0xFFFE;
         CUR.mode = 16;
-        CUR.timer = 600;
+        CUR.timer = AI_TIMER_START;
         CUR.sp = 0;
         ai_clear_op_state();
-        ai_select_script(f, 1, 0);
-        if (f->f7236 == 0) {
-            CUR.mask |= 2;
+        ai_select_script(fighter, AI_SITUATION_DEFAULT, 0);
+        if (fighter->held_kind == 0) {
+            CUR.mask |= AI_INT_ITEM;
         } else {
-            CUR.mask &= 0xFFFD;
+            CUR.mask &= 0xFFFD; /* clears AI_INT_ITEM */
         }
         CUR.f18 = 0;
     }
 }
 
+/* Skips forward to the matching jump target. Scripts have no addresses: op 7 is the target and op 8 the else, and
+   the jumps in between are counted so that nested blocks are passed over. */
 void ai_script_branch(void)
 {
-    unsigned short n, len;
-    unsigned short op;
+    unsigned short index, len;
+    unsigned short opcode;
 
-    n = SLOT.f16 + 1;
-    while (n != SLOT.f16) {
-        op = *g_ai_pc;
-        if (op == 7) {
-            n--;
+    index = SLOT.branch_index + 1;
+    while (index != SLOT.branch_index) {
+        opcode = *g_ai_pc;
+        if (opcode == 7) {
+            index--;
         }
-        if (op == 8) {
-            n--;
-            if (n != SLOT.f16) {
-                n++;
+        if (opcode == 8) {
+            index--;
+            if (index != SLOT.branch_index) {
+                index++;
             }
         }
-        if (op == 32) {
-            n++;
+        if (opcode == 32) {
+            index++;
         }
-        if (op == 33) {
-            n++;
+        if (opcode == 33) {
+            index++;
         }
-        if (op == 29) {
-            n++;
+        if (opcode == 29) {
+            index++;
         }
-        if (op == 30) {
-            n++;
+        if (opcode == 30) {
+            index++;
         }
-        if (op == 31) {
-            n++;
+        if (opcode == 31) {
+            index++;
         }
-        if (op == 59) {
-            n++;
+        if (opcode == 59) {
+            index++;
         }
-        len = k_ai_branch_op_lengths[op];
+        len = k_ai_branch_op_lengths[opcode];
         g_ai_pc += len;
     }
 }
 
-void ai_op_end_frame(FighterView *f)
+/* Ends the script and accepts every interrupt again; the next frame picks a new one. */
+void ai_op_end_frame(FighterView *fighter)
 {
-    ABS.f38 = 0;
-    ABS.level = 1;
-    ABS.mask = 1;
+    ABS.script_running = 0;
+    ABS.level = AI_INT_NONE;
+    ABS.mask = AI_INT_NONE;
     ai_clear_op_state();
     g_ai_run_flag = 0;
 }
 
-void ai_op9_goto_script(FighterView *f)
+/* Continues with another script of the default situation, from the tables for the current power forms. */
+void ai_op9_goto_script(FighterView *fighter)
 {
-    unsigned short ***tbl;
-    unsigned short **t;
+    unsigned short ***groups;
+    unsigned short **scripts;
 
-    ABS.f2c = *g_ai_pc;
-    if (!f->f71f3) {
-        if (!f->target->f71f3) {
-            tbl = k_ai_scripts_normal[g_ai_script_group];
+    ABS.script_id = *g_ai_pc;
+    if (!fighter->power_active) {
+        if (!fighter->opponent->power_active) {
+            groups = k_ai_scripts_normal[g_ai_script_group];
         } else {
-            tbl = k_ai_scripts_vs_powered[g_ai_script_group];
+            groups = k_ai_scripts_vs_powered[g_ai_script_group];
         }
     } else {
-        tbl = k_ai_scripts_when_powered[g_ai_script_group];
+        groups = k_ai_scripts_when_powered[g_ai_script_group];
     }
-    t = *tbl;
-    ABS.pc = t[*g_ai_pc++];
+    scripts = *groups;
+    ABS.pc = scripts[*g_ai_pc++];
     g_ai_pc = ABS.pc;
     ai_clear_op_state();
     g_ai_run_flag = 1;
 }
 
-void ai_op10_call_script(FighterView *f)
+/* Like op 9, but first saves the place to come back to (op 11). */
+void ai_op10_call_script(FighterView *fighter)
 {
-    unsigned short ***tbl;
-    unsigned short **t;
+    unsigned short ***groups;
+    unsigned short **scripts;
 
-    ABS.f2c = *g_ai_pc;
-    if (!f->f71f3) {
-        if (!f->target->f71f3) {
-            tbl = k_ai_scripts_normal[g_ai_script_group];
+    ABS.script_id = *g_ai_pc;
+    if (!fighter->power_active) {
+        if (!fighter->opponent->power_active) {
+            groups = k_ai_scripts_normal[g_ai_script_group];
         } else {
-            tbl = k_ai_scripts_vs_powered[g_ai_script_group];
+            groups = k_ai_scripts_vs_powered[g_ai_script_group];
         }
     } else {
-        tbl = k_ai_scripts_when_powered[g_ai_script_group];
+        groups = k_ai_scripts_when_powered[g_ai_script_group];
     }
-    t = *tbl;
-    ABS.pc = t[*g_ai_pc++];
+    scripts = *groups;
+    ABS.pc = scripts[*g_ai_pc++];
     ABS.pc_stack[ABS.sp] = g_ai_pc;
     ABS.obj_stack[ABS.sp] = ABS.goal_obj;
     ABS.pos_stack[ABS.sp].x = ABS.goal_pos.x;
@@ -964,6 +1024,7 @@ void ai_op10_call_script(FighterView *f)
     g_ai_run_flag = 1;
 }
 
+/* Goes back to the script, goal, mask and level that were saved last. */
 void ai_op11_return(void)
 {
     if (SLOT.sp == 0) {
@@ -982,9 +1043,10 @@ void ai_op11_return(void)
     g_ai_run_flag = 1;
 }
 
+/* Ops 29 to 33, 38 to 41 and 59 branch on the register or on a flag of the slot. */
 void ai_op29_jump_if_reg_le(void)
 {
-    if (ABS.f26 <= *(short *)g_ai_pc++) {
+    if (ABS.reg <= *(short *)g_ai_pc++) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -994,7 +1056,7 @@ void ai_op29_jump_if_reg_le(void)
 
 void ai_op30_jump_if_reg_ge(void)
 {
-    if (ABS.f26 >= *(short *)g_ai_pc++) {
+    if (ABS.reg >= *(short *)g_ai_pc++) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -1004,7 +1066,7 @@ void ai_op30_jump_if_reg_ge(void)
 
 void ai_op31_jump_if_reg_ne(void)
 {
-    if (ABS.f26 != *(short *)g_ai_pc++) {
+    if (ABS.reg != *(short *)g_ai_pc++) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -1014,7 +1076,7 @@ void ai_op31_jump_if_reg_ne(void)
 
 void ai_op59_jump_if_reg_eq(void)
 {
-    if (ABS.f26 == *(short *)g_ai_pc++) {
+    if (ABS.reg == *(short *)g_ai_pc++) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -1024,7 +1086,7 @@ void ai_op59_jump_if_reg_eq(void)
 
 void ai_op32_jump_if_reg_zero(void)
 {
-    if (!ABS.f26) {
+    if (!ABS.reg) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -1034,7 +1096,7 @@ void ai_op32_jump_if_reg_zero(void)
 
 void ai_op33_jump_if_reg_nonzero(void)
 {
-    if (ABS.f26) {
+    if (ABS.reg) {
         ai_script_branch();
     }
     ABS.pc = g_ai_pc;
@@ -1082,9 +1144,10 @@ void ai_op41_jump_if_flag25_set(void)
     g_ai_run_flag = 1;
 }
 
+/* Skips the else block. */
 void ai_op8_jump(void)
 {
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         g_ai_run_flag = 0;
     }
     ai_script_branch();
@@ -1093,6 +1156,7 @@ void ai_op8_jump(void)
     g_ai_run_flag = 1;
 }
 
+/* Target of a jump. */
 void ai_op7_nop(void)
 {
     ABS.pc = g_ai_pc;
@@ -1100,6 +1164,7 @@ void ai_op7_nop(void)
     g_ai_run_flag = 1;
 }
 
+/* Allows interrupts: adds bits of AI_INT_* to the mask. */
 void ai_op63_set_cmd_bits(void)
 {
     ABS.mask |= *g_ai_pc++;
@@ -1108,6 +1173,7 @@ void ai_op63_set_cmd_bits(void)
     g_ai_run_flag = 1;
 }
 
+/* Forbids interrupts: removes bits from the mask. */
 void ai_op64_clear_cmd_bits(void)
 {
     ABS.mask &= ~*g_ai_pc++;

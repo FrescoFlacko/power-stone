@@ -1,11 +1,13 @@
 /* @unit 0c01b66c-0c01b9f4 -extra=a=400 */
+/* Omake page 4, and the mask of pads pressing START */
 #define OWN_g_pad_state
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
 typedef struct {
     Vec3 pos;
     signed char model; /* 0x0C */
@@ -64,7 +66,7 @@ void opt_page4_main(char kind)
 
     switch (g_opt_page4_step[0]) {
     case 0:
-        fxslot_setup_scene_lights(3, 0);
+        fxslot_setup_scene_lights(SCENE_LIGHTS_MENU, 0);
         g_screen_fade_rgb[0] = g_screen_fade_rgb[1] = g_screen_fade_rgb[2] = 0;
         game_reset_objects();
         bgm_stop_streams();
@@ -75,96 +77,103 @@ void opt_page4_main(char kind)
         snd_stop_port(2);
         snd_stop_port(3);
         snd_stop_port(4);
-        cam_request_mode(28, 0, 240);
-        res_switch_scene(14);
+        cam_request_mode(CAM_MODE_FIXED, 0, CAM_PRIORITY_MENU);
+        res_switch_scene(RES_SCENE_ART_MODEL);
         opt_page4_spawn_static_icon(kind);
         opt_page4_spawn_pulsing_icon();
         g_opt_page4_step[0]++;
     case 1:
         if ((mask = pad_get_start_mask()) != 0) {
             menu_option_set_player_side(mask);
-            snd_play_side_se(0, 77);
-            g_menu_option_work.kind = kind + 3;
+            snd_play_side_se(0, SE_MENU_CONFIRM);
+            g_menu_option_work.kind = kind + OMAKE_SCREEN_START_MODE_1;
             g_menu_option_work.page = 3;
-        } else if ((char)opt_page4_pad_pressed(2, 2)) {
-            snd_play_side_se(0, 77);
+        } else if ((char)opt_page4_pad_pressed(PAD_TRIG, BTN_B)) {
+            snd_play_side_se(0, SE_MENU_CONFIRM);
             opt_page_leave_reset();
         }
-        obj_tick_class(5);
-        obj_update_matrices_class(5);
+        obj_tick_class(OBJ_CLASS_FX);
+        obj_update_matrices_class(OBJ_CLASS_FX);
         break;
     }
 }
 
-void opt_page4_tick_static_icon(GameObject *o)
+/* Empty tick of the static icons on option page 4 */
+void opt_page4_tick_static_icon(GameObject *obj)
 {
 }
 
+/* Spawns one static icon of option page 4 */
 void opt_page4_spawn_static_icon(char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = opt_page4_tick_static_icon;
-        o->active = 1;
-        o->slot = 0;
-        o->kind = kind;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        obj_part_set_model(o->part[0], ((char *)&g_res_art_model), k_opt_page4_static_icons[o->kind].model);
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        o->part[0]->pos = k_opt_page4_static_icons[o->kind].pos;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = opt_page4_tick_static_icon;
+        obj->active = 1;
+        obj->slot = 0;
+        obj->kind = kind;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj_part_set_model(obj->part[0], ((char *)&g_res_art_model),
+                           k_opt_page4_static_icons[obj->kind].model);
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->part[0]->pos = k_opt_page4_static_icons[obj->kind].pos;
     }
 }
 
-void opt_page4_tick_pulsing_icon(GameObject *o)
+/* Pulses the transparency of the highlighted icon on option page 4 */
+void opt_page4_tick_pulsing_icon(GameObject *obj)
 {
-    int *t = (int *)&o->timer;
-    o->alpha = math_sin_angle16(*t) * 0.399999976f + 0.599999964f;
-    *t = (unsigned short)(*t + 0x444);
+    int *angle = (int *)&obj->timer;
+    obj->alpha = math_sin_angle16(*angle) * 0.399999976f + 0.599999964f;
+    *angle = (unsigned short)(*angle + 0x444);
 }
 
+/* Spawns the pulsing icon of option page 4 */
 void opt_page4_spawn_pulsing_icon(void)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->update = opt_page4_tick_pulsing_icon;
-        o->active = 1;
-        o->slot = 0;
-        o->kind = 0;
-        o->visible = 1;
-        o->flags = 0x40F;
-        o->prio = 0;
-        o->pos.x = o->pos.y = o->pos.z = 0.0f;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        obj_part_set_model(o->part[0], ((char *)&g_res_art_model), k_opt_page4_pulsing_icons[o->kind].model);
-        o->part[0]->active = 1;
-        o->part[0]->f01 = 0;
-        o->part[0]->flags = 15;
-        o->part[0]->pos = k_opt_page4_pulsing_icons[o->kind].pos;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->update = opt_page4_tick_pulsing_icon;
+        obj->active = 1;
+        obj->slot = 0;
+        obj->kind = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT | DRAW_ALPHA;
+        obj->prio = 0;
+        obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj_part_set_model(obj->part[0], ((char *)&g_res_art_model),
+                           k_opt_page4_pulsing_icons[obj->kind].model);
+        obj->part[0]->active = 1;
+        obj->part[0]->timer = 0;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->part[0]->pos = k_opt_page4_pulsing_icons[obj->kind].pos;
     }
 }
 
+/* Tests held, pressed or repeated buttons on either pad for option page 4 */
 int opt_page4_pad_pressed(char port, int mask)
 {
     switch (port) {
-    case 0:
+    case PAD_HELD:
         if ((g_pad_state[0].btn[0] & mask) || (g_pad_state[1].btn[0] & mask)) {
             return 1;
         }
         break;
-    case 1:
+    case PAD_PREV:
         if ((g_pad_state[0].btn[1] & mask) || (g_pad_state[1].btn[1] & mask)) {
             return 1;
         }
         break;
-    case 2:
+    case PAD_TRIG:
         if ((g_pad_state[0].btn[2] & mask) || (g_pad_state[1].btn[2] & mask)) {
             return 1;
         }
@@ -175,13 +184,13 @@ int opt_page4_pad_pressed(char port, int mask)
 
 int pad_get_start_mask(void)
 {
-    struct G *g = (struct G *)g_pad_state;
+    struct G *pads = (struct G *)g_pad_state;
 
-    if ((g->a & 8) && (g->b & 8))
+    if ((pads->a & BTN_START) && (pads->b & BTN_START))
         return 3;
-    if (g->a & 8)
+    if (pads->a & BTN_START)
         return 1;
-    if (g->b & 8)
+    if (pads->b & BTN_START)
         return 2;
     return 0;
 }

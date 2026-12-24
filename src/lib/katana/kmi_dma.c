@@ -69,7 +69,8 @@ extern KMDWORD g_kamui_dma_active_slot;
 extern KMDWORD g_kamui_dma_active_queue;
 
 void kmiInitializeDMA(void);
-KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length, KMDWORD flags, KMDWORD **handle);
+KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length, KMDWORD flags,
+                           KMDWORD **handle);
 KMBOOLEAN kmiQueryFinishDMA(KMDWORD handle);
 KMBOOLEAN kmiWaitForFinishDMA(KMDWORD handle);
 KMINT32 kmiDMAHazardReset(void);
@@ -134,8 +135,8 @@ KMINT32 kmiDMAHazardReset(void)
     return 0;
 }
 
-KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source,
-                           KMDWORD length, KMDWORD flags, KMDWORD **handle)
+KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length, KMDWORD flags,
+                           KMDWORD **handle)
 {
     int mask;
     KMDWORD queue;
@@ -192,7 +193,6 @@ KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source,
             if (g_kamui_dma_requests[queue][slot].state & DMA_SOURCE_UP) {
                 control |= CHCR_SOURCE_UP;
             } else {
-
             }
             CHCR2 = control;
             CH2_DMA_TARGET = g_kamui_dma_requests[queue][slot].target;
@@ -233,7 +233,6 @@ KMBOOLEAN kmiExecuteDMAChain(void)
             if (g_kamui_dma_requests[queue][slot].state & DMA_SOURCE_UP) {
                 control |= CHCR_SOURCE_UP;
             } else {
-
             }
             CHCR2 = control;
             CH2_DMA_TARGET = g_kamui_dma_requests[queue][slot].target;

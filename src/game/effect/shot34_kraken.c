@@ -8,6 +8,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     float m[16];
@@ -17,7 +18,7 @@ typedef struct {
     char p0[0x300];
     Mat mats[8][55];
     char p7100[0x71F1 - 0x300 - 8 * 55 * 64];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x72D0 - 0x71F2];
 } Player;
 
@@ -30,38 +31,40 @@ extern void fx_update_34(GameObject *);
 extern ResModel g_spr_bank_player_fx[2];
 extern Fighter g_players[2];
 
+/* Spawns Kraken's shot 34 ten units ahead of joint 11: one solid model and three billboards. */
 void fx_spawn_34(GameObject *owner, signed char kind)
 {
-    GameObject *o;
-    Player *pl;
-    ObjPart *p;
+    GameObject *obj;
+    Player *fighter;
+    ObjPart *part;
     int i;
 
-    if ((o = obj_create(1, 1, 4, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 543;
-        o->prio = 25;
-        o->update = fx_update_34;
-        o->kind = kind;
-        o->rot = owner->rot;
-        o->owner = owner;
-        thunk_math_mat_get_translate(
-            (Joint *)(&(pl = (Player *)&g_players[owner->slot])->mats[pl->f71f1][11]), &o->pos);
-        o->pos.x += math_sin_angle16(o->rot.y) * 10.0f;
-        o->pos.z += math_cos_angle16(o->rot.y) * 10.0f;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 4, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_34;
+        obj->kind = kind;
+        obj->rot = owner->rot;
+        obj->owner = owner;
+        thunk_math_mat_get_translate((Joint *)(&(fighter = (Player *)&g_players[owner->slot])
+                                                    ->mats[fighter->power_form][11]),
+                                     &obj->pos);
+        obj->pos.x += math_sin_angle16(obj->rot.y) * 10.0f;
+        obj->pos.z += math_cos_angle16(obj->rot.y) * 10.0f;
 
-        p = o->part[0];
-        p->active = 1;
-        p->flags = 15;
-        obj_part_set_model(p, &g_spr_bank_player_fx[owner->slot], 4);
+        part = obj->part[0];
+        part->active = 1;
+        part->flags = DRAW_POS_ROT;
+        obj_part_set_model(part, &g_spr_bank_player_fx[owner->slot], 4);
 
         for (i = 0; i < 3; i++) {
-            p = o->part[i + 1];
-            p->active = 1;
-            p->flags = 63;
-            obj_part_set_model(p, &g_spr_bank_player_fx[owner->slot], 5);
+            part = obj->part[i + 1];
+            part->active = 1;
+            part->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD;
+            obj_part_set_model(part, &g_spr_bank_player_fx[owner->slot], 5);
         }
     }
 }

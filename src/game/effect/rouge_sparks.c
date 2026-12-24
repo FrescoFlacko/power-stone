@@ -6,6 +6,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -45,120 +46,125 @@ void fx_tick_rouge_sparks(Obj *o);
 
 void fx_spawn_rouge_sparks(Obj *owner, Vec3 *pos, int timer, int kind, float scale)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->id = owner->id;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_rouge_sparks;
-        o->kind = kind;
-        o->rot = owner->rot;
-        o->scale.x = o->scale.y = o->scale.z = scale;
-        o->pos = *pos;
-        o->owner = owner;
-        o->part->active = 1;
-        o->part->flags = 575;
-        obj_part_set_model(o->part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * 24),
-                           (unsigned int)(math_rand_float() * 255.0f) % 16 + 10);
-        o->part->scale.x = o->scale.x;
-        o->part->scale.y = o->scale.y;
-        o->part->scale.z = o->scale.z;
-        o->part->color.r = 1.0f;
-        o->part->color.g = 1.0f;
-        o->part->color.b = 1.0f;
-        o->timer = timer;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_rouge_sparks;
+        obj->kind = kind;
+        obj->rot = owner->rot;
+        obj->scale.x = obj->scale.y = obj->scale.z = scale;
+        obj->pos = *pos;
+        obj->owner = owner;
+        obj->part->active = 1;
+        obj->part->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD | DRAW_TINT;
+        obj_part_set_model(
+            obj->part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * SPR_BANK_SIZE),
+            (unsigned int)(math_rand_float() * RAND_SPAN) % 16 + 10);
+        obj->part->scale.x = obj->scale.x;
+        obj->part->scale.y = obj->scale.y;
+        obj->part->scale.z = obj->scale.z;
+        obj->part->color.r = 1.0f;
+        obj->part->color.g = 1.0f;
+        obj->part->color.b = 1.0f;
+        obj->timer = timer;
     }
 }
 
 typedef struct {
     signed char a, b;
 } Work;
-void fx_anim_flipbook_rouge_sparks(Obj *o)
+/* Advances the 17-frame flipbook of this effect */
+void fx_anim_flipbook_rouge_sparks(Obj *obj)
 {
-    Work *w = (Work *)&o->work;
-    if (--w->a < 0) {
-        w->a = 1;
-        if (++w->b > 16) {
-            w->b = 0;
+    Work *work = (Work *)&obj->work;
+    if (--work->a < 0) {
+        work->a = 1;
+        if (++work->b > 16) {
+            work->b = 0;
         }
-        obj_part_change_model(o->part, ((char *)g_spr_bank_player_fx) + (signed char)(o->id * 24),
-                     w->b + 10);
+        obj_part_change_model(
+            obj->part, ((char *)g_spr_bank_player_fx) + (signed char)(obj->id * SPR_BANK_SIZE),
+            work->b + 10);
     }
 }
 
-void fx_tick_rouge_sparks(Obj *o)
+/* Plays the spark's model animation, then darkens it. Kind 1 stays on joint 12 while the throw
+   lasts; the others rise two units a frame, and kind 2 darkens twice as fast. */
+void fx_tick_rouge_sparks(Obj *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
     register float two = 2.0f;
     float zero = 0.0f;
 
-    pl = (Fighter *)o->owner;
-    if (o->owner == 0) {
-        obj_destroy((GameObject *)o);
+    fighter = (Fighter *)obj->owner;
+    if (obj->owner == 0) {
+        obj_destroy((GameObject *)obj);
         return;
     }
-    if (o->kind == 1) {
-        if (pl->state_id != 28) {
-            o->state = 99;
+    if (obj->kind == 1) {
+        if (fighter->state_id != PL_STATE_THROW) {
+            obj->state = 99;
         }
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
     case 1:
-        fx_anim_flipbook_rouge_sparks(o);
-        switch (o->kind) {
+        fx_anim_flipbook_rouge_sparks(obj);
+        switch (obj->kind) {
         case 1:
-            if (--o->timer < 0) {
-                o->state++;
-                o->timer = 10;
+            if (--obj->timer < 0) {
+                obj->state++;
+                obj->timer = 10;
             }
-            thunk_math_mat_get_translate(&PLAYER(o->id)->body[PLAYER(o->id)->power_form][12],
-                                         &o->pos);
+            thunk_math_mat_get_translate(&PLAYER(obj->id)->body[PLAYER(obj->id)->power_form][12],
+                                         &obj->pos);
             break;
         case 0:
         case 2:
         default:
             goto d1;
         d1:
-            if (--o->timer < 0) {
-                o->state++;
-                o->timer = 5;
+            if (--obj->timer < 0) {
+                obj->state++;
+                obj->timer = 5;
             }
-            o->pos.y += two;
+            obj->pos.y += two;
             break;
         }
         break;
     case 2:
-        fx_anim_flipbook_rouge_sparks(o);
-        if (--o->timer < 0) {
-            o->state++;
+        fx_anim_flipbook_rouge_sparks(obj);
+        if (--obj->timer < 0) {
+            obj->state++;
         }
-        switch (o->kind) {
+        switch (obj->kind) {
         case 0:
         default:
-            o->pos.y += two;
-            o->part->color.r -= 0.099999994f;
-            o->part->color.g -= 0.099999994f;
-            o->part->color.b -= 0.099999994f;
+            obj->pos.y += two;
+            obj->part->color.r -= 0.099999994f;
+            obj->part->color.g -= 0.099999994f;
+            obj->part->color.b -= 0.099999994f;
             break;
         case 2:
-            o->pos.y += two;
-            o->part->color.r -= 0.19999999f;
-            o->part->color.g -= 0.19999999f;
-            o->part->color.b -= 0.19999999f;
+            obj->pos.y += two;
+            obj->part->color.r -= 0.19999999f;
+            obj->part->color.g -= 0.19999999f;
+            obj->part->color.b -= 0.19999999f;
         }
-        if (o->part->color.r < 0.0f) {
-            o->part->color.r = zero;
+        if (obj->part->color.r < 0.0f) {
+            obj->part->color.r = zero;
         }
-        if (o->part->color.g < 0.0f) {
-            o->part->color.g = zero;
+        if (obj->part->color.g < 0.0f) {
+            obj->part->color.g = zero;
         }
-        if (o->part->color.b < 0.0f) {
-            o->part->color.b = zero;
+        if (obj->part->color.b < 0.0f) {
+            obj->part->color.b = zero;
         }
         goto end;
     end:
@@ -166,7 +172,7 @@ void fx_tick_rouge_sparks(Obj *o)
     default:
         goto d2;
     d2:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

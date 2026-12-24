@@ -1,5 +1,7 @@
 /* @unit 0c0e1eb0-0c0e2020 @fill 00:0009 @shc 5.1r13 -align16 */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern float math_cos_float(float);
 extern float math_sin_float(float);
 extern void nlRotateXSC(float, float);

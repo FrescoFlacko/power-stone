@@ -1,5 +1,8 @@
 /* @unit 0c058ef4-0c059718 -extra=a=400 -macsave=1 */
+/* Game objects: a pool of 100 objects, one list for each of the ten classes, and three pools of model parts. The
+   class lists fix the update order of the frame. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char m[0xA4];
@@ -31,32 +34,36 @@ void part_free2(Part2 *p);
 
 #define MASK (unsigned short)0x80
 
+/* Clears both fighters and links them to each other. */
 void pl_reset_pair(void)
 {
-    Fighter *a, *b;
+    Fighter *first, *second;
 
-    memset(a = g_players, 0, sizeof(Fighter));
-    memset(b = a + 1, 0, sizeof(Fighter));
-    a->prev = 0;
-    a->next = b;
-    b->prev = a;
-    b->next = 0;
-    a->slot = 0;
-    b->slot = 1;
-    a->opponent = b;
-    b->opponent = a;
+    memset(first = g_players, 0, sizeof(Fighter));
+    memset(second = first + 1, 0, sizeof(Fighter));
+    first->prev = 0;
+    first->next = second;
+    second->prev = first;
+    second->next = 0;
+    first->slot = 0;
+    second->slot = 1;
+    first->opponent = second;
+    second->opponent = first;
 }
 
+/* Clears the state of the item director. */
 void item_clear_state(void)
 {
     memset(((char *)&g_item_state), 0, 0x334);
 }
 
+/* Clears a 96 byte block (0c7f2998) that nothing else in the program refers to */
 void game_clear_unread_work_block(void)
 {
     memset(g_unread_work_block, 0, 0x60);
 }
 
+/* Clean start of a match: items, fighters, objects. */
 void game_reset_objects(void)
 {
     item_clear_state();
@@ -65,27 +72,30 @@ void game_reset_objects(void)
     obj_system_init();
 }
 
+/* Takes an object from the free list, 0 if all 100 are in use. */
 GameObject *obj_pool_pop(void)
 {
-    register GameObject *o;
+    register GameObject *obj;
 
-    o = g_obj_free_list;
-    if (o == 0)
+    obj = g_obj_free_list;
+    if (obj == 0)
         return 0;
-    g_obj_free_list = o->prev;
-    return o;
+    g_obj_free_list = obj->prev;
+    return obj;
 }
 
-void obj_release(GameObject *o)
+/* Clears an object and puts it back on the free list. next survives, so that a caller can still walk its list. */
+void obj_release(GameObject *obj)
 {
-    GameObject *next = o->next;
+    GameObject *next = obj->next;
 
-    memset(o, 0, sizeof(GameObject));
-    o->next = next;
-    o->prev = g_obj_free_list;
-    g_obj_free_list = o;
+    memset(obj, 0, sizeof(GameObject));
+    obj->next = next;
+    obj->prev = g_obj_free_list;
+    g_obj_free_list = obj;
 }
 
+/* Empties the pools and the class lists. The free list is linked through prev. */
 void obj_system_init(void)
 {
     register int i;
@@ -105,43 +115,46 @@ void obj_system_init(void)
     }
 }
 
+/* Releases every object of every class. The parts are not given back here. */
 void obj_release_all(void)
 {
-    register GameObject *o, *next;
+    register GameObject *obj, *next;
     register short i;
 
     for (i = 0; i < 10; i++) {
-        for (o = g_obj_class_head[i]; o != 0; o = next) {
-            next = o->next;
-            obj_release(o);
+        for (obj = g_obj_class_head[i]; obj != 0; obj = next) {
+            next = obj->next;
+            obj_release(obj);
         }
         g_obj_class_head[i] = 0;
         g_obj_class_tail[i] = 0;
     }
 }
 
-void obj_release_class(int cls)
+/* Releases every object of a class. */
+void obj_release_class(int list)
 {
-    register GameObject *o, *next;
+    register GameObject *obj, *next;
 
-    for (o = g_obj_class_head[cls]; o != 0; o = next) {
-        next = o->next;
-        obj_release(o);
+    for (obj = g_obj_class_head[list]; obj != 0; obj = next) {
+        next = obj->next;
+        obj_release(obj);
     }
-    g_obj_class_head[cls] = 0;
-    g_obj_class_tail[cls] = 0;
+    g_obj_class_head[list] = 0;
+    g_obj_class_tail[list] = 0;
 }
 
-void obj_release_all_but_class(int cls)
+/* Releases the objects of all other classes. */
+void obj_release_all_but_class(int list)
 {
-    register GameObject *o, *next;
+    register GameObject *obj, *next;
     register short i;
 
     for (i = 0; i < 10; i++) {
-        if (i != cls) {
-            for (o = g_obj_class_head[i]; o != 0; o = next) {
-                next = o->next;
-                obj_release(o);
+        if (i != list) {
+            for (obj = g_obj_class_head[i]; obj != 0; obj = next) {
+                next = obj->next;
+                obj_release(obj);
             }
             g_obj_class_head[i] = 0;
             g_obj_class_tail[i] = 0;
@@ -149,201 +162,212 @@ void obj_release_all_but_class(int cls)
     }
 }
 
-GameObject *obj_create(int cls, int where, int count, int type)
+/* Takes an object from the pool, puts it into the list of its class (where: 0 = in front, 1 = at the end) and
+   gives it count parts of a kind: 0, 1 or 2 for the three part pools. Returns 0 if objects or parts run out. */
+GameObject *obj_create(int list, int where, int count, int type)
 {
-    register GameObject *o, *old;
+    register GameObject *obj, *old;
     register int i;
 
-    if ((o = obj_pool_pop()) == 0)
+    if ((obj = obj_pool_pop()) == 0)
         return 0;
-    o->cls = cls;
+    obj->cls = list;
     switch (where) {
     case 0:
-        old = g_obj_class_head[cls];
-        o->next = old;
-        g_obj_class_head[cls] = o;
-        o->prev = 0;
+        old = g_obj_class_head[list];
+        obj->next = old;
+        g_obj_class_head[list] = obj;
+        obj->prev = 0;
         if (old == 0)
-            g_obj_class_tail[cls] = o;
+            g_obj_class_tail[list] = obj;
         else
-            old->prev = o;
+            old->prev = obj;
         break;
     case 1:
-        old = g_obj_class_tail[cls];
-        o->prev = old;
-        g_obj_class_tail[cls] = o;
-        o->next = 0;
+        old = g_obj_class_tail[list];
+        obj->prev = old;
+        g_obj_class_tail[list] = obj;
+        obj->next = 0;
         if (old == 0)
-            g_obj_class_head[cls] = o;
+            g_obj_class_head[list] = obj;
         else
-            old->next = o;
+            old->next = obj;
     }
-    o->part_kind = type;
+    obj->part_kind = type;
     for (i = 0; i < count; i++) {
-        switch (o->part_kind) {
+        switch (obj->part_kind) {
         case 0:
-            ((void **)o->part)[i] = part_alloc0();
+            ((void **)obj->part)[i] = part_alloc0();
             break;
         case 1:
-            ((void **)o->part)[i] = part_alloc1();
+            ((void **)obj->part)[i] = part_alloc1();
             break;
         case 2:
-            ((void **)o->part)[i] = part_alloc2();
+            ((void **)obj->part)[i] = part_alloc2();
             break;
         }
-        if (((void **)o->part)[i] == 0) {
-            obj_destroy(o);
+        if (((void **)obj->part)[i] == 0) {
+            obj_destroy(obj);
             return 0;
         }
-        o->nparts++;
+        obj->nparts++;
     }
-    return o;
+    return obj;
 }
 
-GameObject *obj_create_beside(int cls, GameObject *ref, int where, int count, int type)
+/* Same as obj_create, but the place in the list is right before (0) or right after (1) another object. */
+GameObject *obj_create_beside(int list, GameObject *ref, int where, int count, int type)
 {
-    register GameObject *o, *old;
+    register GameObject *obj, *old;
     register int i;
 
-    if ((o = obj_pool_pop()) == 0)
+    if ((obj = obj_pool_pop()) == 0)
         return 0;
-    o->cls = cls;
+    obj->cls = list;
     switch (where) {
     case 0:
         old = ref->prev;
         if (old == 0)
-            g_obj_class_head[cls] = o;
+            g_obj_class_head[list] = obj;
         else
-            old->next = o;
-        o->prev = old;
-        o->next = ref;
-        ref->prev = o;
+            old->next = obj;
+        obj->prev = old;
+        obj->next = ref;
+        ref->prev = obj;
         break;
     case 1:
         old = ref->next;
         if (old == 0)
-            g_obj_class_tail[cls] = o;
+            g_obj_class_tail[list] = obj;
         else
-            old->prev = o;
-        o->next = old;
-        o->prev = ref;
-        ref->next = o;
+            old->prev = obj;
+        obj->next = old;
+        obj->prev = ref;
+        ref->next = obj;
     }
-    o->part_kind = type;
+    obj->part_kind = type;
     for (i = 0; i < count; i++) {
-        switch (o->part_kind) {
+        switch (obj->part_kind) {
         case 0:
-            ((void **)o->part)[i] = part_alloc0();
+            ((void **)obj->part)[i] = part_alloc0();
             break;
         case 1:
-            ((void **)o->part)[i] = part_alloc1();
+            ((void **)obj->part)[i] = part_alloc1();
             break;
         case 2:
-            ((void **)o->part)[i] = part_alloc2();
+            ((void **)obj->part)[i] = part_alloc2();
             break;
         }
-        if (((void **)o->part)[i] == 0) {
-            obj_destroy(o);
+        if (((void **)obj->part)[i] == 0) {
+            obj_destroy(obj);
             return 0;
         }
-        o->nparts++;
+        obj->nparts++;
     }
-    return o;
+    return obj;
 }
 
-void obj_destroy(register GameObject *o)
+/* Gives back the parts, takes the object out of its class list and releases it. */
+void obj_destroy(register GameObject *obj)
 {
     register int i;
-    register GameObject *p;
+    register GameObject *other;
 
-    for (i = 0; i < o->nparts; i++) {
-        switch (o->part_kind) {
+    for (i = 0; i < obj->nparts; i++) {
+        switch (obj->part_kind) {
         case 0:
-            part_free0(((void **)o->part)[i]);
+            part_free0(((void **)obj->part)[i]);
             break;
         case 1:
-            part_free1(((void **)o->part)[i]);
+            part_free1(((void **)obj->part)[i]);
             break;
         case 2:
-            part_free2(((void **)o->part)[i]);
+            part_free2(((void **)obj->part)[i]);
             break;
         }
     }
-    if (o->prev == 0) {
-        p = o->next;
-        g_obj_class_head[((signed char)o->cls)] = p;
-        if (p == 0)
-            g_obj_class_tail[((signed char)o->cls)] = 0;
+    if (obj->prev == 0) {
+        other = obj->next;
+        g_obj_class_head[((signed char)obj->cls)] = other;
+        if (other == 0)
+            g_obj_class_tail[((signed char)obj->cls)] = 0;
         else
-            p->prev = 0;
-    } else if (o->next == 0) {
-        p = o->prev;
-        g_obj_class_tail[((signed char)o->cls)] = p;
-        p->next = 0;
+            other->prev = 0;
+    } else if (obj->next == 0) {
+        other = obj->prev;
+        g_obj_class_tail[((signed char)obj->cls)] = other;
+        other->next = 0;
     } else {
-        p = o->prev;
-        p->next = o->next;
-        p = o->next;
-        p->prev = o->prev;
+        other = obj->prev;
+        other->next = obj->next;
+        other = obj->next;
+        other->prev = obj->prev;
     }
-    obj_release(o);
+    obj_release(obj);
 }
 
-void obj_update_matrices_class(int cls)
+/* Rebuilds the matrices of all objects of a class */
+void obj_update_matrices_class(int list)
 {
-    register GameObject *o, *next;
-    void (*fn)(GameObject *);
+    register GameObject *obj, *next;
+    void (*setup_matrices)(GameObject *);
     register int mask;
 
-    for (o = g_obj_class_head[cls], fn = mdl_setup_part_matrices, mask = 0x80; o != 0; o = next) {
-        next = o->next;
-        if (((char)o->active))
-            if ((((unsigned short)o->flags) & mask) == 0)
-                fn(o);
+    for (obj = g_obj_class_head[list], setup_matrices = mdl_setup_part_matrices, mask = 0x80;
+         obj != 0; obj = next) {
+        next = obj->next;
+        if (((char)obj->active))
+            if ((((unsigned short)obj->flags) & mask) == 0)
+                setup_matrices(obj);
     }
 }
 
-void obj_update_matrices_displaced(int cls)
+/* Rebuilds the matrices of objects pushed during this frame */
+void obj_update_matrices_displaced(int list)
 {
-    register GameObject *o, *next;
-    void (*fn)(GameObject *);
+    register GameObject *obj, *next;
+    void (*setup_matrices)(GameObject *);
     register int mask;
 
-    for (o = g_obj_class_head[cls], fn = mdl_setup_part_matrices, mask = 0x80; o != 0; o = next) {
-        next = o->next;
-        if (((char)o->active)) {
-            if (o->f270 || o->ground_contact || o->f278) {
-                if ((((unsigned short)o->flags) & mask) == 0)
-                    fn(o);
+    for (obj = g_obj_class_head[list], setup_matrices = mdl_setup_part_matrices, mask = 0x80;
+         obj != 0; obj = next) {
+        next = obj->next;
+        if (((char)obj->active)) {
+            if (obj->contact_x || obj->ground_contact || obj->contact_z) {
+                if ((((unsigned short)obj->flags) & mask) == 0)
+                    setup_matrices(obj);
             }
         }
     }
 }
 
-void obj_tick_class(int cls)
+/* Calls the update function of every active object of a class. */
+void obj_tick_class(int list)
 {
-    register GameObject *o;
+    register GameObject *obj;
 
-    for (o = g_obj_class_head[cls]; o != 0; o = o->next) {
-        if (((char)o->active) != 0)
-            o->update(o);
+    for (obj = g_obj_class_head[list]; obj != 0; obj = obj->next) {
+        if (((char)obj->active) != 0)
+            obj->update(obj);
     }
 }
 
+/* One frame of the game world: the fighters and the item director first, then the classes in a fixed order. */
 void obj_tick_all(void)
 {
     game_update_fighters();
     item_director_tick();
-    obj_tick_class(2);
-    obj_tick_class(3);
-    obj_tick_class(4);
-    obj_tick_class(0);
-    obj_tick_class(1);
-    obj_tick_class(5);
-    obj_tick_class(6);
-    obj_tick_class(7);
+    obj_tick_class(OBJ_CLASS_STAGE);
+    obj_tick_class(OBJ_CLASS_SHOT);
+    obj_tick_class(OBJ_CLASS_GIMMICK);
+    obj_tick_class(OBJ_CLASS_FIGHTER);
+    obj_tick_class(OBJ_CLASS_FIGHTER_FX);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_tick_class(OBJ_CLASS_DELAYED);
+    obj_tick_class(OBJ_CLASS_FX_LATE);
 }
 
+/* Part pool 0: 300 parts, all free. */
 void part_pool0_init(void)
 {
     register int i;
@@ -355,6 +379,7 @@ void part_pool0_init(void)
     g_part0_free_count = 300;
 }
 
+/* Takes a part of pool 0, or 0 if none is left. */
 Part0 *part_alloc0(void)
 {
     if (g_part0_free_count != 0)
@@ -362,12 +387,14 @@ Part0 *part_alloc0(void)
     return 0;
 }
 
-void part_free0(Part0 *p)
+/* Clears a part and gives it back. */
+void part_free0(Part0 *part)
 {
-    memset(p, 0, sizeof(Part0));
-    g_part0_free_stack[g_part0_free_count++] = p;
+    memset(part, 0, sizeof(Part0));
+    g_part0_free_stack[g_part0_free_count++] = part;
 }
 
+/* Part pool 1: 15 parts, all free. */
 void part_pool1_init(void)
 {
     register int i;
@@ -379,6 +406,7 @@ void part_pool1_init(void)
     g_part1_free_count = 15;
 }
 
+/* Takes a part of pool 1, or 0 if none is left. */
 Part1 *part_alloc1(void)
 {
     if (g_part1_free_count != 0)
@@ -386,12 +414,14 @@ Part1 *part_alloc1(void)
     return 0;
 }
 
-void part_free1(Part1 *p)
+/* Clears a part and gives it back. */
+void part_free1(Part1 *part)
 {
-    memset(p, 0, sizeof(Part1));
-    g_part1_free_stack[g_part1_free_count++] = p;
+    memset(part, 0, sizeof(Part1));
+    g_part1_free_stack[g_part1_free_count++] = part;
 }
 
+/* Part pool 2: 30 parts, all free. */
 void part_pool2_init(void)
 {
     register int i;
@@ -403,6 +433,7 @@ void part_pool2_init(void)
     g_part2_free_count = 30;
 }
 
+/* Takes a part of pool 2, or 0 if none is left. */
 Part2 *part_alloc2(void)
 {
     if (g_part2_free_count != 0)
@@ -410,8 +441,9 @@ Part2 *part_alloc2(void)
     return 0;
 }
 
-void part_free2(Part2 *p)
+/* Clears a part and gives it back. */
+void part_free2(Part2 *part)
 {
-    memset(p, 0, sizeof(Part2));
-    g_part2_free_stack[g_part2_free_count++] = p;
+    memset(part, 0, sizeof(Part2));
+    g_part2_free_stack[g_part2_free_count++] = part;
 }

@@ -1,154 +1,155 @@
 # Module overview of the game layer (consolidated)
 
-Source files are named after the module; row n of a module is `<name>.c`, `<name>_2.c` ...; `_alt` files hold functions whose declarations disagree with their row neighbours; `_equiv` marks non-matching C that shares a row with a byte-matching unit.
+The module names in this file are working names from the analysis: they group code that belongs together. The files
+have names of their own, and the module map gives them. [`docs/function-index.md`](function-index.md) has the functions.
 
 ## Function name prefixes (count of named functions)
 
 pl 850, fx 386, stage 135, ai 122, menu 105, res 69, vmu 64, cam 62, math 48, nl 47, obj 46, ending 44, opt 38, game 34, hit 33, bgm 28, ui 25, item 21, fx31 17, keycfg 15, testmode 14, sys 13, snd 9, part 9, dbgedit 9, attract 9, gfx 9, mdl 8, dbg 8, rank 8, demo 6, dbgmotion 6, omake 5, pad 4, conv 4, printf 4, save 3, staffroll 3, fs 3, draw 3, boot 3, vec3s 2, fxslot 2, mot 2, vib 2
 
-## Module map (file stem: address range, role)
+## Module map (module, first address, role, built files)
 
-- `vmu_save`: 0c010160..0c010160: VMU save/load: port table, LCD image, save pack/unpack, state machines, VMS CHECK boot screen
-- `pad_input`: 0c012568..0c012870: controller records (pad_state), pad polling, pad type
-- `ending_objects`: 0c0128a0..0c0128a0: ending sequence: scripted objects, update table, spawners, ending state/script
-- `ending_scene`: 0c0158d8..0c01628c: ending scene state, groups of ending sprites, staff roll controller (same ending mode)
-- `staff_roll`: 0c017240..0c0172e0: staff roll: fade object and credit line spawner
-- `menu_keycfg`: 0c017a24..0c017a24: KEY CFG screen (two player columns, settings and button maps)
-- `menu_game_options`: 0c0195f0..0c0195f0: game settings screen (7 option bytes, defaults item)
-- `menu_option1`: 0c019bf4..0c019bf4: OPTION group screen 1
-- `menu_option2`: 0c01a42c..0c01a42c: OPTION group screen 2
-- `menu_option3`: 0c01ae48..0c01ae48: OPTION group screen 3
-- `menu_option4`: 0c01b66c..0c01b66c: OPTION group screen 4
-- `menu_omake`: 0c01b9f4..0c01d254: OMAKE menu screens and unlock query
-- `menu_keycfg_edit`: 0c01d304..0c01d304: key config editing screen (state 0c362378, reset keys)
-- `menu_vmu`: 0c01e798..0c020258: VMU save/load menu UI (handlers over the vmu_step_* state machines)
-- `hit_boxes`: 0c0203d0..0c025958: hit box data converters, per-frame object lists, hit edit draw
-- `misc_26c7c`: 0c026c7c..0c026c7c: not identified yet (keep old name)
-- `misc_276c4`: 0c0276c4..0c0276c4: not identified yet (keep old name)
-- `fs_dir`: 0c027b90..0c027b90: directory change helpers over gdFsChangeDir
-- `misc_27c74`: 0c027c74..0c027c74: not identified yet (keep old name)
-- `misc_27d50`: 0c027d50..0c027d50: not identified yet (keep old name)
-- `ui_sprite_queue`: 0c027f90..0c027f90: 192-entry sprite queue used by all menu and HUD draws
-- `misc`: 0c028030..0c028030: not identified yet (keep old name)
-- `demo_attract`: 0c028524..0c02a1f4: attract/demo screen objects (bank SYUKYAKU/DEMO COMN)
-- `logo_screens`: 0c02afc4..0c02b884: PSTONE LOGO bank objects and logo screens
-- `draw_frame`: 0c02ca74..0c02ca74: scene render per frame (cameras, split screen), then HUD
-- `ui_hud`: 0c02d774..0c02ff18: HUD: init, gauges, combo and hit counter, win marks, per-frame draw dispatcher
-- `ui_fade`: 0c03148c..0c03148c: screen fade: start/reset/draw (full-screen coloured quad)
-- `effects`: 0c0318e0..0c04b428: effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick); consecutive rows are one module game_fx
-- `snd_delayed_sound`: 0c04571c..0c04571c: delayed sound trigger object (spawn+tick)
-- `effects_model`: 0c046798..0c047c6c: generic model effect (node table, linked to owner record); same module as neighbours
-- `item_popup`: 0c049e68..0c049e68: item pickup text popup (POWER UP / LIFE UP): spawn + tick
-- `effects_hit_effects`: 0c04b6b8..0c04b6b8: hit effect spawners (04B6B8..04BEF2) and kind dispatchers
-- `ai_core`: 0c04bfd0..0c04bfd0: CPU fighter AI: slot helpers, debug overlay, script runner/selector, ai_think, first opcode handlers
-- `ai_ops`: 0c04e94c..0c052150: AI script opcode handlers (table 0C32D7F8); consecutive rows are one module game_ai
-- `ai_goal_ops`: 0c04fed8..0c04fed8: AI goal/angle helpers and movement/pick opcodes
-- `flow_main`: 0c052708..0c052708: start-button poll, per-frame update, mode handlers 0..4
-- `flow_stats`: 0c053680..0c053680: play-time/max-combo stats and mode handlers
-- `flow_state`: 0c054114..0c054114: mode 5..9 handlers, state predicates, HP gauge tick
-- `scene_obj`: 0c0559bc..0c058ba4: class-6 scene objects (spawn+tick pairs, table 0C4CFA80 parts); consecutive rows are one module
-- `object_pool`: 0c058ef4..0c058ef4: object pool, class lists, part pools, obj_create/obj_destroy/obj_tick_class
-- `damage_calc`: 0c059718..0c059718: damage scale (hit_calc_damage)
-- `difficulty_level`: 0c05986c..0c0599fc: level/difficulty tables g_305c and random picks (0597CE..0599FC)
-- `weapon_pose`: 0c059c44..0c059c44: float helper loops and weapon pose setup (059C44..05A6E8)
-- `item`: 0c05a6e8..0c05d536: item objects (class 2): create, modes, held/thrown ticks; consecutive rows are one module game_item
-- `actor_effects`: 0c05d970..0c05ec26: actor objects: reset/update routines sharing the entity header (counter byte 8, rotation 44..52, velocity 56..64); exact class not identified
-- `fxslot`: 0c05eea0..0c05eea0: 8 record slots (144 bytes) at 0xc7f3238: clear, start by priority level, HUD/effect sprite helpers
-- `lighting`: 0c05f6d8..0c05f6d8: light/ambient helpers (vector sub/normalize, nlObjPutSetGlobalAmbience) using the slot records
-- `resload`: 0c05fc50..0c05fc50: resource loader: file load/unpack, texture and model register/release, per-scene sets, per-player model load
-- `system_init`: 0c061094..0c061434: boot/init/shutdown of the system, file loader with retry (gd error handler), boot sequence returning the next scene
-- `math_vec`: 0c062050..0c0620a4: float/int vector and matrix helpers
-- `mdl_util`: 0c06231c..0c062de8: node transform defaults, table getter, model vertex cursor (mdl_vtx_*)
-- `resload_player`: 0c062b1c..0c062b1c: per-player motion data and sound pointer table setup, model utilities
-- `gfx_view`: 0c062f10..0c062f10: matrix/view computation helpers (invert, transform points)
-- `player_state_common`: 0c063318..0c065cb4: shared fighter code: item pickup, mode enter/update handlers (modes 1..15), hit/knock-back states
-- `player_special_common`: 0c06734c..0c06734c: three shared 2-phase special/grab moves (start, update, dispatch)
-- `player_falcon`: 0c067870..0c06924c: character 0 (Falcon): frame hook, state dispatchers, start-action wrappers, specials, victim hooks
-- `player_ryoma`: 0c069a98..0c06d8b0: character 1 (Ryoma)
-- `player_wangtang`: 0c06dff0..0c071e60: character 2 (Wang Tang)
-- `player_jack`: 0c072818..0c076d98: character 3 (Jack)
-- `player_gunrock`: 0c077428..0c079386: character 4 (Gunrock)
-- `gunrock_motion_sounds`: 0c07a1e4..0c07a1e4: tail of the Gunrock (char 4) block: motion sound table and effect-at-frame helper
-- `garuda_frame_hook`: 0c07ac0c..0c07ac0c: Garuda (char 5) frame hook wrapper
-- `garuda_moves`: 0c07ac20..0c07ac20: Garuda attack init/update dispatch and move init/update stubs
-- `garuda_states`: 0c07c3ea..0c07d7b0: Garuda per-state update functions (states 11,21,22,31, specials) (part 1 of 6 of the same module)
-- `garuda_hit_states`: 0c07d90c..0c07d90c: Garuda state helpers (sub-step switches)
-- `garuda_motion_sounds`: 0c07dd0c..0c07dd0c: Garuda motion-id sound table
-- `ayame_moves`: 0c07e774..0c07e930: Ayame (char 6) frame hook, move init stubs, attack init dispatch (part 1 of 3 of the same module)
-- `ayame_states`: 0c07eb60..0c07eb60: Ayame state11 update (large) and specials
-- `ayame_motion_sounds`: 0c080804..0c080804: Ayame motion-id sound table
-- `rouge_moves`: 0c080ff4..0c081130: Rouge (char 7) frame hook, move init stubs and attack dispatch (part 1 of 2 of the same module)
-- `rouge_states`: 0c081a46..0c08376c: Rouge state updates and specials (part 1 of 7 of the same module)
-- `rouge_motion_sounds`: 0c083ce0..0c083ce0: Rouge motion-id sound table
-- `kraken_moves`: 0c084168..0c084304: Kraken (char 8) frame hook, attack init dispatch, move init stubs (part 1 of 3 of the same module)
-- `kraken_states`: 0c084310..0c086d98: Kraken attack update, class handlers and state updates (part 1 of 7 of the same module)
-- `kraken_motion_sounds`: 0c087604..0c087604: Kraken motion-id sound table
-- `valgas_moves`: 0c087c34..0c087d60: Valgas (chars 9/10) frame hook, attack dispatch, move init stubs (part 1 of 2 of the same module)
-- `valgas_states`: 0c08975c..0c08a106: Valgas attack update and state updates (part 1 of 3 of the same module)
-- `valgas_motion_sounds`: 0c08a140..0c08a140: Valgas motion-id sound table
-- `actor_objects`: 0c08a6c0..0c08c648: secondary actor objects (arena clamp, angle helpers, owner transforms) (part 1 of 6 of the same module)
-- `actor_motion_sounds`: 0c08c864..0c08c864: motion-id sound table of the secondary actors
-- `hit_records`: 0c08d644..0c08d644: attack records, hit data setup, hit-stop shake, combo counter, damage helpers
-- `hit_reactions`: 0c09111e..0c09153c: hit reaction handlers (table indexed by +71DD) and dispatcher (part 1 of 2 of the same module)
-- `fighter_update`: 0c092814..0c093254: input snapshot, round-level update of the two fighters, per-player update (part 1 of 4 of the same module)
-- `player_states`: 0c093998..0c09788c: state update functions of the player state machine (table 0xC3390D4) (part 1 of 14 of the same module)
-- `player_state_misc`: 0c097c26..0c098160: state 41/42 phases, defaults, Valgas/boss specific handlers and setup helpers (part 1 of 2 of the same module)
-- `player_setup`: 0c098c48..0c098c48: player object setup: list search, tint, scale, spawn positions, model nodes
-- `player_matrix`: 0c099c08..0c099c08: model matrix building from euler angles and scale
-- `player_motion`: 0c09a808..0c09a808: motion engine: start/step motion, key tables, attack record load
-- `player_motion_math`: 0c09b068..0c09b0f8: motion length, key stream readers, angle deltas (part 1 of 2 of the same module)
-- `vibration`: 0c09b7a4..0c09b7a4: controller vibration start/update/stop for both ports
-- `player_util`: 0c09c974..0c09c974: player helper functions: lists, item class, combo, linked object placement
-- `player_item_collision`: 0c09d544..0c09d544: item pickup and collision queries between fighters
-- `player_move_physics`: 0c09d89c..0c09db78: velocity/acceleration/gravity, angle to opponent, stick direction (part 1 of 3 of the same module)
-- `player_state_enter`: 0c09f6a8..0c0a16bc: player state enter handlers (table 0xC339490) and state-specific helpers; same module as the following rows up to 0c0a18f8
-- `player_state_ctrl`: 0c0a18f8..0c0a18f8: player state change (pl_change_state) power form flags input chords and character move hooks
-- `sound`: 0c0a2ee8..0c0a40e4: sound/BGM layer: ADX stream control bgm_play_* and snd_play_* table lookups
-- `menu_select`: 0c0a41a0..0c0a41a0: player-select and stage-select flow (init update and VS announce); pad button helpers
-- `menu_select_ui`: 0c0a71c4..0c0aba84: UI task objects (spawn/update pairs) of the player-select and stage-select screens
-- `stage_object_base`: 0c0abd20..0c0abf64: stage object helpers: layout position load contact lists mode/owner setters
-- `stage_layout_objects`: 0c0ac7f0..0c0ae77c: stage placement records: spawners and update/mode handlers for record types 1 2 3 4 8 11 12 and debris
-- `stage_gimmicks`: 0c0aeab8..0c0b5a5c: stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions
-- `effects_impact`: 0c0b5d60..0c0b7590: short-lived effect objects spawned with position/angle/slot arguments (hit sparks etc)
-- `effects_player`: 0c0b7998..0c0c6e6c: player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects
-- `effects_homing_shell`: 0c0c74bc..0c0c7668: character special-move effect: homing shell constructor (0c0c74bc) and per-frame update (0c0c7780 in next row)
-- `effects_burst`: 0c0c7aa0..0c0c7c2c: burst effect constructor with two child sprites
-- `effects_thrown_object`: 0c0c82b8..0c0c8460: thrown/spawned object constructor
-- `effects_shells`: 0c0c8acc..0c0cb00c: effect object constructor and update pairs for character special moves (unidentified kinds)
-- `effects_follow_owner`: 0c0cb50c..0c0cb50c: effects that follow their owner (constructor and update)
-- `effects_swirl`: 0c0cb994..0c0cb994: swirling effect (constructor and updates)
-- `round_flow`: 0c0cc074..0c0cc074: battle round flow record g_round_flow (init
-- `dbg_text`: 0c0ccefc..0c0ccefc: debug text print entry dbg_print_at plus player part pointer helpers
-- `testmode`: 0c0cdac0..0c0cdac0: NAOMI-style test mode (colour test
-- `dbgmotion`: 0c0cf408..0c0cf408: debug motion viewer (Player No./Motion Kind)
-- `dbgedit`: 0c0cfe04..0c0d2a70: debug work/player/stage editor (CHAR/EDIT/MENU mode); not a resource loader
-- `dbgatk`: 0c0d24ec..0c0d24ec: debug attack/defence/hit parameter editor
-- `dbgkey`: 0c0d2a8c..0c0d2a8c: debug key-frame viewer text
-- `attract_ranking`: 0c0d2dd8..0c0d2dd8: attract sequence: ranking screens (time/1P points/VS)
-- `ui_wins`: 0c0d46e4..0c0d46e4: win counter text
-- `boot_screens`: 0c0d54c0..0c0d54c0: version and warning screens at boot
-- `screen_mode`: 0c0d57a4..0c0d7f30: game mode function (unidentified)
-- `result_screens`: 0c0d5bc0..0c0d5bc0: challenger / continue / the end screens and win text
-- `menu_option`: 0c0d71f4..0c0d71f4: option menu: state machine and item handler table
-- `camera`: 0c0d80d4..0c0dc9d4: camera records
-- `nl_layer`: 0c0dca60..0c0dca60: nl layer-object control helpers (end-of-frame)
-- `nl_objput`: 0c0dcae0..0c0dd2d0: nlObjPut family (object put with world or view matrix)
-- `nl_texture`: 0c0dd310..0c0dd880: nl texture/strip slot management
-- `nl_screen_math`: 0c0ddf30..0c0ddf30: nl screen/frame buffer wrappers
-- `nl_debug_text`: 0c0dfe20..0c0dfe20: debug text printing (dbg_set_cursor_cell
-- `nl_objasm_plain`: 0c0e7240..0c0e7240: nl object draw (plain vertex format) and its helpers
-- `nl_objasm_ofst`: 0c0e8340..0c0e8340: nl object draw (offset colour format)
-- `nl_objasm_spd`: 0c0e94ca..0c0e94ca: nl object draw (spd and spd_ofst formats)
-- `nl_objasm_misc`: 0c0eacf0..0c0eacf0: stub
-- `nl_texture_slots`: 0c0ead50..0c0eb0c0: texture slot helpers
-- `system_rtc_internal`: 0c0eb0f0..0c0eb400: AICA RTC internals used by syRtc*
-- `libc_printf_core`: 0c0eb758..0c0eb758: vsprintf formatting core and helpers
-- `nl_objasm_vtxcol`: 0c0ec180..0c0ec180: nl object draw (vtxcol format)
-- `nl_objasm_bump`: 0c0ecce0..0c0ecce0: nl object draw (bump format)
+- **vmu_save** 0c010160: VMU save/load: port table, LCD image, save pack/unpack, state machines, VMS CHECK boot screen. `game/vmu/vmu_save_load.c`, `game/vmu/vmu_save.c`
+- **pad_input** 0c012568: controller records (pad_state), pad polling, pad type. `game/system/pad_poll_and_type.c`, `game/system/pad_input_2.c`
+- **ending_objects** 0c0128a0: ending sequence: scripted objects, update table, spawners, ending state/script. `game/demo/ending_objects.c`
+- **ending_scene** 0c0158d8: ending scene state, groups of ending sprites, staff roll controller (same ending mode). `game/demo/ending_scene.c`, `game/demo/ending_scene_objs.c`
+- **staff_roll** 0c017240: staff roll: fade object and credit line spawner. `game/demo/staff_roll.c`, `game/demo/staff_roll_lines.c`
+- **menu_keycfg** 0c017a24: KEY CFG screen (two player columns, settings and button maps). `game/menu/keycfg_menu.c`
+- **menu_game_options** 0c0195f0: game settings screen (7 option bytes, defaults item). `game/menu/game_settings_menu.c`
+- **menu_option1** 0c019bf4: OPTION group screen 1. `game/menu/option_page1_menu.c`
+- **menu_option2** 0c01a42c: OPTION group screen 2. `game/menu/option_page2_menu.c`
+- **menu_option3** 0c01ae48: OPTION group screen 3. `game/menu/option_page3_menu.c`
+- **menu_option4** 0c01b66c: OPTION group screen 4. `game/menu/option/menu_option4.c`
+- **menu_omake** 0c01b9f4: OMAKE menu screens and unlock query. `game/menu/omake_menu_screens.c`, `game/menu/menu_omake_2.c`
+- **menu_keycfg_edit** 0c01d304: key config editing screen (state 0c362378, reset keys). `game/menu/pause_menu.c`
+- **menu_vmu** 0c01e798: VMU save/load menu UI (handlers over the vmu_step_* state machines). `game/menu/vmu_menu_screens.c`, `game/menu/menu_vmu_2.c`
+- **hit_boxes** 0c0203d0: hit box data converters, per-frame object lists, hit edit draw. `game/hit/hit_world_shapes.c`, `game/hit/hit_stage_bounds.c`
+- **misc_26c7c** 0c026c7c: `game/actor/cmd_input_match.c`, `game/actor/cmd_input_ayame.c`
+- **misc_276c4** 0c0276c4: `game/actor/cmd_input_apply.c`
+- **fs_dir** 0c027b90: directory change helpers over gdFsChangeDir. `game/system/fs_change_dir.c`
+- **misc_27c74** 0c027c74: `game/render/light_line_queue.c`
+- **misc_27d50** 0c027d50: `game/render/light_line_draw.c`
+- **ui_sprite_queue** 0c027f90: 192-entry sprite queue used by all menu and HUD draws. `game/ui/ui_sprite_queue.c`
+- **misc** 0c028030: `game/render/point_sprites.c`
+- **demo_attract** 0c028524: attract/demo screen objects (bank SYUKYAKU/DEMO COMN). 9 files in `game/demo/` (`demo_keyframe_mover_tick.c` to `demo_attract_main.c`)
+- **logo_screens** 0c02afc4: PSTONE LOGO bank objects and logo screens. `game/demo/logo_wave_background.c`, `game/demo/logo_pstone_objects.c`, `game/demo/logo_model_uv_scroll.c`, `game/demo/logo_overlay.c`
+- **draw_frame** 0c02ca74: scene render per frame (cameras, split screen), then HUD. `game/render/draw_frame_scene.c`
+- **ui_hud** 0c02d774: HUD: init, gauges, combo and hit counter, win marks, per-frame draw dispatcher. 5 files in `game/ui/` (`hud_init_and_enable.c` to `hud_empty_hooks.c`)
+- **ui_fade** 0c03148c: screen fade: start/reset/draw (full-screen coloured quad). `game/ui/screen_fade.c`
+- **effects** 0c0318e0: effect object spawn/tick pairs (obj_create class 5/6/1/3 + tick). 134 files in `game/effect/` (`falcon_atk57.c` to `state23_ring_tick.c`), `game/camera/camera_corners.c`, 2 files in `game/sound/` (`snd_delayed_sound.c` to `bgm_volume_fader.c`), `game/item/item_pickup_popup.c`
+- **snd_delayed_sound** 0c04571c: delayed sound trigger object (spawn+tick). `game/sound/snd_delayed_sound.c`
+- **effects_model** 0c046798: generic model effect (node table, linked to owner record). `game/effect/effects_model.c`, `game/effect/effects_model_2_unit.c`, `game/effect/model_effect_tick.c`, `game/effect/model_effect_spawn.c`
+- **item_popup** 0c049e68: item pickup text popup (POWER UP / LIFE UP): spawn + tick. `game/item/item_pickup_popup.c`
+- **effects_hit_effects** 0c04b6b8: hit effect spawners (04B6B8..04BEF2) and kind dispatchers. `game/effect/hit_fx_spawners.c`
+- **ai_core** 0c04bfd0: CPU fighter AI: slot helpers, debug overlay, script runner/selector, ai_think, first opcode handlers. `game/ai/ai_core.c`
+- **ai_ops** 0c04e94c: AI script opcode handlers (table 0C32D7F8). 13 files in `game/ai/` (`ai_ops_status.c` to `ai_op_target_angles.c`), `game/flow/game_mode_frame.c`
+- **ai_goal_ops** 0c04fed8: AI goal/angle helpers and movement/pick opcodes. `game/ai/ai_goal_geometry.c`
+- **flow_main** 0c052708: start-button poll, per-frame update, mode handlers 0..4. `game/flow/game_mode_frame.c`
+- **flow_stats** 0c053680: play-time/max-combo stats and mode handlers. `game/flow/game_mode_intro.c`
+- **flow_state** 0c054114: mode 5..9 handlers, state predicates, HP gauge tick. `game/flow/flow_state.c`
+- **scene_obj** 0c0559bc: class-6 scene objects (spawn+tick pairs, table 0C4CFA80 parts). 16 files in `game/ui/` (`banner_challenge.c` to `banner_the_end_test.c`)
+- **object_pool** 0c058ef4: object pool, class lists, part pools, obj_create/obj_destroy/obj_tick_class. `game/actor/object/obj_pool_lists.c`
+- **damage_calc** 0c059718: damage scale (hit_calc_damage). `game/hit/hit_damage_scale.c`
+- **difficulty_level** 0c05986c: level/difficulty tables g_305c and random picks (0597CE..0599FC). `game/flow/cpu_level_table_a.c`, `game/flow/cpu_level_table_b.c`, `game/flow/power_gauge.c`
+- **weapon_pose** 0c059c44: float helper loops and weapon pose setup (059C44..05A6E8). `game/actor/weapon_pose_draw.c`
+- **item** 0c05a6e8: item objects (class 2): create, modes, held/thrown ticks. `game/actor/weapon_vertex_weld.c`, 13 files in `game/item/` (`item_2.c` to `item_kind_ticks_a.c`)
+- **actor_effects** 0c05d970: actor objects: reset/update routines sharing the entity header (counter byte 8, rotation 44..52, velocity 56..64); exact class not identified. `game/item/item_kind_ticks_a.c`, `game/item/item_kind_ticks_b.c`, `game/item/item_kind_ticks_c.c`, `game/item/item_kind_ticks_d.c`
+- **fxslot** 0c05eea0: 8 record slots (144 bytes) at 0xc7f3238: clear, start by priority level, HUD/effect sprite helpers. `game/effect/fxslot_recs.c`
+- **lighting** 0c05f6d8: light/ambient helpers (vector sub/normalize, nlObjPutSetGlobalAmbience) using the slot records. `game/render/lighting_ambience.c`
+- **resload** 0c05fc50: resource loader: file load/unpack, texture and model register/release, per-scene sets, per-player model load. `game/resource/resource_groups.c`
+- **system_init** 0c061094: boot/init/shutdown of the system, file loader with retry (gd error handler), boot sequence returning the next scene. `game/system/disc_file_loader.c`, `game/system/file_unpack.c`, `game/system/system_boot_main.c`
+- **math_vec** 0c062050: float/int vector and matrix helpers. `game/math/math_vec.c`, `game/math/math_vec_and_mat.c`
+- **mdl_util** 0c06231c: node transform defaults, table getter, model vertex cursor (mdl_vtx_*). `game/render/model_part_cursor.c`, `game/render/model_vertex_accessors.c`, `game/resource/resload_player.c`, `game/render/model_node_init.c`
+- **resload_player** 0c062b1c: per-player motion data and sound pointer table setup, model utilities. `game/resource/resload_player.c`
+- **gfx_view** 0c062f10: matrix/view computation helpers (invert, transform points). `game/render/view_matrix_setup.c`
+- **player_state_common** 0c063318: shared fighter code: item pickup, mode enter/update handlers (modes 1..15), hit/knock-back states. 6 files in `game/actor/state/` (`cmn_mode01_04.c` to `cmn_mode15.c`)
+- **player_special_common** 0c06734c: three shared 2-phase special/grab moves (start, update, dispatch). `game/actor/state/cmn_special.c`
+- **player_falcon** 0c067870: character 0 (Falcon): frame hook, state dispatchers, start-action wrappers, specials, victim hooks. 10 files in `game/actor/falcon/` (`player_falcon.c` to `falcon_motion_sfx.c`)
+- **player_ryoma** 0c069a98: character 1 (Ryoma). 6 files in `game/actor/ryoma/` (`ryoma_attacks.c` to `ryoma_motion_sfx.c`)
+- **player_wangtang** 0c06dff0: character 2 (Wang Tang). 16 files in `game/actor/wangtang/` (`player_wangtang.c` to `wangtang_sfx.c`)
+- **player_jack** 0c072818: character 3 (Jack). 12 files in `game/actor/jack/` (`player_jack.c` to `jack_motion_sfx.c`)
+- **player_gunrock** 0c077428: character 4 (Gunrock). `game/actor/gunrock/player_gunrock.c`, `game/actor/gunrock/gunrock_modes.c`
+- **gunrock_motion_sounds** 0c07a1e4: tail of the Gunrock (char 4) block: motion sound table and effect-at-frame helper. `game/actor/gunrock/gunrock_motion_sfx.c`
+- **garuda_frame_hook** 0c07ac0c: Garuda (char 5) frame hook wrapper. `game/actor/garuda/garuda_frame_hook.c`
+- **garuda_moves** 0c07ac20: Garuda attack init/update dispatch and move init/update stubs. `game/actor/garuda/garuda_moves.c`, `game/actor/garuda/garuda_attack_state.c`, `game/actor/garuda/garuda_attack_steps.c`
+- **garuda_states** 0c07c3ea: Garuda per-state update functions (states 11,21,22,31, specials). 9 files in `game/actor/garuda/` (`garuda_attack_steps.c` to `garuda_spec8_victim.c`)
+- **garuda_hit_states** 0c07d90c: Garuda state helpers (sub-step switches). `game/actor/garuda/garuda_spec8_victim.c`
+- **garuda_motion_sounds** 0c07dd0c: Garuda motion-id sound table. `game/actor/garuda/garuda_motion_sfx.c`
+- **ayame_moves** 0c07e774: Ayame (char 6) frame hook, move init stubs, attack init dispatch. `game/actor/ayame/ayame_move00_to_12_init.c`, `game/actor/ayame/ayame_move13_to_15_init.c`, `game/actor/ayame/ayame_attack_init.c`, `game/actor/ayame/ayame_attacks.c`
+- **ayame_states** 0c07eb60: Ayame state11 update (large) and specials. `game/actor/ayame/ayame_attacks.c`
+- **ayame_motion_sounds** 0c080804: Ayame motion-id sound table. `game/actor/ayame/ayame_motion_sfx.c`
+- **rouge_moves** 0c080ff4: Rouge (char 7) frame hook, move init stubs and attack dispatch. `game/actor/rouge/rouge_moves00_09.c`, `game/actor/rouge/rouge_attacks.c`, `game/actor/rouge/rouge_attack_steps.c`
+- **rouge_states** 0c081a46: Rouge state updates and specials. 7 files in `game/actor/rouge/` (`rouge_attack_steps.c` to `rouge_spec8.c`)
+- **rouge_motion_sounds** 0c083ce0: Rouge motion-id sound table. `game/actor/rouge/rouge_motion_sfx.c`
+- **kraken_moves** 0c084168: Kraken (char 8) frame hook, attack init dispatch, move init stubs. `game/actor/kraken/kraken_moves_1.c`, `game/actor/kraken/kraken_moves_3.c`
+- **kraken_states** 0c084310: Kraken attack update, class handlers and state updates. 7 files in `game/actor/kraken/` (`kraken_mode04_mode13.c` to `kraken_state31.c`)
+- **kraken_motion_sounds** 0c087604: Kraken motion-id sound table. `game/actor/kraken/kraken_motion_sfx.c`
+- **valgas_moves** 0c087c34: Valgas (chars 9/10) frame hook, attack dispatch, move init stubs. `game/actor/valgas/valgas_frame_hook.c`, `game/actor/valgas/valgas_modes_and_moves.c`, `game/actor/valgas/valgas_attacks.c`
+- **valgas_states** 0c08975c: Valgas attack update and state updates. `game/actor/valgas/valgas_attacks.c`, `game/actor/valgas/valgas_spec3_5.c`, `game/actor/valgas/valgas_victim.c`
+- **valgas_motion_sounds** 0c08a140: Valgas motion-id sound table. `game/actor/valgas/valgas_motion_sfx.c`
+- **actor_objects** 0c08a6c0: secondary actor objects (arena clamp, angle helpers, owner transforms). 5 files in `game/actor/boss/` (`boss_reset_and_glow.c` to `boss_joint_atk.c`), 2 files in `game/actor/object/` (`actor_objects_5.c` to `actor_objects_6.c`)
+- **actor_motion_sounds** 0c08c864: motion-id sound table of the secondary actors. `game/ai/ai_reactions.c`
+- **hit_records** 0c08d644: attack records, hit data setup, hit-stop shake, combo counter, damage helpers. `game/hit/hitreact_00_to_16.c`, `game/hit/hitreact_17.c`
+- **hit_reactions** 0c09111e: hit reaction handlers (table indexed by +71DD) and dispatcher. `game/hit/hitreact_17.c`, `game/hit/hitreact_19_to_23.c`, `game/hit/hitreact_dispatch.c`
+- **fighter_update** 0c092814: input snapshot, round-level update of the two fighters, per-player update. `game/hit/hitreact_dispatch.c`, `game/actor/fighter_update_2.c`, `game/actor/fighter_round.c`, `game/actor/state/state_idle.c`
+- **player_states** 0c093998: state update functions of the player state machine (table 0xC3390D4). 15 files in `game/actor/state/` (`state_walk.c` to `state_end_action.c`)
+- **player_state_misc** 0c097c26: state 41/42 phases, defaults, Valgas/boss specific handlers and setup helpers. `game/actor/state/state_end_action.c`, `game/actor/state/state_28.c`
+- **player_setup** 0c098c48: player object setup: list search, tint, scale, spawn positions, model nodes. `game/actor/player_setup.c`, `game/actor/state/hitreact_12.c`, `game/actor/fighter_setup.c`
+- **player_matrix** 0c099c08: model matrix building from euler angles and scale. `game/actor/fighter_matrix.c`
+- **player_motion** 0c09a808: motion engine: start/step motion, key tables, attack record load. `game/actor/motion_step.c`
+- **player_motion_math** 0c09b068: motion length, key stream readers, angle deltas. `game/actor/motion_step.c`, `game/actor/motion_keys.c`
+- **vibration** 0c09b7a4: controller vibration start/update/stop for both ports. `game/actor/fighter_queries.c`
+- **player_util** 0c09c974: player helper functions: lists, item class, combo, linked object placement. `game/actor/fighter_contact_probes.c`
+- **player_item_collision** 0c09d544: item pickup and collision queries between fighters. `game/actor/fighter_probe_step_max.c`
+- **player_move_physics** 0c09d89c: velocity/acceleration/gravity, angle to opponent, stick direction. `game/actor/player_move_physics_1.c`, `game/actor/fighter_motion_translation.c`, `game/actor/fighter_velocity.c`
+- **player_state_enter** 0c09f6a8: player state enter handlers (table 0xC339490) and state-specific helpers. 16 files in `game/actor/state/` (`state_enter_07.c` to `state_enter_24_25.c`)
+- **player_state_ctrl** 0c0a18f8: player state change (pl_change_state) power form flags input chords and character move hooks. `game/actor/state/state_change.c`
+- **sound** 0c0a2ee8: sound/BGM layer: ADX stream control bgm_play_* and snd_play_* table lookups. 5 files in `game/sound/` (`sound.c` to `sound_empty_hook.c`)
+- **menu_select** 0c0a41a0: player-select and stage-select flow (init update and VS announce); pad button helpers. `game/menu/player_stage_sel.c`
+- **menu_select_ui** 0c0a71c4: UI task objects (spawn/update pairs) of the player-select and stage-select screens. 10 files in `game/menu/` (`select_ui_task_10.c` to `select_ui_task_38.c`)
+- **stage_object_base** 0c0abd20: stage object helpers: layout position load contact lists mode/owner setters. `game/stage/stage_object_base.c`, `game/stage/stage_obj_mode.c`, `game/stage/stage_obj_contact.c`
+- **stage_layout_objects** 0c0ac7f0: stage placement records: spawners and update/mode handlers for record types 1 2 3 4 8 11 12 and debris. 12 files in `game/stage/` (`stage_layout_objects.c` to `stage_type08_object.c`)
+- **stage_gimmicks** 0c0aeab8: stage gimmicks (record types 13/15): spawner table 0xC33A09C with their update functions. 45 files in `game/stage/gimmick/` (`gimmick14_mover.c` to `gimmick41_breakable.c`), 3 files in `game/stage/` (`stage_type11_uv_scroll.c` to `stage_type04_item_box.c`)
+- **effects_impact** 0c0b5d60: short-lived effect objects spawned with position/angle/slot arguments (hit sparks etc). 12 files in `game/effect/` (`shot01_growing_pair.c` to `falcon_shot_tick.c`)
+- **effects_player** 0c0b7998: player-bound effect objects (layer 1): spawn + update pairs for transform/power/hit effects. 52 files in `game/effect/` (`shot08_falcon.c` to `shot35_valgas.c`), 3 files in `game/effect/player/` (`effects_player_12.c` to `effects_player_51.c`)
+- **effects_homing_shell** 0c0c74bc: character special-move effect: homing shell constructor (0c0c74bc) and per-frame update (0c0c7780 in next row). `game/effect/homing_shell_init.c`, `game/effect/homing_shell_tick.c`
+- **effects_burst** 0c0c7aa0: burst effect constructor with two child sprites. `game/effect/valgas_burst_spawn.c`, `game/effect/valgas_burst_tick.c`
+- **effects_thrown_object** 0c0c82b8: thrown/spawned object constructor. `game/effect/valgas_throw_spawn.c`, `game/effect/valgas_throw_tick.c`
+- **effects_shells** 0c0c8acc: effect object constructor and update pairs for character special moves (unidentified kinds). 8 files in `game/effect/` (`valgas_trail.c` to `boss_spark_pair.c`)
+- **effects_follow_owner** 0c0cb50c: effects that follow their owner (constructor and update). `game/effect/boss_follow_owner.c`
+- **effects_swirl** 0c0cb994: swirling effect (constructor and updates). `game/effect/boss_swirl.c`, `game/effect/empty_effect_hooks.c`
+- **round_flow** 0c0cc074: battle round flow record g_round_flow. `game/item/item_director.c`
+- **dbg_text** 0c0ccefc: debug text print entry dbg_print_at plus player part pointer helpers. `game/debug/dbg_print.c`, `game/debug/testmode_screens.c`
+- **testmode** 0c0cdac0: NAOMI-style test mode (colour test...). `game/debug/testmode_screens.c`
+- **dbgmotion** 0c0cf408: debug motion viewer (Player No./Motion Kind). `game/debug/dbgmotion.c`
+- **dbgedit** 0c0cfe04: debug work/player/stage editor (CHAR/EDIT/MENU mode); not a resource loader. `game/debug/debug_work_editor.c`, `game/debug/dbg_attack_edit.c`, `game/debug/dbgedit_2.c`
+- **dbgatk** 0c0d24ec: debug attack/defence/hit parameter editor. `game/debug/dbg_attack_edit.c`
+- **dbgkey** 0c0d2a8c: debug key-frame viewer text. `game/debug/debug_key_viewer.c`
+- **attract_ranking** 0c0d2dd8: attract sequence: ranking screens (time/1P points/VS). `game/demo/attract_rankings.c`
+- **ui_wins** 0c0d46e4: win counter text. `game/flow/game_play.c`
+- **boot_screens** 0c0d54c0: version and warning screens at boot. `game/demo/boot_warning.c`
+- **screen_mode** 0c0d57a4: game mode function (unidentified). 3 files in `game/flow/` (`pad_update_and_debug_entry.c` to `screen_mode_3.c`), 2 files in `game/menu/` (`result_screens.c` to `option_menu.c`)
+- **result_screens** 0c0d5bc0: challenger / continue / the end screens and win text. `game/menu/result_screens.c`
+- **menu_option** 0c0d71f4: option menu: state machine and item handler table. `game/menu/option_menu.c`
+- **camera** 0c0d80d4: camera records. 7 files in `game/camera/` (`camera_view.c` to `camera_mode19.c`)
+- **nl_layer** 0c0dca60: nl layer-object control helpers (end-of-frame). `lib/naomi/nl_layer.c`
+- **nl_objput** 0c0dcae0: nlObjPut family (object put with world or view matrix). 2 files in `game/render/` (`nl_object_put.c` to `nl_inverse_light_vector.c`), 4 files in `lib/sdk/` (`nl_blend_factors.c` to `nl_projected_basis.c`), `lib/naomi/nl_objput_6.c`
+- **nl_texture** 0c0dd310: nl texture/strip slot management. `lib/sdk/nl_model_bind.c`, `lib/sdk/nl_texture_manager.c`
+- **nl_screen_math** 0c0ddf30: nl screen/frame buffer wrappers. `lib/naomi/nl_display.c`, `lib/naomi/nl_math.c`, `lib/naomi/nl_text_printer.c`
+- **nl_debug_text** 0c0dfe20: debug text printing (dbg_set_cursor_cell). `lib/naomi/nl_text_printer.c`
+- **nl_objasm_plain** 0c0e7240: nl object draw (plain vertex format) and its helpers. no built file: assembly, or `src/reference/`
+- **nl_objasm_ofst** 0c0e8340: nl object draw (offset colour format). no built file: assembly, or `src/reference/`
+- **nl_objasm_spd** 0c0e94ca: nl object draw (spd and spd_ofst formats). no built file: assembly, or `src/reference/`
+- **nl_objasm_misc** 0c0eacf0: stub. `lib/katana/noop_stub_nl_bind.c`, `lib/sdk/nl_palette.c`
+- **nl_texture_slots** 0c0ead50: texture slot helpers. `lib/sdk/nl_palette.c`, `lib/sdk/nl_material_bits.c`
+- **system_rtc_internal** 0c0eb0f0: AICA RTC internals used by syRtc*. `lib/katana/sy_g2_read.c`, `lib/katana/sy_g2_init.c`, `lib/katana/sy_g2_write.c`
+- **libc_printf_core** 0c0eb758: vsprintf formatting core and helpers. `lib/libc/libc_printf_format.c`
+- **nl_objasm_vtxcol** 0c0ec180: nl object draw (vtxcol format). no built file: assembly, or `src/reference/`
+- **nl_objasm_bump** 0c0ecce0: nl object draw (bump format). no built file: assembly, or `src/reference/`
 
 ## Descriptions from the regional passes
 
-# Modules found in 0c010160-0c03148c (names are the new file names of NAMES_FILES.csv)
+# Modules found in 0c010160-0c03148c
 
 ## game_vmu_save (0c010160-0c012568)
 Visual memory (VMU) layer. Entry points: vmu_init (registers vmu_event_callback/vmu_event_handler, which keep an 8-port slot table),
@@ -211,12 +212,11 @@ ui_draw_hud.
 ## game_ui (0c027f90-0c028030, 0c02d774-0c031496): src/game/ui/, header ui.h
 In the header form: one C file per original source file, the HUD records in include/ps1_ui.h (HudState g_hud_state with its clock, the
 two panels under the gauges, hit counters, gauges with their chips, the lost-bar shards and the win marks; UiSprite, the
-56-byte sprite request). ui_sprite_queue.c (the queue every 2D draw goes through; matching unit), ui_hud_init.c (setup),
-ui_hud_draw.c (text in three fonts, the round clock, the panels: name plate, power stones, power meter, and their state
-machine through a power change), ui_hud_stub_a.c / ui_hud_stub_b.c (one empty function each; matching units),
-ui_hud_indicators.c (win marks and the faces), ui_hud_gauge.c (health gauges: bars, red damage, chips, shards, glints),
-ui_hud_counter.c (the "N HITS" counter and its rating message), ui_hud_world.c (projection to the screen, text and numbers
-over items, the item radar, the HUD halves fading under a fighter, ui_draw_hud), ui_fade.c (the screen fade).
+56-byte sprite request). ui_sprite_queue.c (the queue every 2D draw goes through), hud_init_and_enable.c (setup),
+hud_text_clock.c (text in three fonts, the round clock, the panels: name plate, power stones, power meter, and their state
+machine through a power change), hud_empty_hooks.c (empty functions), hud_faces_counter.c (win marks, the faces, the
+"N HITS" counter and its rating message), hud_gauges.c (health gauges: bars, red damage, chips, shards, glints),
+banner_*.c (the messages over the fight and at its end), screen_fade.c (the screen fade).
 Sprite field 0x28 is a 16-bit rotation (the shards turn it through 0x4000-0xC000).
 
 # Modules found in 0c03148c-0c05d970 (function counts are from functions.txt)
@@ -266,7 +266,7 @@ Vector helpers using math_vec3_sub / normalize plus a call to nlObjPutSetGlobalA
   (ITEM, COCKPIT, EYECATCH, TEST TEX, FONT, 3D FONT, PSTONE LOGO, CSEL OPEN/KSEL/CSEL/SSEL, SYUKYAKU, DEMO COMN, ENDING,
   END COMN, LOCAEND TEX, OMAKE, OPTION, ART MODEL, ART ART MODEL, KEY CFG, VMS CHECK MODEL, SYSTEM FONT, CAPCOM 3D/LOGO, KYOUTSUU,
   STAGE, SET BRK, PL EFFECT, CKPT FACE).
-* `res_switch_scene(n)` (hand_res_switch_scene.c): for scene 0..15 releases the unneeded groups and loads the new scene's groups.
+* `res_switch_scene(n)` (resource_groups.c): for scene 0..15 releases the unneeded groups and loads the new scene's groups.
 * Per player: `res_player_load(slot)` = `res_load_pl_models` + `res_load_pl_effect` + `res_load_pl_motion_data` + hit_load_player_table;
   `res_player_release(slot)` releases the textures and the player entry (g_res_player_entries, 24 bytes per slot).
 * Cockpit (HUD) face models: `res_cockpit_face_load/release(char)` and `..._all` over the 11 characters.
@@ -406,8 +406,8 @@ Option menu: state machine on c7f4724, seven item handlers in a jump table c33f9
 and saves the config); entered after the attract step-3 flag.
 
 ## game_camera (0c0d80d4-0c0dca60): src/game/camera/, header camera.h
-Converted to the header form (the pilot): one C file per original source file (cam_view.c, cam_request.c, cam_follow.c,
-cam_mode0.c, cam_mode0_v2.c, cam_mode0_v4.c, cam_shake.c, cam_mode19.c), the types CamRecord / CamKey / Fighter in
+In the header form: camera_view.c, camera_requests.c, camera_scripts.c, camera_mode0_v2.c, camera_mode0_v4.c,
+camera_shake_and_goal.c, camera_corners.c and camera_mode19.c, the types CamRecord / CamKey / Fighter in
 include/ps1_camera.h and include/ps1_fighter.h, every camera function declared once. Two camera records (g_cam_records, 0x1fc each);
 cam_update_by_mode dispatches on the mode byte (29 modes; mode 0 has 5 variants chosen by cam_select_mode0_variant).
 Gameplay code asks for a mode with cam_request_mode(mode, target, priority) or cam_force_mode. A mode moves the eye and
@@ -428,6 +428,3 @@ members already named in the binary (spd, spd_ofst, vtxcol, bump).
 ## Library pieces in the region
 0c0e4af0-0c0e50c0 syRtc* (named), 0c0eb0f0-0c0eb5a4 AICA RTC internals, 0c0eb758 printf formatting core (vsprintf
 caller), 0c0e7178-0c0e7224 C library (named), 0c0e0810-0c0e3040 nl matrix functions (named).
-
-## Source layout after regroup.py
-`regroup.py` writes one file per original source row (FINAL_FILES.csv new_name). Suffixes: `_2`, `_3`... later rows of the same module; `_alt`, `_alt2` functions of a row whose declarations of an outside function disagree with the rest (one C file cannot hold two prototypes of one name); `_asm` functions using `#pragma inline_asm` (kept apart because the assembly path needs the literal pools within reach); `_equiv` non-matching C that shares a row with a byte-matching unit (the unit keeps the plain name; extra units are `_unit2`...). The inline-asm functions of the rows nl_objasm_* stay in their old files (merged they exceed the pool reach).

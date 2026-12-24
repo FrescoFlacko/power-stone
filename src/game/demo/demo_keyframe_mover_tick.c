@@ -1,8 +1,17 @@
 /* @unit 0c028524-0c028a4c */
+/* Attract demo: moves an object along keyframes */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
+/* Key.flags: effects that run while this key is active */
+#define MOVER_KEY_SHAKE_X 0x01
+#define MOVER_KEY_SHAKE_Y 0x02
+#define MOVER_KEY_PULSE_X 0x04
+#define MOVER_KEY_PULSE_Y 0x08
+#define MOVER_KEY_DARKEN 0x40
+#define MOVER_KEY_PETALS 0x80
 typedef struct {
     int time; /* 0x00 */
     int flags; /* 0x04 */
@@ -12,97 +21,102 @@ typedef struct {
 } Key;
 extern Key *k_demo_mover_keys[];
 
-void demo_tick_keyframe_mover(GameObject *o)
+/* Moves the object along its keys in a straight line, interpolating position, angle and size. A
+   key with time 0 is a jump and -1 ends the object. The key's flags can also shake it, pulse its
+   size, darken it or drop petals. With frame skipping on, times are scaled by 0.833 and the
+   rounding error is carried to the next key. */
+void demo_tick_keyframe_mover(GameObject *obj)
 {
-    Key *k = k_demo_mover_keys[o->step];
-    ObjPart *p = o->part[0];
-    float t;
+    Key *k = k_demo_mover_keys[obj->step];
+    ObjPart *part = obj->part[0];
+    float frames;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        p->pos = k->pos;
-        p->rot = k->rot;
-        p->scale.x = k->sx;
-        p->scale.y = k->sy;
-        p->scale.z = 1.0f;
-        o->timer = 0;
-        o->count_b = 0;
-        o->count_a = 0;
-        o->count_c = 0;
-        o->acc.x = 0.0f;
+        obj->state++;
+        part->pos = k->pos;
+        part->rot = k->rot;
+        part->scale.x = k->sx;
+        part->scale.y = k->sy;
+        part->scale.z = 1.0f;
+        obj->timer = 0;
+        obj->count_b = 0;
+        obj->count_a = 0;
+        obj->count_c = 0;
+        obj->acc.x = 0.0f;
     }
-    o->count_b++;
-    o->count_c++;
-    if (o->count_b >= o->timer) {
-        o->count_a++;
-        if (k[o->count_a].time == 0) {
-            p->pos = k[o->count_a].pos;
-            p->rot = k[o->count_a].rot;
-            p->scale.x = k[o->count_a].sx;
-            p->scale.y = k[o->count_a].sy;
-            o->count_a++;
+    obj->count_b++;
+    obj->count_c++;
+    if (obj->count_b >= obj->timer) {
+        obj->count_a++;
+        if (k[obj->count_a].time == 0) {
+            part->pos = k[obj->count_a].pos;
+            part->rot = k[obj->count_a].rot;
+            part->scale.x = k[obj->count_a].sx;
+            part->scale.y = k[obj->count_a].sy;
+            obj->count_a++;
         }
-        if (k[o->count_a].time == -1) {
-            obj_destroy(o);
+        if (k[obj->count_a].time == -1) {
+            obj_destroy(obj);
             return;
         }
-        o->count_b = 0;
+        obj->count_b = 0;
         if (g_render_frame_skip_on != 0) {
-            o->timer = (short)(((float)k[o->count_a].time + o->acc.x) * 0.833333313f);
-            o->acc.x = (float)k[o->count_a].time + o->acc.x - (float)o->timer / 0.833333313f;
+            obj->timer = (short)(((float)k[obj->count_a].time + obj->acc.x) * 0.833333313f);
+            obj->acc.x =
+                (float)k[obj->count_a].time + obj->acc.x - (float)obj->timer / 0.833333313f;
         } else {
-            o->timer = k[o->count_a].time;
+            obj->timer = k[obj->count_a].time;
         }
-        t = (float)o->timer;
-        math_vec3_sub(&p->vel, &k[o->count_a].pos, &k[o->count_a - 1].pos);
-        p->vel.x /= t;
-        p->vel.y /= t;
-        p->vel.z /= t;
-        math_vec3i_sub((unsigned int *)&p->rvel, (unsigned int *)&k[o->count_a].rot,
-                       (unsigned int *)(&k[o->count_a - 1].rot));
-        p->rvel.x /= t;
-        p->rvel.y /= t;
-        p->rvel.z /= t;
-        o->scale.x = k[o->count_a].sx - k[o->count_a - 1].sx;
-        o->scale.y = k[o->count_a].sy - k[o->count_a - 1].sy;
-        o->scale.x /= t;
-        o->scale.y /= t;
+        frames = (float)obj->timer;
+        math_vec3_sub(&part->vel, &k[obj->count_a].pos, &k[obj->count_a - 1].pos);
+        part->vel.x /= frames;
+        part->vel.y /= frames;
+        part->vel.z /= frames;
+        math_vec3i_sub((unsigned int *)&part->rvel, (unsigned int *)&k[obj->count_a].rot,
+                       (unsigned int *)(&k[obj->count_a - 1].rot));
+        part->rvel.x /= frames;
+        part->rvel.y /= frames;
+        part->rvel.z /= frames;
+        obj->scale.x = k[obj->count_a].sx - k[obj->count_a - 1].sx;
+        obj->scale.y = k[obj->count_a].sy - k[obj->count_a - 1].sy;
+        obj->scale.x /= frames;
+        obj->scale.y /= frames;
     }
-    math_vec3_add(&p->pos, &p->pos, &p->vel);
-    math_vec3i_add(&p->rot, &p->rot, &p->rvel);
-    p->scale.x += o->scale.x;
-    p->scale.y += o->scale.y;
-    if (k[o->count_a].flags & 1) {
-        p->pos.x += (float)(o->count_c & 2) * (float)((o->count_c & 1) ? -1 : 1) * 2.0f;
+    math_vec3_add(&part->pos, &part->pos, &part->vel);
+    math_vec3i_add(&part->rot, &part->rot, &part->rvel);
+    part->scale.x += obj->scale.x;
+    part->scale.y += obj->scale.y;
+    if (k[obj->count_a].flags & MOVER_KEY_SHAKE_X) {
+        part->pos.x += (float)(obj->count_c & 2) * (float)((obj->count_c & 1) ? -1 : 1) * 2.0f;
     }
-    if (k[o->count_a].flags & 2) {
-        p->pos.y += (float)(o->count_c & 4) * (float)((o->count_c & 2) ? -1 : 1) * 1.0f;
+    if (k[obj->count_a].flags & MOVER_KEY_SHAKE_Y) {
+        part->pos.y += (float)(obj->count_c & 4) * (float)((obj->count_c & 2) ? -1 : 1) * 1.0f;
     }
-    if (k[o->count_a].flags & 4) {
-        p->scale.x += (float)((o->count_c & 4) ? -1 : 1) * 0.0399999991f;
+    if (k[obj->count_a].flags & MOVER_KEY_PULSE_X) {
+        part->scale.x += (float)((obj->count_c & 4) ? -1 : 1) * 0.0399999991f;
     }
-    if (k[o->count_a].flags & 8) {
-        p->scale.y += (float)((o->count_c & 4) ? -1 : 1) * 0.0399999991f;
+    if (k[obj->count_a].flags & MOVER_KEY_PULSE_Y) {
+        part->scale.y += (float)((obj->count_c & 4) ? -1 : 1) * 0.0399999991f;
     }
-    if (k[o->count_a].flags & 0x40) {
-        t = (float)k[o->count_a - 1].time;
+    if (k[obj->count_a].flags & MOVER_KEY_DARKEN) {
+        frames = (float)k[obj->count_a - 1].time;
         if (g_render_frame_skip_on != 0) {
-            t *= 0.833333313f;
+            frames *= 0.833333313f;
         }
-        o->flags |= 0x200;
-        o->tint.y = o->tint.z = o->tint.x = -((float)o->count_b / t) + 1.0f;
+        obj->flags |= DRAW_TINT;
+        obj->tint.y = obj->tint.z = obj->tint.x = -((float)obj->count_b / frames) + 1.0f;
     }
-    if (k[o->count_a].flags & 0x80) {
-        if ((o->count_c & 2) == 0) {
-            demo_spawn_falling_petal(p->pos.y + -200.0f);
+    if (k[obj->count_a].flags & MOVER_KEY_PETALS) {
+        if ((obj->count_c & 2) == 0) {
+            demo_spawn_falling_petal(part->pos.y + -200.0f);
         }
     }
-    p->size = p->scale.x;
-    if (p->size < 1.0f) {
-        p->size = 1.0f;
+    part->size = part->scale.x;
+    if (part->size < 1.0f) {
+        part->size = 1.0f;
     }
-    if (p->size < p->scale.y) {
-        p->size = p->scale.y;
+    if (part->size < part->scale.y) {
+        part->size = part->scale.y;
     }
 }

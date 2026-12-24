@@ -16,13 +16,13 @@ typedef struct _sj_vtbl {
     void (*QueryInterface)();
     void (*AddRef)();
     void (*Release)();
-    void (*Destroy)(SJ_OBJ * sj);
-    void *(*GetUuid)(SJ_OBJ * sj);
-    void (*Reset)(SJ_OBJ * sj);
-    void (*GetChunk)(SJ_OBJ * sj, int id, int nbyte, SJCK *ck);
-    void (*UngetChunk)(SJ_OBJ * sj, int id, SJCK *ck);
-    void (*PutChunk)(SJ_OBJ * sj, int id, SJCK *ck);
-    int (*GetNumData)(SJ_OBJ * sj, int id);
+    void (*Destroy)(SJ_OBJ *sj);
+    void *(*GetUuid)(SJ_OBJ *sj);
+    void (*Reset)(SJ_OBJ *sj);
+    void (*GetChunk)(SJ_OBJ *sj, int id, int nbyte, SJCK *ck);
+    void (*UngetChunk)(SJ_OBJ *sj, int id, SJCK *ck);
+    void (*PutChunk)(SJ_OBJ *sj, int id, SJCK *ck);
+    int (*GetNumData)(SJ_OBJ *sj, int id);
 } SJ_IF;
 #define SJ_Reset(sj) (*(sj)->vtbl->Reset)(sj)
 #define SJ_GetChunk(sj, id, nbyte, ck) (*(sj)->vtbl->GetChunk)(sj, id, nbyte, ck)
@@ -40,7 +40,7 @@ typedef struct _adxstm_obj {
     Sint8 stat;
     Sint8 reading;
     Sint8 reserved;
-    SJ_OBJ * sj;
+    SJ_OBJ *sj;
     GdfsFile *file;
     int stsct;
     int ofst;
@@ -82,11 +82,15 @@ int ADXSTM_Init(void)
     memset(g_adxstm_objs, 0, sizeof(g_adxstm_objs));
     return 1;
 }
-void adxstm_noop_hook(void) {}
-void ADXSTM_Finish(void) {}
-ADXSTM_OBJ * ADXSTMF_Create(GdfsFile *file, int ofst, int fsize, SJ_OBJ * sj)
+void adxstm_noop_hook(void)
 {
-    ADXSTM_OBJ * stm;
+}
+void ADXSTM_Finish(void)
+{
+}
+ADXSTM_OBJ *ADXSTMF_Create(GdfsFile *file, int ofst, int fsize, SJ_OBJ *sj)
+{
+    ADXSTM_OBJ *stm;
     int i;
     for (i = 0; i < ADXSTM_OBJ_MAX; i++) {
         if (g_adxstm_objs[i].used == FALSE) {
@@ -111,15 +115,15 @@ ADXSTM_OBJ * ADXSTMF_Create(GdfsFile *file, int ofst, int fsize, SJ_OBJ * sj)
     return stm;
 }
 
-void ADXSTMF_Destroy(ADXSTM_OBJ * stm)
+void ADXSTMF_Destroy(ADXSTM_OBJ *stm)
 {
     memset(stm, 0, sizeof(ADXSTM_OBJ));
 }
-ADXSTM_OBJ * ADXSTM_OpenFname(char *fname, SJ_OBJ * sj)
+ADXSTM_OBJ *ADXSTM_OpenFname(char *fname, SJ_OBJ *sj)
 {
     GdfsFile *file;
     int fsize;
-    ADXSTM_OBJ * stm;
+    ADXSTM_OBJ *stm;
     if ((file = gdFsLoadDirFast(fname, NULL)) == NULL) {
         ADXERR_CallErrFunc(k_err_e8101210_can_t_open_s_adxstm, fname);
         return NULL;
@@ -133,10 +137,10 @@ ADXSTM_OBJ * ADXSTM_OpenFname(char *fname, SJ_OBJ * sj)
     strncpy(stm->fname, fname, ADXSTM_FNAME_MAX);
     return stm;
 }
-ADXSTM_OBJ * ADXSTM_OpenRange(int fad, int nsct, SJ_OBJ * sj)
+ADXSTM_OBJ *ADXSTM_OpenRange(int fad, int nsct, SJ_OBJ *sj)
 {
     GdfsFile *file;
-    ADXSTM_OBJ * stm;
+    ADXSTM_OBJ *stm;
     if ((file = gdFsOpenRange(fad, nsct)) == NULL) {
         ADXERR_CallErrFunc(k_err_e8101212_can_t_open_fad_d_nsct, fad, nsct);
         return NULL;
@@ -145,10 +149,10 @@ ADXSTM_OBJ * ADXSTM_OpenRange(int fad, int nsct, SJ_OBJ * sj)
     strncpy(stm->fname, k_txt_openrange, ADXSTM_FNAME_MAX);
     return stm;
 }
-ADXSTM_OBJ * ADXSTM_OpenFileRange(char *fname, int ofst, int nsct, SJ_OBJ * sj)
+ADXSTM_OBJ *ADXSTM_OpenFileRange(char *fname, int ofst, int nsct, SJ_OBJ *sj)
 {
     GdfsFile *file;
-    ADXSTM_OBJ * stm;
+    ADXSTM_OBJ *stm;
     if ((file = gdFsLoadDirFast(fname, NULL)) == NULL) {
         ADXERR_CallErrFunc(k_err_e8101213_can_t_open_s_adxstm, fname);
         return NULL;
@@ -157,7 +161,7 @@ ADXSTM_OBJ * ADXSTM_OpenFileRange(char *fname, int ofst, int nsct, SJ_OBJ * sj)
     strncpy(stm->fname, fname, ADXSTM_FNAME_MAX);
     return stm;
 }
-void ADXSTM_Close(ADXSTM_OBJ * stm)
+void ADXSTM_Close(ADXSTM_OBJ *stm)
 {
     ADXSTM_OBJ *obj = stm;
     if (obj != NULL) {
@@ -168,14 +172,14 @@ void ADXSTM_Close(ADXSTM_OBJ * stm)
         ADXSTMF_Destroy(obj);
     }
 }
-int ADXSTM_Start(ADXSTM_OBJ * stm)
+int ADXSTM_Start(ADXSTM_OBJ *stm)
 {
     stm->stat = 2;
     stm->rdbyte = 0;
     stm->stsct = gdFsTell(stm->file);
     return 1;
 }
-void ADXSTM_Stop(ADXSTM_OBJ * stm)
+void ADXSTM_Stop(ADXSTM_OBJ *stm)
 {
     if (stm->reading == TRUE && stm->file != NULL) {
         gdFsStopRd(stm->file);
@@ -185,18 +189,18 @@ void ADXSTM_Stop(ADXSTM_OBJ * stm)
     SJ_Reset(stm->sj);
 }
 
-int ADXSTM_Seek(ADXSTM_OBJ * stm, int sct)
+int ADXSTM_Seek(ADXSTM_OBJ *stm, int sct)
 {
     ADXSTM_OBJ *obj = stm;
     gdFsSeek(obj->file, sct, 0);
     return gdFsTell(obj->file);
 }
-void ADXSTM_EntryEosFunc(ADXSTM_OBJ * stm, void (*func)(void *obj), void *obj)
+void ADXSTM_EntryEosFunc(ADXSTM_OBJ *stm, void (*func)(void *obj), void *obj)
 {
     stm->eosfunc = func;
     stm->eosobj = obj;
 }
-void ADXSTM_SetEos(ADXSTM_OBJ * stm, int eossct)
+void ADXSTM_SetEos(ADXSTM_OBJ *stm, int eossct)
 {
     if (eossct >= 0) {
         stm->eossct = eossct;
@@ -204,9 +208,9 @@ void ADXSTM_SetEos(ADXSTM_OBJ * stm, int eossct)
         stm->eossct = ADXSTM_SCT_COUNT(stm->fsize);
     }
 }
-void adxstmf_stat_exec(ADXSTM_OBJ * stm)
+void adxstmf_stat_exec(ADXSTM_OBJ *stm)
 {
-    SJ_OBJ * sj;
+    SJ_OBJ *sj;
     int stat;
     int nbyte;
     SJCK read;
@@ -256,7 +260,8 @@ void adxstmf_stat_exec(ADXSTM_OBJ * stm)
             if (rest < req) {
                 req = rest;
             }
-            if (req == 0) goto unget;
+            if (req == 0)
+                goto unget;
             stm->rdsct = gdFsReqRd32(stm->file, req, stm->ck.data);
             if (stm->rdsct <= 0) {
             unget:
@@ -267,7 +272,7 @@ void adxstmf_stat_exec(ADXSTM_OBJ * stm)
         }
     }
 }
-void ADXSTMF_ExecHndl(ADXSTM_OBJ * stm)
+void ADXSTMF_ExecHndl(ADXSTM_OBJ *stm)
 {
     if (stm->stat == 2) {
         adxstmf_stat_exec(stm);
@@ -276,7 +281,7 @@ void ADXSTMF_ExecHndl(ADXSTM_OBJ * stm)
 void ADXSTM_ExecServer(void)
 {
     int i;
-    ADXSTM_OBJ * stm;
+    ADXSTM_OBJ *stm;
     for (i = 0; i < ADXSTM_OBJ_MAX; i++) {
         stm = &g_adxstm_objs[i];
         if (stm->used == TRUE) {
@@ -284,34 +289,34 @@ void ADXSTM_ExecServer(void)
         }
     }
 }
-int ADXSTM_GetStat(ADXSTM_OBJ * stm)
+int ADXSTM_GetStat(ADXSTM_OBJ *stm)
 {
     return stm->stat;
 }
-int ADXSTM_GetCurOfst(ADXSTM_OBJ * stm, int *ofst)
+int ADXSTM_GetCurOfst(ADXSTM_OBJ *stm, int *ofst)
 {
     int *out = ofst;
-    ADXSTM_OBJ * obj = stm;
+    ADXSTM_OBJ *obj = stm;
     *out = gdFsTell(obj->file) - obj->stsct;
     return 1;
 }
-int ADXSTM_GetBufSize(ADXSTM_OBJ * stm, int *bufsize, int *rdsize)
+int ADXSTM_GetBufSize(ADXSTM_OBJ *stm, int *bufsize, int *rdsize)
 {
     *bufsize = stm->bufsize;
     *rdsize = stm->rdsize;
     return 1;
 }
-SJ_OBJ * ADXSTM_GetSj(ADXSTM_OBJ * stm)
+SJ_OBJ *ADXSTM_GetSj(ADXSTM_OBJ *stm)
 {
     return stm->sj;
 }
-int ADXSTM_SetBufSize(ADXSTM_OBJ * stm, int bufsize, int rdsize)
+int ADXSTM_SetBufSize(ADXSTM_OBJ *stm, int bufsize, int rdsize)
 {
     stm->bufsize = bufsize;
     stm->rdsize = rdsize;
     return 1;
 }
-int ADXSTM_SetReqRdSize(ADXSTM_OBJ * stm, int nsct)
+int ADXSTM_SetReqRdSize(ADXSTM_OBJ *stm, int nsct)
 {
     stm->maxsct = nsct;
     return 1;

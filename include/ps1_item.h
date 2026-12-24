@@ -18,16 +18,16 @@ struct ItemState {
     short timer; /* 0x0EC */
     char _pad0EE[0x2DD - 0xEE];
     signed char anim[4]; /* 0x2DD */
-    signed char f2e1; /* 0x2E1 */
+    signed char camera_zone; /* 0x2E1 item_director_get_camera_zone */
     char _pad2E2[0x2E8 - 0x2E2];
     int f2e8; /* 0x2E8 */
     int f2ec[4][2]; /* 0x2EC */
     int f30c; /* 0x30C */
     signed char slots[3]; /* 0x310 */
     signed char spot_mode; /* 0x313 */
-    signed char f314; /* 0x314 */
-    signed char f315; /* 0x315 */
-    signed char f316; /* 0x316 */
+    signed char spawn_now; /* 0x314 the phase asks for a new item */
+    signed char last_spot; /* 0x315 spot of the item taken last */
+    signed char spot_used; /* 0x316 last_spot is valid */
     char _pad317[0x318 - 0x317];
     GameObject *items[5]; /* 0x318 items on the stage */
     signed char count; /* 0x32C */

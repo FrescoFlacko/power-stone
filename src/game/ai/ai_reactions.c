@@ -1,6 +1,10 @@
 /* @unit 0c08c864-0c08d644 -extra=a=400 */
+/* AI of the last boss (Valgas in his second form) and the sounds of his motions. It is separate from the script AI
+   of ai_core.c: a slot is in state 0 (waits and approaches), 1 (plays an attack script chosen by distance) or 2
+   (plays a reaction to something the opponent did), and byte scripts run one of five modes at a time. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     signed char st[4]; /* 0x00: state, phase, step, unused */
@@ -28,278 +32,289 @@ extern React g_ai_react_slots[2];
 extern void (*k_ai_slot_state0_handlers[])(React *s, Fighter *p);
 extern void (*k_ai_slot_update_handlers[])(React *s, Fighter *p);
 extern int pl_rel_angle_to_linked(Fighter *p);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 #define SET_MODE(s, m)          \
     (s)->prev_mode = (s)->mode; \
     (s)->mode = (m);            \
     (s)->st[2] = 0;             \
     (s)->st[3] = 0
 
-void pl_boss_play_motion_sounds(Fighter *p)
+/* Plays the boss sounds by motion and frame */
+void pl_boss_play_motion_sounds(Fighter *fighter)
 {
-    if (p->sfx_off == 1) {
+    if (fighter->sfx_off == 1) {
         return;
     }
-    pl_play_common_motion_sounds(p);
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x100:
-    case 0x101:
-        pl_play_side_se_at_frame(p, 7, 11);
+    pl_play_common_motion_sounds(fighter);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_ATTACK, 0):
+    case MOTION(MOT_BANK_ATTACK, 1):
+        pl_play_side_se_at_frame(fighter, 7, 11);
         break;
-    case 0x10E:
-        pl_play_side_se_at_frame(p, 9, 11);
+    case MOTION(MOT_BANK_ATTACK, 14):
+        pl_play_side_se_at_frame(fighter, 9, 11);
         break;
-    case 0x10F:
-        pl_play_side_se_at_frame(p, 9, 11);
+    case MOTION(MOT_BANK_ATTACK, 15):
+        pl_play_side_se_at_frame(fighter, 9, 11);
         break;
-    case 0x102:
-        pl_play_side_se_at_frame(p, 23, 12);
+    case MOTION(MOT_BANK_ATTACK, 2):
+        pl_play_side_se_at_frame(fighter, 23, 12);
         break;
-    case 0x103:
-        pl_play_side_se_at_frame(p, 16, 12);
+    case MOTION(MOT_BANK_ATTACK, 3):
+        pl_play_side_se_at_frame(fighter, 16, 12);
         break;
-    case 0x110:
-        pl_play_side_se_at_frame(p, 2, 12);
+    case MOTION(MOT_BANK_ATTACK, 16):
+        pl_play_side_se_at_frame(fighter, 2, 12);
         break;
-    case 0x111:
-        pl_play_side_se_at_frame(p, 9, 12);
+    case MOTION(MOT_BANK_ATTACK, 17):
+        pl_play_side_se_at_frame(fighter, 9, 12);
         break;
-    case 0x107:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 7):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x108:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 8):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x109:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 9):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x10B:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 11):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x10C:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x10D:
-        pl_play_side_se_at_frame(p, 0, 11);
+    case MOTION(MOT_BANK_ATTACK, 13):
+        pl_play_side_se_at_frame(fighter, 0, 11);
         break;
-    case 0x401:
-        pl_play_side_se_at_frame(p, 54, 11);
-        pl_play_side_se_at_frame(p, 114, 11);
+    case MOTION(MOT_BANK_POWER, 1):
+        pl_play_side_se_at_frame(fighter, 54, 11);
+        pl_play_side_se_at_frame(fighter, 114, 11);
         break;
-    case 0x405:
-        pl_play_side_se_at_frame(p, 15, 11);
-        pl_play_side_se_at_frame(p, 100, 12);
+    case MOTION(MOT_BANK_POWER, 5):
+        pl_play_side_se_at_frame(fighter, 15, 11);
+        pl_play_side_se_at_frame(fighter, 100, 12);
         break;
-    case 0x402:
-        pl_play_side_se_at_frame(p, 20, 10);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_side_se_at_frame(fighter, 20, 10);
         break;
-    case 0x403:
-        pl_play_side_se_at_frame(p, 20, 10);
+    case MOTION(MOT_BANK_POWER, 3):
+        pl_play_side_se_at_frame(fighter, 20, 10);
         break;
-    case 0x404:
-        pl_play_side_se_at_frame(p, 35, 11);
-        pl_play_side_se_at_frame(p, 62, 11);
-        pl_play_side_se_at_frame(p, 94, 12);
+    case MOTION(MOT_BANK_POWER, 4):
+        pl_play_side_se_at_frame(fighter, 35, 11);
+        pl_play_side_se_at_frame(fighter, 62, 11);
+        pl_play_side_se_at_frame(fighter, 94, 12);
         break;
     }
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x100:
-    case 0x101:
-    case 0x10E:
-        pl_play_voice_at_frame(p, 0, 4);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_ATTACK, 0):
+    case MOTION(MOT_BANK_ATTACK, 1):
+    case MOTION(MOT_BANK_ATTACK, 14):
+        pl_play_voice_at_frame(fighter, 0, 4);
         break;
-    case 0x10F:
-        pl_play_voice_at_frame(p, 0, 4);
+    case MOTION(MOT_BANK_ATTACK, 15):
+        pl_play_voice_at_frame(fighter, 0, 4);
         break;
-    case 0x108:
-        pl_play_voice_at_frame(p, 0, 6);
+    case MOTION(MOT_BANK_ATTACK, 8):
+        pl_play_voice_at_frame(fighter, 0, 6);
         break;
-    case 0x109:
-        pl_play_voice_at_frame(p, 0, 6);
+    case MOTION(MOT_BANK_ATTACK, 9):
+        pl_play_voice_at_frame(fighter, 0, 6);
         break;
-    case 0x10B:
-        pl_play_voice_at_frame(p, 0, 6);
+    case MOTION(MOT_BANK_ATTACK, 11):
+        pl_play_voice_at_frame(fighter, 0, 6);
         break;
-    case 0x10C:
-        pl_play_voice_at_frame(p, 0, 6);
+    case MOTION(MOT_BANK_ATTACK, 12):
+        pl_play_voice_at_frame(fighter, 0, 6);
         break;
-    case 0x10D:
-        pl_play_voice_at_frame(p, 0, 6);
+    case MOTION(MOT_BANK_ATTACK, 13):
+        pl_play_voice_at_frame(fighter, 0, 6);
         break;
-    case 0x160:
-        pl_play_voice_at_frame(p, 40, 53);
+    case MOTION(MOT_BANK_ATTACK, 96):
+        pl_play_voice_at_frame(fighter, 40, 53);
         break;
-    case 0x163:
-        pl_play_voice_at_frame(p, 0, 48);
+    case MOTION(MOT_BANK_ATTACK, 99):
+        pl_play_voice_at_frame(fighter, 0, 48);
         break;
-    case 0x166:
-        pl_play_voice_at_frame(p, 24, 51);
-        pl_play_voice_at_frame(p, 58, 52);
+    case MOTION(MOT_BANK_ATTACK, 102):
+        pl_play_voice_at_frame(fighter, 24, 51);
+        pl_play_voice_at_frame(fighter, 58, 52);
         break;
-    case 0x400:
-        pl_play_voice_at_frame(p, 42, 6);
+    case MOTION(MOT_BANK_POWER, 0):
+        pl_play_voice_at_frame(fighter, 42, 6);
         break;
-    case 0x401:
-        pl_play_voice_at_frame(p, 54, 5);
-        pl_play_voice_at_frame(p, 114, 5);
+    case MOTION(MOT_BANK_POWER, 1):
+        pl_play_voice_at_frame(fighter, 54, 5);
+        pl_play_voice_at_frame(fighter, 114, 5);
         break;
-    case 0x405:
-        pl_play_voice_at_frame(p, 15, 5);
-        pl_play_voice_at_frame(p, 100, 6);
+    case MOTION(MOT_BANK_POWER, 5):
+        pl_play_voice_at_frame(fighter, 15, 5);
+        pl_play_voice_at_frame(fighter, 100, 6);
         break;
-    case 0x402:
-        pl_play_voice_at_frame(p, 0, 3);
+    case MOTION(MOT_BANK_POWER, 2):
+        pl_play_voice_at_frame(fighter, 0, 3);
         break;
-    case 0x403:
-        pl_play_voice_at_frame(p, 0, 3);
+    case MOTION(MOT_BANK_POWER, 3):
+        pl_play_voice_at_frame(fighter, 0, 3);
         break;
-    case 0x404:
-        pl_play_voice_at_frame(p, 94, 5);
+    case MOTION(MOT_BANK_POWER, 4):
+        pl_play_voice_at_frame(fighter, 94, 5);
         break;
     }
 }
 
-void ai_reset_slot(Fighter *p)
+/* Clears the slot for a new round. */
+void ai_reset_slot(Fighter *fighter)
 {
-    React *s;
+    React *react;
 
-    s = &g_ai_react_slots[p->slot];
-    memset(s, 0, sizeof(React));
-    s->prev_mode = 99;
-    s->id = p->slot;
-    s->mode = 0;
+    react = &g_ai_react_slots[fighter->slot];
+    memset(react, 0, sizeof(React));
+    react->prev_mode = 99;
+    react->id = fighter->slot;
+    react->mode = 0;
 }
 
+/* Turns the difficulty (the last boss starts at 20) into a tier from 0 to 2. */
 signed char ai_difficulty_tier(void)
 {
-    signed char v;
+    signed char level;
 
-    v = g_ai_difficulty_level[0] - 20;
-    if (v < 0) {
-        v = 0;
+    level = g_ai_difficulty_level[0] - 20;
+    if (level < 0) {
+        level = 0;
     }
-    if (v > 11) {
-        v = 11;
+    if (level > 11) {
+        level = 11;
     }
-    v = (v >> 2) & 3;
-    return v;
+    level = (level >> 2) & 3;
+    return level;
 }
 
-float ai_dist_to_opponent(Fighter *p)
+/* Distance on the ground. */
+float ai_dist_to_opponent(Fighter *fighter)
 {
-    Vec3 d;
+    Vec3 to_opponent;
     float x, z;
 
-    math_vec3_sub(&d, &p->pos, &p->opponent->pos);
-    return math_signed_sqrt((x = d.x) * x + (z = d.z) * z);
+    math_vec3_sub(&to_opponent, &fighter->pos, &fighter->opponent->pos);
+    return math_signed_sqrt((x = to_opponent.x) * x + (z = to_opponent.z) * z);
 }
 
-signed char ai_dist_class(Fighter *p)
+/* Distance class: 0 to 3 for an opponent in front (below 400, 600, 900, 1500), 4 for one near but not in front, 5
+   for far away. */
+signed char ai_dist_class(Fighter *fighter)
 {
-    int ang;
-    float d;
+    int angle;
+    float dist;
     Vec3 unused;
 
-    ang = pl_rel_angle_to_linked(p);
-    d = ai_dist_to_opponent(p);
-    if ((unsigned short)(ang + 0x271C) > 0x4E38) {
-        if (d < 700.0f) {
+    angle = pl_rel_angle_to_linked(fighter);
+    dist = ai_dist_to_opponent(fighter);
+    if ((unsigned short)(angle + 0x271C) > 0x4E38) {
+        if (dist < 700.0f) {
             return 4;
         }
     } else {
-        if (d < 400.0f) {
+        if (dist < 400.0f) {
             return 0;
         }
-        if (d < 600.0f) {
+        if (dist < 600.0f) {
             return 1;
         }
-        if (d < 900.0f) {
+        if (dist < 900.0f) {
             return 2;
         }
-        if (d < 1500.0f) {
+        if (dist < 1500.0f) {
             return 3;
         }
     }
     return 5;
 }
 
-void ai_select_variant_script(React *s, Fighter *p)
+/* Picks one of 16 entries for the distance class and the health row. */
+void ai_select_variant_script(React *react, Fighter *fighter)
 {
     signed char(*rows)[16];
     signed char **scripts;
 
-    s->dist = ai_dist_class(p);
-    rows = k_ai_variant_rows_by_dist[s->dist];
-    s->entry = rows[s->row][RAND(16)];
-    scripts = k_ai_variant_scripts_by_dist[s->dist];
-    s->script = scripts[s->entry];
+    react->dist = ai_dist_class(fighter);
+    rows = k_ai_variant_rows_by_dist[react->dist];
+    react->entry = rows[react->row][RAND(16)];
+    scripts = k_ai_variant_scripts_by_dist[react->dist];
+    react->script = scripts[react->entry];
 }
 
-signed char ai_roll_chance(React *s, unsigned char *tbl)
+/* True with the chance (of 32) that a table gives for the difficulty. */
+signed char ai_roll_chance(React *react, unsigned char *chances)
 {
-    unsigned char r;
+    unsigned char roll;
 
-    r = RAND(32);
-    if (r < tbl[(g_ai_difficulty_level[0] - 20) % 12]) {
+    roll = RAND(32);
+    if (roll < chances[(g_ai_difficulty_level[0] - 20) % 12]) {
         return 1;
     }
     return 0;
 }
 
-signed char ai_select_script_row_by_health(React *s, Fighter *p)
+/* Chooses the AI script row from the health difference */
+signed char ai_select_script_row_by_health(React *react, Fighter *fighter)
 {
-    signed char a, b, old;
+    signed char row_by_hp, row_by_gap, old;
     short diff;
 
-    if (s->busy == 0) {
-        a = k_ai_script_row_by_health[-(g_7f304d[0] / 10)];
-        diff = p->hp - p->opponent->hp + 240;
-        b = k_ai_script_row_by_health_gap[20 - diff / 24];
-        if (a < b) {
-            a = b;
+    if (react->busy == 0) {
+        row_by_hp = k_ai_script_row_by_health[-(g_7f304d[0] / 10)];
+        diff = fighter->hp - fighter->opponent->hp + 240;
+        row_by_gap = k_ai_script_row_by_health_gap[20 - diff / 24];
+        if (row_by_hp < row_by_gap) {
+            row_by_hp = row_by_gap;
         }
-        old = s->row;
-        s->row = a % 4;
-        if (s->row != old) {
+        old = react->row;
+        react->row = row_by_hp % 4;
+        if (react->row != old) {
             return 1;
         }
     }
     return 0;
 }
 
-int ai_lookup_dir_sector(Fighter *p, signed char row)
+/* Pad direction toward the opponent as the camera shows it; row 1 of the table leads around the opponent. */
+int ai_lookup_dir_sector(Fighter *fighter, signed char row)
 {
-    Vec3 d;
-    int ang;
+    Vec3 to_opponent;
+    int angle;
 
-    math_vec3_sub(&d, &p->opponent->pos, &p->pos);
-    if (d.z == 0.0f) {
-        d.z = 0.0001f;
+    math_vec3_sub(&to_opponent, &fighter->opponent->pos, &fighter->pos);
+    if (to_opponent.z == 0.0f) {
+        to_opponent.z = 0.0001f;
     }
-    ang = math_atan_angle16(d.x / d.z);
-    if (d.z < 0.0f) {
-        ang += 0x8000;
+    angle = math_atan_angle16(to_opponent.x / to_opponent.z);
+    if (to_opponent.z < 0.0f) {
+        angle += ANGLE_180;
     }
-    ang = (unsigned short)ang - g_cam_yaw16;
-    ang = (unsigned short)(ang + 0x1000) / 0x2000 & 7;
-    return k_ai_dir_sector_angles[row][ang];
+    angle = (unsigned short)angle - g_cam_yaw16;
+    angle = (unsigned short)(angle + 0x1000) / ANGLE_45 & 7;
+    return k_ai_dir_sector_angles[row][angle];
 }
 
-signed char ai_reaction_check_0(React *s, Fighter *p)
+/* Reaction 0: Ayame uses her character action. Always answered, in another way from the fourth time on. */
+signed char ai_reaction_check_0(React *react, Fighter *fighter)
 {
-    if (p->opponent->chara == 6) {
-        if (!(s->flags & 1)) {
-            if (p->opponent->state_id == 33) {
-                s->flags |= 1;
-                s->st[0] = 2;
-                s->st[1] = 0;
-                s->st[2] = 0;
-                s->st[3] = 0;
-                s->reaction = 0;
-                if (++s->count <= 3) {
-                    s->script = k_ai_reaction0_script_first;
+    if (fighter->opponent->chara == CHARA_AYAME) {
+        if (!(react->flags & 1)) {
+            if (fighter->opponent->state_id == PL_STATE_CHAR_ACTION) {
+                react->flags |= 1;
+                react->st[0] = 2;
+                react->st[1] = 0;
+                react->st[2] = 0;
+                react->st[3] = 0;
+                react->reaction = 0;
+                if (++react->count <= 3) {
+                    react->script = k_ai_reaction0_script_first;
                 } else {
-                    s->script = k_ai_reaction0_script_repeat;
+                    react->script = k_ai_reaction0_script_repeat;
                 }
                 return 1;
             }
@@ -308,40 +323,42 @@ signed char ai_reaction_check_0(React *s, Fighter *p)
     return 0;
 }
 
-int ai_reaction_check_1(React *s, Fighter *p)
+/* Reaction 1: the opponent is stunned. */
+int ai_reaction_check_1(React *react, Fighter *fighter)
 {
-    if (!(s->flags & 2) && p->opponent->state_id == 13) {
-        s->flags |= 2;
-        if (ai_roll_chance(s, k_ai_reaction1_chances)) {
-            s->st[0] = 2;
-            s->st[1] = 0;
-            s->st[2] = 0;
-            s->st[3] = 0;
-            s->reaction = 1;
-            s->busy = 1;
-            s->script = k_ai_reaction1_scripts_by_dist[ai_dist_class(p)];
+    if (!(react->flags & 2) && fighter->opponent->state_id == PL_STATE_STUN) {
+        react->flags |= 2;
+        if (ai_roll_chance(react, k_ai_reaction1_chances)) {
+            react->st[0] = 2;
+            react->st[1] = 0;
+            react->st[2] = 0;
+            react->st[3] = 0;
+            react->reaction = 1;
+            react->busy = 1;
+            react->script = k_ai_reaction1_scripts_by_dist[ai_dist_class(fighter)];
             return 1;
         }
     }
     return 0;
 }
 
-signed char ai_reaction_check_2(React *s, Fighter *p)
+/* Reaction 2: the opponent has begun its power change. */
+signed char ai_reaction_check_2(React *react, Fighter *fighter)
 {
     Fighter *opp;
 
-    if (!(s->flags & 4)) {
-        opp = p->opponent;
-        if (opp->state_id == 23 && opp->step) {
-            s->flags |= 4;
-            if (ai_roll_chance(s, k_ai_reaction2_chances)) {
-                s->st[0] = 2;
-                s->st[1] = 0;
-                s->st[2] = 0;
-                s->st[3] = 0;
-                s->reaction = 2;
-                s->busy = 1;
-                s->script = k_ai_reaction2_scripts_by_dist[ai_dist_class(p)];
+    if (!(react->flags & 4)) {
+        opp = fighter->opponent;
+        if (opp->state_id == PL_STATE_POWER_CHANGE && opp->step) {
+            react->flags |= 4;
+            if (ai_roll_chance(react, k_ai_reaction2_chances)) {
+                react->st[0] = 2;
+                react->st[1] = 0;
+                react->st[2] = 0;
+                react->st[3] = 0;
+                react->reaction = 2;
+                react->busy = 1;
+                react->script = k_ai_reaction2_scripts_by_dist[ai_dist_class(fighter)];
                 return 1;
             }
         }
@@ -349,323 +366,340 @@ signed char ai_reaction_check_2(React *s, Fighter *p)
     return 0;
 }
 
-signed char ai_reaction_check_3(React *s, Fighter *p)
+/* Reaction 3: he lost health to someone far away. Each reaction sets its bit in flags, so that it is tried only
+   once. */
+signed char ai_reaction_check_3(React *react, Fighter *fighter)
 {
     short old;
 
-    old = s->health;
-    s->health = p->hp;
-    if (s->flags & 8) {
+    old = react->health;
+    react->health = fighter->hp;
+    if (react->flags & 8) {
         return 0;
     }
-    if (ai_dist_class(p) != 5) {
+    if (ai_dist_class(fighter) != 5) {
         return 0;
     }
-    if (old == p->hp) {
+    if (old == fighter->hp) {
         return 0;
     }
     {
-        s->flags |= 8;
-        if (ai_roll_chance(s, k_ai_reaction3_chances)) {
-            s->st[0] = 2;
-            s->st[1] = 0;
-            s->st[2] = 0;
-            s->st[3] = 0;
-            s->reaction = 3;
-            s->busy = 1;
-            s->script = k_ai_reaction3_scripts[RAND(4)];
+        react->flags |= 8;
+        if (ai_roll_chance(react, k_ai_reaction3_chances)) {
+            react->st[0] = 2;
+            react->st[1] = 0;
+            react->st[2] = 0;
+            react->st[3] = 0;
+            react->reaction = 3;
+            react->busy = 1;
+            react->script = k_ai_reaction3_scripts[RAND(4)];
             return 1;
         }
     }
     return 0;
 }
 
-void ai_pick_reaction(React *s, Fighter *p)
+/* Tries the four reactions in order while he stands or walks and is not busy with one. */
+void ai_pick_reaction(React *react, Fighter *fighter)
 {
-    int st;
+    int state;
 
-    if (s->busy) {
+    if (react->busy) {
         return;
     }
-    st = p->state_id;
-    if (st == 0 || st == 2) {
-        if (ai_reaction_check_0(s, p)) {
+    state = fighter->state_id;
+    if (state == 0 || state == 2) {
+        if (ai_reaction_check_0(react, fighter)) {
             return;
         }
-        if (ai_reaction_check_1(s, p)) {
+        if (ai_reaction_check_1(react, fighter)) {
             return;
         }
-        if (ai_reaction_check_2(s, p)) {
+        if (ai_reaction_check_2(react, fighter)) {
             return;
         }
-        if (ai_reaction_check_3(s, p)) {
+        if (ai_reaction_check_3(react, fighter)) {
             return;
         }
     }
 }
 
-void ai_reaction_mode0(React *s, Fighter *p)
+/* Mode 0: stands until the timer ends or the distance class changes. */
+void ai_reaction_mode0(React *react, Fighter *fighter)
 {
-    switch (s->st[2]) {
+    switch (react->st[2]) {
     case 0:
-        p->held = 0;
-        s->st[2]++;
-        if (!s->timer) {
-            s->timer = k_ai_reaction_mode0_timers[ai_difficulty_tier()][RAND(16)];
+        fighter->held = 0;
+        react->st[2]++;
+        if (!react->timer) {
+            react->timer = k_ai_reaction_mode0_timers[ai_difficulty_tier()][RAND(16)];
         }
-        s->target_dist = ai_dist_class(p);
+        react->target_dist = ai_dist_class(fighter);
     case 1:
-        if (--s->timer == 0 || s->target_dist != ai_dist_class(p)) {
-            s->st[1] = 1;
+        if (--react->timer == 0 || react->target_dist != ai_dist_class(fighter)) {
+            react->st[1] = 1;
         }
         break;
     }
 }
 
-void ai_reaction_mode1(React *s, Fighter *p)
+/* Mode 1: walks until the wanted distance class is reached or the timer ends. */
+void ai_reaction_mode1(React *react, Fighter *fighter)
 {
-    switch (s->st[2]) {
+    switch (react->st[2]) {
     case 0:
-        s->st[2]++;
-        if (!s->timer) {
-            s->timer = k_ai_reaction_mode1_timers[ai_dist_class(p)][RAND(16)];
+        react->st[2]++;
+        if (!react->timer) {
+            react->timer = k_ai_reaction_mode1_timers[ai_dist_class(fighter)][RAND(16)];
         }
-        s->target_dist = k_ai_reaction1_target_dists[RAND(16)];
+        react->target_dist = k_ai_reaction1_target_dists[RAND(16)];
         break;
     case 1:
-        if (--s->timer == 0 || s->target_dist >= ai_dist_class(p)) {
-            s->st[1] = 1;
+        if (--react->timer == 0 || react->target_dist >= ai_dist_class(fighter)) {
+            react->st[1] = 1;
         } else {
-            p->held = ai_lookup_dir_sector(p, s->dir_row);
+            fighter->held = ai_lookup_dir_sector(fighter, react->dir_row);
         }
         break;
     }
 }
 
-void ai_reaction_mode2(React *s, Fighter *p)
+/* Mode 2: attacks with one button, presses a second one after `timer` frames, and waits for the end of the power
+   attack. */
+void ai_reaction_mode2(React *react, Fighter *fighter)
 {
-    switch (s->st[2]) {
+    switch (react->st[2]) {
     case 0:
-        s->st[2]++;
-        p->pressed = s->pad1;
-        p->held = s->pad1;
+        react->st[2]++;
+        fighter->pressed = react->pad1;
+        fighter->held = react->pad1;
         break;
     case 1:
-        if (s->timer != 0) {
-            if (--s->timer == 0) {
-                p->pressed = s->pad2;
-                p->held = s->pad2;
+        if (react->timer != 0) {
+            if (--react->timer == 0) {
+                fighter->pressed = react->pad2;
+                fighter->held = react->pad2;
             }
         }
-        if (p->state_id != 11) {
-            s->st[1] = 1;
+        if (fighter->state_id != PL_STATE_SPECIAL) {
+            react->st[1] = 1;
         }
         break;
     }
 }
 
-void ai_reaction_mode3(React *s, Fighter *p)
+/* Mode 3: waits for a time by health row plus a random part. */
+void ai_reaction_mode3(React *react, Fighter *fighter)
 {
-    switch (s->st[2]) {
+    switch (react->st[2]) {
     case 0:
-        s->st[2]++;
-        s->timer += RAND(s->range) + k_ai_reaction3_timers[s->row] + 1;
+        react->st[2]++;
+        react->timer += RAND(react->range) + k_ai_reaction3_timers[react->row] + 1;
         break;
     case 1:
-        if (--s->timer == 0) {
-            s->st[1] = 1;
+        if (--react->timer == 0) {
+            react->st[1] = 1;
         }
         break;
     }
 }
 
-void ai_reaction_mode4(React *s, Fighter *p)
+/* Mode 4: uses the character action and waits for its end. */
+void ai_reaction_mode4(React *react, Fighter *fighter)
 {
-    switch (s->st[2]) {
+    switch (react->st[2]) {
     case 0:
-        s->st[2]++;
-        p->f7204 = 2;
+        react->st[2]++;
+        fighter->shoulder_mode = 2;
         break;
     case 1:
-        if (p->state_id != 33) {
-            s->st[1] = 1;
+        if (fighter->state_id != PL_STATE_CHAR_ACTION) {
+            react->st[1] = 1;
         }
         break;
     }
 }
 
-void ai_run_reaction_script(React *s)
+/* Reads the byte script up to the next command that takes time. 0 stand, 1 and 10 walk toward or around the
+   opponent, 2 attack (two pad masks with a delay), 4 pause, 6 character action; each has its arguments behind it.
+   3 and 5 roll for a new attack script, with a chance by difficulty or by distance. 7, 8 and 9 set or clear the
+   busy mark and the reaction flags. Anything else returns to state 0. */
+void ai_run_reaction_script(React *react)
 {
-    signed char *sc;
+    signed char *script;
     signed char more;
 
-    sc = s->script;
+    script = react->script;
     do {
         more = 0;
-        switch (*sc++) {
+        switch (*script++) {
         case 0:
-            s->timer = (sc[0] << 8) | sc[1];
-            sc += 2;
-            SET_MODE(s, 0);
+            react->timer = (script[0] << 8) | script[1];
+            script += 2;
+            SET_MODE(react, 0);
             break;
         case 1:
-            s->timer = (sc[0] << 8) | sc[1];
-            sc += 2;
-            s->dir_row = 0;
-            SET_MODE(s, 1);
+            react->timer = (script[0] << 8) | script[1];
+            script += 2;
+            react->dir_row = 0;
+            SET_MODE(react, 1);
             break;
         case 10:
-            s->timer = (sc[0] << 8) | sc[1];
-            sc += 2;
-            s->dir_row = 1;
-            SET_MODE(s, 1);
+            react->timer = (script[0] << 8) | script[1];
+            script += 2;
+            react->dir_row = 1;
+            SET_MODE(react, 1);
             break;
         case 2:
-            s->pad1 = k_ai_reaction_pad_masks[*sc++];
-            s->timer = (sc[0] << 8) | sc[1];
-            sc += 2;
-            s->pad2 = k_ai_reaction_pad_masks[*sc++];
-            SET_MODE(s, 2);
+            react->pad1 = k_ai_reaction_pad_masks[*script++];
+            react->timer = (script[0] << 8) | script[1];
+            script += 2;
+            react->pad2 = k_ai_reaction_pad_masks[*script++];
+            SET_MODE(react, 2);
             break;
         case 3:
-            if (ai_roll_chance(s, k_ai_reaction_script_chances)) {
-                s->st[0] = 1;
-                s->st[1] = 0;
-                s->st[2] = 0;
-                s->st[3] = 0;
+            if (ai_roll_chance(react, k_ai_reaction_script_chances)) {
+                react->st[0] = 1;
+                react->st[1] = 0;
+                react->st[2] = 0;
+                react->st[3] = 0;
             } else {
                 more = 1;
             }
             break;
         case 5:
-            if (ai_roll_chance(s, k_ai_reaction_chances_by_dist[s->dist])) {
-                s->st[0] = 1;
-                s->st[1] = 0;
-                s->st[2] = 0;
-                s->st[3] = 0;
+            if (ai_roll_chance(react, k_ai_reaction_chances_by_dist[react->dist])) {
+                react->st[0] = 1;
+                react->st[1] = 0;
+                react->st[2] = 0;
+                react->st[3] = 0;
             } else {
-                s->st[0] = 0;
-                s->st[1] = 0;
-                s->st[2] = 0;
-                s->st[3] = 0;
-                s->flags = 0;
-                s->busy = 0;
+                react->st[0] = 0;
+                react->st[1] = 0;
+                react->st[2] = 0;
+                react->st[3] = 0;
+                react->flags = 0;
+                react->busy = 0;
             }
             break;
         case 4:
-            s->timer = *sc++;
-            s->range = *sc++;
-            SET_MODE(s, 3);
+            react->timer = *script++;
+            react->range = *script++;
+            SET_MODE(react, 3);
             break;
         case 6:
-            SET_MODE(s, 4);
+            SET_MODE(react, 4);
             break;
         case 7:
-            s->busy = 1;
+            react->busy = 1;
             more = 1;
             break;
         case 8:
-            s->busy = 0;
+            react->busy = 0;
             more = 1;
             break;
         case 9:
-            s->flags = 0;
-            s->busy = 0;
+            react->flags = 0;
+            react->busy = 0;
             more = 1;
             break;
         default:
-            s->st[0] = 0;
-            s->st[1] = 0;
-            s->st[2] = 0;
-            s->st[3] = 0;
-            s->flags = 0;
-            s->busy = 0;
+            react->st[0] = 0;
+            react->st[1] = 0;
+            react->st[2] = 0;
+            react->st[3] = 0;
+            react->flags = 0;
+            react->busy = 0;
             break;
         }
     } while (more);
-    s->script = sc;
+    react->script = script;
 }
 
-void ai_slot_state0_update(React *s, Fighter *p)
+/* State 0: runs the wait script. New commands are read when the mode is done (st[1] = 1). */
+void ai_slot_state0_update(React *react, Fighter *fighter)
 {
-    switch (s->st[1]) {
+    switch (react->st[1]) {
     case 0:
-        s->st[1]++;
-        s->script = k_ai_state0_script_wait;
+        react->st[1]++;
+        react->script = k_ai_state0_script_wait;
     case 1:
-        s->st[1]++;
-        if (ai_select_script_row_by_health(s, p)) {
-            s->script = k_ai_state0_script_wait;
+        react->st[1]++;
+        if (ai_select_script_row_by_health(react, fighter)) {
+            react->script = k_ai_state0_script_wait;
         }
-        ai_run_reaction_script(s);
+        ai_run_reaction_script(react);
         break;
     case 2:
-        k_ai_slot_state0_handlers[s->mode](s, p);
+        k_ai_slot_state0_handlers[react->mode](react, fighter);
         break;
     }
 }
 
-void ai_slot_state1_update(React *s, Fighter *p)
+/* State 1: runs an attack script. Another one is chosen when the health row or the distance class no longer fits. */
+void ai_slot_state1_update(React *react, Fighter *fighter)
 {
-    signed char d;
+    signed char dist_class;
 
-    switch (s->st[1]) {
+    switch (react->st[1]) {
     case 0:
-        s->st[1]++;
-        ai_select_variant_script(s, p);
+        react->st[1]++;
+        ai_select_variant_script(react, fighter);
     case 1:
-        s->st[1]++;
-        if (ai_select_script_row_by_health(s, p)) {
-            ai_select_variant_script(s, p);
+        react->st[1]++;
+        if (ai_select_script_row_by_health(react, fighter)) {
+            ai_select_variant_script(react, fighter);
         }
-        d = ai_dist_class(p);
-        if (s->dist == 4) {
-            if (d < 4) {
-                ai_select_variant_script(s, p);
+        dist_class = ai_dist_class(fighter);
+        if (react->dist == 4) {
+            if (dist_class < 4) {
+                ai_select_variant_script(react, fighter);
             }
-        } else if (s->dist == 5) {
-            if (d < 5) {
-                ai_select_variant_script(s, p);
+        } else if (react->dist == 5) {
+            if (dist_class < 5) {
+                ai_select_variant_script(react, fighter);
             }
-        } else if (s->dist < d) {
-            ai_select_variant_script(s, p);
+        } else if (react->dist < dist_class) {
+            ai_select_variant_script(react, fighter);
         }
-        ai_run_reaction_script(s);
+        ai_run_reaction_script(react);
         break;
     case 2:
-        k_ai_slot_state0_handlers[s->mode](s, p);
+        k_ai_slot_state0_handlers[react->mode](react, fighter);
         break;
     }
 }
 
-void ai_slot_state2_update(React *s, Fighter *p)
+/* State 2: runs a reaction script to its end. */
+void ai_slot_state2_update(React *react, Fighter *fighter)
 {
-    switch (s->st[1]) {
+    switch (react->st[1]) {
     case 0:
-        s->st[1]++;
+        react->st[1]++;
     case 1:
-        s->st[1]++;
-        ai_run_reaction_script(s);
+        react->st[1]++;
+        ai_run_reaction_script(react);
         break;
     case 2:
-        k_ai_slot_state0_handlers[s->mode](s, p);
+        k_ai_slot_state0_handlers[react->mode](react, fighter);
         break;
     }
 }
 
-void ai_update_slot(Fighter *p)
+/* One AI frame of the last boss; does nothing outside the fight and during hit stop. */
+void ai_update_slot(Fighter *fighter)
 {
-    React *s;
+    React *react;
 
-    if (game_is_battle_active() && p->hitstop == 0) {
-        s = &g_ai_react_slots[p->slot];
-        p->held = 0;
-        p->pressed = 0;
-        p->f7204 = 0;
-        ai_pick_reaction(s, p);
-        if (0U) {
-            p = 0;
+    if (game_is_battle_active() && fighter->hitstop == 0) {
+        react = &g_ai_react_slots[fighter->slot];
+        fighter->held = 0;
+        fighter->pressed = 0;
+        fighter->shoulder_mode = 0;
+        ai_pick_reaction(react, fighter);
+        if (0U) { /* no effect: steers SHC's registers */
+            fighter = 0;
         }
-        k_ai_slot_update_handlers[s->st[0]](s, p);
+        k_ai_slot_update_handlers[react->st[0]](react, fighter);
     }
 }

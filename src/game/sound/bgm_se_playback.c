@@ -1,8 +1,31 @@
 /* @unit 0c0a2eec-0c0a4030 -extra=a=400 -macsave=1 */
+/* Music (two ADX streams), sound effects, voices and the sound banks of each scene */
 #define OWN_g_game_work
 #define OWN_g_players
 #define OWN_g_stage_id
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* Music files, as bgm_start_file numbers them */
+#define BGM_FILE_OPEN 257
+#define BGM_FILE_DEMO_00 258
+#define BGM_FILE_PLAYER_SELECT 259
+#define BGM_FILE_STAGE_SELECT 260
+#define BGM_FILE_VS 261
+#define BGM_FILE_HERE 262
+#define BGM_FILE_CONTINUE 263
+#define BGM_FILE_GAME_OVER 264
+#define BGM_FILE_RANK 265
+#define BGM_FILE_WIN 266
+#define BGM_FILE_DEMO_01 267
+#define BGM_FILE_HEN_00 279
+#define BGM_FILE_HEN_01 280
+#define BGM_FILE_ENDING_START 293
+#define BGM_FILE_CAPCOM 296
+#define BGM_FILE_DEMO_W 297
+#define BGM_FILE_DEMO_E 298
+#define BGM_FILE_DEMO_M 299
+#define BGM_FILE_OMAKE 300
 
 extern void snd_send_command(unsigned int);
 extern void snd_send_port_command(int, int, int);
@@ -32,16 +55,16 @@ void snd_play_stage_obj_se(int unused, char side, char id);
 void bgm_stop_streams(void);
 void snd_stop_all_ports(void);
 
-void snd_play_se(int cmd)
+void snd_play_se(int command)
 {
-    if (g_game_work.demo_sound || !g_game_work.f23) {
-        snd_send_command(cmd);
+    if (g_game_work.demo_sound || !g_game_work.attract_active) {
+        snd_send_command(command);
     }
 }
 
-void snd_play_se_raw(int cmd)
+void snd_play_se_raw(int command)
 {
-    snd_send_command(cmd);
+    snd_send_command(command);
 }
 
 void bgm_start_file(int slot, int file)
@@ -58,11 +81,13 @@ void bgm_stop_all(void)
     bgm_stop_streams();
 }
 
+/* Sends the stop command to the sound driver */
 void snd_stop_all_ports(void)
 {
     snd_send_port_command(0, 0x300a0, 0);
 }
 
+/* Sends the stop command for one sound port */
 void snd_stop_port(char port)
 {
     snd_send_port_command(port, 0x1300a0, 0);
@@ -72,6 +97,7 @@ void snd_port_noop_hook(void)
 {
 }
 
+/* Stops both music streams */
 void bgm_stop_streams(void)
 {
     if (g_bgm_handles[0] != 0 && ADXT_GetStat(g_bgm_handles[0]) != 0)
@@ -96,18 +122,20 @@ void bgm_noop_hook_d(void)
 {
 }
 
+/* Sets a stream's volume, 0 (silent) to 127 */
 void bgm_set_volume(char slot, char vol)
 {
-    register int n;
+    register int offset;
 
     if (vol != 0) {
-        n = vol - 127;
-        ADXT_SetOutVol(g_bgm_handles[slot], g_bgm_base_volume + n);
+        offset = vol - 127;
+        ADXT_SetOutVol(g_bgm_handles[slot], g_bgm_base_volume + offset);
     } else {
         ADXT_SetOutVol(g_bgm_handles[slot], -960);
     }
 }
 
+/* Stops one music stream */
 void bgm_stop_slot(char slot)
 {
     if (g_bgm_handles[slot] != 0 && ADXT_GetStat(g_bgm_handles[slot]) != 0) {
@@ -115,9 +143,10 @@ void bgm_stop_slot(char slot)
     }
 }
 
-void snd_set_output_mode(unsigned char on)
+/* Sets the sound output mode and the base music volume */
+void snd_set_output_mode(unsigned char stereo)
 {
-    if (on == 0) {
+    if (stereo == 0) {
         snd_send_port_command(0, 0x900a0, 0);
         g_bgm_base_volume = -55;
     } else {
@@ -126,6 +155,7 @@ void snd_set_output_mode(unsigned char on)
     }
 }
 
+/* Starts the stage object sounds of the stages that have them */
 void snd_play_stage_obj_se_by_stage(void)
 {
     switch (g_stage_id) {
@@ -152,6 +182,7 @@ void snd_play_stage_obj_se_by_stage(void)
     }
 }
 
+/* Silences the music and the sound effects, keeping the volume for bgm_unduck */
 void bgm_duck(void)
 {
     if (ADXT_GetStat(g_bgm_handles[0]) != 0) {
@@ -166,6 +197,7 @@ void bgm_duck(void)
     }
 }
 
+/* Restores the volume bgm_duck kept */
 void bgm_unduck(void)
 {
     if (ADXT_GetStat(g_bgm_handles[0]) != 0) {
@@ -176,6 +208,7 @@ void bgm_unduck(void)
     }
 }
 
+/* Uploads the sound driver, loads the common banks and creates the two music streams */
 void snd_init_adx(void)
 {
     snd_driver_upload(k_snd_driver_image, 0);
@@ -190,6 +223,7 @@ void snd_init_adx(void)
     g_bgm_handles[1] = ADXT_Create(2, g_bgm_adx_work[1], 0x2d0c4);
 }
 
+/* Stops ADX streams that report an error and counts the errors */
 void snd_check_adx_errors(void)
 {
     int i;
@@ -215,6 +249,7 @@ void snd_noop_hook_b(void)
 {
 }
 
+/* Loads the sound bank of the select screens */
 void res_load_select_sound_banks(void)
 {
     snd_bank_unload(4);
@@ -222,64 +257,68 @@ void res_load_select_sound_banks(void)
     snd_bank_unload(2);
     res_load_file_raw_c(200);
     {
-        int r = snd_bank_load(0xcc00000, 2);
+        int result = snd_bank_load(0xcc00000, 2);
     }
 }
 
+/* Empty sound bank hook of the title screen */
 void res_load_title_sound_noop(void)
 {
 }
 
-void res_load_ending_sound_banks(char n)
+/* Loads the sound banks of an ending */
+void res_load_ending_sound_banks(char index)
 {
     snd_bank_unload(4);
     snd_bank_unload(3);
     snd_bank_unload(2);
     res_load_file_raw_c(234);
     snd_bank_load(0xcc00000, 2);
-    res_load_file_raw_c(k_snd_ending_bank_files[n]);
+    res_load_file_raw_c(k_snd_ending_bank_files[index]);
     {
-        int r = snd_bank_load(0xcc00000, 3);
+        int result = snd_bank_load(0xcc00000, 3);
     }
 }
 
-void res_load_match_sound_banks(char stage, char a, char b)
+/* Loads both fighters' voice banks and the stage's bank */
+void res_load_match_sound_banks(char stage, char chara1, char chara2)
 {
     snd_bank_unload(4);
     snd_bank_unload(3);
     snd_bank_unload(2);
     if (g_game_work.region == 1 && g_game_work.f30 == 0) {
-        res_load_file_raw_c(k_snd_char_bank_files_2p[a]);
+        res_load_file_raw_c(k_snd_char_bank_files_2p[chara1]);
     } else {
-        res_load_file_raw_c(k_snd_char_bank_files_1p[a]);
+        res_load_file_raw_c(k_snd_char_bank_files_1p[chara1]);
     }
     snd_bank_load(0xcc00000, 2);
     if (g_game_work.region == 1 && g_game_work.f30 == 0) {
-        res_load_file_raw_c(k_snd_char_bank_files_2p[b]);
+        res_load_file_raw_c(k_snd_char_bank_files_2p[chara2]);
     } else {
-        res_load_file_raw_c(k_snd_char_bank_files_1p[b]);
+        res_load_file_raw_c(k_snd_char_bank_files_1p[chara2]);
     }
     snd_bank_load(0xcc00000, 3);
     res_load_file_raw_c(k_snd_stage_bank_files[stage]);
     {
-        int r = snd_bank_load(0xcc00000, 4);
+        int result = snd_bank_load(0xcc00000, 4);
     }
 }
 
-void res_load_sound_test_bank(char n)
+/* Loads a voice bank for the sound test */
+void res_load_sound_test_bank(char chara)
 {
     snd_bank_unload(4);
     snd_bank_unload(3);
     snd_bank_unload(2);
-    res_load_file_raw_c(k_snd_char_bank_files_1p[n]);
+    res_load_file_raw_c(k_snd_char_bank_files_1p[chara]);
     {
-        int r = snd_bank_load(0xcc00000, 2);
+        int result = snd_bank_load(0xcc00000, 2);
     }
 }
 
 void bgm_play_open(void)
 {
-    bgm_start_file(0, 257);
+    bgm_start_file(0, BGM_FILE_OPEN);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], 70);
     } else {
@@ -289,30 +328,30 @@ void bgm_play_open(void)
 
 void bgm_play_demo_00(void)
 {
-    bgm_start_file(0, 258);
+    bgm_start_file(0, BGM_FILE_DEMO_00);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_player_select(void)
 {
-    bgm_start_file(0, 259);
+    bgm_start_file(0, BGM_FILE_PLAYER_SELECT);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_stage_select(void)
 {
-    bgm_start_file(0, 260);
+    bgm_start_file(0, BGM_FILE_STAGE_SELECT);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_vs(void)
 {
-    bgm_start_file(0, 261);
+    bgm_start_file(0, BGM_FILE_VS);
 }
 
 void bgm_play_here(void)
 {
-    bgm_start_file(0, 262);
+    bgm_start_file(0, BGM_FILE_HERE);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], -10);
     } else {
@@ -322,19 +361,19 @@ void bgm_play_here(void)
 
 void bgm_play_continue(void)
 {
-    bgm_start_file(0, 263);
+    bgm_start_file(0, BGM_FILE_CONTINUE);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_game_over(void)
 {
-    bgm_start_file(0, 264);
+    bgm_start_file(0, BGM_FILE_GAME_OVER);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_rank(void)
 {
-    bgm_start_file(0, 265);
+    bgm_start_file(0, BGM_FILE_RANK);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], 65);
     } else {
@@ -349,25 +388,25 @@ void snd_noop_hook_c(void)
 
 void bgm_play_win(void)
 {
-    bgm_start_file(0, 266);
+    bgm_start_file(0, BGM_FILE_WIN);
     ADXT_SetLpFlg(g_bgm_handles[0], 1);
 }
 
 void bgm_play_hen_00(void)
 {
-    bgm_start_file(1, 279);
+    bgm_start_file(1, BGM_FILE_HEN_00);
     ADXT_SetLpFlg(g_bgm_handles[1], 1);
 }
 
 void bgm_play_hen_01(void)
 {
-    bgm_start_file(1, 280);
+    bgm_start_file(1, BGM_FILE_HEN_01);
     ADXT_SetLpFlg(g_bgm_handles[1], 1);
 }
 
 void bgm_play_demo_01(void)
 {
-    bgm_start_file(0, 267);
+    bgm_start_file(0, BGM_FILE_DEMO_01);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], 65);
     } else {
@@ -375,14 +414,15 @@ void bgm_play_demo_01(void)
     }
 }
 
+/* Jingle of the CAPCOM logo */
 void bgm_play_capcom(void)
 {
-    bgm_start_file(0, 296);
+    bgm_start_file(0, BGM_FILE_CAPCOM);
 }
 
 void bgm_play_ending_start(void)
 {
-    bgm_start_file(0, 293);
+    bgm_start_file(0, BGM_FILE_ENDING_START);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], 65);
     } else {
@@ -392,7 +432,7 @@ void bgm_play_ending_start(void)
 
 void bgm_play_demo_w(void)
 {
-    bgm_start_file(1, 297);
+    bgm_start_file(1, BGM_FILE_DEMO_W);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[1], 70);
     } else {
@@ -402,7 +442,7 @@ void bgm_play_demo_w(void)
 
 void bgm_play_demo_e(void)
 {
-    bgm_start_file(1, 298);
+    bgm_start_file(1, BGM_FILE_DEMO_E);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[1], 70);
     } else {
@@ -412,7 +452,7 @@ void bgm_play_demo_e(void)
 
 void bgm_play_demo_m(void)
 {
-    bgm_start_file(1, 299);
+    bgm_start_file(1, BGM_FILE_DEMO_M);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[1], 70);
     } else {
@@ -422,7 +462,7 @@ void bgm_play_demo_m(void)
 
 void bgm_play_omake(void)
 {
-    bgm_start_file(0, 300);
+    bgm_start_file(0, BGM_FILE_OMAKE);
     if (g_7f2f0e) {
         ADXT_SetOutVol(g_bgm_handles[0], 20);
     } else {
@@ -439,10 +479,10 @@ void bgm_play_stage_theme(char stage)
     }
 }
 
-void bgm_play_by_index(char n)
+void bgm_play_by_index(char index)
 {
-    if ((unsigned char)n <= 42) {
-        bgm_start_file(0, g_bgm_by_index_tbl[(unsigned char)n]);
+    if ((unsigned char)index <= 42) {
+        bgm_start_file(0, g_bgm_by_index_tbl[(unsigned char)index]);
         if (g_7f2f0e) {
             ADXT_SetOutVol(g_bgm_handles[0], 45);
         } else {
@@ -452,352 +492,370 @@ void bgm_play_by_index(char n)
     }
 }
 
+/* Plays the coin sound (425) */
 void snd_play_coin_se(void)
 {
     snd_play_se_raw(425);
 }
 
-void snd_play_hit_se(char side, char id)
+/* Plays the hit sound 0-10 on the side of a fighter */
+void snd_play_hit_se(char side, char se_id)
 {
-    if ((unsigned char)id > 10) {
+    if ((unsigned char)se_id > 10) {
         return;
     }
     side &= 1;
-    snd_play_se(k_se_hit[id] + side);
+    snd_play_se(k_se_hit[se_id] + side);
 }
 
+/* Empty sound hook of a blocked hit */
 void snd_block_se_noop(void)
 {
 }
 
-void snd_play_side_se(char side, char id)
+void snd_play_side_se(char side, char se_id)
 {
-    if ((unsigned char)id > 79) {
+    if ((unsigned char)se_id > 79) {
         return;
     }
-    if ((unsigned char)id >= 55 && (unsigned char)id <= 63) {
+    if ((unsigned char)se_id >= 55 && (unsigned char)se_id <= 63) {
         return;
     }
     side &= 1;
-    snd_play_se(k_se_side[id] + side);
+    snd_play_se(k_se_side[se_id] + side);
 }
 
-void pl_play_side_se_at_frame(Fighter *p, unsigned char frame, char id)
+void pl_play_side_se_at_frame(Fighter *fighter, unsigned char frame, char se_id)
 {
-    if (p->motion_frame == frame) {
-        snd_play_side_se(p->slot, id);
+    if (fighter->motion_frame == frame) {
+        snd_play_side_se(fighter->slot, se_id);
     }
 }
 
-void pl_play_common_motion_sounds(Fighter *p)
+/* Plays the common sounds by motion and frame */
+void pl_play_common_motion_sounds(Fighter *fighter)
 {
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 21:
-    case 22:
-    case 23:
-    case 41:
-        pl_play_side_se_at_frame(p, 0, 15);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_B):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_C):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_D):
+    case MOTION(MOT_BANK_BASIC, MOT_SIDESTEP_CIRCLE):
+        pl_play_side_se_at_frame(fighter, 0, SE_HIGH_JUMP);
         break;
-    case 55:
-        pl_play_side_se_at_frame(p, 0, 14);
+    case MOTION(MOT_BANK_BASIC, MOT_THROW_COUNTER):
+        pl_play_side_se_at_frame(fighter, 0, SE_GRAB);
         break;
-    case 672:
-        pl_play_side_se_at_frame(p, 0, 25);
+    case MOTION(MOT_BANK_COMMON, MOT_SQUASHED):
+        pl_play_side_se_at_frame(fighter, 0, 25);
         break;
-    case 687:
-        pl_play_side_se_at_frame(p, 10, 37);
+    case MOTION(MOT_BANK_COMMON, MOT_STUN):
+        pl_play_side_se_at_frame(fighter, 10, 37);
         break;
-    case 586:
-        pl_play_side_se_at_frame(p, 3, 10);
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE):
+        pl_play_side_se_at_frame(fighter, 3, 10);
         break;
-    case 613:
-        pl_play_side_se_at_frame(p, 9, 10);
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE_AIR):
+        pl_play_side_se_at_frame(fighter, 9, 10);
         break;
-    case 709:
-        pl_play_side_se_at_frame(p, 9, 11);
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE):
+        pl_play_side_se_at_frame(fighter, 9, 11);
         break;
-    case 713:
-        pl_play_side_se_at_frame(p, 10, 10);
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE_AIR):
+        pl_play_side_se_at_frame(fighter, 10, 10);
         break;
-    case 747:
-        pl_play_side_se_at_frame(p, 5, 7);
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE):
+        pl_play_side_se_at_frame(fighter, 5, 7);
         break;
-    case 748:
-        pl_play_side_se_at_frame(p, 8, 7);
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE_AIR):
+        pl_play_side_se_at_frame(fighter, 8, 7);
         break;
-    case 765:
-        pl_play_side_se_at_frame(p, 10, 12);
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE):
+        pl_play_side_se_at_frame(fighter, 10, 12);
         break;
-    case 766:
-        pl_play_side_se_at_frame(p, 13, 11);
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE_AIR):
+        pl_play_side_se_at_frame(fighter, 13, 11);
         break;
-    case 603:
-        pl_play_side_se_at_frame(p, 5, 12);
+    case MOTION(MOT_BANK_COMMON, MOT_POLE_PULL):
+        pl_play_side_se_at_frame(fighter, 5, 12);
         break;
-    case 316:
-        pl_play_side_se_at_frame(p, 11, 9);
+    case MOTION(MOT_BANK_ATTACK, MOT_THROW_OBJECT):
+        pl_play_side_se_at_frame(fighter, 11, 9);
         break;
-    case 737:
-        pl_play_side_se_at_frame(p, 7, 9);
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_THROW_AIR):
+        pl_play_side_se_at_frame(fighter, 7, 9);
         break;
     }
 }
 
-void snd_play_char_voice(Fighter *p, char id)
+void snd_play_char_voice(Fighter *fighter, char se_id)
 {
-    if ((unsigned char)id > 63) {
+    if ((unsigned char)se_id > 63) {
         return;
     }
-    if ((unsigned char)id >= 32 && (unsigned char)id <= 47) {
+    if ((unsigned char)se_id >= 32 && (unsigned char)se_id <= 47) {
         return;
     }
-    snd_play_se(k_se_char_voice[id] + (p->chara << 9) + p->slot);
+    snd_play_se(k_se_char_voice[se_id] + (fighter->chara << 9) + fighter->slot);
 }
 
-void pl_play_voice_at_frame(Fighter *p, unsigned char frame, char id)
+void pl_play_voice_at_frame(Fighter *fighter, unsigned char frame, char se_id)
 {
-    if (p->hp >= 0 && p->motion_frame == frame) {
-        snd_play_char_voice(p, id);
+    if (fighter->hp >= 0 && fighter->motion_frame == frame) {
+        snd_play_char_voice(fighter, se_id);
     }
 }
 
-void pl_play_common_motion_voices(Fighter *p)
+/* Plays the common voices by motion and frame */
+void pl_play_common_motion_voices(Fighter *fighter)
 {
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 775:
-        pl_play_voice_at_frame(p, 0, 1);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_SCENE, MOT_CHAR_ACTION):
+        pl_play_voice_at_frame(fighter, 0, 1);
         break;
-    case 83:
-        pl_play_voice_at_frame(p, 0, 15);
+    case MOTION(MOT_BANK_BASIC, 83):
+        pl_play_voice_at_frame(fighter, 0, VOICE_GRAB);
         break;
-    case 686:
-        pl_play_voice_at_frame(p, 36, 14);
+    case MOTION(MOT_BANK_COMMON, MOT_MASH_HOLD):
+        pl_play_voice_at_frame(fighter, 36, 14);
         break;
-    case 688:
-    case 692:
-        if (p->hp < 0) {
+    case MOTION(MOT_BANK_COMMON, MOT_RUBBLE):
+    case MOTION(MOT_BANK_COMMON, 180):
+        if (fighter->hp < 0) {
             return;
         }
-        pl_play_voice_at_frame(p, 0, 13);
+        pl_play_voice_at_frame(fighter, 0, 13);
         break;
-    case 340:
-        pl_play_voice_at_frame(p, 11, 8);
+    case MOTION(MOT_BANK_ATTACK, MOT_THROW_TRY):
+        pl_play_voice_at_frame(fighter, 11, 8);
         break;
-    case 747:
-    case 748:
-        pl_play_voice_at_frame(p, 16, 3);
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE_AIR):
+        pl_play_voice_at_frame(fighter, 16, 3);
         break;
-    case 598:
-    case 600:
-        pl_play_voice_at_frame(p, 9, 3);
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE_AIR):
+        pl_play_voice_at_frame(fighter, 9, 3);
         break;
-    case 709:
-    case 713:
-        pl_play_voice_at_frame(p, 4, 4);
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE_AIR):
+        pl_play_voice_at_frame(fighter, 4, 4);
         break;
-    case 586:
-    case 613:
-        pl_play_voice_at_frame(p, 4, 5);
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE_AIR):
+        pl_play_voice_at_frame(fighter, 4, 5);
         break;
-    case 755:
-    case 756:
-        pl_play_voice_at_frame(p, 22, 5);
+    case MOTION(MOT_BANK_COMMON, MOT_RECOIL_GUN_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_RECOIL_GUN_USE_AIR):
+        pl_play_voice_at_frame(fighter, 22, 5);
         break;
-    case 757:
-    case 758:
-        pl_play_voice_at_frame(p, 5, 5);
+    case MOTION(MOT_BANK_COMMON, MOT_STREAM_GUN_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STREAM_GUN_USE_AIR):
+        pl_play_voice_at_frame(fighter, 5, 5);
         break;
-    case 765:
-    case 766:
-        pl_play_voice_at_frame(p, 10, 5);
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE_AIR):
+        pl_play_voice_at_frame(fighter, 10, 5);
         break;
-    case 512:
-    case 515:
-    case 518:
-    case 521:
-    case 524:
-    case 527:
-    case 530:
-    case 539:
-    case 545:
-    case 548:
-    case 551:
-    case 554:
-    case 557:
-    case 560:
-    case 563:
-    case 572:
-    case 575:
-    case 581:
-    case 587:
-    case 624:
-    case 672:
-    case 673:
-    case 674:
-    case 675:
-    case 689:
-    case 697:
-    case 699:
-    case 701:
-    case 703:
-        if (p->hp < 0) {
+    case MOTION(MOT_BANK_COMMON, 0):
+    case MOTION(MOT_BANK_COMMON, 3):
+    case MOTION(MOT_BANK_COMMON, 6):
+    case MOTION(MOT_BANK_COMMON, 9):
+    case MOTION(MOT_BANK_COMMON, 12):
+    case MOTION(MOT_BANK_COMMON, 15):
+    case MOTION(MOT_BANK_COMMON, 18):
+    case MOTION(MOT_BANK_COMMON, 27):
+    case MOTION(MOT_BANK_COMMON, 33):
+    case MOTION(MOT_BANK_COMMON, 36):
+    case MOTION(MOT_BANK_COMMON, 39):
+    case MOTION(MOT_BANK_COMMON, 42):
+    case MOTION(MOT_BANK_COMMON, 45):
+    case MOTION(MOT_BANK_COMMON, 48):
+    case MOTION(MOT_BANK_COMMON, 51):
+    case MOTION(MOT_BANK_COMMON, 60):
+    case MOTION(MOT_BANK_COMMON, 63):
+    case MOTION(MOT_BANK_COMMON, 69):
+    case MOTION(MOT_BANK_COMMON, 75):
+    case MOTION(MOT_BANK_COMMON, MOT_LAUNCH_SPIN):
+    case MOTION(MOT_BANK_COMMON, MOT_SQUASHED):
+    case MOTION(MOT_BANK_COMMON, MOT_DAZED):
+    case MOTION(MOT_BANK_COMMON, MOT_STAGGER_A):
+    case MOTION(MOT_BANK_COMMON, MOT_HIT_LYING_BACK):
+    case MOTION(MOT_BANK_COMMON, MOT_LAUNCH_HIGH):
+    case MOTION(MOT_BANK_COMMON, MOT_HIT_LYING_FRONT):
+    case MOTION(MOT_BANK_COMMON, MOT_OFF_CLIMB):
+    case MOTION(MOT_BANK_COMMON, MOT_OFF_HANG):
+    case MOTION(MOT_BANK_COMMON, MOT_STAGGER_B):
+        if (fighter->hp < 0) {
             return;
         }
-        if ((unsigned int)(math_rand_float() * 255.0f) % 2 == 0) {
-            pl_play_voice_at_frame(p, 0, 10);
+        if ((unsigned int)(math_rand_float() * RAND_SPAN) % 2 == 0) {
+            pl_play_voice_at_frame(fighter, 0, 10);
         } else {
-            pl_play_voice_at_frame(p, 0, 11);
+            pl_play_voice_at_frame(fighter, 0, 11);
         }
         break;
-    case 608:
-    case 620:
-    case 628:
-    case 640:
-    case 664:
-        if (p->hp < 0) {
+    case MOTION(MOT_BANK_COMMON, 96):
+    case MOTION(MOT_BANK_COMMON, MOT_CRUMPLE):
+    case MOTION(MOT_BANK_COMMON, MOT_LAUNCH_TURNED):
+    case MOTION(MOT_BANK_COMMON, 128):
+    case MOTION(MOT_BANK_COMMON, MOT_KNOCKBACK):
+        if (fighter->hp < 0) {
             return;
         }
-        pl_play_voice_at_frame(p, 0, 12);
+        pl_play_voice_at_frame(fighter, 0, 12);
         break;
     }
 }
 
+/* Plays the jump sound */
 void snd_play_jump_se(char side, char kind)
 {
     side &= 1;
     if (kind == 0) {
-        snd_play_se(k_se_side[13] + side);
+        snd_play_se(k_se_side[SE_JUMP] + side);
     } else {
-        snd_play_se(k_se_side[15] + side);
+        snd_play_se(k_se_side[SE_HIGH_JUMP] + side);
     }
 }
 
+/* Plays the high jump sound and the character voice */
 void snd_play_high_jump_se(char side)
 {
     side &= 1;
-    snd_play_se(k_se_side[15] + side);
-    snd_play_se(k_se_char_voice[17] + (g_players[side].chara << 9) + side);
+    snd_play_se(k_se_side[SE_HIGH_JUMP] + side);
+    snd_play_se(k_se_char_voice[VOICE_HIGH_JUMP] + (g_players[side].chara << 9) + side);
 }
 
+/* Plays the throw sound for the normal or power form */
 void snd_play_throw_start_se(char side)
 {
     side &= 1;
     if (g_players[side].power_form == 0) {
-        snd_play_se(k_se_side[24] - side + 1);
+        snd_play_se(k_se_side[SE_THROW] - side + 1);
     } else {
-        snd_play_se(k_se_side[42] + side);
-        snd_play_se(k_se_side[43] + side);
+        snd_play_se(k_se_side[SE_POWER_THROW_A] + side);
+        snd_play_se(k_se_side[SE_POWER_THROW_B] + side);
     }
 }
 
-void snd_play_floor_impact_se(char side, char id)
+/* Plays the hard impact sound of the floor type */
+void snd_play_floor_impact_se(char side, char se_id)
 {
-    if ((unsigned char)id <= 5) {
+    if ((unsigned char)se_id <= 5) {
         side &= 1;
-        if (k_se_floor_impact[g_stage_id * 6 + id] != 0xffffff) {
-            snd_play_se(k_se_floor_impact[g_stage_id * 6 + id] + side);
+        if (k_se_floor_impact[g_stage_id * 6 + se_id] != 0xffffff) {
+            snd_play_se(k_se_floor_impact[g_stage_id * 6 + se_id] + side);
         }
     }
 }
 
-void snd_play_floor_land_se(char side, char id)
+/* Plays the landing sound of the floor type */
+void snd_play_floor_land_se(char side, char se_id)
 {
-    if ((unsigned char)id <= 5) {
+    if ((unsigned char)se_id <= 5) {
         side &= 1;
-        if (k_se_floor_land[g_stage_id * 6 + id] != 0xffffff) {
-            snd_play_se(k_se_floor_land[g_stage_id * 6 + id] + side);
+        if (k_se_floor_land[g_stage_id * 6 + se_id] != 0xffffff) {
+            snd_play_se(k_se_floor_land[g_stage_id * 6 + se_id] + side);
         }
     }
 }
 
-void snd_play_floor_footstep_se(char side, char id, char alt)
+/* Plays the footstep sound of the floor type */
+void snd_play_floor_footstep_se(char side, char se_id, char alt)
 {
-    if ((unsigned char)id <= 5) {
+    if ((unsigned char)se_id <= 5) {
         side &= 1;
-        if (k_se_floor_footstep[g_stage_id * 6 + id] != 0xffffff) {
+        if (k_se_floor_footstep[g_stage_id * 6 + se_id] != 0xffffff) {
             if (alt == 0) {
-                snd_play_se(k_se_floor_footstep[g_stage_id * 6 + id] + side);
+                snd_play_se(k_se_floor_footstep[g_stage_id * 6 + se_id] + side);
             } else {
-                snd_play_se(k_se_floor_footstep[g_stage_id * 6 + id] + side + 0x10000);
+                snd_play_se(k_se_floor_footstep[g_stage_id * 6 + se_id] + side + 0x10000);
             }
         }
     }
 }
 
-void snd_play_floor_step_se(char side, char id)
+/* Plays the hop step sound of the floor type */
+void snd_play_floor_step_se(char side, char se_id)
 {
-    if ((unsigned char)id <= 5) {
+    if ((unsigned char)se_id <= 5) {
         side &= 1;
-        if (k_se_floor_step[g_stage_id * 6 + id] != 0xffffff) {
-            snd_play_se(k_se_floor_step[g_stage_id * 6 + id] + side);
+        if (k_se_floor_step[g_stage_id * 6 + se_id] != 0xffffff) {
+            snd_play_se(k_se_floor_step[g_stage_id * 6 + se_id] + side);
         }
     }
 }
 
+/* Plays the sound of a fighter hitting a wall */
 void snd_play_wall_hit_se(char side)
 {
     side &= 1;
     snd_play_se(side + 0x502a9);
 }
 
-void snd_play_stage_obj_se(int unused, char side, char id)
+void snd_play_stage_obj_se(int unused, char side, char se_id)
 {
-    if ((unsigned char)id > 8) {
+    if ((unsigned char)se_id > 8) {
         return;
     }
     side &= 1;
-    snd_play_se(k_se_stage_obj[id] + side);
+    snd_play_se(k_se_stage_obj[se_id] + side);
 }
 
-void snd_play_ending_se(char id)
+/* Plays a sound of the ending scripts */
+void snd_play_ending_se(char se_id)
 {
-    if ((unsigned char)id <= 19) {
-        snd_play_se(k_se_ending[(unsigned char)id]);
+    if ((unsigned char)se_id <= 19) {
+        snd_play_se(k_se_ending[(unsigned char)se_id]);
     }
 }
 
-void snd_play_boss_event_se(char id)
+/* Plays a sound of the boss transformation event */
+void snd_play_boss_event_se(char se_id)
 {
-    if ((unsigned char)id <= 7) {
-        snd_play_se(k_se_boss_event[(unsigned char)id]);
+    if ((unsigned char)se_id <= 7) {
+        snd_play_se(k_se_boss_event[(unsigned char)se_id]);
     }
 }
 
-void snd_play_se_indexed(char id)
+void snd_play_se_indexed(char se_id)
 {
-    if ((unsigned char)id <= 45) {
-        snd_play_se(k_se_common[id]);
+    if ((unsigned char)se_id <= 45) {
+        snd_play_se(k_se_common[se_id]);
     }
 }
 
-void snd_play_attract_demo_se(char id)
+/* Plays a sound of the attract demo */
+void snd_play_attract_demo_se(char se_id)
 {
-    if ((unsigned char)id >= 3 && (unsigned char)id <= 7) {
-        snd_play_se(k_se_attract_demo[id]);
+    if ((unsigned char)se_id >= 3 && (unsigned char)se_id <= 7) {
+        snd_play_se(k_se_attract_demo[se_id]);
     }
 }
 
-void snd_play_announcer(char side, char id)
+void snd_play_announcer(char side, char se_id)
 {
-    unsigned char n;
+    unsigned char index;
 
     side &= 1;
-    n = side * 11 + id;
-    if (n <= 24) {
-        snd_play_se(k_se_announcer[n]);
+    index = side * 11 + se_id;
+    if (index <= 24) {
+        snd_play_se(k_se_announcer[index]);
     }
 }
 
-void snd_play_ending_voice(char a, char b)
+/* Plays a voice line of the ending script; `ending` says whose ending runs and picks the sound bank */
+void snd_play_ending_voice(char ending, char voice_id)
 {
-    if (b <= 15) {
-        snd_play_se(k_se_ending_voice[b] + (a << 8));
+    if (voice_id <= 15) {
+        snd_play_se(k_se_ending_voice[voice_id] + (ending << 8));
     }
 }
 
-void snd_play_test_inst(char id)
+/* Sound test row INST: plays a music or instrument request 0-39 */
+void snd_play_test_inst(char se_id)
 {
-    if ((unsigned char)id <= 39) {
-        snd_play_se(k_se_test_inst[id]);
+    if ((unsigned char)se_id <= 39) {
+        snd_play_se(k_se_test_inst[se_id]);
     }
 }

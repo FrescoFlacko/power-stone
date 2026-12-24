@@ -1,9 +1,11 @@
 /* @unit 0c0ccefc-0c0cd028 -extra=a=400 -macsave=1 */
+/* Debug text at a screen position, and small wrappers shared by the debug screens */
 #define OWN_pl_get_part_by_type
 #define OWN_dbg_print_at
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
 typedef struct {
@@ -18,53 +20,55 @@ typedef struct {
     Slot d[2][10];
     Slot e[2][10];
     char pad[0x71f1 - 0x6340 - 2 * 10 * 176];
-    char f71f1;
+    char power_form;
 } Player;
 
-void dbg_print_at(char *s, float x, float y)
+void dbg_print_at(char *text, float x, float y)
 {
     dbg_set_cursor_cell((int)x / 8, (int)y / 8);
-    dbg_print_string(s);
+    dbg_print_string(text);
 }
 
-void thunk_math_mat_get_translate(void *a, void *b)
+void thunk_math_mat_get_translate(void *mtx, void *out)
 {
-    math_mat_get_translate(a, b);
+    math_mat_get_translate(mtx, out);
 }
 
-Slot *pl_get_part_by_type(Player *p, short kind, short idx)
+/* Returns a fighter model part by part type and index */
+Slot *pl_get_part_by_type(Player *fighter, short kind, short idx)
 {
     switch (kind) {
-    case 0:
-        return &p->a[p->f71f1][idx];
-    case 1:
-        return &p->b[p->f71f1][idx];
-    case 2:
-        return &p->c[p->f71f1][idx];
-    case 3:
-        return &p->d[p->f71f1][idx];
-    case 4:
-        return &p->e[p->f71f1][idx];
+    case PART_SET_BODY:
+        return &fighter->a[fighter->power_form][idx];
+    case PART_SET_FACE:
+        return &fighter->b[fighter->power_form][idx];
+    case PART_SET_HAND_R:
+        return &fighter->c[fighter->power_form][idx];
+    case PART_SET_HAND_L:
+        return &fighter->d[fighter->power_form][idx];
+    case PART_SET_EXTRA:
+        return &fighter->e[fighter->power_form][idx];
     }
     return 0;
 }
 
-void math_clamp_angle16(int dir, int *ang, int lo, int hi)
+/* Clamps a 16-bit angle to a range */
+void math_clamp_angle16(int dir, int *ang, int low, int high)
 {
-    int v = (unsigned short)*ang;
+    int angle = (unsigned short)*ang;
 
     if (dir >= 0) {
-        if (v > lo && v < 0x8000) {
-            v = lo;
-        } else if (v < hi && v > 0x8000) {
-            v = hi;
+        if (angle > low && angle < ANGLE_180) {
+            angle = low;
+        } else if (angle < high && angle > ANGLE_180) {
+            angle = high;
         }
     } else {
-        if (v < hi && v > 0x8000) {
-            v = hi;
-        } else if (v > lo && v < 0x8000) {
-            v = lo;
+        if (angle < high && angle > ANGLE_180) {
+            angle = high;
+        } else if (angle > low && angle < ANGLE_180) {
+            angle = low;
         }
     }
-    *ang = v;
+    *ang = angle;
 }

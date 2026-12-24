@@ -1,4 +1,8 @@
 /* @unit 0c0d80d4-0c0d8f10 -macsave=1 -extra=a=400 */
+/* Camera frame: runs the mode of each record, builds the view matrices and publishes the camera heading that turns
+   the stick into world directions. A record follows a goal: [CAM_GOAL] is where it should be, [CAM_CUR] where it
+   is. */
+#include "../include/ps1_constants.h"
 typedef struct {
     float x, y, z;
 } Vec3;
@@ -88,7 +92,7 @@ typedef struct {
 typedef struct {
     signed char active;
     char p01[2];
-    signed char id; /* 0x0003 */
+    signed char slot; /* 0x0003 */
     signed char chara; /* 0x0004 */
     char p05[0x20 - 5];
     Vec3 pos; /* 0x0020 */
@@ -159,6 +163,8 @@ extern void nlSelectMatrixStack(int);
 extern void *memset(void *, int, unsigned int);
 extern void cam_mode_11_12(CamRecord *c);
 
+/* Copies heading and forward direction of the record that belongs to a fighter: its own on a split screen, else
+   the only one. */
 void cam_publish_active_position(char index)
 {
     if (g_cam_split_flag) {
@@ -170,25 +176,27 @@ void cam_publish_active_position(char index)
     }
 }
 
-void cam_calc_fighter_dir(CamRecord *c)
+/* Unit vector from the record's fighter to the other one. */
+void cam_calc_fighter_dir(CamRecord *cam)
 {
     float dz, dy, dx;
     float len;
 
-    c->fighter_dir.x = g_players[1 - c->index].pos.x - g_players[c->index].pos.x;
-    c->fighter_dir.y = g_players[1 - c->index].pos.y - g_players[c->index].pos.y;
-    c->fighter_dir.z = g_players[1 - c->index].pos.z - g_players[c->index].pos.z;
-    len = math_signed_sqrt((dx = c->fighter_dir.x) * dx + (dy = c->fighter_dir.y) * dy +
-                           (dz = c->fighter_dir.z) * dz);
+    cam->fighter_dir.x = g_players[1 - cam->index].pos.x - g_players[cam->index].pos.x;
+    cam->fighter_dir.y = g_players[1 - cam->index].pos.y - g_players[cam->index].pos.y;
+    cam->fighter_dir.z = g_players[1 - cam->index].pos.z - g_players[cam->index].pos.z;
+    len = math_signed_sqrt((dx = cam->fighter_dir.x) * dx + (dy = cam->fighter_dir.y) * dy +
+                           (dz = cam->fighter_dir.z) * dz);
     if (len == 0.0f) {
         len = 9.99999975e-06f;
     }
-    c->fighter_dir.x /= len;
-    c->fighter_dir.y /= len;
-    c->fighter_dir.z /= len;
+    cam->fighter_dir.x /= len;
+    cam->fighter_dir.y /= len;
+    cam->fighter_dir.z /= len;
 }
 
-void cam_calc_side_of_targets(CamRecord *c)
+/* Notes which fighter is on the left of the screen (0 = player 1). */
+void cam_calc_side_of_targets(CamRecord *cam)
 {
     Vec3 point;
     Vec3 unused;
@@ -200,18 +208,20 @@ void cam_calc_side_of_targets(CamRecord *c)
     point = g_players[1].pos;
     nlProjectScreen(&point, screen_b);
     if (screen_a[0] < screen_b[0]) {
-        c->side = 0;
+        cam->side = 0;
     } else {
-        c->side = 1;
+        cam->side = 1;
     }
 }
 
-void cam_publish_heading(CamRecord *c)
+/* Stores the camera yaw as the heading of the record, and the ground direction from the left fighter to the right
+   one. */
+void cam_publish_heading(CamRecord *cam)
 {
     float dx, dz;
     float len;
 
-    if (c->side) {
+    if (cam->side) {
         dx = g_players[0].pos.x - g_players[1].pos.x;
         dz = g_players[0].pos.z - g_players[1].pos.z;
     } else {
@@ -222,14 +232,15 @@ void cam_publish_heading(CamRecord *c)
     if (len == 0.0f) {
         len = 9.99999997e-07f;
     }
-    c->fighter_dir.x = dx / len;
-    c->fighter_dir.z = dz / len;
-    c->heading = c->yaw[CAM_CUR];
-    c->heading &= 0xFFFF;
-    c->heading_dir.x = math_sin_angle16(c->heading);
-    c->heading_dir.z = math_cos_angle16(c->heading);
+    cam->fighter_dir.x = dx / len;
+    cam->fighter_dir.z = dz / len;
+    cam->heading = cam->yaw[CAM_CUR];
+    cam->heading &= ANGLE_MASK;
+    cam->heading_dir.x = math_sin_angle16(cam->heading);
+    cam->heading_dir.z = math_cos_angle16(cam->heading);
 }
 
+/* Clears both records and sets a full screen of 640 by 480. */
 void cam_init_records(void)
 {
     int i;
@@ -246,7 +257,9 @@ void cam_init_records(void)
     }
 }
 
-int cam_select_mode0_variant(CamRecord *c)
+/* Chooses the view of the fight: 0 the normal one, 1 the last boss, 3 the extra mode behind the player, and on the
+   split screen 2 for the last boss and 4 for anyone else. */
+int cam_select_mode0_variant(CamRecord *cam)
 {
     int variant;
     int kind;
@@ -254,18 +267,18 @@ int cam_select_mode0_variant(CamRecord *c)
 
     if (g_301c == 0) {
         kind = g_game_state.vs_kind;
-        if (kind == 3 || kind == 3) {
+        if (kind == SLOT_MASK_BOTH || kind == SLOT_MASK_BOTH) {
             variant = 0;
         } else {
             stage = g_game_state.stage;
             if (g_game_state.f171 == 0) {
-                if (stage == 10) {
+                if (stage == STAGE_LAST_BOSS) {
                     variant = 1;
                 } else {
                     variant = 0;
                 }
             } else {
-                if (stage == 10) {
+                if (stage == STAGE_LAST_BOSS) {
                     variant = 1;
                 } else {
                     variant = 3;
@@ -274,7 +287,7 @@ int cam_select_mode0_variant(CamRecord *c)
         }
     } else {
         if (g_game_state.f172) {
-            if (g_players[c->index].chara == 10) {
+            if (g_players[cam->index].chara == CHARA_VALGAS_BOSS) {
                 variant = 2;
             } else {
                 variant = 4;
@@ -286,182 +299,186 @@ int cam_select_mode0_variant(CamRecord *c)
     return variant;
 }
 
-void cam_update_by_mode(CamRecord *c)
+/* Runs the handler of the camera mode. Most modes first refresh the fighter direction and side; those that keep
+   the stick usable also publish their heading at the end. */
+void cam_update_by_mode(CamRecord *cam)
 {
-    switch (c->state[1]) {
+    switch (cam->state[1]) {
     case 0:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        switch (cam_select_mode0_variant(c)) {
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        switch (cam_select_mode0_variant(cam)) {
         case 0:
         default:
-            cam_mode_00_variant0(c);
+            cam_mode_00_variant0(cam);
             break;
         case 1:
-            cam_mode_00_variant1(c);
+            cam_mode_00_variant1(cam);
             break;
         case 2:
-            cam_mode_00_variant2(c);
+            cam_mode_00_variant2(cam);
             break;
         case 3:
-            cam_mode_00_variant3(c);
+            cam_mode_00_variant3(cam);
             break;
         case 4:
-            cam_mode_00_variant4(c);
+            cam_mode_00_variant4(cam);
             break;
         }
         break;
     case 1:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_01(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_01(cam);
         break;
     case 2:
-        cam_mode_02(c);
+        cam_mode_02(cam);
         break;
     case 3:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_03(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_03(cam);
+        cam_publish_heading(cam);
         break;
     case 4:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_04(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_04(cam);
+        cam_publish_heading(cam);
         break;
     case 5:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_05(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_05(cam);
         break;
     case 6:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_06(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_06(cam);
         break;
     case 16:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_16(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_16(cam);
         break;
     case 8:
     case 9:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_08_09(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_08_09(cam);
         break;
     case 10:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_10(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_10(cam);
         break;
     case 11:
     case 12:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_11_12(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_11_12(cam);
         break;
     case 14:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_14(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_14(cam);
         break;
     case 13:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_13(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_13(cam);
         break;
     case 15:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_15(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_15(cam);
         break;
     case 17:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_17(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_17(cam);
         break;
     case 21:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_21(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_21(cam);
+        cam_publish_heading(cam);
         break;
     case 22:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_22(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_22(cam);
+        cam_publish_heading(cam);
         break;
     case 23:
-        cam_mode_23(c);
+        cam_mode_23(cam);
         break;
     case 24:
-        cam_mode_24_stage_select(c);
+        cam_mode_24_stage_select(cam);
         break;
     case 25:
-        cam_mode_25(c);
+        cam_mode_25(cam);
         break;
     case 26:
-        cam_mode_26(c);
+        cam_mode_26(cam);
         break;
     case 19:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_19(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_19(cam);
+        cam_publish_heading(cam);
         break;
     case 20:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_20(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_20(cam);
+        cam_publish_heading(cam);
         break;
     case 18:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_18(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_18(cam);
         break;
     case 7:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_07(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_07(cam);
         break;
     case 27:
-        cam_calc_fighter_dir(c);
-        cam_calc_side_of_targets(c);
-        cam_mode_27_debug_free(c);
-        cam_publish_heading(c);
+        cam_calc_fighter_dir(cam);
+        cam_calc_side_of_targets(cam);
+        cam_mode_27_debug_free(cam);
+        cam_publish_heading(cam);
         break;
     case 28:
-        cam_mode_28(c);
+        cam_mode_28(cam);
         break;
     default:
-        cam_mode_default(c);
+        cam_mode_default(cam);
         break;
     }
 }
 
-void cam_set_view_matrix(CamRecord *c)
+/* One camera frame: mode, shake, then the look-at matrix and its inverse. */
+void cam_set_view_matrix(CamRecord *cam)
 {
     Vec3 eye;
     Vec3 target;
 
-    cam_update_by_mode(c);
-    eye = c->eye[CAM_CUR];
-    target = c->look[CAM_CUR];
-    cam_apply_shake(c, &eye, &target);
+    cam_update_by_mode(cam);
+    eye = cam->eye[CAM_CUR];
+    target = cam->look[CAM_CUR];
+    cam_apply_shake(cam, &eye, &target);
     nlSelectMatrixStack(2);
     nlUnitMatrix();
-    nlLookAt(&eye, &target, c->roll[CAM_CUR]);
-    nlStoreMatrix(c->inv_matrix);
-    nlStoreMatrix(c->matrix);
-    nlInvertMatrix(c->inv_matrix);
+    nlLookAt(&eye, &target, cam->roll[CAM_CUR]);
+    nlStoreMatrix(cam->inv_matrix);
+    nlStoreMatrix(cam->matrix);
+    nlInvertMatrix(cam->inv_matrix);
     nlSelectMatrixStack(1);
 }
 
+/* Updates one record, or both on a split screen. */
 void cam_update_view_matrices(void)
 {
     int i;
@@ -484,27 +501,31 @@ void cam_view_noop_hook(void)
 {
 }
 
-void cam_mode_11_12(CamRecord *c)
+/* Side view of both fighters. The distance goal comes from the width and height of the pair (at least 600), the
+   yaw goal is square to the line between them, on the side where the camera is already. The yaw turns 81 units a
+   frame (half a degree) while it is far off and slower near the goal; look-at point, elevation and eye move a
+   fixed fraction of the way. */
+void cam_mode_11_12(CamRecord *cam)
 {
     Vec3 view;
     Vec3 to_a;
     Vec3 to_b;
-    Vec3 v;
+    Vec3 diff;
     float dx, dz;
-    float ca, cb, k, h, y;
-    int ang, goal, d;
-    int e1;
-    int near, t, e;
-    int *ip, *iq;
-    float *fq;
-    Vec3 *vp;
-    Fighter *fa;
-    Fighter *fb;
-    float *p;
-    float *fp;
-    Vec3 *vq;
-    int *jp;
-    int *kp;
+    float cos_a, cos_b, k, height_dist, y;
+    int angle, goal, turn;
+    int elev_now;
+    int near, yaw_now, unused_int;
+    int *unused_int_a, *unused_int_b;
+    float *unused_float_c;
+    Vec3 *unused_vec_a;
+    Fighter *fighter_a;
+    Fighter *fighter_b;
+    float *unused_float_a;
+    float *unused_float_b;
+    Vec3 *unused_vec_b;
+    int *elev_goal;
+    int *elev_cur;
     float *dist_q;
     float *dist_p;
     int *pitch_p;
@@ -512,154 +533,159 @@ void cam_mode_11_12(CamRecord *c)
     Vec3 *eye_q;
     int *roll_p;
 
-    v.x = g_players[1].pos.x - g_players[0].pos.x;
-    v.z = g_players[1].pos.z - g_players[0].pos.z;
-    v.y = ABS_DIFF(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
-    c->dist[CAM_GOAL] = math_signed_sqrt((dx = v.x) * dx + (dz = v.z) * dz);
-    c->dist[CAM_GOAL] +=
+    diff.x = g_players[1].pos.x - g_players[0].pos.x;
+    diff.z = g_players[1].pos.z - g_players[0].pos.z;
+    diff.y = ABS_DIFF(g_players[0].pos.y, g_players[1].pos.y) + 170.0f;
+    cam->dist[CAM_GOAL] = math_signed_sqrt((dx = diff.x) * dx + (dz = diff.z) * dz);
+    cam->dist[CAM_GOAL] +=
         (float)(g_cam_chara_radius[g_players[0].chara] + g_cam_chara_radius[g_players[1].chara]);
-    k = c->dist[CAM_GOAL] * 0.100000024f / 1500.0f + 0.899999976f;
+    k = cam->dist[CAM_GOAL] * 0.100000024f / 1500.0f + 0.899999976f;
     if (k > 1.0f) {
         k = 1.0f;
     }
-    c->dist[CAM_GOAL] = c->dist[CAM_GOAL] / 2.0f * c->screen_w / (c->view_w / 2.0f * k);
-    h = v.y / 2.0f * c->screen_w / (c->view_h / 2.0f * 0.79999995f);
-    if (h > c->dist[CAM_GOAL]) {
-        c->dist[CAM_GOAL] = h;
+    cam->dist[CAM_GOAL] = cam->dist[CAM_GOAL] / 2.0f * cam->screen_w / (cam->view_w / 2.0f * k);
+    height_dist = diff.y / 2.0f * cam->screen_w / (cam->view_h / 2.0f * 0.79999995f);
+    if (height_dist > cam->dist[CAM_GOAL]) {
+        cam->dist[CAM_GOAL] = height_dist;
     }
-    if (c->dist[CAM_GOAL] < 600.0f) {
-        c->dist[CAM_GOAL] = 600.0f;
+    if (cam->dist[CAM_GOAL] < 600.0f) {
+        cam->dist[CAM_GOAL] = 600.0f;
     }
-    c->elev[CAM_GOAL] = 2730;
-    view.x = c->eye[CAM_CUR].x - c->look[CAM_CUR].x;
+    cam->elev[CAM_GOAL] = ANGLE_15;
+    view.x = cam->eye[CAM_CUR].x - cam->look[CAM_CUR].x;
     view.y = 0.0f;
-    view.z = c->eye[CAM_CUR].z - c->look[CAM_CUR].z;
-    to_a.x = g_players[0].pos.x - c->look[CAM_CUR].x;
+    view.z = cam->eye[CAM_CUR].z - cam->look[CAM_CUR].z;
+    to_a.x = g_players[0].pos.x - cam->look[CAM_CUR].x;
     to_a.y = 0.0f;
-    to_a.z = g_players[0].pos.z - c->look[CAM_CUR].z;
-    to_b.x = g_players[1].pos.x - c->look[CAM_CUR].x;
+    to_a.z = g_players[0].pos.z - cam->look[CAM_CUR].z;
+    to_b.x = g_players[1].pos.x - cam->look[CAM_CUR].x;
     to_b.y = 0.0f;
-    to_b.z = g_players[1].pos.z - c->look[CAM_CUR].z;
-    ca = math_vec2_cos_between(view.x, view.z, to_a.x, to_a.z);
-    cb = math_vec2_cos_between(view.x, view.z, to_b.x, to_b.z);
-    if (ca < 0.0f) {
-        ca *= -1.0f;
+    to_b.z = g_players[1].pos.z - cam->look[CAM_CUR].z;
+    cos_a = math_vec2_cos_between(view.x, view.z, to_a.x, to_a.z);
+    cos_b = math_vec2_cos_between(view.x, view.z, to_b.x, to_b.z);
+    if (cos_a < 0.0f) {
+        cos_a *= -1.0f;
     }
-    if (cb < 0.0f) {
-        cb *= -1.0f;
+    if (cos_b < 0.0f) {
+        cos_b *= -1.0f;
     }
-    if (ca > cb) {
-        ca = cb;
+    if (cos_a > cos_b) {
+        cos_a = cos_b;
     }
-    if (ca > 0.79999995f) {
-        c->elev[CAM_GOAL] += 910;
-        c->dist[CAM_GOAL] += 32.0f;
+    if (cos_a > 0.79999995f) {
+        cam->elev[CAM_GOAL] += ANGLE_5;
+        cam->dist[CAM_GOAL] += 32.0f;
     }
-    near = c->dist[CAM_GOAL] < c->dist[CAM_CUR];
+    near = cam->dist[CAM_GOAL] < cam->dist[CAM_CUR];
     if (near) {
-        if (ABS_DIFF(c->dist[CAM_GOAL], c->dist[CAM_CUR]) > 16.0f) {
-            dist_p = &c->dist[CAM_GOAL];
+        if (ABS_DIFF(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) > 16.0f) {
+            dist_p = &cam->dist[CAM_GOAL];
             dist_q = dist_p + 1;
             dist_q[0] += (dist_p[0] - dist_q[0]) / 32.0f;
         }
     } else {
-        if (ABS_DIFF(c->dist[CAM_GOAL], c->dist[CAM_CUR]) > 16.0f) {
-            dist_p = c->dist;
+        if (ABS_DIFF(cam->dist[CAM_GOAL], cam->dist[CAM_CUR]) > 16.0f) {
+            dist_p = cam->dist;
             dist_p[1] += (dist_p[0] - dist_p[1]) / 2.0f;
         }
     }
-    if (v.z == 0.0f) {
-        v.z = 9.99999997e-07f;
+    if (diff.z == 0.0f) {
+        diff.z = 9.99999997e-07f;
     }
-    ang = math_atan2_angle16(v.x, v.z);
-    if (0U) {
-        c->yaw[0] = -c->yaw[0];
+    angle = math_atan2_angle16(diff.x, diff.z);
+    if (0U) { /* no effect: steers SHC's registers */
+        cam->yaw[0] = -cam->yaw[0];
     }
-    c->yaw[CAM_GOAL] = (unsigned short)(ang - c->yaw[CAM_CUR] + 0x4000);
-    if (c->yaw[CAM_GOAL] < 0x4000 || c->yaw[CAM_GOAL] > 0xC000) {
-        c->yaw[CAM_GOAL] = ang + 0x4000;
+    cam->yaw[CAM_GOAL] = (unsigned short)(angle - cam->yaw[CAM_CUR] + ANGLE_90);
+    if (cam->yaw[CAM_GOAL] < ANGLE_90 || cam->yaw[CAM_GOAL] > ANGLE_270) {
+        cam->yaw[CAM_GOAL] = angle + ANGLE_90;
     } else {
-        c->yaw[CAM_GOAL] = ang + 0xC000;
+        cam->yaw[CAM_GOAL] = angle + ANGLE_270;
     }
-    goal = (unsigned short)c->yaw[CAM_GOAL];
-    if (c->yaw[CAM_GOAL] - c->yaw[CAM_CUR] > 0x8000) {
-        c->yaw[CAM_GOAL] -= 0x10000;
+    goal = (unsigned short)cam->yaw[CAM_GOAL];
+    if (cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR] > ANGLE_180) {
+        cam->yaw[CAM_GOAL] -= ANGLE_360;
     }
-    if (c->yaw[CAM_GOAL] - c->yaw[CAM_CUR] < -0x8000) {
-        c->yaw[CAM_GOAL] += 0x10000;
+    if (cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR] < -ANGLE_180) {
+        cam->yaw[CAM_GOAL] += ANGLE_360;
     }
-    t = c->yaw[CAM_CUR];
-    d = goal - t;
-    if (d < 0) {
-        d = t - goal;
+    yaw_now = cam->yaw[CAM_CUR];
+    turn = goal - yaw_now;
+    if (turn < 0) {
+        turn = yaw_now - goal;
     }
-    if (0U) {
-        t = 0;
+    if (0U) { /* no effect: steers SHC's registers */
+        yaw_now = 0;
     }
-    if (d < 2730 || d > 13653) {
-        d = (int)((float)(c->yaw[CAM_GOAL] - c->yaw[CAM_CUR]) / 100.0f);
+    if (turn < ANGLE_15 || turn > ANGLE_75) {
+        turn = (int)((float)(cam->yaw[CAM_GOAL] - cam->yaw[CAM_CUR]) / 100.0f);
     } else {
-        d = (goal - c->yaw[CAM_CUR] < 0 ? -1 : 1) * 81;
+        turn = (goal - cam->yaw[CAM_CUR] < 0 ? -1 : 1) * 81;
     }
-    c->yaw[CAM_CUR] += d;
-    c->yaw[CAM_CUR] &= 0xFFFF;
-    c->pitch[CAM_GOAL] = 4369;
-    pitch_p = c->pitch;
+    cam->yaw[CAM_CUR] += turn;
+    cam->yaw[CAM_CUR] &= ANGLE_MASK;
+    cam->pitch[CAM_GOAL] = 4369;
+    pitch_p = cam->pitch;
     pitch_p[1] += (pitch_p[0] - pitch_p[1]) / 4;
-    jp = c->elev;
-    kp = jp + 1;
-    e1 = *kp;
-    if (0U) {
-        jp++;
-        e1++;
-        e1++;
-        e1++;
+    elev_goal = cam->elev;
+    elev_cur = elev_goal + 1;
+    elev_now = *elev_cur;
+    if (0U) { /* no effect: steers SHC's registers */
+        elev_goal++;
+        elev_now++;
+        elev_now++;
+        elev_now++;
     }
-    kp[0] += ((jp[0] >= e1) ? (short)(jp[0] - e1) : (short)(jp[0] - e1)) / 16;
-    k = c->dist[CAM_CUR] * math_cos_angle16(c->elev[CAM_CUR]);
-    fa = g_players;
-    fb = g_players + 1;
-    if (0U) {
-        fa += 1;
+    elev_cur[0] += ((elev_goal[0] >= elev_now) ? (short)(elev_goal[0] - elev_now)
+                                               : (short)(elev_goal[0] - elev_now)) /
+                   16;
+    k = cam->dist[CAM_CUR] * math_cos_angle16(cam->elev[CAM_CUR]);
+    fighter_a = g_players;
+    fighter_b = g_players + 1;
+    if (0U) { /* no effect: steers SHC's registers */
+        fighter_a += 1;
     }
-    c->look[CAM_GOAL].x = (fa->pos.x + fb->pos.x) / 2.0f;
-    c->look[CAM_GOAL].z = (fa->pos.z + fb->pos.z) / 2.0f;
-    if (ABS_DIFF(c->look[CAM_GOAL].x, c->look[CAM_CUR].x) > 0.0698131621f) {
-        look_p = c->look;
+    cam->look[CAM_GOAL].x = (fighter_a->pos.x + fighter_b->pos.x) / 2.0f;
+    cam->look[CAM_GOAL].z = (fighter_a->pos.z + fighter_b->pos.z) / 2.0f;
+    if (ABS_DIFF(cam->look[CAM_GOAL].x, cam->look[CAM_CUR].x) > 0.0698131621f) {
+        look_p = cam->look;
         look_p[1].x += (look_p[0].x - look_p[1].x) / 8.0f;
     }
-    if (ABS_DIFF(c->look[CAM_GOAL].z, c->look[CAM_CUR].z) > 0.0698131621f) {
-        c->look[CAM_CUR].z += (c->look[CAM_GOAL].z - c->look[CAM_CUR].z) / 8.0f;
+    if (ABS_DIFF(cam->look[CAM_GOAL].z, cam->look[CAM_CUR].z) > 0.0698131621f) {
+        cam->look[CAM_CUR].z += (cam->look[CAM_GOAL].z - cam->look[CAM_CUR].z) / 8.0f;
     }
-    c->look[CAM_GOAL].y = k * math_tan_angle16(c->pitch[CAM_CUR]);
+    cam->look[CAM_GOAL].y = k * math_tan_angle16(cam->pitch[CAM_CUR]);
     y = g_players[1].pos.y > g_players[0].pos.y ? g_players[0].pos.y : g_players[1].pos.y;
     if (y > 200.0f) {
-        c->look[CAM_GOAL].y += y;
+        cam->look[CAM_GOAL].y += y;
     }
     y = g_players[1].pos.y < g_players[0].pos.y ? g_players[0].pos.y : g_players[1].pos.y;
-    if (y > c->look[CAM_GOAL].y + 0.0f) {
-        c->look[CAM_GOAL].y += y - c->look[CAM_GOAL].y - 0.0f;
+    if (y > cam->look[CAM_GOAL].y + 0.0f) {
+        cam->look[CAM_GOAL].y += y - cam->look[CAM_GOAL].y - 0.0f;
     }
-    if (ABS_DIFF(c->look[CAM_GOAL].y, c->look[CAM_CUR].y) > 10.0f) {
-        look_p = c->look;
+    if (ABS_DIFF(cam->look[CAM_GOAL].y, cam->look[CAM_CUR].y) > 10.0f) {
+        look_p = cam->look;
         look_p[1].y += (float)((short)(look_p[0].y - look_p[1].y) / 8);
     }
-    c->eye[CAM_GOAL].y = c->look[CAM_CUR].y + math_sin_angle16(c->elev[CAM_CUR]) * c->dist[CAM_CUR];
-    eye_q = &c->eye[CAM_CUR];
-    eye_q[0].y += (c->eye[CAM_GOAL].y - eye_q[0].y) / 4.0f;
-    c->eye[CAM_CUR].x = c->look[CAM_CUR].x + k * math_sin_angle16(c->yaw[CAM_CUR]);
-    c->eye[CAM_CUR].z = c->look[CAM_CUR].z + k * math_cos_angle16(c->yaw[CAM_CUR]);
-    c->roll[CAM_GOAL] = 0;
-    roll_p = c->roll;
+    cam->eye[CAM_GOAL].y =
+        cam->look[CAM_CUR].y + math_sin_angle16(cam->elev[CAM_CUR]) * cam->dist[CAM_CUR];
+    eye_q = &cam->eye[CAM_CUR];
+    eye_q[0].y += (cam->eye[CAM_GOAL].y - eye_q[0].y) / 4.0f;
+    cam->eye[CAM_CUR].x = cam->look[CAM_CUR].x + k * math_sin_angle16(cam->yaw[CAM_CUR]);
+    cam->eye[CAM_CUR].z = cam->look[CAM_CUR].z + k * math_cos_angle16(cam->yaw[CAM_CUR]);
+    cam->roll[CAM_GOAL] = 0;
+    roll_p = cam->roll;
     roll_p[1] += (short)(roll_p[0] - roll_p[1]) / 10;
-    cam_publish_heading(c);
+    cam_publish_heading(cam);
 }
 
+/* Changes how easily the running mode can be replaced. */
 void cam_set_priority(int index, char priority)
 {
     g_cam_records[index].priority = priority;
 }
 
+/* Starts a mode if its priority is not below that of the running one; returns 1 when it was accepted. */
 int cam_request_mode(int mode, char target, unsigned char priority)
 {
 

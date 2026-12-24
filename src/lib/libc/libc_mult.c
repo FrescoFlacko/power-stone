@@ -4,11 +4,9 @@ extern void mvsto2b(unsigned char *bytes, const unsigned short *half);
 typedef unsigned long size_t;
 extern void *memcpy(void *s1, const void *s2, size_t n);
 extern void *memset(void *s, int c, size_t n);
-void mult(const unsigned char *a, const unsigned char *b,
-           unsigned char *product);
+void mult(const unsigned char *a, const unsigned char *b, unsigned char *product);
 
-void mult(const unsigned char *a, const unsigned char *b,
-           unsigned char *product)
+void mult(const unsigned char *a, const unsigned char *b, unsigned char *product)
 {
     short i;
     short j;

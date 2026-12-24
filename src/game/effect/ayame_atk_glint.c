@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char pad[0x580];
@@ -15,54 +16,57 @@ typedef struct {
     char p004[0x300 - 0x004];
     MatSet mats[8];
     char p7100[0x71A4 - 0x300 - 8 * 0xDC0];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char p71a6[0x71F1 - 0x71A6];
     signed char form;
 } Pl;
 
 
+/* Attaches a glint model to the owner's joint 8 for param frames, and remembers which motion the
+   owner was playing. */
 void fx_spawn_ayame_atk_glint(Pl *owner, int param)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->id;
-        o->flags = 13;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = param;
-        o->count_b = owner->f71a4;
-        o->count_c = owner->f71a5;
-        o->pos = k_ayame_atk_glint_pos;
-        o->rot = k_ayame_atk_glint_rot;
-        o->scale = k_ayame_atk_glint_scale;
-        o->owner = (GameObject *)owner;
-        o->attach_mtx = &owner->mats[owner->form].m8;
-        o->update = fx_tick_ayame_atk_glint;
-        part = o->part[0];
-        obj_part_set_model(part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * 24),
-                           19);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->id;
+        obj->flags = DRAW_POS | DRAW_ROT_Y | DRAW_ROT_Z;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = param;
+        obj->count_b = owner->motion_bank;
+        obj->count_c = owner->motion_id;
+        obj->pos = k_ayame_atk_glint_pos;
+        obj->rot = k_ayame_atk_glint_rot;
+        obj->scale = k_ayame_atk_glint_scale;
+        obj->owner = (GameObject *)owner;
+        obj->attach_mtx = &owner->mats[owner->form].m8;
+        obj->update = fx_tick_ayame_atk_glint;
+        part = obj->part[0];
+        obj_part_set_model(
+            part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->id * SPR_BANK_SIZE), 19);
         part->active = 1;
-        part->flags = 1;
+        part->flags = DRAW_POS;
     }
 }
 
-void fx_tick_ayame_atk_glint(GameObject *o)
+/* Destroys the glint when its time runs out or the owner starts another motion. */
+void fx_tick_ayame_atk_glint(GameObject *obj)
 {
-    Pl *pl;
+    Pl *fighter;
 
-    if (++o->timer >= o->count_a) {
-        obj_destroy(o);
+    if (++obj->timer >= obj->count_a) {
+        obj_destroy(obj);
         return;
     }
-    pl = (Pl *)o->owner;
-    if (o->count_b != pl->f71a4 || o->count_c != pl->f71a5) {
-        obj_destroy(o);
+    fighter = (Pl *)obj->owner;
+    if (obj->count_b != fighter->motion_bank || obj->count_c != fighter->motion_id) {
+        obj_destroy(obj);
     }
 }

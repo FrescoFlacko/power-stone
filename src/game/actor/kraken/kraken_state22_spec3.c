@@ -1,7 +1,10 @@
 /* @unit 0c086d98-0c08759a -macsave=1 */
+/* Kraken: throw 3, which swallows the opponent (it follows power attack 5), the victim side, the result pose
+   (state 21) and the entrance (state 22). */
 #define OWN_g_players
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
@@ -20,134 +23,143 @@ extern Key k_kraken_special3_move_keys[];
 extern void pl_kraken_step_joint_keyframes(Fighter *);
 #define WORK(p) ((KrakenWork *)&(p)->work[0])
 
-void pl_kraken_play_attached_keyframes(Fighter *pl)
+/* Runs the script of the victim's body in throw 3. Each key names a frame and a change: some shrink parts of the opponent to nothing, one after the other, so that he seems to disappear into the weapon. The keys also place the opponent in front of Kraken: distance and height. */
+void pl_kraken_play_attached_keyframes(Fighter *fighter)
 {
-    KrakenWork *w = WORK(pl);
-    Fighter *t = pl->opponent;
-    Key *k = w->keys;
+    KrakenWork *work = WORK(fighter);
+    Fighter *target = fighter->opponent;
+    Key *k = work->keys;
     Key *prev;
-    float f;
+    float offset;
 
-    while (pl->motion_frame > k->frame)
+    while (fighter->motion_frame > k->frame)
         k++;
     switch (k->kind) {
     case 1:
-        t->body[t->power_form][3].scale.x = t->body[t->power_form][3].scale.y =
-            t->body[t->power_form][3].scale.z = 0.0f;
-        t->body[t->power_form][10].scale.x = t->body[t->power_form][10].scale.y =
-            t->body[t->power_form][10].scale.z = 0.0f;
-        t->body[t->power_form][6].scale.x = t->body[t->power_form][6].scale.y =
-            t->body[t->power_form][6].scale.z = 0.0f;
+        target->body[target->power_form][3].scale.x = target->body[target->power_form][3].scale.y =
+            target->body[target->power_form][3].scale.z = 0.0f;
+        target->body[target->power_form][10].scale.x =
+            target->body[target->power_form][10].scale.y =
+                target->body[target->power_form][10].scale.z = 0.0f;
+        target->body[target->power_form][6].scale.x = target->body[target->power_form][6].scale.y =
+            target->body[target->power_form][6].scale.z = 0.0f;
         break;
     case 2:
-        t->body[t->power_form][1].scale.x = t->body[t->power_form][1].scale.y =
-            t->body[t->power_form][1].scale.z = 0.0f;
+        target->body[target->power_form][1].scale.x = target->body[target->power_form][1].scale.y =
+            target->body[target->power_form][1].scale.z = 0.0f;
         break;
     case 3:
-        t->body[t->power_form][0].scale.x = t->body[t->power_form][0].scale.y =
-            t->body[t->power_form][0].scale.z = 0.0f;
+        target->body[target->power_form][0].scale.x = target->body[target->power_form][0].scale.y =
+            target->body[target->power_form][0].scale.z = 0.0f;
         break;
     }
-    if (pl->motion_frame == k->frame) {
-        t->pos.x = pl->pos.x + math_sin_angle16(pl->rot.y) * k->dist;
-        t->pos.y = pl->pos.y + k->y;
-        t->pos.z = pl->pos.z + math_cos_angle16(pl->rot.y) * k->dist;
+    if (fighter->motion_frame == k->frame) {
+        target->pos.x = fighter->pos.x + math_sin_angle16(fighter->rot.y) * k->dist;
+        target->pos.y = fighter->pos.y + k->y;
+        target->pos.z = fighter->pos.z + math_cos_angle16(fighter->rot.y) * k->dist;
     } else {
-        f = k->dist + (k->dist - (prev = k - 1)->dist) / (k->frame - prev->frame);
-        t->pos.x = pl->pos.x + f * math_sin_angle16(pl->rot.y);
-        t->pos.z = pl->pos.z + f * math_cos_angle16(pl->rot.y);
-        f = k->y + (k->y - prev->y) / (k->frame - prev->frame);
-        t->pos.y = pl->pos.y + f;
+        offset = k->dist + (k->dist - (prev = k - 1)->dist) / (k->frame - prev->frame);
+        target->pos.x = fighter->pos.x + offset * math_sin_angle16(fighter->rot.y);
+        target->pos.z = fighter->pos.z + offset * math_cos_angle16(fighter->rot.y);
+        offset = k->y + (k->y - prev->y) / (k->frame - prev->frame);
+        target->pos.y = fighter->pos.y + offset;
     }
 }
 
-void pl_kraken_special_id3_phase0(Fighter *pl)
+/* Starts both motions and the script that moves the weapon. */
+void pl_kraken_special_id3_phase0(Fighter *fighter)
 {
-    KrakenWork *w = WORK(pl);
+    KrakenWork *work = WORK(fighter);
 
-    pl_start_motion(pl, 4, 3);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    pl_start_motion_owner(pl->opponent, 4, 51);
-    pl->opponent->motion_dirty_a = pl->opponent->motion_dirty_b = 1;
-    pl->opponent->effect_flag_b = 1;
-    pl->opponent->effect_flag_c = 1;
-    w->motion = k_kraken_special3_motion_keys;
-    pl_kraken_step_joint_keyframes(pl);
-    pl->opponent->step2 = 3;
-    pl->opponent->f0c = 0;
-    pl->timer = 14;
-    pl->step++;
+    pl_start_motion(fighter, MOT_BANK_POWER, 3);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 51);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    work->motion = k_kraken_special3_motion_keys;
+    pl_kraken_step_joint_keyframes(fighter);
+    fighter->opponent->step2 = 3;
+    fighter->opponent->step3 = 0;
+    fighter->timer = 14;
+    fighter->step++;
 }
 
-void pl_kraken_special_id3_phase1(Fighter *pl)
+/* After 14 frames turns the opponent around and starts the script that makes him disappear. */
+void pl_kraken_special_id3_phase1(Fighter *fighter)
 {
-    KrakenWork *w = WORK(pl);
-    Vec3 v;
+    KrakenWork *work = WORK(fighter);
+    Vec3 pos;
 
-    pl_step_motion(pl);
-    pl_kraken_step_joint_keyframes(pl);
-    pl_apply_motion_translation(pl);
-    if (--pl->timer == 0) {
-        pl->step++;
-        pl->opponent->f0c = 2;
-        pl->timer = 82;
-        pl_start_motion_owner(pl->opponent, 4, 51);
-        pl->opponent->motion_dirty_a = pl->opponent->motion_dirty_b = 1;
-        w->motion = k_kraken_special3_motion_keys;
-        pl_kraken_step_joint_keyframes(pl);
-        pl->opponent->rot.y = (unsigned short)(pl->rot.y + 0x8000);
-        w->keys = k_kraken_special3_move_keys;
-        pl_kraken_play_attached_keyframes(pl);
-        snd_play_char_voice(pl, 53);
+    pl_step_motion(fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_apply_motion_translation(fighter);
+    if (--fighter->timer == 0) {
+        fighter->step++;
+        fighter->opponent->step3 = 2;
+        fighter->timer = 82;
+        pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 51);
+        fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+        work->motion = k_kraken_special3_motion_keys;
+        pl_kraken_step_joint_keyframes(fighter);
+        fighter->opponent->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        work->keys = k_kraken_special3_move_keys;
+        pl_kraken_play_attached_keyframes(fighter);
+        snd_play_char_voice(fighter, 53);
     }
 }
 
-void pl_kraken_special_id3_phase2(Fighter *pl)
+/* The opponent is inside: hits at 58, 30 and 0 frames before the end (hit records 53, 52 and 54), each with a
+   voice and an effect in front of the weapon. Then the weapon spits him out. */
+void pl_kraken_special_id3_phase2(Fighter *fighter)
 {
-    KrakenWork *w = WORK(pl);
-    Vec3 v;
+    KrakenWork *work = WORK(fighter);
+    Vec3 pos;
 
-    pl_step_motion(pl);
-    pl_kraken_step_joint_keyframes(pl);
-    pl_kraken_play_attached_keyframes(pl);
-    pl_apply_motion_translation(pl);
-    if (pl->timer == 30) {
-        thunk_math_mat_get_translate(&PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][4], &v);
-        v.x += 30.0f * math_sin_angle16(pl->rot.y);
-        v.y -= 60.0f;
-        v.z += 30.0f * math_cos_angle16(pl->rot.y);
-        fx_spawn_hit_effect(&v, &pl->rot, pl->slot, 6);
-        snd_play_hit_se(1 - pl->slot, 0);
-        snd_play_char_voice(pl, 53);
-        obj_set_owner_hit_record(pl, 52);
+    pl_step_motion(fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_kraken_play_attached_keyframes(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->timer == 30) {
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][4], &pos);
+        pos.x += 30.0f * math_sin_angle16(fighter->rot.y);
+        pos.y -= 60.0f;
+        pos.z += 30.0f * math_cos_angle16(fighter->rot.y);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 6);
+        snd_play_hit_se(1 - fighter->slot, 0);
+        snd_play_char_voice(fighter, 53);
+        obj_set_owner_hit_record(fighter, 52);
     }
-    if (pl->timer == 58) {
-        thunk_math_mat_get_translate(&PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][4], &v);
-        v.x += 30.0f * math_sin_angle16(pl->rot.y);
-        v.y -= 60.0f;
-        v.z += 30.0f * math_cos_angle16(pl->rot.y);
-        fx_spawn_hit_effect(&v, &pl->rot, pl->slot, 7);
-        snd_play_hit_se(1 - pl->slot, 0);
-        snd_play_char_voice(pl, 53);
-        obj_set_owner_hit_record(pl, 53);
+    if (fighter->timer == 58) {
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][4], &pos);
+        pos.x += 30.0f * math_sin_angle16(fighter->rot.y);
+        pos.y -= 60.0f;
+        pos.z += 30.0f * math_cos_angle16(fighter->rot.y);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 7);
+        snd_play_hit_se(1 - fighter->slot, 0);
+        snd_play_char_voice(fighter, 53);
+        obj_set_owner_hit_record(fighter, 53);
     }
-    if (--pl->timer == 0) {
-        pl->step++;
-        pl->timer = 28;
-        pl_start_motion(pl, 4, 4);
-        pl->motion_dirty_a = pl->motion_dirty_b = 1;
-        w->motion = k_kraken_dive_end_keys;
-        pl_kraken_step_joint_keyframes(pl);
-        thunk_math_mat_get_translate(&PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][4], &v);
-        v.x += 30.0f * math_sin_angle16(pl->rot.y);
-        v.y -= 60.0f;
-        v.z += 30.0f * math_cos_angle16(pl->rot.y);
-        fx_spawn_hit_effect(&v, &pl->rot, pl->slot, 8);
-        snd_play_hit_se(1 - pl->slot, 0);
-        snd_play_char_voice(pl, 53);
-        obj_set_owner_hit_record(pl, 54);
+    if (--fighter->timer == 0) {
+        fighter->step++;
+        fighter->timer = 28;
+        pl_start_motion(fighter, MOT_BANK_POWER, 4);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        work->motion = k_kraken_dive_end_keys;
+        pl_kraken_step_joint_keyframes(fighter);
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][4], &pos);
+        pos.x += 30.0f * math_sin_angle16(fighter->rot.y);
+        pos.y -= 60.0f;
+        pos.z += 30.0f * math_cos_angle16(fighter->rot.y);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 8);
+        snd_play_hit_se(1 - fighter->slot, 0);
+        snd_play_char_voice(fighter, 53);
+        obj_set_owner_hit_record(fighter, 54);
     }
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         snd_play_hit_se(0, 0x2C0);
         snd_play_hit_se(0, 0x2C0);
         snd_play_hit_se(0, 0);
@@ -164,153 +176,163 @@ void pl_kraken_special_id3_phase2(Fighter *pl)
     }
 }
 
-void pl_kraken_special_id3_phase3(Fighter *pl)
+/* The last damage after 28 frames; it ends the throw for the opponent. */
+void pl_kraken_special_id3_phase3(Fighter *fighter)
 {
-    pl_step_motion(pl);
-    pl_kraken_step_joint_keyframes(pl);
-    pl_apply_motion_translation(pl);
-    if (--pl->timer == 0) {
-        pl->step++;
-        obj_set_owner_hit_record(pl, 49);
-        obj_force_owner_state27(pl, 49);
+    pl_step_motion(fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_apply_motion_translation(fighter);
+    if (--fighter->timer == 0) {
+        fighter->step++;
+        obj_set_owner_hit_record(fighter, 49);
+        obj_force_owner_state27(fighter, 49);
     }
 }
 
-void pl_kraken_special_id3_phase4(Fighter *pl)
+/* The weapon shrinks back to its normal size. */
+void pl_kraken_special_id3_phase4(Fighter *fighter)
 {
-    Joint *m = &pl->body[1][4];
-    float s;
+    Joint *part = &fighter->body[1][4];
+    float scale;
 
-    s = m->scale.x;
-    s -= 0.28571427f;
-    if (s < 1.0f) {
-        s = 1.0f;
+    scale = part->scale.x;
+    scale -= 0.28571427f;
+    if (scale < 1.0f) {
+        scale = 1.0f;
     }
-    m->scale.x = m->scale.y = m->scale.z = s;
-    pl_step_motion(pl);
-    pl_kraken_step_joint_keyframes(pl);
-    pl_apply_motion_translation(pl);
-    if (pl->key_flags) {
-        pl->step++;
-        m = &pl->body[1][4];
-        m->scale.x = m->scale.y = m->scale.z = 1.0f;
+    part->scale.x = part->scale.y = part->scale.z = scale;
+    pl_step_motion(fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        fighter->step++;
+        part = &fighter->body[1][4];
+        part->scale.x = part->scale.y = part->scale.z = 1.0f;
     }
 }
 
-void pl_kraken_special_id3_phase5(Fighter *pl)
+/* Kraken throw 3, phase 5: ends the action */
+void pl_kraken_special_id3_phase5(Fighter *fighter)
 {
-    pl_end_action_choose_state(pl);
+    pl_end_action_choose_state(fighter);
 }
 
-void pl_kraken_special_id3(Fighter *pl)
+/* Throw 3: phase dispatcher. */
+void pl_kraken_special_id3(Fighter *fighter)
 {
-    switch (pl->step) {
+    switch (fighter->step) {
     case 0:
-        pl_kraken_special_id3_phase0(pl);
+        pl_kraken_special_id3_phase0(fighter);
         break;
     case 1:
-        pl_kraken_special_id3_phase1(pl);
+        pl_kraken_special_id3_phase1(fighter);
         break;
     case 2:
-        pl_kraken_special_id3_phase2(pl);
+        pl_kraken_special_id3_phase2(fighter);
         break;
     case 3:
-        pl_kraken_special_id3_phase3(pl);
+        pl_kraken_special_id3_phase3(fighter);
         break;
     case 4:
-        pl_kraken_special_id3_phase4(pl);
+        pl_kraken_special_id3_phase4(fighter);
         break;
     case 5:
-        pl_kraken_special_id3_phase5(pl);
+        pl_kraken_special_id3_phase5(fighter);
         break;
     }
 }
 
-void pl_kraken_victim_phase3(Fighter *pl)
+/* Kraken throw victim, phase 3: motion, then hides the model */
+void pl_kraken_victim_phase3(Fighter *fighter)
 {
-    Joint *m;
+    Joint *part;
 
-    pl->hit_on[2] = 1;
-    switch (pl->f0c) {
+    fighter->hit_on[2] = 1;
+    switch (fighter->step3) {
     case 0:
-        pl->f0c++;
+        fighter->step3++;
         break;
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
         }
     case 1:
         break;
     case 2:
-        pl_step_motion_owner(pl);
-        pl_apply_motion_translation(pl);
-        if (pl->key_flags) {
-            m = pl->body[pl->power_form];
-            m->scale.x = m->scale.y = m->scale.z = 0.0f;
-            pl->visible = 0;
-            pl->f0c++;
+        pl_step_motion_owner(fighter);
+        pl_apply_motion_translation(fighter);
+        if (fighter->key_flags) {
+            part = fighter->body[fighter->power_form];
+            part->scale.x = part->scale.y = part->scale.z = 0.0f;
+            fighter->visible = 0;
+            fighter->step3++;
         }
         break;
     }
 }
 
-void pl_kraken_victim_dispatch(Fighter *pl)
+/* Runs the victim side of the throw that step2 names. Only throw 3 has its own here. */
+void pl_kraken_victim_dispatch(Fighter *fighter)
 {
-    switch (pl->step2) {
+    switch (fighter->step2) {
     case 3:
-        pl_kraken_victim_phase3(pl);
+        pl_kraken_victim_phase3(fighter);
         break;
     }
 }
 
-void pl_kraken_state21_update(Fighter *pl)
+/* Result pose: starts one of four motions of bank 3 by step2 and holds it. */
+void pl_kraken_state21_update(Fighter *fighter)
 {
-    switch (pl->step) {
+    switch (fighter->step) {
     case 0:
-        switch (pl->step2) {
+        switch (fighter->step2) {
         case 0:
-            pl_start_motion(pl, 3, 2);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
             break;
         case 1:
-            pl_start_motion(pl, 3, 3);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B);
             break;
         case 2:
-            pl_start_motion(pl, 3, 5);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A_NEXT);
             break;
         case 3:
-            pl_start_motion(pl, 3, 6);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B_NEXT);
             break;
         }
-        pl->motion_dirty_a = pl->motion_dirty_b = 1;
-        pl->step++;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
         break;
     case 1:
-        pl_step_motion(pl);
+        pl_step_motion(fighter);
         break;
     }
 }
 
-void pl_kraken_state22_phase0(Fighter *pl)
+/* Starts the entrance motion, 1 for the first and 0 for the second kind. */
+void pl_kraken_state22_phase0(Fighter *fighter)
 {
-    pl_start_motion(pl, 3, pl->step2 == 0 ? 1 : 0);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    pl->step++;
+    pl_start_motion(fighter, 3, fighter->step2 == 0 ? 1 : 0);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step++;
 }
 
-void pl_kraken_state22_phase1(Fighter *pl)
+/* Waits for the end of the motion. */
+void pl_kraken_state22_phase1(Fighter *fighter)
 {
-    if (pl_step_motion(pl)) {
-        pl_end_action_choose_state(pl);
-        pl_timer_arm_forever(pl);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
+        pl_timer_arm_forever(fighter);
     }
 }
 
-void pl_kraken_state22_update(Fighter *pl)
+/* Entrance. */
+void pl_kraken_state22_update(Fighter *fighter)
 {
-    switch (pl->step) {
+    switch (fighter->step) {
     case 0:
-        pl_kraken_state22_phase0(pl);
+        pl_kraken_state22_phase0(fighter);
         break;
     case 1:
-        pl_kraken_state22_phase1(pl);
+        pl_kraken_state22_phase1(fighter);
         break;
     }
 }

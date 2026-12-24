@@ -1,38 +1,44 @@
 /* @unit 0c061434-0c062050 -extra=a=400 */
+/* Boot, the main loop and its choice of scene, the vertical-blank handler and the soft reset */
 #define OWN_g_game_work
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* game_request_exit: any other value opens the memory card screen */
+#define EXIT_TO_ATTRACT 0
+#define EXIT_TO_MENU 1
 
 typedef struct {
-    signed char f0[4];
+    signed char scene[4];
     char p04[0x1F];
-    signed char f23;
-    signed char f24;
-    signed char f25;
-    signed char f26;
+    signed char attract_active;
+    signed char menu_active;
+    signed char boot_active;
+    signed char card_screen_active;
     char p27[0x1];
-    signed char f28;
+    signed char region;
     char p29[0x2];
-    signed char f2b;
-    signed char f2c;
-    signed char f2d;
-    signed char f2e;
+    signed char freeplay;
+    signed char demo_sound;
+    signed char continue_on;
+    signed char sound_mode;
     signed char f2f;
     signed char f30;
-    signed char f31;
-    signed char f32;
+    signed char difficulty;
+    signed char damage_level;
     signed char f33;
-    signed char f34;
-    signed char f35;
+    signed char rounds_1p;
+    signed char rounds_vs;
     signed char f36;
     signed char f37;
     char p38[0xF3];
-    signed char f12b;
-    signed char f12c;
-    signed char f12d;
+    signed char debug_pause;
+    signed char pause_latched;
+    signed char slow_rate;
     char p12e[0xF];
-    signed char f13d;
+    signed char card_check_done;
     char p13e[0x1];
-    signed char f13f;
+    signed char title_waiting;
     int boot_state;
     int running;
 } GameWorkView;
@@ -125,21 +131,25 @@ extern void dc_port_frame(void); /* dc/port/dc_port.c */
 extern void dc_port_draw(void);
 #endif
 
+/* Installs the vertical-blank handler */
 void sys_vsync_handler_install(void)
 {
     sys_set_interrupt_handler(1, sys_vsync_handler);
 }
 
+/* Removes the vertical-blank handler */
 void sys_vsync_handler_remove(void)
 {
     sys_set_interrupt_handler(1, 0);
 }
 
+/* Initialises the display */
 void sys_init_display(int arg)
 {
     gfx_init_display_mode(arg, 128, 1);
 }
 
+/* Shows a black screen */
 void sys_blank_screen_black(void)
 {
     bgm_stop_all();
@@ -149,6 +159,7 @@ void sys_blank_screen_black(void)
     vib_stop_all();
 }
 
+/* Shows a white screen */
 void sys_blank_screen_white(void)
 {
     gfx_set_background_color(-1, -1, -1);
@@ -156,6 +167,7 @@ void sys_blank_screen_white(void)
     gfx_flip_frame_buffer();
 }
 
+/* Checks the disc tray and restarts when it opens */
 int sys_poll_disc_tray(void)
 {
     register int result;
@@ -181,6 +193,7 @@ int sys_poll_disc_tray(void)
     return 0;
 }
 
+/* Error callback of the disc file system */
 void sys_gd_error_callback(int context, int result)
 {
     if (result == -23)
@@ -188,6 +201,7 @@ void sys_gd_error_callback(int context, int result)
     ++g_gdfs_error_count;
 }
 
+/* Picks the display mode for the video standard */
 void sys_set_boot_state(void)
 {
     switch (sys_get_video_standard()) {
@@ -211,13 +225,16 @@ void sys_set_boot_state(void)
 }
 
 #define ALIGN32(p) (((int)(p) & -32) + 32)
-#define PAD_RESET(i)                                                                        \
-    ((g_pad_state[i].trig & 8) && (g_pad_state[i].held & 4) && (g_pad_state[i].held & 2) && \
-     (g_pad_state[i].held & 0x400) && (g_pad_state[i].held & 0x200))
+#define PAD_RESET(i)                                                       \
+    ((g_pad_state[i].trig & BTN_START) && (g_pad_state[i].held & BTN_A) && \
+     (g_pad_state[i].held & BTN_B) && (g_pad_state[i].held & BTN_X) &&     \
+     (g_pad_state[i].held & BTN_Y))
 #define RESET_REQUEST() \
     (!g_vmu_ctl && (sys_poll_disc_tray() || g_disc_load_failed || PAD_RESET(0) || PAD_RESET(1)))
-#define CLEAR_STEPS(g) ((g)->f0[0] = (g)->f0[1] = (g)->f0[2] = (g)->f0[3] = 0)
+#define CLEAR_STEPS(g) ((g)->scene[0] = (g)->scene[1] = (g)->scene[2] = (g)->scene[3] = 0)
 
+/* Starts the hardware, then runs the game until something clears `running`. A late frame runs
+ * two steps */
 void sys_main_loop(void)
 {
     void *int_stack;
@@ -265,6 +282,7 @@ void sys_main_loop(void)
     sys_shutdown_all();
 }
 
+/* Vertical blank: counts it and feeds the music streams */
 int sys_vsync_handler(void)
 {
     g_sys_vblank_tick++;
@@ -272,9 +290,10 @@ int sys_vsync_handler(void)
     return 0;
 }
 
+/* One step of the game: reads the pads, then runs the scene the flags in g_game_work choose */
 void sys_main_loop_step(void)
 {
-    GameWorkView *g = &g_game_work;
+    GameWorkView *work = &g_game_work;
 
     pdExecPeripheralServer();
     syRtcExecServer();
@@ -285,77 +304,80 @@ void sys_main_loop_step(void)
     game_pad_update();
     vmu_unmount_current();
     _builtin_set_imask(0);
-    if (!g->f13d) {
+    if (!work->card_check_done) {
         vmu_check_task();
-        if (g->f13d)
-            CLEAR_STEPS(g);
+        if (work->card_check_done)
+            CLEAR_STEPS(work);
         if (RESET_REQUEST()) {
             sys_blank_screen_black();
-            g->running = 0;
+            work->running = 0;
         }
-    } else if (g->f25) {
+    } else if (work->boot_active) {
         boot_screens_update();
-        if (!g->f25) {
-            CLEAR_STEPS(g);
-            g->f12c = 0;
-            g->f12b = 0;
-            g->f12d = 0;
-            g->f23 = 1;
+        if (!work->boot_active) {
+            CLEAR_STEPS(work);
+            work->pause_latched = 0;
+            work->debug_pause = 0;
+            work->slow_rate = 0;
+            work->attract_active = 1;
         }
-    } else if (g->f26) {
+    } else if (work->card_screen_active) {
         vmu_autosave_scene_update();
-        if (!g->f26) {
-            CLEAR_STEPS(g);
-            g->f23 = 1;
+        if (!work->card_screen_active) {
+            CLEAR_STEPS(work);
+            work->attract_active = 1;
         }
         if (RESET_REQUEST()) {
             sys_blank_screen_black();
-            g->running = 0;
+            work->running = 0;
         }
-    } else if (g->f23) {
+    } else if (work->attract_active) {
         attract_mode_update();
-        if (!g->f23) {
-            CLEAR_STEPS(g);
-            g->f24 = 1;
-            g->f13f = 0;
+        if (!work->attract_active) {
+            CLEAR_STEPS(work);
+            work->menu_active = 1;
+            work->title_waiting = 0;
             sys_blank_screen_white();
         } else if (RESET_REQUEST()) {
             sys_blank_screen_black();
-            g->running = 0;
+            work->running = 0;
         }
-    } else if (g->f24) {
-        if (g->f13f) {
+    } else if (work->menu_active) {
+        if (work->title_waiting) {
             if (RESET_REQUEST()) {
                 sys_blank_screen_black();
-                g->running = 0;
+                work->running = 0;
             }
         } else {
             if (RESET_REQUEST()) {
-                game_request_exit(1);
+                game_request_exit(EXIT_TO_MENU);
                 bgm_stop_all();
                 sys_blank_screen_white();
             }
         }
-        g->f13f = 0;
+        work->title_waiting = 0;
         menu_option_scene_update();
-        if (!g->f24)
-            CLEAR_STEPS(g);
+        if (!work->menu_active)
+            CLEAR_STEPS(work);
     } else {
         game_play_step();
-        if (g->f23) {
-            CLEAR_STEPS(g);
+        if (work->attract_active) {
+            CLEAR_STEPS(work);
             sys_blank_screen_black();
-        } else if (g->f24) {
-            g->f13f = 0;
+        } else if (work->menu_active) {
+            work->title_waiting = 0;
             sys_blank_screen_black();
         } else if (RESET_REQUEST()) {
-            game_request_exit(1);
+            game_request_exit(EXIT_TO_MENU);
             bgm_stop_all();
             sys_blank_screen_white();
         }
     }
 }
 
+/* Starts the machine: pads, the GD drive (returning to the BIOS when it does not answer), clock,
+   sound mode, renderer, textures, fog and matrices, then the default game settings, music and
+   memory cards. Interrupts are masked until the drive is ready. */
 void sys_init_all(void)
 {
     int mode;
@@ -398,9 +420,9 @@ void sys_init_all(void)
     syCfgInit(cfg_work);
     syCfgGetSoundMode(&mode);
     if (mode == 0)
-        g_game_work.f2e = 1;
+        g_game_work.sound_mode = 1;
     else
-        g_game_work.f2e = 0;
+        g_game_work.sound_mode = 0;
     _builtin_set_imask(0);
     ADXT_Init();
     gdFsEntryErrFuncAll(sys_gd_error_callback, 0);
@@ -423,27 +445,27 @@ void sys_init_all(void)
     gfx_set_fog_density(0xFF09);
     nlSelectMatrixStack(3);
     nlUnitMatrix();
-    nlPerspective(7464, 1.3333333f, 0.29999998f, 12000.0f);
+    nlPerspective(VIEW_FOV, VIEW_ASPECT, VIEW_NEAR, VIEW_FAR);
     nlSelectMatrixStack(1);
     nl_texture_state_reset();
     nlObjPutInit();
     fxslot_init_all();
-    g_game_work.f25 = 1;
-    g_game_work.f23 = 1;
-    g_game_work.f24 = 0;
-    g_game_work.f13f = 0;
-    g_game_work.f2b = 1;
+    g_game_work.boot_active = 1;
+    g_game_work.attract_active = 1;
+    g_game_work.menu_active = 0;
+    g_game_work.title_waiting = 0;
+    g_game_work.freeplay = 1;
     g_game_state.f189 = 0;
-    g_game_work.f2d = 1;
-    g_game_work.f2c = 1;
+    g_game_work.continue_on = 1;
+    g_game_work.demo_sound = 1;
     g_game_work.f2f = 0;
     g_game_work.f30 = 0;
-    g_game_work.f28 = 4;
-    g_game_work.f31 = 3;
-    g_game_work.f32 = 1;
+    g_game_work.region = 4;
+    g_game_work.difficulty = 3;
+    g_game_work.damage_level = 1;
     g_game_work.f33 = 1;
-    g_game_work.f34 = 1;
-    g_game_work.f35 = 1;
+    g_game_work.rounds_1p = 1;
+    g_game_work.rounds_vs = 1;
     g_game_work.f36 = 0;
     g_game_work.f37 = 1;
     hit_debug_bind_shape_textures();
@@ -451,7 +473,7 @@ void sys_init_all(void)
     ui_fade_init();
     snd_init_adx();
     bgm_stop_all();
-    snd_set_output_mode(g_game_work.f2e);
+    snd_set_output_mode(g_game_work.sound_mode);
     sys_vsync_handler_remove();
     vmu_init();
     sys_vsync_handler_install();
@@ -471,23 +493,24 @@ void sys_shutdown_all(void)
     sys_exit_to_bios();
 }
 
+/* Requests the exit from the running game mode */
 void game_request_exit(int mode)
 {
-    GameWorkView *g = &g_game_work;
+    GameWorkView *work = &g_game_work;
 
     switch (mode) {
-    case 0:
-        g->f23 = 1;
+    case EXIT_TO_ATTRACT:
+        work->attract_active = 1;
         break;
-    case 1:
-        g->f24 = 1;
-        g->f13f = 0;
+    case EXIT_TO_MENU:
+        work->menu_active = 1;
+        work->title_waiting = 0;
         break;
     default:
-        g->f26 = 1;
+        work->card_screen_active = 1;
         break;
     }
-    CLEAR_STEPS(g);
+    CLEAR_STEPS(work);
     g_game_state.f172 = 0;
     g_game_state.f171 = 0;
     bgm_stop_all();

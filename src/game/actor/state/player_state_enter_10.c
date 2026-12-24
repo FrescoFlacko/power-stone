@@ -1,62 +1,68 @@
 /* @unit 0c0a0b78-0c0a0ccc */
+/* Start of the states swing and transform, and the input for a jump off a wall. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 struct S2 {
     char pad[0x71ba];
-    char b71ba;
+    char state_id;
     char pad0[0x71cc - 0x71bb];
     int i71cc;
     char pad1[0x7225 - 0x71d0];
-    char b7225;
+    char extra_push;
     char pad2[0x7236 - 0x7226];
-    char b7236;
+    char held_kind;
 };
-void pl_enter_state_41(Fighter *p)
+/* Swing: takes hold of the object above. */
+void pl_enter_state_41(Fighter *fighter)
 {
-    p->state_id = 41;
-    p->ground_mode = 2;
-    pl_timer_arm_forever(p);
-    p->vel.y = 0;
-    p->vel.z = 0;
-    p->vel.x = 0;
-    p->acc.y = 0;
-    p->acc.z = 0;
-    p->acc.x = 0;
-    pl_start_motion(p, 2, 207);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 15);
-    snd_play_side_se(p->slot, 14);
-    if (p->near_obj) {
-        if (obj_can_interact(p->near_obj, 11, p->slot)) {
-            p->pos.x = p->near_obj->pos.x;
-            p->pos.z = p->near_obj->pos.z;
-            p->pos.y = p->near_obj->pos.y - hit_get_body_height(p);
-            obj_set_mode_owner(p->near_obj, 19, p->slot);
+    fighter->state_id = PL_STATE_SWING;
+    fighter->ground_mode = GROUND_AIR;
+    pl_timer_arm_forever(fighter);
+    fighter->vel.y = 0;
+    fighter->vel.z = 0;
+    fighter->vel.x = 0;
+    fighter->acc.y = 0;
+    fighter->acc.z = 0;
+    fighter->acc.x = 0;
+    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_GRAB);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, VOICE_GRAB);
+    snd_play_side_se(fighter->slot, SE_GRAB);
+    if (fighter->near_obj) {
+        if (obj_can_interact(fighter->near_obj, INTERACT_SWING, fighter->slot)) {
+            fighter->pos.x = fighter->near_obj->pos.x;
+            fighter->pos.z = fighter->near_obj->pos.z;
+            fighter->pos.y = fighter->near_obj->pos.y - hit_get_body_height(fighter);
+            obj_set_mode_owner(fighter->near_obj, OBJ_MODE_COMES_LOOSE, fighter->slot);
         }
     }
-    *(short *)((char *)p + 236) = 20;
-    *(short *)((char *)p + 238) = 0;
+    *(short *)((char *)fighter + 236) = 20;
+    *(short *)((char *)fighter + 238) = 0;
 }
-void pl_enter_state_42(struct S2 *p)
+/* Transform: Valgas becomes the last boss. */
+void pl_enter_state_42(struct S2 *fighter)
 {
-    p->b71ba = 42;
-    p->b7225 = 0;
-    p->b7236 = 0;
-    p->i71cc = 0;
+    fighter->state_id = PL_STATE_TRANSFORM;
+    fighter->extra_push = 0;
+    fighter->held_kind = 0;
+    fighter->i71cc = 0;
 }
-char pl_check_pickup_input(Fighter *p)
+/* Tests for a jump off a wall: jump and a direction at a wall, with free hands and only once per jump. Returns the
+   side of the wall. (It has nothing to do with picking up.) */
+char pl_check_pickup_input(Fighter *fighter)
 {
-    volatile char r;
-    if (pl_get_held_item_class(p))
+    volatile char side;
+    if (pl_get_held_item_class(fighter))
         return 0;
-    if (*((char *)p + 0x721a))
+    if (*((char *)fighter + 0x721a))
         return 0;
-    if (!(p->pressed & 4))
+    if (!(fighter->pressed & BTN_A))
         return 0;
-    if (!(p->held & 0xf0))
+    if (!(fighter->held & BTN_DIRS))
         return 0;
-    if ((r = hit_find_contact_direction(p)) != 0)
-        return r;
+    if ((side = hit_find_contact_direction(fighter)) != 0)
+        return side;
     return 0;
 }

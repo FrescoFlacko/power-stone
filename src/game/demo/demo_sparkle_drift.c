@@ -1,50 +1,53 @@
 /* @unit 0c029bc0-0c029ec4 -extra=a=400 */
+/* Attract demo: update of the falling debris */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define RAND128() ((unsigned int)(math_rand_float() * 255.0f) % 128U)
+#define RAND128() ((unsigned int)(math_rand_float() * RAND_SPAN) % 128U)
 
-void demo_tick_falling_debris(GameObject *o)
+/* Moves the falling, spinning debris of the demo */
+void demo_tick_falling_debris(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         if (g_render_frame_skip_on) {
-            o->timer = 75;
+            obj->timer = 75;
         } else {
-            o->timer = 90;
+            obj->timer = 90;
         }
-        o->count_a = o->count_b = 0;
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            p->pos.x = -((float)RAND128() * 3.0f);
-            p->pos.y = (float)RAND128() * 1.5f + 240.0f;
-            p->pos.z = 16.0f;
-            p->vel.x = (float)RAND128() * 1.0f / 32.0f;
-            p->vel.y = -((float)RAND128() * 1.0f) / 16.0f - 2.0f;
-            p->vel.z = 0.0f;
-            p->rvel.x = (RAND128() - 64) * 8;
-            p->rvel.y = (RAND128() - 64) * 8;
-            p->rvel.z = (RAND128() - 64) * 8;
+        obj->count_a = obj->count_b = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            part->pos.x = -((float)RAND128() * 3.0f);
+            part->pos.y = (float)RAND128() * 1.5f + 240.0f;
+            part->pos.z = 16.0f;
+            part->vel.x = (float)RAND128() * 1.0f / 32.0f;
+            part->vel.y = -((float)RAND128() * 1.0f) / 16.0f - 2.0f;
+            part->vel.z = 0.0f;
+            part->rvel.x = (RAND128() - 64) * 8;
+            part->rvel.y = (RAND128() - 64) * 8;
+            part->rvel.z = (RAND128() - 64) * 8;
         }
         break;
     }
-    for (i = 0; i < o->nparts; i++) {
-        p = o->part[i];
-        math_vec3i_add(&p->rot, &p->rot, &p->rvel);
-        math_vec3_add(&p->pos, &p->pos, &p->vel);
+    for (i = 0; i < obj->nparts; i++) {
+        part = obj->part[i];
+        math_vec3i_add(&part->rot, &part->rot, &part->rvel);
+        math_vec3_add(&part->pos, &part->pos, &part->vel);
     }
-    if (o->timer < 20) {
-        for (i = 0; i < o->nparts; i++) {
-            p = o->part[i];
-            p->scale.x -= 0.049999997f;
-            p->scale.y = p->scale.z = p->scale.x;
+    if (obj->timer < 20) {
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
+            part->scale.x -= 0.049999997f;
+            part->scale.y = part->scale.z = part->scale.x;
         }
     }
-    if (--o->timer <= 0) {
-        obj_destroy(o);
+    if (--obj->timer <= 0) {
+        obj_destroy(obj);
     }
 }

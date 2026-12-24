@@ -2,6 +2,7 @@
 
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern char g_res_kyoutsuu;
 
@@ -15,16 +16,19 @@ extern float math_rand_float(void);
 
 void fx_tick_aimed_growing_streaks(GameObject *o);
 
+/* Spawns a streak burst at pos, turned to rot, unless the camera is within 300 units of it. Kind 0
+   is one randomly rolled streak model; any other kind adds two more streaks that face opposite
+   ways. */
 void fx_spawn_aimed_growing_streaks(Vec3 *pos, Rot3 *rot, signed char kind)
 {
-    Vec3 d;
-    GameObject *o;
-    ObjPart *p;
+    Vec3 to_eye;
+    GameObject *obj;
+    ObjPart *part;
     signed char nparts;
     signed char i;
 
-    math_vec3_sub(&d, &g_cam_records[0].eye[1], pos);
-    if (math_vec3_length(&d) <= 300.0f) {
+    math_vec3_sub(&to_eye, &g_cam_records[0].eye[1], pos);
+    if (math_vec3_length(&to_eye) <= 300.0f) {
         return;
     }
     if (!kind) {
@@ -32,87 +36,89 @@ void fx_spawn_aimed_growing_streaks(Vec3 *pos, Rot3 *rot, signed char kind)
     } else {
         nparts = 3;
     }
-    if ((o = obj_create(5, 1, nparts, 0)) == 0) {
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, nparts, 0)) == 0) {
         return;
     }
-    o->active = 1;
-    o->visible = 1;
-    o->slot = 2;
-    o->flags = 31;
-    o->prio = 1;
-    o->update = fx_tick_aimed_growing_streaks;
-    o->attach_mtx = 0;
-    o->rot = *rot;
-    o->pos = *pos;
-    o->scale = k_aimed_growing_streaks_scale_one;
-    p = o->part[0];
-    obj_part_set_model(p, &g_res_kyoutsuu, 105);
-    p->active = 1;
-    p->flags = 536;
-    p->rot.z = ((unsigned int)(math_rand_float() * 255.0f) % 32) << 11;
-    p->scale.z = (float)((unsigned int)(math_rand_float() * 255.0f) % 6 + 5) / 10.0f;
-    (*(Vec3 *)&p->color.r) = k_aimed_growing_streaks_scale_one;
-    if ((o->step2 = kind) != 0) {
-        o->scale.x = o->scale.y = o->scale.z = 1.199999928f;
+    obj->active = 1;
+    obj->visible = 1;
+    obj->slot = 2;
+    obj->flags = DRAW_POS_ROT_SCALE;
+    obj->prio = LIGHT_SCENE;
+    obj->update = fx_tick_aimed_growing_streaks;
+    obj->attach_mtx = 0;
+    obj->rot = *rot;
+    obj->pos = *pos;
+    obj->scale = k_aimed_growing_streaks_scale_one;
+    part = obj->part[0];
+    obj_part_set_model(part, &g_res_kyoutsuu, 105);
+    part->active = 1;
+    part->flags = DRAW_ROT_Z | DRAW_SCALE | DRAW_TINT;
+    part->rot.z = ((unsigned int)(math_rand_float() * RAND_SPAN) % 32) << 11;
+    part->scale.z = (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 6 + 5) / 10.0f;
+    (*(Vec3 *)&part->color.r) = k_aimed_growing_streaks_scale_one;
+    if ((obj->step2 = kind) != 0) {
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.199999928f;
         for (i = 1; i < 3; i++) {
-            p = o->part[i];
-            obj_part_set_model(p, &g_res_kyoutsuu, 122);
-            p->active = 1;
-            p->flags = 540;
-            p->rot.y = i * 0x8000;
-            p->rot.z = ((unsigned int)(math_rand_float() * 255.0f) % 32) << 11;
-            p->scale = k_aimed_growing_streaks_scale_zero;
-            (*(Vec3 *)&p->color.r) = k_aimed_growing_streaks_scale_one;
+            part = obj->part[i];
+            obj_part_set_model(part, &g_res_kyoutsuu, 122);
+            part->active = 1;
+            part->flags = DRAW_ROT_Y | DRAW_ROT_Z | DRAW_SCALE | DRAW_TINT;
+            part->rot.y = i * ANGLE_180;
+            part->rot.z = ((unsigned int)(math_rand_float() * RAND_SPAN) % 32) << 11;
+            part->scale = k_aimed_growing_streaks_scale_zero;
+            (*(Vec3 *)&part->color.r) = k_aimed_growing_streaks_scale_one;
         }
     }
 }
 
-void fx_tick_aimed_growing_streaks(GameObject *o)
+/* Grows every streak each frame, holds full brightness for eight frames, then darkens the tint to
+   black and destroys the effect. The extra pair alternates between two models. */
+void fx_tick_aimed_growing_streaks(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     signed char i;
-    signed char id;
+    signed char flicker;
 
-    if (o->step2) {
-        id = g_frame_counter & 1;
+    if (obj->step2) {
+        flicker = g_frame_counter & 1;
         for (i = 1; i < 3; i++) {
-            p = o->part[i];
-            p->scale.x += 0.3999999762f;
-            p->scale.y += 0.3999999762f;
-            p->scale.z += 0.3999999762f;
-            obj_part_change_model(p, &g_res_kyoutsuu, id + 122);
-            switch (o->state) {
+            part = obj->part[i];
+            part->scale.x += 0.3999999762f;
+            part->scale.y += 0.3999999762f;
+            part->scale.z += 0.3999999762f;
+            obj_part_change_model(part, &g_res_kyoutsuu, flicker + 122);
+            switch (obj->state) {
             case 2:
-                p->color.r -= 0.09999999404f;
-                p->color.g -= 0.09999999404f;
-                p->color.b -= 0.09999999404f;
+                part->color.r -= 0.09999999404f;
+                part->color.g -= 0.09999999404f;
+                part->color.b -= 0.09999999404f;
                 break;
             }
         }
     }
-    p = o->part[0];
-    p->scale.x += 0.01999999955f;
-    p->scale.y += 0.01999999955f;
-    p->scale.z += 0.01999999955f;
-    switch (o->state) {
+    part = obj->part[0];
+    part->scale.x += 0.01999999955f;
+    part->scale.y += 0.01999999955f;
+    part->scale.z += 0.01999999955f;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 8;
+        obj->state++;
+        obj->timer = 8;
     case 1:
-        if (--o->timer == 0) {
-            o->state++;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 2:
-        p->color.r -= 0.09999999404f;
-        p->color.g -= 0.09999999404f;
-        p->color.b -= 0.09999999404f;
-        if (p->color.r <= 0.0f) {
-            o->state++;
+        part->color.r -= 0.09999999404f;
+        part->color.g -= 0.09999999404f;
+        part->color.b -= 0.09999999404f;
+        if (part->color.r <= 0.0f) {
+            obj->state++;
         }
         break;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

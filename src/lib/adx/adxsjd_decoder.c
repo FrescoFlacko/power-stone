@@ -105,19 +105,19 @@ typedef struct Sjd {
     struct adxb_obj *adxb;
     SJ sji;
     SJ sjo[ADXSJD_MAX_NCH];
-    SJCK ick; 
-    SJCK ock[ADXSJD_MAX_NCH]; 
-    Sint32 decnsmpl; 
-    Sint32 decdtlen; 
-    Sint32 decpos; 
-    Sint32 maxdecsmpl; 
-    
+    SJCK ick;
+    SJCK ock[ADXSJD_MAX_NCH];
+    Sint32 decnsmpl;
+    Sint32 decdtlen;
+    Sint32 decpos;
+    Sint32 maxdecsmpl;
+
     Sint32 trapnsmpl;
     Sint32 trapcnt;
     Sint32 trapdtlen;
     void (*trapfunc)(void *obj);
     void *trapobj;
-    char spsd[ADXSJD_SPSD_LEN]; 
+    char spsd[ADXSJD_SPSD_LEN];
 } ADXSJD_OBJ;
 
 typedef ADXSJD_OBJ *ADXSJD;
@@ -155,7 +155,7 @@ ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo)
     Sint32 i;
     Sint16 *buf;
     Sint32 bsize;
-    
+
     Sint32 dist;
 
     sj = sjo[0];
@@ -172,7 +172,7 @@ ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo)
     bsize = SJRBF_GetBufSize(sj) / sizeof(Sint16);
     dist = bsize + (SJRBF_GetXtrSize(sj) / sizeof(Sint16));
     sjd->adxb = ADXB_Create(maxnch, buf, bsize, dist);
-    
+
     ADXB_EntryGetWrFunc(sjd->adxb, adxsjd_get_wr, sjd);
     if (sjd->adxb == NULL) {
         return NULL;
@@ -272,8 +272,7 @@ Sint16 *adxsjd_get_wr(void *obj, Sint32 *wpos, Sint32 *nroom, Sint32 *nleft)
 
     sjo = sjd->sjo[0];
     for (i = 0; i < ADXB_GetNumChan(sjd->adxb); i++) {
-        sjd->sjo[i]->vtbl->GetChunk(sjd->sjo[i], SJ_LIN_FREE, ADXSJD_MAX_OUTLEN,
-                                    &sjd->ock[i]);
+        sjd->sjo[i]->vtbl->GetChunk(sjd->sjo[i], SJ_LIN_FREE, ADXSJD_MAX_OUTLEN, &sjd->ock[i]);
     }
     buf = SJRBF_GetBufPtr(sjo);
     *wpos = (Uint32)(sjd->ock[0].data - buf) / sizeof(Sint16);
@@ -314,8 +313,7 @@ void adxsjd_decexec_start(ADXSJD sjd)
         return;
     }
     nsmpl = ADXSJD_GetBlkSmpl(sjd);
-    n = sjd->sjo[0]->vtbl->GetNumData(sjd->sjo[0], SJ_LIN_FREE) /
-        sizeof(Sint16);
+    n = sjd->sjo[0]->vtbl->GetNumData(sjd->sjo[0], SJ_LIN_FREE) / sizeof(Sint16);
     if (n < nsmpl) {
         sji->vtbl->UngetChunk(sji, SJ_LIN_DATA, &sjd->ick);
         return;
@@ -355,7 +353,7 @@ void adxsjd_decexec_end(ADXSJD sjd)
     sjd->decpos += nsmpl;
     sjd->trapcnt += nsmpl;
     sjd->trapdtlen += dtlen;
-    
+
     if (sjd->trapnsmpl >= 0) {
         if (sjd->trapcnt >= sjd->trapnsmpl && sjd->trapfunc != NULL) {
             sjd->trapfunc(sjd->trapobj);
@@ -508,4 +506,3 @@ Sint32 ADXSJD_GetLpStartPos(ADXSJD sjd)
 {
     return ADXB_GetLpStartPos(sjd->adxb);
 }
-

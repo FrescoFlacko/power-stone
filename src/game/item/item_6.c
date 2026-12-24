@@ -1,12 +1,14 @@
 /* @unit 0c05c118-0c05c6e0 -macsave=1 -extra=a=400 */
+/* Items: kind 1, a weapon that fires a stream of shots. */
 
 #define OWN_game_should_end_effects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad0[3];
-    signed char id;
+    signed char slot;
     char pad4[0x2c - 4];
     Rot3 rot;
     char pad38[0x300 - 0x38];
@@ -16,228 +18,241 @@ typedef struct {
         Joint c[11];
     } mats[8];
     char pad7100[0x71cc - 0x7100];
-    GameObject *item;
+    GameObject *held_obj;
     char pad71d0[0x71f1 - 0x71d0];
-    signed char form;
+    signed char power_form;
     char pad71f2[0x7236 - 0x71f2];
-    signed char f7236;
+    signed char held_kind;
 } Player;
 
 extern int game_should_end_effects(GameObject *);
 
 
-void item_kind1_tick(GameObject *o)
+/* Tick of item kind 1 */
+void item_kind1_tick(GameObject *obj)
 {
-    if (game_should_end_effects(o)) {
-        obj_destroy(o);
+    if (game_should_end_effects(obj)) {
+        obj_destroy(obj);
         return;
     }
-    if (o->mode != 14) {
-        o->part[1]->active = 0;
+    if (obj->mode != ITEM_MODE_FIRE) {
+        obj->part[1]->active = 0;
     }
-    if (o->mode == 16 || o->mode == 0) {
-        g_item_player_flags[o->f0d] = 1;
+    if (obj->mode == ITEM_MODE_FALLING || obj->mode == ITEM_MODE_FREE) {
+        g_item_player_flags[obj->work_b] = 1;
     }
-    switch (o->mode) {
-    case 16:
-        item_tick_falling(o);
+    switch (obj->mode) {
+    case ITEM_MODE_FALLING:
+        item_tick_falling(obj);
         break;
-    case 0:
-        item_kind1_tick_free(o);
+    case ITEM_MODE_FREE:
+        item_kind1_tick_free(obj);
         break;
-    case 4:
-        item_tick_thrown(o);
+    case ITEM_MODE_THROWN:
+        item_tick_thrown(obj);
         break;
-    case 5:
-        item_kind1_tick_held(o);
+    case ITEM_MODE_HELD:
+        item_kind1_tick_held(obj);
         break;
-    case 14:
-        item_kind1_tick_use(o);
+    case ITEM_MODE_FIRE:
+        item_kind1_tick_use(obj);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void item_kind1_tick_free(GameObject *o)
+/* Item kind 1: free mode dispatcher. */
+void item_kind1_tick_free(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        item_kind1_free_init(o);
+        item_kind1_free_init(obj);
         break;
     case 1:
-        item_kind1_free_idle(o);
+        item_kind1_free_idle(obj);
         break;
     }
 }
 
-void item_kind1_free_init(GameObject *o)
+/* Item kind 1: starts lying on the ground */
+void item_kind1_free_init(GameObject *obj)
 {
-    o->state++;
-    o->count_a = 0;
-    o->rot.x = 0;
-    o->rot.z = 0;
-    o->vel = k_item_kind1_free_vel;
-    o->acc = k_item_kind1_free_acc;
-    o->hit_on[0] = 1;
-    o->hit_on[2] = 0;
+    obj->state++;
+    obj->count_a = 0;
+    obj->rot.x = 0;
+    obj->rot.z = 0;
+    obj->vel = k_item_kind1_free_vel;
+    obj->acc = k_item_kind1_free_acc;
+    obj->hit_on[0] = 1;
+    obj->hit_on[2] = 0;
 }
 
-void item_kind1_free_idle(GameObject *o)
+/* Item kind 1: lying on the ground */
+void item_kind1_free_idle(GameObject *obj)
 {
-    o->timer++;
-    o->part[0]->pos.y =
-        math_sin_angle16((int)((float)(o->timer * 6) * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
-    o->part[0]->rot.y += 182;
-    if (o->timer % 30 == math_rand_next() % 30) {
-        fx_spawn_item_sparkle(&o->pos);
+    obj->timer++;
+    obj->part[0]->pos.y =
+        math_sin_angle16((int)((float)(obj->timer * 6) * ANGLE_TURN / DEGREES_TURN + 0.5f) &
+                         ANGLE_MASK) *
+        10.0f;
+    obj->part[0]->rot.y += ANGLE_1;
+    if (obj->timer % 30 == math_rand_next() % 30) {
+        fx_spawn_item_sparkle(&obj->pos);
     }
-    if (o->ground_contact > 0.0f) {
-        o->vel.y = 0.0f;
+    if (obj->ground_contact > 0.0f) {
+        obj->vel.y = 0.0f;
     }
-    if (o->touched[0] == 0 && o->touched[1] == 0) {
-        if (0U) {
+    if (obj->touched[0] == 0 && obj->touched[1] == 0) {
+        if (0U) { /* no effect: steers SHC's registers */
         }
-        if (++o->count_a >= 300) {
-            if (o->count_a >= 360) {
-                g_item_state.f315 = o->f0d;
-                g_item_state.f316 = 1;
-                obj_set_mode_owner(o, 3, 2);
+        if (++obj->count_a >= 300) {
+            if (obj->count_a >= 360) {
+                g_item_state.last_spot = obj->work_b;
+                g_item_state.spot_used = 1;
+                obj_set_mode_owner(obj, ITEM_MODE_GONE, SLOT_NONE);
                 return;
             }
-            o->visible = o->timer % 2;
+            obj->visible = obj->timer % 2;
         }
     } else {
-        o->visible = 1;
-        o->count_a = 0;
+        obj->visible = 1;
+        obj->count_a = 0;
     }
-    math_vec3_accumulate(&o->pos, &o->vel);
-    math_vec3_accumulate(&o->vel, &o->acc);
+    math_vec3_accumulate(&obj->pos, &obj->vel);
+    math_vec3_accumulate(&obj->vel, &obj->acc);
 }
 
-void item_kind1_tick_held(GameObject *o)
+/* Item kind 1: held mode dispatcher */
+void item_kind1_tick_held(GameObject *obj)
 {
-    Player *pl = (Player *)o->owner;
+    Player *fighter = (Player *)obj->owner;
 
-    item_draw_marker(o);
-    if (!pl->f7236) {
-        obj_set_mode_owner(o, 4, o->slot);
+    item_draw_marker(obj);
+    if (!fighter->held_kind) {
+        obj_set_mode_owner(obj, ITEM_MODE_THROWN, obj->slot);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        item_kind1_held_init(o);
+        item_kind1_held_init(obj);
         break;
     case 1:
-        item_kind1_held_noop(o);
+        item_kind1_held_noop(obj);
         break;
     }
-    pl->item = o;
+    fighter->held_obj = obj;
 }
 
-void item_kind1_held_init(GameObject *o)
+/* Item kind 1: starts the held mode */
+void item_kind1_held_init(GameObject *obj)
 {
-    Player *pl = (Player *)o->owner;
+    Player *fighter = (Player *)obj->owner;
 
-    o->state++;
-    o->slot = ((Player *)o->owner)->id;
-    o->flags = 15;
-    o->visible = 1;
-    o->hit_on[0] = 1;
-    o->hit_on[2] = 1;
-    item_init_hold_pose(o);
-    o->part[0]->pos = k_item_kind1_free_vel;
-    o->part[0]->rot = k_item_kind1_held_rot;
-    o->attach_mtx = (void *)(&pl->mats[pl->form].b);
-    if (!o->step2) {
-        g_item_state.f315 = o->f0d;
-        g_item_state.f316 = 1;
-        o->step2 = 1;
+    obj->state++;
+    obj->slot = ((Player *)obj->owner)->slot;
+    obj->flags = DRAW_POS_ROT;
+    obj->visible = 1;
+    obj->hit_on[0] = 1;
+    obj->hit_on[2] = 1;
+    item_init_hold_pose(obj);
+    obj->part[0]->pos = k_item_kind1_free_vel;
+    obj->part[0]->rot = k_item_kind1_held_rot;
+    obj->attach_mtx = (void *)(&fighter->mats[fighter->power_form].b);
+    if (!obj->step2) {
+        g_item_state.last_spot = obj->work_b;
+        g_item_state.spot_used = 1;
+        obj->step2 = 1;
     }
 }
 
-void item_kind1_held_noop(GameObject *o)
+/* Item kind 1: empty held step */
+void item_kind1_held_noop(GameObject *obj)
 {
 }
 
-void item_kind1_tick_use(GameObject *o)
+/* Item kind 1: use mode dispatcher */
+void item_kind1_tick_use(GameObject *obj)
 {
-    Player *pl = (Player *)o->owner;
+    Player *fighter = (Player *)obj->owner;
 
-    item_draw_marker(o);
-    o->count_c -= 3;
-    if (o->count_c < 0) {
-        o->count_c = 0;
-        obj_set_mode_owner(o, 4, o->slot);
+    item_draw_marker(obj);
+    obj->count_c -= 3;
+    if (obj->count_c < 0) {
+        obj->count_c = 0;
+        obj_set_mode_owner(obj, ITEM_MODE_THROWN, obj->slot);
         return;
     }
-    if (!pl->f7236) {
-        obj_set_mode_owner(o, 4, o->slot);
+    if (!fighter->held_kind) {
+        obj_set_mode_owner(obj, ITEM_MODE_THROWN, obj->slot);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        item_kind1_use_init(o);
+        item_kind1_use_init(obj);
         break;
     case 1:
-        fx_tick_pulsing_emitter(o);
+        fx_tick_pulsing_emitter(obj);
         break;
     }
-    pl->item = o;
+    fighter->held_obj = obj;
 }
 
-void item_kind1_use_init(GameObject *o)
+/* Item kind 1: starts the use mode */
+void item_kind1_use_init(GameObject *obj)
 {
-    o->state++;
-    o->part[1]->active = 1;
-    o->part[1]->scale.x = 0.199999988f;
-    o->part[1]->scale.y = 0.199999988f;
-    o->part[1]->scale.z = 0.199999988f;
-    o->timer = 0;
-    o->count_a = 0;
-    o->count_b = 0;
-    snd_play_side_se(o->slot, 28);
+    obj->state++;
+    obj->part[1]->active = 1;
+    obj->part[1]->scale.x = 0.199999988f;
+    obj->part[1]->scale.y = 0.199999988f;
+    obj->part[1]->scale.z = 0.199999988f;
+    obj->timer = 0;
+    obj->count_a = 0;
+    obj->count_b = 0;
+    snd_play_side_se(obj->slot, SE_STREAM_GUN);
 }
 
-void fx_tick_pulsing_emitter(GameObject *o)
+/* Item kind 1 in use: the glow at the muzzle grows and then pulses; every fourth step fires a shot along the
+   owner's heading. */
+void fx_tick_pulsing_emitter(GameObject *obj)
 {
-    Vec3 src;
-    Vec3 dst;
-    Player *pl = (Player *)o->owner;
+    Vec3 local_pos;
+    Vec3 world_pos;
+    Player *fighter = (Player *)obj->owner;
 
-    o->part[1]->rot.z += 0x31C7;
-    switch (o->sub) {
+    obj->part[1]->rot.z += 0x31C7;
+    switch (obj->sub) {
     case 0:
-        o->part[1]->scale.x += 0.199999988f;
-        o->part[1]->scale.y += 0.199999988f;
-        o->part[1]->scale.z += 0.199999988f;
-        if (++o->timer >= 3) {
-            o->sub++;
-            o->timer = 0;
+        obj->part[1]->scale.x += 0.199999988f;
+        obj->part[1]->scale.y += 0.199999988f;
+        obj->part[1]->scale.z += 0.199999988f;
+        if (++obj->timer >= 3) {
+            obj->sub++;
+            obj->timer = 0;
         }
         break;
     case 1:
-        o->part[1]->scale.x = math_sin_angle16(o->timer * 30) * 0.5f + 1.0f;
-        o->part[1]->scale.y = math_sin_angle16(o->timer * 30) * 0.5f + 1.0f;
-        o->part[1]->scale.z = math_sin_angle16(o->timer * 15) * 0.25f + 1.0f;
-        if (++o->timer >= 12) {
-            o->timer = 0;
+        obj->part[1]->scale.x = math_sin_angle16(obj->timer * 30) * 0.5f + 1.0f;
+        obj->part[1]->scale.y = math_sin_angle16(obj->timer * 30) * 0.5f + 1.0f;
+        obj->part[1]->scale.z = math_sin_angle16(obj->timer * 15) * 0.25f + 1.0f;
+        if (++obj->timer >= 12) {
+            obj->timer = 0;
         }
         break;
     }
     nlSelectMatrixStack(1);
-    nlLoadMatrix(o->mtx);
-    src.x = 0.0f;
-    src.y = 12.3999996f;
-    src.z = 76.0f;
-    nlCalcPoint(&src, &dst);
-    if (o->count_a == 0) {
-        fx_spawn_heading_shot(&dst, &pl->rot, pl->id, 1);
-    } else if (o->count_a % 4 == 0) {
-        fx_spawn_heading_shot(&dst, &pl->rot, pl->id, 0);
+    nlLoadMatrix(obj->mtx);
+    local_pos.x = 0.0f;
+    local_pos.y = 12.3999996f;
+    local_pos.z = 76.0f;
+    nlCalcPoint(&local_pos, &world_pos);
+    if (obj->count_a == 0) {
+        fx_spawn_heading_shot(&world_pos, &fighter->rot, fighter->slot, 1);
+    } else if (obj->count_a % 4 == 0) {
+        fx_spawn_heading_shot(&world_pos, &fighter->rot, fighter->slot, 0);
     }
-    if (++o->count_a >= 16) {
-        o->count_a = 0;
+    if (++obj->count_a >= 16) {
+        obj->count_a = 0;
     }
 }

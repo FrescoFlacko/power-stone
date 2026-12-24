@@ -1,6 +1,8 @@
 /* @unit 0c09d89c-0c09da1c */
+/* Hit stop, side to the camera and simple movement. */
 
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern Vec3 g_cam_forward_xz;
 extern void pl_update_hitstop_shake(Fighter *, int);
@@ -8,59 +10,64 @@ extern float math_cos_angle16(int);
 extern float math_sin_angle16(int);
 extern float math_signed_sqrt(float);
 
-int pl_tick_hitstop(Fighter *p)
+/* Counts the hit stop down and returns 1 while it lasts. Buttons pressed meanwhile are kept in hitstop_pressed. */
+int pl_tick_hitstop(Fighter *fighter)
 {
-    if (p->hitstop) {
-        p->hitstop--;
-        p->f7200 = p->f7200 | p->pressed;
-        if (p->power_form) {
-            if (p->state_id != 10) {
-                if (p->state_id != 11) {
-                    pl_update_hitstop_shake(p, 10);
+    if (fighter->hitstop) {
+        fighter->hitstop--;
+        fighter->hitstop_pressed = fighter->hitstop_pressed | fighter->pressed;
+        if (fighter->power_form) {
+            if (fighter->state_id != PL_STATE_ATTACK) {
+                if (fighter->state_id != PL_STATE_SPECIAL) {
+                    pl_update_hitstop_shake(fighter, 10);
                 }
             }
         }
         return 1;
     }
-    p->f7200 = p->pressed;
+    fighter->hitstop_pressed = fighter->pressed;
     return 0;
 }
 
-void pl_update_camera_side_flag(Fighter *p)
+/* Notes on which side of the screen the fighter looks (`mirror` 1 = to the left), for commands and motions. */
+void pl_update_camera_side_flag(Fighter *fighter)
 {
-    float c, s;
-    float a, b;
+    float cos_yaw, sin_yaw;
+    float dot_x, dot_z;
     float side;
 
-    c = math_cos_angle16(-p->rot.y + 0x14000);
-    s = math_sin_angle16(-p->rot.y + 0x14000);
-    a = g_cam_forward_xz.x * c;
-    b = g_cam_forward_xz.z * s;
-    side = (a + b) / (math_signed_sqrt(c * c + s * s) *
-                      math_signed_sqrt(g_cam_forward_xz.x * g_cam_forward_xz.x +
-                                       g_cam_forward_xz.z * g_cam_forward_xz.z));
+    cos_yaw = math_cos_angle16(-fighter->rot.y + HEADING_BASE);
+    sin_yaw = math_sin_angle16(-fighter->rot.y + HEADING_BASE);
+    dot_x = g_cam_forward_xz.x * cos_yaw;
+    dot_z = g_cam_forward_xz.z * sin_yaw;
+    side = (dot_x + dot_z) / (math_signed_sqrt(cos_yaw * cos_yaw + sin_yaw * sin_yaw) *
+                              math_signed_sqrt(g_cam_forward_xz.x * g_cam_forward_xz.x +
+                                               g_cam_forward_xz.z * g_cam_forward_xz.z));
     if (side > 0.0f) {
-        p->mirror = 0;
+        fighter->mirror = 0;
     } else {
-        p->mirror = 1;
+        fighter->mirror = 1;
     }
 }
 
-void pl_apply_velocity(Fighter *p)
+/* Moves by the speed. */
+void pl_apply_velocity(Fighter *fighter)
 {
-    p->pos.x += p->vel.x;
-    p->pos.z += p->vel.z;
-    p->pos.y += p->vel.y;
+    fighter->pos.x += fighter->vel.x;
+    fighter->pos.z += fighter->vel.z;
+    fighter->pos.y += fighter->vel.y;
 }
 
-void pl_apply_acceleration(Fighter *p)
+/* Changes the speed by the acceleration. */
+void pl_apply_acceleration(Fighter *fighter)
 {
-    p->vel.x += p->acc.x;
-    p->vel.z += p->acc.z;
-    p->vel.y += p->acc.y;
+    fighter->vel.x += fighter->acc.x;
+    fighter->vel.z += fighter->acc.z;
+    fighter->vel.y += fighter->acc.y;
 }
 
-void pl_apply_gravity(Fighter *p)
+/* Changes the fall speed by the gravity of the character. */
+void pl_apply_gravity(Fighter *fighter)
 {
-    p->vel.y += p->gravity;
+    fighter->vel.y += fighter->gravity;
 }

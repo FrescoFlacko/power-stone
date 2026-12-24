@@ -7,41 +7,43 @@ typedef struct {
     float v;
 } FxSub;
 
-void fx_update_19(GameObject *e)
+/* Spins and widens the wind model while it fades out over 60 frames; kind 1 does both twice as
+   fast. It never hits anything. */
+void fx_update_19(GameObject *effect)
 {
     if (game_should_end_effects() == 1) {
-        e->state = -1;
+        effect->state = -1;
     }
-    e->hit_on[0] = e->hit_on[1] = e->hit_on[2] = 2;
-    switch (e->state) {
+    effect->hit_on[0] = effect->hit_on[1] = effect->hit_on[2] = 2;
+    switch (effect->state) {
     case 0:
-        switch (e->sub) {
+        switch (effect->sub) {
         case 0:
-            e->rot.y += 0x200;
-            e->scale.x += 0.01f;
-            e->scale.z += 0.01f;
-            if (!((((FxSub *)e->part[0])->v = e->timer / 60.0f) > 0.0f)) {
-                e->state = 10;
+            effect->rot.y += 0x200;
+            effect->scale.x += 0.01f;
+            effect->scale.z += 0.01f;
+            if (!((((FxSub *)effect->part[0])->v = effect->timer / 60.0f) > 0.0f)) {
+                effect->state = 10;
             }
-            e->timer--;
+            effect->timer--;
             break;
         }
         break;
     case 1:
-        switch (e->sub) {
+        switch (effect->sub) {
         case 0:
-            e->rot.y += 0x400;
-            e->scale.x += 0.02f;
-            e->scale.z += 0.02f;
-            if (!((((FxSub *)e->part[0])->v = e->timer / 60.0f) > 0.0f)) {
-                e->state = 10;
+            effect->rot.y += 0x400;
+            effect->scale.x += 0.02f;
+            effect->scale.z += 0.02f;
+            if (!((((FxSub *)effect->part[0])->v = effect->timer / 60.0f) > 0.0f)) {
+                effect->state = 10;
             }
-            e->timer--;
+            effect->timer--;
             break;
         }
         break;
     default:
-        obj_destroy(e);
+        obj_destroy(effect);
         break;
     }
 }

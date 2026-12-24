@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct TrailChain {
     char _00[0x0A];
@@ -30,32 +31,35 @@ typedef struct TrailSeg {
 
 extern void fx_update_trail_chain();
 
-void fx_update_trail_segment(TrailSeg *s)
+/* Keeps the segment's attack record matched to the trail's kind and frame. It ends with the
+   owner's special move or with the trail itself. */
+void fx_update_trail_segment(TrailSeg *segment)
 {
-    Fighter *f = s->owner;
-    TrailChain *chain = s->chain;
-    if (f->state_id != 11)
-        s->phase = 3;
+    Fighter *fighter = segment->owner;
+    TrailChain *chain = segment->chain;
+    if (fighter->state_id != PL_STATE_SPECIAL)
+        segment->phase = 3;
     if (chain->update != fx_update_trail_chain)
-        s->phase = 3;
+        segment->phase = 3;
     if (game_should_end_effects())
-        s->phase = 3;
-    switch (s->phase) {
+        segment->phase = 3;
+    switch (segment->phase) {
     case 0:
-        s->phase++;
-        s->_101 = 2;
-        s->_102 = 0;
+        segment->phase++;
+        segment->_101 = 2;
+        segment->_102 = 0;
     case 1:
-        s->_105 = 0;
-        obj_set_record_char((GameObject *)s,
-                            (k_trail_segment_record_chars + (signed char)(chain->kind * 6))[s->frame]);
+        segment->_105 = 0;
+        obj_set_record_char(
+            (GameObject *)segment,
+            (k_trail_segment_record_chars + (signed char)(chain->kind * 6))[segment->frame]);
         if (chain->flag)
-            s->_105 = 2;
+            segment->_105 = 2;
         break;
     case 2:
-        s->phase++;
+        segment->phase++;
     case 3:
-        obj_destroy((GameObject *)s);
+        obj_destroy((GameObject *)segment);
         break;
     }
 }

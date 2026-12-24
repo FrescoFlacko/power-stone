@@ -1,4 +1,5 @@
 /* @unit 0c03148c-0c0318e0 -extra=a=400 */
+/* Full-screen fade: started by ui_fade_start and drawn over everything else */
 
 #include "game/globals.h"
 
@@ -43,6 +44,8 @@ void ui_fade_init(void)
     nl_model_bind_textures(g_ui_fade_obj, g_ui_fade_obj_data);
 }
 
+/* Starts a full-screen fade of `duration` frames: mode 0 flat, 1 bands; dir 0 (FADE_IN) clears
+ * the colour away, 1 (FADE_OUT) fills the screen with it */
 void ui_fade_start(unsigned int colour, signed char mode, signed char dir, signed char duration)
 {
     g_screen_fade_rgb.colour = colour;
@@ -63,9 +66,13 @@ void ui_fade_reset(void)
     g_screen_fade_rgb.counter = 0;
 }
 
+/* Draws the current fade and counts it down. Mode 0 is one transparent rectangle over the whole
+   screen at three quarters of the colour's brightness, and mode 1 is 24 horizontal bands that grow
+   or shrink like a blind. Mode 2 only counts. A fade to a colour holds its last frame until
+   ui_fade_reset or a new fade. The count stops while the game is paused. */
 void ui_fade_draw(void)
 {
-    float t, y;
+    float alpha, y;
 
     nlSelectMatrixStack(1);
     nlUnitMatrix();
@@ -73,9 +80,10 @@ void ui_fade_draw(void)
         switch (g_screen_fade_rgb.mode) {
         case 0:
             if (g_screen_fade_rgb.dir == 0)
-                t = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
+                alpha = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
             else
-                t = -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
+                alpha =
+                    -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
                     1.0f;
             g_ui_fade_verts[0].x = g_ui_fade_verts[1].x = -320.0f;
             g_ui_fade_verts[2].x = g_ui_fade_verts[3].x = 320.0f;
@@ -101,13 +109,14 @@ void ui_fade_draw(void)
             *(float *)(g_ui_fade_obj + 20) = 640.0f;
             *(float *)(g_ui_fade_obj + 52) = 640.0f;
             nlSetLightColor(1.0f, 1.0f, 1.0f);
-            nlObjPutTrnsl(g_ui_fade_obj, t);
+            nlObjPutTrnsl(g_ui_fade_obj, alpha);
             break;
         case 1:
             if (g_screen_fade_rgb.dir == 0)
-                t = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
+                alpha = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
             else
-                t = -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
+                alpha =
+                    -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
                     1.0f;
             g_ui_fade_verts[0].x = g_ui_fade_verts[1].x = -320.0f;
             g_ui_fade_verts[2].x = g_ui_fade_verts[3].x = 320.0f;
@@ -124,10 +133,10 @@ void ui_fade_draw(void)
             *(float *)(g_ui_fade_obj + 20) = 640.0f;
             *(float *)(g_ui_fade_obj + 52) = 640.0f;
             nlSetLightColor(1.0f, 1.0f, 1.0f);
-            t *= 3.125f;
+            alpha *= 3.125f;
             for (y = -37.5f; y < 37.5f; y += 3.125f) {
                 g_ui_fade_verts[0].y = g_ui_fade_verts[2].y = y;
-                g_ui_fade_verts[1].y = g_ui_fade_verts[3].y = t + y;
+                g_ui_fade_verts[1].y = g_ui_fade_verts[3].y = alpha + y;
                 *(Vec3 *)(g_ui_fade_obj + 112) = g_ui_fade_verts[0];
                 *(Vec3 *)(g_ui_fade_obj + 144) = g_ui_fade_verts[1];
                 *(Vec3 *)(g_ui_fade_obj + 176) = g_ui_fade_verts[2];
@@ -137,13 +146,14 @@ void ui_fade_draw(void)
             break;
         case 2:
             if (!g_screen_fade_rgb.dir)
-                t = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
+                alpha = (float)g_screen_fade_rgb.counter / (float)g_screen_fade_rgb.duration;
             else
-                t = -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
+                alpha =
+                    -((float)(g_screen_fade_rgb.counter - 1) / (float)g_screen_fade_rgb.duration) +
                     1.0f;
             break;
         }
-        if (!g_game_work.f12b && !g_game_work.f12e && !g_hud_draw_off)
+        if (!g_game_work.debug_pause && !g_game_work.update_off && !g_hud_draw_off)
             g_screen_fade_rgb.counter--;
         if (g_screen_fade_rgb.counter == 0 && g_screen_fade_rgb.dir != 0)
             g_screen_fade_rgb.counter = 1;

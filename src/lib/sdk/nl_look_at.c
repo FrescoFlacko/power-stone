@@ -38,6 +38,7 @@ void nlLookAt(const MatrixVec3 *from, const MatrixVec3 *to, int angle)
     delta.z = to->z - from->z;
     length_xz_sq = delta.x * delta.x + delta.z * delta.z;
     inv_xz = math_rsqrt_float(length_xz_sq);
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) length_xz_sq = inv_xz;
     dy = delta.y;
     inv_xyz = math_rsqrt_float(length_xz_sq + dy * dy);

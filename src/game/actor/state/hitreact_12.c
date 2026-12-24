@@ -1,151 +1,156 @@
 /* @unit 0c098fbe-0c099390 @fill 00 -extra=a=400 */
+/* Hit reaction 12, part 2: caught by a stage object of kind 14 (the first subs are in player_setup.c). */
 #define OWN_pl_landed
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern char pl_landed(Fighter *p);
 
-void pl_hitreact_12_sub3_update(Fighter *p)
+/* Hit reaction 12, sub 3: falls and is flattened */
+void pl_hitreact_12_sub3_update(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
-        p->f0c = 1;
-        pl_start_motion(p, 2, 152);
-        p->vel.x = 10.0f;
-        p->vel.y = 0.0f;
-        p->vel.z = 0.0f;
-        p->acc.y = -2.17599988f;
-        p->count_b = 40;
+        fighter->step3 = 1;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_KNOCKBACK);
+        fighter->vel.x = 10.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = 0.0f;
+        fighter->acc.y = -2.17599988f;
+        fighter->count_b = 40;
         break;
     case 1:
-        if (!(p->vel.y < 0.0f && pl_landed(p))) {
-            pl_step_motion(p);
-            pl_apply_velocity(p);
-            pl_apply_acceleration(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (!(fighter->vel.y < 0.0f && pl_landed(fighter))) {
+            pl_step_motion(fighter);
+            pl_apply_velocity(fighter);
+            pl_apply_acceleration(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 2;
-            pl_start_motion(p, 2, 145);
-            p->count_c = 60;
+            fighter->step3 = 2;
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_DOWN_FRONT);
+            fighter->count_c = 60;
         }
         break;
     case 2:
-        if (--p->count_c != 0) {
-            pl_step_motion(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (--fighter->count_c != 0) {
+            pl_step_motion(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
             break;
         }
-        p->f0c = 3;
-        p->scale.y = 0.099999994f;
-        p->count_c = 120;
+        fighter->step3 = 3;
+        fighter->scale.y = 0.099999994f;
+        fighter->count_c = 120;
         break;
     case 3:
-        if (p->count_c)
-            p->count_c--;
-        if (p->count_b && p->count_c) {
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (fighter->count_c)
+            fighter->count_c--;
+        if (fighter->count_b && fighter->count_c) {
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->f0c = 4;
-            p->scale.y = 1.0f;
+            fighter->step3 = 4;
+            fighter->scale.y = 1.0f;
         }
         break;
     case 4:
-        pl_change_state(p, 15, 1);
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
         break;
     }
 }
 
-void pl_hitreact_12_sub4_update(Fighter *p)
+/* Hit reaction 12, sub 4: bounces back, lands and is squashed */
+void pl_hitreact_12_sub4_update(Fighter *fighter)
 {
-    switch (p->f0c) {
+    switch (fighter->step3) {
     case 0:
         cam_set_shake_ramp(10, 10);
-        pl_start_motion(p, 2, 171);
-        p->vel.x = -(p->vel.x / 4.0f);
-        p->vel.y = 20.0f;
-        p->vel.z = -(p->vel.z / 4.0f);
-        p->acc.x = 0.0f;
-        p->acc.y = -1.08799994f;
-        p->acc.z = 0.0f;
-        p->count_b = 18;
-        p->f0c = 1;
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_LAUNCH_UP_BACK);
+        fighter->vel.x = -(fighter->vel.x / 4.0f);
+        fighter->vel.y = 20.0f;
+        fighter->vel.z = -(fighter->vel.z / 4.0f);
+        fighter->acc.x = 0.0f;
+        fighter->acc.y = -1.08799994f;
+        fighter->acc.z = 0.0f;
+        fighter->count_b = 18;
+        fighter->step3 = 1;
         break;
     case 1:
-        pl_step_motion(p);
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-        ui_draw_mash_prompt(p->slot);
-        if (p->vel.y < 0.0f)
-            p->f0c = 2;
+        pl_step_motion(fighter);
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+        ui_draw_mash_prompt(fighter->slot);
+        if (fighter->vel.y < 0.0f)
+            fighter->step3 = 2;
         break;
     case 2:
-        pl_step_motion(p);
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-        ui_draw_mash_prompt(p->slot);
-        if (pl_landed(p)) {
-            p->count_c = 60;
-            p->f0c = 3;
+        pl_step_motion(fighter);
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+        ui_draw_mash_prompt(fighter->slot);
+        if (pl_landed(fighter)) {
+            fighter->count_c = 60;
+            fighter->step3 = 3;
         }
         break;
     case 3:
-        if (p->count_c)
-            p->count_c--;
-        if (p->count_b && p->count_c) {
-            pl_step_motion(p);
-            pl_mash_reduce_counter(p, (unsigned char *)&p->count_b);
-            ui_draw_mash_prompt(p->slot);
+        if (fighter->count_c)
+            fighter->count_c--;
+        if (fighter->count_b && fighter->count_c) {
+            pl_step_motion(fighter);
+            pl_mash_reduce_counter(fighter, (unsigned char *)&fighter->count_b);
+            ui_draw_mash_prompt(fighter->slot);
         } else {
-            p->scale.x = 1.29999995f;
-            p->scale.y = 0.099999994f;
-            p->scale.z = 1.29999995f;
-            p->count_c = 120;
-            p->f0c = 4;
+            fighter->scale.x = 1.29999995f;
+            fighter->scale.y = 0.099999994f;
+            fighter->scale.z = 1.29999995f;
+            fighter->count_c = 120;
+            fighter->step3 = 4;
         }
         break;
     case 4:
-        if (--p->count_c == 0) {
-            p->count_c = 3;
-            p->f0c = 5;
+        if (--fighter->count_c == 0) {
+            fighter->count_c = 3;
+            fighter->step3 = 5;
         }
         break;
     case 5:
-        p->scale.x -= 0.099999994f;
-        p->scale.y = 0.099999994f;
-        p->scale.z -= 0.099999994f;
-        if (--p->count_c == 0) {
-            p->count_c = 5;
-            p->f0c = 6;
+        fighter->scale.x -= 0.099999994f;
+        fighter->scale.y = 0.099999994f;
+        fighter->scale.z -= 0.099999994f;
+        if (--fighter->count_c == 0) {
+            fighter->count_c = 5;
+            fighter->step3 = 6;
         }
         break;
     case 6:
-        p->scale.x = 1.0f;
-        p->scale.y += 0.29999998f;
-        p->scale.z = 1.0f;
-        if (--p->count_c == 0) {
-            p->count_c = 3;
-            p->f0c = 7;
+        fighter->scale.x = 1.0f;
+        fighter->scale.y += 0.29999998f;
+        fighter->scale.z = 1.0f;
+        if (--fighter->count_c == 0) {
+            fighter->count_c = 3;
+            fighter->step3 = 7;
         }
         break;
     case 7:
-        p->scale.x = 1.0f;
-        p->scale.y -= 0.19999999f;
-        p->scale.z = 1.0f;
-        if (--p->count_c == 0)
-            p->f0c = 8;
+        fighter->scale.x = 1.0f;
+        fighter->scale.y -= 0.19999999f;
+        fighter->scale.z = 1.0f;
+        if (--fighter->count_c == 0)
+            fighter->step3 = 8;
         break;
     case 8:
-        pl_change_state(p, 15, 1);
+        pl_change_state(fighter, PL_STATE_DOWN, 1);
         break;
     }
 }
 
-void pl_hitreact_12_update(Fighter *p)
+/* Hit reaction 12: calls the handler of the sub phase. */
+void pl_hitreact_12_update(Fighter *fighter)
 {
-    k_hitreact_12_handlers[p->step2](p);
+    k_hitreact_12_handlers[fighter->step2](fighter);
 }

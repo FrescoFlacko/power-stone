@@ -1,65 +1,68 @@
 /* @unit 0c0b45dc-0c0b476c -extra=a=400 */
+/* Gimmick 32: a gun of the stage. */
 
 #include "game/globals.h"
 #include "game/protos.h"
 
 
-void stage_gimmick_32_update(GameObject *o)
+/* Gimmick 32: waits 1200 frames (900 from the second time), rises and turns up for 60, fires a projectile 300
+   units in front of it, recoils 50 units, slides back and sinks to its place. */
+void stage_gimmick_32_update(GameObject *obj)
 {
     Vec3 pos;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if (++o->timer >= o->count_b) {
-            o->timer = 0;
-            o->state++;
+        if (++obj->timer >= obj->count_b) {
+            obj->timer = 0;
+            obj->state++;
         }
         break;
     case 1:
-        o->pos.y += 0.5f;
-        o->part[0]->pos.y += 0.5f;
-        o->part[0]->rot.z -= 32;
-        if (++o->timer >= 60) {
-            o->timer = 0;
-            o->state++;
+        obj->pos.y += 0.5f;
+        obj->part[0]->pos.y += 0.5f;
+        obj->part[0]->rot.z -= 32;
+        if (++obj->timer >= 60) {
+            obj->timer = 0;
+            obj->state++;
         }
         break;
     case 2:
-        if (++o->timer >= 10) {
-            if (++o->count_a >= 3) {
-                o->count_a = 0;
+        if (++obj->timer >= 10) {
+            if (++obj->count_a >= 3) {
+                obj->count_a = 0;
             }
-            pos = o->pos;
+            pos = obj->pos;
             pos.x -= 300.0f;
             pos.y += 50.0f;
-            fx_spawn_04(&pos, o->count_a);
-            o->timer = 0;
-            o->state++;
+            fx_spawn_04(&pos, obj->count_a);
+            obj->timer = 0;
+            obj->state++;
         }
         break;
     case 3:
-        o->pos.x += 10.0f;
-        if (++o->timer >= 5) {
-            o->timer = 0;
-            o->state++;
+        obj->pos.x += 10.0f;
+        if (++obj->timer >= 5) {
+            obj->timer = 0;
+            obj->state++;
         }
         break;
     case 4:
-        o->pos.x -= 2.5f;
-        if (++o->timer >= 20) {
-            o->timer = 0;
-            o->state++;
+        obj->pos.x -= 2.5f;
+        if (++obj->timer >= 20) {
+            obj->timer = 0;
+            obj->state++;
         }
         break;
     default:
-        o->pos.y -= 0.5f;
-        o->part[0]->pos.y -= 0.5f;
-        o->part[0]->rot.z += 32;
-        if (++o->timer >= 60) {
-            o->timer = 0;
-            o->count_b = 900;
-            o->state = 0;
-            stage_obj_load_layout_pos(o);
+        obj->pos.y -= 0.5f;
+        obj->part[0]->pos.y -= 0.5f;
+        obj->part[0]->rot.z += 32;
+        if (++obj->timer >= 60) {
+            obj->timer = 0;
+            obj->count_b = 900;
+            obj->state = 0;
+            stage_obj_load_layout_pos(obj);
         }
         break;
     }

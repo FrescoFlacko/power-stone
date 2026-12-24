@@ -1,9 +1,13 @@
 /* @unit 0c065cb4-0c06734c -macsave=1 -extra=a=400 */
+/* Attack with a held item (move class 15). The class of the item (item kind + 2) picks the function; f0 is its
+   version on the ground, f1 the one in the air. All follow one pattern: at a fixed frame of the motion the item is
+   told to act, and when its uses are up the fighter lets go of it. */
 
 #define OWN_g_players
 #define OWN_pl_mode15_update
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad0[0xA50];
@@ -26,293 +30,311 @@ typedef struct Player {
     Vec3 vel; /* 0x0038 */
     Vec3 acc; /* 0x0044 */
     char pad50[0xEC - 0x50];
-    short fec; /* 0x00EC */
-    short fee; /* 0x00EE */
-    short ff0; /* 0x00F0 */
-    short ff2; /* 0x00F2 */
+    short timer; /* 0x00EC */
+    short count_a; /* 0x00EE */
+    short count_b; /* 0x00F0 */
+    short count_c; /* 0x00F2 */
     char padf4[0x27C - 0xF4];
-    signed char f27c; /* 0x027C */
+    signed char surface_type; /* 0x027C */
     char pad27d[0x2D4 - 0x27D];
-    float f2d4; /* 0x02D4 */
+    float ground_height; /* 0x02D4 */
     char pad2d8[0x2DC - 0x2D8];
-    unsigned int buttons; /* 0x02DC */
-    unsigned int f2e0; /* 0x02E0 */
+    unsigned int held; /* 0x02DC */
+    unsigned int held_prev; /* 0x02E0 */
     unsigned int pressed; /* 0x02E4 */
     char pad2e8[0x300 - 0x2E8];
     FormMats forms[2]; /* 0x0300..0x1E80 */
     char pad1e80[0x719E - 0x1E80];
-    unsigned short f719e; /* 0x719E */
+    unsigned short motion_frame; /* 0x719E */
     char pad71a0[0x71AA - 0x71A0];
-    signed char f71aa; /* 0x71AA */
+    signed char key_flags; /* 0x71AA */
     char pad71ab[0x71BC - 0x71AB];
-    signed char f71bc; /* 0x71BC */
+    signed char ground_mode; /* 0x71BC */
     char pad71bd[0x71CC - 0x71BD];
-    void *f71cc; /* 0x71CC */
+    void *held_obj; /* 0x71CC */
     char pad71d0[0x71F1 - 0x71D0];
-    signed char f71f1; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char pad71f2[0x71F4 - 0x71F2];
-    short f71f4; /* 0x71F4 */
+    short power_gauge; /* 0x71F4 */
     char pad71f6[0x721E - 0x71F6];
-    signed char f721e; /* 0x721E */
+    signed char attack_button; /* 0x721E */
     char pad721f[0x7236 - 0x721F];
-    signed char f7236; /* 0x7236 */
+    signed char held_kind; /* 0x7236 */
     char pad7237[0x7248 - 0x7237];
-    int f7248; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char pad724c[0x728C - 0x724C];
-    float f728c; /* 0x728C */
+    float saved_acc_y; /* 0x728C */
     char pad7290[0x72D0 - 0x7290];
 } Player;
 
 
 extern Player g_players[2];
 
-void pl_mode15_cls11_f0(Player *p)
+/* Mode 15, item class 11, ground: throws the large bomb at frame 10. */
+void pl_mode15_cls11_f0(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         }
-        p->vel.y = 0.0f;
-        pl_end_action_choose_state((Fighter *)p);
+        fighter->vel.y = 0.0f;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 10) {
-        pl_held_item_set_mode15((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 10) {
+        pl_held_item_set_mode15((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls11_f1(Player *p)
+/* Mode 15, item class 11, air: the same. */
+void pl_mode15_cls11_f1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 10) {
-        pl_held_item_set_mode15((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 10) {
+        pl_held_item_set_mode15((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls02_f0(Player *p)
+/* Mode 15, item class 2, ground: fires at frame 18 and slides back from the recoil, with dust at both feet.
+   Pressing again fires the next shot. */
+void pl_mode15_cls02_f0(Player *fighter)
 {
     Vec3 vec;
 
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 18) {
-        pl_held_item_fire((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 18) {
+        pl_held_item_fire((Fighter *)fighter);
     }
-    if (p->f719e > 18) {
-        if (p->ff0 != 0) {
-            p->pos.x += math_cos_angle16(0x14000 - p->rot.y) * p->vel.x;
-            p->pos.z += math_sin_angle16(0x14000 - p->rot.y) * p->vel.x;
-            p->vel.x -= p->acc.y;
-            p->ff0--;
+    if (fighter->motion_frame > 18) {
+        if (fighter->count_b != 0) {
+            fighter->pos.x += math_cos_angle16(HEADING_BASE - fighter->rot.y) * fighter->vel.x;
+            fighter->pos.z += math_sin_angle16(HEADING_BASE - fighter->rot.y) * fighter->vel.x;
+            fighter->vel.x -= fighter->acc.y;
+            fighter->count_b--;
             if (!(g_frame_counter & 3)) {
-                thunk_math_mat_get_translate(
-                    (Joint *)g_players[p->slot].forms[g_players[p->slot].f71f1].mc60, &vec);
-                vec.y = p->f2d4;
-                fx_spawn_effect_at_point(p->slot, &vec);
-                thunk_math_mat_get_translate(
-                    (Joint *)g_players[p->slot].forms[g_players[p->slot].f71f1].ma50, &vec);
-                vec.y = p->f2d4;
-                fx_spawn_effect_at_point(p->slot, &vec);
+                thunk_math_mat_get_translate((Joint *)g_players[fighter->slot]
+                                                 .forms[g_players[fighter->slot].power_form]
+                                                 .mc60,
+                                             &vec);
+                vec.y = fighter->ground_height;
+                fx_spawn_effect_at_point(fighter->slot, &vec);
+                thunk_math_mat_get_translate((Joint *)g_players[fighter->slot]
+                                                 .forms[g_players[fighter->slot].power_form]
+                                                 .ma50,
+                                             &vec);
+                vec.y = fighter->ground_height;
+                fx_spawn_effect_at_point(fighter->slot, &vec);
             }
         }
     }
-    if (!pl_can_release_held_item((Fighter *)p)) {
-        if (!p->f71f1 || (p->f71f1 && p->f71f4)) {
-            if (p->f719e > 38) {
-                if (p->pressed & 0x600) {
-                    pl_start_motion((Fighter *)p, 2, 243);
-                    p->fec = 10;
-                    p->ff0 = 9;
-                    p->vel.x = -4.0f;
-                    p->acc.x = -p->vel.x / (float)p->ff0;
-                    p->vel.y = p->acc.y = 0.0f;
+    if (!pl_can_release_held_item((Fighter *)fighter)) {
+        if (!fighter->power_form || (fighter->power_form && fighter->power_gauge)) {
+            if (fighter->motion_frame > 38) {
+                if (fighter->pressed & BTN_XY) {
+                    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_RECOIL_GUN_USE);
+                    fighter->timer = 10;
+                    fighter->count_b = 9;
+                    fighter->vel.x = -4.0f;
+                    fighter->acc.x = -fighter->vel.x / (float)fighter->count_b;
+                    fighter->vel.y = fighter->acc.y = 0.0f;
                 }
             }
         }
     }
 }
 
-void pl_mode15_cls02_f1(Player *p)
+/* Mode 15, item class 2, air: fires at frame 18; the recoil pushes back until the landing. */
+void pl_mode15_cls02_f1(Player *fighter)
 {
     Vec3 vec;
 
-    if (pl_step_motion((Fighter *)p) || (p->vel.y <= 0.0f && pl_landed((Fighter *)p, 0.0f))) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter) ||
+        (fighter->vel.y <= 0.0f && pl_landed((Fighter *)fighter, 0.0f))) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        pl_end_action_choose_state((Fighter *)p);
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 18) {
-        pl_held_item_fire((Fighter *)p);
-        p->vel.y /= 2.0f;
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 18) {
+        pl_held_item_fire((Fighter *)fighter);
+        fighter->vel.y /= 2.0f;
     }
-    if (p->f719e > 18) {
-        if (p->ff0 != 0) {
-            if (p->vel.y < 0.0f) {
-                p->pos.x += math_cos_angle16(0x14000 - p->rot.y) * p->vel.x;
-                p->pos.z += math_sin_angle16(0x14000 - p->rot.y) * p->vel.x;
-                p->vel.x -= p->acc.y;
+    if (fighter->motion_frame > 18) {
+        if (fighter->count_b != 0) {
+            if (fighter->vel.y < 0.0f) {
+                fighter->pos.x += math_cos_angle16(HEADING_BASE - fighter->rot.y) * fighter->vel.x;
+                fighter->pos.z += math_sin_angle16(HEADING_BASE - fighter->rot.y) * fighter->vel.x;
+                fighter->vel.x -= fighter->acc.y;
             }
-            p->ff0--;
+            fighter->count_b--;
         }
     }
-    p->pos.y += p->vel.y;
-    p->vel.y += p->acc.y;
-    if (p->vel.y < 0.0f) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
+    fighter->pos.y += fighter->vel.y;
+    fighter->vel.y += fighter->acc.y;
+    if (fighter->vel.y < 0.0f) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
     }
 }
 
-void pl_mode15_cls08_f0(Player *p)
+/* Mode 15, item class 8, ground: strikes the ground in front at frame 20. */
+void pl_mode15_cls08_f0(Player *fighter)
 {
     Vec3 vec;
 
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->f719e == 20) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
+    if (fighter->motion_frame == 20) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
     }
-    if (p->f719e == 10) {
-        fx_spawn_on_player_part(p->slot, 0, 8, 1, 20, 67, &k_weapon_class8_trail_from, &k_weapon_class8_trail_to);
+    if (fighter->motion_frame == 10) {
+        fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 20, 67, &k_weapon_class8_trail_from,
+                                &k_weapon_class8_trail_to);
     }
-    if (p->f719e == 19) {
-        vec.x = p->pos.x + math_cos_angle16(0x14000 - p->rot.y) * 200.0f;
-        vec.z = p->pos.z + math_sin_angle16(0x14000 - p->rot.y) * 200.0f;
-        vec.y = p->pos.y;
-        if (p->f27c == 2) {
+    if (fighter->motion_frame == 19) {
+        vec.x = fighter->pos.x + math_cos_angle16(HEADING_BASE - fighter->rot.y) * 200.0f;
+        vec.z = fighter->pos.z + math_sin_angle16(HEADING_BASE - fighter->rot.y) * 200.0f;
+        vec.y = fighter->pos.y;
+        if (fighter->surface_type == 2) {
             fx_spawn_ground_burst(&vec, 1);
         } else {
-            fx_spawn_eight_point_effect(p->slot, &vec);
-            fx_spawn_falling_sprite_kind85(&vec, (unsigned short)(p->rot.y + 0x8000));
+            fx_spawn_eight_point_effect(fighter->slot, &vec);
+            fx_spawn_falling_sprite_kind85(&vec, (unsigned short)(fighter->rot.y + ANGLE_180));
         }
     }
-    pl_apply_motion_translation((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
 }
 
-void pl_mode15_cls08_f1(Player *p)
+/* Mode 15, item class 8, air: strikes at frame 20. */
+void pl_mode15_cls08_f1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        p->vel.y = 0.0f;
-        pl_end_action_choose_state((Fighter *)p);
+        fighter->vel.y = 0.0f;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->f719e == 20) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
+    if (fighter->motion_frame == 20) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
     }
-    if (p->f719e == 12) {
-        fx_spawn_on_player_part(p->slot, 0, 8, 1, 13, 67, &k_weapon_class8_trail_from, &k_weapon_class8_trail_to);
+    if (fighter->motion_frame == 12) {
+        fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 13, 67, &k_weapon_class8_trail_from,
+                                &k_weapon_class8_trail_to);
     }
-    pl_apply_motion_translation((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
 }
 
-void pl_mode15_cls09_10_12_f0(Player *p)
+/* Mode 15, item classes 9, 10 and 12, ground: throws the item when count_a has run out. */
+void pl_mode15_cls09_10_12_f0(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fee == 0) {
-        pl_held_item_set_mode15((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        pl_held_item_set_mode15((Fighter *)fighter);
     }
-    if (p->f71aa) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (fighter->key_flags) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls09_10_12_f1(Player *p)
+/* Mode 15, item classes 9, 10 and 12, air: the same. */
+void pl_mode15_cls09_10_12_f1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fee == 0) {
-        pl_held_item_set_mode15((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        pl_held_item_set_mode15((Fighter *)fighter);
     }
-    if (p->f71aa) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (fighter->key_flags) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         }
-        p->vel.y = 0.0f;
-        pl_end_action_choose_state((Fighter *)p);
+        fighter->vel.y = 0.0f;
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls04_16_f0(Player *p)
+/* Mode 15, item classes 4 and 16, ground: fires at frame 10; pressing again fires up to five shots in a row. */
+void pl_mode15_cls04_16_f0(Player *fighter)
 {
     signed char form;
 
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 10 && !p->fee) {
-        pl_held_item_fire((Fighter *)p);
-        p->fee++;
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 10 && !fighter->count_a) {
+        pl_held_item_fire((Fighter *)fighter);
+        fighter->count_a++;
     }
-    if (!pl_can_release_held_item((Fighter *)p)) {
-        if (!(form = p->f71f1) || (form && p->f71f4)) {
-            if (p->fee < 5) {
-                if ((p->fee == 1 && p->f719e >= 24) || (p->fee >= 2 && p->f719e >= 13)) {
-                    if (p->pressed & 0x600) {
-                        pl_start_motion((Fighter *)p, 2, 87);
-                        pl_held_item_fire((Fighter *)p);
-                        p->fee++;
+    if (!pl_can_release_held_item((Fighter *)fighter)) {
+        if (!(form = fighter->power_form) || (form && fighter->power_gauge)) {
+            if (fighter->count_a < 5) {
+                if ((fighter->count_a == 1 && fighter->motion_frame >= 24) ||
+                    (fighter->count_a >= 2 && fighter->motion_frame >= 13)) {
+                    if (fighter->pressed & BTN_XY) {
+                        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BURST_USE_NEXT);
+                        pl_held_item_fire((Fighter *)fighter);
+                        fighter->count_a++;
                     }
                 }
             }
@@ -320,548 +342,594 @@ void pl_mode15_cls04_16_f0(Player *p)
     }
 }
 
-void pl_mode15_cls04_16_f1(Player *p)
+/* Mode 15, item classes 4 and 16, air: the same. */
+void pl_mode15_cls04_16_f1(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        p->vel.y = 0.0f;
-        pl_end_action_choose_state((Fighter *)p);
+        fighter->vel.y = 0.0f;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 10 && !p->fee) {
-        pl_held_item_fire((Fighter *)p);
-        p->fee++;
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 10 && !fighter->count_a) {
+        pl_held_item_fire((Fighter *)fighter);
+        fighter->count_a++;
     }
-    if (!pl_can_release_held_item((Fighter *)p)) {
-        if (p->fee < 5) {
-            if (((p->fee == 1 && p->f719e >= 29) || (p->fee >= 2 && p->f719e >= 13))) {
-                if (p->pressed & 0x600) {
-                    pl_start_motion((Fighter *)p, 2, 89);
-                    pl_held_item_fire((Fighter *)p);
-                    p->fee++;
+    if (!pl_can_release_held_item((Fighter *)fighter)) {
+        if (fighter->count_a < 5) {
+            if (((fighter->count_a == 1 && fighter->motion_frame >= 29) ||
+                 (fighter->count_a >= 2 && fighter->motion_frame >= 13))) {
+                if (fighter->pressed & BTN_XY) {
+                    pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_BURST_USE_AIR_NEXT);
+                    pl_held_item_fire((Fighter *)fighter);
+                    fighter->count_a++;
                 }
             }
         }
     }
 }
 
-void pl_mode15_cls15_f0_phase0(Player *p)
+/* Mode 15, item class 15, ground, phase 0: opens fire at frame 20. */
+void pl_mode15_cls15_f0_phase0(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->f719e == 20) {
-        pl_held_item_fire((Fighter *)p);
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->motion_frame == 20) {
+        pl_held_item_fire((Fighter *)fighter);
+        fighter->phase++;
     }
 }
 
-void pl_mode15_cls15_f0_phase1(Player *p)
+/* Mode 15, item class 15, ground, phase 1: fires while the button is held. */
+void pl_mode15_cls15_f0_phase1(Player *fighter)
 {
-    if (p->ff0 == 0) {
-        if (!p->f71f1 || (p->f71f1 && p->f71f4)) {
-            if (!(p->buttons & 0x600)) {
-                obj_set_mode_owner(p->f71cc, 5, p->slot);
-                pl_start_motion((Fighter *)p, 2, 120);
-                p->phase++;
+    if (fighter->count_b == 0) {
+        if (!fighter->power_form || (fighter->power_form && fighter->power_gauge)) {
+            if (!(fighter->held & BTN_XY)) {
+                obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
+                pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_AUTO_USE_NEXT);
+                fighter->phase++;
             }
         }
     } else {
-        p->ff0--;
+        fighter->count_b--;
     }
 }
 
-void pl_wait_anim_end_d(Player *p)
+/* Ends the action with the motion. */
+void pl_wait_anim_end_d(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls15_f0(Player *p)
+/* Mode 15, item class 15, ground: phase dispatcher. While it fires, the stick turns the fighter by 2 degrees a
+   frame. */
+void pl_mode15_cls15_f0(Player *fighter)
 {
-    if (pl_can_release_held_item((Fighter *)p)) {
-        pl_held_item_release((Fighter *)p);
-        p->f7236 = 0;
-        p->f71cc = 0;
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_can_release_held_item((Fighter *)fighter)) {
+        pl_held_item_release((Fighter *)fighter);
+        fighter->held_kind = 0;
+        fighter->held_obj = 0;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->phase == 1 && (p->buttons & 0xf0)) {
-        p->f7248 = (unsigned short)(pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16 - p->rot.y);
-        if (p->f7248 & 0x8000) {
-            p->f7248 |= 0xffff0000;
+    if (fighter->phase == 1 && (fighter->held & BTN_DIRS)) {
+        fighter->target_yaw =
+            (unsigned short)(pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16 - fighter->rot.y);
+        if (fighter->target_yaw & ANGLE_SIGN) {
+            fighter->target_yaw |= ANGLE_SIGN_EXT;
         }
-        if (p->f7248 > 364 || p->f7248 < -364) {
-            if (p->f7248 > 0) {
-                p->f7248 = 364;
+        if (fighter->target_yaw > ANGLE_2 || fighter->target_yaw < -ANGLE_2) {
+            if (fighter->target_yaw > 0) {
+                fighter->target_yaw = ANGLE_2;
             } else {
-                p->f7248 = -364;
+                fighter->target_yaw = -ANGLE_2;
             }
-            p->rot.y = (unsigned short)(p->rot.y + (short)p->f7248);
+            fighter->rot.y = (unsigned short)(fighter->rot.y + (short)fighter->target_yaw);
         }
     }
-    switch (p->phase) {
+    switch (fighter->phase) {
     case 0:
-        pl_mode15_cls15_f0_phase0(p);
+        pl_mode15_cls15_f0_phase0(fighter);
         break;
     case 1:
-        pl_mode15_cls15_f0_phase1(p);
+        pl_mode15_cls15_f0_phase1(fighter);
         break;
     case 2:
-        pl_wait_anim_end_d(p);
+        pl_wait_anim_end_d(fighter);
         break;
     }
 }
 
-void pl_mode15_cls15_f1_phase0(Player *p)
+/* Mode 15, item class 15, air, phase 0: opens fire at frame 16. */
+void pl_mode15_cls15_f1_phase0(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->f719e == 16) {
-        pl_held_item_fire((Fighter *)p);
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->motion_frame == 16) {
+        pl_held_item_fire((Fighter *)fighter);
+        fighter->phase++;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_mode15_cls15_f1_phase1(Player *p)
+/* Mode 15, held item class 15, phase 1 */
+void pl_mode15_cls15_f1_phase1(Player *fighter)
 {
-    if (p->ff0 == 0) {
-        if (!p->f71f1 || (p->f71f1 && p->f71f4)) {
-            if (!(p->buttons & 0x600)) {
-                pl_start_motion((Fighter *)p, 2, 122);
-                obj_set_mode_owner(p->f71cc, 5, p->slot);
-                p->acc.y = p->f728c;
-                p->phase++;
+    if (fighter->count_b == 0) {
+        if (!fighter->power_form || (fighter->power_form && fighter->power_gauge)) {
+            if (!(fighter->held & BTN_XY)) {
+                pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_AUTO_USE_AIR_NEXT);
+                obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
+                fighter->acc.y = fighter->saved_acc_y;
+                fighter->phase++;
             }
         }
     } else {
-        p->ff0--;
+        fighter->count_b--;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_mode15_cls15_f1_phase2(Player *p)
+/* Mode 15, item class 15, air, phase 2: falls until the landing. */
+void pl_mode15_cls15_f1_phase2(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p) || (!(p->vel.y > 0.0f) && pl_landed((Fighter *)p, 0.0f))) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter) ||
+        (!(fighter->vel.y > 0.0f) && pl_landed((Fighter *)fighter, 0.0f))) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_mode15_cls15_f1(Player *p)
+/* Mode 15, item class 15, air: phase dispatcher, with the same turning. */
+void pl_mode15_cls15_f1(Player *fighter)
 {
-    if (pl_can_release_held_item((Fighter *)p)) {
-        pl_held_item_release((Fighter *)p);
-        p->f7236 = 0;
-        p->f71cc = 0;
-        p->acc.y = p->f728c;
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_can_release_held_item((Fighter *)fighter)) {
+        pl_held_item_release((Fighter *)fighter);
+        fighter->held_kind = 0;
+        fighter->held_obj = 0;
+        fighter->acc.y = fighter->saved_acc_y;
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->phase == 1 && (p->buttons & 0xf0)) {
-        p->f7248 = (unsigned short)(pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16 - p->rot.y);
-        if (p->f7248 & 0x8000) {
-            p->f7248 |= 0xffff0000;
+    if (fighter->phase == 1 && (fighter->held & BTN_DIRS)) {
+        fighter->target_yaw =
+            (unsigned short)(pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16 - fighter->rot.y);
+        if (fighter->target_yaw & ANGLE_SIGN) {
+            fighter->target_yaw |= ANGLE_SIGN_EXT;
         }
-        if (p->f7248 > 364 || p->f7248 < -364) {
-            if (p->f7248 > 0) {
-                p->f7248 = 364;
+        if (fighter->target_yaw > ANGLE_2 || fighter->target_yaw < -ANGLE_2) {
+            if (fighter->target_yaw > 0) {
+                fighter->target_yaw = ANGLE_2;
             } else {
-                p->f7248 = -364;
+                fighter->target_yaw = -ANGLE_2;
             }
-            p->rot.y = (unsigned short)(p->rot.y + (short)p->f7248);
+            fighter->rot.y = (unsigned short)(fighter->rot.y + (short)fighter->target_yaw);
         }
     }
-    switch (p->phase) {
+    switch (fighter->phase) {
     case 0:
-        pl_mode15_cls15_f1_phase0(p);
+        pl_mode15_cls15_f1_phase0(fighter);
         break;
     case 1:
-        pl_mode15_cls15_f1_phase1(p);
+        pl_mode15_cls15_f1_phase1(fighter);
         break;
     case 2:
-        pl_mode15_cls15_f1_phase2(p);
+        pl_mode15_cls15_f1_phase2(fighter);
         break;
     }
 }
 
-void pl_mode15_cls05_07_f0(Player *p)
+/* Mode 15, item classes 5, 6, 7 and 14, ground: swings the weapon; the hit is on from frame 13, the trail starts
+   at frame 9. */
+void pl_mode15_cls05_07_f0(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    if (p->f719e == 13) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
+    if (fighter->motion_frame == 13) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
     }
-    if (p->f719e == 9) {
-        switch (p->step) {
+    if (fighter->motion_frame == 9) {
+        switch (fighter->step) {
         case 5:
         case 14:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 20, 67, &k_weapon_swing_trail_step5_from, &k_weapon_swing_trail_step5_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 20, 67,
+                                    &k_weapon_swing_trail_step5_from,
+                                    &k_weapon_swing_trail_step5_to);
             break;
         case 6:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 20, 67, &k_weapon_swing_trail_step6_from, &k_weapon_swing_trail_step6_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 20, 67,
+                                    &k_weapon_swing_trail_step6_from,
+                                    &k_weapon_swing_trail_step6_to);
             break;
         case 7:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 20, 67, &k_weapon_swing_trail_step7_from, &k_weapon_swing_trail_step7_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 20, 67,
+                                    &k_weapon_swing_trail_step7_from,
+                                    &k_weapon_swing_trail_step7_to);
             break;
         }
     }
-    pl_apply_motion_translation((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
 }
 
-void pl_mode15_cls05_07_f1_move(Player *p)
+/* Mode 15, item classes 5 to 7, air, phase 0: raises the weapon, then dives forward. */
+void pl_mode15_cls05_07_f1_move(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fee == 0) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
-        p->vel.y = -17.5f;
-        p->acc.y = 0.0f;
-        p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * 17.5f;
-        p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * 17.5f;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
+        fighter->vel.y = -17.5f;
+        fighter->acc.y = 0.0f;
+        fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 17.5f;
+        fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 17.5f;
+        fighter->phase++;
     }
 }
 
-void pl_mode15_cls05_07_f1_land(Player *p)
+/* Mode 15, item classes 5 to 7, air, phase 1: dives until the landing. */
+void pl_mode15_cls05_07_f1_land(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_change_state((Fighter *)p, 6, 0);
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
     }
 }
 
-void pl_mode15_cls05_07_f1(Player *p)
+/* Mode 15, item classes 5 to 7, air: phase dispatcher and trail. */
+void pl_mode15_cls05_07_f1(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->phase) {
     case 0:
-        pl_mode15_cls05_07_f1_move(p);
+        pl_mode15_cls05_07_f1_move(fighter);
         break;
     case 1:
-        pl_mode15_cls05_07_f1_land(p);
+        pl_mode15_cls05_07_f1_land(fighter);
         break;
     }
-    if (p->f719e == 9) {
-        switch (p->step) {
+    if (fighter->motion_frame == 9) {
+        switch (fighter->step) {
         case 5:
         case 14:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 30, 67, &k_weapon_swing_trail_step5_from, &k_weapon_swing_trail_step5_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 30, 67,
+                                    &k_weapon_swing_trail_step5_from,
+                                    &k_weapon_swing_trail_step5_to);
             break;
         case 6:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 30, 67, &k_weapon_swing_trail_step6_from, &k_weapon_swing_trail_step6_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 30, 67,
+                                    &k_weapon_swing_trail_step6_from,
+                                    &k_weapon_swing_trail_step6_to);
             break;
         case 7:
-            fx_spawn_on_player_part(p->slot, 0, 8, 1, 30, 67, &k_weapon_swing_trail_step7_from, &k_weapon_swing_trail_step7_to);
+            fx_spawn_on_player_part(fighter->slot, 0, 8, 1, 30, 67,
+                                    &k_weapon_swing_trail_step7_from,
+                                    &k_weapon_swing_trail_step7_to);
             break;
         }
     }
 }
 
-void pl_mode15_cls14_f0_phase0(Player *p)
+/* Mode 15, item class 14, ground, phase 0: raises the weapon and lets it stretch. */
+void pl_mode15_cls14_f0_phase0(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
-        p->fee = 20;
-        p->phase++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
+        fighter->count_a = 20;
+        fighter->phase++;
     }
 }
 
-void pl_mode15_cls14_f0_phase1(Player *p)
+/* Mode 15, item class 14, ground, phase 1: waits 20 frames. */
+void pl_mode15_cls14_f0_phase1(Player *fighter)
 {
-    if (--p->fee <= 0) {
-        pl_start_motion((Fighter *)p, 2, 100);
-        p->phase++;
+    if (--fighter->count_a <= 0) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_STRETCH_USE_NEXT);
+        fighter->phase++;
     }
 }
 
-void pl_mode15_cls14_f0_phase2(Player *p)
+/* Mode 15, item class 14, ground, phase 2: ends with the motion. */
+void pl_mode15_cls14_f0_phase2(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    if (pl_step_motion((Fighter *)fighter)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls14_f0(Player *p)
+/* Mode 15, item class 14, ground: phase dispatcher. */
+void pl_mode15_cls14_f0(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->phase) {
     case 0:
-        pl_mode15_cls14_f0_phase0(p);
+        pl_mode15_cls14_f0_phase0(fighter);
         break;
     case 1:
-        pl_mode15_cls14_f0_phase1(p);
+        pl_mode15_cls14_f0_phase1(fighter);
         break;
     case 2:
-        pl_mode15_cls14_f0_phase2(p);
+        pl_mode15_cls14_f0_phase2(fighter);
         break;
     }
 }
 
-void pl_mode15_cls14_f1_phase0(Player *p)
+/* Mode 15, item class 14, air, phase 0: lets the weapon stretch at frame 18. */
+void pl_mode15_cls14_f1_phase0(Player *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        p->fee = 6;
-        p->phase++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        fighter->count_a = 6;
+        fighter->phase++;
         return;
     }
-    if (p->f719e == 18) {
-        obj_set_mode_owner(p->f71cc, 13, p->slot);
+    if (fighter->motion_frame == 18) {
+        obj_set_mode_owner(fighter->held_obj, ITEM_MODE_USE, fighter->slot);
     }
 }
 
-void pl_mode15_cls14_f1_phase1(Player *p)
+/* Mode 15, held item class 14, phase 1 */
+void pl_mode15_cls14_f1_phase1(Player *fighter)
 {
-    if (--p->fee == 0) {
-        pl_start_motion((Fighter *)p, 2, 102);
-        p->rot.x = 0;
-        p->phase++;
+    if (--fighter->count_a == 0) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_STRETCH_USE_AIR_NEXT);
+        fighter->rot.x = 0;
+        fighter->phase++;
     }
 }
 
-void pl_mode15_cls14_f1_phase2(Player *p)
+/* Mode 15, item class 14, air, phase 2: falls until the landing. */
+void pl_mode15_cls14_f1_phase2(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_mode15_cls14_f1(Player *p)
+/* Mode 15, item class 14, air: phase dispatcher. */
+void pl_mode15_cls14_f1(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->phase) {
     case 0:
-        pl_mode15_cls14_f1_phase0(p);
+        pl_mode15_cls14_f1_phase0(fighter);
         break;
     case 1:
-        pl_mode15_cls14_f1_phase1(p);
+        pl_mode15_cls14_f1_phase1(fighter);
         break;
     case 2:
-        pl_mode15_cls14_f1_phase2(p);
+        pl_mode15_cls14_f1_phase2(fighter);
         break;
     }
 }
 
-void pl_mode15_cls03_f0(Player *p)
+/* Mode 15, item class 3, ground: keeps firing while the button is held, but at least for count_c frames. The stick
+   turns the fighter by 2 degrees a frame. */
+void pl_mode15_cls03_f0(Player *fighter)
 {
     signed char form;
 
-    if ((p->buttons & 0x600) || p->ff2 != 0) {
-        if (p->buttons & 0xF0) {
-            p->f7248 = (unsigned short)(pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16 - p->rot.y);
-            if (p->f7248 & 0x8000) {
-                p->f7248 |= 0xFFFF0000;
+    if ((fighter->held & BTN_XY) || fighter->count_c != 0) {
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = (unsigned short)(pl_stick_dir_angle((Fighter *)fighter) +
+                                                   g_cam_yaw16 - fighter->rot.y);
+            if (fighter->target_yaw & ANGLE_SIGN) {
+                fighter->target_yaw |= ANGLE_SIGN_EXT;
             }
-            if (p->f7248 > 364 || p->f7248 < -364) {
-                if (p->f7248 > 0) {
-                    p->f7248 = 364;
+            if (fighter->target_yaw > ANGLE_2 || fighter->target_yaw < -ANGLE_2) {
+                if (fighter->target_yaw > 0) {
+                    fighter->target_yaw = ANGLE_2;
                 } else {
-                    p->f7248 = -364;
+                    fighter->target_yaw = -ANGLE_2;
                 }
-                p->rot.y = (unsigned short)(p->rot.y + p->f7248);
+                fighter->rot.y = (unsigned short)(fighter->rot.y + fighter->target_yaw);
             }
         }
-        if (--p->fee < 0) {
-            p->fee = 4;
+        if (--fighter->count_a < 0) {
+            fighter->count_a = 4;
         }
-        pl_step_motion((Fighter *)p);
-        pl_apply_motion_translation((Fighter *)p);
-        if (pl_can_release_held_item((Fighter *)p)) {
-            if (!(form = p->f71f1) || (form && p->f71f4)) {
-                pl_held_item_release((Fighter *)p);
-                p->f7236 = 0;
-                p->f71cc = 0;
-                pl_end_action_choose_state((Fighter *)p);
+        pl_step_motion((Fighter *)fighter);
+        pl_apply_motion_translation((Fighter *)fighter);
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            if (!(form = fighter->power_form) || (form && fighter->power_gauge)) {
+                pl_held_item_release((Fighter *)fighter);
+                fighter->held_kind = 0;
+                fighter->held_obj = 0;
+                pl_end_action_choose_state((Fighter *)fighter);
             }
         }
     } else {
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
-    if (p->ff2 != 0) {
-        p->ff2--;
+    if (fighter->count_c != 0) {
+        fighter->count_c--;
     }
 }
 
-void pl_mode15_cls03_f1(Player *p)
+/* Mode 15, item class 3, air: the same while it sinks slowly. */
+void pl_mode15_cls03_f1(Player *fighter)
 {
-    if ((p->buttons & 0x600) || p->ff2) {
-        if (p->buttons & 0xF0) {
-            p->f7248 = (unsigned short)(pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16 - p->rot.y);
-            if (p->f7248 & 0x8000)
-                p->f7248 |= 0xFFFF0000;
-            if (p->f7248 > 364 || p->f7248 < -364) {
-                if (p->f7248 > 0)
-                    p->f7248 = 364;
+    if ((fighter->held & BTN_XY) || fighter->count_c) {
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = (unsigned short)(pl_stick_dir_angle((Fighter *)fighter) +
+                                                   g_cam_yaw16 - fighter->rot.y);
+            if (fighter->target_yaw & ANGLE_SIGN)
+                fighter->target_yaw |= ANGLE_SIGN_EXT;
+            if (fighter->target_yaw > ANGLE_2 || fighter->target_yaw < -ANGLE_2) {
+                if (fighter->target_yaw > 0)
+                    fighter->target_yaw = ANGLE_2;
                 else
-                    p->f7248 = -364;
-                p->rot.y = (unsigned short)(p->rot.y + p->f7248);
+                    fighter->target_yaw = -ANGLE_2;
+                fighter->rot.y = (unsigned short)(fighter->rot.y + fighter->target_yaw);
             }
         }
-        if (--p->fee < 0)
-            p->fee = 4;
-        pl_step_motion((Fighter *)p);
-        pl_apply_motion_translation((Fighter *)p);
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
-            p->acc.y = p->f728c;
-            pl_end_action_choose_state((Fighter *)p);
+        if (--fighter->count_a < 0)
+            fighter->count_a = 4;
+        pl_step_motion((Fighter *)fighter);
+        pl_apply_motion_translation((Fighter *)fighter);
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
+            fighter->acc.y = fighter->saved_acc_y;
+            pl_end_action_choose_state((Fighter *)fighter);
         }
     } else {
-        p->acc.y = p->f728c;
-        if (pl_can_release_held_item((Fighter *)p)) {
-            pl_held_item_release((Fighter *)p);
-            p->f7236 = 0;
-            p->f71cc = 0;
+        fighter->acc.y = fighter->saved_acc_y;
+        if (pl_can_release_held_item((Fighter *)fighter)) {
+            pl_held_item_release((Fighter *)fighter);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
         } else {
-            obj_set_mode_owner(p->f71cc, 5, p->slot);
+            obj_set_mode_owner(fighter->held_obj, ITEM_MODE_HELD, fighter->slot);
         }
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
     }
-    if (p->vel.y <= 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_start_motion((Fighter *)p, 2, 242);
-        p->f71bc = 0;
-        p->step2 = 0;
+    if (fighter->vel.y <= 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_COMMON, MOT_GUN_LAND);
+        fighter->ground_mode = GROUND_STAND;
+        fighter->step2 = 0;
         return;
     }
-    if (!--p->ff0)
-        p->acc.y *= 10.0f;
-    if (p->ff2)
-        p->ff2--;
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    if (!--fighter->count_b)
+        fighter->acc.y *= 10.0f;
+    if (fighter->count_c)
+        fighter->count_c--;
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_mode15_update(Player *p)
+/* Mode 15: turns toward the opponent during the first frames if the first button was used, then calls the function
+   for the item class (step) and ground or air (step2). */
+void pl_mode15_update(Player *fighter)
 {
     int diff;
 
-    if (p->f721e == 0 && p->fec) {
-        diff = (unsigned short)(pl_angle_to_opponent((Fighter *)p) - p->rot.y);
-        if (diff & 0x8000) {
-            diff |= 0xFFFF0000;
+    if (fighter->attack_button == ATTACK_BUTTON_X && fighter->timer) {
+        diff = (unsigned short)(pl_angle_to_opponent((Fighter *)fighter) - fighter->rot.y);
+        if (diff & ANGLE_SIGN) {
+            diff |= ANGLE_SIGN_EXT;
         }
-        if (p->fec > 0) {
-            p->rot.y = (unsigned short)(p->rot.y + diff / p->fec);
+        if (fighter->timer > 0) {
+            fighter->rot.y = (unsigned short)(fighter->rot.y + diff / fighter->timer);
         }
     }
-    p->fec--;
-    switch (p->step) {
+    fighter->timer--;
+    switch (fighter->step) {
     case 11:
-        if (!p->step2) {
-            pl_mode15_cls11_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls11_f0(fighter);
         } else {
-            pl_mode15_cls11_f1(p);
+            pl_mode15_cls11_f1(fighter);
         }
         break;
     case 2:
-        if (!p->step2) {
-            pl_mode15_cls02_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls02_f0(fighter);
         } else {
-            pl_mode15_cls02_f1(p);
+            pl_mode15_cls02_f1(fighter);
         }
         break;
     case 4:
     case 16:
-        if (!p->step2) {
-            pl_mode15_cls04_16_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls04_16_f0(fighter);
         } else {
-            pl_mode15_cls04_16_f1(p);
+            pl_mode15_cls04_16_f1(fighter);
         }
         break;
     case 15:
-        if (!p->step2) {
-            pl_mode15_cls15_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls15_f0(fighter);
         } else {
-            pl_mode15_cls15_f1(p);
+            pl_mode15_cls15_f1(fighter);
         }
         break;
     case 5:
     case 6:
     case 7:
-        if (!p->step2) {
-            pl_mode15_cls05_07_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls05_07_f0(fighter);
         } else {
-            pl_mode15_cls05_07_f1(p);
+            pl_mode15_cls05_07_f1(fighter);
         }
         break;
     case 14:
-        if (!p->step2) {
-            pl_mode15_cls14_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls14_f0(fighter);
         } else {
-            pl_mode15_cls14_f1(p);
+            pl_mode15_cls14_f1(fighter);
         }
         break;
     case 8:
-        if (!p->step2) {
-            pl_mode15_cls08_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls08_f0(fighter);
         } else {
-            pl_mode15_cls08_f1(p);
+            pl_mode15_cls08_f1(fighter);
         }
         break;
     case 9:
     case 10:
     case 12:
-        if (!p->step2) {
-            pl_mode15_cls09_10_12_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls09_10_12_f0(fighter);
         } else {
-            pl_mode15_cls09_10_12_f1(p);
+            pl_mode15_cls09_10_12_f1(fighter);
         }
         break;
     case 3:
-        if (!p->step2) {
-            pl_mode15_cls03_f0(p);
+        if (!fighter->step2) {
+            pl_mode15_cls03_f0(fighter);
         } else {
-            pl_mode15_cls03_f1(p);
+            pl_mode15_cls03_f1(fighter);
         }
         break;
     }

@@ -5,8 +5,7 @@ extern void mvito4b(unsigned char *bytes, const unsigned long *word);
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern int lsfts(unsigned char *bytes, int n, short bits);
 
-void _unpack(long double value, signed char *sign, short *exponent,
-                  unsigned char *fraction)
+void _unpack(long double value, signed char *sign, short *exponent, unsigned char *fraction)
 {
     unsigned short *top;
     unsigned char word[4];

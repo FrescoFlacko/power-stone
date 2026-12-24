@@ -144,10 +144,8 @@ struct GDS_FS_WORK {
     unsigned long sctbuf[((2048 * 2) + 64) / 4];
     GDFS_HANDLE hndlist[1];
 };
-long gdFsInit(long max_open, void *gdfs_work, long max_dirent,
-                void *dirbuf);
-long gdFsInitOvl(long max_open, void *gdfs_work, long max_dirent,
-                   void *dirbuf);
+long gdFsInit(long max_open, void *gdfs_work, long max_dirent, void *dirbuf);
+long gdFsInitOvl(long max_open, void *gdfs_work, long max_dirent, void *dirbuf);
 GDFS_DIRREC gdFsCreateDirhn(void *dirbuf, long max_dirent);
 void gdFsClose(struct GDS_FS_HANDLE *gdfs);
 long gdFsRead(struct GDS_FS_HANDLE *gdfs, long nsct, void *buf);
@@ -188,8 +186,7 @@ struct subcode_position {
 long gdDecSubcode(signed char *subcode, struct subcode_position *position);
 struct GDS_FS_LIF {
     void *iunknown[3];
-    long (*init)(long max_open, void *gdfs_work, long max_dirent,
-                   void *dirbuf, GDFS_LIF *lif);
+    long (*init)(long max_open, void *gdfs_work, long max_dirent, void *dirbuf, GDFS_LIF *lif);
     long (*reinit)(void);
     void (*finish)(void);
     long (*set_global_err)(long err);
@@ -220,12 +217,11 @@ struct GDS_FS_LIF {
 };
 long gdFsReadWG(long fad, long nsct, void *buf);
 long gdFsGetLE4(const unsigned char *bytes);
-long gdFsGetDirEnt(unsigned char *buf, long fad, struct GDS_FS_DIRREC_TBL *gf_dirrec,
-                     long size);
+long gdFsGetDirEnt(unsigned char *buf, long fad, struct GDS_FS_DIRREC_TBL *gf_dirrec, long size);
 long gdFsSearchName(const char *name, struct GDS_FS_DIRREC_TBL *gf_dirrec, long exact);
 long gdFsSearchPath(unsigned char *buf, long fad, long size, const char *path);
 long gdFsSearchPath_dds(unsigned char *buf, long fad, long size, const char *path,
-                          const char *first_name);
+                        const char *first_name);
 void gdFsMemcpy(const void *src, void *dst, long size);
 typedef short SY_CHAIN_EVENT;
 typedef struct SYS_CHAIN_ISR_ {
@@ -235,8 +231,8 @@ typedef struct SYS_CHAIN_ISR_ {
     unsigned long priority;
 } SYS_CHAIN_ISR;
 typedef unsigned long SYCHAIN;
-SYCHAIN syChainAddHandler(SY_CHAIN_EVENT event, void (*usrIsr)(void *),
-                          unsigned long priority, void *arg);
+SYCHAIN syChainAddHandler(SY_CHAIN_EVENT event, void (*usrIsr)(void *), unsigned long priority,
+                          void *arg);
 void syChainDeleteHandler(SYCHAIN chain);
 struct g_gdfs_boot_info_ptr {
     short mode;
@@ -244,8 +240,7 @@ struct g_gdfs_boot_info_ptr {
     long fad;
     char root[12 + 1];
 };
-long gdFsInitG(long max_open, void *gdfs_work, long max_dirent,
-                 void *dirbuf, GDFS_LIF *lif);
+long gdFsInitG(long max_open, void *gdfs_work, long max_dirent, void *dirbuf, GDFS_LIF *lif);
 long gdFsReinitG(void);
 void gdFsFinishG(void);
 long gdFsSetGlobalErrG(long err);
@@ -364,12 +359,11 @@ long gdFsGetStatG(void)
                         ((GDFS_DAINFO *)gdfs->fad)->min = pos.minute;
                         ((GDFS_DAINFO *)gdfs->fad)->sec = pos.second;
                         ((GDFS_DAINFO *)gdfs->fad)->frame = pos.frame;
-                        ((GDFS_DAINFO *)gdfs->fad)->fad =
-                            pos.disc_frame & 0xffffff;
+                        ((GDFS_DAINFO *)gdfs->fad)->fad = pos.disc_frame & 0xffffff;
                     }
                 } else if (act == 8) {
                     gdchn = g_gdfs_work_ptr->dcf->get_pos(&g_gdfs_stat_pos_a, &g_gdfs_stat_pos_b,
-                                                (long *)gdfs->fid, &g_gdfs_stat_pos_c);
+                                                          (long *)gdfs->fid, &g_gdfs_stat_pos_c);
                     if (gdchn != 0) {
                         gdfs->gdchn = gdchn;
                         gdfs->stat = 4;
@@ -416,8 +410,7 @@ long gdFsGetStatG(void)
             if (gdfs->err == (-29)) {
                 if (gdfs->ex_errcode == 0x3a) {
                     drvstat = gdFsGetDrvStatG();
-                    if (drvstat == 0x06 ||
-                        drvstat == 0x00) {
+                    if (drvstat == 0x06 || drvstat == 0x00) {
                         gdfs->err = (-23);
                     }
                 } else if (gdfs->ex_errcode == 0x104) {
@@ -425,8 +418,7 @@ long gdFsGetStatG(void)
                 }
             }
         error:
-            if (gdfs->err == (-23) ||
-                gdfs->err == (-33)) {
+            if (gdfs->err == (-23) || gdfs->err == (-33)) {
                 g_gdfs_work_ptr->istray = (1);
             }
             if (g_gdfs_work_ptr->g_errcb != ((void *)0)) {
@@ -492,13 +484,10 @@ long gdfs_mount(void)
         _builtin_set_imask(15);
         if (g_gdfs_vblank_chain == 0) {
             g_gdfs_vblank_chain =
-                syChainAddHandler(0x0900,
-                                  gdfs_vblank_handler, 80, g_gdfs_work_ptr);
+                syChainAddHandler(0x0900, gdfs_vblank_handler, 80, g_gdfs_work_ptr);
         }
         if (g_gdfs_dma_end_chain == 0) {
-            g_gdfs_dma_end_chain =
-                syChainAddHandler(0x0a40,
-                                  gdFsHdlG1DmaEnd, 16, g_gdfs_work_ptr);
+            g_gdfs_dma_end_chain = syChainAddHandler(0x0a40, gdFsHdlG1DmaEnd, 16, g_gdfs_work_ptr);
         }
         {
             long gdchn;
@@ -551,10 +540,8 @@ long gdfs_mount(void)
                 gdfs->wk->now_work = gdfs;
                 result = gdFsWaitCompleteReq(gdfs);
                 if (result == 0) {
-                    g_gdfs_work_ptr->gdc_ver |= (g_gdfs_version_text[12] - '0')
-                                      << 16;
-                    g_gdfs_work_ptr->gdc_ver |= (g_gdfs_version_text[14] - '0')
-                                      << 8;
+                    g_gdfs_work_ptr->gdc_ver |= (g_gdfs_version_text[12] - '0') << 16;
+                    g_gdfs_work_ptr->gdc_ver |= (g_gdfs_version_text[14] - '0') << 8;
                     g_gdfs_work_ptr->gdc_ver |= g_gdfs_version_text[15] - '0';
                 }
             }
@@ -568,11 +555,9 @@ long gdfs_mount(void)
             err = (-5);
             break;
         }
-        g_gdfs_work_ptr->pathtbl_fad =
-            gdFsGetLE4((unsigned char *)g_gdfs_work_ptr->sctbuf + 0x8c);
+        g_gdfs_work_ptr->pathtbl_fad = gdFsGetLE4((unsigned char *)g_gdfs_work_ptr->sctbuf + 0x8c);
         g_gdfs_work_ptr->pathtbl_fad += 150;
-        g_gdfs_work_ptr->pathtbl_size =
-            gdFsGetLE4((unsigned char *)g_gdfs_work_ptr->sctbuf + 0x84);
+        g_gdfs_work_ptr->pathtbl_size = gdFsGetLE4((unsigned char *)g_gdfs_work_ptr->sctbuf + 0x84);
         g_gdfs_boot_info_ptr = &g_gdfs_boot_info;
         g_gdfs_boot_info_ptr->mode = ((struct app_root_info *)0x8c0080f0)->mode;
         if (g_gdfs_boot_info_ptr->mode == 1) {
@@ -598,8 +583,8 @@ long gdfs_mount(void)
             fad += 150;
             size = gdFsGetLE4((unsigned char *)g_gdfs_work_ptr->sctbuf + 0xa6);
             g_gdfs_work_ptr->curdir->dir_fad = 0;
-            result =
-                gdFsGetDirEnt((unsigned char *)g_gdfs_work_ptr->sctbuf, fad, g_gdfs_work_ptr->curdir, size);
+            result = gdFsGetDirEnt((unsigned char *)g_gdfs_work_ptr->sctbuf, fad,
+                                   g_gdfs_work_ptr->curdir, size);
             if (result == (-12)) {
                 err = result;
                 break;
@@ -620,8 +605,8 @@ long gdfs_mount(void)
                 break;
             }
             fad = g_gdfs_boot_info_ptr->fad = dirinfo.fad;
-            result =
-                gdFsGetDirEnt((unsigned char *)g_gdfs_work_ptr->sctbuf, fad, g_gdfs_work_ptr->curdir, 1);
+            result = gdFsGetDirEnt((unsigned char *)g_gdfs_work_ptr->sctbuf, fad,
+                                   g_gdfs_work_ptr->curdir, 1);
             if (result == (-12)) {
                 err = result;
                 break;
@@ -641,13 +626,11 @@ long gdfs_mount(void)
     _builtin_set_imask(mask);
     return err;
 }
-long gdFsInit(long max_open, void *gdfs_work, long max_dirent,
-                void *dirbuf)
+long gdFsInit(long max_open, void *gdfs_work, long max_dirent, void *dirbuf)
 {
     return gdFsInitOvl(max_open, gdfs_work, max_dirent, dirbuf);
 }
-long gdFsInitG(long max_open, void *gdfs_work, long max_dirent,
-                 void *dirbuf, GDFS_LIF *lif)
+long gdFsInitG(long max_open, void *gdfs_work, long max_dirent, void *dirbuf, GDFS_LIF *lif)
 {
     GD_DCF *dcf;
     long mask;
@@ -792,8 +775,7 @@ long gdFsSetDirG(struct GDS_FS_DIRREC_TBL *gf_dirrec)
     GDFS_DIRREC_ENT *dst;
     num = max_ent > dir_num ? dir_num : max_ent;
     curdir->dir_fad = gf_dirrec->dir_fad;
-    for (i = 0, src = gf_dirrec->dirrec_tbl, dst = curdir->dirrec_tbl; i < num;
-         i++) {
+    for (i = 0, src = gf_dirrec->dirrec_tbl, dst = curdir->dirrec_tbl; i < num; i++) {
         gdFsMemcpy(src++, dst++, sizeof(GDFS_DIRREC_ENT));
     }
     curdir->dir_num = i;
@@ -1138,7 +1120,8 @@ long gdFsDaReleaseG(long reptime)
         if (g_gdfs_da_mode == 1) {
             gdchn = g_gdfs_work_ptr->dcf->da_play(g_gdfs_da_start, g_gdfs_da_end, g_gdfs_da_repeat);
         } else {
-            gdchn = g_gdfs_work_ptr->dcf->da_play_sct(g_gdfs_da_start, g_gdfs_da_end, g_gdfs_da_repeat);
+            gdchn =
+                g_gdfs_work_ptr->dcf->da_play_sct(g_gdfs_da_start, g_gdfs_da_end, g_gdfs_da_repeat);
         }
         if (gdchn != 0) {
             gdfs->gdchn = gdchn;

@@ -1,9 +1,11 @@
 /* @unit 0c0a11f4-0c0a16bc -extra=a=400 */
+/* Start of the states 17 to 23, and the switch between normal and power form. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p0[6];
-    unsigned char f06;
+    unsigned char reaction;
     char p7[3];
     unsigned char f0a;
     unsigned char f0b;
@@ -34,7 +36,7 @@ extern void obj_set_owner_hit_record(Fighter *, int);
 extern void obj_force_owner_state27(Fighter *, int);
 extern void snd_play_char_voice(Fighter *, int);
 extern void snd_play_side_se(int, int);
-#define RND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 extern float math_rand_float(void);
 typedef struct {
     char p0[0x64];
@@ -61,197 +63,207 @@ extern void cam_request_mode(int mode, int id, int n);
 extern void fxslot_start_dim(int n);
 extern void pl_reset_model_parts(Fighter *pl);
 
-void pl_enter_state_17(Fighter *pl)
+/* Vault: turns into the direction of the run. */
+void pl_enter_state_17(Fighter *fighter)
 {
-    Vec3 d;
+    Vec3 dir;
 
-    pl->state_id = 17;
-    pl->ground_mode = 0;
-    pl_start_motion(pl, 0, 48);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    d.x = pl->vel.x;
-    d.z = pl->vel.z;
-    d.y = 0.0f;
-    math_vec3_normalize(&d);
-    pl->vel.x = d.x;
-    pl->vel.z = d.z;
-    pl->vel.y = 0.0f;
-    pl->acc.x = pl->acc.y = pl->acc.z = 0.0f;
-    if (d.x == 0.0f)
-        d.x = 1e-6f;
-    pl->rot.y = math_atan_angle16(-d.z / d.x);
-    if (d.x < 0.0f)
-        pl->rot.y += 0x8000;
-    pl->rot.y = (unsigned short)(pl->rot.y + 0x4000);
-    snd_play_jump_se(pl->slot, 1);
+    fighter->state_id = PL_STATE_VAULT;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_BASIC, MOT_VAULT_START);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    dir.x = fighter->vel.x;
+    dir.z = fighter->vel.z;
+    dir.y = 0.0f;
+    math_vec3_normalize(&dir);
+    fighter->vel.x = dir.x;
+    fighter->vel.z = dir.z;
+    fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+    if (dir.x == 0.0f)
+        dir.x = 1e-6f;
+    fighter->rot.y = math_atan_angle16(-dir.z / dir.x);
+    if (dir.x < 0.0f)
+        fighter->rot.y += ANGLE_180;
+    fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_90);
+    snd_play_jump_se(fighter->slot, 1);
     if (RND(2))
-        snd_play_high_jump_se(pl->slot, 0);
+        snd_play_high_jump_se(fighter->slot, 0);
 }
 
-void pl_enter_state_18(Fighter *pl)
+/* State 18: one of two poses by chance. */
+void pl_enter_state_18(Fighter *fighter)
 {
-    pl->state_id = 18;
-    pl->ground_mode = 0;
+    fighter->state_id = 18;
+    fighter->ground_mode = GROUND_STAND;
     if (RND(2))
-        pl_start_motion(pl, 3, 2);
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
     else
-        pl_start_motion(pl, 3, 3);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    pl->timer = 60;
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->timer = 60;
 }
 
-void pl_enter_state_19(Fighter *pl)
+/* State 19: breaks free of a hold. */
+void pl_enter_state_19(Fighter *fighter)
 {
-    pl->state_id = 19;
-    pl->ground_mode = 0;
-    pl_start_motion(pl, 1, 82);
+    fighter->state_id = 19;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_BREAK_FREE);
 }
 
-void pl_enter_state_21(Fighter *pl, char step)
+/* Pose at the end of the round. */
+void pl_enter_state_21(Fighter *fighter, char step)
 {
-    pl->state_id = 21;
-    pl->ground_mode = 0;
-    pl_reset_combo_counter(pl);
-    pl->f7228 = 0;
-    pl->f7226 = 0;
-    pl_clear_tint_flag(pl);
-    pl->f7225 = 0;
-    pl_reset_pose(pl);
-    pl->effect_flag_a = 0;
-    pl->effect_flag_b = 0;
-    pl->effect_flag_c = 0;
-    pl->held_kind = 0;
-    pl->held_obj = 0;
-    pl->step2 = step;
+    fighter->state_id = PL_STATE_RESULT_POSE;
+    fighter->ground_mode = GROUND_STAND;
+    pl_reset_combo_counter(fighter);
+    fighter->status_timer = 0;
+    fighter->status_effect = 0;
+    pl_clear_tint_flag(fighter);
+    fighter->push_frame = 0;
+    pl_reset_pose(fighter);
+    fighter->effect_flag_a = 0;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    fighter->held_kind = 0;
+    fighter->held_obj = 0;
+    fighter->step2 = step;
 }
 
-void pl_enter_state_22(Fighter *pl, char step)
+/* Pose at the start of the match. */
+void pl_enter_state_22(Fighter *fighter, char step)
 {
-    pl->state_id = 22;
-    pl->ground_mode = 0;
-    pl->step2 = step;
+    fighter->state_id = PL_STATE_ENTRANCE;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->step2 = step;
 }
 
-void pl_enter_state_23(Fighter *pl)
+/* Change of form. To the power form: the opponent and the clock stand still for 130 frames, the screen dims, the
+   camera takes over and the fighter turns to it. Each character has a motion for the ground and one for the air,
+   and count_a is the frame at which the model changes. Back to the normal form: 120 frames without any of that. */
+void pl_enter_state_23(Fighter *fighter)
 {
-    pl->state_id = 23;
-    pl->vel.x = pl->vel.y = pl->vel.z = 0.0f;
-    pl->acc.x = pl->acc.y = pl->acc.z = 0.0f;
-    pl->f7225 = 0;
-    pl_reset_pose(pl);
-    pl->effect_flag_a = 0;
-    pl->effect_flag_b = 0;
-    pl->effect_flag_c = 0;
-    if (((int)pl->held_obj))
-        ((Fighter *)((int)pl->held_obj))->visible = 0;
-    if (!pl->power_form) {
-        pl_vib_start_preset(pl, 12);
-        fx_spawn_state23_ring_group((GameObject *)pl);
-        cam_request_mode(21, pl->slot, 112);
-        snd_play_side_se(pl->slot, 19);
-        pl->rot.y = ((Cams *)g_cam_records)->rec[1].f64;
-        snd_play_char_voice(pl, pl->slot == 0 ? 22 : 23);
-        switch (pl->chara) {
-        case 1:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                pl->count_a = 34;
+    fighter->state_id = PL_STATE_POWER_CHANGE;
+    fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+    fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+    fighter->push_frame = 0;
+    pl_reset_pose(fighter);
+    fighter->effect_flag_a = 0;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    if (((int)fighter->held_obj))
+        ((Fighter *)((int)fighter->held_obj))->visible = 0;
+    if (!fighter->power_form) {
+        pl_vib_start_preset(fighter, 12);
+        fx_spawn_state23_ring_group((GameObject *)fighter);
+        cam_request_mode(21, fighter->slot, 112);
+        snd_play_side_se(fighter->slot, SE_POWER_CHANGE);
+        fighter->rot.y = ((Cams *)g_cam_records)->rec[1].f64;
+        snd_play_char_voice(fighter, fighter->slot == 0 ? 22 : 23);
+        switch (fighter->chara) {
+        case CHARA_RYOMA:
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                fighter->count_a = 34;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->motion_dirty_a = 0;
-                pl->motion_dirty_b = 5;
-                pl->count_a = 30;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->motion_dirty_a = 0;
+                fighter->motion_dirty_b = 5;
+                fighter->count_a = 30;
             }
             break;
-        case 2:
-            pl_start_motion(pl, 3, 8);
-            pl->count_a = 70;
+        case CHARA_WANGTANG:
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+            fighter->count_a = 70;
             break;
-        case 3:
-            pl_start_motion(pl, 3, 8);
-            pl->count_a = 49;
+        case CHARA_JACK:
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+            fighter->count_a = 49;
             break;
-        case 5:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                pl->count_a = 61;
+        case CHARA_GARUDA:
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                fighter->count_a = 61;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->count_a = 58;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->count_a = 58;
             }
             break;
-        case 6:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                pl->count_a = 61;
+        case CHARA_AYAME:
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                fighter->count_a = 61;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->count_a = 61;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->count_a = 61;
             }
             break;
-        case 7:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                pl->count_a = 41;
+        case CHARA_ROUGE:
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                fighter->count_a = 41;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->count_a = 39;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->count_a = 39;
             }
             break;
-        case 0:
-        case 4:
+        case CHARA_FALCON:
+        case CHARA_GUNROCK:
         default:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                if (pl->chara == 4)
-                    pl->count_a = 70;
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                if (fighter->chara == CHARA_GUNROCK)
+                    fighter->count_a = 70;
                 else
-                    pl->count_a = 60;
+                    fighter->count_a = 60;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->count_a = 60;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->count_a = 60;
             }
             break;
-        case 9:
-            if (pl->ground_mode != 2) {
-                pl_start_motion(pl, 3, 8);
-                pl->count_a = 60;
+        case CHARA_VALGAS:
+            if (fighter->ground_mode != GROUND_AIR) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_ON);
+                fighter->count_a = 60;
             } else {
-                pl_start_motion(pl, 3, 11);
-                pl->count_a = 60;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                fighter->count_a = 60;
             }
             break;
         }
-        pl->timer = 130;
-        pl->f720c = 60;
-        pl->step = 0;
-        pl->opponent->f7232 = 1;
-        g_pl_hit_freeze_timer.v = pl->timer;
+        fighter->timer = 130;
+        fighter->throw_protect_timer = 60;
+        fighter->step = 0;
+        fighter->opponent->world_freeze = 1;
+        g_pl_hit_freeze_timer.v = fighter->timer;
         fxslot_start_dim(g_pl_hit_freeze_timer.v);
     } else {
-        if (pl->chara == 1)
-            pl->effect_flag_c = 1;
-        pl->count_a = 1;
-        pl->count_b = 1;
-        pl_start_motion(pl, 3, 9);
-        pl->held_kind = 0;
-        pl->held_obj = 0;
-        pl->timer = 120;
-        pl->f720c = 40;
-        pl->step = 1;
+        if (fighter->chara == CHARA_RYOMA)
+            fighter->effect_flag_c = 1;
+        fighter->count_a = 1;
+        fighter->count_b = 1;
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_POWER_OFF);
+        fighter->held_kind = 0;
+        fighter->held_obj = 0;
+        fighter->timer = 120;
+        fighter->throw_protect_timer = 40;
+        fighter->step = 1;
     }
 }
 
-void pl_set_power_form_on(Fighter *pl)
+/* Switches to the model of the power form and fills the gauge (2400 frames). */
+void pl_set_power_form_on(Fighter *fighter)
 {
-    pl->power_form = 1;
-    pl_reset_model_parts(pl);
-    pl->power_gauge = 2400;
+    fighter->power_form = 1;
+    pl_reset_model_parts(fighter);
+    fighter->power_gauge = 2400;
 }
 
-void pl_set_power_form_off(Fighter *pl)
+/* Switches to the normal model and empties the gauge. */
+void pl_set_power_form_off(Fighter *fighter)
 {
-    pl->power_form = 0;
-    pl_reset_model_parts(pl);
-    pl->power_gauge = 0;
+    fighter->power_form = 0;
+    pl_reset_model_parts(fighter);
+    fighter->power_gauge = 0;
 }

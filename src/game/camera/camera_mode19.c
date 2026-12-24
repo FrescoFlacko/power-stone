@@ -1,11 +1,14 @@
 /* @unit 0c0dc9d4-0c0dca60 -macsave=1 */
+/* Camera mode 19: the shots of a throw. */
 #include "game/camera/camera.h"
 
 extern CamKey g_cam_keys_mode19[18];
 
-void cam_mode_19(CamRecord *c)
+/* Arguments 0 to 17 are single keys, from 32 on they name a keyframe script. Either way the throw state decides
+   when the camera ends (cam_update_throw_camera). */
+void cam_mode_19(CamRecord *cam)
 {
-    switch (c->arg) {
+    switch (cam->arg) {
     case 0:
     case 1:
     case 2:
@@ -24,12 +27,12 @@ void cam_mode_19(CamRecord *c)
     case 15:
     case 16:
     case 17:
-        cam_compute_follow(c, &g_cam_keys_mode19[c->arg]);
-        cam_update_throw_camera(c);
+        cam_compute_follow(cam, &g_cam_keys_mode19[cam->arg]);
+        cam_update_throw_camera(cam);
         return;
     default:
-        cam_step_keyframe_script(c, g_cam_scripts_mode19[c->arg - 32]);
-        cam_update_throw_camera(c);
+        cam_step_keyframe_script(cam, g_cam_scripts_mode19[cam->arg - 32]);
+        cam_update_throw_camera(cam);
         return;
     }
 }

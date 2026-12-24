@@ -1,4 +1,5 @@
 /* @unit 0c027d50-0c027f90 */
+/* Draws the light lines the frame queued */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -32,62 +33,69 @@ extern void nlObjPutUseViewMatrix(LightModel *m, float len);
 #define C(o) (*(Col16 *)(m + (o)))
 #define F(o) (*(float *)(m + (o)))
 
+/* Draws the light lines queued this frame. Each one reuses a single line model: its end points,
+   colour, centre and radius are written into it before it is drawn. While the game is paused the
+   lines of the last frame are drawn again. */
 void stage_draw_lights(void)
 {
     int i;
-    char *m, *n;
+    char *mesh, *vertices;
     LightLine *line;
-    Vec3 a, b, mid;
+    Vec3 start, end, mid;
     float len;
 
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        if (*(int *)(m + 208))
+        if (*(int *)(mesh + 208))
             return;
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        if (*(int *)(n + 176))
+        if (*(int *)(vertices + 176))
             return;
     }
-    if (g_game_work.f12b || g_game_work.f12e || g_hud_draw_off)
+    if (g_game_work.debug_pause || g_game_work.update_off || g_hud_draw_off)
         g_363740 = g_363744;
     nlSelectMatrixStack(1);
     nlUnitMatrix();
-    m = (char *)&g_1437b8;
-    n = (char *)&g_1437b8;
+    mesh = (char *)&g_1437b8;
+    vertices = (char *)&g_1437b8;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        if (*(int *)(n + 8))
+        if (*(int *)(vertices + 8))
             return;
     }
     for (i = 0; i < g_363740; i++) {
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
             g_363740 = i;
         }
-        a = g_363290[i].a;
-        *(int *)&a |= 1;
-        (*(Vec3 *)(m + 112)) = a;
-        a.x += 1.0f;
-        a.y += 1.0f;
-        a.z += 1.0f;
-        *(int *)&a |= 1;
-        (*(Vec3 *)(n + 144)) = a;
-        b = g_363290[i].b;
-        *(int *)&b |= 1;
-        (*(Vec3 *)(n + 176)) = b;
-        b.x += 1.0f;
-        b.y += 1.0f;
-        b.z += 1.0f;
-        *(int *)&b |= 1;
-        (*(Vec3 *)(n + 208)) = b;
-        (*(Col16 *)(m + 68)) = g_363748[i];
-        math_vec3_add(&mid, &a, &b);
+        start = g_363290[i].a;
+        *(int *)&start |= 1;
+        (*(Vec3 *)(mesh + 112)) = start;
+        start.x += 1.0f;
+        start.y += 1.0f;
+        start.z += 1.0f;
+        *(int *)&start |= 1;
+        (*(Vec3 *)(vertices + 144)) = start;
+        end = g_363290[i].b;
+        *(int *)&end |= 1;
+        (*(Vec3 *)(vertices + 176)) = end;
+        end.x += 1.0f;
+        end.y += 1.0f;
+        end.z += 1.0f;
+        *(int *)&end |= 1;
+        (*(Vec3 *)(vertices + 208)) = end;
+        (*(Col16 *)(mesh + 68)) = g_363748[i];
+        math_vec3_add(&mid, &start, &end);
         math_vec3_mul_xyz(&mid, 0.5f, 0.5f, 0.5f);
-        (*(Vec3 *)(m + 8)) = mid;
-        (*(Vec3 *)(n + 40)) = mid;
-        math_vec3_sub(&mid, &a, &b);
+        (*(Vec3 *)(mesh + 8)) = mid;
+        (*(Vec3 *)(vertices + 40)) = mid;
+        math_vec3_sub(&mid, &start, &end);
         len = math_vec3_length(&mid);
-        (*(float *)(n + 20)) = len * 2.0f;
-        (*(float *)(n + 52)) = len * 2.0f;
-        nlObjPutUseViewMatrix((LightModel *)m, len);
+        (*(float *)(vertices + 20)) = len * 2.0f;
+        (*(float *)(vertices + 52)) = len * 2.0f;
+        nlObjPutUseViewMatrix((LightModel *)mesh, len);
     }
     g_363744 = g_363740;
     g_363740 = 0;

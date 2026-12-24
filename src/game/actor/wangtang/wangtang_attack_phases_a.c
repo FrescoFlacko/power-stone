@@ -1,148 +1,159 @@
 /* @unit 0c06f4f0-0c06f8a8 */
+/* Wang Tang: end of the dash punch, and the rapid kicks. The game uses neither. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void pl_wangtang_dash_punch_hit(Fighter *p)
+/* Unused Wang Tang dash punch: motion after a hit */
+void pl_wangtang_dash_punch_hit(Fighter *fighter)
 {
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (p->key_flags) {
-        pl_start_motion(p, 1, 99);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step2++;
-        p->step2++;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 99);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_dash_punch_recover(Fighter *p)
+/* Unused Wang Tang dash punch: recovery motion */
+void pl_wangtang_dash_punch_recover(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->key_flags) {
-        pl_start_motion(p, 1, 101);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step2++;
+    pl_step_motion(fighter);
+    if (fighter->key_flags) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_dash_punch_end(Fighter *p)
+/* Unused dash punch: ends the attack. */
+void pl_wangtang_dash_punch_end(Fighter *fighter)
 {
-    p->attack_kind = 0;
-    pl_end_action_choose_state(p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state(fighter);
 }
 
-void pl_wangtang_rapid_kick_start(Fighter *p)
+/* Unused Wang Tang rapid kicks: dash start */
+void pl_wangtang_rapid_kick_start(Fighter *fighter)
 {
-    char *timer = (char *)&p->work[0];
+    char *timer = (char *)&fighter->work[0];
 
-    p->ground_mode = 0;
-    p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 25.0f;
-    p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 25.0f;
-    p->acc.x = -p->vel.x / 15.0f;
-    p->acc.z = -p->vel.z / 15.0f;
-    p->timer = 3;
-    p->vel.y = p->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 25.0f;
+    fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 25.0f;
+    fighter->acc.x = -fighter->vel.x / 15.0f;
+    fighter->acc.z = -fighter->vel.z / 15.0f;
+    fighter->timer = 3;
+    fighter->vel.y = fighter->acc.y = 0.0f;
     *timer = 15;
-    pl_start_motion(p, 1, 99);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->step2++;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 99);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step2++;
 }
 
-void pl_wangtang_rapid_kick_lift(Fighter *p)
+/* Unused Wang Tang rapid kicks: dash end and lift off */
+void pl_wangtang_rapid_kick_lift(Fighter *fighter)
 {
-    char *timer = (char *)&p->work[0];
+    char *timer = (char *)&fighter->work[0];
 
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
     if (*timer) {
         (*timer)--;
     } else {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
     }
-    if (pl_step_motion(p)) {
-        p->vel.y = 7.0f;
-        p->acc.y = -1.0f;
-        pl_start_motion(p, 1, 100);
-        obj_set_record_char((GameObject *)p, 115);
-        p->count_a = 0;
-        p->count_b = 6;
-        p->count_c = 3;
-        p->ground_mode = 2;
-        p->f7200 = 0;
-        p->step2++;
+    if (pl_step_motion(fighter)) {
+        fighter->vel.y = 7.0f;
+        fighter->acc.y = -1.0f;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
+        obj_set_record_char((GameObject *)fighter, 115);
+        fighter->count_a = 0;
+        fighter->count_b = 6;
+        fighter->count_c = 3;
+        fighter->ground_mode = GROUND_AIR;
+        fighter->hitstop_pressed = 0;
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_rapid_kick_loop(Fighter *p)
+/* Unused Wang Tang rapid kicks: repeats kicks while the button is pressed */
+void pl_wangtang_rapid_kick_loop(Fighter *fighter)
 {
-    char *timer = (char *)&p->work[0];
+    char *timer = (char *)&fighter->work[0];
 
-    pl_apply_velocity(p);
+    pl_apply_velocity(fighter);
     if (*timer) {
         (*timer)--;
     } else {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
     }
-    if (p->pressed & 0x400) {
-        p->count_a++;
+    if (fighter->pressed & BTN_X) {
+        fighter->count_a++;
     }
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 1, 100);
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
     }
-    if (--p->count_b <= 0) {
-        if (p->timer) {
-            p->timer--;
-            obj_set_record_char((GameObject *)p, 115);
-            p->f7200 = 0;
-            p->count_a = 0;
-            p->count_b = 6;
-        } else if (p->count_c && (p->count_a || (p->f7200 & 0x400))) {
-            if (--p->count_c <= 0) {
-                pl_start_motion(p, 1, 102);
-                p->motion_dirty_a = p->motion_dirty_b = 1;
-                p->timer = 25;
-                p->step2++;
+    if (--fighter->count_b <= 0) {
+        if (fighter->timer) {
+            fighter->timer--;
+            obj_set_record_char((GameObject *)fighter, 115);
+            fighter->hitstop_pressed = 0;
+            fighter->count_a = 0;
+            fighter->count_b = 6;
+        } else if (fighter->count_c && (fighter->count_a || (fighter->hitstop_pressed & 0x400))) {
+            if (--fighter->count_c <= 0) {
+                pl_start_motion(fighter, MOT_BANK_ATTACK, 102);
+                fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+                fighter->timer = 25;
+                fighter->step2++;
             } else {
-                obj_set_record_char((GameObject *)p, 115);
-                p->f7200 = 0;
-                p->count_a = 0;
-                p->count_b = 6;
+                obj_set_record_char((GameObject *)fighter, 115);
+                fighter->hitstop_pressed = 0;
+                fighter->count_a = 0;
+                fighter->count_b = 6;
             }
         } else {
-            pl_start_motion(p, 1, 101);
-            p->step2 = 4;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+            fighter->step2 = 4;
         }
     }
 }
 
-void pl_wangtang_rapid_kick_fall(Fighter *p)
+/* Unused rapid kicks: waits, then falls to the end of the motion. */
+void pl_wangtang_rapid_kick_fall(Fighter *fighter)
 {
-    if (p->timer == 0) {
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
+    if (fighter->timer == 0) {
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
     } else {
-        p->timer--;
+        fighter->timer--;
     }
-    if (pl_step_motion(p)) {
-        p->step2++;
-    }
-}
-
-void pl_wangtang_rapid_kick_land(Fighter *p)
-{
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        pl_start_motion(p, 1, 108);
-        p->step2++;
+    if (pl_step_motion(fighter)) {
+        fighter->step2++;
     }
 }
 
-void pl_wangtang_wait_anim_end_c(Fighter *p)
+/* Unused Wang Tang rapid kicks: fall and landing */
+void pl_wangtang_rapid_kick_land(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 108);
+        fighter->step2++;
+    }
+}
+
+/* Waits for the end of the motion. */
+void pl_wangtang_wait_anim_end_c(Fighter *fighter)
+{
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
     }
 }

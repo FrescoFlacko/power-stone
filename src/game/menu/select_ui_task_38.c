@@ -1,6 +1,8 @@
 /* @unit 0c0aba84-0c0abd20 -extra=a=400 */
+/* Select UI task 38 */
 #define OWN_g_boot_screen_step
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int a, int b, int c, int d);
 extern void obj_destroy(GameObject *o);
@@ -15,87 +17,91 @@ void menu_ui_task_38(GameObject *o);
 
 void menu_ui_spawn_38(void)
 {
-    GameObject *o;
-    Vec3 s;
+    GameObject *obj;
+    Vec3 scale;
 
-    s = k_menu_ui_spawn_38_scale;
-    if ((o = obj_create(5, 1, 8, 0)) != 0) {
-        o->active = 1;
-        o->update = menu_ui_task_38;
-        o->scale = s;
-        o->owner = menu_find_cursor_task();
+    scale = k_menu_ui_spawn_38_scale;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 8, 0)) != 0) {
+        obj->active = 1;
+        obj->update = menu_ui_task_38;
+        obj->scale = scale;
+        obj->owner = menu_find_cursor_task();
     }
 }
 
-void menu_ui_task_38(GameObject *o)
+/* Shows eight ring pieces around the globe that turn with it. When the last step starts they turn
+   against each other for 60 frames and fade out. */
+void menu_ui_task_38(GameObject *obj)
 {
     int i;
 
-    if (o->owner == 0) {
-        obj_destroy(o);
+    if (obj->owner == 0) {
+        obj_destroy(obj);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->sub = 0;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
+        obj->state++;
+        obj->sub = 0;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
         for (i = 0; i < 8; i++) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 i = i & 1;
-            obj_part_set_model_with_pose(o->part[i], g_res_csel_ksel, i + 6);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
-            o->part[i]->rot.y = 0;
+            obj_part_set_model_with_pose(obj->part[i], g_res_csel_ksel, i + 6);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
+            obj->part[i]->rot.y = 0;
         }
         break;
     case 1:
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
-            o->rot.x = 8;
-        o->rot.y = o->owner->part[0]->rot.y + 0xA93E;
-        o->rot.y &= 0xFFFF;
+            obj->rot.x = 8;
+        obj->rot.y = obj->owner->part[0]->rot.y + 0xA93E;
+        obj->rot.y &= ANGLE_MASK;
         if (g_boot_screen_step.f3 == 2 && g_boot_screen_step.f4 == 1) {
-            o->state++;
-            o->sub = 0;
-            o->timer = 60;
+            obj->state++;
+            obj->sub = 0;
+            obj->timer = 60;
         }
         break;
     case 2:
-        o->rot.y = o->owner->part[0]->rot.y + 0xA93E;
-        o->rot.y &= 0xFFFF;
+        obj->rot.y = obj->owner->part[0]->rot.y + 0xA93E;
+        obj->rot.y &= ANGLE_MASK;
         for (i = 0; i < 8; i++) {
             if (i & 1)
-                o->part[i]->rot.y += 182;
+                obj->part[i]->rot.y += 182;
             else
-                o->part[i]->rot.y -= 182;
-            o->part[i]->rot.y &= 0xFFFF;
+                obj->part[i]->rot.y -= 182;
+            obj->part[i]->rot.y &= ANGLE_MASK;
         }
-        if (--o->timer == 0) {
-            o->state++;
-            o->sub = 0;
-            o->timer = 60;
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->sub = 0;
+            obj->timer = 60;
             for (i = 0; i < 8; i++) {
-                o->part[i]->flags = 1039;
-                o->part[i]->color.a = 1.0f;
+                obj->part[i]->flags = DRAW_POS_ROT | DRAW_ALPHA;
+                obj->part[i]->color.a = 1.0f;
             }
         }
         break;
     case 3:
-        o->rot.y = o->owner->part[0]->rot.y + 0xA93E;
-        o->rot.y &= 0xFFFF;
+        obj->rot.y = obj->owner->part[0]->rot.y + 0xA93E;
+        obj->rot.y &= ANGLE_MASK;
         for (i = 0; i < 8; i++) {
-            o->part[i]->color.a -= 0.049999997f;
-            if (o->part[i]->color.a < 0.0f) {
-                o->part[i]->color.a = 0.0f;
-                o->state++;
-                o->sub = 0;
+            obj->part[i]->color.a -= 0.049999997f;
+            if (obj->part[i]->color.a < 0.0f) {
+                obj->part[i]->color.a = 0.0f;
+                obj->state++;
+                obj->sub = 0;
             }
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

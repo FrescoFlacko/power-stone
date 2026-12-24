@@ -1,50 +1,55 @@
 /* @unit 0c03f2c8-0c03f434 -macsave=1 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     short a, b, c;
 } Entry;
 extern Entry k_valgas_sp_defs[10];
 
+/* Spawns Valgas's charge-up effect: nine hidden sprites and one core. The object's rot.x is not an
+   angle here but the index of the current row in k_valgas_sp_defs. */
 void fx_spawn_valgas_sp(GameObject *owner)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
     int i;
 
-    if ((o = obj_create(5, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 33;
-        o->prio = 25;
-        o->update = fx_tick_valgas_sp;
-        o->scale = k_valgas_sp_init_scale_one;
-        o->rot = k_valgas_sp_init_rot;
-        o->attach_mtx = 0;
-        o->owner = owner;
-        o->timer = 0;
-        o->rot.x = 0;
-        o->count_c = k_valgas_sp_defs[o->rot.x].a;
-        o->count_b = k_valgas_sp_defs[o->rot.x].b;
-        o->count_a = 1;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS | DRAW_BILLBOARD;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_valgas_sp;
+        obj->scale = k_valgas_sp_init_scale_one;
+        obj->rot = k_valgas_sp_init_rot;
+        obj->attach_mtx = 0;
+        obj->owner = owner;
+        obj->timer = 0;
+        obj->rot.x = 0;
+        obj->count_c = k_valgas_sp_defs[obj->rot.x].a;
+        obj->count_b = k_valgas_sp_defs[obj->rot.x].b;
+        obj->count_a = 1;
         for (i = 0; i < 9; i++) {
-            p = o->part[i];
-            p->active = 0;
-            obj_part_set_model(p, ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24),
-                               34);
-            p->flags = 31;
-            p->pos.z = 1.0f;
+            part = obj->part[i];
+            part->active = 0;
+            obj_part_set_model(
+                part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE),
+                34);
+            part->flags = DRAW_POS_ROT_SCALE;
+            part->pos.z = 1.0f;
         }
-        p = o->part[9];
-        p->active = 1;
-        obj_part_set_model(p, ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 38);
-        p->flags = 0x21F;
-        (*(Vec3 *)&p->color.r) = k_valgas_sp_init_scale_one;
-        p->scale = k_valgas_sp_init_scale_zero;
-        p->vel.x = 0.399999976f;
-        p->rvel.x = 0;
-        p->pos.z = 0.0f;
+        part = obj->part[9];
+        part->active = 1;
+        obj_part_set_model(
+            part, ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 38);
+        part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
+        (*(Vec3 *)&part->color.r) = k_valgas_sp_init_scale_one;
+        part->scale = k_valgas_sp_init_scale_zero;
+        part->vel.x = 0.399999976f;
+        part->rvel.x = 0;
+        part->pos.z = 0.0f;
     }
 }

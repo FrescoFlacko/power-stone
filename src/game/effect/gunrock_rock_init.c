@@ -3,6 +3,7 @@
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     char p[24];
@@ -14,58 +15,61 @@ extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
 extern Res g_spr_bank_player_fx[2];
 
-void fx_spawn_gunrock_rock(Fighter *src, char arg)
+/* Spawns a thrown rock of Gunrock's power attack */
+void fx_spawn_gunrock_rock(Fighter *owner, char arg)
 {
-    GameObject *o;
-    Vec3 v;
-    unsigned char n;
+    GameObject *obj;
+    Vec3 joint_pos;
+    unsigned char variant;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = src->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_gunrock_rock;
-        o->pos = src->pos;
-        o->rot = src->rot;
-        o->vel.x = o->vel.y = o->vel.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->hit_a = 1;
-        o->hit_b = 1;
-        obj_set_record_char(o, 116);
-        o->hit_on[0] = o->hit_on[1] = o->hit_on[2] = 1;
-        obj_part_set_model(o->part[0], &g_spr_bank_player_fx[src->slot], 0);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        o->owner = (GameObject *)src;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_gunrock_rock;
+        obj->pos = owner->pos;
+        obj->rot = owner->rot;
+        obj->vel.x = obj->vel.y = obj->vel.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->hit_a = 1;
+        obj->hit_b = 1;
+        obj_set_record_char(obj, 116);
+        obj->hit_on[0] = obj->hit_on[1] = obj->hit_on[2] = 1;
+        obj_part_set_model(obj->part[0], &g_spr_bank_player_fx[owner->slot], 0);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj->owner = (GameObject *)owner;
         if (arg == 127) {
             if (g_fighter_distance <= 500.0f) {
                 thunk_math_mat_get_translate(
-                    PLAYER(1 - o->slot)->body[PLAYER(1 - o->slot)->power_form], &o->pos);
+                    PLAYER(1 - obj->slot)->body[PLAYER(1 - obj->slot)->power_form], &obj->pos);
             } else {
-                thunk_math_mat_get_translate(PLAYER(o->slot)->body[PLAYER(o->slot)->power_form],
-                                             &o->pos);
+                thunk_math_mat_get_translate(PLAYER(obj->slot)->body[PLAYER(obj->slot)->power_form],
+                                             &obj->pos);
             }
         } else {
-            thunk_math_mat_get_translate(PLAYER(o->slot)->body[PLAYER(o->slot)->power_form],
-                                         &o->pos);
-            n = arg;
-            n &= 3;
-            o->pos.x += k_fx_spawn_gunrock_rock_pos[n * 2];
-            o->pos.z += k_fx_spawn_gunrock_rock_pos[n * 2 + 1];
-            o->pos.x = o->pos.x + (float)((unsigned int)(math_rand_float() * 255.0f) % 10) * 20.0f +
-                       -100.0f;
-            o->pos.z = o->pos.z + (float)((unsigned int)(math_rand_float() * 255.0f) % 10) * 20.0f +
-                       -100.0f;
+            thunk_math_mat_get_translate(PLAYER(obj->slot)->body[PLAYER(obj->slot)->power_form],
+                                         &obj->pos);
+            variant = arg;
+            variant &= 3;
+            obj->pos.x += k_fx_spawn_gunrock_rock_pos[variant * 2];
+            obj->pos.z += k_fx_spawn_gunrock_rock_pos[variant * 2 + 1];
+            obj->pos.x = obj->pos.x +
+                         (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 10) * 20.0f +
+                         -100.0f;
+            obj->pos.z = obj->pos.z +
+                         (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 10) * 20.0f +
+                         -100.0f;
         }
-        thunk_math_mat_get_translate(PLAYER(1 - o->slot)->body[PLAYER(1 - o->slot)->power_form],
-                                     &v);
-        o->pos.y = v.y += 800.0f;
-        o->vel.y = 0.0f;
-        o->acc.y = -1.0f;
-        o->acc.x = o->acc.z = 0.0f;
-        o->timer = 180;
-        o->state = 0;
+        thunk_math_mat_get_translate(PLAYER(1 - obj->slot)->body[PLAYER(1 - obj->slot)->power_form],
+                                     &joint_pos);
+        obj->pos.y = joint_pos.y += 800.0f;
+        obj->vel.y = 0.0f;
+        obj->acc.y = -1.0f;
+        obj->acc.x = obj->acc.z = 0.0f;
+        obj->timer = 180;
+        obj->state = 0;
     }
 }

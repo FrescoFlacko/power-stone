@@ -2,8 +2,10 @@
 extern int _divws(void);
 extern void *memcpy(void *dst, const void *src, unsigned int size);
 extern void power(int power, short *exponent, unsigned char *mantissa);
-extern void _div64(short *exponent, unsigned char *mantissa, short other_exponent, unsigned char *other);
-extern void mult64(short *exponent, unsigned char *mantissa, short other_exponent, const unsigned char *other);
+extern void _div64(short *exponent, unsigned char *mantissa, short other_exponent,
+                   unsigned char *other);
+extern void mult64(short *exponent, unsigned char *mantissa, short other_exponent,
+                   const unsigned char *other);
 extern void setsbit(unsigned char *value, int size, int bit);
 extern int rsfts(unsigned char *value, int size, short shift);
 extern int rnd(unsigned char *value, int bits);

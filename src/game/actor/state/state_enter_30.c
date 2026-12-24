@@ -1,5 +1,7 @@
 /* @unit 0c09f8e0-0c09fe58 -extra=a=400 -macsave=1 */
+/* Start of the states hang hop, run and run stop. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p00[6];
@@ -41,144 +43,158 @@ extern void snd_play_floor_step_se(int id, int arg);
 extern float hit_get_body_top_or_bottom(Fighter *pl, int arg);
 extern int game_is_battle_active(void);
 
-void pl_set_run_velocity(register Fighter *pl)
+/* Sets the run velocity from the character speed and the stick */
+void pl_set_run_velocity(register Fighter *fighter)
 {
-    float *p;
-    float t;
-    float s;
+    float *speed;
+    float stick;
+    float unused;
 
-    pl->move_speed = g_pl_char_param_tbl[pl->chara][pl->power_form].dash_speed;
+    fighter->move_speed = g_pl_char_param_tbl[fighter->chara][fighter->power_form].dash_speed;
     if (!(g_fighter_distance < 80.0f)) {
-        if (pl->f2fc) {
-            p = &pl->move_speed;
-            t = pl->f2fe;
-            *p = t = *p * 0.39999998f + (t = t / 128.0f * *p) * 0.59999996f;
+        if (fighter->stick_angle) {
+            speed = &fighter->move_speed;
+            stick = fighter->stick_tilt;
+            *speed = stick = *speed * 0.39999998f + (stick = stick / 128.0f * *speed) * 0.59999996f;
         }
-        if (pl->move_speed > g_pl_char_param_tbl[pl->chara][pl->power_form].dash_max) {
-            pl->move_speed = g_pl_char_param_tbl[pl->chara][pl->power_form].dash_max;
+        if (fighter->move_speed >
+            g_pl_char_param_tbl[fighter->chara][fighter->power_form].dash_max) {
+            fighter->move_speed = g_pl_char_param_tbl[fighter->chara][fighter->power_form].dash_max;
         }
     }
-    pl->vel.x = math_cos_angle16(0x14000 - pl->rot.y) * pl->move_speed;
-    pl->vel.z = math_sin_angle16(0x14000 - pl->rot.y) * pl->move_speed;
-    pl->acc.x = pl->acc.z = 0.0f;
+    fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+    fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+    fighter->acc.x = fighter->acc.z = 0.0f;
 }
 
-void pl_enter_state_30(Fighter *pl)
+/* Hops back from an edge, high and slow. */
+void pl_enter_state_30(Fighter *fighter)
 {
-    pl->state_id = 30;
-    pl->ground_mode = 2;
-    pl->vel.x = -(math_cos_angle16(0x14000 - pl->rot.y) * 8.0f);
-    pl->vel.z = -(math_sin_angle16(0x14000 - pl->rot.y) * 8.0f);
-    pl->acc.x = pl->acc.z = 0.0f;
-    pl->vel.y = 40.0f;
-    pl->acc.y = -2.0f;
-    snd_play_high_jump_se(pl->slot, 0);
-    pl_start_motion(pl, 2, 210);
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    pl->pos.y = hit_get_body_top_or_bottom(pl, 0);
+    fighter->state_id = PL_STATE_HANG_HOP;
+    fighter->ground_mode = GROUND_AIR;
+    fighter->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 8.0f);
+    fighter->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 8.0f);
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->vel.y = 40.0f;
+    fighter->acc.y = -2.0f;
+    snd_play_high_jump_se(fighter->slot, 0);
+    pl_start_motion(fighter, MOT_BANK_COMMON, MOT_HANG_HOP);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->pos.y = hit_get_body_top_or_bottom(fighter, 0);
 }
 
-void pl_start_run_motion(Fighter *pl)
+/* Starts the run motion for the held item */
+void pl_start_run_motion(Fighter *fighter)
 {
     signed char item;
 
-    item = pl_get_held_item_class(pl);
-    if (item == 5 || item == 6 || item == 7 || item == 8) {
-        pl_start_motion(pl, 2, 203);
-    } else if (item == 13) {
-        pl_start_motion(pl, 2, 58);
-    } else if (item == 14) {
-        pl_start_motion(pl, 2, 72);
+    item = pl_get_held_item_class(fighter);
+    if (item == ITEM_CLASS_SWING_A || item == ITEM_CLASS_SWING_B || item == ITEM_CLASS_SWING_C ||
+        item == ITEM_CLASS_GROUND_STRIKE) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_RUN);
+    } else if (item == ITEM_CLASS_GUARD) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_RUN);
+    } else if (item == ITEM_CLASS_STRETCH) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_RUN);
     } else {
-        pl_start_motion(pl, 0, 25);
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_RUN);
     }
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_enter_state_31(Fighter *pl, char arg)
+/* Run: with `arg` 0 it starts with 8 frames of turning, otherwise at once. The item in the hands chooses the
+   motion. */
+void pl_enter_state_31(Fighter *fighter, char arg)
 {
     signed char item;
 
-    pl->state_id = 31;
-    pl->ground_mode = 0;
-    pl_timer_disable(pl);
-    pl->f7243 = 4;
-    pl->count_a = 5;
-    pl->vel.y = 0.0f;
-    pl->acc.y = pl->gravity;
-    pl->target_yaw = (unsigned short)(pl_stick_dir_angle(pl) + g_cam_yaw16);
+    fighter->state_id = PL_STATE_RUN;
+    fighter->ground_mode = GROUND_STAND;
+    pl_timer_disable(fighter);
+    fighter->step_up_timer = 4;
+    fighter->count_a = 5;
+    fighter->vel.y = 0.0f;
+    fighter->acc.y = fighter->gravity;
+    fighter->target_yaw = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
     if (arg == 0) {
-        pl->count_b = 8;
-        pl->count_c = 16;
-        item = pl_get_held_item_class(pl);
-        if (item == 5 || item == 6 || item == 7) {
-            pl_start_motion(pl, 2, 202);
-        } else if (item == 8) {
-            pl_start_motion(pl, 2, 78);
-        } else if (item == 13) {
-            pl_start_motion(pl, 2, 57);
-        } else if (item == 14) {
-            pl_start_motion(pl, 2, 68);
+        fighter->count_b = 8;
+        fighter->count_c = 16;
+        item = pl_get_held_item_class(fighter);
+        if (item == ITEM_CLASS_SWING_A || item == ITEM_CLASS_SWING_B ||
+            item == ITEM_CLASS_SWING_C) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_RUN_START);
+        } else if (item == ITEM_CLASS_GROUND_STRIKE) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRIKE_RUN_START);
+        } else if (item == ITEM_CLASS_GUARD) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_RUN_START);
+        } else if (item == ITEM_CLASS_STRETCH) {
+            pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_RUN_START);
         } else {
-            pl->held_kind = 0;
-            pl_start_motion(pl, 0, 24);
+            fighter->held_kind = 0;
+            pl_start_motion(fighter, MOT_BANK_BASIC, MOT_RUN_START);
         }
-        pl->motion_dirty_a = pl->motion_dirty_b = 1;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     } else {
-        item = pl_get_held_item_class(pl);
-        if (item != 5 && item != 6 && item != 7 && item != 8 && item != 13 && item != 14) {
-            pl->held_kind = 0;
+        item = pl_get_held_item_class(fighter);
+        if (item != 5 && item != 6 && item != 7 && item != 8 && item != ITEM_CLASS_GUARD &&
+            item != 14) {
+            fighter->held_kind = 0;
         }
-        pl->count_b = 0;
-        pl->count_c = 8;
-        pl_start_run_motion(pl);
-        pl->rot.y = pl->target_yaw;
+        fighter->count_b = 0;
+        fighter->count_c = 8;
+        pl_start_run_motion(fighter);
+        fighter->rot.y = fighter->target_yaw;
     }
-    pl_set_run_velocity(pl);
+    pl_set_run_velocity(fighter);
 }
 
-void pl_enter_state_32(Fighter *pl)
+/* Run stop: the slide lasts as long as the motion. */
+void pl_enter_state_32(Fighter *fighter)
 {
     signed char item;
     signed char i;
     MotionKey *k;
 
-    pl->state_id = 32;
-    pl->ground_mode = 0;
-    item = pl_get_held_item_class(pl);
-    if (item == 5 || item == 6 || item == 7 || item == 8) {
-        pl_start_motion(pl, 2, 204);
-    } else if (item == 13) {
-        pl_start_motion(pl, 2, 59);
-    } else if (item == 14) {
-        pl_start_motion(pl, 2, 73);
+    fighter->state_id = PL_STATE_RUN_STOP;
+    fighter->ground_mode = GROUND_STAND;
+    item = pl_get_held_item_class(fighter);
+    if (item == ITEM_CLASS_SWING_A || item == ITEM_CLASS_SWING_B || item == ITEM_CLASS_SWING_C ||
+        item == ITEM_CLASS_GROUND_STRIKE) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_SWING_RUN_STOP);
+    } else if (item == ITEM_CLASS_GUARD) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_GUARD_RUN_STOP);
+    } else if (item == ITEM_CLASS_STRETCH) {
+        pl_start_motion(fighter, MOT_BANK_COMMON, MOT_STRETCH_RUN_STOP);
     } else {
-        pl_start_motion(pl, 0, 26);
-        if (pl->chara == 2 || pl->chara == 6 || pl->chara == 7) {
-            snd_play_floor_step_se(pl->slot, pl->surface_type);
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_RUN_STOP);
+        if (fighter->chara == CHARA_WANGTANG || fighter->chara == CHARA_AYAME ||
+            fighter->chara == CHARA_ROUGE) {
+            snd_play_floor_step_se(fighter->slot, fighter->surface_type);
         }
     }
-    pl->motion_dirty_a = pl->motion_dirty_b = 1;
-    i = pl->key_index;
-    k = &g_pl_motion_data[pl->slot].keys[pl->motion_bank][pl->motion_base + i];
-    pl->timer = k->frames;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    i = fighter->key_index;
+    k = &g_pl_motion_data[fighter->slot].keys[fighter->motion_bank][fighter->motion_base + i];
+    fighter->timer = k->frames;
     while (k->last == 0) {
         i++;
-        pl->timer += k->frames;
-        k = &g_pl_motion_data[pl->slot].keys[pl->motion_bank][pl->motion_base + i];
+        fighter->timer += k->frames;
+        k = &g_pl_motion_data[fighter->slot].keys[fighter->motion_bank][fighter->motion_base + i];
     }
-    pl->timer /= 4;
-    if (!pl->timer) {
-        pl->timer = 1;
+    fighter->timer /= 4;
+    if (!fighter->timer) {
+        fighter->timer = 1;
     }
-    pl->acc.x = -(pl->vel.x / pl->timer);
-    pl->acc.z = -(pl->vel.z / pl->timer);
-    pl->vel.y = pl->acc.y = 0.0f;
+    fighter->acc.x = -(fighter->vel.x / fighter->timer);
+    fighter->acc.z = -(fighter->vel.z / fighter->timer);
+    fighter->vel.y = fighter->acc.y = 0.0f;
 }
 
-int pl_can_start_state33(Fighter *pl)
+/* Tests if state 33 can start from the input command */
+int pl_can_start_state33(Fighter *fighter)
 {
-    if (!pl->cpu_controlled && pl->held_kind == 0 && game_is_battle_active() && pl->f7204 == 2) {
+    if (!fighter->cpu_controlled && fighter->held_kind == 0 && game_is_battle_active() &&
+        fighter->shoulder_mode == 2) {
         return 1;
     }
     return 0;

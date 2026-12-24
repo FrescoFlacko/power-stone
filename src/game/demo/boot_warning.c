@@ -1,6 +1,8 @@
 /* @unit 0c0d54c0-0c0d57a4 @fill 00 -extra=a=400 -macsave=1 */
+/* Power-on screens: the version screen, then the warning screen */
 
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     float x;
@@ -50,7 +52,7 @@ void boot_screens_init(void)
     switch ((*(unsigned char *)g_boot_screen_step)) {
     case 0:
         (*(unsigned char *)g_boot_screen_step)++;
-        res_switch_scene(0);
+        res_switch_scene(RES_SCENE_BOOT);
         game_clear_win_records();
     }
     g_boot_screen_done = 0;
@@ -64,7 +66,7 @@ void boot_advance_to_version_screen(void)
 
 void version_screen_draw(void)
 {
-    if ((g_pad_state[0].trig & 0x604) || (g_pad_state[1].trig & 0x604)) {
+    if ((g_pad_state[0].trig & BTN_AXY) || (g_pad_state[1].trig & BTN_AXY)) {
         g_game_work.wait = 1;
     }
     g_game_work.wait--;
@@ -73,13 +75,13 @@ void version_screen_draw(void)
         g_game_work.step[1] = 0;
     } else {
         sprintf(g_dbg_text_buf, k_txt_power_stone);
-        dbg_print_at(g_dbg_text_buf, 240.0f, 160.0f, 8.0f, 8.0f, 7);
+        dbg_print_at(g_dbg_text_buf, 240.0f, 160.0f, DBG_CHAR_W, DBG_CHAR_H, DBG_COLOR_TEXT);
         sprintf(g_dbg_text_buf, k_fmt_s, k_txt_aug_05_1999);
-        dbg_print_at(g_dbg_text_buf, 256.0f, 192.0f, 8.0f, 8.0f, 7);
+        dbg_print_at(g_dbg_text_buf, 256.0f, 192.0f, DBG_CHAR_W, DBG_CHAR_H, DBG_COLOR_TEXT);
         sprintf(g_dbg_text_buf, k_fmt_s, k_txt_09_55_56);
-        dbg_print_at(g_dbg_text_buf, 256.0f, 224.0f, 8.0f, 8.0f, 7);
+        dbg_print_at(g_dbg_text_buf, 256.0f, 224.0f, DBG_CHAR_W, DBG_CHAR_H, DBG_COLOR_TEXT);
         sprintf(g_dbg_text_buf, k_txt_debugger_version);
-        dbg_print_at(g_dbg_text_buf, 224.0f, 256.0f, 8.0f, 8.0f, 7);
+        dbg_print_at(g_dbg_text_buf, 224.0f, 256.0f, DBG_CHAR_W, DBG_CHAR_H, DBG_COLOR_TEXT);
     }
 }
 
@@ -94,7 +96,7 @@ void warning_screen_draw(void)
     int lang;
     int i;
 
-    if ((g_pad_state[0].trig & 0x604) || (g_pad_state[1].trig & 0x604)) {
+    if ((g_pad_state[0].trig & BTN_AXY) || (g_pad_state[1].trig & BTN_AXY)) {
         g_game_work.wait = 1;
     }
     g_game_work.wait--;
@@ -128,8 +130,10 @@ void warning_screen_draw(void)
     }
     dbg_set_text_color(k_warning_pages_by_language[lang].color);
     for (i = 0; i < k_warning_pages_by_language[lang].count; i++) {
-        dbg_print_at(k_warning_pages_by_language[lang].lines[i].text, k_warning_pages_by_language[lang].lines[i].x,
-                     k_warning_pages_by_language[lang].lines[i].y, 8.0f, 8.0f, 7);
+        dbg_print_at(k_warning_pages_by_language[lang].lines[i].text,
+                     k_warning_pages_by_language[lang].lines[i].x,
+                     k_warning_pages_by_language[lang].lines[i].y, DBG_CHAR_W, DBG_CHAR_H,
+                     DBG_COLOR_TEXT);
     }
     dbg_set_text_color(-1);
 }

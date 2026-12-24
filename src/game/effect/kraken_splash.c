@@ -2,6 +2,7 @@
 #define OWN_g_players
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -10,110 +11,115 @@ extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
 extern void thunk_math_mat_get_translate(Joint *m, Vec3 *out);
 extern ResModel g_spr_bank_player_fx[];
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern float math_rand_float(void);
 extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern void fx_tick_kraken_splash(GameObject *o);
 
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
-#define DEG(x) ((int)((float)(x)*65536.0f / 360.0f))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
+#define DEG(x) ((int)((float)(x)*ANGLE_TURN / DEGREES_TURN))
 
+/* Spawns one water splash model for Kraken; kinds below 3 face the camera. fx_tick_kraken_splash
+   places it. */
 void fx_spawn_kraken_splash(GameObject *owner, signed char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
         if (kind < 3) {
-            o->flags = 575;
+            obj->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD | DRAW_TINT;
         } else {
-            o->flags = 543;
+            obj->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
         }
-        o->prio = 25;
-        o->update = fx_tick_kraken_splash;
-        o->owner = owner;
-        o->kind = kind;
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
-        obj_part_set_model(o->part[0], SPR(owner->slot), o->kind + 8);
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_kraken_splash;
+        obj->owner = owner;
+        obj->kind = kind;
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
+        obj_part_set_model(obj->part[0], SPR(owner->slot), obj->kind + 8);
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
         }
     }
 }
 
-void fx_tick_kraken_splash(GameObject *o)
+/* Places the drop at a random point 400 units in front of Kraken, then draws it back to the start
+   point over 40 frames while it brightens and shrinks. It ends early if Kraken changes motion. */
+void fx_tick_kraken_splash(GameObject *obj)
 {
-    Fighter *pl;
-    Vec3 v;
-    int a, b, c;
-    float r;
+    Fighter *fighter;
+    Vec3 start;
+    int pitch, spread, heading;
+    float radius;
 
-    pl = (Fighter *)o->owner;
-    switch (o->state) {
+    fighter = (Fighter *)obj->owner;
+    switch (obj->state) {
     case 0:
-        o->state++;
-        if (o->kind >= 3) {
-            o->rot.y = RAND(15) * 0x1000;
+        obj->state++;
+        if (obj->kind >= 3) {
+            obj->rot.y = RAND(15) * 0x1000;
         }
-        thunk_math_mat_get_translate(&PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][4],
-                                     &o->pos);
-        o->pos.y += -15.0f;
-        o->pos.x += 30.0f * math_sin_angle16(pl->rot.y);
-        o->pos.z += 30.0f * math_cos_angle16(pl->rot.y);
-        a = DEG(RAND(61)) + 0x2AAB;
-        b = -0x2000 + DEG(RAND(91));
-        if (b & 0x8000) {
-            b |= 0xFFFF0000;
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][4], &obj->pos);
+        obj->pos.y += -15.0f;
+        obj->pos.x += 30.0f * math_sin_angle16(fighter->rot.y);
+        obj->pos.z += 30.0f * math_cos_angle16(fighter->rot.y);
+        pitch = DEG(RAND(61)) + 0x2AAB;
+        spread = -ANGLE_45 + DEG(RAND(91));
+        if (spread & ANGLE_SIGN) {
+            spread |= ANGLE_SIGN_EXT;
         }
-        b += pl->rot.y;
-        c = (unsigned short)b;
-        r = math_sin_angle16(a) * 400.0f;
-        v.x = math_sin_angle16(c) * r;
-        v.y = math_cos_angle16(a) * 400.0f;
-        v.z = math_cos_angle16(c) * r;
-        o->pos.x += v.x;
-        o->pos.y += v.y;
-        o->pos.z += v.z;
-        o->vel.x = -(v.x / 40.0f);
-        o->vel.y = -(v.y / 40.0f);
-        o->vel.z = -(v.z / 40.0f);
-        o->timer = 40;
-        o->count_a = 0;
-        o->scale.x = 1.0f;
-        o->scale.y = 1.0f;
-        o->scale.z = 1.0f;
-        o->tint.x = 0.0f;
-        o->tint.y = 0.0f;
-        o->tint.z = 0.0f;
+        spread += fighter->rot.y;
+        heading = (unsigned short)spread;
+        radius = math_sin_angle16(pitch) * 400.0f;
+        start.x = math_sin_angle16(heading) * radius;
+        start.y = math_cos_angle16(pitch) * 400.0f;
+        start.z = math_cos_angle16(heading) * radius;
+        obj->pos.x += start.x;
+        obj->pos.y += start.y;
+        obj->pos.z += start.z;
+        obj->vel.x = -(start.x / 40.0f);
+        obj->vel.y = -(start.y / 40.0f);
+        obj->vel.z = -(start.z / 40.0f);
+        obj->timer = 40;
+        obj->count_a = 0;
+        obj->scale.x = 1.0f;
+        obj->scale.y = 1.0f;
+        obj->scale.z = 1.0f;
+        obj->tint.x = 0.0f;
+        obj->tint.y = 0.0f;
+        obj->tint.z = 0.0f;
     case 1:
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
-        o->scale.x += -0.0249999985f;
-        o->scale.y += -0.0249999985f;
-        o->scale.z += -0.0249999985f;
-        if (o->count_a == 0) {
-            o->tint.x += 0.049999997f;
-            o->tint.y += 0.049999997f;
-            o->tint.z += 0.049999997f;
-            if (o->tint.x >= 1.0f) {
-                o->count_a++;
-                o->tint.x = 1.0f;
-                o->tint.y = 1.0f;
-                o->tint.z = 1.0f;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        obj->scale.x += -0.0249999985f;
+        obj->scale.y += -0.0249999985f;
+        obj->scale.z += -0.0249999985f;
+        if (obj->count_a == 0) {
+            obj->tint.x += 0.049999997f;
+            obj->tint.y += 0.049999997f;
+            obj->tint.z += 0.049999997f;
+            if (obj->tint.x >= 1.0f) {
+                obj->count_a++;
+                obj->tint.x = 1.0f;
+                obj->tint.y = 1.0f;
+                obj->tint.z = 1.0f;
             }
         }
-        if (--o->timer == 0 || pl->motion_bank != 1 || pl->motion_id != 108) {
-            o->state++;
+        if (--obj->timer == 0 || fighter->motion_bank != 1 || fighter->motion_id != 108) {
+            obj->state++;
         }
         break;
     case 2:
-        o->state++;
+        obj->state++;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

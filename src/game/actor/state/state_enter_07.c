@@ -1,7 +1,9 @@
 /* @unit 0c09f6a8-0c09f8e0 @fill 00 -macsave=1 -extra=a=400 */
+/* Start of the states sidestep and round lost. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad0[0x40];
@@ -14,52 +16,55 @@ typedef struct {
 extern CharSubParam g_pl_char_param_tbl[][2];
 
 
-void pl_enter_state_07(Fighter *p, char move)
+/* Sidestep. Moves 10 and 11 circle around the opponent to one side; move_speed is the length of the arc per frame.
+   The others hop in one of eight directions with values of the character. The first frames cannot be hit. */
+void pl_enter_state_07(Fighter *fighter, char move)
 {
     char dir;
-    int ang;
+    int angle;
 
-    p->state_id = 7;
-    p->ground_mode = 0;
-    p->held_kind = 0;
-    p->rot.y = pl_angle_to_opponent(p);
+    fighter->state_id = PL_STATE_SIDESTEP;
+    fighter->ground_mode = GROUND_STAND;
+    fighter->held_kind = 0;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
     dir = k_pl_state07_dirs[move - 1];
-    p->hit_on[1] = 11;
-    p->count_c = 0;
+    fighter->hit_on[1] = 11;
+    fighter->count_c = 0;
     if (move == 10 || move == 11) {
-        p->timer = 20;
-        p->target_yaw = pl_angle_to_opponent(p);
+        fighter->timer = 20;
+        fighter->target_yaw = pl_angle_to_opponent(fighter);
         if (move == 10) {
-            p->target_yaw = (unsigned short)(p->target_yaw + 0xc000);
-            p->f7244 = 0x4000;
+            fighter->target_yaw = (unsigned short)(fighter->target_yaw + ANGLE_270);
+            fighter->aim_angle = ANGLE_90;
         } else {
-            p->target_yaw = (unsigned short)(p->target_yaw + 0xc000);
-            p->f7244 = 0xc000;
+            fighter->target_yaw = (unsigned short)(fighter->target_yaw + ANGLE_270);
+            fighter->aim_angle = ANGLE_270;
         }
-        p->move_speed = math_sin_angle16(0x16c) * g_fighter_distance * 2.0f;
-        p->step = 1;
-        pl_start_motion(p, 0, 41);
+        fighter->move_speed = math_sin_angle16(0x16c) * g_fighter_distance * 2.0f;
+        fighter->step = 1;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_SIDESTEP_CIRCLE);
     } else {
-        p->timer = g_pl_char_param_tbl[p->chara][p->power_form].f48;
-        ang = (unsigned short)(dir * 0x2000 + g_cam_yaw16);
-        p->vel.x =
-            math_cos_angle16(0x14000 - ang) * g_pl_char_param_tbl[p->chara][p->power_form].f40;
-        p->vel.z =
-            math_sin_angle16(0x14000 - ang) * g_pl_char_param_tbl[p->chara][p->power_form].f40;
-        p->acc.x =
-            math_cos_angle16(0x14000 - ang) * g_pl_char_param_tbl[p->chara][p->power_form].f44;
-        p->acc.z =
-            math_sin_angle16(0x14000 - ang) * g_pl_char_param_tbl[p->chara][p->power_form].f44;
-        p->vel.y = p->acc.y = 0.0f;
-        move = (unsigned short)(p->rot.y - ang + 0x1000) / 0x2000;
-        pl_start_motion(p, 0, k_pl_state07_motions[move]);
+        fighter->timer = g_pl_char_param_tbl[fighter->chara][fighter->power_form].f48;
+        angle = (unsigned short)(dir * ANGLE_45 + g_cam_yaw16);
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - angle) *
+                         g_pl_char_param_tbl[fighter->chara][fighter->power_form].f40;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - angle) *
+                         g_pl_char_param_tbl[fighter->chara][fighter->power_form].f40;
+        fighter->acc.x = math_cos_angle16(HEADING_BASE - angle) *
+                         g_pl_char_param_tbl[fighter->chara][fighter->power_form].f44;
+        fighter->acc.z = math_sin_angle16(HEADING_BASE - angle) *
+                         g_pl_char_param_tbl[fighter->chara][fighter->power_form].f44;
+        fighter->vel.y = fighter->acc.y = 0.0f;
+        move = (unsigned short)(fighter->rot.y - angle + 0x1000) / ANGLE_45;
+        pl_start_motion(fighter, 0, k_pl_state07_motions[move]);
     }
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_enter_state_08(Fighter *p)
+/* Round lost: stands still while the winner poses. */
+void pl_enter_state_08(Fighter *fighter)
 {
-    p->state_id = 8;
-    p->held_kind = 0;
-    p->held_obj = 0;
+    fighter->state_id = PL_STATE_ROUND_LOST;
+    fighter->held_kind = 0;
+    fighter->held_obj = 0;
 }

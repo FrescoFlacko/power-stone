@@ -184,7 +184,8 @@ extern unsigned int metrics_vram[];
 extern int metrics_param_lo, metrics_param_hi;
 extern unsigned int metrics_counter, metrics_load;
 extern int stopwatch_start;
-extern int g_nl_display_init_flag, g_nl_texture_current_slot, g_nl_display_flag_a, g_nl_display_flag_b, g_nl_texture_load_count;
+extern int g_nl_display_init_flag, g_nl_texture_current_slot, g_nl_display_flag_a,
+    g_nl_display_flag_b, g_nl_texture_load_count;
 extern float g_nl_display_loads[4];
 extern int g_nl_display_counters[4];
 

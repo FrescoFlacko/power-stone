@@ -12,7 +12,8 @@ struct PadState {
     unsigned short prev; /* 0x00A */
     unsigned short trig; /* 0x00C pressed this frame */
     unsigned short release; /* 0x00E */
-    unsigned char axis[4]; /* 0x010 stick x, y, right and left trigger; 0x80 = centred */
+    unsigned char
+        axis[4]; /* 0x010 right trigger, left trigger (0 = released), stick x, y (0x80 = centred) */
 };
 
 /* g_pad_buttons: the same input per player slot, with the key configuration applied. */
@@ -22,8 +23,8 @@ struct PadButtons {
     unsigned int prev; /* 0x004 */
     unsigned int press; /* 0x008 */
     unsigned int release; /* 0x00C */
-    unsigned char axis[4]; /* 0x010 */
-    unsigned char prev_axis[4]; /* 0x014 */
+    unsigned char axis[4]; /* 0x010 stick x, y (0x80 = centred), right trigger, left trigger */
+    unsigned char prev_axis[4]; /* 0x014 the same, one frame ago */
     short delta[4]; /* 0x018 */
     unsigned short angle; /* 0x020 stick direction */
     unsigned short magnitude; /* 0x022 */

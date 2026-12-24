@@ -6,83 +6,87 @@
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
 
-void fx_update_11(GameObject *o)
+/* Drops the ball into shape over three frames, then lets it hit for 120 frames while it pulses.
+   From frame 30 it bends towards the owner fighter's position every fourth frame. It leaves a
+   flash when it hits, and shrinks away when its time is up. */
+void fx_update_11(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 to_target;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->timer = 3;
-        o->part[0]->scale.y = 4.0f;
-        o->state++;
+        obj->timer = 3;
+        obj->part[0]->scale.y = 4.0f;
+        obj->state++;
     case 1:
-        switch (o->sub) {
+        switch (obj->sub) {
         case 0:
-            o->part[0]->scale.y -= 1.0f;
-            if (--o->timer == 0) {
-                o->sub++;
-                o->part[0]->scale.y = 1.0f;
-                o->timer = 120;
-                o->count_a = 30;
-                o->hit_a = 4;
-                o->hit_b = 1;
+            obj->part[0]->scale.y -= 1.0f;
+            if (--obj->timer == 0) {
+                obj->sub++;
+                obj->part[0]->scale.y = 1.0f;
+                obj->timer = 120;
+                obj->count_a = 30;
+                obj->hit_a = 4;
+                obj->hit_b = 1;
             }
             break;
         case 1:
-            if (o->timer & 4) {
-                o->part[1]->scale.x -= 0.12f;
-                o->part[0]->scale.x += 0.12f;
+            if (obj->timer & 4) {
+                obj->part[1]->scale.x -= 0.12f;
+                obj->part[0]->scale.x += 0.12f;
             } else {
-                o->part[1]->scale.x += 0.12f;
-                o->part[0]->scale.x -= 0.12f;
+                obj->part[1]->scale.x += 0.12f;
+                obj->part[0]->scale.x -= 0.12f;
             }
-            o->part[0]->rot.z += 0x5B0;
-            o->part[1]->rot.z += 0x2D8;
-            o->part[0]->scale.y = o->part[0]->scale.z = o->part[0]->scale.x;
-            o->part[1]->scale.y = o->part[1]->scale.z = o->part[1]->scale.x;
-            if (--o->count_a == 0) {
-                o->count_a = 4;
+            obj->part[0]->rot.z += 0x5B0;
+            obj->part[1]->rot.z += 0x2D8;
+            obj->part[0]->scale.y = obj->part[0]->scale.z = obj->part[0]->scale.x;
+            obj->part[1]->scale.y = obj->part[1]->scale.z = obj->part[1]->scale.x;
+            if (--obj->count_a == 0) {
+                obj->count_a = 4;
                 thunk_math_mat_get_translate(
-                    &PLAYER(o->owner->slot)->body[PLAYER(o->owner->slot)->power_form][0], &v);
-                math_vec3_sub(&v, &v, &o->pos);
-                math_vec3_normalize(&o->vel);
-                math_vec3_normalize(&v);
-                math_vec3_add(&o->vel, &v, &v);
-                math_vec3_normalize(&o->vel);
-                math_vec3_mul_xyz(&o->vel, 8.0f, 8.0f, 8.0f);
+                    &PLAYER(obj->owner->slot)->body[PLAYER(obj->owner->slot)->power_form][0],
+                    &to_target);
+                math_vec3_sub(&to_target, &to_target, &obj->pos);
+                math_vec3_normalize(&obj->vel);
+                math_vec3_normalize(&to_target);
+                math_vec3_add(&obj->vel, &to_target, &to_target);
+                math_vec3_normalize(&obj->vel);
+                math_vec3_mul_xyz(&obj->vel, 8.0f, 8.0f, 8.0f);
             }
-            math_vec3_add(&o->pos, &o->pos, &o->vel);
-            if (--o->timer == 0) {
-                o->hit_a = 0;
-                o->hit_b = 0;
-                o->state = 2;
+            math_vec3_add(&obj->pos, &obj->pos, &obj->vel);
+            if (--obj->timer == 0) {
+                obj->hit_a = 0;
+                obj->hit_b = 0;
+                obj->state = 2;
             }
-            if (o->hit_count || o->hit_effect_on) {
-                o->state = 3;
-                fx_spawn_ryoma_shot_hit_flash(o);
-                snd_play_char_voice((Fighter *)o, 50);
+            if (obj->hit_count || obj->hit_effect_on) {
+                obj->state = 3;
+                fx_spawn_ryoma_shot_hit_flash(obj);
+                snd_play_char_voice((Fighter *)obj, 50);
             }
             break;
         }
         if (game_should_end_effects())
-            o->state = 3;
+            obj->state = 3;
         break;
     case 2:
-        o->timer--;
-        if (o->timer & 8)
-            o->part[1]->scale.x += 0.04f;
+        obj->timer--;
+        if (obj->timer & 8)
+            obj->part[1]->scale.x += 0.04f;
         else
-            o->part[1]->scale.x -= 0.04f;
-        o->scale.x -= 0.099999994f;
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = o->scale.z = o->scale.y =
-            o->scale.x;
-        if (o->scale.x <= 0.0f)
-            o->state++;
+            obj->part[1]->scale.x -= 0.04f;
+        obj->scale.x -= 0.099999994f;
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = obj->scale.z =
+            obj->scale.y = obj->scale.x;
+        if (obj->scale.x <= 0.0f)
+            obj->state++;
         if (game_should_end_effects())
-            o->state = 3;
+            obj->state = 3;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

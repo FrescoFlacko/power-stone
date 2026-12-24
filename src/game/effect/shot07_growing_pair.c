@@ -1,5 +1,6 @@
 /* @unit 0c0b7150-0c0b7368 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int a, int b, int c, int d);
 extern void obj_destroy(GameObject *o);
@@ -13,74 +14,79 @@ extern signed char hit_has_any_contact(GameObject *);
 extern void snd_play_side_se(int side, int id);
 void fx_update_07(GameObject *o);
 
+/* Fires item shot 7. It is the same as shot 1 but uses hit record 13. */
 void fx_spawn_07(Vec3 *pos, int ang, char side)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(2, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = side;
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->pos = *pos;
-        o->rot = k_fx_spawn_07_rot;
-        o->rot.y = ang;
-        o->scale = k_fx_spawn_07_scale;
-        o->vel.x = math_cos_angle16(0x14000 - ang) * 40.0f;
-        o->vel.y = 0.0f;
-        o->vel.z = math_sin_angle16(0x14000 - ang) * 40.0f;
-        o->hit_a = 1;
-        o->hit_b = 10;
-        obj_set_record(o, 13);
-        o->attach_mtx = 0;
-        o->update = fx_update_07;
-        part = o->part[0];
+    if ((obj = obj_create(OBJ_CLASS_STAGE, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = side;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->pos = *pos;
+        obj->rot = k_fx_spawn_07_rot;
+        obj->rot.y = ang;
+        obj->scale = k_fx_spawn_07_scale;
+        obj->vel.x = math_cos_angle16(HEADING_BASE - ang) * 40.0f;
+        obj->vel.y = 0.0f;
+        obj->vel.z = math_sin_angle16(HEADING_BASE - ang) * 40.0f;
+        obj->hit_a = 1;
+        obj->hit_b = 10;
+        obj_set_record(obj, 13);
+        obj->attach_mtx = 0;
+        obj->update = fx_update_07;
+        part = obj->part[0];
         obj_part_set_model(part, g_res_kyoutsuu, 56);
         part->active = 1;
-        part->flags = 1;
-        part = o->part[1];
+        part->flags = DRAW_POS;
+        part = obj->part[1];
         obj_part_set_model(part, g_res_kyoutsuu, 50);
         part->active = 1;
-        part->flags = 17;
+        part->flags = DRAW_POS | DRAW_SCALE;
         part->pos.z = -5.5f;
         part->scale.z = 0.0f;
     }
 }
 
-void fx_update_07(GameObject *o)
+/* Shows a muzzle flash on the first frame, stretches the streak for ten frames and flies on until
+   it hits something, then shows a flash there. A sound plays only when it hit the stage, not a
+   fighter. */
+void fx_update_07(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        fx_spawn_with_params(&o->pos, 1.0f, 1.0f, 1.0f, 1.0f);
+        fx_spawn_with_params(&obj->pos, 1.0f, 1.0f, 1.0f, 1.0f);
         goto inc;
     case 1:
-        if (!o->hit_count) {
-            if (!hit_has_any_contact(o)) {
+        if (!obj->hit_count) {
+            if (!hit_has_any_contact(obj)) {
                 goto move;
             }
-            snd_play_side_se(o->slot, 44);
+            snd_play_side_se(obj->slot, 44);
         }
-        fx_spawn_with_params(&o->pos, 1.0f, 1.0f, 1.0f, 1.0f);
+        fx_spawn_with_params(&obj->pos, 1.0f, 1.0f, 1.0f, 1.0f);
     inc:
-        o->state++;
+        obj->state++;
         break;
     move:
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
         }
-        if (++o->timer <= 10) {
-            o->part[1]->scale.z += 0.19999999f;
+        if (++obj->timer <= 10) {
+            obj->part[1]->scale.z += 0.19999999f;
         }
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

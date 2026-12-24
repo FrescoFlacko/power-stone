@@ -1,4 +1,5 @@
 /* @unit 0c02b884-0c02bb32 -extra=a=400 */
+/* Title and logo overlays: scrolls texture coordinates and waves the overlay model */
 #include "game/globals.h"
 
 extern GameObject *obj_create(int a, int b, int c, int d);
@@ -6,7 +7,7 @@ extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *p, void *res, int id);
 typedef struct {
     char p0[0x16];
-    signed char f16;
+    signed char title_confirmed;
     char p17;
     short angle;
 } OptWork;
@@ -22,81 +23,84 @@ extern void mdl_vtx_get_uv(float *u, float *v);
 extern void mdl_vtx_set_uv(float *u, float *v);
 extern float math_sin_angle16(int a);
 
-void title_wave_overlay_model(GameObject *o)
+/* Waves the vertices of the title background model */
+void title_wave_overlay_model(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 vertex;
 
     g_menu_option_work.angle += 1092;
-    o->count_c = g_menu_option_work.angle;
-    o->count_a = 0;
-    mdl_vtx_iter_begin(UV_MODEL(3), ((void *)o->part[0]->model));
+    obj->count_c = g_menu_option_work.angle;
+    obj->count_a = 0;
+    mdl_vtx_iter_begin(UV_MODEL(3), ((void *)obj->part[0]->model));
     while (mdl_vtx_iter_next() == 0) {
-        mdl_vtx_get_pos(&v);
-        v.x += math_sin_angle16(o->count_c) * 12.0f;
-        v.y += math_sin_angle16(o->count_c) * 9.0f;
-        v.z = math_sin_angle16(o->count_c) * 30.0f;
-        mdl_vtx_set_pos(&v);
-        if (o->count_a)
-            o->count_c += 10922;
-        o->count_a = 1 - o->count_a;
+        mdl_vtx_get_pos(&vertex);
+        vertex.x += math_sin_angle16(obj->count_c) * 12.0f;
+        vertex.y += math_sin_angle16(obj->count_c) * 9.0f;
+        vertex.z = math_sin_angle16(obj->count_c) * 30.0f;
+        mdl_vtx_set_pos(&vertex);
+        if (obj->count_a)
+            obj->count_c += 10922;
+        obj->count_a = 1 - obj->count_a;
     }
 }
 
-void fx_scroll_model_uv(GameObject *o)
+/* Scrolls the texture coordinates of a model */
+void fx_scroll_model_uv(GameObject *obj)
 {
-    float u, v;
+    float tex_u, tex_v;
 
-    if ((o->part[1]->color.r = o->part[1]->color.r + 0.00199999986f) >= 1.0f)
-        o->part[1]->color.r -= 1.0f;
-    mdl_vtx_iter_begin(UV_MODEL(24), ((void *)o->part[1]->model));
+    if ((obj->part[1]->color.r = obj->part[1]->color.r + 0.00199999986f) >= 1.0f)
+        obj->part[1]->color.r -= 1.0f;
+    mdl_vtx_iter_begin(UV_MODEL(24), ((void *)obj->part[1]->model));
     while (mdl_vtx_iter_next() == 0) {
-        mdl_vtx_get_uv(&u, &v);
-        v -= o->part[1]->color.r;
-        mdl_vtx_set_uv(&u, &v);
+        mdl_vtx_get_uv(&tex_u, &tex_v);
+        tex_v -= obj->part[1]->color.r;
+        mdl_vtx_set_uv(&tex_u, &tex_v);
     }
 }
 
-void title_tick_overlay(GameObject *o)
+/* Cross-fades the two title background models */
+void title_tick_overlay(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->count_c = 0;
-        o->count_b = 0;
-        o->count_a = 0;
-        o->timer = 0;
-        if (g_menu_option_work.f16 && o->part[0]->color.a == 1.0f) {
-            o->state = 3;
-            o->part[0]->active = 0;
-            o->part[1]->active = 1;
-            o->part[1]->color.a = 1.0f;
-            o->part[1]->color.r = 0.0f;
-            fx_scroll_model_uv(o);
+        obj->state++;
+        obj->count_c = 0;
+        obj->count_b = 0;
+        obj->count_a = 0;
+        obj->timer = 0;
+        if (g_menu_option_work.title_confirmed && obj->part[0]->color.a == 1.0f) {
+            obj->state = 3;
+            obj->part[0]->active = 0;
+            obj->part[1]->active = 1;
+            obj->part[1]->color.a = 1.0f;
+            obj->part[1]->color.r = 0.0f;
+            fx_scroll_model_uv(obj);
             break;
         }
-        title_wave_overlay_model(o);
+        title_wave_overlay_model(obj);
         break;
     case 1:
-        if (g_menu_option_work.f16 && o->part[0]->color.a == 1.0f) {
-            o->state++;
-            o->part[1]->active = 1;
-            o->part[1]->color.r = 0.0f;
+        if (g_menu_option_work.title_confirmed && obj->part[0]->color.a == 1.0f) {
+            obj->state++;
+            obj->part[1]->active = 1;
+            obj->part[1]->color.r = 0.0f;
         }
-        title_wave_overlay_model(o);
+        title_wave_overlay_model(obj);
         break;
     case 2:
-        title_wave_overlay_model(o);
-        fx_scroll_model_uv(o);
-        o->part[0]->color.a -= 0.099999994f;
-        o->part[1]->color.a += 0.099999994f;
-        if (o->part[1]->color.a >= 1.0f) {
-            o->state++;
-            o->part[1]->color.a = 1.0f;
-            o->part[0]->active = 0;
+        title_wave_overlay_model(obj);
+        fx_scroll_model_uv(obj);
+        obj->part[0]->color.a -= 0.099999994f;
+        obj->part[1]->color.a += 0.099999994f;
+        if (obj->part[1]->color.a >= 1.0f) {
+            obj->state++;
+            obj->part[1]->color.a = 1.0f;
+            obj->part[0]->active = 0;
         }
         break;
     default:
-        fx_scroll_model_uv(o);
+        fx_scroll_model_uv(obj);
         break;
     }
 }

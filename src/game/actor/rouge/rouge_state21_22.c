@@ -1,76 +1,80 @@
 /* @unit 0c081bd8-0c0830b4 -extra=a=400 */
-/* Rouge special moves: rising and diving kicks, spin grab, hover and their landings. */
+/* Rouge: power attacks 2 and 4 to 8 (flaming dashes, eight-way burst, spin grab, hover), the result pose (state 21)
+   and the entrance (state 22). */
 
 #define OWN_g_cam_yaw16
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern int g_cam_yaw16;
 extern signed char hit_calc_step_up_height(Fighter *, float, float *);
 extern void fx_spawn_30(Fighter *, int);
 extern void fx_spawn_rouge_joint_flame_set(Fighter *, int);
 
-#define RANDOM(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RANDOM(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 #define FABS(v) ((v) < 0.0f ? -(v) : (v))
 
-void pl_rouge_attack_kind2_phase0(Fighter *p)
+/* Rouge power attack 2, phase 0: spends gauge and starts the flaming dash */
+void pl_rouge_attack_kind2_phase0(Fighter *fighter)
 {
     int i;
     Vec3 pos;
-    p->step++;
-    if ((p->power_gauge -= 240.0f) < 0)
-        p->power_gauge = 0;
-    p->rot.y = pl_angle_to_opponent(p);
-    p->vel.x = math_sin_angle16(p->rot.y) * 17.0f;
-    p->vel.z = math_cos_angle16(p->rot.y) * 17.0f;
-    p->acc.x = p->acc.z = 0.0f;
-    p->pos.y += 100.0f;
-    p->vel.y = -10.0f;
-    p->acc.y = 1.0f;
-    p->ground_mode = 0;
-    pl_start_motion(p, 1, 100);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 25);
-    snd_play_char_voice(p, 53);
-    fx_spawn_rouge_aura((GameObject *)p, 0);
+    fighter->step++;
+    if ((fighter->power_gauge -= 240.0f) < 0)
+        fighter->power_gauge = 0;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    fighter->vel.x = math_sin_angle16(fighter->rot.y) * 17.0f;
+    fighter->vel.z = math_cos_angle16(fighter->rot.y) * 17.0f;
+    fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->pos.y += 100.0f;
+    fighter->vel.y = -10.0f;
+    fighter->acc.y = 1.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 100);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 25);
+    snd_play_char_voice(fighter, 53);
+    fx_spawn_rouge_aura((GameObject *)fighter, 0);
     for (i = 0; i < 4; i++) {
-        pos = p->pos;
+        pos = fighter->pos;
         pos.x += RANDOM(50);
         pos.z += RANDOM(50);
         fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 4.0f);
     }
-    p->timer = 30;
-    p->count_a = 0;
-    obj_set_record_char((GameObject *)p, 115);
+    fighter->timer = 30;
+    fighter->count_a = 0;
+    obj_set_record_char((GameObject *)fighter, 115);
 }
 
-void pl_rouge_attack_kind2_phase1(Fighter *p)
+/* Rouge power attack 2, phase 1: dash with up to three hits */
+void pl_rouge_attack_kind2_phase1(Fighter *fighter)
 {
     int i;
     Vec3 pos;
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->vel.y > 20.0f)
-        p->acc.y = 0.0f;
-    if (p->hit_count && p->count_a < 3) {
-        p->count_a++;
-        if (p->count_a >= 2)
-            obj_set_record_char((GameObject *)p, 122);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y > 20.0f)
+        fighter->acc.y = 0.0f;
+    if (fighter->hit_count && fighter->count_a < 3) {
+        fighter->count_a++;
+        if (fighter->count_a >= 2)
+            obj_set_record_char((GameObject *)fighter, 122);
         else
-            obj_set_record_char((GameObject *)p, 115);
+            obj_set_record_char((GameObject *)fighter, 115);
     }
-    if (--p->timer == 0 || p->count_a >= 3 || p->nwalls) {
-        p->step++;
-        pl_start_motion(p, 1, 101);
-        p->rot.x = 0;
-        p->vel.x = -(math_sin_angle16(p->rot.y) * 5.0f);
-        p->vel.z = -(math_cos_angle16(p->rot.y) * 5.0f);
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = 15.0f;
-        p->acc.y = -1.0f;
+    if (--fighter->timer == 0 || fighter->count_a >= 3 || fighter->nwalls) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+        fighter->rot.x = 0;
+        fighter->vel.x = -(math_sin_angle16(fighter->rot.y) * 5.0f);
+        fighter->vel.z = -(math_cos_angle16(fighter->rot.y) * 5.0f);
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = 15.0f;
+        fighter->acc.y = -1.0f;
         for (i = 0; i < 4; i++) {
-            pos = p->pos;
+            pos = fighter->pos;
             pos.x += RANDOM(50);
             pos.z += RANDOM(50);
             fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 4.0f);
@@ -78,100 +82,105 @@ void pl_rouge_attack_kind2_phase1(Fighter *p)
     }
 }
 
-void pl_rouge_attack_kind2_phase2(Fighter *p)
+/* Rouge power attack 2, phase 2: falls and lands */
+void pl_rouge_attack_kind2_phase2(Fighter *fighter)
 {
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        p->step++;
-        pl_start_motion(p, 0, 9);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
     }
 }
 
-void pl_rouge_attack_kind2_phase3(Fighter *p)
+/* Rouge power attack 2, phase 3: ends the action */
+void pl_rouge_attack_kind2_phase3(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->attack_kind = 0;
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        fighter->attack_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_rouge_attack_kind2(Fighter *p)
+/* Rouge power attack 2: phase dispatcher */
+void pl_rouge_attack_kind2(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind2_phase0(p);
+        pl_rouge_attack_kind2_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind2_phase1(p);
+        pl_rouge_attack_kind2_phase1(fighter);
         break;
     case 2:
-        pl_rouge_attack_kind2_phase2(p);
+        pl_rouge_attack_kind2_phase2(fighter);
         break;
     case 3:
-        pl_rouge_attack_kind2_phase3(p);
+        pl_rouge_attack_kind2_phase3(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_kind4_phase0(Fighter *p)
+/* Rouge power attack 4, phase 0: spends gauge and starts the air dash */
+void pl_rouge_attack_kind4_phase0(Fighter *fighter)
 {
     int i;
     Vec3 pos;
-    p->step++;
-    if ((p->power_gauge -= 240.0f) < 0)
-        p->power_gauge = 0;
-    p->rot.y = pl_angle_to_opponent(p);
-    p->rot.x += 0x1555;
-    p->vel.x = math_sin_angle16(p->rot.y) * 17.0f;
-    p->vel.z = math_cos_angle16(p->rot.y) * 17.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
-    p->vel.y = 0.0f;
-    p->acc.y = -0.5f;
-    p->ground_mode = 2;
-    pl_start_motion(p, 1, 102);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 25);
-    snd_play_char_voice(p, 53);
-    fx_spawn_rouge_aura((GameObject *)p, 1);
+    fighter->step++;
+    if ((fighter->power_gauge -= 240.0f) < 0)
+        fighter->power_gauge = 0;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    fighter->rot.x += 0x1555;
+    fighter->vel.x = math_sin_angle16(fighter->rot.y) * 17.0f;
+    fighter->vel.z = math_cos_angle16(fighter->rot.y) * 17.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->acc.y = -0.5f;
+    fighter->ground_mode = GROUND_AIR;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 102);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 25);
+    snd_play_char_voice(fighter, 53);
+    fx_spawn_rouge_aura((GameObject *)fighter, 1);
     for (i = 0; i < 4; i++) {
-        pos = p->pos;
+        pos = fighter->pos;
         pos.x += RANDOM(50);
         pos.z += RANDOM(50);
         fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 4.0f);
     }
-    p->timer = 30;
-    p->count_a = 0;
-    obj_set_record_char((GameObject *)p, 116);
+    fighter->timer = 30;
+    fighter->count_a = 0;
+    obj_set_record_char((GameObject *)fighter, 116);
 }
 
-void pl_rouge_attack_kind4_phase1(Fighter *p)
+/* Rouge power attack 4, phase 1: dash with up to three hits */
+void pl_rouge_attack_kind4_phase1(Fighter *fighter)
 {
     int i;
     Vec3 pos;
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->hit_count && p->count_a < 3) {
-        p->count_a++;
-        if (p->count_a >= 2)
-            obj_set_record_char((GameObject *)p, 123);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->hit_count && fighter->count_a < 3) {
+        fighter->count_a++;
+        if (fighter->count_a >= 2)
+            obj_set_record_char((GameObject *)fighter, 123);
         else
-            obj_set_record_char((GameObject *)p, 116);
+            obj_set_record_char((GameObject *)fighter, 116);
     }
-    if (p->count_a >= 3 || p->nwalls) {
-        p->step++;
-        pl_start_motion(p, 1, 101);
-        p->rot.x = 0;
-        p->vel.x = -(math_sin_angle16(p->rot.y) * 5.0f);
-        p->vel.z = -(math_cos_angle16(p->rot.y) * 5.0f);
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = 15.0f;
-        p->acc.y = -1.0f;
+    if (fighter->count_a >= 3 || fighter->nwalls) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 101);
+        fighter->rot.x = 0;
+        fighter->vel.x = -(math_sin_angle16(fighter->rot.y) * 5.0f);
+        fighter->vel.z = -(math_cos_angle16(fighter->rot.y) * 5.0f);
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = 15.0f;
+        fighter->acc.y = -1.0f;
         for (i = 0; i < 4; i++) {
-            pos = p->pos;
+            pos = fighter->pos;
             pos.x += RANDOM(50);
             pos.z += RANDOM(50);
             fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 4.0f);
@@ -179,187 +188,196 @@ void pl_rouge_attack_kind4_phase1(Fighter *p)
     }
 }
 
-void pl_rouge_attack_kind4_phase2(Fighter *p)
+/* Rouge power attack 4, phase 2: falls and lands */
+void pl_rouge_attack_kind4_phase2(Fighter *fighter)
 {
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        p->step++;
-        pl_start_motion(p, 0, 9);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
     }
 }
 
-void pl_rouge_attack_kind4_phase3(Fighter *p)
+/* Rouge power attack 4, phase 3: ends the action */
+void pl_rouge_attack_kind4_phase3(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->attack_kind = 0;
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        fighter->attack_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_rouge_attack_kind4(Fighter *p)
+/* Rouge power attack 4: phase dispatcher */
+void pl_rouge_attack_kind4(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind4_phase0(p);
+        pl_rouge_attack_kind4_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind4_phase1(p);
+        pl_rouge_attack_kind4_phase1(fighter);
         break;
     case 2:
-        pl_rouge_attack_kind4_phase2(p);
+        pl_rouge_attack_kind4_phase2(fighter);
         break;
     case 3:
-        pl_rouge_attack_kind4_phase3(p);
+        pl_rouge_attack_kind4_phase3(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_kind5_phase0(Fighter *p)
+/* Rouge power attack 5, phase 0: stops and starts the cast */
+void pl_rouge_attack_kind5_phase0(Fighter *fighter)
 {
-    p->step++;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
-    p->vel.y = 0.0f;
-    p->ground_mode = 0;
-    pl_start_motion(p, 1, 105);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 28);
-    p->timer = 0;
+    fighter->step++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 105);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 28);
+    fighter->timer = 0;
 }
 
-void pl_rouge_attack_kind5_phase1(Fighter *p)
+/* Rouge power attack 5, phase 1: spawns the eight-way burst and ends */
+void pl_rouge_attack_kind5_phase1(Fighter *fighter)
 {
-    p->timer++;
-    if (p->timer == 31) {
-        fx29_spawn_burst8((GameObject *)p, 0);
-        snd_play_char_voice(p, 54);
+    fighter->timer++;
+    if (fighter->timer == 31) {
+        fx29_spawn_burst8((GameObject *)fighter, 0);
+        snd_play_char_voice(fighter, 54);
     }
-    if (p->timer == 19)
-        snd_play_char_voice(p, 27);
-    if (p->timer == 18)
-        pl_start_hit_freeze(p, 0);
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (p->timer > 80) {
-        p->attack_kind = 0;
-        pl_end_action_choose_state(p);
+    if (fighter->timer == 19)
+        snd_play_char_voice(fighter, 27);
+    if (fighter->timer == 18)
+        pl_start_hit_freeze(fighter, 0);
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->timer > 80) {
+        fighter->attack_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_rouge_attack_kind5(Fighter *p)
+/* Rouge power attack 5: phase dispatcher */
+void pl_rouge_attack_kind5(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind5_phase0(p);
+        pl_rouge_attack_kind5_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind5_phase1(p);
+        pl_rouge_attack_kind5_phase1(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_kind6_phase0(Fighter *p)
+/* Rouge power attack 6, phase 0: stops and starts */
+void pl_rouge_attack_kind6_phase0(Fighter *fighter)
 {
-    p->step++;
-    p->step2 = 0;
-    p->vel.y = 0.0f;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
-    p->ground_mode = 0;
-    pl_start_motion(p, 1, 103);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 27);
-    p->timer = 0;
-    p->hit_count = 0;
+    fighter->step++;
+    fighter->step2 = 0;
+    fighter->vel.y = 0.0f;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 103);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 27);
+    fighter->timer = 0;
+    fighter->hit_count = 0;
 }
 
-void pl_rouge_attack_kind6_phase1(Fighter *p)
+/* Rouge power attack 6, phase 1: spins while moved by the stick */
+void pl_rouge_attack_kind6_phase1(Fighter *fighter)
 {
     int angle;
-    p->timer++;
-    pl_step_motion(p);
-    switch (p->step2) {
+    fighter->timer++;
+    pl_step_motion(fighter);
+    switch (fighter->step2) {
     case 0:
-        if (p->timer == 5) {
-            pl_start_hit_freeze(p, 0);
-            p->step2++;
+        if (fighter->timer == 5) {
+            pl_start_hit_freeze(fighter, 0);
+            fighter->step2++;
         }
         break;
     default:
-        if (p->timer == 8)
-            snd_play_char_voice(p, 52);
-        p->rot.y += 0x888;
-        p->rot.y &= 0xffff;
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        if (p->timer > 5) {
-            if (p->timer % 8 == 0)
-                fx_spawn_30(p, 0);
+        if (fighter->timer == 8)
+            snd_play_char_voice(fighter, 52);
+        fighter->rot.y += 0x888;
+        fighter->rot.y &= ANGLE_MASK;
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        if (fighter->timer > 5) {
+            if (fighter->timer % 8 == 0)
+                fx_spawn_30(fighter, 0);
         }
-        if (pl_no_ground(p)) {
-            pl_apply_gravity(p);
+        if (pl_no_ground(fighter)) {
+            pl_apply_gravity(fighter);
         } else {
-            if (hit_calc_step_up_height(p, 60.0f, &p->move_speed) == 2)
-                p->pos.y += p->move_speed;
-            if (((unsigned int)p->held) & 0xf0) {
-                angle = pl_stick_dir_angle(p) + g_cam_yaw16;
-                p->vel.x = math_sin_angle16(angle) * 5.0f;
-                p->vel.y = 0.0f;
-                p->vel.z = math_cos_angle16(angle) * 5.0f;
+            if (hit_calc_step_up_height(fighter, 60.0f, &fighter->move_speed) == 2)
+                fighter->pos.y += fighter->move_speed;
+            if (((unsigned int)fighter->held) & BTN_DIRS) {
+                angle = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+                fighter->vel.x = math_sin_angle16(angle) * 5.0f;
+                fighter->vel.y = 0.0f;
+                fighter->vel.z = math_cos_angle16(angle) * 5.0f;
             } else {
-                p->vel.x = p->vel.y = p->vel.z = 0.0f;
+                fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
             }
         }
-        if (p->hit_count && p->opponent->chara != 10) {
-            p->step++;
-            p->step2 = 0;
-            p->rot.y = pl_angle_to_opponent(p);
-            pl_start_motion(p, 1, 107);
-            snd_play_char_voice(p, 28);
-            p->timer = 0;
-            fx_spawn_rouge_joint_flame_set(p, 0);
-            p->hit_on[1] = -1;
-            p->opponent->hit_on[1] = -1;
-        } else if (p->timer == 120) {
-            p->step = 99;
-            p->step2 = 0;
+        if (fighter->hit_count && fighter->opponent->chara != CHARA_VALGAS_BOSS) {
+            fighter->step++;
+            fighter->step2 = 0;
+            fighter->rot.y = pl_angle_to_opponent(fighter);
+            pl_start_motion(fighter, MOT_BANK_ATTACK, 107);
+            snd_play_char_voice(fighter, 28);
+            fighter->timer = 0;
+            fx_spawn_rouge_joint_flame_set(fighter, 0);
+            fighter->hit_on[1] = -1;
+            fighter->opponent->hit_on[1] = -1;
+        } else if (fighter->timer == 120) {
+            fighter->step = 99;
+            fighter->step2 = 0;
         }
     }
 }
 
-void pl_rouge_attack_kind6_phase2(Fighter *p)
+/* Rouge power attack 6, phase 2: both fighters vanish in smoke */
+void pl_rouge_attack_kind6_phase2(Fighter *fighter)
 {
     int i;
     Vec3 pos;
-    p->hit_on[1] = -1;
-    p->opponent->hit_on[1] = -1;
-    pl_step_motion(p);
-    p->timer++;
-    if (p->timer == 90) {
-        p->step++;
-        p->step2 = 0;
+    fighter->hit_on[1] = -1;
+    fighter->opponent->hit_on[1] = -1;
+    pl_step_motion(fighter);
+    fighter->timer++;
+    if (fighter->timer == 90) {
+        fighter->step++;
+        fighter->step2 = 0;
     }
-    if (p->timer >= 60) {
-        p->visible = 0;
-        p->opponent->visible = 0;
+    if (fighter->timer >= 60) {
+        fighter->visible = 0;
+        fighter->opponent->visible = 0;
     }
-    if (p->timer == 60) {
+    if (fighter->timer == 60) {
         for (i = 0; i < 4; i++) {
-            pos = p->pos;
+            pos = fighter->pos;
             pos.x += RANDOM(50);
             pos.z += RANDOM(50);
             pos.y += 100.0f;
             fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 4.0f);
         }
         for (i = 0; i < 4; i++) {
-            pos = p->opponent->pos;
+            pos = fighter->opponent->pos;
             pos.x += RANDOM(50);
             pos.z += RANDOM(50);
             pos.y += 100.0f;
@@ -368,329 +386,347 @@ void pl_rouge_attack_kind6_phase2(Fighter *p)
     }
 }
 
-void pl_rouge_attack_kind6_phase3(Fighter *p)
+/* Rouge power attack 6, phase 3: starts the throw scene */
+void pl_rouge_attack_kind6_phase3(Fighter *fighter)
 {
-    p->hit_on[1] = -1;
-    p->opponent->hit_on[1] = -1;
-    p->f720a = 0;
-    pl_enter_state_27_28(p, 3);
-    p->visible = 0;
-    p->opponent->visible = 0;
+    fighter->hit_on[1] = -1;
+    fighter->opponent->hit_on[1] = -1;
+    fighter->throw_kind = THROW_KIND_MOVE;
+    pl_enter_state_27_28(fighter, 3);
+    fighter->visible = 0;
+    fighter->opponent->visible = 0;
 }
 
-void pl_rouge_attack_kind6_end(Fighter *p)
+/* Rouge power attack 6: ends the action */
+void pl_rouge_attack_kind6_end(Fighter *fighter)
 {
-    p->attack_kind = 0;
-    pl_end_action_choose_state(p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state(fighter);
 }
 
-void pl_rouge_attack_kind6(Fighter *p)
+/* Rouge power attack 6: phase dispatcher */
+void pl_rouge_attack_kind6(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind6_phase0(p);
+        pl_rouge_attack_kind6_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind6_phase1(p);
+        pl_rouge_attack_kind6_phase1(fighter);
         break;
     case 2:
-        pl_rouge_attack_kind6_phase2(p);
+        pl_rouge_attack_kind6_phase2(fighter);
         break;
     case 3:
-        pl_rouge_attack_kind6_phase3(p);
+        pl_rouge_attack_kind6_phase3(fighter);
         break;
     default:
-        pl_rouge_attack_kind6_end(p);
+        pl_rouge_attack_kind6_end(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_kind7_phase0(Fighter *p)
+/* Rouge power attack 7, phase 0: stops in the air and starts the cast */
+void pl_rouge_attack_kind7_phase0(Fighter *fighter)
 {
-    p->step++;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
-    p->vel.y = 0.0f;
-    p->ground_mode = 2;
-    pl_start_motion(p, 1, 106);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 28);
-    p->timer = 0;
+    fighter->step++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->ground_mode = GROUND_AIR;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 106);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 28);
+    fighter->timer = 0;
 }
 
-void pl_rouge_attack_kind7_phase1(Fighter *p)
+/* Rouge power attack 7, phase 1: cast, then starts the fall */
+void pl_rouge_attack_kind7_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    p->timer++;
-    if (p->timer == 18)
-        pl_start_hit_freeze(p, 0);
-    if (p->timer == 19)
-        snd_play_char_voice(p, 27);
-    if (p->timer == 72) {
-        p->step++;
-        p->vel.y = 0.0f;
-        p->acc.y = -1.0f;
+    pl_step_motion(fighter);
+    fighter->timer++;
+    if (fighter->timer == 18)
+        pl_start_hit_freeze(fighter, 0);
+    if (fighter->timer == 19)
+        snd_play_char_voice(fighter, 27);
+    if (fighter->timer == 72) {
+        fighter->step++;
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = -1.0f;
     }
 }
 
-void pl_rouge_attack_kind7_phase2(Fighter *p)
+/* Rouge power attack 7, phase 2: falls and lands */
+void pl_rouge_attack_kind7_phase2(Fighter *fighter)
 {
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        p->attack_kind = 0;
-        pl_end_action_choose_state(p);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        fighter->attack_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_rouge_attack_kind7(Fighter *p)
+/* Rouge power attack 7: phase dispatcher */
+void pl_rouge_attack_kind7(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind7_phase0(p);
+        pl_rouge_attack_kind7_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind7_phase1(p);
+        pl_rouge_attack_kind7_phase1(fighter);
         break;
     case 2:
-        pl_rouge_attack_kind7_phase2(p);
+        pl_rouge_attack_kind7_phase2(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_kind8_phase0(Fighter *p)
+/* Rouge power attack 8, phase 0: stops in the air and starts the cast */
+void pl_rouge_attack_kind8_phase0(Fighter *fighter)
 {
-    p->step++;
-    p->vel.z = 0.0f;
-    p->vel.x = 0.0f;
-    p->vel.y = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.x = 0.0f;
-    p->acc.y = 0.0f;
-    p->ground_mode = 2;
-    pl_start_motion(p, 1, 106);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    snd_play_char_voice(p, 28);
-    snd_play_char_voice(p, 56);
-    p->timer = 0;
+    fighter->step++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_AIR;
+    pl_start_motion(fighter, MOT_BANK_ATTACK, 106);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice(fighter, 28);
+    snd_play_char_voice(fighter, 56);
+    fighter->timer = 0;
 }
 
-void pl_rouge_attack_kind8_phase1(Fighter *p)
+/* Rouge power attack 8, phase 1: turns to the opponent */
+void pl_rouge_attack_kind8_phase1(Fighter *fighter)
 {
     Vec3 unused;
-    p->rot.y = pl_angle_to_opponent(p);
-    pl_step_motion(p);
-    p->timer++;
-    if (p->timer == 18) {
-        p->step++;
-        pl_start_hit_freeze(p, 0);
-        p->timer = 0;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    pl_step_motion(fighter);
+    fighter->timer++;
+    if (fighter->timer == 18) {
+        fighter->step++;
+        pl_start_hit_freeze(fighter, 0);
+        fighter->timer = 0;
     }
 }
 
-void pl_rouge_attack_kind8_phase2(Fighter *p)
+/* Rouge power attack 8, phase 2: flies, moved by the stick */
+void pl_rouge_attack_kind8_phase2(Fighter *fighter)
 {
     int angle;
     Vec3 unused;
-    if (p->vel.x > 10.0f)
-        p->vel.x = 10.0f;
-    if (p->vel.x < -10.0f)
-        p->vel.x = -10.0f;
-    if (p->vel.y > 10.0f)
-        p->vel.y = 10.0f;
-    if (p->vel.y < -10.0f)
-        p->vel.y = -10.0f;
-    if (p->vel.z > 10.0f)
-        p->vel.z = 10.0f;
-    if (p->vel.z < -10.0f)
-        p->vel.z = -10.0f;
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    if (((unsigned int)p->held) & 0xf0) {
-        angle = pl_stick_dir_angle(p) + g_cam_yaw16;
-        p->acc.x = math_sin_angle16(angle) * 1.0f;
-        p->acc.y = 0.0f;
-        p->acc.z = math_cos_angle16(angle) * 1.0f;
+    if (fighter->vel.x > 10.0f)
+        fighter->vel.x = 10.0f;
+    if (fighter->vel.x < -10.0f)
+        fighter->vel.x = -10.0f;
+    if (fighter->vel.y > 10.0f)
+        fighter->vel.y = 10.0f;
+    if (fighter->vel.y < -10.0f)
+        fighter->vel.y = -10.0f;
+    if (fighter->vel.z > 10.0f)
+        fighter->vel.z = 10.0f;
+    if (fighter->vel.z < -10.0f)
+        fighter->vel.z = -10.0f;
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    if (((unsigned int)fighter->held) & BTN_DIRS) {
+        angle = pl_stick_dir_angle(fighter) + g_cam_yaw16;
+        fighter->acc.x = math_sin_angle16(angle) * 1.0f;
+        fighter->acc.y = 0.0f;
+        fighter->acc.z = math_cos_angle16(angle) * 1.0f;
     } else {
-        p->acc.x = 0.0f;
-        p->acc.y = 0.0f;
-        p->acc.z = 0.0f;
-        if (FABS(p->vel.x) < 1.0f)
-            p->vel.x = 0.0f;
-        else if (p->vel.x > 0.0f)
-            p->vel.x -= 0.5f;
-        else if (p->vel.x < 0.0f)
-            p->vel.x += 0.5f;
-        if (FABS(p->vel.y) < 1.0f)
-            p->vel.y = 0.0f;
-        else if (p->vel.y > 0.0f)
-            p->vel.y -= 0.5f;
-        else if (p->vel.y < 0.0f)
-            p->vel.y += 0.5f;
-        if (FABS(p->vel.z) < 1.0f)
-            p->vel.z = 0.0f;
-        else if (p->vel.z > 0.0f)
-            p->vel.z -= 0.5f;
-        else if (p->vel.z < 0.0f)
-            p->vel.z += 0.5f;
+        fighter->acc.x = 0.0f;
+        fighter->acc.y = 0.0f;
+        fighter->acc.z = 0.0f;
+        if (FABS(fighter->vel.x) < 1.0f)
+            fighter->vel.x = 0.0f;
+        else if (fighter->vel.x > 0.0f)
+            fighter->vel.x -= 0.5f;
+        else if (fighter->vel.x < 0.0f)
+            fighter->vel.x += 0.5f;
+        if (FABS(fighter->vel.y) < 1.0f)
+            fighter->vel.y = 0.0f;
+        else if (fighter->vel.y > 0.0f)
+            fighter->vel.y -= 0.5f;
+        else if (fighter->vel.y < 0.0f)
+            fighter->vel.y += 0.5f;
+        if (FABS(fighter->vel.z) < 1.0f)
+            fighter->vel.z = 0.0f;
+        else if (fighter->vel.z > 0.0f)
+            fighter->vel.z -= 0.5f;
+        else if (fighter->vel.z < 0.0f)
+            fighter->vel.z += 0.5f;
     }
-    p->rot.y = pl_angle_to_opponent(p);
-    p->timer++;
-    if (p->timer == 180) {
-        p->step++;
-        pl_start_motion(p, 0, 8);
-        p->vel.y = 0.0f;
-        p->acc.y = -1.0f;
-    }
-}
-
-void pl_rouge_attack_kind8_phase3(Fighter *p)
-{
-    pl_apply_acceleration(p);
-    pl_apply_velocity(p);
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        p->step++;
-        pl_start_motion(p, 0, 9);
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    fighter->timer++;
+    if (fighter->timer == 180) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE);
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = -1.0f;
     }
 }
 
-void pl_rouge_attack_kind8_phase4(Fighter *p)
+/* Rouge power attack 8, phase 3: falls and lands */
+void pl_rouge_attack_kind8_phase3(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->attack_kind = 0;
-        pl_end_action_choose_state(p);
+    pl_apply_acceleration(fighter);
+    pl_apply_velocity(fighter);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        fighter->step++;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
     }
 }
 
-void pl_rouge_attack_kind8(Fighter *p)
+/* Rouge power attack 8, last phase: ends the action */
+void pl_rouge_attack_kind8_phase4(Fighter *fighter)
 {
-    switch (p->step) {
+    if (pl_step_motion(fighter)) {
+        fighter->attack_kind = 0;
+        pl_end_action_choose_state(fighter);
+    }
+}
+
+/* Rouge power attack 8: phase dispatcher */
+void pl_rouge_attack_kind8(Fighter *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_rouge_attack_kind8_phase0(p);
+        pl_rouge_attack_kind8_phase0(fighter);
         break;
     case 1:
-        pl_rouge_attack_kind8_phase1(p);
+        pl_rouge_attack_kind8_phase1(fighter);
         break;
     case 2:
-        pl_rouge_attack_kind8_phase2(p);
+        pl_rouge_attack_kind8_phase2(fighter);
         break;
     case 3:
-        pl_rouge_attack_kind8_phase3(p);
+        pl_rouge_attack_kind8_phase3(fighter);
         break;
     default:
-        pl_rouge_attack_kind8_phase4(p);
+        pl_rouge_attack_kind8_phase4(fighter);
         break;
     }
 }
 
-void pl_rouge_attack_dispatch(Fighter *p)
+/* Rouge power form attacks: dispatches by attack kind */
+void pl_rouge_attack_dispatch(Fighter *fighter)
 {
-    switch (p->attack_kind) {
-    case 1:
-        pl_rouge_attack_kind1(p);
+    switch (fighter->attack_kind) {
+    case POWER_ATTACK_GROUND_X:
+        pl_rouge_attack_kind1(fighter);
         break;
-    case 2:
-        pl_rouge_attack_kind2(p);
+    case POWER_ATTACK_GROUND_Y:
+        pl_rouge_attack_kind2(fighter);
         break;
-    case 3:
-        pl_rouge_attack_kind3(p);
+    case POWER_ATTACK_AIR_X:
+        pl_rouge_attack_kind3(fighter);
         break;
-    case 4:
-        pl_rouge_attack_kind4(p);
+    case POWER_ATTACK_AIR_Y:
+        pl_rouge_attack_kind4(fighter);
         break;
-    case 5:
-        pl_rouge_attack_kind5(p);
+    case POWER_CHORD_GROUND_X:
+        pl_rouge_attack_kind5(fighter);
         break;
-    case 6:
-        pl_rouge_attack_kind6(p);
+    case POWER_CHORD_GROUND_Y:
+        pl_rouge_attack_kind6(fighter);
         break;
-    case 7:
-        pl_rouge_attack_kind7(p);
+    case POWER_CHORD_AIR_X:
+        pl_rouge_attack_kind7(fighter);
         break;
-    case 8:
-        pl_rouge_attack_kind8(p);
+    case POWER_CHORD_AIR_Y:
+        pl_rouge_attack_kind8(fighter);
         break;
     }
 }
 
-void pl_rouge_state21_update(Fighter *p)
+/* Result pose. In the two winning poses Rouge floats up and down. */
+void pl_rouge_state21_update(Fighter *fighter)
 {
     Vec3 pos;
 
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        p->step++;
-        p->count_a = 0;
-        switch (p->step2) {
+        fighter->step++;
+        fighter->count_a = 0;
+        switch (fighter->step2) {
         case 0:
-            pl_start_motion(p, 3, 2);
-            snd_play_char_voice(p, 19);
-            fx_spawn_rouge_aura((GameObject *)p, 3);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
+            snd_play_char_voice(fighter, 19);
+            fx_spawn_rouge_aura((GameObject *)fighter, 3);
             break;
         case 1:
-            pl_start_motion(p, 3, 2);
-            snd_play_char_voice(p, 20);
-            fx_spawn_rouge_aura((GameObject *)p, 3);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
+            snd_play_char_voice(fighter, 20);
+            fx_spawn_rouge_aura((GameObject *)fighter, 3);
             break;
         case 2:
         case 3:
-            pl_start_motion(p, 3, 5);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A_NEXT);
             break;
         }
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         break;
     case 1:
-        pl_step_motion(p);
-        pl_apply_motion_translation(p);
-        switch (p->step2) {
+        pl_step_motion(fighter);
+        pl_apply_motion_translation(fighter);
+        switch (fighter->step2) {
         case 0:
         case 1:
-            p->hit_on[2] = 1;
-            p->pos.y += math_sin_angle16(p->count_a) * 5.0f;
-            p->count_a += 0x400;
+            fighter->hit_on[2] = 1;
+            fighter->pos.y += math_sin_angle16(fighter->count_a) * 5.0f;
+            fighter->count_a += 0x400;
             break;
         }
         break;
     }
 }
 
-void pl_rouge_state22_phase0(Fighter *p)
+/* Rouge state 22: starts motion bank 3 with effects */
+void pl_rouge_state22_phase0(Fighter *fighter)
 {
-    p->step++;
-    if (p->step2) {
-        pl_start_motion(p, 3, 0);
-        fx_spawn_rouge_aura((GameObject *)p, 2);
-        snd_play_char_voice(p, 30);
+    fighter->step++;
+    if (fighter->step2) {
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_ENTRANCE_A);
+        fx_spawn_rouge_aura((GameObject *)fighter, 2);
+        snd_play_char_voice(fighter, 30);
     } else {
-        pl_start_motion(p, 3, 1);
-        snd_play_char_voice(p, 0);
-        fx_spawn_rouge_flame_pair(p);
+        pl_start_motion(fighter, MOT_BANK_SCENE, MOT_ENTRANCE_B);
+        snd_play_char_voice(fighter, 0);
+        fx_spawn_rouge_flame_pair(fighter);
     }
-    p->count_a = 0;
-    p->motion_dirty_a = p->motion_dirty_b = 1;
+    fighter->count_a = 0;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_rouge_state22_phase1(Fighter *p)
+/* Rouge state 22: waits for the end of the motion */
+void pl_rouge_state22_phase1(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
-        pl_timer_arm_forever(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
+        pl_timer_arm_forever(fighter);
     }
-    pl_apply_motion_translation(p);
+    pl_apply_motion_translation(fighter);
 }
 
-void pl_rouge_state22_update(Fighter *p)
+/* Entrance. */
+void pl_rouge_state22_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_rouge_state22_phase0(p);
+        pl_rouge_state22_phase0(fighter);
         break;
     case 1:
-        pl_rouge_state22_phase1(p);
+        pl_rouge_state22_phase1(fighter);
         break;
     }
 }

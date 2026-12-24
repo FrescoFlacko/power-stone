@@ -71,9 +71,9 @@ extern volatile KmDevice g_kamui_device;
 /* a float member read as its raw word */
 #define WORD(f) (*(U32 *)&(f))
 
-#define PACK_COLOR(a, r, g, b) \
-    ((U32)(int)((a) * 255.0f) << 24 | (int)((r) * 255.0f) << 16 | \
-     (int)((g) * 255.0f) << 8 | (int)((b) * 255.0f))
+#define PACK_COLOR(a, r, g, b)                                                         \
+    ((U32)(int)((a)*255.0f) << 24 | (int)((r)*255.0f) << 16 | (int)((g)*255.0f) << 8 | \
+     (int)((b)*255.0f))
 
 #define PACK_GRAY(i) PACK_COLOR(i, i, i, i)
 #define PACK_ARGB(c) PACK_COLOR((c).a, (c).r, (c).g, (c).b)
@@ -257,20 +257,20 @@ int kmiProcessVertex_02(KmVertex **vertices)
     PACKET[at++] = WORD(v[0]->pos[0]);
     PACKET[at++] = WORD(v[0]->pos[1]);
     PACKET[at++] = WORD(v[0]->pos[2]);
-    PACKET[at++] = PACK_COLOR(v[0]->u.gray.base, v[0]->u.gray.base,
-                              v[0]->u.gray.base, v[0]->u.gray.base);
+    PACKET[at++] =
+        PACK_COLOR(v[0]->u.gray.base, v[0]->u.gray.base, v[0]->u.gray.base, v[0]->u.gray.base);
 
     PACKET[at++] = WORD(v[1]->pos[0]);
     PACKET[at++] = WORD(v[1]->pos[1]);
     PACKET[at++] = WORD(v[1]->pos[2]);
-    PACKET[at++] = PACK_COLOR(v[1]->u.gray.base, v[1]->u.gray.base,
-                              v[1]->u.gray.base, v[1]->u.gray.base);
+    PACKET[at++] =
+        PACK_COLOR(v[1]->u.gray.base, v[1]->u.gray.base, v[1]->u.gray.base, v[1]->u.gray.base);
 
     PACKET[at++] = WORD(v[2]->pos[0]);
     PACKET[at++] = WORD(v[2]->pos[1]);
     PACKET[at++] = WORD(v[2]->pos[2]);
-    PACKET[at++] = PACK_COLOR(v[2]->u.gray.base, v[2]->u.gray.base,
-                              v[2]->u.gray.base, v[2]->u.gray.base);
+    PACKET[at++] =
+        PACK_COLOR(v[2]->u.gray.base, v[2]->u.gray.base, v[2]->u.gray.base, v[2]->u.gray.base);
 
     g_kamui_device.packet_size = at * 4;
     kmiBGPlaneSetPCW(kmiBGPlaneCountWords(isp), 0, 0);

@@ -6,7 +6,8 @@ typedef unsigned int U32;
 
 #define ADX_MARK 0x8000
 #define SWAP16(x) ((U8)((x) >> 8) | (((x) << 8) & 0xff00))
-#define SWAP32(x) ((U8)((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & middle_mask) | ((U32)(x) << 24))
+#define SWAP32(x) \
+    ((U8)((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & middle_mask) | ((U32)(x) << 24))
 
 typedef struct {
     U16 signature;
@@ -36,9 +37,8 @@ int ADX_DecodeInfoExADPCM2(const AdxBlockHeader *header, int size, U16 *block)
     return 0;
 }
 
-int ADX_DecodeInfoExLoop(const U8 *header, int size, int *version, short *loop,
-                 short *count, U32 *start_sample, U32 *start_byte,
-                 U32 *end_sample, U32 *end_byte)
+int ADX_DecodeInfoExLoop(const U8 *header, int size, int *version, short *loop, short *count,
+                         U32 *start_sample, U32 *start_byte, U32 *end_sample, U32 *end_byte)
 {
     int half;
     int middle_mask;

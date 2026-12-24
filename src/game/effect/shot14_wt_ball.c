@@ -3,6 +3,7 @@
 #define OWN_g_res_stage_b
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int, int, int, int);
 extern void obj_destroy(GameObject *);
@@ -25,93 +26,99 @@ extern float math_cos_angle16(int);
 extern void obj_spawn_wangtang_shot_impact(GameObject *, char);
 void fx_update_14(GameObject *o);
 
-void fx_spawn_14(Fighter *pl, unsigned char n)
+/* Fires Wang-Tang's energy ball (shot 14) from one of his joints, chosen by index, with attack record
+   112. */
+void fx_spawn_14(Fighter *fighter, unsigned char index)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = pl->slot;
-        o->update = fx_update_14;
-        o->owner = (GameObject *)pl;
-        o->flags = 31;
-        o->prio = 25;
-        o->rot.x = pl->rot.x;
-        o->rot.y = pl->rot.y;
-        o->rot.z = pl->rot.z;
-        o->scale.x = 1.0f;
-        o->scale.y = 1.0f;
-        o->scale.z = 1.0f;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = fighter->slot;
+        obj->update = fx_update_14;
+        obj->owner = (GameObject *)fighter;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->rot.x = fighter->rot.x;
+        obj->rot.y = fighter->rot.y;
+        obj->rot.z = fighter->rot.z;
+        obj->scale.x = 1.0f;
+        obj->scale.y = 1.0f;
+        obj->scale.z = 1.0f;
         thunk_math_mat_get_translate(
-            &PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][k_wt_ball_parts[n]], &o->pos);
-        obj_set_record_char(o, 112);
-        o->hit_a = 1;
-        o->hit_b = 1;
-        obj_part_set_model(o->part[0], &g_spr_bank_player_fx[pl->slot], 0);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][k_wt_ball_parts[index]],
+            &obj->pos);
+        obj_set_record_char(obj, 112);
+        obj->hit_a = 1;
+        obj->hit_b = 1;
+        obj_part_set_model(obj->part[0], &g_spr_bank_player_fx[fighter->slot], 0);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
     }
 }
 
-void fx_update_14(GameObject *o)
+/* Aims the ball at the opponent's height, spawns the ring in front of it and flies it at 50 units
+   a frame. At a wall or after 60 frames it stops hitting, flattens for ten frames and disappears.
+   */
+void fx_update_14(GameObject *obj)
 {
     float dx, dy, dz;
-    int a;
-    ObjPart **pp;
+    int angle;
+    ObjPart **part_slot;
 
     if (game_should_end_effects())
-        o->state = 3;
-    switch (o->state) {
+        obj->state = 3;
+    switch (obj->state) {
     case 0:
-        dx = o->owner->owner->pos.x - o->owner->pos.x;
-        dy = o->owner->owner->pos.y - o->owner->pos.y;
-        dz = o->owner->owner->pos.z - o->owner->pos.z;
+        dx = obj->owner->owner->pos.x - obj->owner->pos.x;
+        dy = obj->owner->owner->pos.y - obj->owner->pos.y;
+        dz = obj->owner->owner->pos.z - obj->owner->pos.z;
         if (dx == 0.0f)
             dx = 0.000001f;
         if (dy == 0.0f)
             dy = 0.000001f;
         if (dz == 0.0f)
             dz = 0.000001f;
-        a = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+        angle = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
         if (dy < 0.0f)
-            a += 0x8000;
-        o->rot.x = -(unsigned short)(a + 0x4000);
-        o->vel.x =
-            math_sin_angle16(0x14000 - o->rot.x) * math_cos_angle16(0x14000 - o->rot.y) * 50.0f;
-        o->vel.y = math_cos_angle16(0x14000 - o->rot.x) * 50.0f;
-        o->vel.z =
-            math_sin_angle16(0x14000 - o->rot.x) * math_sin_angle16(0x14000 - o->rot.y) * 50.0f;
-        obj_spawn_wangtang_shot_impact(o, 0);
-        o->special_flag = 2;
-        o->timer = 60;
-        o->state++;
+            angle += ANGLE_180;
+        obj->rot.x = -(unsigned short)(angle + ANGLE_90);
+        obj->vel.x = math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                     math_cos_angle16(HEADING_BASE - obj->rot.y) * 50.0f;
+        obj->vel.y = math_cos_angle16(HEADING_BASE - obj->rot.x) * 50.0f;
+        obj->vel.z = math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                     math_sin_angle16(HEADING_BASE - obj->rot.y) * 50.0f;
+        obj_spawn_wangtang_shot_impact(obj, 0);
+        obj->special_flag = 2;
+        obj->timer = 60;
+        obj->state++;
     case 1:
-        pp = o->part;
-        pp[0]->rot.z += 3094;
-        if (o->nwalls || --o->timer == 0) {
-            o->pos.x -= o->vel.x;
-            o->pos.y += o->vel.y;
-            o->pos.z -= o->vel.z;
-            o->hit_a = 0;
-            o->hit_b = 0;
-            o->timer = 10;
-            o->state++;
+        part_slot = obj->part;
+        part_slot[0]->rot.z += 3094;
+        if (obj->nwalls || --obj->timer == 0) {
+            obj->pos.x -= obj->vel.x;
+            obj->pos.y += obj->vel.y;
+            obj->pos.z -= obj->vel.z;
+            obj->hit_a = 0;
+            obj->hit_b = 0;
+            obj->timer = 10;
+            obj->state++;
         } else {
-            o->pos.x += o->vel.x;
-            o->pos.y -= o->vel.y;
-            o->pos.z += o->vel.z;
+            obj->pos.x += obj->vel.x;
+            obj->pos.y -= obj->vel.y;
+            obj->pos.z += obj->vel.z;
         }
         break;
     case 2:
-        o->scale.x += 0.39999998f;
-        o->scale.y += 0.39999998f;
-        o->scale.z -= 0.099999994f;
-        if (--o->timer == 0)
-            o->state++;
+        obj->scale.x += 0.39999998f;
+        obj->scale.y += 0.39999998f;
+        obj->scale.z -= 0.099999994f;
+        if (--obj->timer == 0)
+            obj->state++;
         break;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

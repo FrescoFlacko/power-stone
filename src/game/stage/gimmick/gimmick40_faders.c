@@ -1,12 +1,15 @@
 /* @unit 0c0b5770-0c0b5a5c -extra=a=400 */
+/* Gimmick 40: rings on the ground, as from rain. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p00[2];
     signed char model; /* 0x02 */
 } Layout;
 
+/* Random point on one of the floors of the stage, larger ones more often. */
 void stage_random_spawn_position(Vec3 *out)
 {
     switch (math_rand_next() % 10) {
@@ -43,51 +46,53 @@ void stage_random_spawn_position(Vec3 *out)
     }
 }
 
+/* Gimmick 40: creates ten rings. */
 void stage_gimmick_40_spawn(Layout *layout)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
     int i;
 
-    if ((o = obj_create(5, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 1;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->update = stage_gimmick_40_update;
-        o->pos = k_gimmick_40_pos;
-        o->rot = k_gimmick_40_rot;
-        o->scale = k_gimmick_40_scale;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->update = stage_gimmick_40_update;
+        obj->pos = k_gimmick_40_pos;
+        obj->rot = k_gimmick_40_rot;
+        obj->scale = k_gimmick_40_scale;
         for (i = 0; i < 10; i++) {
-            p = o->part[i];
-            obj_part_set_model(p, &(*(int *)g_res_stage_b), layout->model);
-            p->active = 1;
-            p->flags = 0x411;
-            stage_random_spawn_position(&p->pos);
-            p->scale.x = (float)(i + 1) * 0.99999994f;
-            p->scale.y = 1.0f;
-            p->scale.z = (float)(i + 1) * 0.99999994f;
-            p->color.a = 1.0f;
+            part = obj->part[i];
+            obj_part_set_model(part, &(*(int *)g_res_stage_b), layout->model);
+            part->active = 1;
+            part->flags = DRAW_POS | DRAW_SCALE | DRAW_ALPHA;
+            stage_random_spawn_position(&part->pos);
+            part->scale.x = (float)(i + 1) * 0.99999994f;
+            part->scale.y = 1.0f;
+            part->scale.z = (float)(i + 1) * 0.99999994f;
+            part->color.a = 1.0f;
         }
     }
 }
 
-void stage_gimmick_40_update(GameObject *o)
+/* Gimmick 40: each ring spreads and fades in 10 frames, then starts somewhere else. */
+void stage_gimmick_40_update(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
 
     for (i = 0; i < 10; i++) {
-        p = o->part[i];
-        p->color.a -= 0.099999994f;
-        if (p->color.a <= 0.0f) {
-            stage_random_spawn_position(&p->pos);
-            p->color.a = 1.0f;
+        part = obj->part[i];
+        part->color.a -= 0.099999994f;
+        if (part->color.a <= 0.0f) {
+            stage_random_spawn_position(&part->pos);
+            part->color.a = 1.0f;
         }
-        p->scale.x = -p->color.a + 2.0f;
-        p->scale.z = -p->color.a + 2.0f;
+        part->scale.x = -part->color.a + 2.0f;
+        part->scale.z = -part->color.a + 2.0f;
     }
 }

@@ -72,32 +72,24 @@ long thunk_mpdrv_stat(long device, long seqno);
 long thunk_mpdrv_ischanged(long device);
 void thunk_mpdrv_recognize(long device);
 long kdSetGetMediaInfo(long device, long func, long pt);
-long kdSetBlockRead(long device, long func, long pt, long phase,
-                      long block);
-long kdSetBlockWrite(long device, long func, long pt, long phase,
-                       long block, const void *src, long size);
-long kdSetGetLastError(long device, long func, long pt, long phase,
-                         long block);
-long kdSetUniCommand(long device, long func, char command,
-                       const void *data, long words);
+long kdSetBlockRead(long device, long func, long pt, long phase, long block);
+long kdSetBlockWrite(long device, long func, long pt, long phase, long block, const void *src,
+                     long size);
+long kdSetGetLastError(long device, long func, long pt, long phase, long block);
+long kdSetUniCommand(long device, long func, char command, const void *data, long words);
 void kdSetHandler(unsigned long no, void (*handler)(void));
-long kdDevGetControllerInfo(KDS_CONTROLLERINFO *sinfo,
-                              const KDS_DEVICEINFO *info);
+long kdDevGetControllerInfo(KDS_CONTROLLERINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetLCDInfo(KDS_LCDINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetStorageInfo(KDS_STORAGEINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetTimerInfo(KDS_TIMERINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetSIPInfo(KDS_SIPINFO *sinfo, const KDS_DEVICEINFO *info);
 long kdDevGetGunInfo(KDS_GUNINFO *sinfo, const KDS_DEVICEINFO *info);
-long kdDevGetVibrationInfo(KDS_VIBRATIONINFO *sinfo,
-                             const KDS_DEVICEINFO *info);
+long kdDevGetVibrationInfo(KDS_VIBRATIONINFO *sinfo, const KDS_DEVICEINFO *info);
 const unsigned char *kdDevGetFD(const KDS_DEVICEINFO *dev, unsigned long func);
-typedef void (*KD_CALLBACK)(long device, long seqno, KDS_DEVICE *dev,
-                            KDS_DEVICEINFO *info);
-long kdSetBlockReadEx(long device, long func, long pt, long phase,
-                        long block, KD_CALLBACK cbfunc);
-long kdSetBlockWriteEx(long device, long func, long pt, long phase,
-                         long block, const void *src, long size,
-                         KD_CALLBACK cbfunc);
+typedef void (*KD_CALLBACK)(long device, long seqno, KDS_DEVICE *dev, KDS_DEVICEINFO *info);
+long kdSetBlockReadEx(long device, long func, long pt, long phase, long block, KD_CALLBACK cbfunc);
+long kdSetBlockWriteEx(long device, long func, long pt, long phase, long block, const void *src,
+                       long size, KD_CALLBACK cbfunc);
 typedef struct {
     unsigned long send_count;
     unsigned long recv_count;
@@ -112,8 +104,7 @@ typedef struct {
     unsigned short vover_count[2];
 } KDS_SYSTEMINFO;
 long kdInitSystem(void *recvbuf, void *sendbuf);
-long kdInitSystemEx(long *devmap, void **recvbuf, void *sendbuf,
-                      long num);
+long kdInitSystemEx(long *devmap, void **recvbuf, void *sendbuf, long num);
 void kdExitSystem(void);
 const KDS_SYSTEMINFO *kdGetSystemInfo(void);
 long kdSendFrame(void);
@@ -130,38 +121,31 @@ long kdSetDeviceKill(long device);
 long kdSetGetCondition(long device, long func);
 long kdSetARControl(long device, const void *buf);
 long kdSetFT4Control(long device, const void *buf);
-long kdSetSetCondition(long device, long func, const void *buf,
-                         long size);
+long kdSetSetCondition(long device, long func, const void *buf, long size);
 long kdSetTransmitAgain(long device);
 long kdSetResetPattern(long port);
 long kdSetCallback(long device, KD_CALLBACK func, long seqno);
-long kdSetGetCondition2(long device, long func, const void *data,
-                          long words);
-long kdSetGetCondition2Ex(long device, long func, const void *data,
-                            long words, KD_CALLBACK cbfunc);
+long kdSetGetCondition2(long device, long func, const void *data, long words);
+long kdSetGetCondition2Ex(long device, long func, const void *data, long words, KD_CALLBACK cbfunc);
 long kdSetCameraCommand(long device, const void *data);
-long kdSetCameraCommandEx(long device, const void *data,
-                            KD_CALLBACK cbfunc);
-long kdSetUniCommandEx(long device, long func, char command,
-                         const void *data, long words, KD_CALLBACK cbfunc);
-long kdSetUniCommand2(long device, char command, const void *data,
-                        long words, const void *extra, long extra_words);
-long kdSetUniCommand2Ex(long device, char command, const void *data,
-                          long words, const void *extra, long extra_words,
-                          KD_CALLBACK cbfunc);
+long kdSetCameraCommandEx(long device, const void *data, KD_CALLBACK cbfunc);
+long kdSetUniCommandEx(long device, long func, char command, const void *data, long words,
+                       KD_CALLBACK cbfunc);
+long kdSetUniCommand2(long device, char command, const void *data, long words, const void *extra,
+                      long extra_words);
+long kdSetUniCommand2Ex(long device, char command, const void *data, long words, const void *extra,
+                        long extra_words, KD_CALLBACK cbfunc);
 long kdSetDeviceRequestEx(long device, KD_CALLBACK cbfunc);
 long kdSetAllStatusRequestEx(long device, KD_CALLBACK cbfunc);
 long kdSetDeviceResetEx(long device, KD_CALLBACK cbfunc);
 long kdSetDeviceKillEx(long device, KD_CALLBACK cbfunc);
 long kdSetGetConditionEx(long device, long func, KD_CALLBACK cbfunc);
-long kdSetGetMediaInfoEx(long device, long func, long pt,
-                           KD_CALLBACK cbfunc);
-long kdSetGetLastErrorEx(long device, long func, long pt, long phase,
-                           long block, KD_CALLBACK cbfunc);
+long kdSetGetMediaInfoEx(long device, long func, long pt, KD_CALLBACK cbfunc);
+long kdSetGetLastErrorEx(long device, long func, long pt, long phase, long block,
+                         KD_CALLBACK cbfunc);
 long kdSetARControlEx(long device, const void *buf, KD_CALLBACK cbfunc);
 long kdSetFT4ControlEx(long device, const void *buf, KD_CALLBACK cbfunc);
-long kdSetSetConditionEx(long device, long func, const void *buf,
-                           long size, KD_CALLBACK cbfunc);
+long kdSetSetConditionEx(long device, long func, const void *buf, long size, KD_CALLBACK cbfunc);
 void kdSetGunCallback(long (*func)(void));
 void kdSetGunTrigger(unsigned long port);
 void kdGetGunPosition(long *x, long *y);
@@ -191,7 +175,7 @@ typedef struct {
 } BUS_BACKUPFILEHEADER;
 long buMakeBackupFileImage(void *buffer, const BUS_BACKUPFILEHEADER *header);
 long buCalcBackupFileSize(unsigned long icon_num, unsigned long visual_type,
-                            unsigned long save_size);
+                          unsigned long save_size);
 long buAnalyzeBackupFileImage(BUS_BACKUPFILEHEADER *header, void *buffer);
 unsigned short buCalcCRC(const void *buffer, unsigned long size);
 typedef struct {
@@ -214,12 +198,10 @@ typedef struct {
     unsigned short headerofs;
     BUS_TIME time;
 } BUS_FILEINFO;
-typedef long (*BU_COMPLETECALLBACK)(long drive, long operation,
-                                      long result, unsigned long argument);
-typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation,
-                                      long done, long total);
-long buInit(long capacity, long drives, void *workspace,
-              void (*initialized)(void));
+typedef long (*BU_COMPLETECALLBACK)(long drive, long operation, long result,
+                                    unsigned long argument);
+typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation, long done, long total);
+long buInit(long capacity, long drives, void *workspace, void (*initialized)(void));
 long buExit(void);
 long buExitForce(void);
 void buExecServer(void);
@@ -231,24 +213,24 @@ long buIsReady(long drive);
 long is_multi_bank(long drive);
 long buMount(long drive);
 long buRemount(long drive);
-long buFormatDisk(long drive, const unsigned char *label, long icon,
-                    const BUS_TIME *time, unsigned long flags);
+long buFormatDisk(long drive, const unsigned char *label, long icon, const BUS_TIME *time,
+                  unsigned long flags);
 long buDeleteFile(long drive, const char *name);
 long buDeleteFileEx(long drive, const char **names, long count);
 long buSetFileAttr(long drive, const char *name, unsigned short header, unsigned char copy);
 long buRenameFile(long drive, const char *name, const char *new_name);
 long buDefragDisk(long drive, void *workspace);
 long buLoadFile(long drive, const char *name, void *buffer, unsigned long blocks);
-long buSaveFile(long drive, const char *name, const void *buffer,
-                  unsigned long blocks, BUS_TIME *time, unsigned long flags);
-long buSaveExecFile(long drive, const char *name, const void *buffer,
-                      unsigned long blocks, BUS_TIME *time, unsigned long flags);
+long buSaveFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                BUS_TIME *time, unsigned long flags);
+long buSaveExecFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                    BUS_TIME *time, unsigned long flags);
 long buLoadFileEx(long drive, const char *name, void *buffer, unsigned long first,
-                    unsigned long blocks);
-long buRewriteExecFile(long drive, const char *name, const void *buffer,
-                         unsigned long first, unsigned long blocks);
-long buRewriteFile(long drive, const char *name, const void *buffer,
-                     unsigned long first, unsigned long blocks);
+                  unsigned long blocks);
+long buRewriteExecFile(long drive, const char *name, const void *buffer, unsigned long first,
+                       unsigned long blocks);
+long buRewriteFile(long drive, const char *name, const void *buffer, unsigned long first,
+                   unsigned long blocks);
 long buGetBankInfo(long drive, long *current, long *locked);
 long buChangeBank(long drive, long bank);
 long buLockBank(long drive, long locked);
@@ -363,16 +345,14 @@ long vmsio_block_read(long drive, long block, void *buffer);
 long vmsio_block_write(long drive, long block, const void *buffer);
 long vmsio_bank_change(long drive, long bank);
 long vmsio_bank_lock(long drive, long locked);
-long vmsio_bank_info(long drive, long *current, long *locked,
-                       long *count);
+long vmsio_bank_info(long drive, long *current, long *locked, long *count);
 long vmsfs_setretry(long count);
 long vmsfs_mediainfo_retry(long drive, VMS_MEDIA *media);
 long vmsfs_read_retry(long drive, long block, void *buffer);
 long vmsfs_write_retry(long drive, long block, const void *buffer);
 long vmsfs_bank_change_retry(long drive, long bank);
 long vmsfs_bank_lock_retry(long drive, long locked);
-long vmsfs_bank_info_retry(long drive, long *current, long *locked,
-                             long *count);
+long vmsfs_bank_info_retry(long drive, long *current, long *locked, long *count);
 extern void (*_vmsfs_dbg_out)(const char *message);
 long vmsfs_init(long capacity, long enabled_drives, void *workspace);
 long vmsfs_setwork(long drive, void *workspace, long size);
@@ -383,8 +363,8 @@ long vmsfs_mount(long drive);
 long vmsfs_connect(long drive);
 long vmsfs_unmount(long drive);
 long vmsfs_isformat(long drive);
-long vmsfs_format(long drive, const char *label, long icon,
-                    const BUS_TIME *timestamp, long erase_blocks);
+long vmsfs_format(long drive, const char *label, long icon, const BUS_TIME *timestamp,
+                  long erase_blocks);
 long vmsfs_getinfo(long drive, BUS_DISKINFO *output);
 long vmsfs_diskfree(long drive, long kind);
 long vmsfs_fgetinfo(long drive, const char *name, BUS_FILEINFO *output);
@@ -396,38 +376,32 @@ long vmsfs_findfirst_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_findnext_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_xfind(long drive, char *name);
 long vmsfs_fsetattr(long drive, const char *name, unsigned short header_offset,
-                      unsigned char copy_flag);
+                    unsigned char copy_flag);
 long vmsfs_frename(long drive, const char *old_name, const char *new_name);
 long vmsfs_fdelete(long drive, const char *name);
 long vmsfs_fdelete_ex(long drive, const char **names, long count);
 long vmsfs_xdefrag(long drive, void *buffer);
 long vmsfs_fopen(long drive, const char *name, BU_FILE **output);
-long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
-long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
+long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
+long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
 long vmsfs_fsetparam(BU_FILE *file, unsigned short header_offset, unsigned char copy_flag);
 long vmsfs_fclose(BU_FILE *file, long report_progress);
 long vmsfs_fread(BU_FILE *file, void *buffer, long count);
 long vmsfs_fwrite(BU_FILE *file, const void *buffer, long count);
 long vmsfs_read_disk_image(long drive, void *buffer);
 long vmsfs_write_disk_image(long drive, const void *buffer);
-long vmsfs_load_file(long drive, const char *name, void *buffer,
-                       unsigned long block_count);
-long vmsfs_load_file_ex(long drive, const char *name, void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_save_file(long drive, const char *name, const void *buffer,
-                       unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_load_file(long drive, const char *name, void *buffer, unsigned long block_count);
+long vmsfs_load_file_ex(long drive, const char *name, void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_save_file(long drive, const char *name, const void *buffer, unsigned long block_count,
+                     BUS_TIME *timestamp, long flags);
 long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
-                            unsigned long block_count, BUS_TIME *timestamp,
-                            long flags);
-long vmsfs_rewrite_exec_file(long drive, const char *name,
-                               const void *buffer, unsigned long first_block,
-                               unsigned long block_count);
-long vmsfs_rewrite_file(long drive, const char *name, const void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_getbankinfo(long drive, long *current, long *locked,
-                         long *count);
+                          unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_rewrite_exec_file(long drive, const char *name, const void *buffer,
+                             unsigned long first_block, unsigned long block_count);
+long vmsfs_rewrite_file(long drive, const char *name, const void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_getbankinfo(long drive, long *current, long *locked, long *count);
 long vmsfs_changebank(long drive, long bank);
 long vmsfs_lockbank(long drive, long locked);
 typedef struct {
@@ -451,23 +425,22 @@ long vmsfs_c_init(long drives);
 long vmsfs_c_exit(void);
 void vmsfs_c_synch(void);
 void vmsfs_c_execcallback(long drive, long operation, long result);
-void vmsfs_c_progress(long drive, long operation, long done,
-                      long total);
+void vmsfs_c_progress(long drive, long operation, long done, long total);
 void vmsfs_c_setcompletecallback(BU_COMPLETECALLBACK callback);
 void vmsfs_c_setprogresscallback(BU_PROGRESSCALLBACK callback);
 void vmsfs_c_setcallbackparam(unsigned long argument);
 long vmsfs_c_getstate(long drive);
 void vmsfs_c_setfunc(long drive, long operation);
-void vmsfs_c_setparam(long drive, long param0, long param1, long param2,
-                      long param3, long param4, long param5);
+void vmsfs_c_setparam(long drive, long param0, long param1, long param2, long param3, long param4,
+                      long param5);
 void vmsfs_c_setvolume(long drive, const unsigned char *label);
 void vmsfs_c_setfname(long drive, const char *name, const char *new_name);
 void vmsfs_c_settime(long drive, const BUS_TIME *time);
 typedef struct bu_fbr_server BU_FBR_SERVER;
 void buFbrInit(void);
 BU_FBR_SERVER *buFbrCreateServer(long fibers);
-long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void),
-                        unsigned long *stack, unsigned long size);
+long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void), unsigned long *stack,
+                      unsigned long size);
 void buFbrDestroyServer(BU_FBR_SERVER *server);
 void buFbrEndFiber(void);
 void buFbrSleepVFiber(void);
@@ -483,10 +456,8 @@ unsigned short vmsfs_getword_little(void *buffer, long offset);
 void vmsfs_setword_big(void *buffer, long offset, unsigned short value);
 void vmsfs_setword_little(void *buffer, long offset, unsigned short value);
 extern const long k_vmsio_drive_devices[8];
-long vmsio_kd_bank_command(long device, long set_lock, long locked,
-                             long set_bank, long bank);
-extern long (*g_vmsio_write_hook)(long drive, long block, unsigned char *response,
-                          long *error);
+long vmsio_kd_bank_command(long device, long set_lock, long locked, long set_bank, long bank);
+extern long (*g_vmsio_write_hook)(long drive, long block, unsigned char *response, long *error);
 void vmsio_init(void)
 {
     g_vmsio_write_hook = ((void *)0);
@@ -586,22 +557,21 @@ long vmsio_block_read(long drive, long block, void *buffer)
     device = k_vmsio_drive_devices[drive];
     state = kdGetDevice(device);
     cursor = buffer;
-    for (count = 0, phase = 0; count < record->media->read_count;
-         count++, phase++) {
+    for (count = 0, phase = 0; count < record->media->read_count; count++, phase++) {
     retry:
         for (;;) {
             if (thunk_mpdrv_ischanged(device)) {
                 return ((long)0xffffff30);
             }
-            sequence =
-                kdSetBlockRead(device, 0x00000002, 0, phase, block);
+            sequence = kdSetBlockRead(device, 0x00000002, 0, phase, block);
             if (sequence >= 0) {
                 break;
             }
             thunk_buFbrSleepVFiber();
         }
         while (1) {
-            if (thunk_mpdrv_stat(device, sequence)) break;
+            if (thunk_mpdrv_stat(device, sequence))
+                break;
             thunk_buFbrSleepVFiber();
         }
         state = kdGetDevice(device);
@@ -619,8 +589,7 @@ long vmsio_block_read(long drive, long block, void *buffer)
         default:
             return ((long)0xffffff01);
         }
-        vmsfs_memcpyl(cursor, reply + (8 + 4),
-                      record->media->read_bytes);
+        vmsfs_memcpyl(cursor, reply + (8 + 4), record->media->read_bytes);
         cursor += record->media->read_bytes;
     }
     return 0;
@@ -647,22 +616,21 @@ long vmsio_block_write(long drive, long block, const void *buffer)
     state = kdGetDevice(device);
     cursor = buffer;
     bytes = record->media->write_bytes;
-    for (count = 0, phase = 0; count < record->media->write_count;
-         count++, phase++) {
+    for (count = 0, phase = 0; count < record->media->write_count; count++, phase++) {
     retry_write:
         for (;;) {
             if (thunk_mpdrv_ischanged(device)) {
                 return ((long)0xffffff30);
             }
-            sequence = kdSetBlockWrite(device, 0x00000002, 0, phase,
-                                       block, cursor, bytes / 4);
+            sequence = kdSetBlockWrite(device, 0x00000002, 0, phase, block, cursor, bytes / 4);
             if (sequence >= 0) {
                 break;
             }
             thunk_buFbrSleepVFiber();
         }
         while (1) {
-            if (thunk_mpdrv_stat(device, sequence)) break;
+            if (thunk_mpdrv_stat(device, sequence))
+                break;
             thunk_buFbrSleepVFiber();
         }
         state = kdGetDevice(device);

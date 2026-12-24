@@ -2,14 +2,15 @@
 #define OWN_g_players
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
-    signed char f0;
-    signed char f1;
-    signed char f2;
+    signed char frame;
+    signed char frame_timer;
+    signed char next_ring;
     signed char f3;
     signed char f4;
-    signed char f5;
+    signed char core_done;
     char pad[20 - 6];
 } FxWork;
 
@@ -24,97 +25,101 @@ extern Fighter g_players[2];
 
 void fx_tick_pickup_spin_rings(GameObject *o);
 
+/* Spawns the pickup effect: a core model turned like its owner and three hidden rings. */
 void fx_spawn_pickup_spin_rings(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
     signed char i;
 
-    if ((o = obj_create(6, 1, 4, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->flags = 15;
-        o->prio = 32;
-        o->update = fx_tick_pickup_spin_rings;
-        o->pos = k_pickup_spin_rings_pos;
-        o->attach_mtx = 0;
-        o->rot = k_pickup_spin_rings_rot;
-        o->scale = k_pickup_spin_rings_scale;
-        o->owner = owner;
-        part = o->part[0];
+    if ((obj = obj_create(OBJ_CLASS_DELAYED, 1, 4, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHT_STEADY;
+        obj->update = fx_tick_pickup_spin_rings;
+        obj->pos = k_pickup_spin_rings_pos;
+        obj->attach_mtx = 0;
+        obj->rot = k_pickup_spin_rings_rot;
+        obj->scale = k_pickup_spin_rings_scale;
+        obj->owner = owner;
+        part = obj->part[0];
         obj_part_set_model(part, &g_res_kyoutsuu, 124);
         part->active = 1;
-        part->flags = 31;
+        part->flags = DRAW_POS_ROT_SCALE;
         part->rot = owner->rot;
         part->scale.x = part->scale.y = 1.0f;
         part->scale.z = 0.099999994f;
         for (i = 1; i < 4; i++) {
-            part = o->part[i];
+            part = obj->part[i];
             obj_part_set_model(part, &g_res_kyoutsuu, 124);
             part->active = 0;
-            part->flags = 0x21F;
+            part->flags = DRAW_POS_ROT_SCALE | DRAW_TINT;
         }
     }
 }
 
-void fx_tick_pickup_spin_rings(GameObject *o)
+/* Stretches the core along its axis as it narrows, flickering between two models, and releases the
+   three rings four frames apart from joint 2. Each ring grows and darkens; the effect ends when
+   nothing is left to show. */
+void fx_tick_pickup_spin_rings(GameObject *obj)
 {
-    FxWork *w;
+    FxWork *work;
     ObjPart *part;
     int alive;
     int i;
 
-    w = &(*(FxWork *)&o->rec);
+    work = &(*(FxWork *)&obj->rec);
     alive = 0;
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        memset(w, 0, sizeof(FxWork));
-        w->f0 = 0;
-        w->f1 = 4;
-        o->timer = 4;
-        o->count_a = 3;
+        obj->state++;
+        memset(work, 0, sizeof(FxWork));
+        work->frame = 0;
+        work->frame_timer = 4;
+        obj->timer = 4;
+        obj->count_a = 3;
     case 1:
-        part = o->part[0];
+        part = obj->part[0];
         if (((signed char)part->active) != 0) {
             alive++;
-            thunk_math_mat_get_translate(&g_players[o->slot].body[g_players[o->slot].power_form][3],
-                                         &part->pos);
-            part->rot = o->owner->rot;
+            thunk_math_mat_get_translate(
+                &g_players[obj->slot].body[g_players[obj->slot].power_form][3], &part->pos);
+            part->rot = obj->owner->rot;
             part->rot.x += -10922;
             part->scale.z += 0.125f;
             part->scale.x -= 0.099999994f;
             part->scale.y -= 0.099999994f;
-            if (--w->f1 == 0) {
-                w->f1 = 4;
-                w->f0 ^= 1;
-                obj_part_change_model(part, &g_res_kyoutsuu, w->f0 + 124);
+            if (--work->frame_timer == 0) {
+                work->frame_timer = 4;
+                work->frame ^= 1;
+                obj_part_change_model(part, &g_res_kyoutsuu, work->frame + 124);
             }
             if (part->scale.x <= 0.0f) {
                 part->active = 0;
-                w->f5 = 1;
+                work->core_done = 1;
             }
         }
-        if (--o->timer == 0 && o->count_a != 0) {
-            o->timer = 1;
-            part = o->part[w->f2 + 1];
+        if (--obj->timer == 0 && obj->count_a != 0) {
+            obj->timer = 1;
+            part = obj->part[work->next_ring + 1];
             if (((signed char)part->active) == 0) {
-                o->timer = 4;
-                o->count_a--;
+                obj->timer = 4;
+                obj->count_a--;
                 part->active = 1;
-                obj_part_change_model(part, &g_res_kyoutsuu, w->f2 * 2 + 112);
+                obj_part_change_model(part, &g_res_kyoutsuu, work->next_ring * 2 + 112);
                 part->scale.x = part->scale.y = part->scale.z = 0.125f;
                 part->color.r = part->color.g = part->color.b = 1.0f;
                 thunk_math_mat_get_translate(
-                    &g_players[o->slot].body[g_players[o->slot].power_form][2], &part->pos);
-                part->rot = o->owner->rot;
+                    &g_players[obj->slot].body[g_players[obj->slot].power_form][2], &part->pos);
+                part->rot = obj->owner->rot;
                 part->rot.x += -10922;
-                w->f2 = (w->f2 + 1) % 3;
+                work->next_ring = (work->next_ring + 1) % 3;
             }
         }
         for (i = 1; i < 4; i++) {
-            part = o->part[i];
+            part = obj->part[i];
             if (((signed char)part->active) != 0) {
                 part->scale.x += 0.049999997f;
                 part->scale.y += 0.049999997f;
@@ -129,14 +134,14 @@ void fx_tick_pickup_spin_rings(GameObject *o)
             }
         }
         if (alive == 0) {
-            o->state++;
+            obj->state++;
         }
         break;
     case 2:
-        o->state++;
+        obj->state++;
         break;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

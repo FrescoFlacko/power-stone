@@ -1,5 +1,5 @@
 /* @unit 0c0b0600-0c0b0710 */
-/* _modls */
+/* Gimmick 12: a hazard sprite, animation. */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -12,39 +12,40 @@ struct B {
     float f1c;
     float f20;
 };
-void stage_gimmick_update_hazard_sprite(GameObject *p)
+/* Animates the hazard sprite, renews its hit and shrinks it */
+void stage_gimmick_update_hazard_sprite(GameObject *obj)
 {
-    struct B *b = (struct B *)p->part[0];
-    mdl_slot_set_model((char *)b + 156, g_res_stage_b,
-                 ((struct R *)g_gimmick_frame_tbl)[p->f30e].b[p->count_a % 16]);
-    p->count_a += 1;
-    switch (p->state) {
+    struct B *part = (struct B *)obj->part[0];
+    mdl_slot_set_model((char *)part + 156, g_res_stage_b,
+                       ((struct R *)g_gimmick_frame_tbl)[obj->variant].b[obj->count_a % 16]);
+    obj->count_a += 1;
+    switch (obj->state) {
     case 0:
-        p->timer += 1;
-        if (p->timer % 10 == 0)
-            obj_set_record(p, 55);
-        if (p->timer == 5)
+        obj->timer += 1;
+        if (obj->timer % 10 == 0)
+            obj_set_record(obj, 55);
+        if (obj->timer == 5)
             snd_play_side_se(2, 31);
-        if (p->timer >= 180) {
-            p->state++;
-            p->timer = 0;
-            p->hit_on[0] = 1;
+        if (obj->timer >= 180) {
+            obj->state++;
+            obj->timer = 0;
+            obj->hit_on[0] = 1;
         }
         break;
     case 1: {
-        float f;
-        p->timer += 1;
-        if (p->f30e == 2)
-            f = 0.39999998f;
+        float speed;
+        obj->timer += 1;
+        if (obj->variant == 2)
+            speed = 0.39999998f;
         else
-            f = 0.19999999f;
-        b->f1c -= f;
-        b->f20 -= f;
-        if (p->timer > 8)
-            p->state++;
+            speed = 0.19999999f;
+        part->f1c -= speed;
+        part->f20 -= speed;
+        if (obj->timer > 8)
+            obj->state++;
         break;
     }
     default:
-        obj_destroy(p);
+        obj_destroy(obj);
     }
 }

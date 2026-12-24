@@ -174,7 +174,10 @@ int ov_lib_get_header_word(int a4)
     return *(int *)(a4 + 0x0);
 }
 
-typedef struct { char pad[4]; signed char first, second; } Header;
+typedef struct {
+    char pad[4];
+    signed char first, second;
+} Header;
 void ov_lib_get_version_bytes(Header *p, signed char *first, signed char *second)
 {
     *first = p->first;
@@ -205,7 +208,7 @@ int ovMdlEntryTbl(OvLibList *list)
     if (umemcmp(list->ent[0].uuid, start, 16) != 0) {
         return -1;
     }
-    for (i = 1; ; i++) {
+    for (i = 1;; i++) {
         ent = &list->ent[i];
         if (umemcmp(ent->uuid, end, 16) == 0) {
             break;
@@ -224,7 +227,7 @@ int ovMdlDeleteTbl(OvLibList *list)
     if (umemcmp(list->ent[0].uuid, start, 16) != 0) {
         return -1;
     }
-    for (i = 1; ; i++) {
+    for (i = 1;; i++) {
         ent = &list->ent[i];
         if (umemcmp(ent->uuid, end, 16) == 0) {
             break;

@@ -1,6 +1,7 @@
 /* @unit 0c05fc50-0c061094 -macsave=1 -extra=a=400 */
 /* game resource loader, raw/unpacked file loads, model/texture bank register+release, per-scene resource sets */
 #include "game/game.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char loaded;
@@ -16,8 +17,8 @@ typedef struct {
     int bank;
     void **models;
     void *texlist;
-    int f10;
-    int f14;
+    int extra0;
+    int extra1;
 } ResTextures;
 extern ResTextures g_spr_bank_player_fx[2];
 typedef struct {
@@ -31,8 +32,8 @@ typedef struct {
     void **models;
     short count;
     short pad6;
-    int f8;
-    int fc;
+    int extra0;
+    int extra1;
     void *texlist;
 } ResTable;
 typedef struct {
@@ -48,8 +49,8 @@ typedef struct {
     int *models_b;
     int *models_c;
     int padc[3];
-    int f18;
-    int f1c;
+    int extra0;
+    int extra1;
     int count_b;
     int count_c;
     int tex_offset;
@@ -181,38 +182,38 @@ int res_textures_release(ResTextures *res);
 int res_model_register(ResModelView *res, char *name);
 int res_textures_register(ResTextures *res, char *name);
 
-int res_load_file_raw(int no)
+int res_load_file_raw(int file)
 {
-    (void)&no;
-    return sys_load_file((void *)0x0cc00000, no);
+    (void)&file;
+    return sys_load_file((void *)0x0cc00000, file);
 }
 
-int res_load_file_unpack(int no)
+int res_load_file_unpack(int file)
 {
     int size;
     int words;
-    size = sys_load_file((void *)0x0ca00000, no);
+    size = sys_load_file((void *)0x0ca00000, file);
     words = res_unpack_rle((void *)0x0ca00000, (void *)0x0cc00000, size / 2) * 2;
     cache_purge_lines((void *)0x0cc00000, (words & ~31) + 32);
     return words;
 }
 
-int res_load_file_raw_b(int no)
+int res_load_file_raw_b(int file)
 {
-    (void)&no;
-    return sys_load_file((void *)0x0cc00000, no);
+    (void)&file;
+    return sys_load_file((void *)0x0cc00000, file);
 }
 
-int res_load_file_raw_c(int no)
+int res_load_file_raw_c(int file)
 {
-    (void)&no;
-    return sys_load_file((void *)0x0cc00000, no);
+    (void)&file;
+    return sys_load_file((void *)0x0cc00000, file);
 }
 
-int res_load_file_raw_d(int no)
+int res_load_file_raw_d(int file)
 {
-    (void)&no;
-    return sys_load_file((void *)0x0cc00000, no);
+    (void)&file;
+    return sys_load_file((void *)0x0cc00000, file);
 }
 
 int res_model_release(ResModelView *res)
@@ -262,9 +263,9 @@ int res_textures_register(ResTextures *res, char *name)
     return 0;
 }
 
-void res_player_entry_release(int pl)
+void res_player_entry_release(int slot)
 {
-    res_textures_release(&g_spr_bank_player_fx[pl]);
+    res_textures_release(&g_spr_bank_player_fx[slot]);
 }
 
 void res_player_entries_release_all(void)
@@ -275,29 +276,30 @@ void res_player_entries_release_all(void)
     }
 }
 
-int res_load_pl_effect(char pl, char no)
+int res_load_pl_effect(char slot, char chara)
 {
     int i;
     int size;
     int file;
 
-    file = k_pl_effect_files[no];
+    file = k_pl_effect_files[chara];
     size = res_load_file_raw_d(file);
-    memcpy(g_pl_effect_buf[pl], (void *)0x0cc00000, size);
-    for (i = 0; i < k_pl_effect_tables[no].count; i++) {
-        g_pl_effect_ptrs[pl][i] = g_pl_effect_buf[pl] + k_pl_effect_tables[no].offsets[i];
+    memcpy(g_pl_effect_buf[slot], (void *)0x0cc00000, size);
+    for (i = 0; i < k_pl_effect_tables[chara].count; i++) {
+        g_pl_effect_ptrs[slot][i] = g_pl_effect_buf[slot] + k_pl_effect_tables[chara].offsets[i];
     }
-    g_spr_bank_player_fx[pl].models = g_pl_effect_ptrs[pl];
-    res_load_file_unpack(k_pl_effect_files_packed[no]);
-    g_spr_bank_player_fx[pl].count = k_pl_effect_tables[no].count;
-    g_spr_bank_player_fx[pl].texlist = g_pl_effect_buf[pl] + k_pl_effect_tables[no].tex_offset;
-    g_spr_bank_player_fx[pl].bank = k_pl_effect_tex_banks[pl];
-    return res_textures_register(&g_spr_bank_player_fx[pl], k_txt_pl_effect);
+    g_spr_bank_player_fx[slot].models = g_pl_effect_ptrs[slot];
+    res_load_file_unpack(k_pl_effect_files_packed[chara]);
+    g_spr_bank_player_fx[slot].count = k_pl_effect_tables[chara].count;
+    g_spr_bank_player_fx[slot].texlist =
+        g_pl_effect_buf[slot] + k_pl_effect_tables[chara].tex_offset;
+    g_spr_bank_player_fx[slot].bank = k_pl_effect_tex_banks[slot];
+    return res_textures_register(&g_spr_bank_player_fx[slot], k_txt_pl_effect);
 }
 
-void res_cockpit_face_release(int no)
+void res_cockpit_face_release(int index)
 {
-    res_model_release(&g_res_cockpit_faces[no]);
+    res_model_release(&g_res_cockpit_faces[index]);
 }
 
 void res_cockpit_faces_release_all(void)
@@ -309,19 +311,19 @@ void res_cockpit_faces_release_all(void)
     }
 }
 
-int res_cockpit_face_load(char no)
+int res_cockpit_face_load(char index)
 {
-    res_load_file_unpack(k_cockpit_face_files[no]);
-    return res_model_register(&g_res_cockpit_faces[no], k_txt_ckpt_face);
+    res_load_file_unpack(k_cockpit_face_files[index]);
+    return res_model_register(&g_res_cockpit_faces[index], k_txt_ckpt_face);
 }
 
-void res_pl_textures_release(char pl)
+void res_pl_textures_release(char slot)
 {
     int i, j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            res_textures_release(&g_res_pl_textures[pl][j][i]);
+            res_textures_release(&g_res_pl_textures[slot][j][i]);
         }
     }
 }
@@ -335,40 +337,44 @@ void res_pl_textures_release_all(void)
     }
 }
 
-void res_load_pl_models(char pl)
+/* Loads a fighter's models and textures in the chosen colours and links them to the texture
+ * groups */
+void res_load_pl_models(char slot)
 {
-    int i, j, k, n;
+    int i, j, k, count;
     int size;
     int file;
-    int chr;
-    int *src;
+    int chara;
+    int *source;
     int col;
 
-    chr = (g_players + pl)->chara;
-    col = -(1 & g_players[pl].pad_no) + 1;
+    chara = (g_players + slot)->chara;
+    col = -(1 & g_players[slot].pad_no) + 1;
     for (i = 0; i < 2; i++) {
-        size = res_load_file_raw_d(*(k_pl_model_data_files[chr] + i));
-        memcpy(&g_pl_model_buf[pl][i][0], (void *)0x0cc00000, size);
+        size = res_load_file_raw_d(*(k_pl_model_data_files[chara] + i));
+        memcpy(&g_pl_model_buf[slot][i][0], (void *)0x0cc00000, size);
         for (j = 0; j < 5; j++) {
-            g_res_pl_textures[pl][j][i].texlist =
-                k_pl_tex_entries[chr][col][i].tex_offset + g_pl_model_buf[pl][i];
-            g_res_pl_textures[pl][j][i].bank = k_pl_model_tex_banks[pl][i];
-            g_res_pl_textures[pl][j][i].count = k_pl_model_group_counts[j];
-            g_res_pl_textures[pl][j][i].f10 = 0;
-            g_res_pl_textures[pl][j][i].f14 = 0;
+            g_res_pl_textures[slot][j][i].texlist =
+                k_pl_tex_entries[chara][col][i].tex_offset + g_pl_model_buf[slot][i];
+            g_res_pl_textures[slot][j][i].bank = k_pl_model_tex_banks[slot][i];
+            g_res_pl_textures[slot][j][i].count = k_pl_model_group_counts[j];
+            g_res_pl_textures[slot][j][i].extra0 = 0;
+            g_res_pl_textures[slot][j][i].extra1 = 0;
         }
-        g_res_pl_textures[pl][1][i].count = k_pl_tex_entries[chr][col][i].count;
-        for (j = n = 0; j < 5; j++) {
-            g_res_pl_textures[pl][j][i].models = &g_pl_model_ptrs[pl][i][n];
+        g_res_pl_textures[slot][1][i].count = k_pl_tex_entries[chara][col][i].count;
+        for (j = count = 0; j < 5; j++) {
+            g_res_pl_textures[slot][j][i].models = &g_pl_model_ptrs[slot][i][count];
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                src++;
+                source++;
             }
             switch (j) {
             case 0:
-                src = *k_pl_tex_entries[chr][col][i].offsets;
+                source = *k_pl_tex_entries[chara][col][i].offsets;
                 break;
             case 1:
-                src = *(k_pl_tex_entries[chr][col][i].offsets + 1);
+                source = *(k_pl_tex_entries[chara][col][i].offsets + 1);
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
                     size = 0;
                     g_game_state.stage = 0;
@@ -376,51 +382,55 @@ void res_load_pl_models(char pl)
                 }
                 break;
             case 2:
-                src = k_pl_tex_entries[chr][col][i].offsets[2];
+                source = k_pl_tex_entries[chara][col][i].offsets[2];
                 break;
             case 3:
-                src = k_pl_tex_entries[chr][col][i].offsets[3];
+                source = k_pl_tex_entries[chara][col][i].offsets[3];
                 break;
             case 4:
-                src = k_pl_tex_entries[chr][col][i].offsets[4];
+                source = k_pl_tex_entries[chara][col][i].offsets[4];
             }
-            for (k = 0; k < g_res_pl_textures[pl][j][i].count; k++) {
-                g_pl_model_ptrs[pl][i][n] = src[k] + g_pl_model_buf[pl][i];
-                n++;
+            for (k = 0; k < g_res_pl_textures[slot][j][i].count; k++) {
+                g_pl_model_ptrs[slot][i][count] = source[k] + g_pl_model_buf[slot][i];
+                count++;
             }
         }
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 continue;
             }
             res_load_file_unpack(j);
         }
         if (g_region_variant == 0) {
-            file = (&k_pl_model_files_region0[chr][col][0])[i];
+            file = (&k_pl_model_files_region0[chara][col][0])[i];
         } else if (g_region_variant == 1) {
-            file = *(&k_pl_model_files_region1[chr][col][0] + i);
+            file = *(&k_pl_model_files_region1[chara][col][0] + i);
         } else {
-            file = *(&k_pl_model_files_region2[chr][col][0] + i);
+            file = *(&k_pl_model_files_region2[chara][col][0] + i);
         }
         res_load_file_unpack(file);
         for (j = 0; j < 5; j++) {
-            res_textures_register(&g_res_pl_textures[pl][j][i], k_pl_model_group_names[pl][i][j]);
+            res_textures_register(&g_res_pl_textures[slot][j][i],
+                                  k_pl_model_group_names[slot][i][j]);
         }
     }
 }
 
-void res_player_release(char pl)
+void res_player_release(char slot)
 {
-    res_pl_textures_release(pl);
-    res_player_entry_release(pl);
+    res_pl_textures_release(slot);
+    res_player_entry_release(slot);
 }
 
-void res_player_load(char pl)
+/* Loads everything of one fighter: models, effects, motions and hit tables */
+void res_player_load(char slot)
 {
-    res_load_pl_models(pl);
-    res_load_pl_effect(pl, g_players[pl].chara);
-    res_load_pl_motion_data(pl, g_players[pl].chara);
-    hit_load_player_table(pl, g_players[pl].chara);
+    res_load_pl_models(slot);
+    res_load_pl_effect(slot, g_players[slot].chara);
+    res_load_pl_motion_data(slot, g_players[slot].chara);
+    hit_load_player_table(slot, g_players[slot].chara);
 }
 
 void res_stage_release(void)
@@ -430,50 +440,57 @@ void res_stage_release(void)
     res_textures_release(&g_res_stage_c);
 }
 
-void res_stage_load(char no)
+/* Loads a stage's models and textures */
+void res_stage_load(char stage)
 {
     int i, j;
     int size;
 
-    size = res_load_file_raw_d(k_stage_files[no]);
+    size = res_load_file_raw_d(k_stage_files[stage]);
     memcpy(g_stage_model_buf[0], (void *)0x0cc00000, size);
     i = 0;
     g_res_stage_a.models = &g_stage_model_ptrs[i];
     for (j = 0; j < 10; j++) {
-        g_stage_model_ptrs[i] = g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[no].models_a[j];
+        g_stage_model_ptrs[i] =
+            g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[stage].models_a[j];
         i = i + 1;
     }
     g_res_stage_b.models = &g_stage_model_ptrs[i];
-    for (j = 0; j < ((StageTable *)g_stage_obj_pos_tbl)[no].count_b; j++) {
-        g_stage_model_ptrs[i] = g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[no].models_b[j];
+    for (j = 0; j < ((StageTable *)g_stage_obj_pos_tbl)[stage].count_b; j++) {
+        g_stage_model_ptrs[i] =
+            g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[stage].models_b[j];
         i = i + 1;
     }
     g_res_stage_c.models = &g_stage_model_ptrs[i];
-    for (j = 0; j < ((StageTable *)g_stage_obj_pos_tbl)[no].count_c; j++) {
-        g_stage_model_ptrs[i] = g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[no].models_c[j];
+    for (j = 0; j < ((StageTable *)g_stage_obj_pos_tbl)[stage].count_c; j++) {
+        g_stage_model_ptrs[i] =
+            g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[stage].models_c[j];
         i++;
     }
-    res_load_file_unpack(k_stage_files_packed[no]);
+    res_load_file_unpack(k_stage_files_packed[stage]);
     g_res_stage_a.count = 10;
-    g_res_stage_b.count = ((StageTable *)g_stage_obj_pos_tbl)[no].count_b;
-    g_res_stage_c.count = ((StageTable *)g_stage_obj_pos_tbl)[no].count_c;
-    g_res_stage_a.texlist = g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[no].tex_offset;
+    g_res_stage_b.count = ((StageTable *)g_stage_obj_pos_tbl)[stage].count_b;
+    g_res_stage_c.count = ((StageTable *)g_stage_obj_pos_tbl)[stage].count_c;
+    g_res_stage_a.texlist =
+        g_stage_model_buf[0] + ((StageTable *)g_stage_obj_pos_tbl)[stage].tex_offset;
     g_res_stage_b.texlist = g_res_stage_a.texlist;
     g_res_stage_c.texlist = g_res_stage_a.texlist;
     g_res_stage_a.bank = 100;
     g_res_stage_b.bank = 100;
     g_res_stage_c.bank = 100;
-    g_res_stage_a.f10 = 0;
-    g_res_stage_b.f10 = ((StageTable *)g_stage_obj_pos_tbl)[no].f18;
-    g_res_stage_c.f10 = 0;
-    g_res_stage_a.f14 = 0;
-    g_res_stage_b.f14 = ((StageTable *)g_stage_obj_pos_tbl)[no].f1c;
+    g_res_stage_a.extra0 = 0;
+    g_res_stage_b.extra0 = ((StageTable *)g_stage_obj_pos_tbl)[stage].extra0;
+    g_res_stage_c.extra0 = 0;
+    g_res_stage_a.extra1 = 0;
+    g_res_stage_b.extra1 = ((StageTable *)g_stage_obj_pos_tbl)[stage].extra1;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
         g_res_stage_a.count++;
     }
-    g_res_stage_c.f14 = 0;
+    g_res_stage_c.extra1 = 0;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
-        g_res_stage_c.f14++;
+        g_res_stage_c.extra1++;
     }
     res_textures_register(&g_res_stage_a, k_txt_stage);
     res_textures_register(&g_res_stage_b, k_txt_set_a);
@@ -557,8 +574,8 @@ void res_pstone_logo_load(void)
     (*(ResTextures *)g_res_pstone_logo).models = k_res_tables[17].models;
     (*(ResTextures *)g_res_pstone_logo).count = k_res_tables[17].count;
     (*(ResTextures *)g_res_pstone_logo).texlist = k_res_tables[17].texlist;
-    (*(ResTextures *)g_res_pstone_logo).f10 = k_res_tables[17].f8;
-    (*(ResTextures *)g_res_pstone_logo).f14 = k_res_tables[17].fc;
+    (*(ResTextures *)g_res_pstone_logo).extra0 = k_res_tables[17].extra0;
+    (*(ResTextures *)g_res_pstone_logo).extra1 = k_res_tables[17].extra1;
     (*(ResTextures *)g_res_pstone_logo).bank = 1700;
     res_textures_register(&(*(ResTextures *)g_res_pstone_logo), k_txt_pstone_logo);
 }
@@ -597,8 +614,8 @@ void res_csel_open_load(void)
     g_res_csel_open.models = k_res_tables[11].models;
     g_res_csel_open.count = k_res_tables[11].count;
     g_res_csel_open.texlist = k_res_tables[11].texlist;
-    g_res_csel_open.f10 = k_res_tables[11].f8;
-    g_res_csel_open.f14 = k_res_tables[11].fc;
+    g_res_csel_open.extra0 = k_res_tables[11].extra0;
+    g_res_csel_open.extra1 = k_res_tables[11].extra1;
     g_res_csel_open.bank = 1300;
     res_textures_register(&g_res_csel_open, k_txt_csel_open);
 }
@@ -609,8 +626,8 @@ void res_csel_ksel_load(void)
     (*(ResTextures *)g_res_csel_ksel).models = k_res_tables[14].models;
     (*(ResTextures *)g_res_csel_ksel).count = k_res_tables[14].count;
     (*(ResTextures *)g_res_csel_ksel).texlist = k_res_tables[14].texlist;
-    (*(ResTextures *)g_res_csel_ksel).f10 = k_res_tables[14].f8;
-    (*(ResTextures *)g_res_csel_ksel).f14 = k_res_tables[14].fc;
+    (*(ResTextures *)g_res_csel_ksel).extra0 = k_res_tables[14].extra0;
+    (*(ResTextures *)g_res_csel_ksel).extra1 = k_res_tables[14].extra1;
     (*(ResTextures *)g_res_csel_ksel).bank = 1400;
     res_textures_register(&(*(ResTextures *)g_res_csel_ksel), k_txt_csel_ksel);
 }
@@ -621,8 +638,8 @@ void res_csel_csel_load(void)
     (*(ResTextures *)g_res_csel_csel).models = k_res_tables[12].models;
     (*(ResTextures *)g_res_csel_csel).count = k_res_tables[12].count;
     (*(ResTextures *)g_res_csel_csel).texlist = k_res_tables[12].texlist;
-    (*(ResTextures *)g_res_csel_csel).f10 = k_res_tables[12].f8;
-    (*(ResTextures *)g_res_csel_csel).f14 = k_res_tables[12].fc;
+    (*(ResTextures *)g_res_csel_csel).extra0 = k_res_tables[12].extra0;
+    (*(ResTextures *)g_res_csel_csel).extra1 = k_res_tables[12].extra1;
     (*(ResTextures *)g_res_csel_csel).bank = 1500;
     res_textures_register(&(*(ResTextures *)g_res_csel_csel), k_txt_csel_csel);
 }
@@ -633,8 +650,8 @@ void res_csel_ssel_load(void)
     (*(ResTextures *)g_res_csel_ssel).models = k_res_tables[13].models;
     (*(ResTextures *)g_res_csel_ssel).count = k_res_tables[13].count;
     (*(ResTextures *)g_res_csel_ssel).texlist = k_res_tables[13].texlist;
-    (*(ResTextures *)g_res_csel_ssel).f10 = k_res_tables[13].f8;
-    (*(ResTextures *)g_res_csel_ssel).f14 = k_res_tables[13].fc;
+    (*(ResTextures *)g_res_csel_ssel).extra0 = k_res_tables[13].extra0;
+    (*(ResTextures *)g_res_csel_ssel).extra1 = k_res_tables[13].extra1;
     (*(ResTextures *)g_res_csel_ssel).bank = 1600;
     res_textures_register(&(*(ResTextures *)g_res_csel_ssel), k_txt_csel_ssel);
 }
@@ -651,16 +668,16 @@ void res_demo_comn_load(void)
     (*(ResTextures *)g_res_syukyaku).models = k_res_tables[10].models;
     (*(ResTextures *)g_res_syukyaku).count = k_res_tables[10].count;
     (*(ResTextures *)g_res_syukyaku).texlist = k_res_tables[10].texlist;
-    (*(ResTextures *)g_res_syukyaku).f10 = k_res_tables[10].f8;
-    (*(ResTextures *)g_res_syukyaku).f14 = k_res_tables[10].fc;
+    (*(ResTextures *)g_res_syukyaku).extra0 = k_res_tables[10].extra0;
+    (*(ResTextures *)g_res_syukyaku).extra1 = k_res_tables[10].extra1;
     (*(ResTextures *)g_res_syukyaku).bank = 1300;
     res_textures_register(&(*(ResTextures *)g_res_syukyaku), k_txt_syukyaku);
     res_load_file_unpack(171);
     g_res_demo_comn.models = k_res_tables[16].models;
     g_res_demo_comn.count = k_res_tables[16].count;
     g_res_demo_comn.texlist = k_res_tables[16].texlist;
-    g_res_demo_comn.f10 = k_res_tables[16].f8;
-    g_res_demo_comn.f14 = k_res_tables[16].fc;
+    g_res_demo_comn.extra0 = k_res_tables[16].extra0;
+    g_res_demo_comn.extra1 = k_res_tables[16].extra1;
     g_res_demo_comn.bank = 1100;
     res_textures_register(&g_res_demo_comn, k_txt_demo_comn);
 }
@@ -674,21 +691,21 @@ void res_ending_release(void)
 
 void res_ending_load(void)
 {
-    if (g_game_state.ending != 10) {
+    if (g_game_state.ending != CHARA_VALGAS_BOSS) {
         res_load_file_unpack(k_ending_files[g_game_state.ending]);
         g_res_ending.models = k_res_tables[g_game_state.ending].models;
         g_res_ending.count = k_res_tables[g_game_state.ending].count;
         g_res_ending.texlist = k_res_tables[g_game_state.ending].texlist;
-        g_res_ending.f10 = k_res_tables[g_game_state.ending].f8;
-        g_res_ending.f14 = k_res_tables[g_game_state.ending].fc;
+        g_res_ending.extra0 = k_res_tables[g_game_state.ending].extra0;
+        g_res_ending.extra1 = k_res_tables[g_game_state.ending].extra1;
         g_res_ending.bank = 1300;
         res_textures_register(&g_res_ending, k_txt_ending);
         res_load_file_unpack(170);
         g_res_ending_b.models = k_res_tables[15].models;
         g_res_ending_b.count = k_res_tables[15].count;
         g_res_ending_b.texlist = k_res_tables[15].texlist;
-        g_res_ending_b.f10 = k_res_tables[15].f8;
-        g_res_ending_b.f14 = k_res_tables[15].fc;
+        g_res_ending_b.extra0 = k_res_tables[15].extra0;
+        g_res_ending_b.extra1 = k_res_tables[15].extra1;
         g_res_ending_b.bank = 1200;
         res_textures_register(&g_res_ending_b, k_txt_end_comn);
     } else {
@@ -709,8 +726,8 @@ void res_omake_load(void)
     g_res_omake.models = k_res_tables[19].models;
     g_res_omake.count = k_res_tables[19].count;
     g_res_omake.texlist = k_res_tables[19].texlist;
-    g_res_omake.f10 = k_res_tables[19].f8;
-    g_res_omake.f14 = k_res_tables[19].fc;
+    g_res_omake.extra0 = k_res_tables[19].extra0;
+    g_res_omake.extra1 = k_res_tables[19].extra1;
     g_res_omake.bank = 1400;
     res_textures_register(&g_res_omake, k_txt_omake_model);
     res_load_file_unpack(193);
@@ -736,11 +753,15 @@ void res_art_model_release(void)
 void res_art_model_load(void)
 {
     res_load_file_unpack(k_art_model_entries[g_menu_option_work.model].file);
-    g_res_art_model.models = k_res_tables[k_art_model_entries[g_menu_option_work.model].table].models;
+    g_res_art_model.models =
+        k_res_tables[k_art_model_entries[g_menu_option_work.model].table].models;
     g_res_art_model.count = k_res_tables[k_art_model_entries[g_menu_option_work.model].table].count;
-    g_res_art_model.texlist = k_res_tables[k_art_model_entries[g_menu_option_work.model].table].texlist;
-    g_res_art_model.f10 = k_res_tables[k_art_model_entries[g_menu_option_work.model].table].f8;
-    g_res_art_model.f14 = k_res_tables[k_art_model_entries[g_menu_option_work.model].table].fc;
+    g_res_art_model.texlist =
+        k_res_tables[k_art_model_entries[g_menu_option_work.model].table].texlist;
+    g_res_art_model.extra0 =
+        k_res_tables[k_art_model_entries[g_menu_option_work.model].table].extra0;
+    g_res_art_model.extra1 =
+        k_res_tables[k_art_model_entries[g_menu_option_work.model].table].extra1;
     g_res_art_model.bank = 1500;
     res_textures_register(&g_res_art_model, k_txt_art_model);
 }
@@ -756,8 +777,8 @@ void res_art_art_load(void)
     g_res_art_art.models = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].models;
     g_res_art_art.count = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].count;
     g_res_art_art.texlist = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].texlist;
-    g_res_art_art.f10 = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].f8;
-    g_res_art_art.f14 = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].fc;
+    g_res_art_art.extra0 = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].extra0;
+    g_res_art_art.extra1 = k_res_tables[k_art_art_entries[g_menu_option_work.art].table].extra1;
     g_res_art_art.bank = 1400;
     res_textures_register(&g_res_art_art, k_txt_art_art_model);
 }
@@ -773,8 +794,8 @@ void res_key_cfg_load(void)
     g_res_key_cfg.models = k_res_tables[20].models;
     g_res_key_cfg.count = k_res_tables[20].count;
     g_res_key_cfg.texlist = k_res_tables[20].texlist;
-    g_res_key_cfg.f10 = k_res_tables[20].f8;
-    g_res_key_cfg.f14 = k_res_tables[20].fc;
+    g_res_key_cfg.extra0 = k_res_tables[20].extra0;
+    g_res_key_cfg.extra1 = k_res_tables[20].extra1;
     g_res_key_cfg.bank = 1400;
     res_textures_register(&g_res_key_cfg, k_txt_key_cfg);
 }
@@ -790,8 +811,8 @@ void res_vms_check_load(void)
     (*(ResTextures *)g_res_vms_check).models = k_res_tables[24].models;
     (*(ResTextures *)g_res_vms_check).count = k_res_tables[24].count;
     (*(ResTextures *)g_res_vms_check).texlist = k_res_tables[24].texlist;
-    (*(ResTextures *)g_res_vms_check).f10 = k_res_tables[24].f8;
-    (*(ResTextures *)g_res_vms_check).f14 = k_res_tables[24].fc;
+    (*(ResTextures *)g_res_vms_check).extra0 = k_res_tables[24].extra0;
+    (*(ResTextures *)g_res_vms_check).extra1 = k_res_tables[24].extra1;
     (*(ResTextures *)g_res_vms_check).bank = 1300;
     res_textures_register(&(*(ResTextures *)g_res_vms_check), k_txt_vms_check_model);
 }
@@ -807,8 +828,8 @@ void res_system_font_load(void)
     (*(ResTextures *)g_res_system_font).models = k_res_tables[25].models;
     (*(ResTextures *)g_res_system_font).count = k_res_tables[25].count;
     (*(ResTextures *)g_res_system_font).texlist = k_res_tables[25].texlist;
-    (*(ResTextures *)g_res_system_font).f10 = k_res_tables[25].f8;
-    (*(ResTextures *)g_res_system_font).f14 = k_res_tables[25].fc;
+    (*(ResTextures *)g_res_system_font).extra0 = k_res_tables[25].extra0;
+    (*(ResTextures *)g_res_system_font).extra1 = k_res_tables[25].extra1;
     (*(ResTextures *)g_res_system_font).bank = 1800;
     res_textures_register(&(*(ResTextures *)g_res_system_font), k_txt_system_font);
 }
@@ -825,8 +846,8 @@ void res_capcom_logo_load(void)
     g_res_capcom_logo.models = k_res_tables[18].models;
     g_res_capcom_logo.count = k_res_tables[18].count;
     g_res_capcom_logo.texlist = k_res_tables[18].texlist;
-    g_res_capcom_logo.f10 = k_res_tables[18].f8;
-    g_res_capcom_logo.f14 = k_res_tables[18].fc;
+    g_res_capcom_logo.extra0 = k_res_tables[18].extra0;
+    g_res_capcom_logo.extra1 = k_res_tables[18].extra1;
     g_res_capcom_logo.bank = 1710;
     res_textures_register(&g_res_capcom_logo, k_txt_capcom_3d);
     res_load_file_unpack(154);
@@ -851,10 +872,11 @@ void res_kyoutsuu_load(void)
     res_model_register(&k_res_view_2d_kyoutsuu, k_txt_2d_kyoutsuu);
 }
 
+/* Releases the files of the last scene and loads those of the new one (RES_SCENE_*) */
 void res_switch_scene(int scene)
 {
     switch (scene) {
-    case 0:
+    case RES_SCENE_BOOT:
         res_vms_check_release();
         res_eyecatch_release();
         res_ending_release();
@@ -883,7 +905,7 @@ void res_switch_scene(int scene)
         res_cockpit_load();
         res_item_load();
         break;
-    case 1:
+    case RES_SCENE_TEST_MODE:
         res_eyecatch_release();
         res_ending_release();
         res_player_release(0);
@@ -912,7 +934,7 @@ void res_switch_scene(int scene)
         res_item_load();
         res_test_tex_load();
         break;
-    case 2:
+    case RES_SCENE_TITLE:
         res_ending_release();
         res_csel_release_all();
         res_test_tex_release();
@@ -931,7 +953,7 @@ void res_switch_scene(int scene)
         res_item_release();
         res_pstone_logo_load();
         break;
-    case 3:
+    case RES_SCENE_CAPCOM_LOGO:
         res_ending_release();
         res_capcom_logo_release();
         res_player_release(0);
@@ -949,7 +971,7 @@ void res_switch_scene(int scene)
         res_demo_comn_release();
         res_capcom_logo_load();
         break;
-    case 4:
+    case RES_SCENE_SELECT_OPENING:
         res_capcom_logo_release();
         res_demo_comn_release();
         res_ending_release();
@@ -969,7 +991,7 @@ void res_switch_scene(int scene)
         res_key_cfg_release();
         res_csel_open_load();
         break;
-    case 5:
+    case RES_SCENE_PLAYER_SELECT:
         res_capcom_logo_release();
         res_demo_comn_release();
         res_ending_release();
@@ -991,7 +1013,7 @@ void res_switch_scene(int scene)
         res_csel_csel_load();
         res_csel_ssel_load();
         break;
-    case 6:
+    case RES_SCENE_STAGE_SELECT:
         res_capcom_logo_release();
         res_demo_comn_release();
         res_ending_release();
@@ -1012,7 +1034,7 @@ void res_switch_scene(int scene)
         res_csel_ksel_load();
         res_csel_ssel_load();
         break;
-    case 7:
+    case RES_SCENE_MATCH:
         res_capcom_logo_release();
         res_demo_comn_release();
         res_ending_release();
@@ -1038,12 +1060,12 @@ void res_switch_scene(int scene)
         res_cockpit_face_load(g_players[1].chara);
         res_stage_load(g_game_state.stage);
         break;
-    case 8:
+    case RES_SCENE_RELEASE_MATCH:
         res_player_entries_release_all();
         res_item_release();
         res_test_tex_release();
         break;
-    case 9:
+    case RES_SCENE_ENDING:
         res_ending_release();
         res_art_model_release();
         res_art_art_release();
@@ -1055,7 +1077,7 @@ void res_switch_scene(int scene)
         res_item_release();
         res_ending_load();
         break;
-    case 10:
+    case RES_SCENE_DEMO:
         res_player_release(0);
         res_player_release(1);
         res_cockpit_faces_release_all();
@@ -1073,11 +1095,11 @@ void res_switch_scene(int scene)
         res_key_cfg_release();
         res_demo_comn_load();
         break;
-    case 11:
+    case RES_SCENE_VMU_CHECK:
         res_vms_check_release();
         res_vms_check_load();
         break;
-    case 12:
+    case RES_SCENE_OMAKE:
         res_ending_release();
         res_csel_release_all();
         res_test_tex_release();
@@ -1097,20 +1119,20 @@ void res_switch_scene(int scene)
         res_art_art_release();
         res_omake_load();
         break;
-    case 13:
+    case RES_SCENE_OPTION:
         res_option_release();
         res_key_cfg_release();
         res_option_load();
         res_key_cfg_load();
         break;
-    case 14:
+    case RES_SCENE_ART_MODEL:
         res_ending_release();
         res_omake_release();
         res_art_model_release();
         res_art_art_release();
         res_art_model_load();
         break;
-    case 15:
+    case RES_SCENE_ART:
         res_art_art_release();
         res_art_art_load();
         break;

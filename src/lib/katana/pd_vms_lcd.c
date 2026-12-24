@@ -22,8 +22,8 @@ typedef struct {
     Uint8 normally;
 } KDS_LCDINFO;
 extern const KDS_DEVICEINFO *kdGetDeviceInfo(Sint32 device);
-extern Sint32 kdSetBlockWrite(Sint32 device, Sint32 func, Sint32 pt, Sint32 phase,
-                       Sint32 block, const void *src, Sint32 size);
+extern Sint32 kdSetBlockWrite(Sint32 device, Sint32 func, Sint32 pt, Sint32 phase, Sint32 block,
+                              const void *src, Sint32 size);
 extern Sint32 kdDevGetLCDInfo(KDS_LCDINFO *sinfo, const KDS_DEVICEINFO *info);
 extern void kdSetGunCallback(Sint32 (*func)(void));
 extern const Uint8 k_pd_vms_lcd_image_index[24];
@@ -44,7 +44,8 @@ int pdVmsLcdWrite(unsigned int port, void *data, unsigned int flag)
     if (!pdVmsLcdIsReady(port)) {
         return (-2);
     }
-    image = (Uint8 *)pd_vms_lcd_images + k_pd_vms_lcd_image_index[port] * sizeof(pd_vms_lcd_images[0]);
+    image =
+        (Uint8 *)pd_vms_lcd_images + k_pd_vms_lcd_image_index[port] * sizeof(pd_vms_lcd_images[0]);
     pdVmsLcdBlt(image, data, flag);
     err = kdSetBlockWrite(port, 0x00000004, 0, 0, 0, image, (192 / 4));
     if (err < 0) {

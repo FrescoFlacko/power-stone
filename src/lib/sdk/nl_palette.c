@@ -116,7 +116,10 @@ int nl_palette_find_free_blocks(int bits, int size)
         run = 0;
         found = -1;
         for (i = 0; i < 4; i++) {
-            if (0U) { mask = g_w480[i]; }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
+            if (0U) {
+                mask = g_w480[i];
+            }
             mask = 1;
             j = 0;
             pos = i << 4;

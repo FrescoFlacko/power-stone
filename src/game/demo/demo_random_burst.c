@@ -1,128 +1,134 @@
 /* @unit 0c029660-0c029bc0 -extra=a=400 */
+/* Attract demo: the speed lines */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
 extern float math_rand_float(void);
 extern float math_sin_angle16(int a);
 extern float math_cos_angle16(int a);
 extern void math_vec3_add(Vec3 *out, Vec3 *a, Vec3 *b);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void demo_tick_speed_lines(GameObject *o)
+/* Moves the ten streak sprites of the demo for each streak kind */
+void demo_tick_speed_lines(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
     int ang;
-    int rz;
-    Vec3 *src;
-    int n;
+    int unused_rot;
+    Vec3 *unused_src;
+    int advance;
     char k;
     Vec3 *pos;
     Vec3 *vel;
-    float w, h, ow, oh;
+    float width, height, width_ofs, height_ofs;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        switch (o->kind) {
+        obj->state++;
+        switch (obj->kind) {
         case 0:
         case 1:
         case 2:
         case 3:
         case 4:
-            o->count_b = 0;
-            o->count_a = 0;
-            k = o->kind;
+            obj->count_b = 0;
+            obj->count_a = 0;
+            k = obj->kind;
             pos = &k_demo_speed_line_pos[k];
             vel = &k_demo_speed_line_vel[k];
             ang = k_demo_speed_line_angles[k];
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 vel++;
                 ang++;
             }
-            w = k_demo_speed_line_sizes[k].x;
-            h = k_demo_speed_line_sizes[k].y;
-            ow = w * 10.0f;
-            oh = h * 10.0f;
-            for (i = 0; i < o->nparts; i++) {
-                p = o->part[i];
-                p->pos = *pos;
-                p->vel = *vel;
-                p->pos.x += (float)RAND(20) * w - ow;
-                p->pos.y += (float)RAND(20) * h - oh;
-                p->rot.z = ang;
+            width = k_demo_speed_line_sizes[k].x;
+            height = k_demo_speed_line_sizes[k].y;
+            width_ofs = width * 10.0f;
+            height_ofs = height * 10.0f;
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
+                part->pos = *pos;
+                part->vel = *vel;
+                part->pos.x += (float)RAND(20) * width - width_ofs;
+                part->pos.y += (float)RAND(20) * height - height_ofs;
+                part->rot.z = ang;
             }
             break;
         case 5:
-            o->count_b = 0;
-            o->count_a = 0;
+            obj->count_b = 0;
+            obj->count_a = 0;
             pos = k_demo_speed_line_end_pos;
-            for (i = 0; i < o->nparts; i++) {
-                p = o->part[i];
-                p->pos = *pos;
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
+                part->pos = *pos;
                 ang = RAND(127) * 512;
-                p->rot.z = ang;
-                p->vel.x = math_cos_angle16(ang) * 36.0f;
-                p->vel.y = math_sin_angle16(ang) * 36.0f;
-                n = RAND(15) * 2 + 20;
-                p->pos.x -= (float)n * p->vel.x;
-                p->pos.y -= (float)n * p->vel.y;
-                p->scale.x = p->scale.y = (float)n / 50.0f * 7.5f;
+                part->rot.z = ang;
+                part->vel.x = math_cos_angle16(ang) * 36.0f;
+                part->vel.y = math_sin_angle16(ang) * 36.0f;
+                advance = RAND(15) * 2 + 20;
+                part->pos.x -= (float)advance * part->vel.x;
+                part->pos.y -= (float)advance * part->vel.y;
+                part->scale.x = part->scale.y = (float)advance / 50.0f * 7.5f;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 math_sin_angle16(0);
             }
             break;
         case 6:
-            o->count_b = 0;
-            o->count_a = 0;
+            obj->count_b = 0;
+            obj->count_a = 0;
             pos = &k_demo_speed_line_end_pos[1];
-            for (i = 0; i < o->nparts; i++) {
-                p = o->part[i];
-                p->pos = *pos;
+            for (i = 0; i < obj->nparts; i++) {
+                part = obj->part[i];
+                part->pos = *pos;
                 ang = RAND(127) * 512;
-                p->rot.z = ang;
-                p->vel.x = math_cos_angle16(ang) * 36.0f;
-                p->vel.y = math_sin_angle16(ang) * 36.0f;
-                n = RAND(15) * 2;
-                p->pos.x = (float)-n * p->vel.x;
-                p->pos.y = (float)-n * p->vel.y;
-                p->scale.x = p->scale.y = -((float)n / 50.0f * 7.5f);
+                part->rot.z = ang;
+                part->vel.x = math_cos_angle16(ang) * 36.0f;
+                part->vel.y = math_sin_angle16(ang) * 36.0f;
+                advance = RAND(15) * 2;
+                part->pos.x = (float)-advance * part->vel.x;
+                part->pos.y = (float)-advance * part->vel.y;
+                part->scale.x = part->scale.y = -((float)advance / 50.0f * 7.5f);
             }
             break;
         }
         break;
     }
-    for (i = 0; i < o->nparts; i++) {
-        p = o->part[i];
-        math_vec3_add(&p->pos, &p->pos, &p->vel);
-        if (o->kind == 5) {
-            p->scale.x -= 0.149999991f;
-            if (p->scale.x <= 0.0f) {
-                p->scale.x = 0.0f;
+    for (i = 0; i < obj->nparts; i++) {
+        part = obj->part[i];
+        math_vec3_add(&part->pos, &part->pos, &part->vel);
+        if (obj->kind == 5) {
+            part->scale.x -= 0.149999991f;
+            if (part->scale.x <= 0.0f) {
+                part->scale.x = 0.0f;
             }
-            p->scale.y = p->scale.x;
-        } else if (o->kind == 6) {
-            p->scale.x += 0.149999991f;
-            if (p->scale.x <= 0.0f) {
-                p->active = 0;
+            part->scale.y = part->scale.x;
+        } else if (obj->kind == 6) {
+            part->scale.x += 0.149999991f;
+            if (part->scale.x <= 0.0f) {
+                part->active = 0;
             } else {
-                p->active = 1;
+                part->active = 1;
             }
-            p->scale.y = p->scale.x;
+            part->scale.y = part->scale.x;
         }
     }
-    if (--o->timer <= 0) {
-        obj_destroy(o);
+    if (--obj->timer <= 0) {
+        obj_destroy(obj);
     }
 }
 
+/* Spawns three groups of streak sprites */
 void demo_spawn_speed_lines(int kind, int time)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
     int j;
 
@@ -130,23 +136,23 @@ void demo_spawn_speed_lines(int kind, int time)
         time = (int)((float)time * 0.833333313f);
     }
     for (j = 0; j < 3; j++) {
-        if ((o = obj_create(5, 1, 10, 0)) != 0) {
-            o->update = demo_tick_speed_lines;
-            o->active = 1;
-            o->slot = 2;
-            o->visible = 1;
-            o->kind = kind;
-            o->flags = 15;
-            o->prio = 0;
-            o->pos.x = o->pos.y = o->pos.z = 0.0f;
-            o->rot.x = o->rot.y = o->rot.z = 0;
+        if ((obj = obj_create(OBJ_CLASS_FX, 1, 10, 0)) != 0) {
+            obj->update = demo_tick_speed_lines;
+            obj->active = 1;
+            obj->slot = 2;
+            obj->visible = 1;
+            obj->kind = kind;
+            obj->flags = DRAW_POS_ROT;
+            obj->prio = 0;
+            obj->pos.x = obj->pos.y = obj->pos.z = 0.0f;
+            obj->rot.x = obj->rot.y = obj->rot.z = 0;
             for (i = 0; i < 10; i++) {
-                o->part[i]->active = 1;
-                o->part[i]->f01 = 0;
-                o->part[i]->flags = 31;
-                obj_part_set_model(o->part[i], g_res_syukyaku, 26);
+                obj->part[i]->active = 1;
+                obj->part[i]->timer = 0;
+                obj->part[i]->flags = DRAW_POS_ROT_SCALE;
+                obj_part_set_model(obj->part[i], g_res_syukyaku, 26);
             }
-            o->timer = time;
+            obj->timer = time;
         }
     }
 }

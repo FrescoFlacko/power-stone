@@ -1,7 +1,6 @@
 /* @unit 0c0ef36c-0c0ef4c0 @fill 00 */
 extern void pow10(int n, short *exponent, unsigned char *fraction);
-extern void mult64(short *a_exponent, unsigned char *a, short b_exponent,
-             const unsigned char *b);
+extern void mult64(short *a_exponent, unsigned char *a, short b_exponent, const unsigned char *b);
 extern int rnd(unsigned char *bytes, int bits);
 typedef unsigned long size_t;
 extern void *memcpy(void *s1, const void *s2, size_t n);
@@ -39,8 +38,7 @@ void power(int n, short *exponent, unsigned char *fraction)
     }
     for (i = 0; i < 8; i++) {
         if (whole & 1) {
-            mult64(&scale, product, k_pow10_exponents[negative][i],
-                    k_pow10_mantissas[negative][i]);
+            mult64(&scale, product, k_pow10_exponents[negative][i], k_pow10_mantissas[negative][i]);
             if (rnd(product, 64)) {
                 scale++;
                 product[0] |= 0x80;

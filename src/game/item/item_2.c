@@ -1,4 +1,5 @@
 /* @unit 0c05a80c-0c05a96c */
+/* Items: the number above a carried item and its place in the hand. */
 #include "game/globals.h"
 #include "game/protos.h"
 
@@ -11,32 +12,36 @@ typedef struct {
 } G;
 extern void ui_draw_world_number(Vec3 *, int, int, int);
 extern char _quick_odd_mvn;
-void item_draw_marker(GameObject *p)
+
+/* Draws kind and remaining uses above the owner, or above the item when it lies on the stage. Skipped behind the
+   camera and when either of two options is set. */
+void item_draw_marker(GameObject *obj)
 {
-    Vec3 c, b, a;
+    Vec3 label_pos, view_dir, to_item;
     if (g_save_options[24] == 0 && g_save_options[25] == 0) {
-        b.x = ((G *)g_cam_records)[0].b.x - ((G *)g_cam_records)[0].a.x;
-        b.y = ((G *)g_cam_records)[0].b.y - ((G *)g_cam_records)[0].a.y;
-        b.z = ((G *)g_cam_records)[0].b.z - ((G *)g_cam_records)[0].a.z;
-        math_vec3_normalize_fast(&b);
-        a.x = p->pos.x - ((G *)g_cam_records)[0].a.x;
-        a.y = p->pos.y - ((G *)g_cam_records)[0].a.y;
-        a.z = p->pos.z - ((G *)g_cam_records)[0].a.z;
-        math_vec3_normalize_fast(&a);
-        if (math_vec3_dot(&b, &a) < 0.0f)
+        view_dir.x = ((G *)g_cam_records)[0].b.x - ((G *)g_cam_records)[0].a.x;
+        view_dir.y = ((G *)g_cam_records)[0].b.y - ((G *)g_cam_records)[0].a.y;
+        view_dir.z = ((G *)g_cam_records)[0].b.z - ((G *)g_cam_records)[0].a.z;
+        math_vec3_normalize_fast(&view_dir);
+        to_item.x = obj->pos.x - ((G *)g_cam_records)[0].a.x;
+        to_item.y = obj->pos.y - ((G *)g_cam_records)[0].a.y;
+        to_item.z = obj->pos.z - ((G *)g_cam_records)[0].a.z;
+        math_vec3_normalize_fast(&to_item);
+        if (math_vec3_dot(&view_dir, &to_item) < 0.0f)
             return;
-        if (((Fighter *)p->owner)) {
-            c = ((Fighter *)p->owner)->pos;
-            c.y += 200.0f * ((Fighter *)p->owner)->body_scale;
+        if (((Fighter *)obj->owner)) {
+            label_pos = ((Fighter *)obj->owner)->pos;
+            label_pos.y += 200.0f * ((Fighter *)obj->owner)->body_scale;
         } else {
-            c = p->pos;
-            c.y += 100.0f;
+            label_pos = obj->pos;
+            label_pos.y += 100.0f;
         }
-        ui_draw_world_number(&c, p->item_kind, p->count_c, 0);
+        ui_draw_world_number(&label_pos, obj->item_kind, obj->count_c, 0);
     }
 }
-void item_init_hold_pose(GameObject *p)
+/* Copies position and rotation for the item kind from two tables. */
+void item_init_hold_pose(GameObject *obj)
 {
-    p->pos = *(Vec3 *)((char *)t335f70 + (unsigned char)(p->item_kind * 12));
-    *(Vec3 *)((char *)p + 44) = *(Vec3 *)((char *)t336048 + (unsigned char)(p->item_kind * 12));
+    obj->pos = *(Vec3 *)((char *)t335f70 + (unsigned char)(obj->item_kind * 12));
+    *(Vec3 *)((char *)obj + 44) = *(Vec3 *)((char *)t336048 + (unsigned char)(obj->item_kind * 12));
 }

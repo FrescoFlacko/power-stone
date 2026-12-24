@@ -1,7 +1,10 @@
 /* @unit 0c064a1c-0c06588c -extra=a=400 -macsave=1 */
+/* Attacks that the characters share, part 3: modes 8 and 9 from an edge or a bar, 11 and 12 from a wall that is
+   climbed, 13 against an opponent behind, 14. */
 #define OWN_g_frame_counter
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     short frame;
@@ -42,534 +45,569 @@ extern void fx_spawn_effect_at_point(int, Vec3 *);
 extern signed char hit_probe_step_max(Fighter *p, float max, float *out);
 extern void fx_spawn_on_player_part(int, int, int, int, char, int, Vec3 *, Vec3 *);
 
-void pl_mode10_dive_phase0(Fighter *p)
+/* Unused mode 10 dive: aims at the opponent and starts the dive */
+void pl_mode10_dive_phase0(Fighter *fighter)
 {
-    float d;
+    float dist;
 
-    p->special_flag = 2;
-    if (pl_step_motion(p)) {
-        d = g_fighter_distance;
-        if (d == 0.0f) {
-            d = 0.00999999978f;
+    fighter->special_flag = PUSH_OFF;
+    if (pl_step_motion(fighter)) {
+        dist = g_fighter_distance;
+        if (dist == 0.0f) {
+            dist = 0.00999999978f;
         }
-        p->move_speed = p->pos.y - p->opponent->pos.y - 50.0f;
-        p->rot.x = (math_atan_angle16(p->move_speed / d) + 0x4000) & 0xffff;
-        p->vel.y = math_sin_angle16(0x14000 - p->rot.x) * 25.0f;
-        p->move_speed = math_cos_angle16(0x14000 - p->rot.x) * 25.0f;
-        p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * p->move_speed;
-        p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * p->move_speed;
-        p->acc.y = p->acc.x = p->acc.z = 0.0f;
-        pl_start_motion(p, 1, 72);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        thunk_math_mat_get_translate(&g_players[p->slot].body[g_players[p->slot].power_form][2],
-                                     &p->pos);
-        p->timer = 40;
-        p->count_c = 2;
-        p->step++;
+        fighter->move_speed = fighter->pos.y - fighter->opponent->pos.y - 50.0f;
+        fighter->rot.x = (math_atan_angle16(fighter->move_speed / dist) + ANGLE_90) & ANGLE_MASK;
+        fighter->vel.y = math_sin_angle16(HEADING_BASE - fighter->rot.x) * 25.0f;
+        fighter->move_speed = math_cos_angle16(HEADING_BASE - fighter->rot.x) * 25.0f;
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+        fighter->acc.y = fighter->acc.x = fighter->acc.z = 0.0f;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, 72);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        thunk_math_mat_get_translate(
+            &g_players[fighter->slot].body[g_players[fighter->slot].power_form][2], &fighter->pos);
+        fighter->timer = 40;
+        fighter->count_c = 2;
+        fighter->step++;
     }
 }
 
-void pl_mode10_dive_phase1(Fighter *p)
+/* Unused mode 10 dive: flight until landing or a hit */
+void pl_mode10_dive_phase1(Fighter *fighter)
 {
-    if (p->count_c) {
-        p->special_flag = 2;
-        p->count_c--;
+    if (fighter->count_c) {
+        fighter->special_flag = PUSH_OFF;
+        fighter->count_c--;
     }
-    pl_step_motion(p);
-    if (pl_landed(p, 0.0f) || pl_get_hit_count_of_opponent(p) == 2) {
-        p->rot.x = p->rot.z = 0;
-        pl_start_motion(p, 0, 8);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->vel.x = -(math_cos_angle16(0x14000 - p->rot.y) * 3.0f);
-        p->vel.z = -(math_sin_angle16(0x14000 - p->rot.y) * 3.0f);
-        p->vel.y = 10.0f;
-        p->acc.y = -1.2249999f;
-        p->acc.x = p->acc.z = 0;
-        p->step = 3;
+    pl_step_motion(fighter);
+    if (pl_landed(fighter, 0.0f) || pl_get_hit_count_of_opponent(fighter) == 2) {
+        fighter->rot.x = fighter->rot.z = 0;
+        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 3.0f);
+        fighter->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 3.0f);
+        fighter->vel.y = 10.0f;
+        fighter->acc.y = -1.2249999f;
+        fighter->acc.x = fighter->acc.z = 0;
+        fighter->step = 3;
         return;
     }
-    if (--p->timer == 0) {
-        p->rot.x = p->rot.z = 0;
-        pl_start_motion(p, 1, 53);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step++;
+    if (--fighter->timer == 0) {
+        fighter->rot.x = fighter->rot.z = 0;
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_DIVE_START);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
     }
-    pl_apply_velocity(p);
+    pl_apply_velocity(fighter);
 }
 
-void pl_mode10_dive_phase2(Fighter *p)
+/* Unused mode 10 dive: ends in the fall state */
+void pl_mode10_dive_phase2(Fighter *fighter)
 {
-    if (pl_step_motion(p))
-        pl_change_state(p, 14, 0);
+    if (pl_step_motion(fighter))
+        pl_change_state(fighter, PL_STATE_FALL, 0);
 }
 
-void pl_mode10_phase3(Fighter *p)
+/* Unused mode 10 dive: falls until it lands. */
+void pl_mode10_phase3(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        pl_change_state(p, 6, 0);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_change_state(fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
 }
 
-void pl_mode10_dive_update(Fighter *p)
+/* Unused mode 10 dive: phase dispatcher. */
+void pl_mode10_dive_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_mode10_dive_phase0(p);
+        pl_mode10_dive_phase0(fighter);
         break;
     case 1:
-        pl_mode10_dive_phase1(p);
+        pl_mode10_dive_phase1(fighter);
         break;
     case 2:
-        pl_mode10_dive_phase2(p);
+        pl_mode10_dive_phase2(fighter);
         break;
     case 3:
-        pl_mode10_phase3(p);
+        pl_mode10_phase3(fighter);
         break;
     }
 }
 
-void pl_mode08_09_enter_v0(Fighter *p)
+/* Modes 8 and 9, first button: turns to the opponent and gets ready to jump. */
+void pl_mode08_09_enter_v0(Fighter *fighter)
 {
-    p->rot.y = pl_angle_to_opponent(p);
-    pl_start_motion(p, 1, 162);
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_START);
 }
 
-void pl_mode08_09_enter_v1(Fighter *p)
+/* Modes 8 and 9, second button: attacks without letting go. */
+void pl_mode08_09_enter_v1(Fighter *fighter)
 {
-    p->rot.y = pl_angle_to_opponent(p);
-    pl_start_motion(p, 1, 71);
-    if (p->chara == 8) {
-        p->effect_flag_c = 2;
+    fighter->rot.y = pl_angle_to_opponent(fighter);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_KICK);
+    if (fighter->chara == CHARA_KRAKEN) {
+        fighter->effect_flag_c = 2;
     }
 }
 
-void pl_mode08_enter(Fighter *p)
+/* Mode 8: enter by button. */
+void pl_mode08_enter(Fighter *fighter)
 {
-    switch (p->f721e) {
-    case 0:
-        pl_mode08_09_enter_v0(p);
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_mode08_09_enter_v0(fighter);
         break;
-    case 1:
-        pl_mode08_09_enter_v1(p);
+    case ATTACK_BUTTON_Y:
+        pl_mode08_09_enter_v1(fighter);
         break;
     }
 }
 
-void pl_mode08_09_phase0_launch(Fighter *p)
+/* Modes 8 and 9, phase 0: flies at the opponent. Rouge has a fixed angle, the others turn the whole body into the
+   line to him. */
+void pl_mode08_09_phase0_launch(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        if (p->chara == 7) {
-            pl_start_motion(p, 1, 163);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 25.0f;
-            p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 25.0f;
-            p->vel.y = -(math_cos_angle16(4551) * 25.0f);
+    if (pl_step_motion(fighter)) {
+        if (fighter->chara == CHARA_ROUGE) {
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_FLIGHT);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 25.0f;
+            fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 25.0f;
+            fighter->vel.y = -(math_cos_angle16(ANGLE_25) * 25.0f);
         } else {
-            float d = g_fighter_distance;
+            float dist = g_fighter_distance;
             unsigned short angle;
-            if (d >= 200.0f) {
-                d = 200.0f;
+            if (dist >= 200.0f) {
+                dist = 200.0f;
             }
-            if (d == 0.0f) {
-                d = 0.01f;
+            if (dist == 0.0f) {
+                dist = 0.01f;
             }
-            p->move_speed = (p->pos.y - p->opponent->pos.y) + -50.0f;
-            angle = math_atan_angle16(p->move_speed / d);
-            angle += 0x4000;
-            p->rot.x = angle;
-            if (p->rot.x < 25486) {
-                p->rot.x = 25486;
+            fighter->move_speed = (fighter->pos.y - fighter->opponent->pos.y) + -50.0f;
+            angle = math_atan_angle16(fighter->move_speed / dist);
+            angle += ANGLE_90;
+            fighter->rot.x = angle;
+            if (fighter->rot.x < 25486) {
+                fighter->rot.x = 25486;
             }
-            p->vel.y = math_sin_angle16(0x14000 - p->rot.x) * 25.0f;
-            p->move_speed = math_cos_angle16(0x14000 - p->rot.x) * 25.0f;
-            p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * p->move_speed;
-            p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * p->move_speed;
-            p->acc.y = p->acc.x = p->acc.z = 0.0f;
-            pl_start_motion(p, 1, 163);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            thunk_math_mat_get_translate(&g_players[p->slot].body[g_players[p->slot].power_form][2],
-                                         &p->pos);
+            fighter->vel.y = math_sin_angle16(HEADING_BASE - fighter->rot.x) * 25.0f;
+            fighter->move_speed = math_cos_angle16(HEADING_BASE - fighter->rot.x) * 25.0f;
+            fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+            fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * fighter->move_speed;
+            fighter->acc.y = fighter->acc.x = fighter->acc.z = 0.0f;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_FLIGHT);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            thunk_math_mat_get_translate(
+                &g_players[fighter->slot].body[g_players[fighter->slot].power_form][2],
+                &fighter->pos);
         }
-        p->timer = 40;
-        p->count_c = 2;
-        p->step++;
+        fighter->timer = 40;
+        fighter->count_c = 2;
+        fighter->step++;
     }
 }
 
-void pl_mode08_09_phase1(Fighter *p)
+/* Modes 8 and 9, phase 1: the flight. A hit makes the attacker bounce back, a miss ends on the ground. */
+void pl_mode08_09_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->chara == 7) {
-        if (pl_landed(p, 0.0f)) {
-            p->rot.z = 0;
-            p->rot.x = 0;
-            pl_start_motion(p, 1, 164);
-            p->motion_dirty_a = p->motion_dirty_b = (p->motion_dirty_a, 1);
-            p->step = 6;
+    pl_step_motion(fighter);
+    if (fighter->chara == CHARA_ROUGE) {
+        if (pl_landed(fighter, 0.0f)) {
+            fighter->rot.z = 0;
+            fighter->rot.x = 0;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_LAND);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = (fighter->motion_dirty_a, 1);
+            fighter->step = 6;
         }
     } else {
-        if (p->hit_count && pl_get_hit_count_of_opponent(p)) {
-            pl_start_motion(p, 1, 170);
-            p->motion_dirty_a = p->motion_dirty_b = (p->motion_dirty_a, 1);
-            p->vel.x = -(math_cos_angle16(0x14000 - p->rot.y) * 5.0f);
-            p->vel.z = -(math_sin_angle16(0x14000 - p->rot.y) * 5.0f);
-            p->vel.y = 15.0f;
-            p->acc.y = -1.1999999f;
-            p->acc.x = p->acc.z = 0.0f;
-            p->rot.x = p->rot.z = 0;
-            p->step = 5;
+        if (fighter->hit_count && pl_get_hit_count_of_opponent(fighter)) {
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_BOUNCE);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = (fighter->motion_dirty_a, 1);
+            fighter->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 5.0f);
+            fighter->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 5.0f);
+            fighter->vel.y = 15.0f;
+            fighter->acc.y = -1.1999999f;
+            fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->rot.x = fighter->rot.z = 0;
+            fighter->step = 5;
             return;
         }
-        if (pl_landed(p, 0.0f)) {
-            p->rot.z = 0;
-            p->rot.x = 0;
-            p->pos.y = p->ground_height;
-            pl_start_motion(p, 1, 171);
-            p->motion_dirty_a = p->motion_dirty_b = (p->motion_dirty_a, 1);
-            p->step = 6;
+        if (pl_landed(fighter, 0.0f)) {
+            fighter->rot.z = 0;
+            fighter->rot.x = 0;
+            fighter->pos.y = fighter->ground_height;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_EDGE_BOUNCE_LAND);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = (fighter->motion_dirty_a, 1);
+            fighter->step = 6;
             return;
         }
-        if (--p->timer == 0) {
-            p->rot.z = 0;
-            p->rot.x = 0;
-            pl_start_motion(p, 1, 53);
-            p->motion_dirty_a = p->motion_dirty_b = (p->motion_dirty_a, 1);
-            p->step++;
+        if (--fighter->timer == 0) {
+            fighter->rot.z = 0;
+            fighter->rot.x = 0;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_DIVE_START);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = (fighter->motion_dirty_a, 1);
+            fighter->step++;
         }
     }
-    pl_apply_velocity(p);
+    pl_apply_velocity(fighter);
 }
 
-void pl_wait_anim_end_to_state14(Fighter *p)
+/* Falls when the motion ends. */
+void pl_wait_anim_end_to_state14(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_change_state(p, 14, 0);
+    if (pl_step_motion(fighter)) {
+        pl_change_state(fighter, PL_STATE_FALL, 0);
     }
 }
 
-void pl_mode08_09_phase2_fall(Fighter *p)
+/* Modes 8 and 9, phase 2: hits the ground lying. */
+void pl_mode08_09_phase2_fall(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
         cam_set_shake_ramp(10, 10);
-        p->ground_mode = 3;
-        p->step++;
+        fighter->ground_mode = GROUND_LYING;
+        fighter->step++;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
 }
 
-void pl_mode08_09_phase4(Fighter *p)
+/* Modes 8 and 9, phase 4: gets up after the motion. */
+void pl_mode08_09_phase4(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->f7205 = 1;
-        pl_change_state(p, 16, 0);
+    if (pl_step_motion(fighter)) {
+        fighter->hit_side = 1;
+        pl_change_state(fighter, PL_STATE_GET_UP, 0);
     }
 }
 
-void pl_mode08_09_phase5_fall(Fighter *p)
+/* Modes 8 and 9, phase 5: falls and lands on the feet. */
+void pl_mode08_09_phase5_fall(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        pl_change_state(p, 6, 0);
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_change_state(fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
 }
 
-void pl_wait_anim_end_move(Fighter *p)
+/* Moves with the motion and ends the action with it. */
+void pl_wait_anim_end_move(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
         return;
     }
-    pl_apply_motion_translation(p);
+    pl_apply_motion_translation(fighter);
 }
 
-void pl_mode08_09_update_v0(Fighter *p)
+/* Modes 8 and 9: update, variant 0 */
+void pl_mode08_09_update_v0(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_mode08_09_phase0_launch(p);
+        pl_mode08_09_phase0_launch(fighter);
         break;
     case 1:
-        pl_mode08_09_phase1(p);
+        pl_mode08_09_phase1(fighter);
         break;
     case 2:
-        pl_wait_anim_end_to_state14(p);
+        pl_wait_anim_end_to_state14(fighter);
         break;
     case 3:
-        pl_mode08_09_phase2_fall(p);
+        pl_mode08_09_phase2_fall(fighter);
         break;
     case 4:
-        pl_mode08_09_phase4(p);
+        pl_mode08_09_phase4(fighter);
         break;
     case 5:
-        pl_mode08_09_phase5_fall(p);
+        pl_mode08_09_phase5_fall(fighter);
         break;
     case 6:
-        pl_wait_anim_end_move(p);
+        pl_wait_anim_end_move(fighter);
         break;
     }
 }
 
-void pl_mode08_09_update_v1(Fighter *p)
+/* Modes 8 and 9, second button: stays at the edge until the motion ends. */
+void pl_mode08_09_update_v1(Fighter *fighter)
 {
-    p->pos.y += 3.0f;
-    if (pl_step_motion(p)) {
-        p->held_kind = 0;
-        pl_end_action_choose_state(p);
+    fighter->pos.y += 3.0f;
+    if (pl_step_motion(fighter)) {
+        fighter->held_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
-    if (p->chara == 9 && p->motion_frame == 37) {
-        p->held_kind = 0;
-        pl_end_action_choose_state(p);
-    }
-}
-
-void pl_mode08_update(Fighter *p)
-{
-    switch (p->f721e) {
-    case 0:
-        pl_mode08_09_update_v0((Fighter *)p);
-        break;
-    case 1:
-        pl_mode08_09_update_v1(p);
-        break;
+    if (fighter->chara == CHARA_VALGAS && fighter->motion_frame == 37) {
+        fighter->held_kind = 0;
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_mode09_enter(Fighter *p)
+/* Mode 8: update by button. */
+void pl_mode08_update(Fighter *fighter)
 {
-    switch (p->f721e) {
-    case 0:
-        pl_mode08_09_enter_v0((void *)p);
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_mode08_09_update_v0((Fighter *)fighter);
         break;
-    case 1:
-        pl_mode08_09_enter_v1((void *)p);
+    case ATTACK_BUTTON_Y:
+        pl_mode08_09_update_v1(fighter);
         break;
     }
 }
 
-void pl_mode09_update(Fighter *p)
+/* Mode 9: enter by button. */
+void pl_mode09_enter(Fighter *fighter)
 {
-    switch (p->f721e) {
-    case 0:
-        pl_mode08_09_update_v0((Fighter *)p);
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_mode08_09_enter_v0((void *)fighter);
         break;
-    case 1:
-        pl_mode08_09_update_v1(p);
+    case ATTACK_BUTTON_Y:
+        pl_mode08_09_enter_v1((void *)fighter);
         break;
     }
 }
 
-void pl_mode11_enter(Fighter *p)
+/* Mode 9: update by button. */
+void pl_mode09_update(Fighter *fighter)
 {
-    pl_start_motion(p, 1, 156);
-    snd_play_jump_se(p->slot, 1);
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_mode08_09_update_v0((Fighter *)fighter);
+        break;
+    case ATTACK_BUTTON_Y:
+        pl_mode08_09_update_v1(fighter);
+        break;
+    }
 }
 
-void pl_mode11_phase0(Fighter *p)
+/* Mode 11: pushes off. */
+void pl_mode11_enter(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 1, 157);
-        p->motion_dirty_a = p->motion_dirty_b = (p->motion_dirty_a, 1);
-        p->effect_flag_b = (p->motion_dirty_a, 1);
-        p->effect_flag_c = (p->motion_dirty_a, 1);
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_turn_to_opponent(p, 0x1555);
-        if (p->chara != 4) {
-            pl_set_velocity_forward(p, 30.0f, 44);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_RUN_START);
+    snd_play_jump_se(fighter->slot, 1);
+}
+
+/* Mode 11 phase 0: turns around and slides at the opponent. */
+void pl_mode11_phase0(Fighter *fighter)
+{
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_RUN);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = (fighter->motion_dirty_a, 1);
+        fighter->effect_flag_b = (fighter->motion_dirty_a, 1);
+        fighter->effect_flag_c = (fighter->motion_dirty_a, 1);
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_turn_to_opponent(fighter, 0x1555);
+        if (fighter->chara != CHARA_GUNROCK) {
+            pl_set_velocity_forward(fighter, 30.0f, 44);
         } else {
-            pl_set_velocity_forward(p, 15.0f, 84);
+            pl_set_velocity_forward(fighter, 15.0f, 84);
         }
-        p->f7243 = 4;
-        p->step++;
+        fighter->step_up_timer = 4;
+        fighter->step++;
     }
 }
 
-void pl_mode11_phase1(Fighter *p)
+/* Mode 11 phase 1 */
+void pl_mode11_phase1(Fighter *fighter)
 {
     if (!(g_frame_counter & 3)) {
-        fx_spawn_effect_at_point(p->slot, &p->pos);
+        fx_spawn_effect_at_point(fighter->slot, &fighter->pos);
     }
-    if (hit_probe_step_max(p, 60.0f, &p->move_speed) == 2) {
-        if (--p->f7243 == 0) {
-            p->pos.y += p->move_speed;
-            p->f7243 = 4;
+    if (hit_probe_step_max(fighter, 60.0f, &fighter->move_speed) == 2) {
+        if (--fighter->step_up_timer == 0) {
+            fighter->pos.y += fighter->move_speed;
+            fighter->step_up_timer = 4;
         }
     } else {
-        p->f7243 = 4;
+        fighter->step_up_timer = 4;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
-    if (pl_step_motion(p) || --p->timer == 0) {
-        pl_end_action_choose_state(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
+    if (pl_step_motion(fighter) || --fighter->timer == 0) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_mode11_update(Fighter *p)
+/* Mode 11: phase dispatcher. */
+void pl_mode11_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_mode11_phase0(p);
+        pl_mode11_phase0(fighter);
         break;
     case 1:
-        pl_mode11_phase1(p);
+        pl_mode11_phase1(fighter);
         break;
     }
 }
 
-void pl_mode12_enter(Fighter *p)
+/* Mode 12: pushes off the front that is climbed. */
+void pl_mode12_enter(Fighter *fighter)
 {
-    pl_start_motion(p, 1, 159);
+    pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_AIR_START);
 }
 
-void pl_mode12_phase0(Fighter *p)
+/* Mode 12 phase 0: turns around and jumps to the opponent. */
+void pl_mode12_phase0(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_start_motion(p, 1, 160);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_turn_to_opponent(p, 0x4000);
-        if (p->chara == 5 || p->chara == 9) {
-            pl_set_jump_to_opponent(p, 40.0f, -2.6f);
+    if (pl_step_motion(fighter)) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_AIR);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_turn_to_opponent(fighter, ANGLE_90);
+        if (fighter->chara == CHARA_GARUDA || fighter->chara == CHARA_VALGAS) {
+            pl_set_jump_to_opponent(fighter, 40.0f, -2.6f);
         } else {
-            pl_set_jump_to_opponent(p, 35.0f, -3.5f);
+            pl_set_jump_to_opponent(fighter, 35.0f, -3.5f);
         }
-        p->step++;
+        fighter->step++;
     }
 }
 
-void pl_mode12_phase1(Fighter *p)
+/* Mode 12 phase 1: the flight. Heavy characters land with a shock, the others on their feet if they hit. */
+void pl_mode12_phase1(Fighter *fighter)
 {
-    pl_step_motion(p);
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        if (p->chara == 5 || p->chara == 9) {
-            pl_spawn_floor_impact(p);
-            pl_start_motion(p, 1, 161);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->step = 3;
+    pl_step_motion(fighter);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        if (fighter->chara == CHARA_GARUDA || fighter->chara == CHARA_VALGAS) {
+            pl_spawn_floor_impact(fighter);
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_AIR_END);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->step = 3;
         } else {
-            if (p->chara == 4) {
-                pl_spawn_floor_impact(p);
-                if (1U) {
+            if (fighter->chara == CHARA_GUNROCK) {
+                pl_spawn_floor_impact(fighter);
+                if (1U) { /* no effect: steers SHC's registers */
                 } else
                     return;
-            } else if (p->hit_count && pl_get_hit_count_of_opponent(p)) {
-                pl_change_state(p, 6, 0);
+            } else if (fighter->hit_count && pl_get_hit_count_of_opponent(fighter)) {
+                pl_change_state(fighter, PL_STATE_LAND, 0);
                 return;
             } else {
             }
-            pl_start_motion(p, 1, 161);
-            p->motion_dirty_a = p->motion_dirty_b = 1;
-            p->step++;
+            pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_WALL_AIR_END);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->step++;
         }
         return;
     }
-    pl_apply_velocity(p);
-    pl_apply_acceleration(p);
+    pl_apply_velocity(fighter);
+    pl_apply_acceleration(fighter);
 }
 
-void pl_wait_anim_end_c(Fighter *p)
+/* Ends the action with the motion. */
+void pl_wait_anim_end_c(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_mode12_phase3(Fighter *p)
+/* Mode 12 phase 3: gets up, turned around. */
+void pl_mode12_phase3(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->f7205 = 1;
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_change_state(p, 16, 0);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    if (pl_step_motion(fighter)) {
+        fighter->hit_side = 1;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_change_state(fighter, PL_STATE_GET_UP, 0);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_mode12_update(Fighter *p)
+/* Mode 12: phase dispatcher. */
+void pl_mode12_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_mode12_phase0(p);
+        pl_mode12_phase0(fighter);
         break;
     case 1:
-        pl_mode12_phase1(p);
+        pl_mode12_phase1(fighter);
         break;
     case 2:
-        pl_wait_anim_end_c(p);
+        pl_wait_anim_end_c(fighter);
         break;
     case 3:
-        pl_mode12_phase3(p);
+        pl_mode12_phase3(fighter);
         break;
     }
 }
 
-void pl_mode13_enter(Fighter *p)
+/* Mode 13: attack against an opponent behind, by button. */
+void pl_mode13_enter(Fighter *fighter)
 {
-    switch (p->f721e) {
-    case 0:
-        pl_start_motion(p, 1, 74);
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_BEHIND_X);
         break;
-    case 1:
-        pl_start_motion(p, 1, 57);
+    case ATTACK_BUTTON_Y:
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_BEHIND_Y);
         break;
     }
-    p->count_b = 0;
+    fighter->count_b = 0;
 }
 
-void pl_mode13_update(Fighter *p)
+/* Mode 13: spawns the trails of the character's table at their frames, until the motion ends. */
+void pl_mode13_update(Fighter *fighter)
 {
-    int side = (1 - p->pad_no) & 1;
+    int side = (1 - fighter->pad_no) & 1;
     int i;
-    FxRef *r;
-    FxEntry *e;
+    FxRef *refs;
+    FxEntry *entry;
 
-    p->count_b++;
-    switch (p->f721e) {
-    case 0:
-        r = k_pl_mode13_fx_refs[p->chara][side][0];
+    fighter->count_b++;
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        refs = k_pl_mode13_fx_refs[fighter->chara][side][0];
         for (i = 0; i < 2; i++) {
-            if (r[i].idx >= 0) {
-                e = &k_pl_mode13_fx_entries[r[i].idx];
-                if (e->frame == p->count_b) {
-                    fx_spawn_on_player_part(p->slot, 0, e->f4, r[i].part, e->f2, 82, &e->pos,
-                                            &e->rot);
+            if (refs[i].idx >= 0) {
+                entry = &k_pl_mode13_fx_entries[refs[i].idx];
+                if (entry->frame == fighter->count_b) {
+                    fx_spawn_on_player_part(fighter->slot, 0, entry->f4, refs[i].part, entry->f2,
+                                            82, &entry->pos, &entry->rot);
                 }
             }
         }
         break;
-    case 1:
-        r = k_pl_mode13_fx_refs[p->chara][side][1];
+    case ATTACK_BUTTON_Y:
+        refs = k_pl_mode13_fx_refs[fighter->chara][side][1];
         for (i = 0; i < 2; i++) {
-            if (r[i].idx >= 0) {
-                e = &k_pl_mode13_fx_entries[r[i].idx];
-                if (e->frame == p->count_b) {
-                    fx_spawn_on_player_part(p->slot, 0, e->f4, r[i].part, e->f2, 82, &e->pos,
-                                            &e->rot);
+            if (refs[i].idx >= 0) {
+                entry = &k_pl_mode13_fx_entries[refs[i].idx];
+                if (entry->frame == fighter->count_b) {
+                    fx_spawn_on_player_part(fighter->slot, 0, entry->f4, refs[i].part, entry->f2,
+                                            82, &entry->pos, &entry->rot);
                 }
             }
         }
         break;
     }
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (p->key_flags) {
-        pl_end_action_choose_state(p);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state(fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_mode14_enter(Fighter *p)
+/* Mode 14: attack while getting up, from the front or from the back. */
+void pl_mode14_enter(Fighter *fighter)
 {
-    if (p->f7205) {
-        pl_start_motion(p, 1, 76);
+    if (fighter->hit_side) {
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_GET_UP_ATTACK_FRONT);
     } else {
-        pl_start_motion(p, 1, 75);
+        pl_start_motion(fighter, MOT_BANK_ATTACK, MOT_GET_UP_ATTACK_BACK);
     }
 }

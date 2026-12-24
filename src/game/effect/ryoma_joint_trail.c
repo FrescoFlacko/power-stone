@@ -1,8 +1,9 @@
 /* @unit 0c0357e0-0c03598c -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 typedef struct {
     char p000[3];
     signed char id; /* 0x0003 */
@@ -28,30 +29,32 @@ typedef struct {
 } Pl;
 #define PLAYER(n) (&((Pl *)g_players)[n])
 
-void fx_spawn_ryoma_joint_trail(Pl *owner, int n)
+/* Attaches a model to one of the owner's joints for time frames. The two players use different draw
+   priorities. */
+void fx_spawn_ryoma_joint_trail(Pl *owner, int time)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->id;
-        o->visible = 1;
-        o->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
         if (owner->id) {
-            o->prio = 4;
+            obj->prio = LIGHT_P2;
         } else {
-            o->prio = 2;
+            obj->prio = LIGHT_P1;
         }
-        o->update = fx_tick_ryoma_joint_trail;
-        o->timer = 0;
-        o->count_a = n;
-        o->count_b = 0;
-        for (i = 0; i < o->nparts; i++) {
-            part = o->part[i];
+        obj->update = fx_tick_ryoma_joint_trail;
+        obj->timer = 0;
+        obj->count_a = time;
+        obj->count_b = 0;
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
             part->active = 1;
-            part->flags = 15;
+            part->flags = DRAW_POS_ROT;
             obj_part_set_model(part, SPR(owner->id), k_ryoma_trail_models[i]);
             if (!owner->form) {
                 part->mtx_ptr = &owner->mats[12];
@@ -62,29 +65,31 @@ void fx_spawn_ryoma_joint_trail(Pl *owner, int n)
     }
 }
 
-void fx_tick_ryoma_joint_trail(GameObject *o)
+/* Throws a small burst from the model at each frame listed in k_ryoma_trail_times, until the time
+   is up. */
+void fx_tick_ryoma_joint_trail(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 offset;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
     case 1:
-        o->timer++;
-        if (o->timer == k_ryoma_trail_times[o->count_b]) {
-            v.x = -5.0f;
-            v.y = -21.0f;
-            v.z = 18.0f;
-            math_mat_transform_point(&v, (Joint *)o->part[0]->mtx);
-            fx_spawn_table_burst(&v, 0, 0.125f);
-            o->count_b++;
+        obj->timer++;
+        if (obj->timer == k_ryoma_trail_times[obj->count_b]) {
+            offset.x = -5.0f;
+            offset.y = -21.0f;
+            offset.z = 18.0f;
+            math_mat_transform_point(&offset, (Joint *)obj->part[0]->mtx);
+            fx_spawn_table_burst(&offset, 0, 0.125f);
+            obj->count_b++;
         }
-        if (o->timer >= o->count_a) {
-            o->state++;
+        if (obj->timer >= obj->count_a) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

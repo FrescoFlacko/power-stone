@@ -1,7 +1,9 @@
 /* @unit 0c095430-0c095ef8 @fill 00 */
+/* The states 19 to 25 and 30: poses, the change of form, recovery after a hit. */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef void (*PlFunc)(Fighter *);
 extern short g_pl_hit_freeze_timer;
@@ -11,314 +13,328 @@ extern void obj_spawn_power_stone_knocked_out(Vec3 *pos, int ang, float dist, in
 extern void item_director_queue_kind(int a);
 extern void snd_spawn_delayed_sound(int id, int se, int delay);
 
-void pl_state19_update(Fighter *p)
+/* State 19 (broke free of a hold): ends with the motion. */
+void pl_state19_update(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
     }
 }
 
-void pl_state21_update(Fighter *p)
+/* Pose at the end of the round: handler of the character. */
+void pl_state21_update(Fighter *fighter)
 {
-    g_char_state21_update_tab[p->chara](p);
+    g_char_state21_update_tab[fighter->chara](fighter);
 }
 
-void pl_state22_update(Fighter *p)
+/* Pose at the start of the match: handler of the character. */
+void pl_state22_update(Fighter *fighter)
 {
-    g_char_state22_update_tab[p->chara](p);
+    g_char_state22_update_tab[fighter->chara](fighter);
 }
 
+/* Returns which fighter (1 or 2) is in or enters the power form */
 int game_get_power_form_side(void)
 {
-    Fighter *p;
+    Fighter *fighter;
 
-    if (g_players[0].state_id != 23 && g_players[1].state_id != 23) {
-        if (g_players[0].f71f3) {
+    if (g_players[0].state_id != PL_STATE_POWER_CHANGE &&
+        g_players[1].state_id != PL_STATE_POWER_CHANGE) {
+        if (g_players[0].power_active) {
             return 1;
         }
-        if (g_players[1].f71f3) {
+        if (g_players[1].power_active) {
             return 2;
         }
     } else {
-        if (g_players[0].state_id == 23 && g_players[0].step) {
+        if (g_players[0].state_id == PL_STATE_POWER_CHANGE && g_players[0].step) {
             return 1;
         }
-        if (g_players[1].state_id == 23 && g_players[1].step) {
+        if (g_players[1].state_id == PL_STATE_POWER_CHANGE && g_players[1].step) {
             return 2;
         }
     }
     return 0;
 }
 
-void pl_state23_phase0(Fighter *p)
+/* Change to the power form. count_a frames after the start the form changes for good; during the last 15 frames
+   before that the model flickers between both. The rest is the motion for each character: a pose, and for those
+   who change in the air also the fall and a landing motion. It ends when the motion does (timer = 0). */
+void pl_state23_phase0(Fighter *fighter)
 {
-    if (p->count_a) {
-        if (p->count_a < 15) {
-            if (p->count_a & 1) {
-                p->power_form = 1;
+    if (fighter->count_a) {
+        if (fighter->count_a < 15) {
+            if (fighter->count_a & 1) {
+                fighter->power_form = 1;
             } else {
-                p->power_form = 0;
+                fighter->power_form = 0;
             }
-            pl_reset_model_parts(p);
+            pl_reset_model_parts(fighter);
         }
-        if (--p->count_a == 0) {
-            pl_set_power_form_on(p);
-            p->f71f3 = p->power_form;
-            if (game_is_battle_active() && !p->cpu_controlled) {
-                g_pl_state23_counts_by_char[p->chara]++;
+        if (--fighter->count_a == 0) {
+            pl_set_power_form_on(fighter);
+            fighter->power_active = fighter->power_form;
+            if (game_is_battle_active() && !fighter->cpu_controlled) {
+                g_pl_state23_counts_by_char[fighter->chara]++;
             }
         }
     }
-    switch (p->chara) {
-    case 1:
-        if (p->ground_mode != 2) {
-            if (pl_step_motion(p)) {
-                p->timer = 0;
+    switch (fighter->chara) {
+    case CHARA_RYOMA:
+        if (fighter->ground_mode != GROUND_AIR) {
+            if (pl_step_motion(fighter)) {
+                fighter->timer = 0;
             }
-            p->effect_flag_c = 0;
-            if (p->motion_frame >= 72 && p->motion_frame <= 94) {
-                p->effect_flag_c = 1;
+            fighter->effect_flag_c = 0;
+            if (fighter->motion_frame >= 72 && fighter->motion_frame <= 94) {
+                fighter->effect_flag_c = 1;
             }
-            if (p->motion_frame >= 138 && p->motion_frame <= 150) {
-                p->effect_flag_c = 1;
+            if (fighter->motion_frame >= 138 && fighter->motion_frame <= 150) {
+                fighter->effect_flag_c = 1;
             }
         } else {
-            switch (p->step2) {
+            switch (fighter->step2) {
             case 0:
-                pl_step_motion(p);
-                if (p->motion_frame == 30) {
-                    p->step2++;
+                pl_step_motion(fighter);
+                if (fighter->motion_frame == 30) {
+                    fighter->step2++;
                 }
                 break;
             case 1:
-                pl_apply_gravity(p);
-                pl_apply_velocity(p);
-                pl_step_motion(p);
-                if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-                    p->step2++;
-                    pl_start_motion(p, 3, 12);
+                pl_apply_gravity(fighter);
+                pl_apply_velocity(fighter);
+                pl_step_motion(fighter);
+                if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+                    fighter->step2++;
+                    pl_start_motion(fighter, MOT_BANK_SCENE, 12);
                     return;
                 }
-                if (p->motion_frame >= 72 && p->motion_frame <= 94) {
-                    p->effect_flag_c = 1;
+                if (fighter->motion_frame >= 72 && fighter->motion_frame <= 94) {
+                    fighter->effect_flag_c = 1;
                 }
-                if (p->motion_frame >= 138 && p->motion_frame <= 150) {
-                    p->effect_flag_c = 1;
+                if (fighter->motion_frame >= 138 && fighter->motion_frame <= 150) {
+                    fighter->effect_flag_c = 1;
                 }
                 break;
             case 2:
-                if (pl_step_motion(p)) {
-                    p->timer = 0;
+                if (pl_step_motion(fighter)) {
+                    fighter->timer = 0;
                 }
-                p->effect_flag_c = 0;
-                if (p->motion_frame >= 3 && p->motion_frame <= 25) {
-                    p->effect_flag_c = 1;
+                fighter->effect_flag_c = 0;
+                if (fighter->motion_frame >= 3 && fighter->motion_frame <= 25) {
+                    fighter->effect_flag_c = 1;
                 }
-                if (p->motion_frame >= 69 && p->motion_frame <= 80) {
-                    p->effect_flag_c = 1;
+                if (fighter->motion_frame >= 69 && fighter->motion_frame <= 80) {
+                    fighter->effect_flag_c = 1;
                 }
                 break;
             }
         }
-        if (0U) {
-            p->effect_flag_c = 1;
-            p->timer = 0;
-            pl_apply_motion_translation(p);
+        if (0U) { /* no effect: steers SHC's registers */
+            fighter->effect_flag_c = 1;
+            fighter->timer = 0;
+            pl_apply_motion_translation(fighter);
         }
         break;
-    case 2:
-    case 3:
-        switch (p->step2) {
+    case CHARA_WANGTANG:
+    case CHARA_JACK:
+        switch (fighter->step2) {
         case 0:
-            if (p->ground_mode != 2) {
-                if (pl_step_motion(p)) {
-                    pl_start_motion(p, 3, 11);
-                    p->step2 = 2;
+            if (fighter->ground_mode != GROUND_AIR) {
+                if (pl_step_motion(fighter)) {
+                    pl_start_motion(fighter, MOT_BANK_SCENE, 11);
+                    fighter->step2 = 2;
                 }
             } else {
-                if (pl_step_motion(p)) {
-                    p->step2++;
+                if (pl_step_motion(fighter)) {
+                    fighter->step2++;
                 }
-                pl_apply_motion_translation(p);
+                pl_apply_motion_translation(fighter);
             }
             break;
         case 1:
-            pl_apply_gravity(p);
-            pl_apply_velocity(p);
-            pl_step_motion(p);
-            pl_apply_motion_translation(p);
-            if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-                p->step2++;
-                pl_start_motion(p, 3, 11);
+            pl_apply_gravity(fighter);
+            pl_apply_velocity(fighter);
+            pl_step_motion(fighter);
+            pl_apply_motion_translation(fighter);
+            if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+                fighter->step2++;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 11);
             }
             break;
         case 2:
-            if (pl_step_motion(p)) {
-                p->timer = 0;
+            if (pl_step_motion(fighter)) {
+                fighter->timer = 0;
             }
-            pl_apply_motion_translation(p);
+            pl_apply_motion_translation(fighter);
             break;
         }
         break;
-    case 0:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case CHARA_FALCON:
+    case CHARA_GUNROCK:
+    case CHARA_GARUDA:
+    case CHARA_AYAME:
+    case CHARA_ROUGE:
     default:
-        if (0U)
-            pl_step_motion(p);
-        switch (p->step2) {
+        if (0U) /* no effect: steers SHC's registers */
+            pl_step_motion(fighter);
+        switch (fighter->step2) {
         case 0:
-            if (pl_step_motion(p)) {
-                if (!(p->ground_contact > 0.0f)) {
-                    p->step2++;
+            if (pl_step_motion(fighter)) {
+                if (!(fighter->ground_contact > 0.0f)) {
+                    fighter->step2++;
                 } else {
-                    p->timer = 0;
+                    fighter->timer = 0;
                 }
             }
-            pl_apply_motion_translation(p);
+            pl_apply_motion_translation(fighter);
             break;
         case 1:
-            pl_apply_gravity(p);
-            pl_apply_velocity(p);
-            pl_step_motion(p);
-            pl_apply_motion_translation(p);
-            if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-                p->step2++;
-                pl_start_motion(p, 3, 12);
+            pl_apply_gravity(fighter);
+            pl_apply_velocity(fighter);
+            pl_step_motion(fighter);
+            pl_apply_motion_translation(fighter);
+            if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+                fighter->step2++;
+                pl_start_motion(fighter, MOT_BANK_SCENE, 12);
             }
             break;
         case 2:
-            if (pl_step_motion(p)) {
-                p->timer = 0;
+            if (pl_step_motion(fighter)) {
+                fighter->timer = 0;
             }
-            pl_apply_motion_translation(p);
+            pl_apply_motion_translation(fighter);
             break;
         }
         break;
     }
 }
 
-void pl_state23_phase1(Fighter *p)
+/* Change back to the normal form. The fighter loses all power stones: one is thrown toward the middle between both
+   fighters, one far away toward the stage centre, and the third goes into the queue of the item director. In close
+   distance both fly toward the stage centre. Then comes the motion of the character, with a fall if it was in the
+   air. */
+void pl_state23_phase1(Fighter *fighter)
 {
-    if (--p->count_a == 0) {
-        pl_set_power_form_off(p);
-        p->f71f3 = p->power_form;
-        snd_play_side_se(p->slot, 19);
-        p->f7214 = k_pl_stun_limit_by_char[p->chara];
-        if (p->stones >= 3) {
+    if (--fighter->count_a == 0) {
+        pl_set_power_form_off(fighter);
+        fighter->power_active = fighter->power_form;
+        snd_play_side_se(fighter->slot, SE_POWER_CHANGE);
+        fighter->stun_meter = k_pl_stun_limit_by_char[fighter->chara];
+        if (fighter->stones >= 3) {
             Vec3 pos;
             Vec3 zero;
-            int ang;
+            int angle;
 
-            pos = p->pos;
+            pos = fighter->pos;
             pos.y += 100.0f;
             if (g_fighter_distance > 500.0f) {
-                ang = pl_angle_to_opponent(p);
-                obj_spawn_power_stone_knocked_out(&pos, ang, g_fighter_distance / 2.0f, 0);
+                angle = pl_angle_to_opponent(fighter);
+                obj_spawn_power_stone_knocked_out(&pos, angle, g_fighter_distance / 2.0f, 0);
                 zero.x = zero.y = zero.z = 0.0f;
-                ang = math_angle_between_points_xz(&p->pos, &zero);
-                ang = (ang +
-                       (int)((float)(short)((unsigned int)(math_rand_float() * 255.0f) % 180) *
-                             65536.0f / 360.0f) -
-                       0x4000) &
-                      0xFFFF;
+                angle = math_angle_between_points_xz(&fighter->pos, &zero);
+                angle = (angle +
+                         (int)((float)(short)((unsigned int)(math_rand_float() * RAND_SPAN) % 180) *
+                               ANGLE_TURN / DEGREES_TURN) -
+                         ANGLE_90) &
+                        ANGLE_MASK;
                 if (g_save_options.option[1] && g_save_options.unlock[5]) {
-                    obj_spawn_power_stone_knocked_out(&pos, ang, g_fighter_distance * 1.5f, 0);
+                    obj_spawn_power_stone_knocked_out(&pos, angle, g_fighter_distance * 1.5f, 0);
                     item_director_queue_kind(0);
                 } else {
-                    obj_spawn_power_stone_knocked_out(&pos, ang, g_fighter_distance * 1.5f, 1);
+                    obj_spawn_power_stone_knocked_out(&pos, angle, g_fighter_distance * 1.5f, 1);
                     item_director_queue_kind(2);
                 }
             } else {
                 zero.x = zero.y = zero.z = 0.0f;
-                ang = math_angle_between_points_xz(&p->pos, &zero);
+                angle = math_angle_between_points_xz(&fighter->pos, &zero);
                 if (g_save_options.option[1] && g_save_options.unlock[5]) {
-                    obj_spawn_power_stone_knocked_out(&pos, ang, 1500.0f, 0);
-                    obj_spawn_power_stone_knocked_out(&pos, (unsigned short)(ang + 0x1555), 1000.0f, 0);
+                    obj_spawn_power_stone_knocked_out(&pos, angle, 1500.0f, 0);
+                    obj_spawn_power_stone_knocked_out(&pos, (unsigned short)(angle + 0x1555),
+                                                      1000.0f, 0);
                     item_director_queue_kind(0);
                 } else {
-                    obj_spawn_power_stone_knocked_out(&pos, ang, 1500.0f, 0);
-                    obj_spawn_power_stone_knocked_out(&pos, (unsigned short)(ang + 0x1555), 1000.0f, 1);
+                    obj_spawn_power_stone_knocked_out(&pos, angle, 1500.0f, 0);
+                    obj_spawn_power_stone_knocked_out(&pos, (unsigned short)(angle + 0x1555),
+                                                      1000.0f, 1);
                     item_director_queue_kind(2);
                 }
             }
-            snd_play_side_se(p->slot, 17);
-            snd_spawn_delayed_sound(p->slot, 17, 3);
-            snd_spawn_delayed_sound(p->slot, 17, 6);
-            p->stones = 0;
-            p->stone_bits = 0;
-            fx_spawn_pickup_spin_rings((GameObject *)p);
+            snd_play_side_se(fighter->slot, SE_STONES_OUT);
+            snd_spawn_delayed_sound(fighter->slot, 17, 3);
+            snd_spawn_delayed_sound(fighter->slot, 17, 6);
+            fighter->stones = 0;
+            fighter->stone_bits = 0;
+            fx_spawn_pickup_spin_rings((GameObject *)fighter);
         }
     }
-    switch (p->chara) {
-    case 0:
-    case 4:
-    case 9:
+    switch (fighter->chara) {
+    case CHARA_FALCON:
+    case CHARA_GUNROCK:
+    case CHARA_VALGAS:
     default:
-        switch (p->step2) {
+        switch (fighter->step2) {
         case 0:
-            if (pl_step_motion(p)) {
-                if (p->ground_contact > 0.0f) {
-                    if (p->chara == 4) {
-                        pl_start_motion(p, 3, 10);
+            if (pl_step_motion(fighter)) {
+                if (fighter->ground_contact > 0.0f) {
+                    if (fighter->chara == CHARA_GUNROCK) {
+                        pl_start_motion(fighter, MOT_BANK_SCENE, 10);
                     } else {
-                        pl_start_motion(p, 0, 9);
+                        pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
                     }
-                    p->step2 = 2;
+                    fighter->step2 = 2;
                 } else {
-                    p->step2++;
+                    fighter->step2++;
                 }
             }
             break;
         case 1:
-            pl_apply_gravity(p);
-            pl_apply_velocity(p);
-            pl_step_motion(p);
-            if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-                if (p->chara == 4) {
-                    pl_start_motion(p, 3, 10);
+            pl_apply_gravity(fighter);
+            pl_apply_velocity(fighter);
+            pl_step_motion(fighter);
+            if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+                if (fighter->chara == CHARA_GUNROCK) {
+                    pl_start_motion(fighter, MOT_BANK_SCENE, 10);
                 } else {
-                    pl_start_motion(p, 0, 9);
+                    pl_start_motion(fighter, MOT_BANK_BASIC, MOT_LAND);
                 }
-                p->step2++;
+                fighter->step2++;
             }
             break;
         case 2:
-            if (pl_step_motion(p)) {
-                if (!p->power_form) {
-                    p->timer = 0;
+            if (pl_step_motion(fighter)) {
+                if (!fighter->power_form) {
+                    fighter->timer = 0;
                 }
             }
             break;
         }
         break;
-    case 1:
-        switch (p->step2) {
+    case CHARA_RYOMA:
+        switch (fighter->step2) {
         case 0:
-            if (pl_step_motion(p)) {
-                if (p->ground_contact > 0.0f) {
-                    pl_start_motion(p, 3, 10);
-                    p->step2 = 2;
+            if (pl_step_motion(fighter)) {
+                if (fighter->ground_contact > 0.0f) {
+                    pl_start_motion(fighter, MOT_BANK_SCENE, 10);
+                    fighter->step2 = 2;
                 } else {
-                    p->step2++;
+                    fighter->step2++;
                 }
             }
             break;
         case 1:
-            pl_apply_gravity(p);
-            pl_apply_velocity(p);
-            pl_step_motion(p);
-            if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-                pl_start_motion(p, 3, 10);
-                p->step2++;
+            pl_apply_gravity(fighter);
+            pl_apply_velocity(fighter);
+            pl_step_motion(fighter);
+            if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+                pl_start_motion(fighter, MOT_BANK_SCENE, 10);
+                fighter->step2++;
             }
             break;
         case 2:
-            if (pl_step_motion(p)) {
-                if (!p->power_form) {
-                    p->timer = 0;
+            if (pl_step_motion(fighter)) {
+                if (!fighter->power_form) {
+                    fighter->timer = 0;
                 }
             }
             break;
@@ -327,73 +343,77 @@ void pl_state23_phase1(Fighter *p)
     }
 }
 
-void pl_state23_update(Fighter *p)
+/* Change of form: 0 to the power form, during which nothing can hit it and the opponent stands still, 1 back. */
+void pl_state23_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        p->hit_on[1] = 1;
-        pl_state23_phase0(p);
-        if (--p->timer <= 0) {
+        fighter->hit_on[1] = 1;
+        pl_state23_phase0(fighter);
+        if (--fighter->timer <= 0) {
             g_pl_hit_freeze_timer = 0;
             fxslot_stop_dim();
-            p->held_kind = 0;
-            p->held_obj = 0;
-            pl_end_action_choose_state(p);
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
+            pl_end_action_choose_state(fighter);
         }
         break;
     case 1:
-        pl_state23_phase1(p);
-        if (--p->timer <= 0) {
-            p->held_kind = 0;
-            p->held_obj = 0;
-            pl_end_action_choose_state(p);
+        pl_state23_phase1(fighter);
+        if (--fighter->timer <= 0) {
+            fighter->held_kind = 0;
+            fighter->held_obj = 0;
+            pl_end_action_choose_state(fighter);
         }
         break;
     }
 }
 
-void pl_state24_update(Fighter *p)
+/* Recovery from a hit. count_b tells how: 0 on the feet, turning to the opponent and open to any new action, 1 and
+   3 waits for the motion, 2 in the air with attacks allowed, 4 a jump away until the landing. */
+void pl_state24_update(Fighter *fighter)
 {
-    int ang;
+    int angle;
     int diff;
 
-    switch (p->count_b) {
+    switch (fighter->count_b) {
     case 0:
     default:
-        pl_step_motion(p);
-        if (--p->timer <= 0) {
-            pl_end_action_choose_state(p);
+        pl_step_motion(fighter);
+        if (--fighter->timer <= 0) {
+            pl_end_action_choose_state(fighter);
         } else {
-            diff = p->rot.y - (ang = pl_angle_to_opponent(p));
-            diff &= 0xFFFF;
-            if (diff & 0x8000) {
-                diff |= 0xFFFF0000;
+            diff = fighter->rot.y - (angle = pl_angle_to_opponent(fighter));
+            diff &= ANGLE_MASK;
+            if (diff & ANGLE_SIGN) {
+                diff |= ANGLE_SIGN_EXT;
             }
-            if (diff <= -1820 || diff >= 1820) {
-                p->rot.y += (diff > 0 ? -910 : 910);
-                p->rot.y &= 0xFFFF;
+            if (diff <= -ANGLE_10 || diff >= ANGLE_10) {
+                fighter->rot.y += (diff > 0 ? -ANGLE_5 : ANGLE_5);
+                fighter->rot.y &= ANGLE_MASK;
             }
-            if (pl_no_ground(p)) {
-                pl_change_state(p, 14, 0);
+            if (pl_no_ground(fighter)) {
+                pl_change_state(fighter, PL_STATE_FALL, 0);
                 return;
             } else {
-                if (pl_button_jump_pressed(p)) {
-                    pl_change_state(p, 4, 0);
+                if (pl_button_jump_pressed(fighter)) {
+                    pl_change_state(fighter, PL_STATE_JUMP_START, 0);
                     return;
                 } else {
-                    if (pl_try_start_move(p)) {
-                        pl_change_state(p, 10, p->ground_mode == 0 ? 0 : 1);
+                    if (pl_try_start_move(fighter)) {
+                        pl_change_state(fighter, PL_STATE_ATTACK,
+                                        fighter->ground_mode == GROUND_STAND ? 0 : 1);
                         return;
                     } else {
-                        if (p->held & 0xF0) {
-                            if (pl_should_walk(p)) {
-                                pl_change_state(p, 2, 0);
+                        if (fighter->held & BTN_DIRS) {
+                            if (pl_should_walk(fighter)) {
+                                pl_change_state(fighter, PL_STATE_WALK, 0);
                                 return;
                             }
-                            pl_change_state(p, 31, 1);
+                            pl_change_state(fighter, PL_STATE_RUN, 1);
                             return;
-                        } else if (pl_has_item_action(p)) {
-                            pl_change_state(p, 31, 1);
+                        } else if (pl_has_item_action(fighter)) {
+                            pl_change_state(fighter, PL_STATE_RUN, 1);
                             return;
                         }
                     }
@@ -402,67 +422,69 @@ void pl_state24_update(Fighter *p)
         }
         break;
     case 2:
-        if (pl_try_start_move(p)) {
-            pl_change_state(p, 10, p->ground_mode == 0 ? 0 : 1);
+        if (pl_try_start_move(fighter)) {
+            pl_change_state(fighter, PL_STATE_ATTACK, fighter->ground_mode == GROUND_STAND ? 0 : 1);
             return;
         }
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-            pl_change_state(p, 6, 0);
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+            pl_change_state(fighter, PL_STATE_LAND, 0);
             return;
         }
-        pl_step_motion(p);
+        pl_step_motion(fighter);
         break;
     case 1:
     case 3:
-        pl_step_motion(p);
-        if (p->key_flags) {
-            pl_end_action_choose_state(p);
+        pl_step_motion(fighter);
+        if (fighter->key_flags) {
+            pl_end_action_choose_state(fighter);
             return;
         }
         break;
     case 4:
-        pl_step_motion(p);
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
-        if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-            p->rot.y = pl_angle_to_opponent(p);
-            pl_change_state(p, 6, 0);
+        pl_step_motion(fighter);
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
+        if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+            fighter->rot.y = pl_angle_to_opponent(fighter);
+            pl_change_state(fighter, PL_STATE_LAND, 0);
             return;
         }
         break;
     }
 }
 
-void pl_state25_update(Fighter *p)
+/* Pick up of an object in use: ends with the motion. */
+void pl_state25_update(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
         return;
     }
-    pl_apply_motion_translation(p);
+    pl_apply_motion_translation(fighter);
 }
 
-void pl_state30_update(Fighter *p)
+/* Hop back from an edge: rises straight, then flies until the landing. */
+void pl_state30_update(Fighter *fighter)
 {
-    if (p->vel.y < 0.0f && pl_landed(p, 0.0f)) {
-        pl_spawn_hit_effect_with_se(p);
-        pl_change_state(p, 6, 0);
+    if (fighter->vel.y < 0.0f && pl_landed(fighter, 0.0f)) {
+        pl_spawn_hit_effect_with_se(fighter);
+        pl_change_state(fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_step_motion(p);
-    switch (p->step) {
+    pl_step_motion(fighter);
+    switch (fighter->step) {
     case 0:
-        p->pos.y += p->vel.y;
-        p->vel.y += p->acc.y;
-        if (p->vel.y < 0.0f) {
-            p->step++;
+        fighter->pos.y += fighter->vel.y;
+        fighter->vel.y += fighter->acc.y;
+        if (fighter->vel.y < 0.0f) {
+            fighter->step++;
         }
         break;
     case 1:
-        pl_apply_velocity(p);
-        pl_apply_acceleration(p);
+        pl_apply_velocity(fighter);
+        pl_apply_acceleration(fighter);
         break;
     }
 }

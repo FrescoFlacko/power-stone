@@ -1,5 +1,7 @@
 /* @unit 0c087c34-0c087d60 -extra=a=400 */
+/* Valgas: the hook that runs once per frame, and the steering of the big beam. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     short count;
@@ -24,21 +26,24 @@ extern void pl_valgas_play_motion_sounds(Fighter *p);
 extern int game_is_battle_active(void);
 extern int pl_stick_dir_angle(Fighter *p);
 
-int pl_valgas_frame_hook(Fighter *p)
+/* Runs once per frame in every state. During the homing shells (power attack 2) it also watches the window for the
+   next button press: X or Y inside it spends 240 gauge and makes the attack go on. */
+int pl_valgas_frame_hook(Fighter *fighter)
 {
-    Work *w = &(*(Work *)p->work);
+    Work *work = &(*(Work *)fighter->work);
     Vec3 pos;
 
-    pl_valgas_play_motion_sounds(p);
-    if (p->state_id == 11 && p->attack_kind == 2 && p->power_gauge && game_is_battle_active()) {
-        if (p->step2 == 3 || p->step2 == 4) {
-            if (w->count) {
-                if (!w->used) {
-                    w->count--;
-                    if (p->pressed & 0x600) {
-                        w->used = 1;
-                        if ((p->power_gauge -= 240.0f) < 0) {
-                            p->power_gauge = 0;
+    pl_valgas_play_motion_sounds(fighter);
+    if (fighter->state_id == PL_STATE_SPECIAL && fighter->attack_kind == POWER_ATTACK_GROUND_Y &&
+        fighter->power_gauge && game_is_battle_active()) {
+        if (fighter->step2 == 3 || fighter->step2 == 4) {
+            if (work->count) {
+                if (!work->used) {
+                    work->count--;
+                    if (fighter->pressed & BTN_XY) {
+                        work->used = 1;
+                        if ((fighter->power_gauge -= 240.0f) < 0) {
+                            fighter->power_gauge = 0;
                         }
                     }
                 }
@@ -48,19 +53,21 @@ int pl_valgas_frame_hook(Fighter *p)
     return 0;
 }
 
-void pl_valgas_steer_by_stick(Fighter *p)
+/* Turns Valgas to the stick direction by one degree per frame */
+void pl_valgas_steer_by_stick(Fighter *fighter)
 {
-    if (p->held & 240) {
-        p->target_yaw = (pl_stick_dir_angle(p) + g_cam_yaw16 - p->rot.y) & 0xFFFF;
-        if (p->target_yaw & 0x8000) {
-            p->target_yaw |= 0xFFFF0000;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw =
+            (pl_stick_dir_angle(fighter) + g_cam_yaw16 - fighter->rot.y) & ANGLE_MASK;
+        if (fighter->target_yaw & ANGLE_SIGN) {
+            fighter->target_yaw |= ANGLE_SIGN_EXT;
         }
-        if (p->target_yaw >= 182) {
-            p->rot.y += 182;
-        } else if (p->target_yaw <= -182) {
-            p->rot.y -= 182;
+        if (fighter->target_yaw >= ANGLE_1) {
+            fighter->rot.y += ANGLE_1;
+        } else if (fighter->target_yaw <= -ANGLE_1) {
+            fighter->rot.y -= ANGLE_1;
         } else {
-            p->rot.y = (p->rot.y + (short)p->target_yaw) & 0xFFFF;
+            fighter->rot.y = (fighter->rot.y + (short)fighter->target_yaw) & ANGLE_MASK;
         }
     }
 }

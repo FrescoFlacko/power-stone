@@ -1,5 +1,7 @@
 /* @unit 0c0e1be0-0c0e1cd0 @fill 00:0009 -align16 */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 typedef struct Matrix {
     float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
 } Matrix;
@@ -19,6 +21,7 @@ void nlRotateAxeSC(Vec3 *axis, float s, float c)
     x = axis->x;
     y = axis->y;
     z = axis->z;
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
         axis->x = z;
         axis->x = z;

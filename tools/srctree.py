@@ -10,6 +10,7 @@ order: the linker placed each source file's code where the makefile listed it, a
   (gen_*, fy_*, m_*, hx_*...) goes with the named file nearest to it in the link order.
 - a matched unit (first line `@unit`) already filed under src/game/<subsystem>/ stays there: its folder and name were chosen from what
   the code does. docs/unit-renames.tsv maps the old m_<address> names to the current ones.
+- a file under src/reference/ stays there: it is not built, only kept to compare with.
 - the rest: src/lib/<library>/ by the library whose code its first function sits in (LIB_RANGES: the address runs of each
   library's named functions); a generated file whose functions come from several libraries goes to src/lib/mixed/.
 """
@@ -161,6 +162,9 @@ def plan():
     named = []                           # (address, folder) of the game files placed by their name
     for p, a in info.items():
         st = srcfiles.stem(p)
+        if p.startswith('src/reference/'):
+            dest[p] = os.path.dirname(p)[len('src/'):]
+            continue
         if p.startswith('src/game/') and p.count('/') > 2 and is_unit(p):
             dest[p] = os.path.dirname(p)[len('src/'):]
             continue

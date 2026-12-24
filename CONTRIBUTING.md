@@ -53,7 +53,7 @@ After those checks it refreshes the progress block in README.md. Expect a few se
 | [`tools/`](tools/README.md) | Tools by decomp step |
 | [`docs/`](docs) | Modules, structures, matching notes and proofs |
 
-A file whose first line is `/* @unit <start>-<end> ... */` is part of the build. The other files are reference C: the same functions, checked by their behaviour. [`src/README.md`](src/README.md) explains the names.
+A file whose first line is `/* @unit <start>-<end> ... */` is part of the build. The files in `src/reference/` are not: they are C with the behaviour of functions the build takes from your disc as assembly. [`src/README.md`](src/README.md) explains the names.
 
 ## Sending a change
 
@@ -87,7 +87,7 @@ Run the checks in every row that applies.
 
 ### Dead blocks
 
-Some units still hold an `if (0U) { ... }` or `if (1U)` that never does anything. It steers the compiler's register choice, and nobody has found the natural C yet. Replacing one with ordinary code that still matches is a good first contribution. Don't add new ones to `src/game/` if any natural spelling works.
+Some units still hold an `if (0U) { ... }` or `if (1U)` that never does anything. It steers the compiler's register choice, and nobody has found the natural C yet. Leave it in place unless you have a replacement that still prints `MATCH`: deleting one, or the `goto`, `register` or repeated assignment beside it, usually breaks the build. Most have no known natural spelling, so expect many builds per block. It is a task for someone who knows SHC, not a first contribution. Don't add new ones to `src/game/` if any natural spelling works.
 
 ## Writing for this tree
 

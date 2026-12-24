@@ -1,4 +1,5 @@
 /* @unit 0c062f10-0c063318 */
+/* Per-frame update of a fighter's hidden parts */
 #include "game/game.h"
 
 typedef struct {
@@ -27,9 +28,9 @@ struct FighterView {
     Vec3View acc; /* 0x0044 */
     char p0050[0xEC - 0x50];
     short timer; /* 0x00EC */
-    short fee;
-    short ff0;
-    short ff2;
+    short count_a;
+    short count_b;
+    short count_c;
     char p00f4[0x27C - 0xF4];
     signed char ground_kind; /* 0x027C */
     char p027d[0x294 - 0x27D];
@@ -54,7 +55,7 @@ struct FighterView {
     char p71e8[0x71F1 - 0x71E8];
     signed char form; /* 0x71F1 */
     char p71f2[0x7232 - 0x71F2];
-    signed char f7232; /* 0x7232 */
+    signed char world_frozen; /* 0x7232 */
     char p7233[3];
     signed char f7236; /* 0x7236 */
     char p7237[0x7243 - 0x7237];
@@ -72,18 +73,18 @@ struct FighterView {
 extern FighterView g_players[2];
 typedef struct {
     char p00[0x41];
-    signed char f41; /* 0x41 */
-    signed char f42; /* 0x42 */
-    signed char f43; /* 0x43 */
+    signed char hidden; /* 0x41 */
+    signed char parent_set; /* 0x42 */
+    signed char parent_index; /* 0x43 */
     char p44[0x54 - 0x44];
     Rot3View rot; /* 0x54 */
     char p60[0x98 - 0x60];
     Vec3View off; /* 0x98 */
 } JointView;
 typedef struct {
-    signed char f0; /* 0x00 */
-    signed char f1; /* 0x01 */
-    short f2; /* 0x02 */
+    signed char state; /* 0x00 */
+    signed char part_kind; /* 0x01 */
+    short part_index; /* 0x02 */
     float len; /* 0x04 */
     float drop; /* 0x08 */
     int limit; /* 0x0C */
@@ -122,101 +123,104 @@ extern void nlRotateAX(int a);
         (a) &= 0x7FFF;     \
     }
 
-void pl_sway_update(register FighterView *f)
+/* Updates the hidden parts of a fighter */
+void pl_sway_update(register FighterView *fighter)
 {
-    Vec3View a;
-    Vec3View b;
-    Vec3View c;
-    float mtx[16];
-    Rot3View r;
+    Vec3View to_joint;
+    Vec3View parent_pos;
+    Vec3View tail;
+    float matrix[16];
+    Rot3View angles;
     JointView *par;
     JointView *j;
-    Sway *s;
-    float l;
+    Sway *sway;
+    float length;
     int k;
     float z;
 
-    s = k_pl_sway_defs[f->kind][f->form];
+    sway = k_pl_sway_defs[fighter->kind][fighter->form];
     nlSelectMatrixStack(1);
-    switch (g_pl_sway_steps[f->id].step) {
+    switch (g_pl_sway_steps[fighter->id].step) {
     case 0:
-        g_pl_sway_steps[f->id].step++;
+        g_pl_sway_steps[fighter->id].step++;
         break;
     case 1:
-        while (s->f0 != -1) {
-            j = pl_get_part_by_type(f, s->f1, s->f2);
-            par = pl_get_part_by_type(f, j->f42, j->f43);
-            if (s->f0 == 0) {
-                math_mat_get_translate(j, &a);
-                math_mat_get_translate(par, &b);
-                math_vec3_sub(&a, &a, &b);
-                s->len = math_vec3_length(&a);
-                s->f0 = 1;
+        while (sway->state != -1) {
+            j = pl_get_part_by_type(fighter, sway->part_kind, sway->part_index);
+            par = pl_get_part_by_type(fighter, j->parent_set, j->parent_index);
+            if (sway->state == 0) {
+                math_mat_get_translate(j, &to_joint);
+                math_mat_get_translate(par, &parent_pos);
+                math_vec3_sub(&to_joint, &to_joint, &parent_pos);
+                sway->len = math_vec3_length(&to_joint);
+                sway->state = 1;
             }
-            j->f41 = 1;
-            s++;
+            j->hidden = 1;
+            sway++;
         }
-        g_pl_sway_steps[f->id].step++;
-        s = k_pl_sway_defs[f->kind][f->form];
+        g_pl_sway_steps[fighter->id].step++;
+        sway = k_pl_sway_defs[fighter->kind][fighter->form];
     case 2:
-        while (s->f0 != -1) {
-            j = pl_get_part_by_type(f, s->f1, s->f2);
-            par = pl_get_part_by_type(f, j->f42, j->f43);
-            if (!f->f7232)
+        while (sway->state != -1) {
+            j = pl_get_part_by_type(fighter, sway->part_kind, sway->part_index);
+            par = pl_get_part_by_type(fighter, j->parent_set, j->parent_index);
+            if (!fighter->world_frozen)
                 if (!g_pl_pose_adjust_off_a)
                     if (!g_pl_pose_adjust_off_b) {
-                        math_mat_get_translate(j, &a);
-                        math_mat_get_translate(par, &b);
-                        a.y -= s->drop;
+                        math_mat_get_translate(j, &to_joint);
+                        math_mat_get_translate(par, &parent_pos);
+                        to_joint.y -= sway->drop;
                         nlLoadMatrix(par);
                         nlInvertMatrix(0);
-                        nlCalcPoint(&a, &j->off);
-                        nlStoreMatrix(mtx);
-                        l = math_vec3_length(&j->off);
-                        if (l == 0.0f) {
-                            l = 9.99999975e-05f;
+                        nlCalcPoint(&to_joint, &j->off);
+                        nlStoreMatrix(matrix);
+                        length = math_vec3_length(&j->off);
+                        if (length == 0.0f) {
+                            length = 9.99999975e-05f;
                         }
-                        l = s->len / l;
-                        j->off.x *= l;
-                        j->off.y *= l;
-                        j->off.z *= l;
-                        r = j->rot;
+                        length = sway->len / length;
+                        j->off.x *= length;
+                        j->off.y *= length;
+                        j->off.z *= length;
+                        angles = j->rot;
                         if (j->off.z == 0.0f) {
                             j->off.z = 9.99999975e-05f;
                         }
                         j->rot.y = math_atan2_angle16(j->off.x, j->off.z);
-                        l = math_signed_sqrt(j->off.x * j->off.x + (z = j->off.z) * z);
-                        if (l == 0.0f) {
-                            l = 9.99999975e-05f;
+                        length = math_signed_sqrt(j->off.x * j->off.x + (z = j->off.z) * z);
+                        if (length == 0.0f) {
+                            length = 9.99999975e-05f;
                         }
-                        j->rot.x = math_atan_angle16(-j->off.y / l);
-                        SIGN16(r.x)
-                        SIGN16(r.y)
+                        j->rot.x = math_atan_angle16(-j->off.y / length);
+                        SIGN16(angles.x)
+                        SIGN16(angles.y)
                         SIGN16(j->rot.x)
                         SIGN16(j->rot.y)
-                        math_vec3i_sub(&r, &j->rot, &r);
-                        math_clamp_angle16(r.y, &j->rot.y, k, (unsigned short)-(k = s->limit));
-                        math_clamp_angle16(r.x, &j->rot.x, k, (unsigned short)-(k = s->limit));
+                        math_vec3i_sub(&angles, &j->rot, &angles);
+                        math_clamp_angle16(angles.y, &j->rot.y, k,
+                                           (unsigned short)-(k = sway->limit));
+                        math_clamp_angle16(angles.x, &j->rot.x, k,
+                                           (unsigned short)-(k = sway->limit));
                         nlLoadMatrix(par);
                         nlTranslateV(&j->off);
                         nlRotateAY(j->rot.y);
                         nlRotateAX(j->rot.x);
                         nlStoreMatrix(j);
-                        math_mat_get_translate(j, &a);
-                        c.x = c.y = 0.0f;
-                        c.z = -(s->len * 1.0f);
-                        math_mat_transform_point(&c, j);
-                        math_vec3_sub(&c, &b, &c);
-                        math_vec3_add(&a, &a, &c);
-                        nlLoadMatrix(mtx);
-                        nlCalcPoint(&a, &j->off);
+                        math_mat_get_translate(j, &to_joint);
+                        tail.x = tail.y = 0.0f;
+                        tail.z = -(sway->len * 1.0f);
+                        math_mat_transform_point(&tail, j);
+                        math_vec3_sub(&tail, &parent_pos, &tail);
+                        math_vec3_add(&to_joint, &to_joint, &tail);
+                        nlLoadMatrix(matrix);
+                        nlCalcPoint(&to_joint, &j->off);
                     }
             nlLoadMatrix(par);
             nlTranslateV(&j->off);
             nlRotateAY(j->rot.y);
             nlRotateAX(j->rot.x);
             nlStoreMatrix(j);
-            s++;
+            sway++;
         }
         break;
     }

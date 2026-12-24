@@ -2,6 +2,7 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Part {
     unsigned char active; /* 0x00 */
@@ -40,30 +41,32 @@ typedef struct Fx {
 
 extern void fx_tick_valgas_impact_ring();
 
-void fx_spawn_valgas_impact_ring(Fx *owner, int a)
+/* Spawns a hidden ring for Valgas; arg picks its offset, sizes and delay from tables. */
+void fx_spawn_valgas_impact_ring(Fx *owner, int index)
 {
-    unsigned char arg = a;
-    Fx *fx;
+    unsigned char arg = index;
+    Fx *ring;
     Part *part;
 
     (void)&arg;
-    if ((fx = (Fx *)obj_create(5, 1, 1, 0)) != 0) {
-        fx->active = 1;
-        fx->slot = owner->slot;
-        fx->visible = 1;
-        fx->kind = 33;
-        fx->prio = 25;
-        fx->update = fx_tick_valgas_impact_ring;
-        fx->scale = k_valgas_impact_ring_scale;
-        fx->rot = k_valgas_impact_ring_rot;
-        fx->pos = owner->pos;
-        fx->count = 0;
-        fx->owner = owner;
-        fx->arg = arg;
-        part = fx->part;
+    if ((ring = (Fx *)obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        ring->active = 1;
+        ring->slot = owner->slot;
+        ring->visible = 1;
+        ring->kind = 33;
+        ring->prio = LIGHTS_DEFAULT;
+        ring->update = fx_tick_valgas_impact_ring;
+        ring->scale = k_valgas_impact_ring_scale;
+        ring->rot = k_valgas_impact_ring_rot;
+        ring->pos = owner->pos;
+        ring->count = 0;
+        ring->owner = owner;
+        ring->arg = arg;
+        part = ring->part;
         part->active = 0;
-        obj_part_set_model((ObjPart *)part,
-                           ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * 24), 19);
+        obj_part_set_model(
+            (ObjPart *)part,
+            ((char *)g_spr_bank_player_fx) + (signed char)(owner->slot * SPR_BANK_SIZE), 19);
         part->model = 31;
         part->color = k_valgas_impact_ring_color;
         part->blend[0] = k_valgas_ring_blend[arg];

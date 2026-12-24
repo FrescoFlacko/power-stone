@@ -2,6 +2,7 @@
 #define OWN_g_players
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
@@ -18,174 +19,186 @@ extern float math_sin_angle16(int);
 extern float math_cos_angle16(int);
 extern float math_rand_float(void);
 
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
 void fx_update_jack_projectile(GameObject *o);
 
-void fx_spawn_jack_projectile(Fighter *pl, unsigned char n)
+/* Spawns one of Jack's thrown blades around his root joint. index picks its angle and distance from a
+   table; it uses attack record 120. */
+void fx_spawn_jack_projectile(Fighter *fighter, unsigned char index)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(1, 1, 3, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = pl->slot;
-        o->update = fx_update_jack_projectile;
-        o->owner = (GameObject *)pl;
-        o->flags = 31;
-        o->prio = 25;
-        o->rot.x = pl->rot.x;
-        o->rot.y = pl->rot.y;
-        o->rot.z = pl->rot.z;
-        o->scale.x = 1.0f;
-        o->scale.y = 1.0f;
-        o->scale.z = 1.0f;
-        thunk_math_mat_get_translate(&PLAYER(pl->slot)->body[PLAYER(pl->slot)->power_form][0],
-                                     &o->pos);
-        o->pos.x += k_fx_spawn_jack_projectile_pos_a[n] *
-                    math_cos_angle16((int)(k_fx_spawn_jack_projectile_pos_b[n] * 65536.0f / 360.0f) + 0x4000);
-        o->pos.z += k_fx_spawn_jack_projectile_pos_a[n] *
-                    math_sin_angle16((int)(k_fx_spawn_jack_projectile_pos_b[n] * 65536.0f / 360.0f) + 0x4000);
-        o->count_c = n;
-        o->hit_a = 1;
-        o->hit_b = 1;
-        obj_set_record_char(o, 120);
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 3, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = fighter->slot;
+        obj->update = fx_update_jack_projectile;
+        obj->owner = (GameObject *)fighter;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->rot.x = fighter->rot.x;
+        obj->rot.y = fighter->rot.y;
+        obj->rot.z = fighter->rot.z;
+        obj->scale.x = 1.0f;
+        obj->scale.y = 1.0f;
+        obj->scale.z = 1.0f;
+        thunk_math_mat_get_translate(
+            &PLAYER(fighter->slot)->body[PLAYER(fighter->slot)->power_form][0], &obj->pos);
+        obj->pos.x += k_fx_spawn_jack_projectile_pos_a[index] *
+                      math_cos_angle16((int)(k_fx_spawn_jack_projectile_pos_b[index] * ANGLE_TURN /
+                                             DEGREES_TURN) +
+                                       ANGLE_90);
+        obj->pos.z += k_fx_spawn_jack_projectile_pos_a[index] *
+                      math_sin_angle16((int)(k_fx_spawn_jack_projectile_pos_b[index] * ANGLE_TURN /
+                                             DEGREES_TURN) +
+                                       ANGLE_90);
+        obj->count_c = index;
+        obj->hit_a = 1;
+        obj->hit_b = 1;
+        obj_set_record_char(obj, 120);
         for (i = 0;;) {
-            obj_part_set_model(o->part[i], &g_spr_bank_player_fx[pl->slot], i + 2);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 31;
-            o->part[i]->scale.x = 1.0f;
-            o->part[i]->scale.y = 1.0f;
-            o->part[i]->scale.z = 2.0f;
+            obj_part_set_model(obj->part[i], &g_spr_bank_player_fx[fighter->slot], i + 2);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE;
+            obj->part[i]->scale.x = 1.0f;
+            obj->part[i]->scale.y = 1.0f;
+            obj->part[i]->scale.z = 2.0f;
             i++;
             if (i >= 3)
                 break;
         }
-        o->part[1]->active = 0;
+        obj->part[1]->active = 0;
     }
 }
 
-void fx_update_jack_projectile(GameObject *o)
+/* Runs a thrown blade: it flies straight up for 20 frames, changes model, then dives towards the
+   opponent at a random speed, with random spread added to both angles. When it touches a wall it
+   stops hitting, stays there for 60 frames and fades out. */
+void fx_update_jack_projectile(GameObject *obj)
 {
-    float dx, dy, dz, spd;
-    int a;
-    unsigned short us;
-    Vec3 v;
+    float dx, dy, dz, speed;
+    int angle;
+    unsigned short pitch;
+    Vec3 target;
 
     if (game_should_end_effects())
-        o->state = 7;
-    switch (o->state) {
+        obj->state = 7;
+    switch (obj->state) {
     case 0:
-        dx = o->owner->owner->pos.x - o->owner->pos.x;
-        dy = o->owner->owner->pos.y - o->owner->pos.y;
-        dz = o->owner->owner->pos.z - o->owner->pos.z;
+        dx = obj->owner->owner->pos.x - obj->owner->pos.x;
+        dy = obj->owner->owner->pos.y - obj->owner->pos.y;
+        dz = obj->owner->owner->pos.z - obj->owner->pos.z;
         if (dx == 0.0f)
             dx = 0.000001f;
         if (dy == 0.0f)
             dy = 0.000001f;
         if (dz == 0.0f)
             dz = 0.000001f;
-        a = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+        angle = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
         if (dy < 0.0f)
-            a += 0x8000;
-        o->rot.x = -0x4000;
-        o->vel.x =
-            math_sin_angle16(0x14000 - o->rot.x) * math_cos_angle16(0x14000 - o->rot.y) * 50.0f;
-        o->vel.y = math_cos_angle16(0x14000 - o->rot.x) * 50.0f;
-        o->vel.z =
-            math_sin_angle16(0x14000 - o->rot.x) * math_sin_angle16(0x14000 - o->rot.y) * 50.0f;
-        o->special_flag = 2;
-        o->timer = 20;
-        o->state++;
+            angle += ANGLE_180;
+        obj->rot.x = -ANGLE_90;
+        obj->vel.x = math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                     math_cos_angle16(HEADING_BASE - obj->rot.y) * 50.0f;
+        obj->vel.y = math_cos_angle16(HEADING_BASE - obj->rot.x) * 50.0f;
+        obj->vel.z = math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                     math_sin_angle16(HEADING_BASE - obj->rot.y) * 50.0f;
+        obj->special_flag = 2;
+        obj->timer = 20;
+        obj->state++;
     case 1:
-        o->pos.x += o->vel.x;
-        o->pos.y -= o->vel.y;
-        o->pos.z += o->vel.z;
-        if (--o->timer == 0) {
-            o->part[1]->active = 1;
-            o->part[2]->active = 0;
-            o->timer = 1;
-            o->state++;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y -= obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        if (--obj->timer == 0) {
+            obj->part[1]->active = 1;
+            obj->part[2]->active = 0;
+            obj->timer = 1;
+            obj->state++;
         }
         break;
     case 2:
-        if (--o->timer == 0) {
+        if (--obj->timer == 0) {
             thunk_math_mat_get_translate(
-                &PLAYER(o->owner->owner->slot)->body[PLAYER(o->owner->owner->slot)->power_form][0],
-                &v);
-            dx = v.x - o->pos.x;
-            dy = v.y - o->pos.y;
-            dz = v.z - o->pos.z;
+                &PLAYER(obj->owner->owner->slot)
+                     ->body[PLAYER(obj->owner->owner->slot)->power_form][0],
+                &target);
+            dx = target.x - obj->pos.x;
+            dy = target.y - obj->pos.y;
+            dz = target.z - obj->pos.z;
             if (dx == 0.0f)
                 dx = 0.000001f;
             if (dy == 0.0f)
                 dy = 0.000001f;
             if (dz == 0.0f)
                 dz = 0.000001f;
-            a = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
+            angle = math_atan_angle16(-math_signed_sqrt(dx * dx + dz * dz) / dy);
             if (dy < 0.0f)
-                a += 0x8000;
-            a += (int)((float)(RAND(10) + RAND(10) + RAND(10) + 75) * 65536.0f / 360.0f);
-            us = a;
-            o->rot.x = -us;
-            a = math_atan_angle16(-dz / dx);
+                angle += ANGLE_180;
+            angle +=
+                (int)((float)(RAND(10) + RAND(10) + RAND(10) + 75) * ANGLE_TURN / DEGREES_TURN);
+            pitch = angle;
+            obj->rot.x = -pitch;
+            angle = math_atan_angle16(-dz / dx);
             if (dx < 0.0f)
-                a += 0x8000;
-            a += (int)((float)(RAND(10) + RAND(10) + RAND(10) + 75) * 65536.0f / 360.0f);
-            us = a;
-            o->rot.y = us;
-            o->rot.z = (float)RAND(360);
-            spd = (float)(RAND(20) + 50);
-            o->vel.x =
-                spd * math_sin_angle16(0x14000 - o->rot.x) * math_cos_angle16(0x14000 - o->rot.y);
-            o->vel.y = spd * math_cos_angle16(0x14000 - o->rot.x);
-            o->vel.z =
-                spd * math_sin_angle16(0x14000 - o->rot.x) * math_sin_angle16(0x14000 - o->rot.y);
-            o->timer = 20;
-            o->state++;
+                angle += ANGLE_180;
+            angle +=
+                (int)((float)(RAND(10) + RAND(10) + RAND(10) + 75) * ANGLE_TURN / DEGREES_TURN);
+            pitch = angle;
+            obj->rot.y = pitch;
+            obj->rot.z = (float)RAND(360);
+            speed = (float)(RAND(20) + 50);
+            obj->vel.x = speed * math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                         math_cos_angle16(HEADING_BASE - obj->rot.y);
+            obj->vel.y = speed * math_cos_angle16(HEADING_BASE - obj->rot.x);
+            obj->vel.z = speed * math_sin_angle16(HEADING_BASE - obj->rot.x) *
+                         math_sin_angle16(HEADING_BASE - obj->rot.y);
+            obj->timer = 20;
+            obj->state++;
         }
         break;
     case 3:
-        o->pos.x += o->vel.x;
-        o->pos.y -= o->vel.y;
-        o->pos.z += o->vel.z;
-        if (--o->timer == 0) {
-            o->timer = 60;
-            o->state = 4;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y -= obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        if (--obj->timer == 0) {
+            obj->timer = 60;
+            obj->state = 4;
         }
         break;
     case 4:
-        if (--o->timer == 0)
-            o->state = 7;
-        if (o->nwalls) {
-            o->hit_a = 0;
-            o->hit_b = 0;
-            o->timer = 60;
-            o->state = 5;
+        if (--obj->timer == 0)
+            obj->state = 7;
+        if (obj->nwalls) {
+            obj->hit_a = 0;
+            obj->hit_b = 0;
+            obj->timer = 60;
+            obj->state = 5;
         }
-        o->pos.x += o->vel.x;
-        o->pos.y -= o->vel.y;
-        o->pos.z += o->vel.z;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y -= obj->vel.y;
+        obj->pos.z += obj->vel.z;
         break;
     case 5:
-        if (--o->timer == 0) {
-            o->part[0]->flags = 0x41F;
-            o->part[1]->flags = 0x41F;
-            o->part[0]->color.a = 1.0f;
-            o->part[1]->color.a = 1.0f;
-            o->timer = 20;
-            o->state = 6;
+        if (--obj->timer == 0) {
+            obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+            obj->part[1]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+            obj->part[0]->color.a = 1.0f;
+            obj->part[1]->color.a = 1.0f;
+            obj->timer = 20;
+            obj->state = 6;
         }
         break;
     case 6:
-        o->part[0]->color.a -= 0.049999997f;
-        o->part[1]->color.a -= 0.049999997f;
-        if (--o->timer == 0)
-            o->state = 7;
+        obj->part[0]->color.a -= 0.049999997f;
+        obj->part[1]->color.a -= 0.049999997f;
+        if (--obj->timer == 0)
+            obj->state = 7;
         break;
     case 7:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

@@ -1,4 +1,5 @@
 /* @unit 0c0766f0-0c076978 -macsave=1 */
+/* Jack: character action (state 33), the throw commands and throw 0. */
 
 #define OWN_snd_play_hit_se
 #define OWN_fx_spawn_hit_effect
@@ -14,6 +15,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
@@ -32,104 +34,113 @@ extern char pl_detect_special_input(void *, void *);
 
 typedef void (*PlFunc)(Fighter *);
 
-void pl_jack_state31_phase0(Fighter *p)
+/* Jack character action (state 33): starts motion 7 of bank 3 */
+void pl_jack_state31_phase0(Fighter *fighter)
 {
-    pl_start_motion(p, 3, 7);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->step2++;
+    pl_start_motion(fighter, MOT_BANK_SCENE, MOT_CHAR_ACTION);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step2++;
 }
 
-void pl_jack_state31_phase1(Fighter *p)
+/* Waits for its end. */
+void pl_jack_state31_phase1(Fighter *fighter)
 {
-    if (pl_step_motion(p)) {
-        p->step++;
+    if (pl_step_motion(fighter)) {
+        fighter->step++;
     }
 }
 
-void pl_jack_state31_update(Fighter *p)
+/* Character action (state 33). */
+void pl_jack_state31_update(Fighter *fighter)
 {
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        pl_jack_state31_phase0(p);
+        pl_jack_state31_phase0(fighter);
         break;
     case 1:
-        pl_jack_state31_phase1(p);
+        pl_jack_state31_phase1(fighter);
         break;
     }
 }
 
-int pl_jack_check_special_input(Fighter *p)
+/* Reads the throw command. The tests go from the most special one down; 99 means no throw. */
+int pl_jack_check_special_input(Fighter *fighter)
 {
-    if (pl_detect_special_input(p, k_jack_check_special_input_commands[1])) {
+    if (pl_detect_special_input(fighter, k_jack_check_special_input_commands[1])) {
         return 1;
     }
-    if (pl_detect_special_input(p, k_jack_check_special_input_commands[0])) {
+    if (pl_detect_special_input(fighter, k_jack_check_special_input_commands[0])) {
         return 0;
     }
-    if (pl_detect_special_input(p, k_jack_check_special_input_commands[2])) {
+    if (pl_detect_special_input(fighter, k_jack_check_special_input_commands[2])) {
         return 2;
     }
     return 99;
 }
 
-void pl_jack_special_move_dispatch(Fighter *p)
+/* State 28, the thrower's side: runs the throw of special_index. */
+void pl_jack_special_move_dispatch(Fighter *fighter)
 {
-    g_pl_jack_special_tbl[p->special_index](p);
+    g_pl_jack_special_tbl[fighter->special_index](fighter);
 }
 
-void pl_jack_special0_start(Fighter *p)
+/* Starts both motions with the opponent 150 units ahead and gives it 10 frames to break free. */
+void pl_jack_special0_start(Fighter *fighter)
 {
-    pl_start_motion(p, 4, 0);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    pl_start_motion_owner(p->opponent, 4, 52);
-    p->opponent->motion_dirty_a = p->opponent->motion_dirty_b = 1;
-    p->opponent->effect_flag_b = 1;
-    p->opponent->effect_flag_c = 1;
-    p->f720b = 10;
-    obj_place_linked_ahead(p, 0, 150.0f);
-    p->timer = p->opponent->step2 = 0;
-    p->count_a = 14;
-    p->step++;
+    pl_start_motion(fighter, MOT_BANK_POWER, 0);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner(fighter->opponent, MOT_BANK_POWER, 52);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    fighter->throw_escape_timer = 10;
+    obj_place_linked_ahead(fighter, 0, 150.0f);
+    fighter->timer = fighter->opponent->step2 = 0;
+    fighter->count_a = 14;
+    fighter->step++;
 }
 
-void pl_jack_special0_update(Fighter *p)
+/* Plays both sides. When the opponent's motion ends, record 48 throws it off. */
+void pl_jack_special0_update(Fighter *fighter)
 {
     Vec3 pos;
 
-    pl_step_motion(p);
-    pl_apply_motion_translation(p);
-    if (!p->timer) {
-        pl_step_motion_owner(p->opponent);
-        pl_apply_motion_translation(p->opponent);
+    pl_step_motion(fighter);
+    pl_apply_motion_translation(fighter);
+    if (!fighter->timer) {
+        pl_step_motion_owner(fighter->opponent);
+        pl_apply_motion_translation(fighter->opponent);
     }
-    if (--p->count_a == 0) {
-        if (!p->opponent->power_form) {
-            p->opponent->effect_flag_a = 1;
+    if (--fighter->count_a == 0) {
+        if (!fighter->opponent->power_form) {
+            fighter->opponent->effect_flag_a = 1;
         }
     }
-    if (p->opponent->key_flags && !p->timer) {
+    if (fighter->opponent->key_flags && !fighter->timer) {
         thunk_math_mat_get_translate(
-            PLAYER(p->opponent->slot)->body[PLAYER(p->opponent->slot)->power_form], &pos);
-        fx_spawn_hit_effect(&pos, &p->rot, p->slot, 1);
-        snd_play_hit_se(-p->slot + 1, 0);
-        p->timer = 1;
-        obj_set_owner_hit_record(p, 48);
-        obj_force_owner_state27(p, 48);
+            PLAYER(fighter->opponent->slot)->body[PLAYER(fighter->opponent->slot)->power_form],
+            &pos);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+        snd_play_hit_se(-fighter->slot + 1, 0);
+        fighter->timer = 1;
+        obj_set_owner_hit_record(fighter, 48);
+        obj_force_owner_state27(fighter, 48);
     }
-    if (p->key_flags) {
-        pl_end_action_choose_state(p);
-        p->motion_dirty_a = p->motion_dirty_b = 1;
+    if (fighter->key_flags) {
+        pl_end_action_choose_state(fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_jack_special0_dispatch(Fighter *p)
+/* Throw 0, the thrower's side. */
+void pl_jack_special0_dispatch(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_jack_special0_start(p);
+        pl_jack_special0_start(fighter);
         break;
     case 1:
-        pl_jack_special0_update(p);
+        pl_jack_special0_update(fighter);
         break;
     }
 }

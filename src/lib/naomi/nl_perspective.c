@@ -97,7 +97,6 @@ typedef struct Mat4x4 {
 #define PS2_RENDER_H
 
 
-
 /* Model part, 0x90 bytes. */
 typedef struct ModelPart {
     signed char active; /* +0x00 */
@@ -392,8 +391,7 @@ extern void nlStoreMatrix8(Matrix m);
 extern void nlTranslate(float x, float y, float z);
 extern void nl_projection_commit_matrix(void);
 
-void nl_frustum_rh(float left, float right, float bottom, float top,
-                                      float near_z, float far_z)
+void nl_frustum_rh(float left, float right, float bottom, float top, float near_z, float far_z)
 {
     Matrix44 m;
 
@@ -424,8 +422,7 @@ void nl_frustum_rh(float left, float right, float bottom, float top,
     nl_projection_commit_matrix();
 }
 
-void nl_frustum_lh(float left, float right, float bottom, float top,
-                                      float near_z, float far_z)
+void nl_frustum_lh(float left, float right, float bottom, float top, float near_z, float far_z)
 {
     Matrix44 m;
 

@@ -1,12 +1,14 @@
 /* @unit 0c0d57a4-0c0d5bc0 */
+/* Pad update for the game code, coin counter and a debug print of the buttons. */
 #define OWN_g_game_work
 #define OWN_g_pad_buttons
 #define OWN_g_pad_state
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
-    unsigned int cur, prev, press, rel; /* 0x00 */
+    unsigned int cur, prev, press, release; /* 0x00 */
     unsigned char ax0, ax1, ax2, ax3; /* 0x10 */
     unsigned char pax0, pax1, pax2, pax3; /* 0x14 */
     short d0, d1, d2, d3; /* 0x18 */
@@ -23,27 +25,30 @@ typedef struct {
 } PadWork;
 extern PadWork g_coin_work;
 
+/* Turns the raw pads into g_pad_buttons once per frame: buttons with their pressed and released edges, the stick
+   and triggers with their last values and changes. A trigger pulled over 10 counts as the button BTN_L or BTN_R.
+   The first call clears everything. The step for coins is left over from the arcade version. */
 void game_pad_update(void)
 {
-    PadButtonsView *p, *q;
+    PadButtonsView *pad_a, *pad_b;
     int i;
 
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         g_game_work.frame++;
         g_pad_buttons[0].cur++;
     }
     switch (g_debug_entry_step) {
     case 0:
-        if (0U) {
-            p = g_pad_buttons;
-            i = p->cur;
+        if (0U) { /* no effect: steers SHC's registers */
+            pad_a = g_pad_buttons;
+            i = pad_a->cur;
         }
         g_debug_entry_step++;
-        q = &g_pad_buttons[1];
+        pad_b = &g_pad_buttons[1];
         g_pad_buttons[0].cur = g_pad_buttons[0].prev = g_pad_buttons[0].press =
-            g_pad_buttons[0].rel = q->cur = q->prev = q->press = q->rel = 0;
+            g_pad_buttons[0].release = pad_b->cur = pad_b->prev = pad_b->press = pad_b->release = 0;
         memset(&g_coin_work, 0, 28);
-        g_game_work.f12d = g_game_work.f12b = g_game_work.f12c = 0;
+        g_game_work.slow_rate = g_game_work.debug_pause = g_game_work.pause_latched = 0;
     case 1:
         if (g_game_work.f22 == 0) {
             g_coin_work.f19 = g_coin_work.f18;
@@ -53,94 +58,96 @@ void game_pad_update(void)
             }
         }
         snd_pad_update_noop();
-        if (g_game_work.f12b) {
+        if (g_game_work.debug_pause) {
             break;
         }
-        if (0U) {
+        if (0U) { /* no effect: steers SHC's registers */
             i = 0;
         }
-        if (g_game_work.f12e != 0) {
+        if (g_game_work.update_off != 0) {
             break;
         }
-        p = &g_pad_buttons[0];
-        p->prev = p->cur;
-        q = p + 1;
-        q->prev = q->cur;
-        p->cur = g_pad_state[0].held;
-        q->cur = g_pad_state[1].held;
-        p->press = ~p->prev & p->cur;
-        q->press = ~q->prev & q->cur;
-        p->rel = ~p->cur & p->prev;
-        q->rel = ~q->cur & q->prev;
-        p->pax0 = p->ax0;
-        p->pax1 = p->ax1;
-        p->pax2 = p->ax2;
-        p->pax3 = p->ax3;
-        q->pax0 = q->ax0;
-        q->pax1 = q->ax1;
-        q->pax2 = q->ax2;
-        q->pax3 = q->ax3;
-        p->ax0 = g_pad_state[0].axis[2];
-        p->ax1 = g_pad_state[0].axis[3];
-        p->ax2 = g_pad_state[0].axis[0];
-        p->ax3 = g_pad_state[0].axis[1];
-        q->ax0 = g_pad_state[1].axis[2];
-        q->ax1 = g_pad_state[1].axis[3];
-        q->ax2 = g_pad_state[1].axis[0];
-        q->ax3 = g_pad_state[1].axis[1];
-        p->d0 = p->ax0 - p->pax0;
-        p->d1 = p->ax1 - p->pax1;
-        p->d2 = p->ax2 - p->pax2;
-        p->d3 = p->ax3 - p->pax3;
-        q->d0 = q->ax0 - q->pax0;
-        q->d1 = q->ax1 - q->pax1;
-        q->d2 = q->ax2 - q->pax2;
-        q->d3 = q->ax3 - q->pax3;
+        pad_a = &g_pad_buttons[0];
+        pad_a->prev = pad_a->cur;
+        pad_b = pad_a + 1;
+        pad_b->prev = pad_b->cur;
+        pad_a->cur = g_pad_state[0].held;
+        pad_b->cur = g_pad_state[1].held;
+        pad_a->press = ~pad_a->prev & pad_a->cur;
+        pad_b->press = ~pad_b->prev & pad_b->cur;
+        pad_a->release = ~pad_a->cur & pad_a->prev;
+        pad_b->release = ~pad_b->cur & pad_b->prev;
+        pad_a->pax0 = pad_a->ax0;
+        pad_a->pax1 = pad_a->ax1;
+        pad_a->pax2 = pad_a->ax2;
+        pad_a->pax3 = pad_a->ax3;
+        pad_b->pax0 = pad_b->ax0;
+        pad_b->pax1 = pad_b->ax1;
+        pad_b->pax2 = pad_b->ax2;
+        pad_b->pax3 = pad_b->ax3;
+        pad_a->ax0 = g_pad_state[0].axis[2];
+        pad_a->ax1 = g_pad_state[0].axis[3];
+        pad_a->ax2 = g_pad_state[0].axis[0];
+        pad_a->ax3 = g_pad_state[0].axis[1];
+        pad_b->ax0 = g_pad_state[1].axis[2];
+        pad_b->ax1 = g_pad_state[1].axis[3];
+        pad_b->ax2 = g_pad_state[1].axis[0];
+        pad_b->ax3 = g_pad_state[1].axis[1];
+        pad_a->d0 = pad_a->ax0 - pad_a->pax0;
+        pad_a->d1 = pad_a->ax1 - pad_a->pax1;
+        pad_a->d2 = pad_a->ax2 - pad_a->pax2;
+        pad_a->d3 = pad_a->ax3 - pad_a->pax3;
+        pad_b->d0 = pad_b->ax0 - pad_b->pax0;
+        pad_b->d1 = pad_b->ax1 - pad_b->pax1;
+        pad_b->d2 = pad_b->ax2 - pad_b->pax2;
+        pad_b->d3 = pad_b->ax3 - pad_b->pax3;
         for (i = 0; i <= 1; i++) {
             if (g_pad_buttons[i].ax3 > 10) {
-                g_pad_buttons[i].cur |= 0x20000;
+                g_pad_buttons[i].cur |= BTN_L;
             }
             if (g_pad_buttons[i].ax2 > 10) {
-                g_pad_buttons[i].cur |= 0x10000;
+                g_pad_buttons[i].cur |= BTN_R;
             }
             g_pad_buttons[i].press = ~g_pad_buttons[i].prev & g_pad_buttons[i].cur;
-            g_pad_buttons[i].rel = ~g_pad_buttons[i].cur & g_pad_buttons[i].prev;
+            g_pad_buttons[i].release = ~g_pad_buttons[i].cur & g_pad_buttons[i].prev;
         }
         g_game_work.frame++;
         break;
     }
 }
 
-void dbg_print_entry_flag_bits(signed char n)
+/* Prints the buttons of a pad as two rows of digits. */
+void dbg_print_entry_flag_bits(signed char slot)
 {
-    int v;
+    int flag;
 
-    dbg_set_cursor_cell(n * 20 + 10, 30);
-    v = (g_pad_state[n].held & 4) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 11, 30);
-    v = (g_pad_state[n].held & 2) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 12, 30);
-    v = (g_pad_state[n].held & 1) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 13, 30);
-    v = (g_pad_state[n].held & 0) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 10, 31);
-    v = (g_pad_state[n].held & 0x400) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 11, 31);
-    v = (g_pad_state[n].held & 0x200) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 12, 31);
-    v = (g_pad_state[n].held & 0x10000) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
-    dbg_set_cursor_cell(n * 20 + 13, 31);
-    v = (g_pad_state[n].held & 0x20000) ? 1 : 0;
-    dbg_printf(k_fmt_entry_flag_d, v);
+    dbg_set_cursor_cell(slot * 20 + 10, 30);
+    flag = (g_pad_state[slot].held & BTN_A) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 11, 30);
+    flag = (g_pad_state[slot].held & BTN_B) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 12, 30);
+    flag = (g_pad_state[slot].held & 1) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 13, 30);
+    flag = (g_pad_state[slot].held & 0) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 10, 31);
+    flag = (g_pad_state[slot].held & BTN_X) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 11, 31);
+    flag = (g_pad_state[slot].held & BTN_Y) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 12, 31);
+    flag = (g_pad_state[slot].held & BTN_R) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
+    dbg_set_cursor_cell(slot * 20 + 13, 31);
+    flag = (g_pad_state[slot].held & BTN_L) ? 1 : 0;
+    dbg_printf(k_fmt_entry_flag_d, flag);
 }
 
+/* Prints the entry flags of both sides */
 void dbg_print_entry_flags_both(void)
 {
     dbg_print_entry_flag_bits(0);

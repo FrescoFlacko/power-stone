@@ -1,6 +1,13 @@
 /* @unit 0c028030-0c028524 -extra=a=400 */
+/* Animated sprites, the sprite queue's drawing, and sprites placed at a projected world point */
 #define OWN_g_game_work
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
+
+/* How a sprite is placed: on the screen, or projected from the world */
+#define SPRITE_SCREEN 0
+#define SPRITE_WORLD 1
+#define SPRITE_WORLD_Z01 2
 
 typedef struct {
     float x, y, z, w;
@@ -10,10 +17,10 @@ typedef struct {
     float x, y, z;
     float width, height;
     float u0, v0, u1, v1;
-    int f28;
-    float f2c;
+    int rot;
+    float alpha;
     int space;
-    int f34;
+    int layer;
 } Sprite;
 typedef struct {
     short id;
@@ -45,8 +52,8 @@ typedef struct {
 } SpriteAnim;
 typedef struct {
     int kind;
-    short f4;
-    unsigned short f6;
+    short rot;
+    unsigned short layer;
     float u0, v0, u1, v1;
     float width, height;
     short dx, dy;
@@ -59,7 +66,7 @@ typedef struct {
     char pb4[4];
     signed char mode;
     char pb9[3];
-    float fbc;
+    float alpha;
 } CellPart;
 typedef struct {
     char p0[0x50];
@@ -111,13 +118,14 @@ void draw_project_point_sprite(Sprite *source)
     nlCalcPoint44(&next, &adjacent);
     nlSelectMatrixStack(1);
     nlPopMatrix(1);
-    point.x = ((projected.x / projected.w + 1.0f) / 2.0f) * 640.0f;
-    point.y = -((projected.y / projected.w + 1.0f) / 2.0f * 480.0f) + 480.0f;
+    point.x = ((projected.x / projected.w + 1.0f) / 2.0f) * SCREEN_W;
+    point.y = -((projected.y / projected.w + 1.0f) / 2.0f * SCREEN_H) + SCREEN_H;
     point.z = -(transformed.z * 1.0f);
     extent = ((adjacent.x / adjacent.w + 1.0f) / 2.0f) * 640.0f;
     extent -= point.x;
 #ifdef PS1_DC_PORT
-    point.x = dc_port_unsqueeze_x(point.x, dc_port_wide); /* projected already: dc_port_sprite_draw narrows it */
+    point.x = dc_port_unsqueeze_x(
+        point.x, dc_port_wide); /* projected already: dc_port_sprite_draw narrows it */
     extent = dc_port_unsqueeze_width(extent, dc_port_wide);
 #endif
     *(Vec3 *)&object.x = point;
@@ -146,13 +154,14 @@ void draw_project_point_sprite_z01(Sprite *source)
     nlCalcPoint44(&next, &adjacent);
     nlSelectMatrixStack(1);
     nlPopMatrix(1);
-    point.x = ((projected.x / projected.w + 1.0f) / 2.0f) * 640.0f;
-    point.y = -((projected.y / projected.w + 1.0f) / 2.0f * 480.0f) + 480.0f;
+    point.x = ((projected.x / projected.w + 1.0f) / 2.0f) * SCREEN_W;
+    point.y = -((projected.y / projected.w + 1.0f) / 2.0f * SCREEN_H) + SCREEN_H;
     point.z = -(transformed.z * 1.0f);
     extent = ((adjacent.x / adjacent.w + 1.0f) / 2.0f) * 640.0f;
     extent -= point.x;
 #ifdef PS1_DC_PORT
-    point.x = dc_port_unsqueeze_x(point.x, dc_port_wide); /* projected already: dc_port_sprite_draw narrows it */
+    point.x = dc_port_unsqueeze_x(
+        point.x, dc_port_wide); /* projected already: dc_port_sprite_draw narrows it */
     extent = dc_port_unsqueeze_width(extent, dc_port_wide);
 #endif
     object.x = point.x;
@@ -164,11 +173,13 @@ void draw_project_point_sprite_z01(Sprite *source)
     nl_sprite_draw((UiSprite *)&object);
 }
 
+/* Empties the sprite queue without drawing it */
 void ui_sprite_queue_clear_count(void)
 {
     g_ui_sprite_queue_count = 0;
 }
 
+/* Draws every queued sprite */
 void ui_sprite_queue_flush(void)
 {
     Sprite object;
@@ -194,20 +205,21 @@ void ui_sprite_queue_flush(void)
         object.v0 = frame->v0;
         object.v1 = frame->v1;
         switch (g_ui_sprite_queue[g_ui_sprite_queue_count].mode) {
-        case 0:
+        case SPRITE_SCREEN:
             object.space = 2;
             nl_sprite_draw((UiSprite *)&object);
             break;
-        case 1:
+        case SPRITE_WORLD:
             draw_project_point_sprite(&object);
             break;
-        case 2:
+        case SPRITE_WORLD_Z01:
             draw_project_point_sprite_z01(&object);
             break;
         }
     }
 }
 
+/* Loads one frame into a sprite animation */
 void ui_sprite_anim_set_frame(SpriteAnim *anim, AnimFrame *frame)
 {
     anim->timer = frame->duration;
@@ -215,6 +227,7 @@ void ui_sprite_anim_set_frame(SpriteAnim *anim, AnimFrame *frame)
     anim->frame = frame;
 }
 
+/* Advances a sprite animation and reports when it loops */
 int ui_sprite_anim_tick(SpriteAnim *anim)
 {
     AnimFrame *frame;
@@ -233,38 +246,39 @@ int ui_sprite_anim_tick(SpriteAnim *anim)
     return wrapped;
 }
 
-void ui_draw_cell_object(CellObj *o)
+/* Draws the sprite cells of every part of an object */
+void ui_draw_cell_object(CellObj *obj)
 {
     Sprite object;
     CellPart *part;
     CellDef *cell;
     int i;
 
-    for (i = 0; i < o->nparts; i++) {
-        part = o->part[i];
+    for (i = 0; i < obj->nparts; i++) {
+        part = obj->part[i];
         cell = part->cell;
         object.kind = cell->kind;
         object.x = part->pos.x + cell->dx;
         object.y = part->pos.y + cell->dy;
         object.z = part->pos.z;
-        object.f28 = cell->f4;
-        object.f34 = cell->f6;
+        object.rot = cell->rot;
+        object.layer = cell->layer;
         object.u0 = cell->u0;
         object.v0 = cell->v0;
         object.u1 = cell->u1;
         object.v1 = cell->v1;
-        object.width = o->scale_x * cell->width;
-        object.height = o->scale_y * cell->height;
-        object.f2c = part->fbc;
+        object.width = obj->scale_x * cell->width;
+        object.height = obj->scale_y * cell->height;
+        object.alpha = part->alpha;
         switch (part->mode) {
-        case 0:
+        case SPRITE_SCREEN:
             object.space = 2;
             nl_sprite_draw((UiSprite *)&object);
             break;
-        case 1:
+        case SPRITE_WORLD:
             draw_project_point_sprite(&object);
             break;
-        case 2:
+        case SPRITE_WORLD_Z01:
             draw_project_point_sprite_z01(&object);
             break;
         }

@@ -1,7 +1,10 @@
 /* @unit 0c084b1c-0c085df8 @fill 00 -macsave=1 -extra=a=400 */
+/* Kraken: the power attacks. 1 and 3 are the bomb, 2 and 4 the hook, 5 the grab with a growing weapon, 6, 7 and 8
+   the salvo; the second number of a pair is the one used in the air. */
 #define OWN_g_players
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad0[0x308];
@@ -17,38 +20,38 @@ typedef struct {
 } PlPartsBlock_0;
 typedef struct Player_0 {
     char pad0[0xb - 0x0];
-    char phase;
+    char step2;
     char padc[0x30 - 0xc];
     int angle;
     char pad34[0x38 - 0x34];
     Vec3 vel;
     Vec3 acc;
     char pad50[0xec - 0x50];
-    short fec;
-    short fee;
-    short ff0;
+    short timer;
+    short count_a;
+    short count_b;
     char padf2[0x2dc - 0xf2];
-    unsigned int buttons;
+    unsigned int held;
     char pad2e0[0x1e80 - 0x2e0];
     PlPartsBlock_0 pb;
     char pad3a00[0x5ca0 - 0x3a00];
     char f5ca0;
     char pad5ca1[0x719e - 0x5ca1];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char pad71a0[0x71a8 - 0x71a0];
-    char f71a8;
-    char f71a9;
-    char f71aa;
+    char motion_dirty_a;
+    char motion_dirty_b;
+    char key_flags;
     char pad71ab[0x71bc - 0x71ab];
-    char f71bc;
+    char ground_mode;
     char pad71bd[0x71f4 - 0x71bd];
-    short f71f4;
+    short power_gauge;
     char pad71f6[0x7223 - 0x71f6];
-    char f7223;
+    char attack_kind;
     char pad7224[0x7243 - 0x7224];
-    char f7243;
+    char turn_frames;
     char pad7244[0x7248 - 0x7244];
-    int f7248;
+    int target_yaw;
     char pad724c[0x72bc - 0x724c];
     PlWork_0 f72bc;
 } Player_0;
@@ -72,13 +75,13 @@ typedef struct Player_1 {
     char pad0[0x3 - 0x0];
     char slot;
     char pad4[0xb - 0x4];
-    char phase;
+    char step2;
     char padc[0x20 - 0xc];
     Vec3 pos;
     char pad2c[0x38 - 0x2c];
     Vec3 vel;
     char pad44[0xec - 0x44];
-    short fec;
+    short timer;
     char padee[0x300 - 0xee];
     PlForm_1 form[2];
     char pad1e80[0x3620 - 0x1e80];
@@ -88,15 +91,15 @@ typedef struct Player_1 {
     char pad36d1[0x5ca0 - 0x36d1];
     char f5ca0;
     char pad5ca1[0x71a8 - 0x5ca1];
-    char f71a8;
-    char f71a9;
-    char f71aa;
+    char motion_dirty_a;
+    char motion_dirty_b;
+    char key_flags;
     char pad71ab[0x71f1 - 0x71ab];
-    char f71f1;
+    char power_form;
     char pad71f2[0x7223 - 0x71f2];
-    char f7223;
+    char attack_kind;
     char pad7224[0x7243 - 0x7224];
-    char f7243;
+    char turn_frames;
     char pad7244[0x7254 - 0x7244];
     Vec3 f7254;
     char pad7260[0x72bc - 0x7260];
@@ -105,34 +108,34 @@ typedef struct Player_1 {
 } Player_1;
 typedef struct Player_2 {
     char p0[0xB];
-    signed char phase;
+    signed char step2;
     char p0c[0x30 - 0xC];
     int angle;
     char p34[4];
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec;
-    short fee;
-    short ff0;
-    short ff2;
+    short timer;
+    short count_a;
+    short count_b;
+    short count_c;
     char pf4[0x2DC - 0xF4];
     int held;
     char p2e0[0x710B - 0x2E0];
-    signed char f710b;
-    signed char f710c;
+    signed char effect_flag_b;
+    signed char effect_flag_c;
     char p710d[0x71A8 - 0x710D];
-    signed char f71a8;
-    signed char f71a9;
-    signed char f71aa;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
+    signed char key_flags;
     char p71ab[0x71BC - 0x71AB];
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x721D - 0x71BD];
-    signed char f721d;
+    signed char power_level;
     char p721e[0x7223 - 0x721E];
-    signed char f7223;
+    signed char attack_kind;
     char p7224[0x7248 - 0x7224];
-    int f7248;
+    int target_yaw;
 } Player_2;
 typedef struct {
     short frame;
@@ -147,9 +150,9 @@ struct Player_3 {
     char pad0[0x4];
     signed char chara;
     char pad5[0xb - 0x5];
-    signed char phase;
+    signed char step2;
     char padc[0x1c - 0xc];
-    Player_3 *partner;
+    Player_3 *opponent;
     Vec3 pos;
     int rot_x;
     int angle;
@@ -157,38 +160,38 @@ struct Player_3 {
     Vec3 vel;
     Vec3 acc;
     char pad50[0xec - 0x50];
-    short fec;
-    short fee;
-    short ff0;
-    short ff2;
+    short timer;
+    short count_a;
+    short count_b;
+    short count_c;
     char padf4[0x294 - 0xf4];
-    Player_3 *contact[5];
-    signed char f2a8;
+    Player_3 *contacts[5];
+    signed char ncontacts;
     char pad2a9[0x2dc - 0x2a9];
-    unsigned int buttons;
+    unsigned int held;
     char pad2e0[0x300 - 0x2e0];
     Joint parts0[25];
     char pad1430[0x1e80 - (0x300 + 25 * 0xb0)];
     Joint parts1[31];
     char pad33d0[0x710b - (0x1e80 + 31 * 0xb0)];
-    signed char f710b;
-    signed char f710c;
+    signed char effect_flag_b;
+    signed char effect_flag_c;
     char pad710d[0x719e - 0x710d];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char pad71a0[0x71a8 - 0x71a0];
-    signed char f71a8;
-    signed char f71a9;
-    signed char f71aa;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
+    signed char key_flags;
     char pad71ab[0x71bc - 0x71ab];
-    signed char f71bc;
+    signed char ground_mode;
     char pad71bd[0x71f4 - 0x71bd];
-    short f71f4;
+    short power_gauge;
     char pad71f6[0x720a - 0x71f6];
-    signed char f720a;
+    signed char throw_kind;
     char pad720b[0x7223 - 0x720b];
-    signed char f7223;
+    signed char attack_kind;
     char pad7224[0x7248 - 0x7224];
-    int f7248;
+    int target_yaw;
     char pad724c[0x72bc - 0x724c];
     PlWork_3 f72bc;
 };
@@ -210,195 +213,207 @@ extern KeyFrame_3 k_kraken_attack5_loop_keys[];
 void pl_kraken_attack_kind5_phase1(Player_3 *p);
 void pl_kraken_attack_kind3_phase1(Player_3 *p);
 
-void pl_kraken_attack_dispatch(Player_0 *p)
+/* Runs the step machine of the attack kind. */
+void pl_kraken_attack_dispatch(Player_0 *fighter)
 {
-    switch (p->f7223) {
-    case 1:
-        pl_kraken_attack_kind1(p);
+    switch (fighter->attack_kind) {
+    case POWER_ATTACK_GROUND_X:
+        pl_kraken_attack_kind1(fighter);
         break;
-    case 2:
-        pl_kraken_attack_kind2(p);
+    case POWER_ATTACK_GROUND_Y:
+        pl_kraken_attack_kind2(fighter);
         break;
-    case 3:
-        pl_kraken_attack_kind3(p);
+    case POWER_ATTACK_AIR_X:
+        pl_kraken_attack_kind3(fighter);
         break;
-    case 4:
-        pl_kraken_attack_kind4(p);
+    case POWER_ATTACK_AIR_Y:
+        pl_kraken_attack_kind4(fighter);
         break;
-    case 5:
-        pl_kraken_attack_kind5(p);
+    case POWER_CHORD_GROUND_X:
+        pl_kraken_attack_kind5(fighter);
         break;
-    case 6:
-        pl_kraken_attack_kind6(p);
+    case POWER_CHORD_GROUND_Y:
+        pl_kraken_attack_kind6(fighter);
         break;
-    case 7:
-    case 8:
-        pl_kraken_attack_kind78(p);
+    case POWER_CHORD_AIR_X:
+    case POWER_CHORD_AIR_Y:
+        pl_kraken_attack_kind78(fighter);
         break;
     }
 }
 
-void pl_kraken_attack_kind1_phase0(Player_0 *p)
+/* Spends 288 gauge and aims at the stick direction or, without one, at the target. */
+void pl_kraken_attack_kind1_phase0(Player_0 *fighter)
 {
-    p->phase++;
-    p->vel.z = 0.0f;
-    p->vel.y = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.x = 0.0f;
-    p->f71bc = 0;
-    pl_start_motion((Fighter *)p, 1, 100);
-    p->f71a8 = p->f71a9 = 1;
-    if (p->buttons & 0xf0) {
-        p->f7248 = (pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16) & 0xffff;
+    fighter->step2++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw = (pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16) & ANGLE_MASK;
     } else {
-        p->f7248 = pl_angle_to_target_pos(p) & 0xffff;
+        fighter->target_yaw = pl_angle_to_target_pos(fighter) & ANGLE_MASK;
     }
-    if ((p->f71f4 -= 288.0f) < 0) {
-        p->f71f4 = 0;
+    if ((fighter->power_gauge -= 288.0f) < 0) {
+        fighter->power_gauge = 0;
     }
-    p->fec = 21;
-    pl_kraken_attack_kind1_phase1(p);
+    fighter->timer = 21;
+    pl_kraken_attack_kind1_phase1(fighter);
 }
 
-void pl_kraken_attack_kind1_phase1(Player_0 *p)
+/* Turns to the aim for 21 frames, then throws the bomb. */
+void pl_kraken_attack_kind1_phase1(Player_0 *fighter)
 {
     int diff;
 
-    if (--p->fec == 0) {
-        p->phase++;
-        snd_play_char_voice((Fighter *)p, 54);
-        fx_spawn_kraken_bomb((GameObject *)p, 0);
+    if (--fighter->timer == 0) {
+        fighter->step2++;
+        snd_play_char_voice((Fighter *)fighter, 54);
+        fx_spawn_kraken_bomb((GameObject *)fighter, 0);
     } else {
-        diff = (p->f7248 - p->angle) & 0xffff;
-        if (diff & 0x8000) {
-            diff |= 0xffff0000;
+        diff = (fighter->target_yaw - fighter->angle) & ANGLE_MASK;
+        if (diff & ANGLE_SIGN) {
+            diff |= ANGLE_SIGN_EXT;
         }
-        p->angle = (p->angle + diff / p->fec) & 0xffff;
+        fighter->angle = (fighter->angle + diff / fighter->timer) & ANGLE_MASK;
     }
-    pl_step_motion((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind1_phase2(Player_0 *p)
+/* Waits for the end of the motion. */
+void pl_kraken_attack_kind1_phase2(Player_0 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
     }
 }
 
-void pl_kraken_attack_kind1_phase3(Player_0 *p)
+/* Ends the attack. */
+void pl_kraken_attack_kind1_phase3(Player_0 *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind1(Player_0 *p)
+/* Power attack 1, a bomb from the ground: phase dispatcher. */
+void pl_kraken_attack_kind1(Player_0 *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_kraken_attack_kind1_phase0(p);
+        pl_kraken_attack_kind1_phase0(fighter);
         break;
     case 1:
-        pl_kraken_attack_kind1_phase1(p);
+        pl_kraken_attack_kind1_phase1(fighter);
         break;
     case 2:
-        pl_kraken_attack_kind1_phase2(p);
+        pl_kraken_attack_kind1_phase2(fighter);
         break;
     case 3:
-        pl_kraken_attack_kind1_phase3(p);
+        pl_kraken_attack_kind1_phase3(fighter);
         break;
     }
 }
 
-void pl_kraken_attack_kind2_phase0(Player_0 *p)
+/* Spends 120 gauge and aims at the stick direction or, without one, at the target. */
+void pl_kraken_attack_kind2_phase0(Player_0 *fighter)
 {
-    int ang;
+    int angle;
 
-    p->phase++;
-    p->vel.z = 0.0f;
-    p->vel.y = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.x = 0.0f;
-    p->f71bc = 0;
-    pl_start_motion((Fighter *)p, 1, 96);
-    p->f71a8 = p->f71a9 = 1;
-    if (p->buttons & 0xf0) {
-        p->f7248 = (pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16) & 0xffff;
+    fighter->step2++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 96);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw = (pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16) & ANGLE_MASK;
     } else {
-        p->f7248 = pl_angle_to_target_pos(p) & 0xffff;
+        fighter->target_yaw = pl_angle_to_target_pos(fighter) & ANGLE_MASK;
     }
-    if ((p->f71f4 -= 120.0f) < 0) {
-        p->f71f4 = 0;
+    if ((fighter->power_gauge -= 120.0f) < 0) {
+        fighter->power_gauge = 0;
     }
-    p->ff0 = 13;
-    pl_kraken_attack_kind2_phase1(p);
+    fighter->count_b = 13;
+    pl_kraken_attack_kind2_phase1(fighter);
 }
 
-void pl_kraken_attack_kind2_phase1(Player_0 *p)
+/* Turns to the aim and throws the hook in frame 13. The hook of the model disappears. If no object is free the
+   attack ends. */
+void pl_kraken_attack_kind2_phase1(Player_0 *fighter)
 {
-    PlWork_0 *work = &p->f72bc;
+    PlWork_0 *work = &fighter->f72bc;
     int diff;
 
-    if (p->f719e == 11) {
-        p->pb.parts[34].rot.x -= 0x4000;
-        p->pb.parts[35].rot.x += 0x4000;
+    if (fighter->motion_frame == 11) {
+        fighter->pb.parts[34].rot.x -= ANGLE_90;
+        fighter->pb.parts[35].rot.x += ANGLE_90;
     }
-    if (p->f719e == 13) {
-        if ((work->obj = fx_spawn_kraken_hook(p, 0)) != 0) {
-            fx_spawn_kraken_spin_rings(p, 0);
-            p->pb.parts[34].rot.x = 0;
-            p->pb.parts[35].rot.x = 0;
-            p->pb.parts[34].active = 0;
-            p->pb.parts[35].active = 0;
-            p->f5ca0 = 0;
-            snd_play_char_voice((Fighter *)p, 50);
-            p->phase++;
-            p->fec = 180;
+    if (fighter->motion_frame == 13) {
+        if ((work->obj = fx_spawn_kraken_hook(fighter, 0)) != 0) {
+            fx_spawn_kraken_spin_rings(fighter, 0);
+            fighter->pb.parts[34].rot.x = 0;
+            fighter->pb.parts[35].rot.x = 0;
+            fighter->pb.parts[34].active = 0;
+            fighter->pb.parts[35].active = 0;
+            fighter->f5ca0 = 0;
+            snd_play_char_voice((Fighter *)fighter, 50);
+            fighter->step2++;
+            fighter->timer = 180;
         } else {
-            p->f7223 = 0;
-            pl_end_action_choose_state((Fighter *)p);
+            fighter->attack_kind = 0;
+            pl_end_action_choose_state((Fighter *)fighter);
         }
     }
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->ff0 == 0) {
-        p->ff0 = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_b == 0) {
+        fighter->count_b = 1;
     }
-    diff = (p->f7248 - p->angle) & 0xffff;
-    if (diff & 0x8000) {
-        diff |= 0xffff0000;
+    diff = (fighter->target_yaw - fighter->angle) & ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
-    p->angle = (p->angle + diff / p->ff0) & 0xffff;
+    fighter->angle = (fighter->angle + diff / fighter->count_b) & ANGLE_MASK;
 }
 
-void pl_kraken_attack_kind2_phase2(Player_0 *p)
+/* Waits up to 180 frames for the hook: 2 = it caught something, 3 = it missed. */
+void pl_kraken_attack_kind2_phase2(Player_0 *fighter)
 {
-    PlWork_0 *work = &p->f72bc;
+    PlWork_0 *work = &fighter->f72bc;
     FxObj_0 *obj = work->obj;
     char *state = &obj->f308;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
     if (*state == 2) {
-        p->fec = 30;
-        pl_start_motion((Fighter *)p, 1, 97);
-        p->f71a8 = p->f71a9 = 1;
-        p->phase++;
-        p->f7243 = 4;
-    } else if (--p->fec == 0 || *state == 3) {
-        p->fec = 30;
-        p->phase = 6;
+        fighter->timer = 30;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 97);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
+        fighter->turn_frames = 4;
+    } else if (--fighter->timer == 0 || *state == 3) {
+        fighter->timer = 30;
+        fighter->step2 = 6;
     }
 }
 
-void pl_kraken_attack_kind2_phase3(Player_1 *p)
+/* The hook holds: is pulled to it until he is within 30 units. A wall on the way or a time-out ends the pull. Same
+   code as in attack 4. */
+void pl_kraken_attack_kind2_phase3(Player_1 *fighter)
 {
-    PlWork_1 *work = &p->f72bc;
+    PlWork_1 *work = &fighter->f72bc;
     FxObj_1 *obj = work->obj;
     char *state = &obj->f308;
     Vec3 diff;
@@ -406,341 +421,361 @@ void pl_kraken_attack_kind2_phase3(Player_1 *p)
     float len;
     int angle;
 
-    pl_step_motion((Fighter *)p);
-    thunk_math_mat_get_translate((Joint *)g_players[p->slot].form[g_players[p->slot].f71f1].f580,
-                                 &diff);
+    pl_step_motion((Fighter *)fighter);
+    thunk_math_mat_get_translate(
+        (Joint *)g_players[fighter->slot].form[g_players[fighter->slot].power_form].f580, &diff);
     diff.x = obj->pos.x - diff.x;
     diff.y = obj->pos.y - diff.y;
     diff.z = obj->pos.z - diff.z;
     dist = _builtin_sqrtf(math_pow_float(diff.x, 2.0f) + math_pow_float(diff.z, 2.0f));
     len = _builtin_sqrtf(math_pow_float(diff.y, 2.0f) + math_pow_float(dist, 2.0f));
     if (dist <= 30.0f) {
-        p->pos.x += len * math_sin_angle16(angle);
-        p->pos.z += len * math_cos_angle16(angle);
-        p->vel.x = p->vel.y = p->vel.z = 0.0f;
-        p->f3620 = 1;
-        p->f36d0 = 1;
-        p->f5ca0 = 1;
-        pl_start_motion((Fighter *)p, 1, 98);
-        p->f71a8 = p->f71a9 = 1;
-        p->phase++;
+        fighter->pos.x += len * math_sin_angle16(angle);
+        fighter->pos.z += len * math_cos_angle16(angle);
+        fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+        fighter->f3620 = 1;
+        fighter->f36d0 = 1;
+        fighter->f5ca0 = 1;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 98);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2++;
     } else {
         angle = math_atan2_angle16(diff.x, diff.z);
         math_atan2_angle16(diff.y, dist);
-        p->vel.x = math_sin_angle16(angle) * 30.0f;
-        p->vel.z = math_cos_angle16(angle) * 30.0f;
-        pl_apply_velocity((Fighter *)p);
-        switch (hit_probe_step_by_velocity(p, 60.0f, &p->f7254)) {
+        fighter->vel.x = math_sin_angle16(angle) * 30.0f;
+        fighter->vel.z = math_cos_angle16(angle) * 30.0f;
+        pl_apply_velocity((Fighter *)fighter);
+        switch (hit_probe_step_by_velocity(fighter, 60.0f, &fighter->f7254)) {
         case 1:
-            p->fec = 30;
-            p->phase = 6;
+            fighter->timer = 30;
+            fighter->step2 = 6;
             *state = 9;
             break;
         case 2:
-            if (--p->f7243) {
+            if (--fighter->turn_frames) {
                 break;
             }
-            p->pos.y += p->f7254.x;
+            fighter->pos.y += fighter->f7254.x;
         default:
-            p->f7243 = 4;
-            if (--p->fec == 0) {
-                p->vel.x = p->vel.y = p->vel.z = 0.0f;
-                p->f3620 = 1;
-                p->f36d0 = 1;
-                p->f5ca0 = 1;
-                pl_start_motion((Fighter *)p, 1, 98);
-                p->f71a8 = p->f71a9 = 1;
-                p->phase++;
+            fighter->turn_frames = 4;
+            if (--fighter->timer == 0) {
+                fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+                fighter->f3620 = 1;
+                fighter->f36d0 = 1;
+                fighter->f5ca0 = 1;
+                pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 98);
+                fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+                fighter->step2++;
             }
             break;
         }
     }
 }
 
-void pl_kraken_attack_kind2_phase4(Player_1 *p)
+/* Waits for the end of the motion. */
+void pl_kraken_attack_kind2_phase4(Player_1 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
     }
 }
 
-void pl_kraken_attack_kind2_phase5(Player_1 *p)
+/* Ends the attack. */
+void pl_kraken_attack_kind2_phase5(Player_1 *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind2_phase6(Player_1 *p)
+/* Missed: waits for the hook to come back, at most 30 frames. */
+void pl_kraken_attack_kind2_phase6(Player_1 *fighter)
 {
-    PlWork_1 *work = &p->f72bc;
+    PlWork_1 *work = &fighter->f72bc;
     FxObj_1 *obj = work->obj;
     char *state = &obj->f308;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fec == 0 || *state == 0) {
-        p->vel.x = p->vel.y = p->vel.z = 0.0f;
-        p->f3620 = 1;
-        p->f36d0 = 1;
-        p->f5ca0 = 1;
-        pl_start_motion((Fighter *)p, 1, 98);
-        p->f71a8 = p->f71a9 = 1;
-        p->phase = 4;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0 || *state == 0) {
+        fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+        fighter->f3620 = 1;
+        fighter->f36d0 = 1;
+        fighter->f5ca0 = 1;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 98);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step2 = 4;
     }
 }
 
-void pl_kraken_attack_kind2(Player_1 *p)
+/* Power attack 2, the hook from the ground: phase dispatcher. */
+void pl_kraken_attack_kind2(Player_1 *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_kraken_attack_kind2_phase0((Player_0 *)p);
+        pl_kraken_attack_kind2_phase0((Player_0 *)fighter);
         break;
     case 1:
-        pl_kraken_attack_kind2_phase1((Player_0 *)p);
+        pl_kraken_attack_kind2_phase1((Player_0 *)fighter);
         break;
     case 2:
-        pl_kraken_attack_kind2_phase2((Player_0 *)p);
+        pl_kraken_attack_kind2_phase2((Player_0 *)fighter);
         break;
     case 3:
-        pl_kraken_attack_kind2_phase3(p);
+        pl_kraken_attack_kind2_phase3(fighter);
         break;
     case 4:
-        pl_kraken_attack_kind2_phase4(p);
+        pl_kraken_attack_kind2_phase4(fighter);
         break;
     case 5:
-        pl_kraken_attack_kind2_phase5(p);
+        pl_kraken_attack_kind2_phase5(fighter);
         break;
     case 6:
-        pl_kraken_attack_kind2_phase6(p);
+        pl_kraken_attack_kind2_phase6(fighter);
         break;
     }
 }
 
-void pl_kraken_step_shot_salvo(Player_2 *p, short add)
+/* Fires five shots with waits from a table (kinds 6, 7 and 8) */
+void pl_kraken_step_shot_salvo(Player_2 *fighter, short add)
 {
-    if (p->ff0 < 5) {
-        if (p->fee == 0) {
-            fx_spawn_34((GameObject *)p, p->ff0 + add);
-            p->fee = k_kraken_salvo_shot_counts[p->ff0];
-            p->ff0++;
+    if (fighter->count_b < 5) {
+        if (fighter->count_a == 0) {
+            fx_spawn_34((GameObject *)fighter, fighter->count_b + add);
+            fighter->count_a = k_kraken_salvo_shot_counts[fighter->count_b];
+            fighter->count_b++;
         } else {
-            p->fee--;
+            fighter->count_a--;
         }
     }
-    if (p->ff2) {
-        p->ff2--;
+    if (fighter->count_c) {
+        fighter->count_c--;
     }
 }
 
-void pl_kraken_attack_kind6_phase0(Player_2 *p)
+/* Aims at the stick direction or, without one, at the target. */
+void pl_kraken_attack_kind6_phase0(Player_2 *fighter)
 {
-    p->phase++;
-    p->vel.x = p->vel.y = p->vel.z = 0.0f;
-    p->acc.x = p->acc.y = p->acc.z = 0.0f;
-    p->f7248 = p->angle;
-    p->f710b = 0;
-    p->f710c = 0;
-    p->f71bc = 0;
-    pl_start_motion((Fighter *)p, 1, 102);
-    p->f71a8 = p->f71a9 = 1;
-    p->fec = 15;
-    if (p->held & 0xf0) {
-        p->f7248 = (pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16) & 0xFFFF;
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.y = fighter->vel.z = 0.0f;
+    fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+    fighter->target_yaw = fighter->angle;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 102);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->timer = 15;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw = (pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16) & ANGLE_MASK;
     } else {
-        p->f7248 = pl_angle_to_target_pos(p) & 0xFFFF;
+        fighter->target_yaw = pl_angle_to_target_pos(fighter) & ANGLE_MASK;
     }
-    pl_kraken_attack_kind6_phase1(p);
+    pl_kraken_attack_kind6_phase1(fighter);
 }
 
-void pl_kraken_attack_kind6_phase1(Player_2 *p)
+/* Turns to the aim, then both fighters freeze. The waits from here on depend on the power level. */
+void pl_kraken_attack_kind6_phase1(Player_2 *fighter)
 {
-    int d;
+    int diff;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
-        p->fec = k_kraken_salvo_start_delays[p->f721d];
-        pl_start_motion((Fighter *)p, 1, 103);
-        p->f71a8 = p->f71a9 = 1;
-        pl_start_hit_freeze(p, 0);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+        fighter->timer = k_kraken_salvo_start_delays[fighter->power_level];
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 103);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        pl_start_hit_freeze(fighter, 0);
     } else {
-        if (--p->fec == 0) {
-            p->fec = 1;
+        if (--fighter->timer == 0) {
+            fighter->timer = 1;
         }
-        d = ((short)p->f7248 - p->angle) & 0xFFFF;
-        if (d & 0x8000) {
-            d |= 0xFFFF0000;
+        diff = ((short)fighter->target_yaw - fighter->angle) & ANGLE_MASK;
+        if (diff & ANGLE_SIGN) {
+            diff |= ANGLE_SIGN_EXT;
         }
-        p->angle = (p->angle + d / p->fec) & 0xFFFF;
+        fighter->angle = (fighter->angle + diff / fighter->timer) & ANGLE_MASK;
     }
 }
 
-void pl_kraken_attack_kind6_phase2(Player_2 *p)
+/* Holds motion 103 for its delay. */
+void pl_kraken_attack_kind6_phase2(Player_2 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (--p->fec == 0) {
-        p->phase++;
-        p->fec = 10;
-        pl_start_motion((Fighter *)p, 1, 104);
-        p->f71a8 = p->f71a9 = 1;
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->step2++;
+        fighter->timer = 10;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 104);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_kraken_attack_kind6_phase3(Player_2 *p)
+/* After 10 frames the salvo starts. */
+void pl_kraken_attack_kind6_phase3(Player_2 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (--p->fec == 0) {
-        p->phase++;
-        p->fec = k_kraken_salvo_end_delays[p->f721d];
-        p->fee = 0;
-        p->ff0 = 0;
-        p->ff2 = 60;
-        snd_play_char_voice((Fighter *)p, 48);
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->step2++;
+        fighter->timer = k_kraken_salvo_end_delays[fighter->power_level];
+        fighter->count_a = 0;
+        fighter->count_b = 0;
+        fighter->count_c = 60;
+        snd_play_char_voice((Fighter *)fighter, 48);
     }
 }
 
-void pl_kraken_attack_kind6_phase4(Player_2 *p)
+/* Salvo during motion 104. */
+void pl_kraken_attack_kind6_phase4(Player_2 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
-        pl_start_motion((Fighter *)p, 1, 105);
-        p->f71a8 = p->f71a9 = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 105);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
-    pl_kraken_step_shot_salvo(p, 0);
-    p->fec--;
+    pl_kraken_step_shot_salvo(fighter, 0);
+    fighter->timer--;
 }
 
-void pl_kraken_attack_kind6_phase5(Player_2 *p)
+/* Salvo during motion 105 until the time is up. */
+void pl_kraken_attack_kind6_phase5(Player_2 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    pl_kraken_step_shot_salvo(p, 0);
-    if (--p->fec == 0) {
-        p->phase++;
-        pl_start_motion((Fighter *)p, 1, 106);
-        p->f71a8 = p->f71a9 = 1;
-    }
-}
-
-void pl_kraken_attack_kind6_phase6(Player_2 *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_kraken_step_shot_salvo(fighter, 0);
+    if (--fighter->timer == 0) {
+        fighter->step2++;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 106);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_kraken_attack_kind6_phase7(Player_2 *p)
+/* Waits for the end of the motion. */
+void pl_kraken_attack_kind6_phase6(Player_2 *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+    }
 }
 
-void pl_kraken_attack_kind6(Player_2 *p)
+/* Ends the attack. */
+void pl_kraken_attack_kind6_phase7(Player_2 *fighter)
 {
-    switch (p->phase) {
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
+}
+
+/* Power attack 6, a salvo of shots from the ground: phase dispatcher. */
+void pl_kraken_attack_kind6(Player_2 *fighter)
+{
+    switch (fighter->step2) {
     case 0:
-        pl_kraken_attack_kind6_phase0(p);
+        pl_kraken_attack_kind6_phase0(fighter);
         break;
     case 1:
-        pl_kraken_attack_kind6_phase1(p);
+        pl_kraken_attack_kind6_phase1(fighter);
         break;
     case 2:
-        pl_kraken_attack_kind6_phase2(p);
+        pl_kraken_attack_kind6_phase2(fighter);
         break;
     case 3:
-        pl_kraken_attack_kind6_phase3(p);
+        pl_kraken_attack_kind6_phase3(fighter);
         break;
     case 4:
-        pl_kraken_attack_kind6_phase4(p);
+        pl_kraken_attack_kind6_phase4(fighter);
         break;
     case 5:
-        pl_kraken_attack_kind6_phase5(p);
+        pl_kraken_attack_kind6_phase5(fighter);
         break;
     case 6:
-        pl_kraken_attack_kind6_phase6(p);
+        pl_kraken_attack_kind6_phase6(fighter);
         break;
     case 7:
-        pl_kraken_attack_kind6_phase7(p);
+        pl_kraken_attack_kind6_phase7(fighter);
         break;
     }
 }
 
-void pl_kraken_step_joint_keyframes(Player_3 *p)
+/* Rotates one Kraken joint along a keyframe table */
+void pl_kraken_step_joint_keyframes(Player_3 *fighter)
 {
-    Joint *part = &p->parts1[30];
-    PlWork_3 *work = &p->f72bc;
-    KeyFrame_3 *kf;
+    Joint *part = &fighter->parts1[30];
+    PlWork_3 *work = &fighter->f72bc;
+    KeyFrame_3 *key;
 
-    kf = work->kf;
-    while (p->f719e > kf->frame) {
-        kf++;
+    key = work->kf;
+    while (fighter->motion_frame > key->frame) {
+        key++;
     }
-    if (p->f719e == kf->frame) {
-        part->rot.x = kf->x;
-        part->rot.y = kf->y;
-        part->rot.z = kf->z;
+    if (fighter->motion_frame == key->frame) {
+        part->rot.x = key->x;
+        part->rot.y = key->y;
+        part->rot.z = key->z;
     } else {
-        Rot3 d;
-        short tmp;
+        Rot3 step;
+        short delta;
 
-        tmp = kf->x - (kf - 1)->x;
-        tmp = tmp / (kf->frame - (kf - 1)->frame);
-        d.x = tmp;
-        if (d.x & 0x8000) {
-            d.x |= 0xFFFF0000;
+        delta = key->x - (key - 1)->x;
+        delta = delta / (key->frame - (key - 1)->frame);
+        step.x = delta;
+        if (step.x & ANGLE_SIGN) {
+            step.x |= ANGLE_SIGN_EXT;
         }
-        part->rot.x += d.x;
+        part->rot.x += step.x;
 
-        tmp = kf->y - (kf - 1)->y;
-        tmp = tmp / (kf->frame - (kf - 1)->frame);
-        d.y = tmp;
-        if (d.y & 0x8000) {
-            d.y |= 0xFFFF0000;
+        delta = key->y - (key - 1)->y;
+        delta = delta / (key->frame - (key - 1)->frame);
+        step.y = delta;
+        if (step.y & ANGLE_SIGN) {
+            step.y |= ANGLE_SIGN_EXT;
         }
-        part->rot.y += d.y;
+        part->rot.y += step.y;
 
-        tmp = kf->z - (kf - 1)->z;
-        tmp = tmp / (kf->frame - (kf - 1)->frame);
-        d.z = tmp;
-        if (d.z & 0x8000) {
-            d.z |= 0xFFFF0000;
+        delta = key->z - (key - 1)->z;
+        delta = delta / (key->frame - (key - 1)->frame);
+        step.z = delta;
+        if (step.z & ANGLE_SIGN) {
+            step.z |= ANGLE_SIGN_EXT;
         }
-        part->rot.z += d.z;
+        part->rot.z += step.z;
     }
 }
 
-void pl_kraken_spawn_random_fx(Player_3 *p)
+/* One splash for the weapon. One time in 32 it is the next of a short list picked by count_b, otherwise a common
+   one at random. */
+void pl_kraken_spawn_random_fx(Player_3 *fighter)
 {
-    if ((unsigned int)(math_rand_float() * 255.0f) % 32 == 0 && p->fee > 0) {
-        fx_spawn_kraken_splash((GameObject *)p, k_kraken_salvo_shot_kinds[p->ff0][--p->fee]);
+    if ((unsigned int)(math_rand_float() * RAND_SPAN) % 32 == 0 && fighter->count_a > 0) {
+        fx_spawn_kraken_splash((GameObject *)fighter,
+                               k_kraken_salvo_shot_kinds[fighter->count_b][--fighter->count_a]);
     } else {
-        fx_spawn_kraken_splash((GameObject *)p, (unsigned int)(math_rand_float() * 255.0f) % 3);
+        fx_spawn_kraken_splash((GameObject *)fighter,
+                               (unsigned int)(math_rand_float() * RAND_SPAN) % 3);
     }
 }
 
-void pl_kraken_drag_opponent(Player_3 *p)
+/* Moves the opponent sideways when in front of Kraken's spin */
+void pl_kraken_drag_opponent(Player_3 *fighter)
 {
     int i;
     float dx, dy, dz;
-    int ang;
+    int angle;
     int diff;
     int ang2;
 
-    for (i = 0; i < p->f2a8; i++) {
-        if (p->contact[i] == p->partner) {
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (fighter->contacts[i] == fighter->opponent) {
             return;
         }
     }
-    dx = p->partner->pos.x - p->pos.x;
-    dy = p->partner->pos.y - p->pos.y;
-    dz = p->partner->pos.z - p->pos.z;
+    dx = fighter->opponent->pos.x - fighter->pos.x;
+    dy = fighter->opponent->pos.y - fighter->pos.y;
+    dz = fighter->opponent->pos.z - fighter->pos.z;
     if (dx == 0.0f) {
         dx = 0.000001f;
     }
@@ -750,250 +785,263 @@ void pl_kraken_drag_opponent(Player_3 *p)
     if (dz == 0.0f) {
         dz = 0.000001f;
     }
-    ang = math_atan_angle16(-dz / dx);
+    angle = math_atan_angle16(-dz / dx);
     if (dx < 0.0f) {
-        ang += 0x8000;
+        angle += ANGLE_180;
     }
-    diff = (p->angle - ang + 0xE000) & 0xFFFF;
-    if (diff < 0x4000) {
-        ang += 0x4000;
-        ang2 = ang & 0xFFFF;
-        p->partner->pos.x -= math_sin_angle16(ang2) * 5.0f;
-        p->partner->pos.z -= math_cos_angle16(ang2) * 5.0f;
+    diff = (fighter->angle - angle + 0xE000) & ANGLE_MASK;
+    if (diff < ANGLE_90) {
+        angle += ANGLE_90;
+        ang2 = angle & ANGLE_MASK;
+        fighter->opponent->pos.x -= math_sin_angle16(ang2) * 5.0f;
+        fighter->opponent->pos.z -= math_cos_angle16(ang2) * 5.0f;
     }
 }
 
-void pl_kraken_turn_to_opponent_slow(Player_3 *p)
+/* Turns Kraken to the opponent by at most three degrees */
+void pl_kraken_turn_to_opponent_slow(Player_3 *fighter)
 {
     int diff;
 
-    diff = (pl_angle_to_target_pos(p) - p->angle) & 0xFFFF;
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    diff = (pl_angle_to_target_pos(fighter) - fighter->angle) & ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
     if (diff >= 0) {
-        if (diff > 546) {
-            p->angle += 546;
+        if (diff > ANGLE_3) {
+            fighter->angle += ANGLE_3;
         } else {
-            p->angle += diff;
+            fighter->angle += diff;
         }
     } else {
-        if (diff >= -546) {
-            p->angle += diff;
+        if (diff >= -ANGLE_3) {
+            fighter->angle += diff;
         } else {
-            p->angle += -546;
+            fighter->angle += -ANGLE_3;
         }
     }
-    p->angle &= 0xFFFF;
+    fighter->angle &= ANGLE_MASK;
 }
 
-void pl_kraken_attack_kind5_phase0(Player_3 *p)
+/* Kraken power attack 5, phase 0: stops and starts */
+void pl_kraken_attack_kind5_phase0(Player_3 *fighter)
 {
-    PlWork_3 *work = &p->f72bc;
+    PlWork_3 *work = &fighter->f72bc;
 
-    p->phase++;
-    p->vel.z = 0.0f;
-    p->vel.y = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.x = 0.0f;
-    p->f710b = 0;
-    p->f710c = 0;
-    p->f71bc = 0;
-    pl_start_motion((Fighter *)p, 1, 107);
-    p->f71a8 = p->f71a9 = 1;
-    p->fee = 4;
-    p->ff0 = (unsigned int)(math_rand_float() * 255.0f) % 8;
-    p->f7248 = pl_angle_to_target_pos(p) & 0xFFFF;
-    p->fec = 13;
+    fighter->step2++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->effect_flag_b = 0;
+    fighter->effect_flag_c = 0;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 107);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->count_a = 4;
+    fighter->count_b = (unsigned int)(math_rand_float() * RAND_SPAN) % 8;
+    fighter->target_yaw = pl_angle_to_target_pos(fighter) & ANGLE_MASK;
+    fighter->timer = 13;
     work->kf = k_kraken_attack5_start_keys;
-    pl_kraken_step_joint_keyframes(p);
-    pl_kraken_attack_kind5_phase1(p);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_kraken_attack_kind5_phase1(fighter);
 }
 
-void pl_kraken_attack_kind5_phase1(Player_3 *p)
+/* Kraken power attack 5, phase 1: grows the weapon part and turns */
+void pl_kraken_attack_kind5_phase1(Player_3 *fighter)
 {
-    PlWork_3 *work = &p->f72bc;
+    PlWork_3 *work = &fighter->f72bc;
     Joint *part;
-    float s;
+    float scale;
     int diff;
 
-    part = &p->parts0[24];
-    s = part->scale.x;
-    s += 0.16666666f;
-    if (s > 3.0f) {
-        s = 3.0f;
+    part = &fighter->parts0[24];
+    scale = part->scale.x;
+    scale += 0.16666666f;
+    if (scale > 3.0f) {
+        scale = 3.0f;
     }
-    part->scale.x = part->scale.y = part->scale.z = s;
-    diff = ((short)p->f7248 - p->angle) & 0xFFFF;
-    if (diff & 0x8000) {
-        diff |= 0xFFFF0000;
+    part->scale.x = part->scale.y = part->scale.z = scale;
+    diff = ((short)fighter->target_yaw - fighter->angle) & ANGLE_MASK;
+    if (diff & ANGLE_SIGN) {
+        diff |= ANGLE_SIGN_EXT;
     }
-    p->angle = (p->angle + diff / p->fec) & 0xFFFF;
-    if (--p->fec == 0) {
-        p->fec = 1;
+    fighter->angle = (fighter->angle + diff / fighter->timer) & ANGLE_MASK;
+    if (--fighter->timer == 0) {
+        fighter->timer = 1;
     }
-    pl_step_motion((Fighter *)p);
-    pl_kraken_step_joint_keyframes(p);
-    if (p->f71aa) {
-        p->phase++;
-        p->fec = 120;
-        pl_start_motion((Fighter *)p, 1, 108);
-        p->f71a8 = p->f71a9 = 1;
-        part = &p->parts0[24];
+    pl_step_motion((Fighter *)fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+        fighter->timer = 120;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 108);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        part = &fighter->parts0[24];
         part->scale.x = part->scale.y = part->scale.z = 3.0f;
         work->kf = k_kraken_attack5_loop_keys;
-        pl_kraken_step_joint_keyframes(p);
-        snd_play_char_voice((Fighter *)p, 52);
-        obj_set_record_char((GameObject *)p, 116);
-        pl_start_hit_freeze(p, 0);
+        pl_kraken_step_joint_keyframes(fighter);
+        snd_play_char_voice((Fighter *)fighter, 52);
+        obj_set_record_char((GameObject *)fighter, 116);
+        pl_start_hit_freeze(fighter, 0);
     }
 }
 
-void pl_kraken_attack_kind5_phase2(Player_3 *p)
+/* Kraken power attack 5, phase 2: drags the opponent in, throws on a hit */
+void pl_kraken_attack_kind5_phase2(Player_3 *fighter)
 {
-    PlWork_3 *work = &p->f72bc;
+    PlWork_3 *work = &fighter->f72bc;
 
-    if (pl_get_hit_count_of_opponent(p) && p->partner->chara != 10 && game_is_battle_active()) {
-        p->f720a = 0;
-        pl_enter_state_27_28((Fighter *)p, 3);
+    if (pl_get_hit_count_of_opponent(fighter) && fighter->opponent->chara != CHARA_VALGAS_BOSS &&
+        game_is_battle_active()) {
+        fighter->throw_kind = THROW_KIND_MOVE;
+        pl_enter_state_27_28((Fighter *)fighter, 3);
         return;
     }
-    pl_kraken_turn_to_opponent_slow(p);
-    pl_kraken_spawn_random_fx(p);
-    pl_kraken_drag_opponent(p);
-    pl_step_motion((Fighter *)p);
-    pl_kraken_step_joint_keyframes(p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->fec == 0 || !game_is_battle_active()) {
-        p->phase++;
-        pl_start_motion((Fighter *)p, 1, 106);
-        p->f71a8 = p->f71a9 = 1;
+    pl_kraken_turn_to_opponent_slow(fighter);
+    pl_kraken_spawn_random_fx(fighter);
+    pl_kraken_drag_opponent(fighter);
+    pl_step_motion((Fighter *)fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0 || !game_is_battle_active()) {
+        fighter->step2++;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 106);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         work->kf = (KeyFrame_3 *)k_kraken_dive_end_keys;
-        pl_kraken_step_joint_keyframes(p);
+        pl_kraken_step_joint_keyframes(fighter);
     }
 }
 
-void pl_kraken_attack_kind5_phase3(Player_3 *p)
+/* Kraken power attack 5, phase 3: shrinks the weapon part */
+void pl_kraken_attack_kind5_phase3(Player_3 *fighter)
 {
     Joint *part;
-    float s;
+    float scale;
 
-    part = &p->parts0[24];
-    s = part->scale.x;
-    s += -0.10526315f;
-    if (s < 1.0f) {
-        s = 1.0f;
+    part = &fighter->parts0[24];
+    scale = part->scale.x;
+    scale += -0.10526315f;
+    if (scale < 1.0f) {
+        scale = 1.0f;
     }
-    part->scale.x = part->scale.y = part->scale.z = s;
-    pl_step_motion((Fighter *)p);
-    pl_kraken_step_joint_keyframes(p);
-    if (p->f71aa) {
-        p->phase++;
-        part = &p->parts0[24];
+    part->scale.x = part->scale.y = part->scale.z = scale;
+    pl_step_motion((Fighter *)fighter);
+    pl_kraken_step_joint_keyframes(fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+        part = &fighter->parts0[24];
         part->scale.x = part->scale.y = part->scale.z = 1.0f;
     }
 }
 
-void pl_kraken_attack_kind5_phase4(Player_3 *p)
+/* Kraken power attack 5, phase 4: ends the action */
+void pl_kraken_attack_kind5_phase4(Player_3 *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind5(Player_3 *p)
+/* Power attack 5, the grab: phase dispatcher. */
+void pl_kraken_attack_kind5(Player_3 *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_kraken_attack_kind5_phase0(p);
+        pl_kraken_attack_kind5_phase0(fighter);
         break;
     case 1:
-        pl_kraken_attack_kind5_phase1(p);
+        pl_kraken_attack_kind5_phase1(fighter);
         break;
     case 2:
-        pl_kraken_attack_kind5_phase2(p);
+        pl_kraken_attack_kind5_phase2(fighter);
         break;
     case 3:
-        pl_kraken_attack_kind5_phase3(p);
+        pl_kraken_attack_kind5_phase3(fighter);
         break;
     case 4:
-        pl_kraken_attack_kind5_phase4(p);
+        pl_kraken_attack_kind5_phase4(fighter);
         break;
     }
 }
 
-void pl_kraken_attack_kind3_phase0(Player_3 *p)
+/* Stops in the air, spends 288 gauge and aims. */
+void pl_kraken_attack_kind3_phase0(Player_3 *fighter)
 {
-    p->phase++;
-    p->vel.z = 0.0f;
-    p->vel.y = 0.0f;
-    p->vel.x = 0.0f;
-    p->acc.z = 0.0f;
-    p->acc.y = 0.0f;
-    p->acc.x = 0.0f;
-    p->f71bc = 2;
-    pl_start_motion((Fighter *)p, 1, 101);
-    p->f71a8 = p->f71a9 = 1;
-    if (p->buttons & 0xf0) {
-        p->f7248 = (pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16) & 0xffff;
+    fighter->step2++;
+    fighter->vel.z = 0.0f;
+    fighter->vel.y = 0.0f;
+    fighter->vel.x = 0.0f;
+    fighter->acc.z = 0.0f;
+    fighter->acc.y = 0.0f;
+    fighter->acc.x = 0.0f;
+    fighter->ground_mode = GROUND_AIR;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 101);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if (fighter->held & BTN_DIRS) {
+        fighter->target_yaw = (pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16) & ANGLE_MASK;
     } else {
-        p->f7248 = pl_angle_to_target_pos(p) & 0xffff;
+        fighter->target_yaw = pl_angle_to_target_pos(fighter) & ANGLE_MASK;
     }
-    if ((p->f71f4 -= 288.0f) < 0) {
-        p->f71f4 = 0;
+    if ((fighter->power_gauge -= 288.0f) < 0) {
+        fighter->power_gauge = 0;
     }
-    p->fec = 21;
-    pl_kraken_attack_kind3_phase1(p);
+    fighter->timer = 21;
+    pl_kraken_attack_kind3_phase1(fighter);
 }
 
-void pl_kraken_attack_kind3_phase1(Player_3 *p)
+/* Turns to the aim for 21 frames, then throws the bomb. */
+void pl_kraken_attack_kind3_phase1(Player_3 *fighter)
 {
     int diff;
 
-    if (--p->fec == 0) {
-        p->phase++;
-        snd_play_char_voice((Fighter *)p, 54);
-        fx_spawn_kraken_bomb((GameObject *)p, 1);
+    if (--fighter->timer == 0) {
+        fighter->step2++;
+        snd_play_char_voice((Fighter *)fighter, 54);
+        fx_spawn_kraken_bomb((GameObject *)fighter, 1);
     } else {
-        diff = ((short)p->f7248 - p->angle) & 0xFFFF;
-        if (diff & 0x8000) {
-            diff |= 0xFFFF0000;
+        diff = ((short)fighter->target_yaw - fighter->angle) & ANGLE_MASK;
+        if (diff & ANGLE_SIGN) {
+            diff |= ANGLE_SIGN_EXT;
         }
-        p->angle = (p->angle + diff / p->fec) & 0xFFFF;
+        fighter->angle = (fighter->angle + diff / fighter->timer) & ANGLE_MASK;
     }
-    pl_step_motion((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind3_phase2(Player_3 *p)
+/* Waits for the end of the motion. */
+void pl_kraken_attack_kind3_phase2(Player_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
     }
 }
 
-void pl_kraken_attack_kind3_phase3(Player_3 *p)
+/* Ends the attack. */
+void pl_kraken_attack_kind3_phase3(Player_3 *fighter)
 {
-    p->f7223 = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_kraken_attack_kind3(Player_3 *p)
+/* Power attack 3, a bomb from the air: phase dispatcher. */
+void pl_kraken_attack_kind3(Player_3 *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_kraken_attack_kind3_phase0(p);
+        pl_kraken_attack_kind3_phase0(fighter);
         break;
     case 1:
-        pl_kraken_attack_kind3_phase1(p);
+        pl_kraken_attack_kind3_phase1(fighter);
         break;
     case 2:
-        pl_kraken_attack_kind3_phase2(p);
+        pl_kraken_attack_kind3_phase2(fighter);
         break;
     case 3:
-        pl_kraken_attack_kind3_phase3(p);
+        pl_kraken_attack_kind3_phase3(fighter);
         break;
     }
 }

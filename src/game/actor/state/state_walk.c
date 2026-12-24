@@ -1,4 +1,5 @@
 /* @unit 0c093998-0c093d88 -macsave=1 */
+/* The state walk (2). */
 #define OWN_fx_spawn_ground_burst
 #define OWN_pl_held_item_release
 #define OWN_pl_can_release_held_item
@@ -19,6 +20,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter g_players[2];
 extern signed char pl_can_release_held_item(Fighter *f);
@@ -39,124 +41,129 @@ extern void thunk_math_mat_get_translate(Joint *m, Vec3 *out);
 extern void fx_spawn_ground_burst(Vec3 *pos, int n);
 extern void pl_change_state(Fighter *f, int state, int arg);
 
-void pl_state_walk_update(Fighter *f)
+/* Walk. It looks for something else to do first, like idle. Then it climbs steps up to 60 units and becomes a jump
+   after 10 frames without ground. Without an item the fighter keeps facing the opponent and walks sideways; with
+   an item it turns into the direction it walks. The footsteps are only played with an item in the hands. */
+void pl_state_walk_update(Fighter *fighter)
 {
-    int d;
+    int diff;
 
-    if (f->held_kind && pl_can_release_held_item(f)) {
-        pl_held_item_release(f);
-        pl_update_walk_motion(f);
+    if (fighter->held_kind && pl_can_release_held_item(fighter)) {
+        pl_held_item_release(fighter);
+        pl_update_walk_motion(fighter);
     }
-    if (pl_check_power_form_attack_input(f) && pl_start_power_form_attack(f)) {
+    if (pl_check_power_form_attack_input(fighter) && pl_start_power_form_attack(fighter)) {
         return;
     }
-    if (pl_check_dual_button_input(f) && pl_try_dual_button_action(f)) {
+    if (pl_check_dual_button_input(fighter) && pl_try_dual_button_action(fighter)) {
         return;
     }
-    if (pl_try_start_move(f)) {
-        pl_change_state(f, 10, 0);
+    if (pl_try_start_move(fighter)) {
+        pl_change_state(fighter, PL_STATE_ATTACK, MOVE_CLASS_GROUND);
         return;
     }
-    if (pl_check_evade_input(f)) {
-        pl_start_item_action(f);
+    if (pl_check_evade_input(fighter)) {
+        pl_start_item_action(fighter);
         return;
     }
-    if (pl_button_jump_pressed(f)) {
-        pl_change_state(f, 4, 0);
+    if (pl_button_jump_pressed(fighter)) {
+        pl_change_state(fighter, PL_STATE_JUMP_START, 0);
         return;
     }
-    if (pl_has_item_action(f)) {
-        pl_change_state(f, 31, 1);
+    if (pl_has_item_action(fighter)) {
+        pl_change_state(fighter, PL_STATE_RUN, 1);
         return;
     }
-    if (!pl_should_walk(f)) {
-        pl_change_state(f, 31, 0);
+    if (!pl_should_walk(fighter)) {
+        pl_change_state(fighter, PL_STATE_RUN, 0);
         return;
     }
-    if (hit_probe_step_max(f, 60.0f, &f->move_speed) == 2) {
-        if (--f->f7243 == 0) {
-            f->pos.y += f->move_speed;
-            f->f7243 = 4;
+    if (hit_probe_step_max(fighter, 60.0f, &fighter->move_speed) == 2) {
+        if (--fighter->step_up_timer == 0) {
+            fighter->pos.y += fighter->move_speed;
+            fighter->step_up_timer = 4;
         }
     } else {
-        f->f7243 = 4;
+        fighter->step_up_timer = 4;
     }
-    if (pl_no_ground(f)) {
-        pl_apply_acceleration(f);
-        if (++f->count_a > 10) {
-            pl_change_state(f, 5, 6);
+    if (pl_no_ground(fighter)) {
+        pl_apply_acceleration(fighter);
+        if (++fighter->count_a > 10) {
+            pl_change_state(fighter, PL_STATE_JUMP, JUMP_FALL);
             return;
         }
     } else {
-        f->count_a = 0;
-        f->vel.y = 0.0f;
-        f->acc.y = f->gravity;
-        if (f->timer) {
-            if (pl_get_held_item_class(f)) {
-                d = (unsigned short)(f->target_yaw - f->rot.y);
-                if (d & 0x8000) {
-                    d |= 0xFFFF0000;
+        fighter->count_a = 0;
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = fighter->gravity;
+        if (fighter->timer) {
+            if (pl_get_held_item_class(fighter)) {
+                diff = (unsigned short)(fighter->target_yaw - fighter->rot.y);
+                if (diff & ANGLE_SIGN) {
+                    diff |= ANGLE_SIGN_EXT;
                 }
-                f->rot.y = (unsigned short)(f->rot.y + d / f->timer);
-                if (--f->timer) {
-                    pl_update_walk_motion(f);
+                fighter->rot.y = (unsigned short)(fighter->rot.y + diff / fighter->timer);
+                if (--fighter->timer) {
+                    pl_update_walk_motion(fighter);
                 }
             } else {
-                d = (unsigned short)(pl_angle_to_target_pos(f) - f->rot.y);
-                if (d & 0x8000) {
-                    d |= 0xFFFF0000;
+                diff = (unsigned short)(pl_angle_to_target_pos(fighter) - fighter->rot.y);
+                if (diff & ANGLE_SIGN) {
+                    diff |= ANGLE_SIGN_EXT;
                 }
-                f->rot.y = (unsigned short)(f->rot.y + d / f->timer);
-                f->timer--;
+                fighter->rot.y = (unsigned short)(fighter->rot.y + diff / fighter->timer);
+                fighter->timer--;
             }
         } else {
-            if (pl_get_held_item_class(f)) {
-                f->rot.y = f->target_yaw;
+            if (pl_get_held_item_class(fighter)) {
+                fighter->rot.y = fighter->target_yaw;
             } else {
-                f->rot.y = pl_angle_to_target_pos(f);
+                fighter->rot.y = pl_angle_to_target_pos(fighter);
             }
         }
-        if (f->held & 0xF0) {
-            f->target_yaw = (unsigned short)(pl_stick_dir_angle(f) + g_cam_yaw16);
-            pl_set_velocity_from_move_table(f, f->target_yaw);
-            if (f->pressed & 0xF0) {
-                if (pl_get_held_item_class(f)) {
-                    f->timer = 10;
-                    pl_update_walk_motion(f);
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = (unsigned short)(pl_stick_dir_angle(fighter) + g_cam_yaw16);
+            pl_set_velocity_from_move_table(fighter, fighter->target_yaw);
+            if (fighter->pressed & BTN_DIRS) {
+                if (pl_get_held_item_class(fighter)) {
+                    fighter->timer = 10;
+                    pl_update_walk_motion(fighter);
                 } else {
-                    f->timer = 6;
+                    fighter->timer = 6;
                 }
             }
-        } else if (!f->timer) {
-            pl_change_state(f, 0, 0);
+        } else if (!fighter->timer) {
+            pl_change_state(fighter, PL_STATE_IDLE, 0);
             return;
         }
     }
-    if (pl_step_motion(f)) {
-        pl_update_walk_motion(f);
+    if (pl_step_motion(fighter)) {
+        pl_update_walk_motion(fighter);
     }
-    pl_apply_velocity(f);
-    if (f->held_kind == 0) {
+    pl_apply_velocity(fighter);
+    if (fighter->held_kind == 0) {
         return;
     }
-    if (f->count_c == 0) {
-        if (f->surface_type == 2) {
+    if (fighter->count_c == 0) {
+        if (fighter->surface_type == 2) {
             thunk_math_mat_get_translate(
-                &g_players[f->slot].body[g_players[f->slot].power_form][18], &f->f727c);
-            f->f727c.y = f->pos.y;
-            fx_spawn_ground_burst(&f->f727c, 0);
+                &g_players[fighter->slot].body[g_players[fighter->slot].power_form][18],
+                &fighter->work_pos);
+            fighter->work_pos.y = fighter->pos.y;
+            fx_spawn_ground_burst(&fighter->work_pos, 0);
         }
-        snd_play_floor_footstep_se(f->slot, f->surface_type, 0);
-        f->count_c = 32;
+        snd_play_floor_footstep_se(fighter->slot, fighter->surface_type, 0);
+        fighter->count_c = 32;
     }
-    if (f->count_c == 16) {
-        if (f->surface_type == 2) {
+    if (fighter->count_c == 16) {
+        if (fighter->surface_type == 2) {
             thunk_math_mat_get_translate(
-                &g_players[f->slot].body[g_players[f->slot].power_form][15], &f->f727c);
-            f->f727c.y = f->pos.y;
-            fx_spawn_ground_burst(&f->f727c, 0);
+                &g_players[fighter->slot].body[g_players[fighter->slot].power_form][15],
+                &fighter->work_pos);
+            fighter->work_pos.y = fighter->pos.y;
+            fx_spawn_ground_burst(&fighter->work_pos, 0);
         }
-        snd_play_floor_footstep_se(f->slot, f->surface_type, 1);
+        snd_play_floor_footstep_se(fighter->slot, fighter->surface_type, 1);
     }
-    f->count_c--;
+    fighter->count_c--;
 }

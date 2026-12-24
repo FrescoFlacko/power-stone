@@ -223,12 +223,12 @@ float math_fraction_float(float x)
     if (!(8388608.0f > a)) {
         return 0.0f;
     } else {
-    n = (int)a;
-    f = a - (float)n;
-    if (0.0f > x) {
-        return -f;
-    }
-    return f;
+        n = (int)a;
+        f = a - (float)n;
+        if (0.0f > x) {
+            return -f;
+        }
+        return f;
     }
 }
 float math_inv_signed_sqrt(float x)

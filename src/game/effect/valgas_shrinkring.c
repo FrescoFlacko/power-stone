@@ -3,16 +3,17 @@
 #define OWN_obj_part_set_model
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
-    unsigned char f0;
-    unsigned char f1;
+    unsigned char active;
+    unsigned char visible;
     unsigned char f2;
     signed char id;
     signed char f4;
-    unsigned char f5;
-    short f6;
+    unsigned char prio;
+    short flags;
     signed char phase;
     char pad09[0x10 - 9];
     void (*update)(Obj *);
@@ -27,84 +28,87 @@ struct Obj {
     char pad5c[0xec - 0x5c];
     short timer;
     char padee[0x118 - 0xee];
-    int f118;
+    int attach_mtx;
     char pad11c[0x2e0 - 0x11c];
     ObjPart *part[3];
     char pad2ec[0x300 - 0x2ec];
     Joint mats[8][20];
     char pad7100[0x71f3 - 0x300 - 8 * 20 * 0xB0];
-    signed char f71f3;
+    signed char active_form;
 };
 
 extern void obj_part_set_model(ObjPart *, void *, char);
 
 void fx_tick_valgas_shrinkring(Obj *o);
 
+/* Spawns three sprites spaced evenly on a circle of radius 200 around Valgas. */
 void fx_spawn_valgas_shrinkring(Obj *owner)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
     int i;
     int ang;
 
-    if ((o = (Obj *)obj_create(5, 1, 3, 0)) != 0) {
-        o->f0 = 1;
-        o->id = owner->id;
-        o->f1 = 1;
-        o->f6 = 41;
-        o->f5 = 25;
-        o->update = fx_tick_valgas_shrinkring;
-        o->scale = k_valgas_shrinkring_scale;
-        o->rot = k_valgas_shrinkring_rot;
-        o->f118 = 0;
-        o->owner = owner;
-        o->rad = 200.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 3, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS | DRAW_ROT_Z | DRAW_BILLBOARD;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_valgas_shrinkring;
+        obj->scale = k_valgas_shrinkring_scale;
+        obj->rot = k_valgas_shrinkring_rot;
+        obj->attach_mtx = 0;
+        obj->owner = owner;
+        obj->rad = 200.0f;
         ang = 0;
         for (i = 0; i < 3; i++) {
-            p = o->part[i];
-            p->active = 1;
-            obj_part_set_model(p, g_res_kyoutsuu, i + 89);
-            p->flags = 31;
-            p->pos.x = math_cos_angle16(ang) * o->rad;
-            p->pos.y = math_sin_angle16(ang) * o->rad;
-            p->pos.z = 0.0f;
-            p->rvel.z = ang;
+            part = obj->part[i];
+            part->active = 1;
+            obj_part_set_model(part, g_res_kyoutsuu, i + 89);
+            part->flags = DRAW_POS_ROT_SCALE;
+            part->pos.x = math_cos_angle16(ang) * obj->rad;
+            part->pos.y = math_sin_angle16(ang) * obj->rad;
+            part->pos.z = 0.0f;
+            part->rvel.z = ang;
             ang = (unsigned short)(ang + 0x5555);
         }
     }
 }
 
-void fx_tick_valgas_shrinkring(Obj *o)
+/* Follows Valgas and turns the circle 20 degrees a frame while its radius shrinks to zero over 30
+   frames. The sprites turn back by the same amount so that they stay upright. */
+void fx_tick_valgas_shrinkring(Obj *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
 
-    o->pos.x = 0.0f;
-    o->pos.y = 30.0f;
-    o->pos.z = 30.0f;
-    math_mat_transform_point(&o->pos, &o->owner->mats[o->owner->f71f3][0]);
-    switch (o->phase) {
+    obj->pos.x = 0.0f;
+    obj->pos.y = 30.0f;
+    obj->pos.z = 30.0f;
+    math_mat_transform_point(&obj->pos, &obj->owner->mats[obj->owner->active_form][0]);
+    switch (obj->phase) {
     case 0:
-        o->phase++;
-        o->timer = 30;
+        obj->phase++;
+        obj->timer = 30;
     case 1:
-        o->rot.z = (unsigned short)(o->rot.z + 3640);
-        o->rad -= 6.66666651f;
+        obj->rot.z = (unsigned short)(obj->rot.z + 3640);
+        obj->rad -= 6.66666651f;
         for (i = 0; i < 3; i++) {
-            p = o->part[i];
-            p->rot.z = (unsigned short)(-o->rot.z);
-            p->pos.x = math_cos_angle16(p->rvel.z) * o->rad;
-            p->pos.y = math_sin_angle16(p->rvel.z) * o->rad;
-            p->scale.x -= 0.0166666657f;
-            p->scale.y -= 0.0166666657f;
-            p->scale.z -= 0.0166666657f;
+            part = obj->part[i];
+            part->rot.z = (unsigned short)(-obj->rot.z);
+            part->pos.x = math_cos_angle16(part->rvel.z) * obj->rad;
+            part->pos.y = math_sin_angle16(part->rvel.z) * obj->rad;
+            part->scale.x -= 0.0166666657f;
+            part->scale.y -= 0.0166666657f;
+            part->scale.z -= 0.0166666657f;
         }
-        if (--o->timer == 0) {
-            o->phase++;
+        if (--obj->timer == 0) {
+            obj->phase++;
         }
         break;
     case 2:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

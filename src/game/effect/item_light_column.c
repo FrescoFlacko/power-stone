@@ -1,5 +1,6 @@
 /* @unit 0c04463c-0c044e38 -extra=a=400 -macsave=1 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -8,7 +9,7 @@ struct Obj {
     signed char kind;
     unsigned char prio;
     short flags;
-    signed char phase, f9, fa, fb, fc;
+    signed char phase, sub, step, fb, fc;
     char p0d[0x10 - 0x0D];
     void (*update)(Obj *);
     char p14[0x1C - 0x14];
@@ -21,11 +22,11 @@ struct Obj {
     float alpha;
     char p60[0x6C - 0x60];
     char f6c[0xEC - 0x6C];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, ff0, ff2;
     char pf4[0x101 - 0xF4];
     signed char f101, f102, f103, f104, f105, f106, f107, f108;
     char p109[0x118 - 0x109];
-    int f118;
+    int attach_mtx;
     char p11c[0x2D9 - 0x11C];
     signed char f2d9, f2da;
     char p2db[0x2E0 - 0x2DB];
@@ -50,272 +51,276 @@ extern void obj_destroy(GameObject *);
 
 void fx_spawn_item_ring_column(Vec3 *pos)
 {
-    Obj *o;
+    Obj *obj;
     signed char i;
 
-    if ((o = (Obj *)obj_create(6, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = 2;
-        o->flags = 15;
-        o->prio = 1;
-        o->update = fx_tick_item_ring_column;
-        o->f118 = 0;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->pos = *pos;
-        o->y0 = pos->y;
-        o->pos.y += 500.0f;
-        o->alpha = 1.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_DELAYED, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->id = 2;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHT_SCENE;
+        obj->update = fx_tick_item_ring_column;
+        obj->attach_mtx = 0;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->pos = *pos;
+        obj->y0 = pos->y;
+        obj->pos.y += 500.0f;
+        obj->alpha = 1.0f;
         for (i = 0; i < 10; i++) {
-            o->part[i]->active = 0;
+            obj->part[i]->active = 0;
         }
     }
 }
 
 void fx_spawn_item_light_column(Obj *owner)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
     signed char i;
 
-    if ((o = (Obj *)obj_create_beside(6, (GameObject *)owner, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = 2;
-        o->flags = 33;
-        o->prio = 1;
-        o->update = fx_tick_item_light_column;
-        o->f118 = 0;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->pos = owner->pos;
-        o->owner = owner;
+    if ((obj = (Obj *)obj_create_beside(OBJ_CLASS_DELAYED, (GameObject *)owner, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->id = 2;
+        obj->flags = DRAW_POS | DRAW_BILLBOARD;
+        obj->prio = LIGHT_SCENE;
+        obj->update = fx_tick_item_light_column;
+        obj->attach_mtx = 0;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->pos = owner->pos;
+        obj->owner = owner;
         for (i = 0; i < 10; i++) {
-            p = o->part[i];
-            obj_part_set_model(p, g_res_kyoutsuu, 109);
-            p->active = 0;
-            p->flags = 4625;
-            p->color.r = 1.0f;
-            p->color.g = 1.0f;
-            p->color.b = 1.0f;
-            p->size = 2.0f;
+            part = obj->part[i];
+            obj_part_set_model(part, g_res_kyoutsuu, 109);
+            part->active = 0;
+            part->flags = DRAW_POS | DRAW_SCALE | DRAW_TINT | DRAW_CULL_RADIUS;
+            part->color.r = 1.0f;
+            part->color.g = 1.0f;
+            part->color.b = 1.0f;
+            part->size = 2.0f;
         }
     }
 }
 
-void fx_move_rings_item_ring_column(Obj *o, Emitter *e)
+/* Grows and fades the four ring parts of this effect */
+void fx_move_rings_item_ring_column(Obj *obj, Emitter *emitter)
 {
     int i;
-    ObjPart *p;
+    ObjPart *part;
 
     for (i = 0; i < 4; i++) {
-        p = o->part[i + 6];
-        if (p->active) {
-            p->scale.x += p->vel.x;
-            p->scale.y += p->vel.x;
-            p->scale.z += p->vel.x;
-            if (p->scale.x >= 1.0f) {
-                p->color.r = p->vel.y / 8.0f;
-                p->color.g = p->vel.y / 8.0f;
-                p->color.b = p->vel.y / 8.0f;
-                if (--p->vel.y == 0.0f)
-                    p->active = 0;
+        part = obj->part[i + 6];
+        if (part->active) {
+            part->scale.x += part->vel.x;
+            part->scale.y += part->vel.x;
+            part->scale.z += part->vel.x;
+            if (part->scale.x >= 1.0f) {
+                part->color.r = part->vel.y / 8.0f;
+                part->color.g = part->vel.y / 8.0f;
+                part->color.b = part->vel.y / 8.0f;
+                if (--part->vel.y == 0.0f)
+                    part->active = 0;
             }
-            if (p->color.r > o->alpha) {
-                p->color.r = o->alpha;
-                p->color.g = o->alpha;
-                p->color.b = o->alpha;
+            if (part->color.r > obj->alpha) {
+                part->color.r = obj->alpha;
+                part->color.g = obj->alpha;
+                part->color.b = obj->alpha;
             }
         }
     }
 }
 
-void fx_emit_ring_item_ring_column(Obj *o, Emitter *e)
+/* Emits the next ring part of this effect */
+void fx_emit_ring_item_ring_column(Obj *obj, Emitter *emitter)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    if (!--e->timer) {
-        p = o->part[e->idx + 6];
-        if (!p->active) {
-            e->timer = 15;
-            obj_part_set_model(p, g_res_kyoutsuu, 108);
-            p->active = 1;
-            p->scale.x = p->scale.y = p->scale.z = 0.0f;
-            p->flags = 4625;
-            p->color.r = 1.0f;
-            p->color.g = 1.0f;
-            p->color.b = 1.0f;
-            p->vel.x = 0.049999997f;
-            p->vel.y = 8.0f;
-            p->size = 2.0f;
-            e->idx = (e->idx + 1) % 4;
+    if (!--emitter->timer) {
+        part = obj->part[emitter->idx + 6];
+        if (!part->active) {
+            emitter->timer = 15;
+            obj_part_set_model(part, g_res_kyoutsuu, 108);
+            part->active = 1;
+            part->scale.x = part->scale.y = part->scale.z = 0.0f;
+            part->flags = DRAW_POS | DRAW_SCALE | DRAW_TINT | DRAW_CULL_RADIUS;
+            part->color.r = 1.0f;
+            part->color.g = 1.0f;
+            part->color.b = 1.0f;
+            part->vel.x = 0.049999997f;
+            part->vel.y = 8.0f;
+            part->size = 2.0f;
+            emitter->idx = (emitter->idx + 1) % 4;
         } else {
-            e->timer = 1;
+            emitter->timer = 1;
         }
     }
 }
 
-void fx_restart_ring_emitter_item_ring_column(Obj *o)
+/* Resets the ring emitter of this effect and emits the first ring */
+void fx_restart_ring_emitter_item_ring_column(Obj *obj)
 {
-    Emitter *e = (Emitter *)&o->y0;
+    Emitter *emitter = (Emitter *)&obj->y0;
 
-    e->idx = 0;
-    e->timer = 1;
-    fx_emit_ring_item_ring_column(o, e);
+    emitter->idx = 0;
+    emitter->timer = 1;
+    fx_emit_ring_item_ring_column(obj, emitter);
 }
 
-void fx_tick_item_ring_column_sequence(Obj *o)
+/* Runs the fall, impact and ring steps of this effect */
+void fx_tick_item_ring_column_sequence(Obj *obj)
 {
-    ObjPart *q;
-    ObjPart *p;
-    Emitter *e = (Emitter *)&o->y0;
+    ObjPart *ring;
+    ObjPart *part;
+    Emitter *emitter = (Emitter *)&obj->y0;
 
-    switch (o->f9) {
+    switch (obj->sub) {
     case 0:
-        q = o->part[9];
-        switch (o->fa) {
+        ring = obj->part[9];
+        switch (obj->step) {
         case 0:
-            o->fa++;
-            o->vel.y = -30.0f;
-            o->acc.y = -1.0f;
-            obj_part_set_model(q, g_res_kyoutsuu, 107);
-            q->active = 1;
-            q->flags = 17;
+            obj->step++;
+            obj->vel.y = -30.0f;
+            obj->acc.y = -1.0f;
+            obj_part_set_model(ring, g_res_kyoutsuu, 107);
+            ring->active = 1;
+            ring->flags = DRAW_POS | DRAW_SCALE;
         case 1:
-            o->pos.y += o->vel.y;
-            o->vel.y += o->acc.y;
-            if (o->pos.y <= e->y0) {
-                o->fa++;
-                o->pos.y = e->y0;
+            obj->pos.y += obj->vel.y;
+            obj->vel.y += obj->acc.y;
+            if (obj->pos.y <= emitter->y0) {
+                obj->step++;
+                obj->pos.y = emitter->y0;
             }
             break;
         case 2:
-            q->scale.y -= 0.099999994f;
-            if (q->scale.y <= 0.0f) {
-                o->f9++;
-                o->fa = 0;
-                o->fec = 60;
-                fx_spawn_item_light_column(o);
-                q->active = 0;
-                fx_restart_ring_emitter_item_ring_column(o);
+            ring->scale.y -= 0.099999994f;
+            if (ring->scale.y <= 0.0f) {
+                obj->sub++;
+                obj->step = 0;
+                obj->timer = 60;
+                fx_spawn_item_light_column(obj);
+                ring->active = 0;
+                fx_restart_ring_emitter_item_ring_column(obj);
             }
             break;
         }
         break;
     case 1:
-        fx_emit_ring_item_ring_column(o, e);
-        fx_move_rings_item_ring_column(o, e);
-        if (--o->fec == 0) {
-            o->f9++;
-            o->fa = 0;
-            p = o->part[0];
-            obj_part_set_model(p, g_res_kyoutsuu, 110);
-            p->active = 1;
-            p->scale.y = 1.0f;
-            p->scale.z = 0.19999999f;
-            p->scale.x = 0.19999999f;
-            p->flags = 4625;
-            p->color.r = o->alpha;
-            p->color.g = o->alpha;
-            p->color.b = o->alpha;
-            p->vel.y = 20.0f;
-            p->size = 6.0f;
+        fx_emit_ring_item_ring_column(obj, emitter);
+        fx_move_rings_item_ring_column(obj, emitter);
+        if (--obj->timer == 0) {
+            obj->sub++;
+            obj->step = 0;
+            part = obj->part[0];
+            obj_part_set_model(part, g_res_kyoutsuu, 110);
+            part->active = 1;
+            part->scale.y = 1.0f;
+            part->scale.z = 0.19999999f;
+            part->scale.x = 0.19999999f;
+            part->flags = DRAW_POS | DRAW_SCALE | DRAW_TINT | DRAW_CULL_RADIUS;
+            part->color.r = obj->alpha;
+            part->color.g = obj->alpha;
+            part->color.b = obj->alpha;
+            part->vel.y = 20.0f;
+            part->size = 6.0f;
         }
         break;
     case 2:
-        fx_emit_ring_item_ring_column(o, e);
-        fx_move_rings_item_ring_column(o, e);
-        p = o->part[0];
-        p->scale.x += 0.19999999f;
-        p->scale.z += 0.19999999f;
-        if (p->scale.x >= 4.0f)
-            o->f9++;
+        fx_emit_ring_item_ring_column(obj, emitter);
+        fx_move_rings_item_ring_column(obj, emitter);
+        part = obj->part[0];
+        part->scale.x += 0.19999999f;
+        part->scale.z += 0.19999999f;
+        if (part->scale.x >= 4.0f)
+            obj->sub++;
         break;
     case 3:
-        fx_emit_ring_item_ring_column(o, e);
-        fx_move_rings_item_ring_column(o, e);
-        p = o->part[0];
-        p->scale.x += 0.099999994f;
-        p->scale.z += 0.099999994f;
-        p->color.r = o->alpha;
-        p->color.g = o->alpha;
-        p->color.b = o->alpha;
-        if ((o->alpha -= 0.049999997f) <= 0.0f)
-            o->phase = 2;
+        fx_emit_ring_item_ring_column(obj, emitter);
+        fx_move_rings_item_ring_column(obj, emitter);
+        part = obj->part[0];
+        part->scale.x += 0.099999994f;
+        part->scale.z += 0.099999994f;
+        part->color.r = obj->alpha;
+        part->color.g = obj->alpha;
+        part->color.b = obj->alpha;
+        if ((obj->alpha -= 0.049999997f) <= 0.0f)
+            obj->phase = 2;
         break;
     }
 }
 
-void fx_tick_item_ring_column(Obj *o)
+void fx_tick_item_ring_column(Obj *obj)
 {
-    switch (o->phase) {
+    switch (obj->phase) {
     case 0:
-        o->phase++;
+        obj->phase++;
     case 1:
-        fx_tick_item_ring_column_sequence(o);
+        fx_tick_item_ring_column_sequence(obj);
         break;
     case 2:
-        o->phase++;
+        obj->phase++;
         break;
     case 3:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }
 
-void fx_tick_item_light_column(Obj *o)
+void fx_tick_item_light_column(Obj *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
     int i;
-    float v;
+    float amount;
 
-    switch (o->phase) {
+    switch (obj->phase) {
     case 0:
-        o->phase++;
-        o->fec = 1;
-        o->fee = 0;
+        obj->phase++;
+        obj->timer = 1;
+        obj->count_a = 0;
     case 1:
-        if (--o->fec == 0) {
-            o->fec = 1;
-            p = o->part[o->fee];
-            if (!p->active) {
-                p->active = 1;
-                p->color.a = 1.0f;
-                p->pos = k_item_light_column_pos;
-                p->rot.y = ((unsigned int)(math_rand_float() * 255.0f) % 32) << 11;
-                v = ((unsigned int)(math_rand_float() * 255.0f) % 16 + 5) / 10.0f;
-                p->scale.x = p->scale.y = p->scale.z = v;
-                p->vel.y = (unsigned int)(math_rand_float() * 255.0f) % 10 + 14.0f;
-                p->rvel.y = -1;
-                v = (unsigned int)(math_rand_float() * 255.0f) % 6 + 2;
-                p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * v;
-                p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * v;
-                o->fec = 6;
-                o->fee = (o->fee + 1) % 10;
+        if (--obj->timer == 0) {
+            obj->timer = 1;
+            part = obj->part[obj->count_a];
+            if (!part->active) {
+                part->active = 1;
+                part->color.a = 1.0f;
+                part->pos = k_item_light_column_pos;
+                part->rot.y = ((unsigned int)(math_rand_float() * RAND_SPAN) % 32) << 11;
+                amount = ((unsigned int)(math_rand_float() * RAND_SPAN) % 16 + 5) / 10.0f;
+                part->scale.x = part->scale.y = part->scale.z = amount;
+                part->vel.y = (unsigned int)(math_rand_float() * RAND_SPAN) % 10 + 14.0f;
+                part->rvel.y = -1;
+                amount = (unsigned int)(math_rand_float() * RAND_SPAN) % 6 + 2;
+                part->vel.x = math_cos_angle16(HEADING_BASE - part->rot.y) * amount;
+                part->vel.z = math_sin_angle16(HEADING_BASE - part->rot.y) * amount;
+                obj->timer = 6;
+                obj->count_a = (obj->count_a + 1) % 10;
             }
         }
         for (i = 0; i < 10; i++) {
-            p = o->part[i];
-            if (p->active) {
-                p->pos.x += p->vel.x;
-                p->pos.z += p->vel.z;
-                p->pos.y += p->vel.y;
-                p->vel.y += p->rvel.y;
-                p->color.r = o->owner->alpha;
-                p->color.g = o->owner->alpha;
-                p->color.b = o->owner->alpha;
-                if (p->pos.y < 0.0f)
-                    p->active = 0;
+            part = obj->part[i];
+            if (part->active) {
+                part->pos.x += part->vel.x;
+                part->pos.z += part->vel.z;
+                part->pos.y += part->vel.y;
+                part->vel.y += part->rvel.y;
+                part->color.r = obj->owner->alpha;
+                part->color.g = obj->owner->alpha;
+                part->color.b = obj->owner->alpha;
+                if (part->pos.y < 0.0f)
+                    part->active = 0;
             }
         }
-        if (o->owner->phase >= 2)
-            o->phase++;
+        if (obj->owner->phase >= 2)
+            obj->phase++;
         break;
     case 2:
-        o->phase++;
+        obj->phase++;
     case 3:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

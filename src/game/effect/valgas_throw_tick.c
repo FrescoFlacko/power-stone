@@ -1,6 +1,7 @@
 /* @unit 0c0c8460-0c0c8acc -macsave=1 -extra=a=400 */
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -23,162 +24,168 @@ extern int game_should_end_effects(void);
 extern void obj_set_record_char(GameObject *o, int id);
 extern float math_sin_angle16(int a);
 extern float math_cos_angle16(int a);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void fx_thrown_object_emit_sprite(GameObject *o)
+/* Thrown object effect: starts the next of three sprites */
+void fx_thrown_object_emit_sprite(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    if (--o->count_c == 0) {
-        p = o->part[o->count_b];
-        if (p->active) {
-            o->count_c = 1;
+    if (--obj->count_c == 0) {
+        part = obj->part[obj->count_b];
+        if (part->active) {
+            obj->count_c = 1;
         } else {
-            o->count_c = RAND(4) + 1;
-            o->count_b = (o->count_b + 1) % 3;
-            p->active = 1;
-            obj_part_change_model(p, &g_spr_bank_player_fx[o->slot], 28);
-            p->rot.z = (float)(RAND(32) << 11) * 65536.0f / 360.0f;
-            ((AnimWork *)(Vec3 *)&p->rvel)->frame = 0;
-            ((AnimWork *)(Vec3 *)&p->rvel)->timer = 2;
+            obj->count_c = RAND(4) + 1;
+            obj->count_b = (obj->count_b + 1) % 3;
+            part->active = 1;
+            obj_part_change_model(part, &g_spr_bank_player_fx[obj->slot], 28);
+            part->rot.z = (float)(RAND(32) << 11) * ANGLE_TURN / DEGREES_TURN;
+            ((AnimWork *)(Vec3 *)&part->rvel)->frame = 0;
+            ((AnimWork *)(Vec3 *)&part->rvel)->timer = 2;
         }
     }
 }
 
-char fx_thrown_object_pulse_parts(GameObject *o)
+/* Thrown object effect: turns and pulses two parts */
+char fx_thrown_object_pulse_parts(GameObject *obj)
 {
     int i;
-    ObjPart *p;
-    PulseWork *w;
-    AnimWork *a;
-    char n;
+    ObjPart *part;
+    PulseWork *pulse;
+    AnimWork *anim;
+    char alive;
 
     for (i = 4; i < 6; i++) {
-        p = o->part[i];
-        w = (PulseWork *)&(*(Vec3 *)&p->rvel);
+        part = obj->part[i];
+        pulse = (PulseWork *)&(*(Vec3 *)&part->rvel);
         if (i == 4) {
-            p->rot.z += 0x71C;
+            part->rot.z += 0x71C;
         } else {
-            p->rot.z -= 0x71C;
+            part->rot.z -= 0x71C;
         }
-        if (--w->timer == 0) {
-            w->timer = 1;
-            w->color = (w->color + 1) % 4;
-            *(Vec3 *)&p->color.r = k_fx_thrown_object_pulse_parts_color[(unsigned int)(math_rand_float() * 255.0f) % 4];
+        if (--pulse->timer == 0) {
+            pulse->timer = 1;
+            pulse->color = (pulse->color + 1) % 4;
+            *(Vec3 *)&part->color.r =
+                k_fx_thrown_object_pulse_parts_color[(unsigned int)(math_rand_float() * RAND_SPAN) %
+                                                     4];
         }
-        if (w->grow != 0) {
-            p->scale.x += 0.39999998f;
-            if ((p->scale.y += 0.39999998f) >= w->max) {
-                p->scale.x = w->max;
-                p->scale.y = w->max;
-                w->grow ^= 1;
-                if ((w->max += 0.79999995f) >= 3.0f) {
-                    w->max = 3.0f;
+        if (pulse->grow != 0) {
+            part->scale.x += 0.39999998f;
+            if ((part->scale.y += 0.39999998f) >= pulse->max) {
+                part->scale.x = pulse->max;
+                part->scale.y = pulse->max;
+                pulse->grow ^= 1;
+                if ((pulse->max += 0.79999995f) >= 3.0f) {
+                    pulse->max = 3.0f;
                 }
             }
         } else {
-            p->scale.x -= 0.39999998f;
-            if ((p->scale.y -= 0.39999998f) <= w->min) {
-                p->scale.x = w->min;
-                p->scale.y = w->min;
-                w->grow ^= 1;
-                if ((w->min += 0.79999995f) >= 2.6f) {
-                    w->max = 2.6f;
+            part->scale.x -= 0.39999998f;
+            if ((part->scale.y -= 0.39999998f) <= pulse->min) {
+                part->scale.x = pulse->min;
+                part->scale.y = pulse->min;
+                pulse->grow ^= 1;
+                if ((pulse->min += 0.79999995f) >= 2.6f) {
+                    pulse->max = 2.6f;
                 }
             }
         }
-        p->scale.x /= 1.5f;
-        p->scale.y /= 1.5f;
-        p->scale.z /= 1.5f;
+        part->scale.x /= 1.5f;
+        part->scale.y /= 1.5f;
+        part->scale.z /= 1.5f;
     }
-    n = 0;
+    alive = 0;
     for (i = 0; i < 3; i++) {
-        if (o->part[i]->active != 0) {
-            n++;
-            p = o->part[i];
-            a = (AnimWork *)&(*(Vec3 *)&p->rvel);
-            if (--a->timer == 0) {
-                if (++a->frame >= 4) {
-                    p->active = 0;
+        if (obj->part[i]->active != 0) {
+            alive++;
+            part = obj->part[i];
+            anim = (AnimWork *)&(*(Vec3 *)&part->rvel);
+            if (--anim->timer == 0) {
+                if (++anim->frame >= 4) {
+                    part->active = 0;
                 } else {
-                    a->timer = 2;
-                    obj_part_change_model(p, &g_spr_bank_player_fx[o->slot], a->frame + 28);
+                    anim->timer = 2;
+                    obj_part_change_model(part, &g_spr_bank_player_fx[obj->slot], anim->frame + 28);
                 }
             }
         }
     }
-    return n;
+    return alive;
 }
 
-void fx_thrown_object_update(GameObject *o)
+/* Runs Valgas's random explosion: it moves to a random spot about 500 units ahead, throws sprites
+   for ten frames, lets them finish, and then plays a five-model flash and darkens it. */
+void fx_thrown_object_update(GameObject *obj)
 {
     Vec3 pos;
     int ang;
     float rad;
-    ObjPart *p;
+    ObjPart *part;
 
     if (game_should_end_effects()) {
-        o->state = 5;
+        obj->state = 5;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->hit_a = 3;
-        o->hit_b = 0;
-        obj_set_record_char(o, 122);
-        pos = o->pos;
-        pos.x += math_sin_angle16(o->rot.y) * 500.0f;
-        pos.z += math_cos_angle16(o->rot.y) * 500.0f;
+        obj->state++;
+        obj->hit_a = 3;
+        obj->hit_b = 0;
+        obj_set_record_char(obj, 122);
+        pos = obj->pos;
+        pos.x += math_sin_angle16(obj->rot.y) * 500.0f;
+        pos.z += math_cos_angle16(obj->rot.y) * 500.0f;
         pos.y += RAND(30) * 10.0f;
-        if (o->count_a) {
+        if (obj->count_a) {
             pos.y -= 150.0f;
         }
-        ang = (float)RAND(32) * 134217728.0f / 360.0f;
+        ang = (float)RAND(32) * 134217728.0f / DEGREES_TURN;
         rad = -500.0f + ((float)RAND(10) + 1.0f) * 100.0f;
         pos.x += math_sin_angle16(ang) * rad;
         pos.z += math_cos_angle16(ang) * rad;
-        o->pos = pos;
-        o->timer = 10;
-        o->count_b = 0;
-        o->count_c = 1;
+        obj->pos = pos;
+        obj->timer = 10;
+        obj->count_b = 0;
+        obj->count_c = 1;
         break;
     case 1:
-        fx_thrown_object_emit_sprite(o);
-        fx_thrown_object_pulse_parts(o);
-        if (--o->timer == 0) {
-            o->state++;
+        fx_thrown_object_emit_sprite(obj);
+        fx_thrown_object_pulse_parts(obj);
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 2:
-        if (fx_thrown_object_pulse_parts(o) == 0) {
-            o->state++;
-            o->part[3]->active = 1;
-            o->timer = 2;
-            o->count_c = 0;
-            o->part[4]->active = 0;
-            o->part[5]->active = 0;
+        if (fx_thrown_object_pulse_parts(obj) == 0) {
+            obj->state++;
+            obj->part[3]->active = 1;
+            obj->timer = 2;
+            obj->count_c = 0;
+            obj->part[4]->active = 0;
+            obj->part[5]->active = 0;
         }
         break;
     case 3:
-        if (--o->timer == 0) {
-            o->timer = 2;
-            if (++o->count_c == 5) {
-                o->state++;
+        if (--obj->timer == 0) {
+            obj->timer = 2;
+            if (++obj->count_c == 5) {
+                obj->state++;
             }
-            p = o->part[3];
-            obj_part_change_model(p, &g_spr_bank_player_fx[o->slot], (char)o->count_c + 12);
+            part = obj->part[3];
+            obj_part_change_model(part, &g_spr_bank_player_fx[obj->slot], (char)obj->count_c + 12);
         }
         break;
     case 4: {
-        p = o->part[3];
-        p->color.r -= 0.16666666f;
-        p->color.g -= 0.16666666f;
-        if ((p->color.b -= 0.16666666f) <= 0.0f) {
-            o->state++;
+        part = obj->part[3];
+        part->color.r -= 0.16666666f;
+        part->color.g -= 0.16666666f;
+        if ((part->color.b -= 0.16666666f) <= 0.0f) {
+            obj->state++;
         }
     } break;
     case 5:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

@@ -2,6 +2,7 @@
 #define OWN_g_players
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -22,119 +23,125 @@ extern void fx_spawn_impact_burst_kind1(Vec3 *pos, float scale);
 extern signed char hit_has_any_contact(GameObject *o);
 extern void fx_update_02(GameObject *o);
 
-void fx_spawn_02(Vec3 *pos, int ang, signed char id)
+/* Fires the homing item shot (shot 2) at 20 units a frame in direction ang with hit record 2. */
+void fx_spawn_02(Vec3 *pos, int ang, signed char slot)
 {
-    GameObject *o;
-    ObjPart *p;
+    GameObject *obj;
+    ObjPart *part;
 
-    if ((o = obj_create(2, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = id;
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->count_b = 5;
-        o->pos = *pos;
-        o->rot = k_fx_spawn_02_rot;
-        o->rot.y = ang;
-        o->scale = k_fx_spawn_02_scale;
-        o->vel.x = math_cos_angle16(0x14000 - ang) * 20.0f;
-        o->vel.y = 0.0f;
-        o->vel.z = math_sin_angle16(0x14000 - ang) * 20.0f;
-        o->hit_a = 2;
-        o->hit_b = 11;
-        obj_set_record(o, 2);
-        o->attach_mtx = 0;
-        o->update = fx_update_02;
-        p = o->part[0];
-        obj_part_set_model(p, g_res_kyoutsuu, 57);
-        p->active = 1;
-        p->flags = 15;
+    if ((obj = obj_create(OBJ_CLASS_STAGE, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = slot;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->count_b = 5;
+        obj->pos = *pos;
+        obj->rot = k_fx_spawn_02_rot;
+        obj->rot.y = ang;
+        obj->scale = k_fx_spawn_02_scale;
+        obj->vel.x = math_cos_angle16(HEADING_BASE - ang) * 20.0f;
+        obj->vel.y = 0.0f;
+        obj->vel.z = math_sin_angle16(HEADING_BASE - ang) * 20.0f;
+        obj->hit_a = 2;
+        obj->hit_b = 11;
+        obj_set_record(obj, 2);
+        obj->attach_mtx = 0;
+        obj->update = fx_update_02;
+        part = obj->part[0];
+        obj_part_set_model(part, g_res_kyoutsuu, 57);
+        part->active = 1;
+        part->flags = DRAW_POS_ROT;
     }
 }
 
-void fx_update_02(GameObject *o)
+/* Flies the shot with a smoke puff every second frame. For the first five frames it turns three
+   degrees a frame towards the opponent. When it hits a fighter or the stage it sets off a blast
+   (shot 3). */
+void fx_update_02(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 to_target;
 
-    int a;
+    int angle;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        fx_spawn_with_params(&o->pos, 1.0f, 1.0f, 1.0f, 3.0f);
+        fx_spawn_with_params(&obj->pos, 1.0f, 1.0f, 1.0f, 3.0f);
         goto next;
     case 1:
-        if (o->hit_count) {
-            fx_spawn_impact_burst_kind1(&o->pos, 3.0f);
+        if (obj->hit_count) {
+            fx_spawn_impact_burst_kind1(&obj->pos, 3.0f);
             goto hit;
         }
-        if (hit_has_any_contact(o)) {
+        if (hit_has_any_contact(obj)) {
         hit:
-            fx_spawn_03(&o->pos, o->slot, 3, 0.5f);
+            fx_spawn_03(&obj->pos, obj->slot, 3, 0.5f);
         next:
-            o->state++;
+            obj->state++;
             break;
         }
-        if (++o->timer % 2) {
-            fx_spawn_with_params(&o->pos, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (++obj->timer % 2) {
+            fx_spawn_with_params(&obj->pos, 1.0f, 1.0f, 1.0f, 1.0f);
         }
-        if (o->count_b != 0) {
-            thunk_math_mat_get_translate(PLAYER(1 - o->slot)->body[PLAYER(1 - o->slot)->power_form],
-                                         &v);
-            v.x -= o->pos.x;
-            v.y -= o->pos.y;
-            v.z -= o->pos.z;
-            if (v.x == 0.0f) {
-                v.x = 0.000001f;
+        if (obj->count_b != 0) {
+            thunk_math_mat_get_translate(
+                PLAYER(1 - obj->slot)->body[PLAYER(1 - obj->slot)->power_form], &to_target);
+            to_target.x -= obj->pos.x;
+            to_target.y -= obj->pos.y;
+            to_target.z -= obj->pos.z;
+            if (to_target.x == 0.0f) {
+                to_target.x = 0.000001f;
             }
-            a = math_atan_angle16(-v.z / v.x) & 0xFFFF;
-            if (v.x < 0.0f) {
-                a += 0x8000;
+            angle = math_atan_angle16(-to_target.z / to_target.x) & ANGLE_MASK;
+            if (to_target.x < 0.0f) {
+                angle += ANGLE_180;
             }
-            a = (a + 0x4000) & 0xFFFF;
-            a = (a - o->rot.y) & 0xFFFF;
-            if (a & 0x8000) {
-                a |= 0xFFFF0000;
+            angle = (angle + ANGLE_90) & ANGLE_MASK;
+            angle = (angle - obj->rot.y) & ANGLE_MASK;
+            if (angle & ANGLE_SIGN) {
+                angle |= ANGLE_SIGN_EXT;
             }
-            if (a > 0) {
-                a = 546;
+            if (angle > 0) {
+                angle = 546;
             } else {
-                a = -546;
+                angle = -546;
             }
-            o->rot.y = (unsigned short)(o->rot.y + a);
+            obj->rot.y = (unsigned short)(obj->rot.y + angle);
 
-            a = math_atan_angle16(-math_signed_sqrt(v.x * v.x + v.z * v.z) / v.y);
-            if (v.y < 0.0f) {
-                a += 0x8000;
+            angle = math_atan_angle16(
+                -math_signed_sqrt(to_target.x * to_target.x + to_target.z * to_target.z) /
+                to_target.y);
+            if (to_target.y < 0.0f) {
+                angle += ANGLE_180;
             }
-            a = (unsigned short)(a + 0x4000);
-            a = -a;
-            a = (a - o->rot.x) & 0xFFFF;
-            if (a & 0x8000) {
-                a |= 0xFFFF0000;
+            angle = (unsigned short)(angle + ANGLE_90);
+            angle = -angle;
+            angle = (angle - obj->rot.x) & ANGLE_MASK;
+            if (angle & ANGLE_SIGN) {
+                angle |= ANGLE_SIGN_EXT;
             }
-            if (a > 0) {
-                a = 546;
+            if (angle > 0) {
+                angle = 546;
             } else {
-                a = -546;
+                angle = -546;
             }
-            o->rot.x = (unsigned short)(o->rot.x + a);
-            o->count_b--;
+            obj->rot.x = (unsigned short)(obj->rot.x + angle);
+            obj->count_b--;
         }
-        o->vel.x =
-            math_cos_angle16(-o->rot.y + 0x14000) * math_sin_angle16(-o->rot.x + 0x14000) * 20.0f;
-        o->vel.z =
-            math_sin_angle16(-o->rot.y + 0x14000) * math_sin_angle16(-o->rot.x + 0x14000) * 20.0f;
-        o->vel.y = -(math_cos_angle16(-o->rot.x + 0x14000) * 20.0f);
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        obj->vel.x = math_cos_angle16(-obj->rot.y + HEADING_BASE) *
+                     math_sin_angle16(-obj->rot.x + HEADING_BASE) * 20.0f;
+        obj->vel.z = math_sin_angle16(-obj->rot.y + HEADING_BASE) *
+                     math_sin_angle16(-obj->rot.x + HEADING_BASE) * 20.0f;
+        obj->vel.y = -(math_cos_angle16(-obj->rot.x + HEADING_BASE) * 20.0f);
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

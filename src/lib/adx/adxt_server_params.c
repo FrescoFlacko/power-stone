@@ -68,12 +68,13 @@ typedef struct _adx_talk {
 } ADX_TALK;
 
 extern ADX_TALK g_adxt_objs[8];
-extern Sint32 k_adxt_svr_flag, k_adxt_svr_sjd_flag, k_adxt_svr_rna_flag, k_adxt_svr_adxf_flag, k_adxt_svr_stm_flag, k_adxt_svr_hndl_flag;
-#define S_FLAG      k_adxt_svr_flag
-#define S_SJD_FLAG  k_adxt_svr_sjd_flag
-#define S_RNA_FLAG  k_adxt_svr_rna_flag
+extern Sint32 k_adxt_svr_flag, k_adxt_svr_sjd_flag, k_adxt_svr_rna_flag, k_adxt_svr_adxf_flag,
+    k_adxt_svr_stm_flag, k_adxt_svr_hndl_flag;
+#define S_FLAG k_adxt_svr_flag
+#define S_SJD_FLAG k_adxt_svr_sjd_flag
+#define S_RNA_FLAG k_adxt_svr_rna_flag
 #define S_ADXF_FLAG k_adxt_svr_adxf_flag
-#define S_STM_FLAG  k_adxt_svr_stm_flag
+#define S_STM_FLAG k_adxt_svr_stm_flag
 #define S_HNDL_FLAG k_adxt_svr_hndl_flag
 
 extern void ADXSJD_ExecServer(void);

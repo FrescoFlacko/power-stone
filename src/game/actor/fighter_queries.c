@@ -1,7 +1,9 @@
 /* @unit 0c09b7a4-0c09c974 -macsave=1 -extra=a=400 */
+/* Small functions about a fighter: vibration, hand and face models, hit effects, combo counter and held items. */
 
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     unsigned short motion;
@@ -44,113 +46,119 @@ extern void snd_play_side_se(int id, int se);
 extern float math_cos_angle16(int a);
 extern float math_sin_angle16(int a);
 
-void pl_vib_start_preset(register Fighter *p, char n)
+/* Prepares vibration `preset` for the player's pad, if a vibration unit is there. It starts in pl_vib_update, one
+   frame later. */
+void pl_vib_start_preset(register Fighter *fighter, char preset)
 {
     struct {
         VibByte b, p1[3];
         VibByte a, p5[3];
     } w;
     int i = 0;
-    unsigned char *pb;
+    unsigned char *bytes;
 
     w.a = k_vib_preset_byte_a;
-    pb = (unsigned char *)&w;
+    bytes = (unsigned char *)&w;
     w.b = k_vib_preset_byte_b;
-    if (!g_vib_disabled && game_is_battle_active() && !p->cpu_controlled) {
-        if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+    if (!g_vib_disabled && game_is_battle_active() && !fighter->cpu_controlled) {
+        if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
             i++;
-            if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+            if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                 return;
             }
         }
-        p->f72b4[0] = 1;
-        p->f72b4[1] = 1;
-        p->f72b4[2] = k_vib_presets[n][0];
-        p->f72b4[3] = k_vib_presets[n][1];
-        p->f72b4[4] = 0;
-        *pb = k_vib_presets[n][2];
-        pdVibSetStopTime(g_vib_handles[p->slot][i], (char *)&w.a, (char *)pb, 1);
-        p->f72b2 = 2;
-        p->f72b3 = k_vib_presets[n][2];
+        fighter->vib_param[0] = 1;
+        fighter->vib_param[1] = 1;
+        fighter->vib_param[2] = k_vib_presets[preset][0];
+        fighter->vib_param[3] = k_vib_presets[preset][1];
+        fighter->vib_param[4] = 0;
+        *bytes = k_vib_presets[preset][2];
+        pdVibSetStopTime(g_vib_handles[fighter->slot][i], (char *)&w.a, (char *)bytes, 1);
+        fighter->vib_start_delay = 2;
+        fighter->vib_stop_timer = k_vib_presets[preset][2];
     }
 }
 
-void pl_vib_start_custom(Fighter *p, char x, char y, char t)
+/* The same with given strength, frequency and time. */
+void pl_vib_start_custom(Fighter *fighter, char x, char y, char time)
 {
     struct {
         VibByte b, p1[3];
         VibByte a, p5[3];
     } w;
     int i = 0;
-    unsigned char *pb;
+    unsigned char *bytes;
 
     w.a = k_vib_custom_byte_a;
-    pb = (unsigned char *)&w;
+    bytes = (unsigned char *)&w;
     w.b = k_vib_custom_byte_b;
-    if (!g_vib_disabled && !p->cpu_controlled) {
-        if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+    if (!g_vib_disabled && !fighter->cpu_controlled) {
+        if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
             i++;
-            if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+            if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                 return;
             }
         }
-        p->f72b4[0] = 1;
-        p->f72b4[1] = 1;
-        p->f72b4[2] = x;
-        p->f72b4[3] = y;
-        p->f72b4[4] = 0;
-        *pb = 255;
-        pdVibSetStopTime(g_vib_handles[p->slot][i], (char *)&w.a.v[0], (char *)pb, 1);
-        p->f72b2 = 2;
-        p->f72b3 = t;
+        fighter->vib_param[0] = 1;
+        fighter->vib_param[1] = 1;
+        fighter->vib_param[2] = x;
+        fighter->vib_param[3] = y;
+        fighter->vib_param[4] = 0;
+        *bytes = 255;
+        pdVibSetStopTime(g_vib_handles[fighter->slot][i], (char *)&w.a.v[0], (char *)bytes, 1);
+        fighter->vib_start_delay = 2;
+        fighter->vib_stop_timer = time;
     }
 }
 
-void pl_vib_update(Fighter *p)
+/* Starts a prepared vibration and stops it when its time is over. */
+void pl_vib_update(Fighter *fighter)
 {
     int i = 0;
 
-    if (p->f72b2) {
-        if ((unsigned char)--p->f72b2 == 0 && p->cpu_controlled == 0) {
-            if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+    if (fighter->vib_start_delay) {
+        if ((unsigned char)--fighter->vib_start_delay == 0 && fighter->cpu_controlled == 0) {
+            if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                 i++;
-                if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+                if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                     return;
                 }
             }
             if (g_vib_disabled == 0) {
-                pdVibStart(g_vib_handles[p->slot][i], p->f72b4, 1);
+                pdVibStart(g_vib_handles[fighter->slot][i], fighter->vib_param, 1);
             }
         }
     }
-    if (p->f72b3) {
-        if ((unsigned char)--p->f72b3 == 0 && p->cpu_controlled == 0) {
-            if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+    if (fighter->vib_stop_timer) {
+        if ((unsigned char)--fighter->vib_stop_timer == 0 && fighter->cpu_controlled == 0) {
+            if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                 i++;
-                if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+                if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                     return;
                 }
             }
-            pdVibMxStop(g_vib_handles[p->slot][i]);
+            pdVibMxStop(g_vib_handles[fighter->slot][i]);
         }
     }
 }
 
-void pl_vib_stop(Fighter *p)
+/* Stops the vibration of a player. */
+void pl_vib_stop(Fighter *fighter)
 {
     int i = 0;
 
-    if (p->cpu_controlled == 0) {
-        if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+    if (fighter->cpu_controlled == 0) {
+        if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
             i++;
-            if (vib_port_has_vibration(g_vib_handles[p->slot][i]) == 0) {
+            if (vib_port_has_vibration(g_vib_handles[fighter->slot][i]) == 0) {
                 return;
             }
         }
-        pdVibMxStop(g_vib_handles[p->slot][i]);
+        pdVibMxStop(g_vib_handles[fighter->slot][i]);
     }
 }
 
+/* Stops all vibration units. */
 void vib_stop_all(void)
 {
     int i;
@@ -165,6 +173,7 @@ void vib_stop_all(void)
     }
 }
 
+/* Tests whether any vibration unit is connected. */
 int vib_is_any_active(void)
 {
     int i;
@@ -180,387 +189,406 @@ int vib_is_any_active(void)
     return 0;
 }
 
-void pl_apply_part_changes_by_motion(Fighter *p, VibEnt *t)
+/* Changes hand and face models from a motion and frame table */
+void pl_apply_part_changes_by_motion(Fighter *fighter, VibEnt *changes)
 {
     int i;
 
-    for (i = 0; t[i].motion != 0x999; i++) {
-        if (t[i].motion == (p->motion_bank << 8) + p->motion_id) {
-            if (t[i].frame == p->motion_frame) {
-                p->effect_flag_b = t[i].a;
-                p->effect_flag_c = t[i].b;
-                if (p->power_form == 0) {
-                    p->effect_flag_a = t[i].c;
+    for (i = 0; changes[i].motion != 0x999; i++) {
+        if (changes[i].motion == (fighter->motion_bank << 8) + fighter->motion_id) {
+            if (changes[i].frame == fighter->motion_frame) {
+                fighter->effect_flag_b = changes[i].a;
+                fighter->effect_flag_c = changes[i].b;
+                if (fighter->power_form == 0) {
+                    fighter->effect_flag_a = changes[i].c;
                 }
             }
         }
     }
 }
 
-void pl_set_hand_face_by_char(Fighter *p, signed char (*t)[3])
+/* Sets face and hand models from a per-character table */
+void pl_set_hand_face_by_char(Fighter *fighter, signed char (*table)[3])
 {
-    p->effect_flag_a = t[p->chara][0];
-    p->effect_flag_b = t[p->chara][1];
-    p->effect_flag_c = t[p->chara][2];
+    fighter->effect_flag_a = table[fighter->chara][0];
+    fighter->effect_flag_b = table[fighter->chara][1];
+    fighter->effect_flag_c = table[fighter->chara][2];
 }
 
-void pl_set_hand_face_by_char_at_frame(Fighter *p, char frame, signed char (*t)[3])
+/* Sets face and hand models from a per-character table after a frame */
+void pl_set_hand_face_by_char_at_frame(Fighter *fighter, char frame, signed char (*flags_tab)[3])
 {
-    if (p->motion_frame >= frame) {
-        p->effect_flag_a = t[p->chara][0];
-        p->effect_flag_b = t[p->chara][1];
-        p->effect_flag_c = t[p->chara][2];
+    if (fighter->motion_frame >= frame) {
+        fighter->effect_flag_a = flags_tab[fighter->chara][0];
+        fighter->effect_flag_b = flags_tab[fighter->chara][1];
+        fighter->effect_flag_c = flags_tab[fighter->chara][2];
     }
 }
 
-void pl_update_hand_face_by_motion(Fighter *p)
+/* Chooses face and hand models by the current motion */
+void pl_update_hand_face_by_motion(Fighter *fighter)
 {
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x24E:
-    case 0x24F:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_24e);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_RUN_START):
+    case MOTION(MOT_BANK_COMMON, 79):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_24e);
         break;
-    case 0x250:
-    case 0x251:
-    case 0x252:
-    case 0x253:
-    case 0x254:
-    case 0x255:
-    case 0x256:
-    case 0x257:
-    case 0x258:
-    case 0x259:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_250);
+    case MOTION(MOT_BANK_COMMON, 80):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_BURST_USE_AIR_NEXT):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_250);
         break;
-    case 0x236:
-    case 0x237:
-    case 0x238:
-    case 0x239:
-    case 0x23A:
-    case 0x23B:
-    case 0x25A:
-    case 0x25B:
-    case 0x25C:
-    case 0x25D:
-    case 0x25E:
-    case 0x25F:
-    case 0x267:
-    case 0x268:
-    case 0x269:
-    case 0x26A:
-    case 0x26B:
-    case 0x26D:
-    case 0x26E:
-    case 0x271:
-    case 0x272:
-    case 0x276:
-    case 0x277:
-    case 0x278:
-    case 0x279:
-    case 0x27A:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_236);
+    case MOTION(MOT_BANK_COMMON, 54):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_RUN_START):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_RUN):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_RUN_STOP):
+    case MOTION(MOT_BANK_COMMON, MOT_POLE_PULL_START):
+    case MOTION(MOT_BANK_COMMON, MOT_POLE_PULL):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_FALL):
+    case MOTION(MOT_BANK_COMMON, 94):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_LAND):
+    case MOTION(MOT_BANK_COMMON, 103):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_BLOCK):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_BLOCK_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_BLOCK_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_GUARD_BLOCK_AIR_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_USE_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_AUTO_USE_AIR_NEXT):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_236);
         break;
-    case 0x21A:
-    case 0x21E:
-    case 0x21F:
-    case 0x220:
-    case 0x242:
-    case 0x243:
-    case 0x244:
-    case 0x248:
-    case 0x249:
-    case 0x24A:
-    case 0x264:
-    case 0x265:
-    case 0x266:
-    case 0x2C2:
-    case 0x2C3:
-    case 0x2C4:
-    case 0x2C5:
-    case 0x2C6:
-    case 0x2C7:
-    case 0x2C8:
-    case 0x2C9:
-    case 0x2CA:
-    case 0x2CB:
-    case 0x2CC:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_21a);
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_IDLE):
+    case MOTION(MOT_BANK_COMMON, 30):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_RUN_START):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_RUN):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_RUN_STOP):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_STRETCH_USE_AIR_NEXT):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_IDLE):
+    case MOTION(MOT_BANK_COMMON, 195):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_RUN_START):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_RUN):
+    case MOTION(MOT_BANK_COMMON, MOT_SWING_RUN_STOP):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_21a);
         break;
-    case 0x2CF:
-    case 0x2D0:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2cf);
+    case MOTION(MOT_BANK_COMMON, MOT_HANG_GRAB):
+    case MOTION(MOT_BANK_COMMON, MOT_HANG):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2cf);
         break;
-    case 0x2D1:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d1);
-        pl_set_hand_face_by_char_at_frame(p, 19, k_hand_faces_motion_2d1_frame19);
-        pl_set_hand_face_by_char_at_frame(p, 38, k_hand_faces_motion_2d1_frame38);
-        pl_set_hand_face_by_char_at_frame(p, 39, k_hand_faces_motion_2d1);
+    case MOTION(MOT_BANK_COMMON, MOT_HANG_MOVE):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d1);
+        pl_set_hand_face_by_char_at_frame(fighter, 19, k_hand_faces_motion_2d1_frame19);
+        pl_set_hand_face_by_char_at_frame(fighter, 38, k_hand_faces_motion_2d1_frame38);
+        pl_set_hand_face_by_char_at_frame(fighter, 39, k_hand_faces_motion_2d1);
         break;
-    case 0x2D3:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d3);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_GRAB):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d3);
         break;
-    case 0x2D4:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d4);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_HOLD):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d4);
         break;
-    case 0x2D7:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d7);
-        pl_set_hand_face_by_char_at_frame(p, 7, k_hand_faces_motion_2d7_frame7);
-        pl_set_hand_face_by_char_at_frame(p, 10, k_hand_faces_motion_2d7_frame10);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_FRONT_GRAB):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d7);
+        pl_set_hand_face_by_char_at_frame(fighter, 7, k_hand_faces_motion_2d7_frame7);
+        pl_set_hand_face_by_char_at_frame(fighter, 10, k_hand_faces_motion_2d7_frame10);
         break;
-    case 0x2D8:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d8);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_FRONT_HOLD):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d8);
         break;
-    case 0x2D9:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2d9);
-        pl_set_hand_face_by_char_at_frame(p, 1, k_hand_faces_motion_2d9_frame1);
-        pl_set_hand_face_by_char_at_frame(p, 12, k_hand_faces_motion_2d9_frame12);
-        pl_set_hand_face_by_char_at_frame(p, 13, k_hand_faces_motion_2d9_frame13);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_FRONT_UP):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2d9);
+        pl_set_hand_face_by_char_at_frame(fighter, 1, k_hand_faces_motion_2d9_frame1);
+        pl_set_hand_face_by_char_at_frame(fighter, 12, k_hand_faces_motion_2d9_frame12);
+        pl_set_hand_face_by_char_at_frame(fighter, 13, k_hand_faces_motion_2d9_frame13);
         break;
-    case 0x2DA:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2da);
-        pl_set_hand_face_by_char_at_frame(p, 1, k_hand_faces_motion_2da_frame1);
-        pl_set_hand_face_by_char_at_frame(p, 12, k_hand_faces_motion_2da_frame12);
-        pl_set_hand_face_by_char_at_frame(p, 13, k_hand_faces_motion_2da_frame13);
+    case MOTION(MOT_BANK_COMMON, MOT_CLIMB_FRONT_DOWN):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2da);
+        pl_set_hand_face_by_char_at_frame(fighter, 1, k_hand_faces_motion_2da_frame1);
+        pl_set_hand_face_by_char_at_frame(fighter, 12, k_hand_faces_motion_2da_frame12);
+        pl_set_hand_face_by_char_at_frame(fighter, 13, k_hand_faces_motion_2da_frame13);
         break;
-    case 0x2DB:
-    case 0x2DC:
-    case 0x2DD:
-    case 0x2DE:
-    case 0x2DF:
-    case 0x2E0:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2db);
+    case MOTION(MOT_BANK_COMMON, 219):
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_CARRY_LAND):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2db);
         break;
-    case 0x2E5:
-    case 0x2E6:
-    case 0x2E7:
-    case 0x2E8:
-    case 0x2E9:
-    case 0x2EA:
-    case 0x2EB:
-    case 0x2EC:
-    case 0x2ED:
-    case 0x2EE:
-    case 0x2EF:
-    case 0x2F0:
-    case 0x2F1:
-    case 0x2F2:
-    case 0x2F3:
-    case 0x2F4:
-    case 0x2F5:
-    case 0x2F6:
-    case 0x2F7:
-    case 0x2F8:
-    case 0x2F9:
-    case 0x2FA:
-    case 0x2FB:
-    case 0x2FC:
-    case 0x2FD:
-    case 0x2FE:
-    case 0x2FF:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_motion_2e5);
+    case MOTION(MOT_BANK_COMMON, 229):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_BOMB_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, 237):
+    case MOTION(MOT_BANK_COMMON, MOT_GUN_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_GUN_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_GUN_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_GUN_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_GUN_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_RECOIL_GUN_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_RECOIL_GUN_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, MOT_STREAM_GUN_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STREAM_GUN_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, 247):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_IDLE):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_WALK):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_JUMP_START):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_FALL):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_LAND):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE):
+    case MOTION(MOT_BANK_COMMON, MOT_STRIKE_USE_AIR):
+    case MOTION(MOT_BANK_COMMON, 255):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_motion_2e5);
         break;
-    case 0x0:
-    case 0x3:
-    case 0x4:
-    case 0x6:
-    case 0x9:
-    case 0x19:
-    case 0x1B:
-    case 0x1C:
-        pl_set_hand_face_by_char_at_frame(p, 0, k_hand_faces_default);
+    case MOTION(MOT_BANK_BASIC, MOT_IDLE):
+    case MOTION(MOT_BANK_BASIC, MOT_WALK_AHEAD):
+    case MOTION(MOT_BANK_BASIC, MOT_WALK_BACK):
+    case MOTION(MOT_BANK_BASIC, MOT_FALL):
+    case MOTION(MOT_BANK_BASIC, MOT_LAND):
+    case MOTION(MOT_BANK_BASIC, MOT_RUN):
+    case MOTION(MOT_BANK_BASIC, MOT_WALK_SIDE_A):
+    case MOTION(MOT_BANK_BASIC, MOT_WALK_SIDE_B):
+        pl_set_hand_face_by_char_at_frame(fighter, 0, k_hand_faces_default);
         break;
     }
 }
 
+/* Tests if any fighter is throwing or being thrown */
 int pl_is_any_in_throw(void)
 {
-    if (g_players[0].ctrl == 2) {
+    if (g_players[0].ctrl == PL_CTRL_THROWING) {
         return 1;
     }
-    if (g_players[0].ctrl == 3) {
+    if (g_players[0].ctrl == PL_CTRL_THROWN) {
         return 1;
     }
-    if (g_players[1].ctrl == 2) {
+    if (g_players[1].ctrl == PL_CTRL_THROWING) {
         return 1;
     }
-    if (g_players[1].ctrl == 3) {
+    if (g_players[1].ctrl == PL_CTRL_THROWN) {
         return 1;
     }
     return 0;
 }
 
+/* Lifts hanging fighters and renews the contacts of climbing ones */
 void pl_refresh_climbing_fighters(void)
 {
-    if (g_players[0].state_id == 36 || g_players[0].state_id == 39) {
+    if (g_players[0].state_id == PL_STATE_HANG || g_players[0].state_id == PL_STATE_HANG_BAR) {
         g_players[0].pos.y += 3.0f;
     }
-    if (g_players[1].state_id == 36 || g_players[1].state_id == 39) {
+    if (g_players[1].state_id == PL_STATE_HANG || g_players[1].state_id == PL_STATE_HANG_BAR) {
         g_players[1].pos.y += 3.0f;
     }
-    if (g_players[0].state_id == 34) {
+    if (g_players[0].state_id == PL_STATE_CLIMB) {
         obj_clear_slot_contact(g_players[0].slot);
         obj_collect_slot_contacts(&g_players[0]);
-        pl_change_state(&g_players[0], 34, 1);
+        pl_change_state(&g_players[0], PL_STATE_CLIMB, 1);
     }
-    if (g_players[1].state_id == 34) {
+    if (g_players[1].state_id == PL_STATE_CLIMB) {
         obj_clear_slot_contact(g_players[1].slot);
         obj_collect_slot_contacts(&g_players[1]);
-        pl_change_state(&g_players[1], 34, 1);
+        pl_change_state(&g_players[1], PL_STATE_CLIMB, 1);
     }
 }
 
-int pl_is_attack_button_pressed(Fighter *p, int mask)
+/* Tests if an attack button of the mask was pressed without jump */
+int pl_is_attack_button_pressed(Fighter *fighter, int mask)
 {
-    int x = p->f71fc | p->buttons_buffered | p->pressed;
+    int x = fighter->buttons_buffered_prev | fighter->buttons_buffered | fighter->pressed;
     if (x & 4) {
         return 0;
     }
-    if ((p->pressed & mask) & 0x600) {
+    if ((fighter->pressed & mask) & BTN_XY) {
         return 1;
     }
     return 0;
 }
 
-void pl_spawn_hit_effect_with_se(Fighter *p)
+/* Dust or a splash under a landing, with its sound. */
+void pl_spawn_hit_effect_with_se(Fighter *fighter)
 {
-    if (p->surface_type == 2) {
-        fx_spawn_ground_burst(&p->pos, 1);
+    if (fighter->surface_type == 2) {
+        fx_spawn_ground_burst(&fighter->pos, 1);
     } else {
-        fx_spawn_eight_point_effect(p->slot, &p->pos);
+        fx_spawn_eight_point_effect(fighter->slot, &fighter->pos);
     }
-    snd_play_floor_land_se(p->slot, p->surface_type);
+    snd_play_floor_land_se(fighter->slot, fighter->surface_type);
 }
 
-void pl_spawn_floor_impact(Fighter *p)
+/* Spawns the impact effect and sound of the floor type */
+void pl_spawn_floor_impact(Fighter *fighter)
 {
-    if (p->surface_type == 2) {
-        fx_spawn_ground_burst(&p->pos, 2);
+    if (fighter->surface_type == 2) {
+        fx_spawn_ground_burst(&fighter->pos, 2);
     } else {
-        fx_spawn_double_ring(p->slot, &p->pos);
+        fx_spawn_double_ring(fighter->slot, &fighter->pos);
     }
-    snd_play_floor_impact_se(p->slot, p->surface_type);
+    snd_play_floor_impact_se(fighter->slot, fighter->surface_type);
 }
 
-void pl_start_hit_freeze(Fighter *p)
+/* Stops both fighters for 40 frames with a dimmed screen, at the start of a big power attack, which uses up the whole gauge. */
+void pl_start_hit_freeze(Fighter *fighter)
 {
-    p->f7232 = 1;
-    p->opponent->f7232 = 1;
+    fighter->world_freeze = 1;
+    fighter->opponent->world_freeze = 1;
     g_pl_hit_freeze_timer = 40;
     fxslot_start_dim(40);
-    fx_spawn_hit_freeze_sprites((GameObject *)p, p->ground_mode == 2 ? 1 : 0);
-    snd_play_side_se(p->slot, 41);
-    p->power_gauge = 0;
-    pl_vib_start_preset(p, 11);
+    fx_spawn_hit_freeze_sprites((GameObject *)fighter, fighter->ground_mode == GROUND_AIR ? 1 : 0);
+    snd_play_side_se(fighter->slot, 41);
+    fighter->power_gauge = 0;
+    pl_vib_start_preset(fighter, 11);
 }
 
-void pl_reset_combo_counter(Fighter *p)
+/* Ends the combo of the opponent. */
+void pl_reset_combo_counter(Fighter *fighter)
 {
-    if (p->opponent->combo_count > 10) {
-        p->opponent->combo_count = 10;
+    if (fighter->opponent->combo_count > 10) {
+        fighter->opponent->combo_count = 10;
     }
-    p->opponent->combo_count = 0;
+    fighter->opponent->combo_count = 0;
 }
 
-void pl_start_extra_pushback(Fighter *p)
+/* Starts the extra push-back after a hit */
+void pl_start_extra_pushback(Fighter *fighter)
 {
     int i = 0;
 
-    if (p->state_id == 11) {
-        p->f7225 = 0;
+    if (fighter->state_id == PL_STATE_SPECIAL) {
+        fighter->push_frame = 0;
         return;
     }
-    if (p->f7294) {
-        p->f72a8 = p->f72a8 - (int)(p->f7212 * 737280.0f / 360.0f);
+    if (fighter->attacker) {
+        fighter->push_heading =
+            fighter->push_heading - (int)(fighter->push_angle * ANGLE_TURN_32 / DEGREES_TURN);
     } else {
-        p->f72a8 = p->rot.y - (int)(p->f7212 * 737280.0f / 360.0f);
+        fighter->push_heading =
+            fighter->rot.y - (int)(fighter->push_angle * ANGLE_TURN_32 / DEGREES_TURN);
     }
-    p->f72a8 &= 0xFFFF;
-    while (k_pl_extra_pushback_speeds[p->f7213][i] > 0.0f) {
+    fighter->push_heading &= ANGLE_MASK;
+    while (k_pl_extra_pushback_speeds[fighter->push_strength][i] > 0.0f) {
         i++;
     }
-    if (p->hitstop >= i) {
+    if (fighter->hitstop >= i) {
     }
-    p->f7225 = 1;
-    p->f7226 = 64;
-    p->f7228 = 5;
+    fighter->push_frame = 1;
+    fighter->status_effect = STATUS_ORANGE;
+    fighter->status_timer = 5;
 }
 
-int pl_step_extra_pushback(Fighter *p)
+/* Moves a fighter along the extra push-back table */
+int pl_step_extra_pushback(Fighter *fighter)
 {
-    if (p->f7225) {
-        if (k_pl_extra_pushback_speeds[p->f7213][p->f7225 - 1] > 0.0f) {
-            p->pos.x +=
-                3.0f * (math_cos_angle16(0x14000 - p->f72a8) * k_pl_extra_pushback_speeds[p->f7213][p->f7225]);
-            p->pos.z +=
-                3.0f * (math_sin_angle16(0x14000 - p->f72a8) * k_pl_extra_pushback_speeds[p->f7213][p->f7225]);
-            p->f7225++;
+    if (fighter->push_frame) {
+        if (k_pl_extra_pushback_speeds[fighter->push_strength][fighter->push_frame - 1] > 0.0f) {
+            fighter->pos.x +=
+                3.0f * (math_cos_angle16(HEADING_BASE - fighter->push_heading) *
+                        k_pl_extra_pushback_speeds[fighter->push_strength][fighter->push_frame]);
+            fighter->pos.z +=
+                3.0f * (math_sin_angle16(HEADING_BASE - fighter->push_heading) *
+                        k_pl_extra_pushback_speeds[fighter->push_strength][fighter->push_frame]);
+            fighter->push_frame++;
             return 1;
         }
-        p->f7225 = 0;
-        pl_reset_combo_counter(p);
+        fighter->push_frame = 0;
+        pl_reset_combo_counter(fighter);
     }
     return 0;
 }
 
-int pl_get_held_item_class(Fighter *p)
+/* Class of what the fighter holds: 0 nothing, 1 a carried object, from 2 on the item kind + 2. */
+int pl_get_held_item_class(Fighter *fighter)
 {
-    if (p->held_obj) {
-        if (p->held_obj->kind == 1)
+    if (fighter->held_obj) {
+        if (fighter->held_obj->kind == OBJ_KIND_CARRY)
             return 1;
-        if (p->held_obj->kind == 6) {
-            switch (p->held_obj->item_kind) {
-            case 0:
-                return 2;
-            case 1:
-                return 3;
-            case 2:
-                return 4;
-            case 3:
-                return 5;
-            case 4:
-                return 6;
-            case 5:
-                return 7;
-            case 6:
-                return 8;
-            case 7:
-                return 9;
-            case 8:
-                return 10;
-            case 9:
-                return 11;
-            case 10:
-                return 12;
-            case 11:
-                return 13;
-            case 12:
-                return 14;
-            case 13:
-                return 15;
-            case 14:
-                return 16;
-            case 15:
-                return 17;
-            case 16:
-                return 18;
-            case 17:
-                return 19;
+        if (fighter->held_obj->kind == OBJ_KIND_ITEM) {
+            switch (fighter->held_obj->item_kind) {
+            case ITEM_KIND_RECOIL_GUN:
+                return ITEM_CLASS_RECOIL_GUN;
+            case ITEM_KIND_STREAM_GUN:
+                return ITEM_CLASS_STREAM_GUN;
+            case ITEM_KIND_BURST_GUN_A:
+                return ITEM_CLASS_BURST_GUN_A;
+            case ITEM_KIND_SWING_A:
+                return ITEM_CLASS_SWING_A;
+            case ITEM_KIND_SWING_B:
+                return ITEM_CLASS_SWING_B;
+            case ITEM_KIND_SWING_C:
+                return ITEM_CLASS_SWING_C;
+            case ITEM_KIND_GROUND_STRIKE:
+                return ITEM_CLASS_GROUND_STRIKE;
+            case ITEM_KIND_BOMB_A:
+                return ITEM_CLASS_BOMB_A;
+            case ITEM_KIND_BOMB_B:
+                return ITEM_CLASS_BOMB_B;
+            case ITEM_KIND_BIG_BOMB:
+                return ITEM_CLASS_BIG_BOMB;
+            case ITEM_KIND_BOTTLE:
+                return ITEM_CLASS_BOTTLE;
+            case ITEM_KIND_GUARD:
+                return ITEM_CLASS_GUARD;
+            case ITEM_KIND_STRETCH:
+                return ITEM_CLASS_STRETCH;
+            case ITEM_KIND_AUTO_GUN:
+                return ITEM_CLASS_AUTO_GUN;
+            case ITEM_KIND_BURST_GUN_B:
+                return ITEM_CLASS_BURST_GUN_B;
+            case ITEM_KIND_PICKUP_A:
+                return ITEM_CLASS_PICKUP_A;
+            case ITEM_KIND_PICKUP_B:
+                return ITEM_CLASS_PICKUP_B;
+            case ITEM_KIND_PICKUP_C:
+                return ITEM_CLASS_PICKUP_C;
             }
         }
     }
     return 0;
 }
 
-int pl_can_release_held_item(Fighter *p)
+/* Tests if the held item can be released now */
+int pl_can_release_held_item(Fighter *fighter)
 {
-    if (p->held_obj) {
-        if (p->held_obj->kind == 1) {
-            if (p->held_obj->mode == 5) {
+    if (fighter->held_obj) {
+        if (fighter->held_obj->kind == OBJ_KIND_CARRY) {
+            if (fighter->held_obj->mode == OBJ_MODE_HELD) {
                 return 0;
             }
         }
-        if (p->held_obj->kind == 6) {
-            if (p->held_obj->count_c) {
+        if (fighter->held_obj->kind == OBJ_KIND_ITEM) {
+            if (fighter->held_obj->count_c) {
                 return 0;
             }
         }
@@ -568,73 +596,79 @@ int pl_can_release_held_item(Fighter *p)
     return 1;
 }
 
-void pl_mash_reduce_counter(Fighter *p, unsigned char *c)
+/* Counts down for each press while mashing: 1 for a button, 2 more for left or right, 1 more for letting go of the
+   stick. */
+void pl_mash_reduce_counter(Fighter *fighter, unsigned char *counter)
 {
-    if (0x6C4 & p->pressed) {
-        if ((*c) != 0) {
-            (*c)--;
+    if (0x6C4 & fighter->pressed) {
+        if ((*counter) != 0) {
+            (*counter)--;
         }
     }
-    if (0x30 & p->pressed) {
-        if (*c > 1) {
-            *c -= 2;
+    if (0x30 & fighter->pressed) {
+        if (*counter > 1) {
+            *counter -= 2;
         }
     }
-    if ((0xF0 & p->held) == 0 && (p->released & 0xF0) && (*c) != 0) {
-        (*c)--;
+    if ((0xF0 & fighter->held) == 0 && (fighter->released & BTN_DIRS) && (*counter) != 0) {
+        (*counter)--;
     }
 }
 
-void pl_update_distance_flags(Fighter *p)
+/* Updates the near, middle and far flags of a fighter */
+void pl_update_distance_flags(Fighter *fighter)
 {
-    if (g_fighter_distance >= k_pl_distance_ranges_by_char[p->chara].near) {
-        p->f72ad = 0;
+    if (g_fighter_distance >= k_pl_distance_ranges_by_char[fighter->chara].near) {
+        fighter->in_near_range = 0;
     } else {
-        p->f72ad = 1;
+        fighter->in_near_range = 1;
     }
-    if (g_fighter_distance < k_pl_distance_ranges_by_char[p->chara].mid) {
-        p->f72ae = 1;
+    if (g_fighter_distance < k_pl_distance_ranges_by_char[fighter->chara].mid) {
+        fighter->in_mid_range = 1;
     } else {
-        p->f72ae = 0;
+        fighter->in_mid_range = 0;
     }
-    if (g_fighter_distance > k_pl_distance_ranges_by_char[p->chara].far) {
-        p->f72af = 0;
+    if (g_fighter_distance > k_pl_distance_ranges_by_char[fighter->chara].far) {
+        fighter->in_far_range = 0;
     } else {
-        p->f72af = 1;
+        fighter->in_far_range = 1;
     }
 }
 
-signed char pl_get_hit_count_of_opponent(Fighter *p)
+/* Number of hits of the running attack, if the opponent is among those hit. */
+signed char pl_get_hit_count_of_opponent(Fighter *fighter)
 {
     signed char i;
 
-    for (i = 0; i < p->nhits; i++) {
-        if (p->hits[i] == &g_players[1 - p->slot]) {
-            return p->hit_count;
+    for (i = 0; i < fighter->nhits; i++) {
+        if (fighter->hits[i] == &g_players[1 - fighter->slot]) {
+            return fighter->hit_count;
         }
     }
     return 0;
 }
 
-Fighter *pl_find_opponent_in_hit_list(Fighter *p)
+/* Returns the opponent if the running attack hit him. */
+Fighter *pl_find_opponent_in_hit_list(Fighter *fighter)
 {
     signed char i;
 
-    for (i = 0; i < p->nhits; i++) {
-        if (p->hits[i] == &g_players[1 - p->slot]) {
-            return p->hits[i];
+    for (i = 0; i < fighter->nhits; i++) {
+        if (fighter->hits[i] == &g_players[1 - fighter->slot]) {
+            return fighter->hits[i];
         }
     }
     return 0;
 }
 
-Fighter *pl_find_opponent_in_target_list(Fighter *p)
+/* Returns the opponent if the bodies touch. */
+Fighter *pl_find_opponent_in_target_list(Fighter *fighter)
 {
     signed char i;
 
-    for (i = 0; i < p->ncontacts; i++) {
-        if (p->contacts[i] == &g_players[1 - p->slot]) {
-            return p->contacts[i];
+    for (i = 0; i < fighter->ncontacts; i++) {
+        if (fighter->contacts[i] == &g_players[1 - fighter->slot]) {
+            return fighter->contacts[i];
         }
     }
     return 0;

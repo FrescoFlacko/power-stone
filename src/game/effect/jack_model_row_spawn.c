@@ -2,44 +2,46 @@
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 
+/* Spawns two flat transparent models under Jack, one unit apart. */
 void fx_spawn_jack_model_row(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = owner->slot;
-        o->update = fx_tick_jack_model_row;
-        o->owner = owner;
-        o->flags = 15;
-        o->prio = 25;
-        o->pos.x = owner->pos.x;
-        o->pos.y = owner->pos.y + 4.0f;
-        o->pos.z = owner->pos.z;
-        o->rot.x = owner->rot.x;
-        o->rot.y = owner->rot.y;
-        o->rot.z = owner->rot.z;
-        o->scale.x = owner->scale.x;
-        o->scale.y = owner->scale.y;
-        o->scale.z = owner->scale.z;
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_tick_jack_model_row;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->pos.x = owner->pos.x;
+        obj->pos.y = owner->pos.y + 4.0f;
+        obj->pos.z = owner->pos.z;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
+        obj->scale.x = owner->scale.x;
+        obj->scale.y = owner->scale.y;
+        obj->scale.z = owner->scale.z;
         for (i = 0; i < 2; i++) {
-            obj_part_set_model(o->part[i], SPR(owner->slot), 6 + i * 3);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 0x41F;
-            o->part[i]->pos.x = 0.0f;
-            o->part[i]->pos.y = 0.0f - (float)i * 1.0f;
-            o->part[i]->pos.z = 0.0f;
-            o->part[i]->scale.x = 1.0f;
-            o->part[i]->scale.y = 1.0f;
-            o->part[i]->scale.z = 1.0f;
-            o->part[i]->rot.x = 0;
-            o->part[i]->rot.y = 0;
-            o->part[i]->rot.z = 0;
+            obj_part_set_model(obj->part[i], SPR(owner->slot), 6 + i * 3);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+            obj->part[i]->pos.x = 0.0f;
+            obj->part[i]->pos.y = 0.0f - (float)i * 1.0f;
+            obj->part[i]->pos.z = 0.0f;
+            obj->part[i]->scale.x = 1.0f;
+            obj->part[i]->scale.y = 1.0f;
+            obj->part[i]->scale.z = 1.0f;
+            obj->part[i]->rot.x = 0;
+            obj->part[i]->rot.y = 0;
+            obj->part[i]->rot.z = 0;
         }
     }
 }

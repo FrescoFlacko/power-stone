@@ -1,6 +1,7 @@
 /* @unit 0c0c7668-0c0c7aa0 -macsave=1 -extra=a=400 */
 #define OWN_g_players
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -15,109 +16,118 @@ extern int math_atan_angle16(float);
 extern float math_signed_sqrt(float);
 extern void math_vec3_sub(Vec3 *, Vec3 *, Vec3 *);
 
-Rot3 fx_calc_aim_angles(GameObject *src, GameObject *target)
+/* Returns the yaw and pitch from target to source's root joint. It nudges zero distances to avoid
+   dividing by zero. */
+Rot3 fx_calc_aim_angles(GameObject *source, GameObject *target)
 {
-    Vec3 v;
-    Rot3 r;
+    Vec3 from_target;
+    Rot3 aim;
 
-    thunk_math_mat_get_translate(PLAYER(src->slot)->body[PLAYER(src->slot)->power_form], &v);
-    math_vec3_sub(&v, &v, &target->pos);
-    if (!v.z) {
-        v.z = 0.00001f;
+    thunk_math_mat_get_translate(PLAYER(source->slot)->body[PLAYER(source->slot)->power_form],
+                                 &from_target);
+    math_vec3_sub(&from_target, &from_target, &target->pos);
+    if (!from_target.z) {
+        from_target.z = 0.00001f;
     }
-    r.y = math_atan_angle16(v.x / v.z);
-    if (v.z < 0.0f) {
-        r.y += 0x8000;
+    aim.y = math_atan_angle16(from_target.x / from_target.z);
+    if (from_target.z < 0.0f) {
+        aim.y += 0x8000;
     }
-    if (!v.y) {
-        v.y = 0.00001f;
+    if (!from_target.y) {
+        from_target.y = 0.00001f;
     }
-    r.x = math_atan_angle16(math_signed_sqrt(v.x * v.x + v.z * v.z) / v.y) - 0x4000;
-    if (v.y < 0.0f) {
-        r.x += 0x8000;
+    aim.x = math_atan_angle16(
+                math_signed_sqrt(from_target.x * from_target.x + from_target.z * from_target.z) /
+                from_target.y) -
+            ANGLE_90;
+    if (from_target.y < 0.0f) {
+        aim.x += 0x8000;
     }
-    return r;
+    return aim;
 }
 
-void fx_homing_shell_update(GameObject *o)
+/* Flies the shell at 20 units a frame while it spins and pulses. After ten frames it may turn up
+   to 5 degrees a frame towards the opponent for ten frames. When it hits or touches a wall it
+   flattens and fades out; after 600 frames it just disappears. */
+void fx_homing_shell_update(GameObject *obj)
 {
-    Rot3 a;
-    float s;
-    int d;
+    Rot3 aim;
+    float pulse;
+    int turn;
 
     if (game_should_end_effects()) {
-        o->state = 3;
+        obj->state = 3;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 600;
-        o->count_a = 10;
-        o->count_b = 10;
-        o->count_c = 0;
+        obj->state++;
+        obj->timer = 600;
+        obj->count_a = 10;
+        obj->count_b = 10;
+        obj->count_c = 0;
     case 1:
-        o->part[0]->rot.x += 3640;
-        o->part[0]->rot.y += 1820;
-        o->count_c = o->count_c + 0x800;
-        if ((s = math_sin_angle16(o->count_c)) <= 0.0f) {
-            s = 0.0f;
-            o->count_c = 0;
+        obj->part[0]->rot.x += 3640;
+        obj->part[0]->rot.y += 1820;
+        obj->count_c = obj->count_c + 0x800;
+        if ((pulse = math_sin_angle16(obj->count_c)) <= 0.0f) {
+            pulse = 0.0f;
+            obj->count_c = 0;
         }
-        o->part[0]->scale.x = s / 2.0f + 1.0f;
-        o->part[0]->scale.y = s / 2.0f + 1.0f;
-        o->part[0]->scale.z = s / 2.0f + 1.0f;
-        o->part[1]->scale.x = o->part[0]->scale.x / 10.0f;
-        o->part[1]->scale.y = o->part[0]->scale.y / 10.0f;
-        o->part[1]->scale.z = o->part[0]->scale.z / 10.0f;
-        if (o->count_b != 0) {
-            o->count_b--;
+        obj->part[0]->scale.x = pulse / 2.0f + 1.0f;
+        obj->part[0]->scale.y = pulse / 2.0f + 1.0f;
+        obj->part[0]->scale.z = pulse / 2.0f + 1.0f;
+        obj->part[1]->scale.x = obj->part[0]->scale.x / 10.0f;
+        obj->part[1]->scale.y = obj->part[0]->scale.y / 10.0f;
+        obj->part[1]->scale.z = obj->part[0]->scale.z / 10.0f;
+        if (obj->count_b != 0) {
+            obj->count_b--;
         }
-        if (o->count_a && !o->count_b) {
-            o->count_a--;
-            a = fx_calc_aim_angles(o->owner->owner, o);
-            d = (unsigned short)(a.y - o->rot.y);
-            if (d >= 2730 && d <= 0xF556) {
-                if (d < 0x8000) {
-                    o->rot.y += 910;
+        if (obj->count_a && !obj->count_b) {
+            obj->count_a--;
+            aim = fx_calc_aim_angles(obj->owner->owner, obj);
+            turn = (unsigned short)(aim.y - obj->rot.y);
+            if (turn >= 2730 && turn <= 0xF556) {
+                if (turn < ANGLE_180) {
+                    obj->rot.y += 910;
                 } else {
-                    o->rot.y -= 910;
+                    obj->rot.y -= 910;
                 }
             }
-            d = (unsigned short)(a.x - o->rot.x);
-            if (d >= 2730 && d <= 0xF556) {
-                if (d < 0x8000) {
-                    o->rot.x += 910;
+            turn = (unsigned short)(aim.x - obj->rot.x);
+            if (turn >= 2730 && turn <= 0xF556) {
+                if (turn < ANGLE_180) {
+                    obj->rot.x += 910;
                 } else {
-                    o->rot.x -= 910;
+                    obj->rot.x -= 910;
                 }
             }
         }
-        o->pos.x += math_sin_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * 20.0f;
-        o->pos.z += math_cos_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * 20.0f;
-        o->pos.y += -(math_sin_angle16(o->rot.x) * 20.0f);
-        if (o->nwalls || o->hit_count) {
-            o->state++;
-            o->part[1]->active = 0;
-            o->part[0]->rot = k_fx_homing_shell_rot_b;
-            o->part[0]->scale = k_fx_homing_shell_scale;
+        obj->pos.x += math_sin_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * 20.0f;
+        obj->pos.z += math_cos_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * 20.0f;
+        obj->pos.y += -(math_sin_angle16(obj->rot.x) * 20.0f);
+        if (obj->nwalls || obj->hit_count) {
+            obj->state++;
+            obj->part[1]->active = 0;
+            obj->part[0]->rot = k_fx_homing_shell_rot_b;
+            obj->part[0]->scale = k_fx_homing_shell_scale;
         }
-        if (--o->timer == 0) {
-            o->state = 3;
+        if (--obj->timer == 0) {
+            obj->state = 3;
         }
         break;
     case 2:
-        o->pos.x += math_sin_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * 5.0f;
-        o->pos.z += math_cos_angle16(o->rot.y) * math_cos_angle16(o->rot.x) * 5.0f;
-        o->pos.y += -(math_sin_angle16(o->rot.x) * 5.0f);
-        o->part[0]->color.a -= 0.19999999f;
-        o->part[0]->scale.x += 0.79999995f;
-        o->part[0]->scale.y += 0.79999995f;
-        if ((o->part[0]->scale.z -= 0.19999999f) <= 0.0f) {
-            o->state++;
+        obj->pos.x += math_sin_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * 5.0f;
+        obj->pos.z += math_cos_angle16(obj->rot.y) * math_cos_angle16(obj->rot.x) * 5.0f;
+        obj->pos.y += -(math_sin_angle16(obj->rot.x) * 5.0f);
+        obj->part[0]->color.a -= 0.19999999f;
+        obj->part[0]->scale.x += 0.79999995f;
+        obj->part[0]->scale.y += 0.79999995f;
+        if ((obj->part[0]->scale.z -= 0.19999999f) <= 0.0f) {
+            obj->state++;
         }
         break;
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

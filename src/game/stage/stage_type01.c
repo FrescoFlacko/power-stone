@@ -1,6 +1,10 @@
 /* @unit 0c0ad15c-0c0ae09e @fill 00 -extra=a=400 -macsave=1 */
+/* Stage objects of type 1: things to pick up, throw, kick or push, such as boxes and barrels. The mode tells what
+   happens to one: 0 lies there, 1 shakes from a hit, 2 breaks, 3 is gone until it comes back, 4 was dropped, 5 is
+   carried, 6 to 9 fly after a throw, 10 to 12 were set moving by an attack. */
 
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p0[4];
@@ -10,7 +14,7 @@ typedef struct {
 } Cfg;
 
 typedef struct {
-    signed char f0, f1, f2, f3, f4, f5, f6, f7, f8, f9;
+    signed char type, f1, model, f3, hit_a, hit_b, rec_index, gimmick, f8, f9;
 } ProjDef;
 
 typedef struct {
@@ -34,7 +38,7 @@ typedef struct {
 
 typedef struct Pl {
     char p0[3];
-    signed char id;
+    signed char slot;
     signed char chara;
     char p5[0x1C - 5];
     struct Pl *opponent;
@@ -43,16 +47,16 @@ typedef struct Pl {
     char p38[0x300 - 0x38];
     PlPart part[2];
     char p1e80[0x71A4 - 0x300 - 2 * 3520];
-    char f71a4;
-    char f71a5;
+    char motion_bank;
+    char motion_id;
     char p71a6[0x71CC - 0x71A6];
-    GameObject *item;
+    GameObject *held_obj;
     char p71d0[0x71F1 - 0x71D0];
-    signed char form;
+    signed char power_form;
     char p71f2[0x7236 - 0x71F2];
-    signed char holding;
+    signed char held_kind;
     char p7237[0x7298 - 0x7237];
-    float reach;
+    float body_scale;
 } Pl;
 
 typedef struct {
@@ -84,643 +88,684 @@ extern void stage_obj_on_break(GameObject *o);
 extern int game_should_end_effects(void);
 extern int math_rand_next(void);
 
-void obj_update_distance_cull(GameObject *o)
+/* Hides an object that is less than 200 units from the camera and fades it up to 500. */
+void obj_update_distance_cull(GameObject *obj)
 {
-    View *w = (View *)(&((Cam *)g_cam_records)[0].view);
-    Vec3 *eye = &w->eye;
-    float dx, dz, d;
+    View *view = (View *)(&((Cam *)g_cam_records)[0].view);
+    Vec3 *eye = &view->eye;
+    float dx, dz, dist;
 
-    dx = eye->x - o->pos.x;
-    dz = eye->z - o->pos.z;
-    d = _builtin_sqrtf(dx * dx + dz * dz);
-    if (d < 200.0f) {
-        o->visible = 0;
+    dx = eye->x - obj->pos.x;
+    dz = eye->z - obj->pos.z;
+    dist = _builtin_sqrtf(dx * dx + dz * dz);
+    if (dist < 200.0f) {
+        obj->visible = 0;
         return;
     }
-    d -= 200.0f;
-    if (d < 300.0f) {
-        o->flags |= 0x400;
-        o->alpha = d / 300.0f;
+    dist -= 200.0f;
+    if (dist < 300.0f) {
+        obj->flags |= DRAW_ALPHA;
+        obj->alpha = dist / 300.0f;
     } else {
-        o->flags &= 0xFBFF;
+        obj->flags &= DRAW_ALPHA_OFF;
     }
-    o->visible = 1;
+    obj->visible = 1;
 }
 
-void stage_type01_spawn_ground_fx(GameObject *o)
+/* Leaves a dust trail under a sliding object. */
+void stage_type01_spawn_ground_fx(GameObject *obj)
 {
-    Vec3 p;
+    Vec3 pos;
 
-    p = o->pos;
-    p.y = hit_get_body_top_or_bottom((Fighter *)o, 1);
-    fx_spawn_periodic_trail(&p, &o->vel, o->timer, o->slot);
-    o->timer++;
+    pos = obj->pos;
+    pos.y = hit_get_body_top_or_bottom((Fighter *)obj, 1);
+    fx_spawn_periodic_trail(&pos, &obj->vel, obj->timer, obj->slot);
+    obj->timer++;
 }
 
-void stage_type01_free_init(GameObject *o)
+/* Stage object type 1: starts the free mode */
+void stage_type01_free_init(GameObject *obj)
 {
-    o->slot = 2;
-    o->state++;
-    o->rot.x = 0;
-    o->rot.z = 0;
-    o->vel = g_vec3_zero_339f90;
-    o->acc = g_vec3_gravity_339fa8;
-    o->attach_mtx = 0;
-    o->special_flag = 0;
-    o->hit_a = ((Cfg *)o->rec)->f4;
-    o->hit_b = ((Cfg *)o->rec)->f5;
-    o->hit_on[0] = 0;
-    o->hit_on[1] = 0;
-    o->hit_on[2] = 0;
+    obj->slot = SLOT_NONE;
+    obj->state++;
+    obj->rot.x = 0;
+    obj->rot.z = 0;
+    obj->vel = g_vec3_zero_339f90;
+    obj->acc = g_vec3_gravity_339fa8;
+    obj->attach_mtx = 0;
+    obj->special_flag = PUSH_NORMAL;
+    obj->hit_a = ((Cfg *)obj->rec)->f4;
+    obj->hit_b = ((Cfg *)obj->rec)->f5;
+    obj->hit_on[0] = 0;
+    obj->hit_on[1] = 0;
+    obj->hit_on[2] = 0;
 }
 
-char stage_type01_is_on_volume(GameObject *o)
+/* Stage object type 1: tests if it stands on a stage volume */
+char stage_type01_is_on_volume(GameObject *obj)
 {
-    Shape s;
-    Shape *q = &s;
+    Shape shape;
+    Shape *probe = &shape;
     int i;
-    char r;
+    char side;
 
-    hit_build_part_shape((Fighter *)o, q);
-    for (i = 0; i < o->nwalls; i++) {
-        r = hit_dispatch_shape_pair(1, o->wall_shape[i], q, o->wall_vol[i]);
-        if (r == 2)
+    hit_build_part_shape((Fighter *)obj, probe);
+    for (i = 0; i < obj->nwalls; i++) {
+        side = hit_dispatch_shape_pair(1, obj->wall_shape[i], probe, obj->wall_vol[i]);
+        if (side == 2)
             return 1;
     }
     return 0;
 }
 
-void stage_type01_free_fall(GameObject *o)
+/* Stage object type 1: falls until it rests */
+void stage_type01_free_fall(GameObject *obj)
 {
-    if (o->ground_contact > 0.0f) {
-        if (((Cfg *)o->rec)->f8 == 1) {
-            if (stage_type01_is_on_volume(o))
-                o->special_flag = ((Cfg *)o->rec)->f8;
+    if (obj->ground_contact > 0.0f) {
+        if (((Cfg *)obj->rec)->f8 == 1) {
+            if (stage_type01_is_on_volume(obj))
+                obj->special_flag = ((Cfg *)obj->rec)->f8;
         }
-        o->vel.y = 0.0f;
+        obj->vel.y = 0.0f;
     }
-    if (o->special_flag == 0) {
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+    if (obj->special_flag == PUSH_NORMAL) {
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
     }
 }
 
-void stage_type01_mode_00_free(GameObject *o)
+/* Stage object type 1: free mode dispatcher */
+void stage_type01_mode_00_free(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_free_init(o);
+        stage_type01_free_init(obj);
         break;
     case 1:
-        stage_type01_free_fall(o);
+        stage_type01_free_fall(obj);
         break;
     }
 }
 
-void stage_type01_calc_throw_vec(GameObject *o)
+/* Places the object in the hands of its owner, scaled with the body. */
+void stage_type01_calc_throw_vec(GameObject *obj)
 {
-    Pl *pl = (Pl *)o->owner;
-    Vec3 *v;
+    Pl *fighter = (Pl *)obj->owner;
+    Vec3 *vec;
 
-    v = &k_stage_type01_throw_vecs[g_proj_def_tbl[o->rec_index].f8];
-    o->pos.x = v->x * pl->reach;
-    o->pos.y = v->y * pl->reach;
-    o->pos.z = v->z * pl->reach;
-    o->rot = k_stage_type01_calc_throw_vec_rot[g_proj_def_tbl[o->rec_index].f8];
+    vec = &k_stage_type01_throw_vecs[g_proj_def_tbl[obj->rec_index].f8];
+    obj->pos.x = vec->x * fighter->body_scale;
+    obj->pos.y = vec->y * fighter->body_scale;
+    obj->pos.z = vec->z * fighter->body_scale;
+    obj->rot = k_stage_type01_calc_throw_vec_rot[g_proj_def_tbl[obj->rec_index].f8];
 }
 
-void stage_type01_held_init(GameObject *o)
+/* Stage object type 1: is lifted by a fighter */
+void stage_type01_held_init(GameObject *obj)
 {
-    Pl *pl = (Pl *)o->owner;
+    Pl *fighter = (Pl *)obj->owner;
 
-    o->state++;
-    o->slot = pl->id;
-    o->hit_on[0] = 1;
-    o->hit_on[1] = 1;
-    o->hit_on[2] = 1;
-    stage_type01_calc_throw_vec(o);
-    o->attach_mtx = (void *)(&pl->part[pl->form].f580);
-    o->visible = 1;
-    o->flags &= 0xFBFF;
-    snd_play_side_se(o->slot, 14);
+    obj->state++;
+    obj->slot = fighter->slot;
+    obj->hit_on[0] = 1;
+    obj->hit_on[1] = 1;
+    obj->hit_on[2] = 1;
+    stage_type01_calc_throw_vec(obj);
+    obj->attach_mtx = (void *)(&fighter->part[fighter->power_form].f580);
+    obj->visible = 1;
+    obj->flags &= DRAW_ALPHA_OFF;
+    snd_play_side_se(obj->slot, SE_GRAB);
 }
 
-void stage_type01_held_noop(GameObject *o)
+/* Stage object type 1: empty held step */
+void stage_type01_held_noop(GameObject *obj)
 {
 }
 
-void stage_type01_mode_05_held(GameObject *o)
+/* Stage object type 1: carried. When the owner lets go it is dropped. */
+void stage_type01_mode_05_held(GameObject *obj)
 {
-    Pl *pl = (Pl *)o->owner;
+    Pl *fighter = (Pl *)obj->owner;
 
-    if (!pl->holding) {
-        obj_set_mode_owner(o, 4, o->slot);
+    if (!fighter->held_kind) {
+        obj_set_mode_owner(obj, OBJ_MODE_DROPPED, obj->slot);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_held_init(o);
+        stage_type01_held_init(obj);
         break;
     case 1:
-        stage_type01_held_noop(o);
+        stage_type01_held_noop(obj);
         break;
     }
-    pl->item = o;
+    fighter->held_obj = obj;
 }
 
-void stage_type01_init_thrown_from_owner(GameObject *o)
+/* Stage object type 1: leaves the hands 50 units in front of the owner; its hit gets the thrower's side. */
+void stage_type01_init_thrown_from_owner(GameObject *obj)
 {
-    Pl *owner = (Pl *)o->owner;
+    Pl *owner = (Pl *)obj->owner;
     ProjDef *def;
 
-    o->state++;
-    o->slot = owner->id;
-    o->attach_mtx = 0;
-    def = &g_proj_def_tbl[o->rec_index];
-    o->hit_a = def->f1;
-    o->hit_b = def->f2;
-    obj_set_record(o, def->f0);
-    o->hit_on[0] = 0;
-    o->hit_on[1] = 0;
-    o->hit_on[2] = 0;
-    o->pos = owner->pos;
-    o->pos.x += math_cos_angle16(0x14000 - owner->rot.y) * owner->reach * 50.0f;
-    o->pos.z += math_sin_angle16(0x14000 - owner->rot.y) * owner->reach * 50.0f;
-    if (o->mode == 8 || o->mode == 9) {
-        o->pos.y += owner->reach * 80.0f;
+    obj->state++;
+    obj->slot = owner->slot;
+    obj->attach_mtx = 0;
+    def = &g_proj_def_tbl[obj->rec_index];
+    obj->hit_a = def->f1;
+    obj->hit_b = def->model;
+    obj_set_record(obj, def->type);
+    obj->hit_on[0] = 0;
+    obj->hit_on[1] = 0;
+    obj->hit_on[2] = 0;
+    obj->pos = owner->pos;
+    obj->pos.x += math_cos_angle16(HEADING_BASE - owner->rot.y) * owner->body_scale * 50.0f;
+    obj->pos.z += math_sin_angle16(HEADING_BASE - owner->rot.y) * owner->body_scale * 50.0f;
+    if (obj->mode == OBJ_MODE_THROWN_AIR_X || obj->mode == OBJ_MODE_THROWN_AIR_Y) {
+        obj->pos.y += owner->body_scale * 80.0f;
     } else {
-        o->pos.y += owner->reach * 120.0f;
+        obj->pos.y += owner->body_scale * 120.0f;
     }
-    o->rot = owner->rot;
-    o->acc = g_vec3_zero_339f90;
-    if (def->f7) {
-        math_calc_velocity_to_point(&o->vel, g_proj_char_offset_tbl[owner->chara][1], &owner->pos,
-                     &owner->opponent->pos, owner->rot.y);
+    obj->rot = owner->rot;
+    obj->acc = g_vec3_zero_339f90;
+    if (def->gimmick) {
+        math_calc_velocity_to_point(&obj->vel, g_proj_char_offset_tbl[owner->chara][1], &owner->pos,
+                                    &owner->opponent->pos, owner->rot.y);
         return;
     } else {
-        math_calc_velocity_to_point(&o->vel, g_proj_char_offset_tbl[owner->chara][0], &owner->pos,
-                     &owner->opponent->pos, owner->rot.y);
+        math_calc_velocity_to_point(&obj->vel, g_proj_char_offset_tbl[owner->chara][0], &owner->pos,
+                                    &owner->opponent->pos, owner->rot.y);
     }
 }
 
-void stage_type01_thrown_flight(GameObject *o)
+/* Stage object type 1: thrown flight and breaking */
+void stage_type01_thrown_flight(GameObject *obj)
 {
     Pl *hit;
 
-    if (o->hit_count) {
-        if (*((unsigned char *)o->attack_rec) == 10) {
-            hit = (Pl *)pl_find_opponent_in_hit_list((Fighter *)o);
+    if (obj->hit_count) {
+        if (*((unsigned char *)obj->attack_rec) == 10) {
+            hit = (Pl *)pl_find_opponent_in_hit_list((Fighter *)obj);
             if (hit != 0) {
-                if ((hit->f71a4 << 8) + (unsigned char)hit->f71a5 == 0x2ae) {
-                    obj_set_mode_owner(o, 3, o->slot);
+                if ((hit->motion_bank << 8) + (unsigned char)hit->motion_id ==
+                    MOTION(MOT_BANK_COMMON, MOT_MASH_HOLD)) {
+                    obj_set_mode_owner(obj, OBJ_MODE_GONE, obj->slot);
                     return;
                 }
             }
         }
-        obj_set_mode_owner(o, 2, o->slot);
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
         return;
     }
-    if (o->nwalls) {
-        obj_set_mode_owner(o, 2, o->slot);
+    if (obj->nwalls) {
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
     }
-    if (o->ncontacts && !obj_find_contact_player(o) && !obj_is_touching_kind2(o)) {
-        obj_set_mode_owner(o, 2, o->slot);
+    if (obj->ncontacts && !obj_find_contact_player(obj) && !obj_is_touching_kind2(obj)) {
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
         return;
     }
-    o->rot.z += 1820;
-    if (++o->timer % 2) {
-        fx_spawn_stage_model_fade(o, o->part[0]->model);
+    obj->rot.z += ANGLE_10;
+    if (++obj->timer % 2) {
+        fx_spawn_stage_model_fade(obj, obj->part[0]->model);
     }
-    math_vec3_accumulate(&o->pos, &o->vel);
-    math_vec3_accumulate(&o->vel, &o->acc);
+    math_vec3_accumulate(&obj->pos, &obj->vel);
+    math_vec3_accumulate(&obj->vel, &obj->acc);
 }
 
-void stage_type01_thrown_dispatch(GameObject *o)
+/* Stage object type 1: thrown mode dispatcher */
+void stage_type01_thrown_dispatch(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_init_thrown_from_owner(o);
+        stage_type01_init_thrown_from_owner(obj);
         break;
     case 1:
-        stage_type01_thrown_flight(o);
+        stage_type01_thrown_flight(obj);
         break;
     }
 }
 
-void stage_type01_mode_06_thrown(GameObject *o)
+/* Stage object type 1: mode 6, thrown */
+void stage_type01_mode_06_thrown(GameObject *obj)
 {
-    stage_type01_thrown_dispatch(o);
+    stage_type01_thrown_dispatch(obj);
 }
 
-void stage_type01_mode_07_thrown(GameObject *o)
+/* Stage object type 1: mode 7, thrown */
+void stage_type01_mode_07_thrown(GameObject *obj)
 {
-    stage_type01_thrown_dispatch(o);
+    stage_type01_thrown_dispatch(obj);
 }
 
-void stage_type01_thrown_dispatch_b(GameObject *o)
+/* Stage object type 1: thrown mode dispatcher used by modes 8 and 9 */
+void stage_type01_thrown_dispatch_b(GameObject *obj)
 {
-    stage_type01_thrown_dispatch(o);
+    stage_type01_thrown_dispatch(obj);
 }
 
-void stage_type01_mode_08_thrown(GameObject *o)
+/* Stage object type 1: mode 8, thrown */
+void stage_type01_mode_08_thrown(GameObject *obj)
 {
-    stage_type01_thrown_dispatch_b(o);
+    stage_type01_thrown_dispatch_b(obj);
 }
 
-void stage_type01_mode_09_thrown(GameObject *o)
+/* Stage object type 1: mode 9, thrown */
+void stage_type01_mode_09_thrown(GameObject *obj)
 {
-    stage_type01_thrown_dispatch_b(o);
+    stage_type01_thrown_dispatch_b(obj);
 }
 
-char stage_type01_check_blocked(GameObject *o)
+/* Stage object type 1: climbs steps or breaks when blocked */
+char stage_type01_check_blocked(GameObject *obj)
 {
     float step;
 
-    if (hit_probe_object_vs_slots(o)) {
-        if (++o->count_a < 10) {
-            if (hit_probe_step_max(o, &step, 60.0f) == 2) {
-                o->pos.y += step;
+    if (hit_probe_object_vs_slots(obj)) {
+        if (++obj->count_a < 10) {
+            if (hit_probe_step_max(obj, &step, 60.0f) == 2) {
+                obj->pos.y += step;
                 return 0;
             }
         }
-        if (o->count_b) {
-            obj_set_mode_owner(o, 2, o->slot);
+        if (obj->count_b) {
+            obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
             return 1;
         } else {
-            o->count_b = 1;
+            obj->count_b = 1;
         }
     } else {
-        o->count_b = 0;
+        obj->count_b = 0;
     }
     return 0;
 }
 
-void stage_type01_init_move_vector(GameObject *o)
+/* Stage object type 1, mode 12: starts to slide along the heading of the owner. */
+void stage_type01_init_move_vector(GameObject *obj)
 {
     ProjDef *def;
     float speed;
 
-    o->state++;
-    o->slot = o->owner->slot;
-    o->timer = 0;
-    o->count_a = 0;
-    o->count_b = 0;
-    o->special_flag = 0;
-    def = &g_proj_def_tbl[o->rec_index];
-    o->hit_a = def->f4;
-    o->hit_b = def->f5;
-    obj_set_record(o, def->f3);
-    o->hit_on[0] = 0;
-    o->hit_on[1] = 0;
-    o->hit_on[2] = 0;
-    if (def->f7) {
-        speed = g_proj_char_offset_tbl[o->owner->kind][5];
+    obj->state++;
+    obj->slot = obj->owner->slot;
+    obj->timer = 0;
+    obj->count_a = 0;
+    obj->count_b = 0;
+    obj->special_flag = PUSH_NORMAL;
+    def = &g_proj_def_tbl[obj->rec_index];
+    obj->hit_a = def->hit_a;
+    obj->hit_b = def->hit_b;
+    obj_set_record(obj, def->f3);
+    obj->hit_on[0] = 0;
+    obj->hit_on[1] = 0;
+    obj->hit_on[2] = 0;
+    if (def->gimmick) {
+        speed = g_proj_char_offset_tbl[obj->owner->kind][5];
     } else {
-        speed = g_proj_char_offset_tbl[o->owner->kind][4];
+        speed = g_proj_char_offset_tbl[obj->owner->kind][4];
     }
-    o->vel.x = math_cos_angle16(0x14000 - o->owner->rot.y) * speed;
-    o->vel.y = 0.0f;
-    o->vel.z = math_sin_angle16(0x14000 - o->owner->rot.y) * speed;
-    o->acc = g_vec3_gravity_339fa8;
-    stage_type01_spawn_ground_fx(o);
+    obj->vel.x = math_cos_angle16(HEADING_BASE - obj->owner->rot.y) * speed;
+    obj->vel.y = 0.0f;
+    obj->vel.z = math_sin_angle16(HEADING_BASE - obj->owner->rot.y) * speed;
+    obj->acc = g_vec3_gravity_339fa8;
+    stage_type01_spawn_ground_fx(obj);
 }
 
-void stage_type01_mode_12_move(GameObject *o)
+/* Stage object type 1: moves in mode 12 */
+void stage_type01_mode_12_move(GameObject *obj)
 {
-    if (o->hit_count && pl_get_hit_count_of_opponent(o)) {
-        obj_set_mode_owner(o, 2, o->slot);
+    if (obj->hit_count && pl_get_hit_count_of_opponent(obj)) {
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
         return;
     }
-    if (!stage_type01_check_blocked(o)) {
-        if (o->ground_contact > 0.0f) {
-            o->vel.y = 0.0f;
-            stage_type01_spawn_ground_fx(o);
+    if (!stage_type01_check_blocked(obj)) {
+        if (obj->ground_contact > 0.0f) {
+            obj->vel.y = 0.0f;
+            stage_type01_spawn_ground_fx(obj);
         }
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
     }
 }
 
-void stage_type01_mode_12(GameObject *o)
+/* Stage object type 1: mode 12 dispatcher */
+void stage_type01_mode_12(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_init_move_vector(o);
+        stage_type01_init_move_vector(obj);
         break;
     case 1:
-        stage_type01_mode_12_move(o);
+        stage_type01_mode_12_move(obj);
         break;
     }
 }
 
-void stage_type01_init_kind_row(GameObject *o)
+/* Stage object type 1, mode 10: the same with the other speed column, and it turns with the owner. */
+void stage_type01_init_kind_row(GameObject *obj)
 {
     ProjDef *def;
     float speed;
 
-    o->state++;
-    o->slot = o->owner->slot;
-    o->timer = 0;
-    o->count_a = 0;
-    o->count_b = 0;
-    o->special_flag = 0;
-    def = &g_proj_def_tbl[o->rec_index];
-    o->hit_a = def->f4;
-    o->hit_b = def->f5;
-    obj_set_record(o, def->f3);
-    o->hit_on[0] = 0;
-    o->hit_on[1] = 0;
-    o->hit_on[2] = 0;
-    o->rot = o->owner->rot;
-    if (def->f7) {
-        speed = g_proj_char_offset_tbl[o->owner->kind][3];
+    obj->state++;
+    obj->slot = obj->owner->slot;
+    obj->timer = 0;
+    obj->count_a = 0;
+    obj->count_b = 0;
+    obj->special_flag = PUSH_NORMAL;
+    def = &g_proj_def_tbl[obj->rec_index];
+    obj->hit_a = def->hit_a;
+    obj->hit_b = def->hit_b;
+    obj_set_record(obj, def->f3);
+    obj->hit_on[0] = 0;
+    obj->hit_on[1] = 0;
+    obj->hit_on[2] = 0;
+    obj->rot = obj->owner->rot;
+    if (def->gimmick) {
+        speed = g_proj_char_offset_tbl[obj->owner->kind][3];
     } else {
-        speed = g_proj_char_offset_tbl[o->owner->kind][2];
+        speed = g_proj_char_offset_tbl[obj->owner->kind][2];
     }
-    o->vel.x = math_cos_angle16(0x14000 - o->rot.y) * speed;
-    o->vel.y = 0.0f;
-    o->vel.z = math_sin_angle16(0x14000 - o->rot.y) * speed;
-    o->acc = g_vec3_gravity_339fa8;
-    stage_type01_spawn_ground_fx(o);
+    obj->vel.x = math_cos_angle16(HEADING_BASE - obj->rot.y) * speed;
+    obj->vel.y = 0.0f;
+    obj->vel.z = math_sin_angle16(HEADING_BASE - obj->rot.y) * speed;
+    obj->acc = g_vec3_gravity_339fa8;
+    stage_type01_spawn_ground_fx(obj);
 }
 
-void stage_type01_mode_10_move(GameObject *o)
+/* Stage object type 1: moves in mode 10 */
+void stage_type01_mode_10_move(GameObject *obj)
 {
-    if (o->hit_count && pl_get_hit_count_of_opponent(o)) {
-        obj_set_mode_owner(o, 2, o->slot);
+    if (obj->hit_count && pl_get_hit_count_of_opponent(obj)) {
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
         return;
     }
-    if (!stage_type01_check_blocked(o)) {
-        if (o->ground_contact > 0.0f) {
-            o->vel.y = 0.0f;
-            stage_type01_spawn_ground_fx(o);
+    if (!stage_type01_check_blocked(obj)) {
+        if (obj->ground_contact > 0.0f) {
+            obj->vel.y = 0.0f;
+            stage_type01_spawn_ground_fx(obj);
         }
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
     }
 }
 
-void stage_type01_mode_10(GameObject *o)
+/* Stage object type 1: mode 10 dispatcher */
+void stage_type01_mode_10(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_init_kind_row(o);
+        stage_type01_init_kind_row(obj);
         break;
     case 1:
-        stage_type01_mode_10_move(o);
+        stage_type01_mode_10_move(obj);
         break;
     }
 }
 
-void stage_type01_reset_anim_from_kind(GameObject *o)
+/* Stage object type 1, mode 11: like mode 10, but backwards. */
+void stage_type01_reset_anim_from_kind(GameObject *obj)
 {
     ProjDef *def;
     float speed;
 
-    o->state++;
-    o->slot = o->owner->slot;
-    o->timer = 0;
-    o->count_a = 0;
-    o->count_b = 0;
-    o->special_flag = 0;
-    def = &g_proj_def_tbl[o->rec_index];
-    o->hit_a = def->f4;
-    o->hit_b = def->f5;
-    obj_set_record(o, def->f3);
-    o->rot = o->owner->rot;
-    if (def->f7) {
-        speed = g_proj_char_offset_tbl[o->owner->kind][3];
+    obj->state++;
+    obj->slot = obj->owner->slot;
+    obj->timer = 0;
+    obj->count_a = 0;
+    obj->count_b = 0;
+    obj->special_flag = PUSH_NORMAL;
+    def = &g_proj_def_tbl[obj->rec_index];
+    obj->hit_a = def->hit_a;
+    obj->hit_b = def->hit_b;
+    obj_set_record(obj, def->f3);
+    obj->rot = obj->owner->rot;
+    if (def->gimmick) {
+        speed = g_proj_char_offset_tbl[obj->owner->kind][3];
     } else {
-        speed = g_proj_char_offset_tbl[o->owner->kind][2];
+        speed = g_proj_char_offset_tbl[obj->owner->kind][2];
     }
-    o->vel.x = -(math_cos_angle16(0x14000 - o->rot.y) * speed);
-    o->vel.y = 0.0f;
-    o->vel.z = -(math_sin_angle16(0x14000 - o->rot.y) * speed);
-    o->acc = g_vec3_gravity_339fa8;
-    stage_type01_spawn_ground_fx(o);
+    obj->vel.x = -(math_cos_angle16(HEADING_BASE - obj->rot.y) * speed);
+    obj->vel.y = 0.0f;
+    obj->vel.z = -(math_sin_angle16(HEADING_BASE - obj->rot.y) * speed);
+    obj->acc = g_vec3_gravity_339fa8;
+    stage_type01_spawn_ground_fx(obj);
 }
 
-void stage_type01_mode_11_move(GameObject *o)
+/* Stage object type 1: moves in mode 11 */
+void stage_type01_mode_11_move(GameObject *obj)
 {
-    if (o->hit_count && pl_get_hit_count_of_opponent(o)) {
-        obj_set_mode_owner(o, 2, o->slot);
+    if (obj->hit_count && pl_get_hit_count_of_opponent(obj)) {
+        obj_set_mode_owner(obj, OBJ_MODE_BREAK, obj->slot);
         return;
     }
-    if (!stage_type01_check_blocked(o)) {
-        if (o->ground_contact > 0.0f) {
-            o->vel.y = 0.0f;
-            stage_type01_spawn_ground_fx(o);
+    if (!stage_type01_check_blocked(obj)) {
+        if (obj->ground_contact > 0.0f) {
+            obj->vel.y = 0.0f;
+            stage_type01_spawn_ground_fx(obj);
         }
-        math_vec3_accumulate(&o->pos, &o->vel);
-        math_vec3_accumulate(&o->vel, &o->acc);
+        math_vec3_accumulate(&obj->pos, &obj->vel);
+        math_vec3_accumulate(&obj->vel, &obj->acc);
     }
 }
 
-void stage_type01_mode_11(GameObject *o)
+/* Stage object type 1: mode 11 dispatcher */
+void stage_type01_mode_11(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_reset_anim_from_kind(o);
+        stage_type01_reset_anim_from_kind(obj);
         break;
     case 1:
-        stage_type01_mode_11_move(o);
+        stage_type01_mode_11_move(obj);
         break;
     }
 }
 
-void stage_type01_shake_init(GameObject *o)
+/* Stage object type 1: starts shaking after a hit */
+void stage_type01_shake_init(GameObject *obj)
 {
-    o->slot = 2;
-    o->timer = 0;
-    o->state++;
+    obj->slot = SLOT_NONE;
+    obj->timer = 0;
+    obj->state++;
 }
 
-void stage_type01_shake_step(GameObject *o)
+/* Stage object type 1: shakes for 15 frames */
+void stage_type01_shake_step(GameObject *obj)
 {
-    if ((o->timer / 2) % 2) {
-        o->rot.x = 910;
+    if ((obj->timer / 2) % 2) {
+        obj->rot.x = ANGLE_5;
     } else {
-        o->rot.x = 0xfc73;
+        obj->rot.x = 0xfc73;
     }
-    o->rot.y += 364;
-    if (++o->timer == 15) {
-        o->state++;
+    obj->rot.y += ANGLE_2;
+    if (++obj->timer == 15) {
+        obj->state++;
     }
 }
 
-void stage_type01_shake_end(GameObject *o)
+/* Stage object type 1: returns to the free mode */
+void stage_type01_shake_end(GameObject *obj)
 {
-    obj_set_mode_owner(o, 0, 2);
+    obj_set_mode_owner(obj, OBJ_MODE_FREE, SLOT_NONE);
 }
 
-void stage_type01_mode_01_shake(GameObject *o)
+/* Stage object type 1: shake mode dispatcher */
+void stage_type01_mode_01_shake(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_shake_init(o);
+        stage_type01_shake_init(obj);
         break;
     case 1:
-        stage_type01_shake_step(o);
+        stage_type01_shake_step(obj);
         break;
     case 2:
-        stage_type01_shake_end(o);
+        stage_type01_shake_end(obj);
         break;
     }
 }
 
-void stage_type01_mode_02(GameObject *o)
+/* Stage object type 1: breaks and waits for its return. */
+void stage_type01_mode_02(GameObject *obj)
 {
-    o->visible = 0;
-    o->slot = 2;
-    stage_obj_on_break(o);
-    o->hit_on[0] = 1;
-    o->hit_on[1] = 1;
-    o->hit_on[2] = 1;
-    obj_set_mode_owner(o, 3, 2);
+    obj->visible = 0;
+    obj->slot = SLOT_NONE;
+    stage_obj_on_break(obj);
+    obj->hit_on[0] = 1;
+    obj->hit_on[1] = 1;
+    obj->hit_on[2] = 1;
+    obj_set_mode_owner(obj, OBJ_MODE_GONE, SLOT_NONE);
 }
 
-void stage_type01_respawn_init(GameObject *o)
+/* Stage object type 1: hides at its layout position */
+void stage_type01_respawn_init(GameObject *obj)
 {
-    o->state++;
-    o->visible = 0;
-    o->slot = 2;
-    stage_obj_load_layout_pos(o);
-    o->hit_on[0] = 1;
-    o->hit_on[1] = 1;
-    o->hit_on[2] = 1;
+    obj->state++;
+    obj->visible = 0;
+    obj->slot = SLOT_NONE;
+    stage_obj_load_layout_pos(obj);
+    obj->hit_on[0] = 1;
+    obj->hit_on[1] = 1;
+    obj->hit_on[2] = 1;
 }
 
-void stage_type01_respawn_wait(GameObject *o)
+/* Stage object type 1: waits, blinks and returns */
+void stage_type01_respawn_wait(GameObject *obj)
 {
-    switch (o->sub) {
+    switch (obj->sub) {
     case 0:
-        if (++o->timer >= 900) {
-            o->sub++;
-            o->timer = 0;
+        if (++obj->timer >= 900) {
+            obj->sub++;
+            obj->timer = 0;
         }
         break;
     case 1:
-        o->visible = o->timer % 2;
-        if (++o->timer >= 90) {
-            o->state++;
-            o->visible = 1;
-            obj_set_mode_owner(o, 0, 2);
+        obj->visible = obj->timer % 2;
+        if (++obj->timer >= 90) {
+            obj->state++;
+            obj->visible = 1;
+            obj_set_mode_owner(obj, OBJ_MODE_FREE, SLOT_NONE);
         }
         break;
     }
 }
 
-void stage_type01_mode_03(GameObject *o)
+/* Stage object type 1: gone until it comes back; stays away when the round is over. */
+void stage_type01_mode_03(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->visible = 0;
+        obj->visible = 0;
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_respawn_init(o);
+        stage_type01_respawn_init(obj);
         break;
     case 1:
-        stage_type01_respawn_wait(o);
+        stage_type01_respawn_wait(obj);
         break;
     }
 }
 
-void stage_type01_start_thrown_item(GameObject *o)
+/* Stage object type 1: falls behind the owner who lost it. */
+void stage_type01_start_thrown_item(GameObject *obj)
 {
     GameObject *owner;
 
-    o->slot = 2;
-    o->state++;
-    o->visible = 1;
-    owner = o->owner;
-    o->pos = owner->pos;
-    o->pos.y += 180.0f;
+    obj->slot = SLOT_NONE;
+    obj->state++;
+    obj->visible = 1;
+    owner = obj->owner;
+    obj->pos = owner->pos;
+    obj->pos.y += 180.0f;
     math_rand_next();
-    o->vel.x = -(math_cos_angle16(-owner->rot.y + 0x14000) * 5.0f);
-    o->vel.y = 10.0f;
-    o->vel.z = -(math_sin_angle16(-owner->rot.y + 0x14000) * 5.0f);
-    o->acc.x = -o->vel.x / 180.0f;
-    o->acc.y = -2.0f;
-    o->acc.z = -o->vel.z / 180.0f;
-    o->attach_mtx = 0;
-    o->special_flag = 0;
-    o->hit_a = ((Cfg *)o->rec)->f4;
-    o->hit_b = ((Cfg *)o->rec)->f5;
-    o->hit_on[0] = 0;
-    o->hit_on[1] = 0;
-    o->hit_on[2] = 0;
+    obj->vel.x = -(math_cos_angle16(-owner->rot.y + HEADING_BASE) * 5.0f);
+    obj->vel.y = 10.0f;
+    obj->vel.z = -(math_sin_angle16(-owner->rot.y + HEADING_BASE) * 5.0f);
+    obj->acc.x = -obj->vel.x / 180.0f;
+    obj->acc.y = -2.0f;
+    obj->acc.z = -obj->vel.z / 180.0f;
+    obj->attach_mtx = 0;
+    obj->special_flag = PUSH_NORMAL;
+    obj->hit_a = ((Cfg *)obj->rec)->f4;
+    obj->hit_b = ((Cfg *)obj->rec)->f5;
+    obj->hit_on[0] = 0;
+    obj->hit_on[1] = 0;
+    obj->hit_on[2] = 0;
 }
 
-void stage_type01_dropped_fall(GameObject *o)
+/* Stage object type 1: dropped, bounces and rests */
+void stage_type01_dropped_fall(GameObject *obj)
 {
-    if (o->ground_contact > 0.0f) {
-        if (++o->timer == 2) {
-            obj_set_mode_owner(o, 0, o->slot);
+    if (obj->ground_contact > 0.0f) {
+        if (++obj->timer == 2) {
+            obj_set_mode_owner(obj, OBJ_MODE_FREE, obj->slot);
             return;
         }
-        o->vel.y *= -0.5f;
+        obj->vel.y *= -0.5f;
     }
-    math_vec3_accumulate(&o->pos, &o->vel);
-    math_vec3_accumulate(&o->vel, &o->acc);
-    o->rot.x += 0xB6;
-    o->rot.y += 0x16C;
-    o->rot.z += 0x222;
+    math_vec3_accumulate(&obj->pos, &obj->vel);
+    math_vec3_accumulate(&obj->vel, &obj->acc);
+    obj->rot.x += 0xB6;
+    obj->rot.y += 0x16C;
+    obj->rot.z += 0x222;
 }
 
-void stage_type01_mode_04_dropped(GameObject *o)
+/* Stage object type 1: dropped mode dispatcher */
+void stage_type01_mode_04_dropped(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type01_start_thrown_item(o);
+        stage_type01_start_thrown_item(obj);
         break;
     case 1:
-        stage_type01_dropped_fall(o);
+        stage_type01_dropped_fall(obj);
         break;
     }
 }
 
-void stage_type01_update(GameObject *o)
+/* Stage object type 1: mode dispatcher. */
+void stage_type01_update(GameObject *obj)
 {
-    switch (o->mode) {
-    case 0:
-        stage_type01_mode_00_free(o);
+    switch (obj->mode) {
+    case OBJ_MODE_FREE:
+        stage_type01_mode_00_free(obj);
         break;
-    case 1:
-        stage_type01_mode_01_shake(o);
+    case OBJ_MODE_SHAKE:
+        stage_type01_mode_01_shake(obj);
         break;
-    case 2:
-        stage_type01_mode_02(o);
+    case OBJ_MODE_BREAK:
+        stage_type01_mode_02(obj);
         break;
-    case 3:
-        stage_type01_mode_03(o);
+    case OBJ_MODE_GONE:
+        stage_type01_mode_03(obj);
         break;
-    case 4:
-        stage_type01_mode_04_dropped(o);
+    case OBJ_MODE_DROPPED:
+        stage_type01_mode_04_dropped(obj);
         break;
-    case 5:
-        stage_type01_mode_05_held(o);
+    case OBJ_MODE_HELD:
+        stage_type01_mode_05_held(obj);
         break;
-    case 6:
-        stage_type01_mode_06_thrown(o);
+    case OBJ_MODE_THROWN_GROUND_X:
+        stage_type01_mode_06_thrown(obj);
         break;
-    case 7:
-        stage_type01_mode_07_thrown(o);
+    case OBJ_MODE_THROWN_GROUND_Y:
+        stage_type01_mode_07_thrown(obj);
         break;
-    case 8:
-        stage_type01_mode_08_thrown(o);
+    case OBJ_MODE_THROWN_AIR_X:
+        stage_type01_mode_08_thrown(obj);
         break;
-    case 9:
-        stage_type01_mode_09_thrown(o);
+    case OBJ_MODE_THROWN_AIR_Y:
+        stage_type01_mode_09_thrown(obj);
         break;
-    case 10:
-        stage_type01_mode_10(o);
+    case OBJ_MODE_KICKED:
+        stage_type01_mode_10(obj);
         break;
-    case 11:
-        stage_type01_mode_11(o);
+    case OBJ_MODE_KICKED_BACK:
+        stage_type01_mode_11(obj);
         break;
-    case 12:
-        stage_type01_mode_12(o);
+    case OBJ_MODE_SLIDING:
+        stage_type01_mode_12(obj);
         break;
     }
 }

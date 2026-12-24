@@ -83,13 +83,16 @@ typedef ADX_TALK *ADXT;
 #define ADXT_RMODE_STOP 1
 #define PREP_RDSCT 25
 #define ADXT_MAX_DATASIZE 0x40000000
-#define SWAP32(w) ((((w) >> 24) & 0xff) | (((w) >> 8) & 0xff00) | (((w) << 8) & 0xff0000) | ((w) << 24))
+#define SWAP32(w) \
+    ((((w) >> 24) & 0xff) | (((w) >> 8) & 0xff00) | (((w) << 8) & 0xff0000) | ((w) << 24))
 #define ACX_COUNT 1
 #define ACX_OFST(no) (((no) + 1) * 2)
 
 extern ADX_TALK g_adxt_objs[ADXT_MAX_OBJ];
-extern char k_err_e8101202_can_t_open_d_d_adxt[], k_err_e8101203_can_t_open_s_adxt[], k_err_e8101204_can_t_open_s_adxt[], k_err_e8101205_can_t_open_s_adxt[],
-    k_err_e8101207_can_t_create_sj_adxt_a[], k_err_e8101207_can_t_create_sj_adxt_b[], k_err_e8101208_parameter_error_adxt[];
+extern char k_err_e8101202_can_t_open_d_d_adxt[], k_err_e8101203_can_t_open_s_adxt[],
+    k_err_e8101204_can_t_open_s_adxt[], k_err_e8101205_can_t_open_s_adxt[],
+    k_err_e8101207_can_t_create_sj_adxt_a[], k_err_e8101207_can_t_create_sj_adxt_b[],
+    k_err_e8101208_parameter_error_adxt[];
 extern void *memset(void *s, int c, unsigned int n);
 extern SJ SJRBF_Create(char *buf, Sint32 bsize, Sint32 xsize);
 extern ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo);
@@ -145,9 +148,8 @@ ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize)
     memset(adxt, 0, sizeof(ADX_TALK));
     adxt->maxnch = maxnch;
     adxt->ibuf = buf + (ADXT_OBUF_DIST * maxnch * sizeof(Sint16));
-    adxt->ibuflen =
-        (size - (ADXT_OBUF_DIST * maxnch * sizeof(Sint16)) - ADXT_IBUF_XLEN) /
-        ADXSTM_SCT_SIZE * ADXSTM_SCT_SIZE;
+    adxt->ibuflen = (size - (ADXT_OBUF_DIST * maxnch * sizeof(Sint16)) - ADXT_IBUF_XLEN) /
+                    ADXSTM_SCT_SIZE * ADXSTM_SCT_SIZE;
     adxt->ibufxlen = ADXT_IBUF_XLEN;
     adxt->obuf = (Sint16 *)buf;
     adxt->obufsize = ADXT_OBUF_SIZE;
@@ -158,10 +160,9 @@ ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize)
         return NULL;
     }
     for (i = 0; i < maxnch; i++) {
-        adxt->sjo[i] =
-            SJRBF_Create((char *)(adxt->obuf + (adxt->obufdist * i)),
-                         adxt->obufsize * sizeof(Sint16),
-                         (adxt->obufdist - adxt->obufsize) * sizeof(Sint16));
+        adxt->sjo[i] = SJRBF_Create((char *)(adxt->obuf + (adxt->obufdist * i)),
+                                    adxt->obufsize * sizeof(Sint16),
+                                    (adxt->obufdist - adxt->obufsize) * sizeof(Sint16));
         if (adxt->sjo[i] == NULL) {
             ADXT_Destroy(adxt);
             return NULL;
@@ -236,8 +237,7 @@ void adxt_start_sj(ADXT adxt, SJ sj)
 
 void adxt_start_stm(ADXT adxt)
 {
-    ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXSTM_SCT_SIZE,
-                 adxt->maxsct * ADXSTM_SCT_SIZE);
+    ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXSTM_SCT_SIZE, adxt->maxsct * ADXSTM_SCT_SIZE);
     ADXSTM_SetEos(adxt->stm, PREP_RDSCT);
     ADXSTM_Start(adxt->stm);
     adxt_start_sj(adxt, adxt->sjf);

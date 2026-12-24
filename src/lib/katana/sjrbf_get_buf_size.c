@@ -32,8 +32,7 @@ typedef struct _sj_vtbl {
     void (*PutChunk)(SJ sj, Sint32 id, SJCK *ck);
     Sint32 (*GetNumData)(SJ sj, Sint32 id);
     Sint32 (*IsGetChunk)(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte);
-    void (*EntryErrFunc)(SJ sj, void (*func)(void *obj, Sint32 ecode),
-                         void *obj);
+    void (*EntryErrFunc)(SJ sj, void (*func)(void *obj, Sint32 ecode), void *obj);
 } SJ_IF;
 typedef struct _adxamp_obj *ADXAMP;
 extern void ADXCRS_Lock(void);
@@ -61,26 +60,26 @@ typedef struct {
 } AMP_FRAME;
 extern Sint32 adxamp_init_count;
 extern ADXAMP_OBJ adxamp_objects[8];
-typedef struct _adxamp_obj * sa2__adxamp_obj_p1;
+typedef struct _adxamp_obj *sa2__adxamp_obj_p1;
 void ADXAMP_Init(void);
 void ADXAMP_Finish(void);
-sa2__adxamp_obj_p1 ADXAMP_Create(long maxnch, SJ_OBJ * *sji, SJ_OBJ * *sjo);
-void ADXAMP_Destroy(struct _adxamp_obj * amp);
-long ADXAMP_GetStat(struct _adxamp_obj * amp);
-void ADXAMP_Start(struct _adxamp_obj * amp);
-void ADXAMP_Stop(struct _adxamp_obj * amp);
-void adxamp_extract(struct _adxamp_obj * amp);
-void sofdec_adxamp_exec_hndl(struct _adxamp_obj * amp);
+sa2__adxamp_obj_p1 ADXAMP_Create(long maxnch, SJ_OBJ **sji, SJ_OBJ **sjo);
+void ADXAMP_Destroy(struct _adxamp_obj *amp);
+long ADXAMP_GetStat(struct _adxamp_obj *amp);
+void ADXAMP_Start(struct _adxamp_obj *amp);
+void ADXAMP_Stop(struct _adxamp_obj *amp);
+void adxamp_extract(struct _adxamp_obj *amp);
+void sofdec_adxamp_exec_hndl(struct _adxamp_obj *amp);
 void sofdec_adxamp_exec_server(void);
-long sofdec_adxamp_get_extract_num_smpl(struct _adxamp_obj * amp);
-void sofdec_adxamp_set_sfreq(struct _adxamp_obj * amp, long sfreq);
-long SJRBF_GetBufSize(struct _adxamp_obj * amp);
-void sofdec_adxamp_set_frm_len(struct _adxamp_obj * amp, float frmlen);
-float sofdec_adxamp_get_frm_len(struct _adxamp_obj * amp);
-void sofdec_adxamp_set_frm_prd(struct _adxamp_obj * amp, float frmprd);
-float sofdec_adxamp_get_frm_prd(struct _adxamp_obj * amp);
+long sofdec_adxamp_get_extract_num_smpl(struct _adxamp_obj *amp);
+void sofdec_adxamp_set_sfreq(struct _adxamp_obj *amp, long sfreq);
+long SJRBF_GetBufSize(struct _adxamp_obj *amp);
+void sofdec_adxamp_set_frm_len(struct _adxamp_obj *amp, float frmlen);
+float sofdec_adxamp_get_frm_len(struct _adxamp_obj *amp);
+void sofdec_adxamp_set_frm_prd(struct _adxamp_obj *amp, float frmprd);
+float sofdec_adxamp_get_frm_prd(struct _adxamp_obj *amp);
 
-long SJRBF_GetBufSize(struct _adxamp_obj * amp)
+long SJRBF_GetBufSize(struct _adxamp_obj *amp)
 {
     return amp->sfreq;
 }

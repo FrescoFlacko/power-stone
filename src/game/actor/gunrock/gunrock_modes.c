@@ -1,10 +1,13 @@
 /* @unit 0c07746c-0c07a1e4 @data 0c14f2e0-0c150230 -extra=a=400 -macsave=1 */
+/* Gunrock: normal attacks, power attacks (gunrock_spN is attack_kind N), result pose, entrance, throws, and the
+   script that makes his hands and feet grow while he strikes. */
 #define OWN_fx_spawn_hit_effect
 #define OWN_g_cam_yaw16
 #define OWN_g_players
 #define OWN_pl_get_hit_count_of_opponent
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad0[13];
@@ -12,51 +15,51 @@ typedef struct {
 } Sub72bc;
 typedef struct Player Player;
 struct Player {
-    signed char tag, active;
+    signed char active, visible;
     char pad2;
-    signed char id;
-    signed char char_id;
+    signed char slot;
+    signed char chara;
     char pad5[5];
-    signed char step, phase;
+    signed char step, step2;
     char pad12[3];
     signed char sub_state;
     char pad16[12];
     Player *opponent;
-    Vec3 position;
+    Vec3 pos;
     Rot3 rot;
-    Vec3 velocity, acceleration, scale;
+    Vec3 vel, acc, scale;
     char pad92[236 - 92];
-    short t0, t1, t2, t3;
+    short timer, count_a, count_b, count_c;
     char pad244[261 - 244];
     signed char f105;
     char pad262[732 - 262];
-    unsigned int buttons_hold;
+    unsigned int held;
     char pad736[740 - 736];
-    unsigned int buttons_trg;
+    unsigned int pressed;
     char pad744[29086 - 744];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char pad29088[29092 - 29088];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char pad29094[29096 - 29094];
-    unsigned char no_turn, no_guard, motion_done;
+    unsigned char motion_dirty_a, motion_dirty_b, key_flags;
     char pad29099[29116 - 29099];
-    signed char attack_kind;
+    signed char ground_mode;
     char pad29117[29165 - 29117];
-    signed char f71ed;
+    signed char cpu_controlled;
     char pad29166[29172 - 29166];
-    short gauge;
+    short power_gauge;
     char pad29174[29214 - 29174];
     signed char mode_var;
-    signed char f721f;
+    signed char move_class;
     char pad29216[29219 - 29216];
-    signed char special;
+    signed char attack_kind;
     char pad29220[0x7238 - 29220];
-    signed char f7238;
+    signed char move_slot;
     char pad7239[29256 - 0x7239];
-    int target_heading;
+    int target_yaw;
     char pad29260[29268 - 29260];
-    float floor_offset;
+    float move_speed;
     char pad29272[29372 - 29272];
     Sub72bc sub;
 };
@@ -64,189 +67,189 @@ typedef struct Obj Obj;
 typedef struct Pl Pl;
 struct Pl {
     char p0000[3];
-    signed char id; /* 0x0003 */
-    signed char kind; /* 0x0004 */
+    signed char slot; /* 0x0003 */
+    signed char chara; /* 0x0004 */
     char p0005[3];
     signed char state; /* 0x0008 */
-    signed char sub; /* 0x0009 */
+    signed char ctrl; /* 0x0009 */
     signed char step; /* 0x000A */
     signed char step2; /* 0x000B */
     signed char phase; /* 0x000C */
     char p000d[0x1C - 0x0D];
-    Pl *owner; /* 0x001C */
+    Pl *opponent; /* 0x001C */
     Vec3 pos; /* 0x0020 */
     Rot3 rot; /* 0x002C */
     Vec3 vel; /* 0x0038 */
     Vec3 acc; /* 0x0044 */
     char p0050[0xEC - 0x50];
     short timer; /* 0x00EC */
-    short fee; /* 0x00EE */
-    short ff0; /* 0x00F0 */
-    short ff2; /* 0x00F2 */
+    short count_a; /* 0x00EE */
+    short count_b; /* 0x00F0 */
+    short count_c; /* 0x00F2 */
     char p00f4[0x2D9 - 0xF4];
-    signed char f2d9; /* 0x02D9 */
+    signed char special_flag; /* 0x02D9 */
     char p02da[2];
-    unsigned int buttons; /* 0x02DC */
-    unsigned int f2e0;
+    unsigned int held; /* 0x02DC */
+    unsigned int held_prev;
     unsigned int pressed; /* 0x02E4 */
     char p02e8[0x300 - 0x2E8];
     Joint mats[8][20]; /* 0x0300 */
     char p7100[0x710B - 0x7100];
-    signed char f710b; /* 0x710B */
-    signed char f710c;
+    signed char effect_flag_b; /* 0x710B */
+    signed char effect_flag_c;
     char p710d[0x719E - 0x710D];
     unsigned short motion_frame; /* 0x719E */
     char p71a0[0x71A8 - 0x71A0];
-    signed char f71a8; /* 0x71A8 */
-    signed char f71a9;
+    signed char motion_dirty_a; /* 0x71A8 */
+    signed char motion_dirty_b;
     char p71aa[0x71BA - 0x71AA];
     signed char state_id; /* 0x71BA */
     char p71bb;
-    signed char f71bc; /* 0x71BC */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71C8 - 0x71BD];
     Obj *near_obj; /* 0x71C8 */
-    Obj *held; /* 0x71CC */
+    Obj *held_obj; /* 0x71CC */
     char p71d0[0x71ED - 0x71D0];
-    signed char f71ed; /* 0x71ED */
+    signed char cpu_controlled; /* 0x71ED */
     char p71ee[0x71F1 - 0x71EE];
-    signed char form; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char p71f2[2];
-    short f71f4; /* 0x71F4 */
+    short power_gauge; /* 0x71F4 */
     char p71f6[0x7207 - 0x71F6];
-    signed char f7207; /* 0x7207 */
+    signed char cmd_a; /* 0x7207 */
     char p7208[0x720C - 0x7208];
-    short f720c; /* 0x720C */
+    short throw_protect_timer; /* 0x720C */
     char p720e[0x721B - 0x720E];
-    signed char f721b; /* 0x721B */
-    signed char f721c;
+    signed char jump_kind; /* 0x721B */
+    signed char air_attack_count;
     char p721d[0x7236 - 0x721D];
-    signed char f7236; /* 0x7236 */
+    signed char held_kind; /* 0x7236 */
     char p7237;
-    signed char f7238; /* 0x7238 */
+    signed char move_slot; /* 0x7238 */
     char p7239[0x7248 - 0x7239];
-    int turn; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char p724c[0x72B2 - 0x724C];
     unsigned char f72b2; /* 0x72B2 */
     unsigned char f72b3;
-    signed char f72b4[5]; /* 0x72B4 */
+    signed char vib_param[5]; /* 0x72B4 */
     char p72b9[0x72D0 - 0x72B9];
 };
 typedef struct Pl_4 Pl_4;
 struct Pl_4 {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_4 *owner;
+    Pl_4 *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[4];
-    HitRecord *hit;
+    HitRecord *recv_rec;
     char pfc[0x106 - 0xFC];
-    signed char f106, f107, f108;
+    signed char f106, f107, hit_count;
     char p109;
-    signed char f10a, f10b;
+    signed char hit_effect_on, hitstop;
     char p10c[0x11C - 0x10C];
     Pl_4 *hits[10];
     signed char nhits;
     char p145[0x294 - 0x145];
-    Pl_4 *targets[5];
-    signed char ntargets;
+    Pl_4 *contacts[5];
+    signed char ncontacts;
     char p2a9[0x2D4 - 0x2A9];
-    float ground;
+    float ground_height;
     char p2d8[0x2DC - 0x2D8];
     int held;
-    int f2e0, pressed, f2e8;
+    int held_prev, pressed, released;
     char p2ec[0x300 - 0x2EC];
     Joint mats[8][20];
     char p6e00[0x710B - 0x7100];
-    signed char f710b, f710c;
+    signed char effect_flag_b, effect_flag_c;
     char p710d[0x7118 - 0x710D];
     float f7118;
     char p711c[0x719E - 0x711C];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[4];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char p71a6[2];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state;
+    signed char state_id;
     char p71bb;
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71C8 - 0x71BD];
-    int f71c8;
-    Pl_4 *f71cc;
+    int near_obj;
+    Pl_4 *held_obj;
     char p71d0[0x71DD - 0x71D0];
-    signed char f71dd;
+    signed char hit_reaction_id;
     char p71de[0x71F1 - 0x71DE];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x7209 - 0x71F2];
-    signed char special, f720a, f720b;
+    signed char special_index, throw_kind, throw_escape_frames;
     char p720c[0x720E - 0x720C];
-    signed char f720e;
+    signed char combo_count;
     char p720f[0x7213 - 0x720F];
-    signed char f7213;
+    signed char push_strength;
     char p7214[0x721A - 0x7214];
-    signed char f721a;
+    signed char wall_hit_count;
     char p721b[0x721F - 0x721B];
-    signed char f721f;
+    signed char move_class;
     char p7220[0x7223 - 0x7220];
-    signed char f7223;
+    signed char attack_kind;
     char p7224;
-    signed char f7225;
-    signed char f7226;
+    signed char extra_push;
+    signed char status_effect;
     char p7227;
-    short f7228;
+    short status_timer;
     char p722a[0x7236 - 0x722A];
-    signed char f7236, f7237, f7238;
+    signed char held_kind, f7237, move_slot;
     char p7239[0x7240 - 0x7239];
-    signed char f7240;
+    signed char status_tick;
     char p7241;
-    signed char f7242;
+    signed char special_cam;
     char p7243[0x7248 - 0x7243];
-    int f7248;
+    int target_yaw;
     char p724c[0x728C - 0x724C];
-    float f728c;
+    float saved_acc_y;
     char p7290[0x72A4 - 0x7290];
-    short f72a4;
+    short recover_lock;
     char p72a6[0x72A8 - 0x72A6];
-    int f72a8;
-    signed char f72ac, f72ad, f72ae, f72af;
+    int push_heading;
+    signed char recover_input_timer, f72ad, f72ae, f72af;
     char p72b0[0x72D0 - 0x72B0];
 };
 typedef struct Pl_5 Pl_5;
 struct Pl_5 {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_5 *owner;
+    Pl_5 *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[0x300 - 0xF4];
     Joint mats[8][20];
     char p6e00[0x71A8 - 0x7100];
-    signed char f71a8, f71a9;
+    signed char motion_dirty_a, motion_dirty_b;
     char p71aa[0x71F1 - 0x71AA];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x721E - 0x71F2];
-    signed char f721e;
+    signed char attack_button;
     char p721f[0x72D0 - 0x721F];
 };
-/* Gunrock: mode 11 and mode 1/3 attacks, and the eight special moves run by pl_gunrock_attack_state_update. */
+/* Mode 11, modes 1 and 3, and the eight power attacks run by pl_gunrock_attack_state_update. */
 typedef struct {
     float scale;
     float unk4;
@@ -281,1289 +284,1365 @@ void pl_gunrock_start_motion_reset_slots(Pl_5_tail *p, char a, char b);
 int pl_gunrock_step_scale_script(Pl_5_tail *p);
 #define START_RESET(p, a, b) pl_gunrock_start_motion_reset_slots((Pl_5_tail *)(p), (a), (b))
 #define STEP_SCALE(p) pl_gunrock_step_scale_script((Pl_5_tail *)(p))
-void pl_gunrock_state_enter(Player *p)
+/* Starts the attack of the current move class: 0 and 2 through the table of the moves, 1, 3, 4 and 11 are
+   Gunrock's own, the others share the common enter functions. */
+void pl_gunrock_state_enter(Player *fighter)
 {
-    switch (p->f721f) {
-    case 0:
-    case 2:
-        p->t2 = 0;
-        g_pl_gunrock_start_action_tbl[p->f7238](p);
+    switch (fighter->move_class) {
+    case MOVE_CLASS_GROUND:
+    case MOVE_CLASS_RUN:
+        fighter->count_b = 0;
+        g_pl_gunrock_start_action_tbl[fighter->move_slot](fighter);
         break;
-    case 1:
-    case 3:
-        pl_gunrock_mode01_03_enter(p);
+    case MOVE_CLASS_AIR:
+    case MOVE_CLASS_AIR_2:
+        pl_gunrock_mode01_03_enter(fighter);
         break;
-    case 4:
-        pl_gunrock_mode04_enter(p);
+    case MOVE_CLASS_DIVE:
+        pl_gunrock_mode04_enter(fighter);
         break;
-    case 5:
-        pl_mode05_enter((Fighter *)p);
+    case MOVE_CLASS_THROW_OBJECT:
+        pl_mode05_enter((Fighter *)fighter);
         break;
-    case 6:
-        pl_mode06_enter((Fighter *)p);
+    case MOVE_CLASS_KICK_OBJECT:
+        pl_mode06_enter((Fighter *)fighter);
         break;
-    case 7:
-        pl_mode07_enter((Fighter *)p);
+    case MOVE_CLASS_POLE_JUMP:
+        pl_mode07_enter((Fighter *)fighter);
         break;
-    case 8:
-        pl_mode08_enter((Fighter *)p);
+    case MOVE_CLASS_EDGE:
+        pl_mode08_enter((Fighter *)fighter);
         break;
-    case 9:
-        pl_mode09_enter((Fighter *)p);
+    case MOVE_CLASS_BAR:
+        pl_mode09_enter((Fighter *)fighter);
         break;
-    case 10:
-        pl_mode10_enter((Fighter *)p);
+    case MOVE_CLASS_POLE:
+        pl_mode10_enter((Fighter *)fighter);
         break;
-    case 11:
-        pl_mode11_enter((Fighter *)p);
+    case MOVE_CLASS_WALL_RUN:
+        pl_mode11_enter((Fighter *)fighter);
         break;
-    case 12:
-        pl_mode12_enter((Fighter *)p);
+    case MOVE_CLASS_WALL_AIR:
+        pl_mode12_enter((Fighter *)fighter);
         break;
-    case 13:
-        pl_mode13_enter((Fighter *)p);
+    case MOVE_CLASS_BEHIND:
+        pl_mode13_enter((Fighter *)fighter);
         break;
-    case 14:
-        pl_mode14_enter((Fighter *)p);
+    case MOVE_CLASS_GET_UP:
+        pl_mode14_enter((Fighter *)fighter);
         break;
-    case 15:
-        pl_mode15_enter((Fighter *)p);
+    case MOVE_CLASS_ITEM:
+        pl_mode15_enter((Fighter *)fighter);
         break;
     }
-    p->no_turn = p->no_guard = 1;
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
 }
 
-void pl_gunrock_start_motion_16(Player *p)
+/* The functions down to pl_gunrock_start_motion_14 each start the motion of one normal attack. */
+void pl_gunrock_start_motion_16(Player *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 16);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 16);
 }
 
-void pl_gunrock_start_motion_24(Player *p)
+void pl_gunrock_start_motion_24(Player *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 24);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 24);
 }
 
-void pl_gunrock_start_motion_19(Pl *p)
+/* Starts motion 19 with a push forward that dies down in 10 frames. */
+void pl_gunrock_start_motion_19(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 19);
-    p->timer = 5;
-    p->fee = 13;
-    p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * 20.0f;
-    p->vel.y = 0.0f;
-    p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * 20.0f;
-    p->acc.x = -(math_cos_angle16(-p->rot.y + 0x14000) * 2.0f);
-    p->acc.y = 0.0f;
-    p->acc.z = -(math_sin_angle16(-p->rot.y + 0x14000) * 2.0f);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 19);
+    fighter->timer = 5;
+    fighter->count_a = 13;
+    fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 20.0f;
+    fighter->vel.y = 0.0f;
+    fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 20.0f;
+    fighter->acc.x = -(math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 2.0f);
+    fighter->acc.y = 0.0f;
+    fighter->acc.z = -(math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 2.0f);
 }
 
-void pl_gunrock_start_motion_25(Pl *p)
+void pl_gunrock_start_motion_25(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 25);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 25);
 }
 
-void pl_gunrock_start_motion_20(Pl *p)
+void pl_gunrock_start_motion_20(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 20);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 20);
 }
 
-void pl_gunrock_start_motion_1(Pl *p)
+void pl_gunrock_start_motion_1(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 1);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 1);
 }
 
-void pl_gunrock_start_motion_26(Pl *p)
+void pl_gunrock_start_motion_26(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 26);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 26);
 }
 
-void pl_gunrock_start_motion_17(Pl *p)
+void pl_gunrock_start_motion_17(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 17);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 17);
 }
 
-void pl_gunrock_start_motion_15(Pl *p)
+void pl_gunrock_start_motion_15(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 15);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 15);
 }
 
-void pl_gunrock_start_motion_28(Pl *p)
+void pl_gunrock_start_motion_28(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 28);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 28);
 }
 
-void pl_gunrock_start_motion_18(Pl *p)
+void pl_gunrock_start_motion_18(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 18);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 18);
 }
 
-void pl_gunrock_start_motion_14(Pl *p)
+void pl_gunrock_start_motion_14(Pl *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 1, 14);
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 1, 14);
 }
 
-void pl_gunrock_state_update(Player *p)
+/* Runs the current attack by move class, in the same way as the start function. */
+void pl_gunrock_state_update(Player *fighter)
 {
-    switch (p->f721f) {
-    case 0:
-    case 2:
-        g_pl_gunrock_update_action_tbl[p->f7238](p);
+    switch (fighter->move_class) {
+    case MOVE_CLASS_GROUND:
+    case MOVE_CLASS_RUN:
+        g_pl_gunrock_update_action_tbl[fighter->move_slot](fighter);
         break;
-    case 1:
-    case 3:
-        pl_gunrock_mode01_03_update(p);
+    case MOVE_CLASS_AIR:
+    case MOVE_CLASS_AIR_2:
+        pl_gunrock_mode01_03_update(fighter);
         break;
-    case 4:
-        pl_gunrock_mode04_update(p);
+    case MOVE_CLASS_DIVE:
+        pl_gunrock_mode04_update(fighter);
         break;
-    case 5:
-        pl_mode05_update((Fighter *)p);
+    case MOVE_CLASS_THROW_OBJECT:
+        pl_mode05_update((Fighter *)fighter);
         break;
-    case 6:
-        pl_mode06_update((Fighter *)p);
+    case MOVE_CLASS_KICK_OBJECT:
+        pl_mode06_update((Fighter *)fighter);
         break;
-    case 7:
-        pl_mode07_update((Fighter *)p);
+    case MOVE_CLASS_POLE_JUMP:
+        pl_mode07_update((Fighter *)fighter);
         break;
-    case 8:
-    case 9:
-        pl_gunrock_mode08_09_update(p);
+    case MOVE_CLASS_EDGE:
+    case MOVE_CLASS_BAR:
+        pl_gunrock_mode08_09_update(fighter);
         break;
-    case 10:
-        pl_mode10_update((Fighter *)p);
+    case MOVE_CLASS_POLE:
+        pl_mode10_update((Fighter *)fighter);
         break;
-    case 11:
-        pl_gunrock_mode11_update(p);
+    case MOVE_CLASS_WALL_RUN:
+        pl_gunrock_mode11_update(fighter);
         break;
-    case 12:
-        pl_mode12_update((Fighter *)p);
+    case MOVE_CLASS_WALL_AIR:
+        pl_mode12_update((Fighter *)fighter);
         break;
-    case 13:
-        pl_mode13_update((Fighter *)p);
+    case MOVE_CLASS_BEHIND:
+        pl_mode13_update((Fighter *)fighter);
         break;
-    case 14:
-        pl_mode14_update(p);
+    case MOVE_CLASS_GET_UP:
+        pl_mode14_update(fighter);
         break;
-    case 15:
-        pl_mode15_update((Fighter *)p);
+    case MOVE_CLASS_ITEM:
+        pl_mode15_update((Fighter *)fighter);
         break;
-    }
-}
-
-void pl_gunrock_update_action_default(Player *p)
-{
-    STEP_SCALE(p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->motion_done) {
-        pl_end_action_choose_state((Fighter *)p);
     }
 }
 
-void pl_gunrock_update_action_2(Player *p)
+/* Plays the attack motion with its own movement and leaves the state when it ends. */
+void pl_gunrock_update_action_default(Player *fighter)
 {
-    STEP_SCALE(p);
-    if (p->t1) {
-        p->t1--;
-    } else if (--p->t0 >= 0) {
-        pl_apply_velocity((Fighter *)p);
-        pl_apply_acceleration((Fighter *)p);
-    }
-    if (p->motion_done) {
-        pl_end_action_choose_state((Fighter *)p);
+    STEP_SCALE(fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_gunrock_mode04_enter(Player *p)
+/* Same for the move with motion 19, which also has a speed of its own. */
+void pl_gunrock_update_action_2(Player *fighter)
 {
-    pl_start_motion((Fighter *)p, 1, 54);
-    p->velocity.x = p->velocity.z = p->acceleration.x = p->acceleration.z = 0.0f;
-    p->velocity.y = 40.0f;
-    p->acceleration.y = -2.8f;
-    p->t0 = 18;
-}
-
-void pl_gunrock_mode04_phase0(Pl_4 *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (--p->fec == 0) {
-        p->vel.x = p->vel.z = p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = -20.0f;
-        p->acc.y = -2.0f;
-        p->fec = 10;
-        p->f71a8 = p->f71a9 = 1;
-        snd_play_side_se(p->id, 9);
-        snd_play_char_voice((Fighter *)p, 4);
-        p->fa++;
+    STEP_SCALE(fighter);
+    if (fighter->count_a) {
+        fighter->count_a--;
+    } else if (--fighter->timer >= 0) {
+        pl_apply_velocity((Fighter *)fighter);
+        pl_apply_acceleration((Fighter *)fighter);
+    }
+    if (fighter->key_flags) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_gunrock_mode04_phase1(Pl_4 *p)
+/* Mode 4: a hop up before the dive. */
+void pl_gunrock_mode04_enter(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE);
+    fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+    fighter->vel.y = 40.0f;
+    fighter->acc.y = -2.8f;
+    fighter->timer = 18;
+}
+
+/* Gunrock mode 4 phase 0: rises, then drops straight down */
+void pl_gunrock_mode04_phase0(Pl_4 *fighter)
+{
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->vel.x = fighter->vel.z = fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = -20.0f;
+        fighter->acc.y = -2.0f;
+        fighter->timer = 10;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        snd_play_side_se(fighter->slot, 9);
+        snd_play_char_voice((Fighter *)fighter, 4);
+        fighter->step++;
+    }
+}
+
+/* Dive: drifts toward an opponent within 200 units. A hit or the ground ends it. */
+void pl_gunrock_mode04_phase1(Pl_4 *fighter)
+{
+    pl_step_motion((Fighter *)fighter);
     if (g_fighter_distance < 200.0f) {
-        p->pos.x += (p->owner->pos.x - p->pos.x) / 8.0f;
-        p->pos.z += (p->owner->pos.z - p->pos.z) / 8.0f;
+        fighter->pos.x += (fighter->opponent->pos.x - fighter->pos.x) / 8.0f;
+        fighter->pos.z += (fighter->opponent->pos.z - fighter->pos.z) / 8.0f;
     }
-    if (p->f108) {
-        if ((signed char)pl_get_hit_count_of_opponent((Player *)p)) {
-            p->fa++;
+    if (fighter->hit_count) {
+        if ((signed char)pl_get_hit_count_of_opponent((Player *)fighter)) {
+            fighter->step++;
             return;
         }
     }
-    if (pl_landed((Fighter *)p, 0.0f)) {
-        p->fa++;
+    if (pl_landed((Fighter *)fighter, 0.0f)) {
+        fighter->step++;
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_gunrock_mode04_phase2(Pl_4 *p)
+/* Falls the rest of the way. The landing shakes the camera. */
+void pl_gunrock_mode04_phase2(Pl_4 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
         cam_set_shake_ramp(30, 20);
-        pl_start_motion((Fighter *)p, 1, 55);
-        p->f71a8 = p->f71a9 = 1;
-        pl_spawn_floor_impact(p);
-        p->fa++;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE_NEXT);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        pl_spawn_floor_impact(fighter);
+        fighter->step++;
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_gunrock_mode04_phase3(Pl_4 *p)
+/* Impact motion, then rolls forward. */
+void pl_gunrock_mode04_phase3(Pl_4 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        p->vel.x = math_cos_angle16(0x14000 - p->rot.y) * 8.0f;
-        p->vel.y = 0.0f;
-        p->vel.z = math_sin_angle16(0x14000 - p->rot.y) * 8.0f;
-        pl_start_motion((Fighter *)p, 1, 56);
-        p->fa++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 8.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 8.0f;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE_END);
+        fighter->step++;
     }
 }
 
-void pl_gunrock_mode04_phase4(Pl_4 *p)
+/* Rolls to the end of the motion. */
+void pl_gunrock_mode04_phase4(Pl_4 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
 }
 
-void pl_gunrock_mode04_update(Pl_4 *p)
+/* Gunrock mode 4 phase dispatcher */
+void pl_gunrock_mode04_update(Pl_4 *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_mode04_phase0(p);
+        pl_gunrock_mode04_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_mode04_phase1(p);
+        pl_gunrock_mode04_phase1(fighter);
         break;
     case 2:
-        pl_gunrock_mode04_phase2(p);
+        pl_gunrock_mode04_phase2(fighter);
         break;
     case 3:
-        pl_gunrock_mode04_phase3(p);
+        pl_gunrock_mode04_phase3(fighter);
         break;
     case 4:
-        pl_gunrock_mode04_phase4(p);
+        pl_gunrock_mode04_phase4(fighter);
         break;
     }
 }
 
-void pl_gunrock_mode08_09_update_v0(Pl_5 *p)
+/* End of the wind-up: moves to the place the body has reached in the motion and drops from there. */
+void pl_gunrock_mode08_09_update_v0(Pl_5 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        float d = g_fighter_distance;
-        if (d >= 200.0f) {
-            d = 200.0f;
+    if (pl_step_motion((Fighter *)fighter)) {
+        float dist = g_fighter_distance;
+        if (dist >= 200.0f) {
+            dist = 200.0f;
         }
-        if (d == 0.0f) {
-            d = 0.01f;
+        if (dist == 0.0f) {
+            dist = 0.01f;
         }
-        p->vel.x = p->vel.z = 0.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->vel.y = -20.0f;
-        p->acc.y = -2.0f;
-        pl_start_motion((Fighter *)p, 1, (signed char)163);
-        p->f71a8 = p->f71a9 = 1;
-        thunk_math_mat_get_translate(&g_players[p->id].mats[g_players[p->id].f71f1][2], &p->pos);
-        p->fec = 40;
-        p->fee = 4;
-        p->fa++;
+        fighter->vel.x = fighter->vel.z = 0.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->vel.y = -20.0f;
+        fighter->acc.y = -2.0f;
+        pl_start_motion((Fighter *)fighter, 1, (signed char)163);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        thunk_math_mat_get_translate(
+            &g_players[fighter->slot].mats[g_players[fighter->slot].power_form][2], &fighter->pos);
+        fighter->timer = 40;
+        fighter->count_a = 4;
+        fighter->step++;
     }
 }
 
-void pl_gunrock_mode08_09_update_v1(Pl_5 *p)
+/* Falls. Both arms grow by 30 percent after 4 frames, and the landing shakes the camera. */
+void pl_gunrock_mode08_09_update_v1(Pl_5 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (--p->fee == 0) {
-        p->mats[p->f71f1][6].scale.x *= 1.3f;
-        p->mats[p->f71f1][6].scale.y *= 1.3f;
-        p->mats[p->f71f1][6].scale.z *= 1.3f;
-        p->mats[p->f71f1][10].scale.x *= 1.3f;
-        p->mats[p->f71f1][10].scale.y *= 1.3f;
-        p->mats[p->f71f1][10].scale.z *= 1.3f;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        fighter->mats[fighter->power_form][6].scale.x *= 1.3f;
+        fighter->mats[fighter->power_form][6].scale.y *= 1.3f;
+        fighter->mats[fighter->power_form][6].scale.z *= 1.3f;
+        fighter->mats[fighter->power_form][10].scale.x *= 1.3f;
+        fighter->mats[fighter->power_form][10].scale.y *= 1.3f;
+        fighter->mats[fighter->power_form][10].scale.z *= 1.3f;
     }
-    if (pl_landed((Fighter *)p, 0.0f)) {
-        pl_start_motion((Fighter *)p, 1, (signed char)164);
-        p->f71a8 = p->f71a9 = 1;
+    if (pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_start_motion((Fighter *)fighter, 1, (signed char)164);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
         cam_set_shake_ramp(20, 20);
-        pl_spawn_floor_impact(p);
-        p->fee = 0;
-        p->fa++;
+        pl_spawn_floor_impact(fighter);
+        fighter->count_a = 0;
+        fighter->step++;
     }
 }
 
-void pl_gunrock_mode08_09_shrink_arms(Pl_5 *p)
+/* Gunrock modes 8 and 9: shrinks both arms back while the motion ends */
+void pl_gunrock_mode08_09_shrink_arms(Pl_5 *fighter)
 {
-    if (++p->fee > 19 && p->fee < 25) {
-        p->mats[p->f71f1][6].scale.x -= 0.049999997f;
-        p->mats[p->f71f1][6].scale.y -= 0.049999997f;
-        p->mats[p->f71f1][6].scale.z -= 0.049999997f;
-        p->mats[p->f71f1][10].scale.x -= 0.049999997f;
-        p->mats[p->f71f1][10].scale.y -= 0.049999997f;
-        p->mats[p->f71f1][10].scale.z -= 0.049999997f;
+    if (++fighter->count_a > 19 && fighter->count_a < 25) {
+        fighter->mats[fighter->power_form][6].scale.x -= 0.049999997f;
+        fighter->mats[fighter->power_form][6].scale.y -= 0.049999997f;
+        fighter->mats[fighter->power_form][6].scale.z -= 0.049999997f;
+        fighter->mats[fighter->power_form][10].scale.x -= 0.049999997f;
+        fighter->mats[fighter->power_form][10].scale.y -= 0.049999997f;
+        fighter->mats[fighter->power_form][10].scale.z -= 0.049999997f;
     }
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
         return;
     }
-    pl_apply_motion_translation((Fighter *)p);
+    pl_apply_motion_translation((Fighter *)fighter);
 }
 
-void pl_gunrock_mode08_09_phase_dispatch(Pl_5 *p)
+/* Gunrock modes 8 and 9: phase dispatcher of variant 0 */
+void pl_gunrock_mode08_09_phase_dispatch(Pl_5 *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_mode08_09_update_v0(p);
+        pl_gunrock_mode08_09_update_v0(fighter);
         break;
     case 1:
-        pl_gunrock_mode08_09_update_v1(p);
+        pl_gunrock_mode08_09_update_v1(fighter);
         break;
     case 2:
-        pl_gunrock_mode08_09_shrink_arms(p);
+        pl_gunrock_mode08_09_shrink_arms(fighter);
         break;
     }
 }
 
-void pl_gunrock_mode08_09_update(Pl_5 *p)
+/* Gunrock modes 8 and 9: picks the update variant */
+void pl_gunrock_mode08_09_update(Pl_5 *fighter)
 {
-    switch (p->f721e) {
+    switch (fighter->attack_button) {
+    case ATTACK_BUTTON_X:
+        pl_gunrock_mode08_09_phase_dispatch(fighter);
+        break;
+    case ATTACK_BUTTON_Y:
+        pl_mode08_09_update_v1((Fighter *)fighter);
+        break;
+    }
+}
+
+/* End of the push off the wall: turns around and flies forward. */
+void pl_gunrock_mode11_phase0(Player *fighter)
+{
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_start_motion((Fighter *)fighter, 1, -99);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_turn_to_opponent((Fighter *)fighter, 0x1555);
+        pl_set_velocity_forward(fighter, 40.0f, 44);
+        fighter->step++;
+    }
+}
+
+/* Flies until the timer or the motion ends. */
+void pl_gunrock_mode11_phase1(Player *fighter)
+{
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter) || --fighter->timer == 0) {
+        fighter->step++;
+    }
+}
+
+/* Waits for the end of the motion. */
+void pl_gunrock_wait_anim_end(Player *fighter)
+{
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
+    }
+}
+
+/* Gunrock mode 11 phase dispatcher */
+void pl_gunrock_mode11_update(Player *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_mode08_09_phase_dispatch(p);
+        pl_gunrock_mode11_phase0(fighter);
         break;
     case 1:
-        pl_mode08_09_update_v1((Fighter *)p);
-        break;
-    }
-}
-
-void pl_gunrock_mode11_phase0(Player *p)
-{
-    if (pl_step_motion((Fighter *)p)) {
-        pl_start_motion((Fighter *)p, 1, -99);
-        p->no_turn = p->no_guard = 1;
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_turn_to_opponent((Fighter *)p, 0x1555);
-        pl_set_velocity_forward(p, 40.0f, 44);
-        p->step++;
-    }
-}
-
-void pl_gunrock_mode11_phase1(Player *p)
-{
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (pl_step_motion((Fighter *)p) || --p->t0 == 0) {
-        p->step++;
-    }
-}
-
-void pl_gunrock_wait_anim_end(Player *p)
-{
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
-    }
-}
-
-void pl_gunrock_mode11_update(Player *p)
-{
-    switch (p->step) {
-    case 0:
-        pl_gunrock_mode11_phase0(p);
-        break;
-    case 1:
-        pl_gunrock_mode11_phase1(p);
+        pl_gunrock_mode11_phase1(fighter);
         break;
     case 2:
-        pl_gunrock_wait_anim_end(p);
+        pl_gunrock_wait_anim_end(fighter);
         break;
     }
 }
 
-void pl_gunrock_mode01_03_enter_v0(Player *p)
+/* Modes 1 and 3, variant 0: a blow in the air. */
+void pl_gunrock_mode01_03_enter_v0(Player *fighter)
 {
-    START_RESET(p, 1, 10);
+    START_RESET(fighter, 1, 10);
 }
 
-void pl_gunrock_mode01_03_update_v0(Player *p)
+/* Strikes while the jump goes on, until the motion or the landing ends it. */
+void pl_gunrock_mode01_03_update_v0(Player *fighter)
 {
-    if (p->velocity.y <= 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_change_state((Fighter *)p, 6, 0);
+    if (fighter->vel.y <= 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (STEP_SCALE(p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (STEP_SCALE(fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_gunrock_mode01_03_enter_v1(Player *p)
+/* Modes 1 and 3, variant 1: the dive. */
+void pl_gunrock_mode01_03_enter_v1(Player *fighter)
 {
-    START_RESET(p, 1, 12);
-    p->t0 = 8;
+    START_RESET(fighter, 1, 12);
+    fighter->timer = 8;
 }
 
-void pl_gunrock_mode01_03_update_v1(Player *p)
+/* Dive from a jump. After 8 frames he shoots forward and down (class 3 keeps the speed of the jump on top). A wall throws him back, and a hit count of 2 would as well; both end in a fall to the ground. */
+void pl_gunrock_mode01_03_update_v1(Player *fighter)
 {
     int hit;
 
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        STEP_SCALE(p);
-        if (--p->t0 == 0) {
-            p->velocity.y = -20.0f;
-            p->acceleration.y = 0.0f;
-            if (p->f721f == 3) {
-                p->velocity.x += math_cos_angle16(0x14000 - p->rot.y) * 20.0f;
-                p->velocity.z += math_sin_angle16(0x14000 - p->rot.y) * 20.0f;
+        STEP_SCALE(fighter);
+        if (--fighter->timer == 0) {
+            fighter->vel.y = -20.0f;
+            fighter->acc.y = 0.0f;
+            if (fighter->move_class == MOVE_CLASS_AIR_2) {
+                fighter->vel.x += math_cos_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
+                fighter->vel.z += math_sin_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
             } else {
-                p->velocity.x = math_cos_angle16(0x14000 - p->rot.y) * 20.0f;
-                p->velocity.z = math_sin_angle16(0x14000 - p->rot.y) * 20.0f;
+                fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
+                fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
             }
-            p->step++;
+            fighter->step++;
         }
         break;
     case 1:
-        STEP_SCALE(p);
-        hit = pl_get_hit_count_of_opponent(p);
+        STEP_SCALE(fighter);
+        hit = pl_get_hit_count_of_opponent(fighter);
         if (!(char)hit) {
-            if (hit_probe_step_two_lists((Fighter *)p, 0.0f, &p->floor_offset)) {
-                pl_start_motion((Fighter *)p, 2, -51);
-                p->t0 = 3;
-                p->no_turn = p->no_guard = 1;
-                p->velocity.x = -(math_cos_angle16(0x14000 - p->rot.y) * 6.0f);
-                p->velocity.z = -(math_sin_angle16(0x14000 - p->rot.y) * 6.0f);
-                p->velocity.y = 15.0f;
-                p->acceleration.y = -1.2249999f;
-                p->acceleration.x = p->acceleration.z = 0.0f;
-                p->step++;
+            if (hit_probe_step_two_lists((Fighter *)fighter, 0.0f, &fighter->move_speed)) {
+                pl_start_motion((Fighter *)fighter, 2, -51);
+                fighter->timer = 3;
+                fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+                fighter->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 6.0f);
+                fighter->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 6.0f);
+                fighter->vel.y = 15.0f;
+                fighter->acc.y = -1.2249999f;
+                fighter->acc.x = fighter->acc.z = 0.0f;
+                fighter->step++;
                 break;
             }
         }
         if ((char)hit == 2) {
-            pl_start_motion((Fighter *)p, 0, 8);
-            p->no_turn = p->no_guard = 1;
-            p->velocity.x = -(math_cos_angle16(0x14000 - p->rot.y) * 4.5f);
-            p->velocity.z = -(math_sin_angle16(0x14000 - p->rot.y) * 4.5f);
-            p->velocity.y = 14.0f;
-            p->acceleration.y = -2.5f;
-            p->acceleration.x = p->acceleration.z = 0.0f;
-            p->step = 3;
+            pl_start_motion((Fighter *)fighter, MOT_BANK_BASIC, MOT_FALL_AFTER_MOVE);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->vel.x = -(math_cos_angle16(HEADING_BASE - fighter->rot.y) * 4.5f);
+            fighter->vel.z = -(math_sin_angle16(HEADING_BASE - fighter->rot.y) * 4.5f);
+            fighter->vel.y = 14.0f;
+            fighter->acc.y = -2.5f;
+            fighter->acc.x = fighter->acc.z = 0.0f;
+            fighter->step = 3;
             return;
         }
-        if (pl_landed((Fighter *)p, 0.0f)) {
-            pl_change_state((Fighter *)p, 6, 0);
+        if (pl_landed((Fighter *)fighter, 0.0f)) {
+            pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
             return;
         }
-        pl_apply_velocity((Fighter *)p);
-        pl_apply_acceleration((Fighter *)p);
+        pl_apply_velocity((Fighter *)fighter);
+        pl_apply_acceleration((Fighter *)fighter);
         break;
     case 2:
-        if (STEP_SCALE(p) || --p->t0 == 0) {
-            p->step++;
+        if (STEP_SCALE(fighter) || --fighter->timer == 0) {
+            fighter->step++;
         }
         break;
     case 3:
-        STEP_SCALE(p);
-        if (p->velocity.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-            pl_change_state((Fighter *)p, 6, 0);
+        STEP_SCALE(fighter);
+        if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+            pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
             return;
         }
-        pl_apply_velocity((Fighter *)p);
-        pl_apply_acceleration((Fighter *)p);
+        pl_apply_velocity((Fighter *)fighter);
+        pl_apply_acceleration((Fighter *)fighter);
         break;
     }
 }
 
-void pl_gunrock_mode01_03_enter(Player *p)
+/* Modes 1 and 3: picks the start by variant. */
+void pl_gunrock_mode01_03_enter(Player *fighter)
 {
-    switch (p->mode_var) {
+    switch (fighter->mode_var) {
     case 0:
-        pl_gunrock_mode01_03_enter_v0(p);
+        pl_gunrock_mode01_03_enter_v0(fighter);
         break;
     case 1:
-        pl_gunrock_mode01_03_enter_v1(p);
+        pl_gunrock_mode01_03_enter_v1(fighter);
         break;
     }
 }
 
-void pl_gunrock_mode01_03_update(Player *p)
+/* Gunrock modes 1 and 3: picks the update variant */
+void pl_gunrock_mode01_03_update(Player *fighter)
 {
-    switch (p->mode_var) {
+    switch (fighter->mode_var) {
     case 0:
-        pl_gunrock_mode01_03_update_v0(p);
+        pl_gunrock_mode01_03_update_v0(fighter);
         break;
     case 1:
-        pl_gunrock_mode01_03_update_v1(p);
+        pl_gunrock_mode01_03_update_v1(fighter);
         break;
     }
 }
 
-void pl_gunrock_attack_state_update(Player *p)
+/* The power attacks: runs the step machine of the attack kind. 1 and 3 are the spark on the ground and in the air,
+   2 and 4 the quake, 5 and 7 the giant run, 6 and 8 the quake with a rain of rocks. */
+void pl_gunrock_attack_state_update(Player *fighter)
 {
-    switch (p->special) {
-    case 1:
-        gunrock_sp1_dispatch(p);
+    switch (fighter->attack_kind) {
+    case POWER_ATTACK_GROUND_X:
+        gunrock_sp1_dispatch(fighter);
         break;
-    case 2:
-        gunrock_sp2_dispatch(p);
+    case POWER_ATTACK_GROUND_Y:
+        gunrock_sp2_dispatch(fighter);
         break;
-    case 3:
-        gunrock_sp3_dispatch(p);
+    case POWER_ATTACK_AIR_X:
+        gunrock_sp3_dispatch(fighter);
         break;
-    case 4:
-        gunrock_sp4_dispatch(p);
+    case POWER_ATTACK_AIR_Y:
+        gunrock_sp4_dispatch(fighter);
         break;
-    case 5:
-        gunrock_sp5_dispatch(p);
+    case POWER_CHORD_GROUND_X:
+        gunrock_sp5_dispatch(fighter);
         break;
-    case 6:
-        gunrock_sp6_dispatch(p);
+    case POWER_CHORD_GROUND_Y:
+        gunrock_sp6_dispatch(fighter);
         break;
-    case 7:
-        gunrock_sp7_dispatch(p);
+    case POWER_CHORD_AIR_X:
+        gunrock_sp7_dispatch(fighter);
         break;
-    case 8:
-        gunrock_sp8_dispatch(p);
+    case POWER_CHORD_AIR_Y:
+        gunrock_sp8_dispatch(fighter);
         break;
     }
 }
 
-static void gunrock_sp5_p0(Player *p)
+/* Starts the pose. The three counters are the frames of the next steps. */
+static void gunrock_sp5_p0(Player *fighter)
 {
-    Sub72bc *sub = &p->sub;
+    Sub72bc *sub = &fighter->sub;
     signed char one;
 
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    p->attack_kind = 0;
-    pl_start_motion((Fighter *)p, 1, 96);
-    p->no_turn = p->no_guard = (one = 1);
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 96);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = (one = 1);
     sub->f0d = one;
-    p->t0 = 48;
-    p->t1 = 58;
-    p->t2 = 65;
-    p->t3 = 111;
-    p->sub_state = 0;
+    fighter->timer = 48;
+    fighter->count_a = 58;
+    fighter->count_b = 65;
+    fighter->count_c = 111;
+    fighter->sub_state = 0;
 }
 
-static void gunrock_sp5_p1(Player *p)
+/* Both fighters freeze after 48 frames. */
+static void gunrock_sp5_p1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t0 == 0) {
-        pl_start_hit_freeze(p, 0);
-        fx_spawn_18((GameObject *)p, 0);
-        snd_play_char_voice((Fighter *)p, 28);
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        pl_start_hit_freeze(fighter, 0);
+        fx_spawn_18((GameObject *)fighter, 0);
+        snd_play_char_voice((Fighter *)fighter, 28);
+        fighter->step2++;
     }
-    p->t1--;
-    p->t2--;
-    p->t3--;
+    fighter->count_a--;
+    fighter->count_b--;
+    fighter->count_c--;
 }
 
-static void gunrock_sp5_p2(Player *p)
+/* Grows by 0.1 per frame for 10 frames. */
+static void gunrock_sp5_p2(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    p->scale.x += 0.099999994f;
-    p->scale.y += 0.099999994f;
-    p->scale.z += 0.099999994f;
-    if (--p->t1 == 0) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    fighter->scale.x += 0.099999994f;
+    fighter->scale.y += 0.099999994f;
+    fighter->scale.z += 0.099999994f;
+    if (--fighter->count_a == 0) {
+        fighter->step2++;
     }
-    p->t2--;
-    p->t3--;
+    fighter->count_b--;
+    fighter->count_c--;
 }
 
-static void gunrock_sp5_p3(Player *p)
+/* Settles a little smaller for 7 frames. */
+static void gunrock_sp5_p3(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    p->scale.x -= 0.0099999998f;
-    p->scale.y -= 0.0099999998f;
-    p->scale.z -= 0.0099999998f;
-    if (--p->t2 == 0) {
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    fighter->scale.x -= 0.0099999998f;
+    fighter->scale.y -= 0.0099999998f;
+    fighter->scale.z -= 0.0099999998f;
+    if (--fighter->count_b == 0) {
+        fighter->step2++;
     }
-    p->t3--;
+    fighter->count_c--;
 }
 
-static void gunrock_sp5_p4(Player *p)
+/* End of the pose: starts to run, for 126 frames. */
+static void gunrock_sp5_p4(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t3 == 0) {
-        obj_set_record_char((GameObject *)p, 112);
-        snd_play_char_voice((Fighter *)p, 48);
-        p->velocity.x = math_cos_angle16(0x14000 - p->rot.y) * 20.0f;
-        p->velocity.y = 0.0f;
-        p->velocity.z = math_sin_angle16(0x14000 - p->rot.y) * 20.0f;
-        p->t0 = 126;
-        p->t1 = 10;
-        p->t3 = 10;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_c == 0) {
+        obj_set_record_char((GameObject *)fighter, 112);
+        snd_play_char_voice((Fighter *)fighter, 48);
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 20.0f;
+        fighter->timer = 126;
+        fighter->count_a = 10;
+        fighter->count_c = 10;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp5_p5(Player *p)
+/* The giant run. The stick steers, A jumps, and each step makes dust and shakes the camera. The hit record is
+   renewed every 10 frames, so that he can hit again and again. A CPU player runs at the opponent and jumps every
+   32 frames. sub_state 16 starts a jump, 17 is in the air, 0 on the ground. */
+static void gunrock_sp5_p5(Player *fighter)
 {
-    p->t0--;
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (--p->t1 == 0) {
-        p->t1 = 10;
-        obj_set_record_char((GameObject *)p, 112);
+    fighter->timer--;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (--fighter->count_a == 0) {
+        fighter->count_a = 10;
+        obj_set_record_char((GameObject *)fighter, 112);
     }
-    switch (p->sub_state) {
+    switch (fighter->sub_state) {
     case 16:
-        p->velocity.y = 38.699997f;
-        p->acceleration.y = -2.0f;
-        p->sub_state++;
-        p->attack_kind = 2;
+        fighter->vel.y = 38.699997f;
+        fighter->acc.y = -2.0f;
+        fighter->sub_state++;
+        fighter->ground_mode = GROUND_AIR;
     case 17:
-        if (p->velocity.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
+        if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
             cam_set_shake_ramp(20, 10);
-            p->velocity.y = 0.0f;
-            p->attack_kind = 0;
-            p->sub_state = 0;
+            fighter->vel.y = 0.0f;
+            fighter->ground_mode = GROUND_STAND;
+            fighter->sub_state = 0;
         }
         break;
     default:
-        if (p->buttons_trg & 4) {
-            p->sub_state = 16;
+        if (fighter->pressed & BTN_A) {
+            fighter->sub_state = 16;
         }
-        if (pl_no_ground((Fighter *)p)) {
-            pl_apply_gravity((Fighter *)p);
+        if (pl_no_ground((Fighter *)fighter)) {
+            pl_apply_gravity((Fighter *)fighter);
             break;
         }
-        fx_spawn_17((GameObject *)p, 1);
-        if (--p->t3 == 0) {
-            p->t3 = 10;
+        fx_spawn_17((GameObject *)fighter, 1);
+        if (--fighter->count_c == 0) {
+            fighter->count_c = 10;
             cam_set_shake_ramp(10, 10);
-            fx_spawn_double_ring(p->id, &p->position);
+            fx_spawn_double_ring(fighter->slot, &fighter->pos);
         }
-        if (hit_probe_step_by_velocity(p, 60.0f, &p->floor_offset) == 2) {
-            p->position.y += p->floor_offset;
+        if (hit_probe_step_by_velocity(fighter, 60.0f, &fighter->move_speed) == 2) {
+            fighter->pos.y += fighter->move_speed;
         }
-        if (p->buttons_hold & 0xf0) {
-            p->target_heading = pl_stick_dir_angle((Fighter *)p) + g_cam_yaw16;
-            p->rot.y = p->target_heading;
+        if (fighter->held & BTN_DIRS) {
+            fighter->target_yaw = pl_stick_dir_angle((Fighter *)fighter) + g_cam_yaw16;
+            fighter->rot.y = fighter->target_yaw;
         }
-        if (p->f71ed) {
+        if (fighter->cpu_controlled) {
             int x;
-            p->rot.y = pl_angle_to_opponent((Fighter *)p);
-            x = p->t0;
+            fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+            x = fighter->timer;
             if ((unsigned char)(x & 31) == 0) {
-                p->sub_state = 16;
+                fighter->sub_state = 16;
             }
         }
-        p->velocity.x = math_cos_angle16(0x14000 - p->rot.y) * 16.0f;
-        p->velocity.y = 0.0f;
-        p->velocity.z = math_sin_angle16(0x14000 - p->rot.y) * 16.0f;
+        fighter->vel.x = math_cos_angle16(HEADING_BASE - fighter->rot.y) * 16.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = math_sin_angle16(HEADING_BASE - fighter->rot.y) * 16.0f;
         if (game_is_battle_active() == 0) {
-            p->t0 = 0;
+            fighter->timer = 0;
         }
-        if (p->t0 <= 0) {
-            pl_start_motion((Fighter *)p, 1, 97);
-            p->phase++;
+        if (fighter->timer <= 0) {
+            pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 97);
+            fighter->step2++;
         }
         break;
     }
 }
 
-static void gunrock_sp5_p6(Player *p)
+/* Shrinks back to the normal size. */
+static void gunrock_sp5_p6(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->scale.x <= k_gunrock_special5_scales[p->char_id].scale) {
-        pl_reset_scale((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->scale.x <= k_gunrock_special5_scales[fighter->chara].scale) {
+        pl_reset_scale((Fighter *)fighter);
     } else {
-        p->scale.x -= 0.099999994f;
-        p->scale.y -= 0.099999994f;
-        p->scale.z -= 0.099999994f;
+        fighter->scale.x -= 0.099999994f;
+        fighter->scale.y -= 0.099999994f;
+        fighter->scale.z -= 0.099999994f;
     }
-    if (p->motion_done) {
-        p->phase++;
+    if (fighter->key_flags) {
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp5_p7(Player *p)
+/* Ends the attack. */
+static void gunrock_sp5_p7(Player *fighter)
 {
-    p->special = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-static void gunrock_sp5_dispatch(Player *p)
+/* Power attack 5, the giant run: phase dispatcher. */
+static void gunrock_sp5_dispatch(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp5_p0(p);
+        gunrock_sp5_p0(fighter);
         break;
     case 1:
-        gunrock_sp5_p1(p);
+        gunrock_sp5_p1(fighter);
         break;
     case 2:
-        gunrock_sp5_p2(p);
+        gunrock_sp5_p2(fighter);
         break;
     case 3:
-        gunrock_sp5_p3(p);
+        gunrock_sp5_p3(fighter);
         break;
     case 4:
-        gunrock_sp5_p4(p);
+        gunrock_sp5_p4(fighter);
         break;
     case 5:
-        gunrock_sp5_p5(p);
+        gunrock_sp5_p5(fighter);
         break;
     case 6:
-        gunrock_sp5_p6(p);
+        gunrock_sp5_p6(fighter);
         break;
     case 7:
-        gunrock_sp5_p7(p);
+        gunrock_sp5_p7(fighter);
         break;
     }
 }
 
-static void gunrock_sp7_p0(Player *p)
+/* Same start as attack 5, but in the air: sub_state 16 makes the run begin with a jump. */
+static void gunrock_sp7_p0(Player *fighter)
 {
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    p->attack_kind = 2;
-    pl_start_motion((Fighter *)p, 1, 96);
-    p->no_turn = p->no_guard = 1;
-    p->t0 = 48;
-    p->t1 = 58;
-    p->t2 = 65;
-    p->t3 = 111;
-    p->sub_state = 16;
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_AIR;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 96);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->timer = 48;
+    fighter->count_a = 58;
+    fighter->count_b = 65;
+    fighter->count_c = 111;
+    fighter->sub_state = 16;
 }
 
-static void gunrock_sp7_dispatch(Player *p)
+/* Power attack 7: attack 5 started in the air. Only the first phase differs. */
+static void gunrock_sp7_dispatch(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp7_p0(p);
+        gunrock_sp7_p0(fighter);
         break;
     case 1:
-        gunrock_sp5_p1(p);
+        gunrock_sp5_p1(fighter);
         break;
     case 2:
-        gunrock_sp5_p2(p);
+        gunrock_sp5_p2(fighter);
         break;
     case 3:
-        gunrock_sp5_p3(p);
+        gunrock_sp5_p3(fighter);
         break;
     case 4:
-        gunrock_sp5_p4(p);
+        gunrock_sp5_p4(fighter);
         break;
     case 5:
-        gunrock_sp5_p5(p);
+        gunrock_sp5_p5(fighter);
         break;
     case 6:
-        gunrock_sp5_p6(p);
+        gunrock_sp5_p6(fighter);
         break;
     case 7:
-        gunrock_sp5_p7(p);
+        gunrock_sp5_p7(fighter);
         break;
     }
 }
 
-static void gunrock_sp2_p0(Player *p)
+/* Crouches and spends 480 gauge. */
+static void gunrock_sp2_p0(Player *fighter)
 {
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    p->attack_kind = 0;
-    pl_start_motion((Fighter *)p, 1, -112);
-    p->no_turn = p->no_guard = 1;
-    if ((p->gauge -= 480.0f) < 0)
-        p->gauge = 0;
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, 1, -112);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if ((fighter->power_gauge -= 480.0f) < 0)
+        fighter->power_gauge = 0;
 }
 
-static void gunrock_sp2_p1(Player *p)
+/* Jumps high. */
+static void gunrock_sp2_p1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->motion_done) {
-        p->velocity.y = 77.399994f;
-        p->acceleration.y = -4.0f;
-        pl_start_motion((Fighter *)p, 1, 100);
-        p->attack_kind = 2;
-        snd_play_char_voice((Fighter *)p, 25);
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->vel.y = 77.399994f;
+        fighter->acc.y = -4.0f;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+        fighter->ground_mode = GROUND_AIR;
+        snd_play_char_voice((Fighter *)fighter, 25);
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp2_p2(Player *p)
+/* Lands with a quake that hits the opponent anywhere on the stage, if on the ground. */
+static void gunrock_sp2_p2(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->velocity.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
         cam_set_shake_ramp(60, 60);
-        fx_spawn_19((GameObject *)p, 0);
-        p->velocity.y = 0.0f;
-        p->acceleration.y = 0.0f;
-        p->attack_kind = 0;
-        pl_start_motion((Fighter *)p, 1, 101);
-        pl_force_grounded_opponent_hit(p, 115);
-        p->t0 = 20;
-        p->phase++;
+        fx_spawn_19((GameObject *)fighter, 0);
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = 0.0f;
+        fighter->ground_mode = GROUND_STAND;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 101);
+        pl_force_grounded_opponent_hit(fighter, 115);
+        fighter->timer = 20;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp2_p3(Player *p)
+/* Second wave after 20 frames, and dust under an opponent who is thrown up by the quake (motion 173 of bank 2). */
+static void gunrock_sp2_p3(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 1) {
-        pl_spawn_floor_impact(p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 1) {
+        pl_spawn_floor_impact(fighter);
     }
-    if (--p->t0 == 0) {
-        fx_spawn_19((GameObject *)p, 1);
+    if (--fighter->timer == 0) {
+        fx_spawn_19((GameObject *)fighter, 1);
     }
-    if (((p->opponent->f71a4 << 8) + p->opponent->f71a5) == 0x2ad) {
-        fx_spawn_17((GameObject *)p, 3);
-        fx_spawn_hit_effect(&p->opponent->position, &p->rot, 1 - p->id, 1);
+    if (((fighter->opponent->motion_bank << 8) + fighter->opponent->motion_id) ==
+        MOTION(MOT_BANK_COMMON, MOT_LAUNCH_UP_FRONT)) {
+        fx_spawn_17((GameObject *)fighter, 3);
+        fx_spawn_hit_effect(&fighter->opponent->pos, &fighter->rot, 1 - fighter->slot, 1);
     }
-    if (p->motion_done) {
-        pl_start_motion((Fighter *)p, 1, 103);
-        p->phase++;
-    }
-}
-
-static void gunrock_sp2_p4(Player *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->motion_done) {
-        p->phase++;
+    if (fighter->key_flags) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 103);
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp2_p5(Player *p)
+/* Gets up. */
+static void gunrock_sp2_p4(Player *fighter)
 {
-    p->special = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+    }
 }
 
-static void gunrock_sp4_p0(Player *p)
+/* Ends the attack. */
+static void gunrock_sp2_p5(Player *fighter)
 {
-    p->phase++;
-    p->velocity.y = 77.399994f;
-    p->acceleration.y = -4.0f;
-    pl_start_motion((Fighter *)p, 1, 100);
-    p->no_turn = p->no_guard = 1;
-    if ((p->gauge -= 480.0f) < 0)
-        p->gauge = 0;
-    snd_play_char_voice((Fighter *)p, 25);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-static void gunrock_sp2_dispatch(Player *p)
+/* Rises higher from the air, without the crouch, and spends 480 gauge. */
+static void gunrock_sp4_p0(Player *fighter)
 {
-    switch (p->phase) {
+    fighter->step2++;
+    fighter->vel.y = 77.399994f;
+    fighter->acc.y = -4.0f;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if ((fighter->power_gauge -= 480.0f) < 0)
+        fighter->power_gauge = 0;
+    snd_play_char_voice((Fighter *)fighter, 25);
+}
+
+/* Power attack 2, the quake: phase dispatcher. */
+static void gunrock_sp2_dispatch(Player *fighter)
+{
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp2_p0(p);
+        gunrock_sp2_p0(fighter);
         break;
     case 1:
-        gunrock_sp2_p1(p);
+        gunrock_sp2_p1(fighter);
         break;
     case 2:
-        gunrock_sp2_p2(p);
+        gunrock_sp2_p2(fighter);
         break;
     case 3:
-        gunrock_sp2_p3(p);
+        gunrock_sp2_p3(fighter);
         break;
     case 4:
-        gunrock_sp2_p4(p);
+        gunrock_sp2_p4(fighter);
         break;
     case 5:
-        gunrock_sp2_p5(p);
+        gunrock_sp2_p5(fighter);
         break;
     }
 }
 
-static void gunrock_sp4_dispatch(Player *p)
+/* Power attack 4: attack 2 started in the air. */
+static void gunrock_sp4_dispatch(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp4_p0(p);
+        gunrock_sp4_p0(fighter);
         break;
     case 1:
-        gunrock_sp2_p2(p);
+        gunrock_sp2_p2(fighter);
         break;
     case 2:
-        gunrock_sp2_p3(p);
+        gunrock_sp2_p3(fighter);
         break;
     case 3:
-        gunrock_sp2_p4(p);
+        gunrock_sp2_p4(fighter);
         break;
     case 4:
-        gunrock_sp2_p5(p);
+        gunrock_sp2_p5(fighter);
         break;
     }
 }
 
-static void gunrock_sp6_p0(Player *p)
+/* Crouches. */
+static void gunrock_sp6_p0(Player *fighter)
 {
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    p->attack_kind = 0;
-    pl_start_motion((Fighter *)p, 1, -112);
-    p->no_turn = p->no_guard = 1;
-    snd_play_char_voice((Fighter *)p, 27);
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, 1, -112);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice((Fighter *)fighter, 27);
 }
 
-static void gunrock_sp6_p1(Player *p)
+/* Jumps high. */
+static void gunrock_sp6_p1(Player *fighter)
 {
-    p->f105 = 2;
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->motion_done) {
-        p->velocity.y = 77.399994f;
-        p->acceleration.y = -4.0f;
-        pl_start_motion((Fighter *)p, 1, 100);
-        p->attack_kind = 2;
-        p->phase++;
+    fighter->f105 = 2;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->vel.y = 77.399994f;
+        fighter->acc.y = -4.0f;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+        fighter->ground_mode = GROUND_AIR;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p2(Player *p)
+/* Rises to the top of the jump. */
+static void gunrock_sp6_p2(Player *fighter)
 {
-    p->f105 = 2;
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->velocity.y < 0.0f) {
-        pl_start_motion((Fighter *)p, 1, 99);
-        p->t0 = 24;
-        p->phase++;
+    fighter->f105 = 2;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 99);
+        fighter->timer = 24;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p3(Player *p)
+/* Poses in the air; both fighters freeze after 24 frames. */
+static void gunrock_sp6_p3(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t0 == 0) {
-        pl_start_hit_freeze(p, 0);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        pl_start_hit_freeze(fighter, 0);
     }
-    if (p->motion_done) {
-        pl_start_motion((Fighter *)p, 1, 100);
-        p->phase++;
+    if (fighter->key_flags) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p4(Player *p)
+/* Falls and lands with a quake that hits the opponent anywhere on the ground. */
+static void gunrock_sp6_p4(Player *fighter)
 {
     Vec3 pos;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->velocity.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
         cam_set_shake_ramp(60, 60);
-        pos = p->position;
+        pos = fighter->pos;
         pos.y += 50.0f;
-        fx_spawn_spark_rings(p->id, &pos, 2.0f, 150.0f);
-        fx_spawn_19((GameObject *)p, 0);
-        p->velocity.y = 0.0f;
-        p->acceleration.y = 0.0f;
-        p->attack_kind = 0;
-        pl_start_motion((Fighter *)p, 1, 101);
-        pl_force_grounded_opponent_hit(p, 115);
-        p->t0 = 20;
-        p->phase++;
+        fx_spawn_spark_rings(fighter->slot, &pos, 2.0f, 150.0f);
+        fx_spawn_19((GameObject *)fighter, 0);
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = 0.0f;
+        fighter->ground_mode = GROUND_STAND;
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 101);
+        pl_force_grounded_opponent_hit(fighter, 115);
+        fighter->timer = 20;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p5(Player *p)
+/* A wave every 20 frames until the motion ends, then the first rock. */
+static void gunrock_sp6_p5(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f719e == 1) {
-        pl_spawn_floor_impact(p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->motion_frame == 1) {
+        pl_spawn_floor_impact(fighter);
     }
-    if (--p->t0 == 0) {
-        p->t0 = 20;
-        fx_spawn_19((GameObject *)p, 1);
+    if (--fighter->timer == 0) {
+        fighter->timer = 20;
+        fx_spawn_19((GameObject *)fighter, 1);
     }
-    if (((p->opponent->f71a4 << 8) + p->opponent->f71a5) == 0x2ad) {
-        fx_spawn_17((GameObject *)p, 3);
-        fx_spawn_hit_effect(&p->opponent->position, &p->rot, 1 - p->id, 1);
+    if (((fighter->opponent->motion_bank << 8) + fighter->opponent->motion_id) ==
+        MOTION(MOT_BANK_COMMON, MOT_LAUNCH_UP_FRONT)) {
+        fx_spawn_17((GameObject *)fighter, 3);
+        fx_spawn_hit_effect(&fighter->opponent->pos, &fighter->rot, 1 - fighter->slot, 1);
     }
-    if (p->motion_done) {
-        pl_start_motion((Fighter *)p, 1, 102);
-        snd_play_char_voice((Fighter *)p, 26);
-        fx_spawn_gunrock_rock((Fighter *)p, 127);
-        p->t0 = 90;
-        p->t1 = 10;
-        p->t2 = 12;
-        p->t3 = 0;
-        p->phase++;
+    if (fighter->key_flags) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 102);
+        snd_play_char_voice((Fighter *)fighter, 26);
+        fx_spawn_gunrock_rock((Fighter *)fighter, 127);
+        fighter->timer = 90;
+        fighter->count_a = 10;
+        fighter->count_b = 12;
+        fighter->count_c = 0;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p6(Player *p)
+/* Rain of rocks for 90 frames, one every 4 frames. Most fall at random places around Gunrock; every fourth or fifth (number 127) comes down on an opponent within 500 units. */
+static void gunrock_sp6_p6(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t2 == 0) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->count_b == 0) {
         cam_set_shake_ramp(10, 10);
-        pl_spawn_floor_impact(p);
-        p->t2 = 12;
+        pl_spawn_floor_impact(fighter);
+        fighter->count_b = 12;
     }
-    if (--p->t1 == 0) {
-        switch (p->t3) {
+    if (--fighter->count_a == 0) {
+        switch (fighter->count_c) {
         case 4:
         case 9:
         case 13:
         case 18:
         case 23:
-            fx_spawn_gunrock_rock((Fighter *)p, 127);
+            fx_spawn_gunrock_rock((Fighter *)fighter, 127);
             break;
         default:
-            fx_spawn_gunrock_rock((Fighter *)p, p->t3);
+            fx_spawn_gunrock_rock((Fighter *)fighter, fighter->count_c);
             break;
         }
-        p->t3++;
-        p->t1 = 4;
+        fighter->count_c++;
+        fighter->count_a = 4;
     }
-    if (--p->t0 == 0) {
-        pl_start_motion((Fighter *)p, 1, 103);
-        p->phase++;
-    }
-}
-
-static void gunrock_sp6_p7(Player *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->motion_done) {
-        p->phase++;
+    if (--fighter->timer == 0) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 103);
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp6_p8(Player *p)
+/* Waits for the end of the motion. */
+static void gunrock_sp6_p7(Player *fighter)
 {
-    p->special = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        fighter->step2++;
+    }
 }
 
-static void gunrock_sp8_p0(Player *p)
+/* Ends the attack. */
+static void gunrock_sp6_p8(Player *fighter)
 {
-    p->phase++;
-    p->velocity.y = 77.399994f;
-    p->acceleration.y = -4.0f;
-    pl_start_motion((Fighter *)p, 1, 100);
-    p->no_turn = p->no_guard = 1;
-    snd_play_char_voice((Fighter *)p, 27);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-static void gunrock_sp6_dispatch(Player *p)
+/* Rises higher from the air, without the crouch. */
+static void gunrock_sp8_p0(Player *fighter)
 {
-    switch (p->phase) {
+    fighter->step2++;
+    fighter->vel.y = 77.399994f;
+    fighter->acc.y = -4.0f;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 100);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    snd_play_char_voice((Fighter *)fighter, 27);
+}
+
+/* Power attack 6, quake and rocks: phase dispatcher. */
+static void gunrock_sp6_dispatch(Player *fighter)
+{
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp6_p0(p);
+        gunrock_sp6_p0(fighter);
         break;
     case 1:
-        gunrock_sp6_p1(p);
+        gunrock_sp6_p1(fighter);
         break;
     case 2:
-        gunrock_sp6_p2(p);
+        gunrock_sp6_p2(fighter);
         break;
     case 3:
-        gunrock_sp6_p3(p);
+        gunrock_sp6_p3(fighter);
         break;
     case 4:
-        gunrock_sp6_p4(p);
+        gunrock_sp6_p4(fighter);
         break;
     case 5:
-        gunrock_sp6_p5(p);
+        gunrock_sp6_p5(fighter);
         break;
     case 6:
-        gunrock_sp6_p6(p);
+        gunrock_sp6_p6(fighter);
         break;
     case 7:
-        gunrock_sp6_p7(p);
+        gunrock_sp6_p7(fighter);
         break;
     case 8:
-        gunrock_sp6_p8(p);
+        gunrock_sp6_p8(fighter);
         break;
     }
 }
 
-static void gunrock_sp8_dispatch(Player *p)
+/* Power attack 8: attack 6 started in the air. */
+static void gunrock_sp8_dispatch(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp8_p0(p);
+        gunrock_sp8_p0(fighter);
         break;
     case 1:
-        gunrock_sp6_p2(p);
+        gunrock_sp6_p2(fighter);
         break;
     case 2:
-        gunrock_sp6_p3(p);
+        gunrock_sp6_p3(fighter);
         break;
     case 3:
-        gunrock_sp6_p4(p);
+        gunrock_sp6_p4(fighter);
         break;
     case 4:
-        gunrock_sp6_p5(p);
+        gunrock_sp6_p5(fighter);
         break;
     case 5:
-        gunrock_sp6_p6(p);
+        gunrock_sp6_p6(fighter);
         break;
     case 6:
-        gunrock_sp6_p7(p);
+        gunrock_sp6_p7(fighter);
         break;
     case 7:
-        gunrock_sp6_p8(p);
+        gunrock_sp6_p8(fighter);
         break;
     }
 }
 
-static void gunrock_sp1_p0(Player *p)
+/* Spends 240 gauge and turns to the opponent. */
+static void gunrock_sp1_p0(Player *fighter)
 {
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    p->attack_kind = 0;
-    pl_start_motion((Fighter *)p, 1, 105);
-    p->no_turn = p->no_guard = 1;
-    if ((p->gauge -= 240.0f) < 0)
-        p->gauge = 0;
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    p->t0 = 13;
-    p->t1 = 23;
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    fighter->ground_mode = GROUND_STAND;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 105);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if ((fighter->power_gauge -= 240.0f) < 0)
+        fighter->power_gauge = 0;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->timer = 13;
+    fighter->count_a = 23;
 }
 
-static void gunrock_sp1_p1(Player *p)
+/* Fires the spark after 23 frames. */
+static void gunrock_sp1_p1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t0 == 0) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0) {
     }
-    if (--p->t1 == 0) {
-        fx_spawn_gunrock_spark((GameObject *)p, 0);
-        snd_play_char_voice((Fighter *)p, 25);
+    if (--fighter->count_a == 0) {
+        fx_spawn_gunrock_spark((GameObject *)fighter, 0);
+        snd_play_char_voice((Fighter *)fighter, 25);
     }
-    if (p->motion_done) {
-        p->phase++;
+    if (fighter->key_flags) {
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp1_p2(Player *p)
+/* Ends the attack. */
+static void gunrock_sp1_p2(Player *fighter)
 {
-    p->special = 0;
-    pl_end_action_choose_state((Fighter *)p);
+    fighter->attack_kind = 0;
+    pl_end_action_choose_state((Fighter *)fighter);
 }
 
-static void gunrock_sp1_dispatch(Player *p)
+/* Power attack 1, the spark from the ground: phase dispatcher. */
+static void gunrock_sp1_dispatch(Player *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp1_p0(p);
+        gunrock_sp1_p0(fighter);
         break;
     case 1:
-        gunrock_sp1_p1(p);
+        gunrock_sp1_p1(fighter);
         break;
     case 2:
-        gunrock_sp1_p2(p);
+        gunrock_sp1_p2(fighter);
         break;
     }
 }
 
-static void gunrock_sp3_p0(Player *p)
+/* Stops in the air, spends 240 gauge and turns to the opponent. */
+static void gunrock_sp3_p0(Player *fighter)
 {
-    p->phase++;
-    p->velocity.x = p->velocity.z = p->velocity.y = 0.0f;
-    p->acceleration.x = p->acceleration.z = p->acceleration.y = 0.0f;
-    pl_start_motion((Fighter *)p, 1, 104);
-    p->no_turn = p->no_guard = 1;
-    if ((p->gauge -= 240.0f) < 0)
-        p->gauge = 0;
-    p->rot.y = pl_angle_to_opponent((Fighter *)p);
-    p->t0 = 5;
-    p->t1 = 19;
-    p->t2 = 37;
+    fighter->step2++;
+    fighter->vel.x = fighter->vel.z = fighter->vel.y = 0.0f;
+    fighter->acc.x = fighter->acc.z = fighter->acc.y = 0.0f;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 104);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    if ((fighter->power_gauge -= 240.0f) < 0)
+        fighter->power_gauge = 0;
+    fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+    fighter->timer = 5;
+    fighter->count_a = 19;
+    fighter->count_b = 37;
 }
 
-static void gunrock_sp3_p1(Player *p)
+/* Fires the spark after 19 frames and starts to fall after 37. */
+static void gunrock_sp3_p1(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (--p->t0 == 0) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (--fighter->timer == 0) {
     }
-    if (--p->t1 == 0) {
-        fx_spawn_gunrock_spark((GameObject *)p, 1);
-        snd_play_char_voice((Fighter *)p, 25);
+    if (--fighter->count_a == 0) {
+        fx_spawn_gunrock_spark((GameObject *)fighter, 1);
+        snd_play_char_voice((Fighter *)fighter, 25);
     }
-    if (--p->t2 == 0) {
-        p->velocity.y = -12.0f;
-        p->acceleration.y = -1.1999999f;
-        p->phase++;
-    }
-}
-
-static void gunrock_sp3_p2(Player *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (p->velocity.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        p->velocity.y = 0.0f;
-        p->acceleration.y = 0.0f;
-        p->attack_kind = 0;
-        pl_change_state((Fighter *)p, 6, 0);
+    if (--fighter->count_b == 0) {
+        fighter->vel.y = -12.0f;
+        fighter->acc.y = -1.1999999f;
+        fighter->step2++;
     }
 }
 
-static void gunrock_sp3_dispatch(Player *p)
+/* Falls and lands. */
+static void gunrock_sp3_p2(Player *fighter)
 {
-    switch (p->phase) {
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        fighter->vel.y = 0.0f;
+        fighter->acc.y = 0.0f;
+        fighter->ground_mode = GROUND_STAND;
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
+    }
+}
+
+/* Power attack 3, the spark from the air: phase dispatcher. */
+static void gunrock_sp3_dispatch(Player *fighter)
+{
+    switch (fighter->step2) {
     case 0:
-        gunrock_sp3_p0(p);
+        gunrock_sp3_p0(fighter);
         break;
     case 1:
-        gunrock_sp3_p1(p);
+        gunrock_sp3_p1(fighter);
         break;
     case 2:
-        gunrock_sp3_p2(p);
+        gunrock_sp3_p2(fighter);
         break;
     }
 }
@@ -1577,98 +1656,98 @@ typedef struct Obj_g Obj_g;
 typedef struct Pl_g Pl_g;
 struct Pl_g {
     char p0000[3];
-    signed char id; /* 0x0003 */
-    signed char kind; /* 0x0004 */
+    signed char slot; /* 0x0003 */
+    signed char chara; /* 0x0004 */
     char p0005[3];
     signed char state; /* 0x0008 */
-    signed char sub; /* 0x0009 */
+    signed char ctrl; /* 0x0009 */
     signed char step; /* 0x000A */
     signed char step2; /* 0x000B */
     signed char phase; /* 0x000C */
     char p000d[0x1C - 0x0D];
-    Pl_g *owner; /* 0x001C */
+    Pl_g *opponent; /* 0x001C */
     Vec3 pos; /* 0x0020 */
     Rot3 rot; /* 0x002C */
     Vec3 vel; /* 0x0038 */
     Vec3 acc; /* 0x0044 */
     char p0050[0xEC - 0x50];
     short timer; /* 0x00EC */
-    short fee; /* 0x00EE */
-    short ff0; /* 0x00F0 */
-    short ff2; /* 0x00F2 */
+    short count_a; /* 0x00EE */
+    short count_b; /* 0x00F0 */
+    short count_c; /* 0x00F2 */
     char p00f4[0x2D9 - 0xF4];
-    signed char f2d9; /* 0x02D9 */
+    signed char special_flag; /* 0x02D9 */
     char p02da[2];
-    unsigned int buttons; /* 0x02DC */
-    unsigned int f2e0;
+    unsigned int held; /* 0x02DC */
+    unsigned int held_prev;
     unsigned int pressed; /* 0x02E4 */
     char p02e8[0x300 - 0x2E8];
     Mat_g mats[8][20]; /* 0x0300 */
     char p7100[0x710B - 0x7100];
-    signed char f710b; /* 0x710B */
-    signed char f710c;
+    signed char effect_flag_b; /* 0x710B */
+    signed char effect_flag_c;
     char p710d[0x719E - 0x710D];
     unsigned short motion_frame; /* 0x719E */
     char p71a0[0x71A8 - 0x71A0];
-    signed char f71a8; /* 0x71A8 */
-    signed char f71a9;
+    signed char motion_dirty_a; /* 0x71A8 */
+    signed char motion_dirty_b;
     char p71aa[0x71BA - 0x71AA];
     signed char state_id; /* 0x71BA */
     char p71bb;
-    signed char f71bc; /* 0x71BC */
+    signed char ground_mode; /* 0x71BC */
     char p71bd[0x71C8 - 0x71BD];
     Obj_g *near_obj; /* 0x71C8 */
-    Obj_g *held; /* 0x71CC */
+    Obj_g *held_obj; /* 0x71CC */
     char p71d0[0x71ED - 0x71D0];
-    signed char f71ed; /* 0x71ED */
+    signed char cpu_controlled; /* 0x71ED */
     char p71ee[0x71F1 - 0x71EE];
-    signed char form; /* 0x71F1 */
+    signed char power_form; /* 0x71F1 */
     char p71f2[2];
-    short f71f4; /* 0x71F4 */
+    short power_gauge; /* 0x71F4 */
     char p71f6[0x7207 - 0x71F6];
-    signed char f7207; /* 0x7207 */
+    signed char cmd_a; /* 0x7207 */
     char p7208;
-    signed char f7209; /* 0x7209 */
+    signed char special_index; /* 0x7209 */
     char p720a[0x720C - 0x720A];
-    short f720c; /* 0x720C */
+    short throw_protect_timer; /* 0x720C */
     char p720e[0x721B - 0x720E];
-    signed char f721b; /* 0x721B */
-    signed char f721c;
+    signed char jump_kind; /* 0x721B */
+    signed char air_attack_count;
     char p721d[0x7236 - 0x721D];
-    signed char f7236; /* 0x7236 */
+    signed char held_kind; /* 0x7236 */
     char p7237;
-    signed char f7238; /* 0x7238 */
+    signed char move_slot; /* 0x7238 */
     char p7239[0x7248 - 0x7239];
-    int turn; /* 0x7248 */
+    int target_yaw; /* 0x7248 */
     char p724c[0x72B2 - 0x724C];
     unsigned char f72b2; /* 0x72B2 */
     unsigned char f72b3;
-    signed char f72b4[5]; /* 0x72B4 */
+    signed char vib_param[5]; /* 0x72B4 */
     char p72b9[0x72D0 - 0x72B9];
 };
 typedef struct Pl_3 Pl_3;
 struct Pl_3 {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_3 *owner;
+    Pl_3 *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[0x300 - 0xF4];
     Joint mats[8][20];
     char p6e00[0x710A - 0x7100];
-    signed char f710a, f710b, f710c;
+    signed char effect_flag_a, effect_flag_b, effect_flag_c;
     char p710d[0x71A8 - 0x710D];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71F1 - 0x71AB];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x72D0 - 0x71F2];
 };
 typedef struct {
@@ -1681,10 +1760,10 @@ typedef struct Player_g {
     char pad4[0x9 - 0x4];
     char ctrl;
     char step;
-    char phase;
+    char step2;
     char f0c;
     char padd[0x1c - 0xd];
-    struct Player_g *partner;
+    struct Player_g *opponent;
     Vec3 pos;
     int f2c;
     int angle;
@@ -1692,19 +1771,19 @@ typedef struct Player_g {
     Vec3 vel;
     Vec3 acc;
     char pad50[0xec - 0x50];
-    short fec;
-    short fee;
+    short timer;
+    short count_a;
     char padf0[0x300 - 0xf0];
-    PlForm_g form[2][20];
+    PlForm_g body[2][20];
     char pad1e80[0x710a - 0x1e80];
-    char f710a;
-    char f710b;
-    char f710c;
+    char effect_flag_a;
+    char effect_flag_b;
+    char effect_flag_c;
     char pad710d[0x71a8 - 0x710d];
-    char f71a8;
-    char f71a9;
+    char motion_dirty_a;
+    char motion_dirty_b;
     char pad71aa[0x71f1 - 0x71aa];
-    char f71f1;
+    char power_form;
     char pad71f2[0x72d0 - 0x71f2];
 } Player_g;
 typedef struct {
@@ -1712,13 +1791,13 @@ typedef struct {
 } Mat_4_tail;
 typedef struct Pl_4_tail Pl_4_tail;
 struct Pl_4_tail {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[5];
-    signed char fa, fb, fc;
+    signed char step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl_4_tail *owner;
+    Pl_4_tail *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
@@ -1726,9 +1805,9 @@ struct Pl_4_tail {
     char p50[0x300 - 0x50];
     Mat_4_tail mats[8][20];
     char p7100[0x71A8 - 0x300 - 8 * 20 * 0xB0];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71F1 - 0x71AB];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x72D0 - 0x71F2];
 };
 typedef struct {
@@ -1748,377 +1827,408 @@ struct Pl_5_tail {
     char p5c[0x300 - 0x5C];
     Mat_5_tail mats[8][20];
     char p7100[0x71F1 - 0x300 - 8 * 20 * 0xB0];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x72BC - 0x71F2];
     ScaleCtrl_g sc;
 };
 extern void (*g_pl_gunrock_special_tbl[])(Pl_g *p);
 
-void pl_gunrock_state11_update(Pl_g *p)
+/* Result pose: starts one of four motions of bank 3 by step2 and holds it. (It is state 21, not 11.) */
+void pl_gunrock_state11_update(Pl_g *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        switch (p->step2) {
+        switch (fighter->step2) {
         case 0:
-            pl_start_motion((Fighter *)p, 3, 2);
+            pl_start_motion((Fighter *)fighter, MOT_BANK_SCENE, MOT_RESULT_A);
             break;
         case 1:
-            pl_start_motion((Fighter *)p, 3, 3);
+            pl_start_motion((Fighter *)fighter, MOT_BANK_SCENE, MOT_RESULT_B);
             break;
         case 2:
-            pl_start_motion((Fighter *)p, 3, 5);
+            pl_start_motion((Fighter *)fighter, MOT_BANK_SCENE, MOT_RESULT_A_NEXT);
             break;
         case 3:
-            pl_start_motion((Fighter *)p, 3, 6);
+            pl_start_motion((Fighter *)fighter, MOT_BANK_SCENE, MOT_RESULT_B_NEXT);
             break;
         }
-        p->f71a8 = p->f71a9 = 1;
-        p->step++;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
         break;
     case 1:
-        pl_step_motion((Fighter *)p);
+        pl_step_motion((Fighter *)fighter);
         break;
     }
 }
 
-void pl_gunrock_state12_phase0(Pl_g *p)
+/* Gunrock entrance (state 22): starts motion bank 3 */
+void pl_gunrock_state12_phase0(Pl_g *fighter)
 {
-    pl_start_motion((Fighter *)p, 3, p->step2 == 0 ? 1 : 0);
-    p->f71a8 = p->f71a9 = 1;
-    p->step++;
+    pl_start_motion((Fighter *)fighter, 3, fighter->step2 == 0 ? 1 : 0);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step++;
 }
 
-void pl_gunrock_state12_phase1(Pl_g *p)
+/* Gunrock entrance (state 22): waits for the end of the motion */
+void pl_gunrock_state12_phase1(Pl_g *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
-        pl_timer_arm_forever((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
+        pl_timer_arm_forever((Fighter *)fighter);
     }
 }
 
-void pl_gunrock_state12_update(Pl_g *p)
+/* Entrance. (It is state 22, not 12.) */
+void pl_gunrock_state12_update(Pl_g *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_state12_phase0(p);
+        pl_gunrock_state12_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_state12_phase1(p);
+        pl_gunrock_state12_phase1(fighter);
         break;
     }
 }
 
-void pl_gunrock_state31_phase0(Pl_g *p)
+/* Gunrock character action (state 33): starts motion 7 of bank 3 */
+void pl_gunrock_state31_phase0(Pl_g *fighter)
 {
-    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)p, 3, 7);
-    p->f71a8 = p->f71a9 = 1;
-    p->step2++;
+    pl_gunrock_start_motion_reset_slots((Pl_5_tail *)fighter, 3, 7);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step2++;
 }
 
-void pl_gunrock_state31_phase1(Pl_g *p)
+/* Waits for the end of the motion. */
+void pl_gunrock_state31_phase1(Pl_g *fighter)
 {
-    if (pl_gunrock_step_scale_script((Pl_5_tail *)p)) {
-        p->step++;
+    if (pl_gunrock_step_scale_script((Pl_5_tail *)fighter)) {
+        fighter->step++;
     }
 }
 
-void pl_gunrock_state31_update(Pl_g *p)
+/* Character action (state 33). */
+void pl_gunrock_state31_update(Pl_g *fighter)
 {
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        pl_gunrock_state31_phase0(p);
+        pl_gunrock_state31_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_state31_phase1(p);
+        pl_gunrock_state31_phase1(fighter);
         break;
     }
 }
 
-int pl_gunrock_check_special_input(Pl_g *p)
+/* Reads the throw command. The tests go from the most special one down; 99 means no throw. */
+int pl_gunrock_check_special_input(Pl_g *fighter)
 {
-    if (pl_detect_special_input(p, k_gunrock_check_special_input_commands[1])) {
+    if (pl_detect_special_input(fighter, k_gunrock_check_special_input_commands[1])) {
         return 1;
     }
-    if (pl_detect_special_input(p, k_gunrock_check_special_input_commands[0])) {
+    if (pl_detect_special_input(fighter, k_gunrock_check_special_input_commands[0])) {
         return 0;
     }
-    if (pl_detect_special_input(p, k_gunrock_check_special_input_commands[2])) {
+    if (pl_detect_special_input(fighter, k_gunrock_check_special_input_commands[2])) {
         return 2;
     }
     return 99;
 }
 
-void pl_gunrock_special_move_dispatch(Pl_g *p)
+/* State 28, the thrower's side: runs the throw of special_index. */
+void pl_gunrock_special_move_dispatch(Pl_g *fighter)
 {
-    g_pl_gunrock_special_tbl[p->f7209](p);
+    g_pl_gunrock_special_tbl[fighter->special_index](fighter);
 }
 
-void pl_gunrock_special0_phase0(Pl_3 *p)
+/* Gunrock throw 0, phase 0: grabs the opponent */
+void pl_gunrock_special0_phase0(Pl_3 *fighter)
 {
     Vec3 pos;
 
-    pl_start_motion((Fighter *)p, 4, 3);
-    p->f71a8 = p->f71a9 = 1;
-    pl_start_motion_owner((Fighter *)p->owner, 4, 51);
-    p->owner->f71a8 = p->owner->f71a9 = 1;
-    if (!p->owner->f71f1) {
-        p->owner->f710a = 1;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 3);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 51);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    if (!fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
-    p->owner->pos = p->pos;
-    obj_place_linked_ahead((Fighter *)p, 0, 150.0f);
-    p->owner->fa = 1;
-    thunk_math_mat_get_translate(&g_players[p->id].mats[g_players[p->id].f71f1][8], &pos);
-    fx_spawn_hit_effect(&pos, &p->rot, p->id, 1);
-    p->fec = 0;
-    p->fee = 99;
-    p->ff0 = 82;
-    p->fa++;
+    fighter->opponent->pos = fighter->pos;
+    obj_place_linked_ahead((Fighter *)fighter, 0, 150.0f);
+    fighter->opponent->step = 1;
+    thunk_math_mat_get_translate(
+        &g_players[fighter->slot].mats[g_players[fighter->slot].power_form][8], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+    fighter->timer = 0;
+    fighter->count_a = 99;
+    fighter->count_b = 82;
+    fighter->step++;
 }
 
-void pl_gunrock_special0_phase1(Pl_3 *p)
+/* Gunrock throw 0, phase 1: starts the lift motions */
+void pl_gunrock_special0_phase1(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    pl_step_motion_owner((Fighter *)p->owner);
-    pl_apply_motion_translation((Fighter *)p->owner);
-    if (--p->ff0 == 0) {
-        pl_start_motion((Fighter *)p, 4, 4);
-        p->f71a8 = p->f71a9 = 1;
-        pl_start_motion_owner((Fighter *)p->owner, 4, 52);
-        p->owner->f71a8 = p->owner->f71a9 = 1;
-        if (!p->owner->f71f1) {
-            p->owner->f710a = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_step_motion_owner((Fighter *)fighter->opponent);
+    pl_apply_motion_translation((Fighter *)fighter->opponent);
+    if (--fighter->count_b == 0) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 4);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 52);
+        fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+        if (!fighter->opponent->power_form) {
+            fighter->opponent->effect_flag_a = 1;
         }
-        p->owner->pos = p->pos;
-        p->fa++;
+        fighter->opponent->pos = fighter->pos;
+        fighter->step++;
     }
 }
 
-void pl_gunrock_special0_phase2(Pl_3 *p)
+/* Gunrock throw 0, phase 2: slams the opponent */
+void pl_gunrock_special0_phase2(Pl_3 *fighter)
 {
     Vec3 pos;
 
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    pl_step_motion_owner((Fighter *)p->owner);
-    pl_apply_motion_translation((Fighter *)p->owner);
-    if (p->f71aa) {
-        pl_start_motion((Fighter *)p, 4, 5);
-        p->f71a8 = p->f71a9 = 1;
-        pl_start_motion_owner((Fighter *)p->owner, 4, 53);
-        p->owner->f71a8 = p->owner->f71a9 = 1;
-        if (!p->owner->f71f1) {
-            p->owner->f710a = 1;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_step_motion_owner((Fighter *)fighter->opponent);
+    pl_apply_motion_translation((Fighter *)fighter->opponent);
+    if (fighter->key_flags) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 5);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 53);
+        fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+        if (!fighter->opponent->power_form) {
+            fighter->opponent->effect_flag_a = 1;
         }
-        p->f710b = 0;
-        p->f710c = 0;
+        fighter->effect_flag_b = 0;
+        fighter->effect_flag_c = 0;
         cam_set_shake_ramp(20, 20);
-        pl_spawn_floor_impact(p);
-        snd_play_side_se(p->id, 16);
-        snd_play_char_voice((Fighter *)p->owner, 12);
-        thunk_math_mat_get_translate(&g_players[p->id].mats[g_players[p->id].f71f1][4], &pos);
-        fx_spawn_hit_effect(&pos, &p->rot, p->id, 3);
-        p->owner->pos = p->pos;
-        p->fa++;
+        pl_spawn_floor_impact(fighter);
+        snd_play_side_se(fighter->slot, 16);
+        snd_play_char_voice((Fighter *)fighter->opponent, 12);
+        thunk_math_mat_get_translate(
+            &g_players[fighter->slot].mats[g_players[fighter->slot].power_form][4], &pos);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 3);
+        fighter->opponent->pos = fighter->pos;
+        fighter->step++;
     }
 }
 
-void pl_gunrock_special0_phase3(Pl_3 *p)
+/* Gunrock throw 0, phase 3: deals the damage and ends */
+void pl_gunrock_special0_phase3(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    pl_step_motion_owner((Fighter *)p->owner);
-    pl_apply_motion_translation((Fighter *)p->owner);
-    if (p->owner->f71aa) {
-        if (!p->fec) {
-            p->fec = 1;
-            obj_set_owner_hit_record((Fighter *)p, 48);
-            obj_force_owner_state27((Fighter *)p, 48);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_step_motion_owner((Fighter *)fighter->opponent);
+    pl_apply_motion_translation((Fighter *)fighter->opponent);
+    if (fighter->opponent->key_flags) {
+        if (!fighter->timer) {
+            fighter->timer = 1;
+            obj_set_owner_hit_record((Fighter *)fighter, 48);
+            obj_force_owner_state27((Fighter *)fighter, 48);
         }
     }
-    if (p->f71aa) {
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_end_action_choose_state((Fighter *)p);
-        p->f71a8 = p->f71a9 = 1;
+    if (fighter->key_flags) {
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_end_action_choose_state((Fighter *)fighter);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
     }
 }
 
-void pl_gunrock_special0_dispatch(Pl_3 *p)
+/* Throw 0: phase dispatcher. */
+void pl_gunrock_special0_dispatch(Pl_3 *fighter)
 {
-    switch (p->fa) {
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_special0_phase0(p);
+        pl_gunrock_special0_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_special0_phase1(p);
+        pl_gunrock_special0_phase1(fighter);
         break;
     case 2:
-        pl_gunrock_special0_phase2(p);
+        pl_gunrock_special0_phase2(fighter);
         break;
     case 3:
-        pl_gunrock_special0_phase3(p);
+        pl_gunrock_special0_phase3(fighter);
         break;
     }
 }
 
-void pl_gunrock_special2_phase0(Player_g *p)
+/* Gunrock throw 2, phase 0: grabs the opponent */
+void pl_gunrock_special2_phase0(Player_g *fighter)
 {
     Vec3 pos;
 
-    p->partner->pos = p->pos;
-    p->partner->angle = (unsigned short)(p->angle + 0x8000);
-    pl_start_motion((Fighter *)p, 4, 2);
-    p->f71a8 = p->f71a9 = 1;
-    pl_start_motion_owner((Fighter *)p->partner, 4, 55);
-    p->partner->f71a8 = p->partner->f71a9 = 1;
-    p->partner->f710b = 1;
-    p->partner->f710c = 1;
-    if (!p->partner->f71f1) {
-        p->partner->f710a = 1;
+    fighter->opponent->pos = fighter->pos;
+    fighter->opponent->angle = (unsigned short)(fighter->angle + ANGLE_180);
+    pl_start_motion((Fighter *)fighter, MOT_BANK_POWER, 2);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    pl_start_motion_owner((Fighter *)fighter->opponent, MOT_BANK_POWER, 55);
+    fighter->opponent->motion_dirty_a = fighter->opponent->motion_dirty_b = 1;
+    fighter->opponent->effect_flag_b = 1;
+    fighter->opponent->effect_flag_c = 1;
+    if (!fighter->opponent->power_form) {
+        fighter->opponent->effect_flag_a = 1;
     }
-    thunk_math_mat_get_translate(g_players[1 - p->slot].mats[g_players[1 - p->slot].f71f1], &pos);
-    fx_spawn_hit_effect(&pos, &p->f2c, p->slot, 1);
-    p->fec = 67;
-    p->fee = 85;
-    p->step++;
-    p->partner->phase = 2;
-    p->partner->f0c = 0;
+    thunk_math_mat_get_translate(
+        g_players[1 - fighter->slot].mats[g_players[1 - fighter->slot].power_form], &pos);
+    fx_spawn_hit_effect(&pos, &fighter->f2c, fighter->slot, 1);
+    fighter->timer = 67;
+    fighter->count_a = 85;
+    fighter->step++;
+    fighter->opponent->step2 = 2;
+    fighter->opponent->f0c = 0;
 }
 
-void pl_gunrock_special2_phase1(Player_g *p)
+/* Gunrock throw 2, phase 1: drops the opponent */
+void pl_gunrock_special2_phase1(Player_g *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->fec-- <= 0) {
-        p->partner->vel.y = -10.0f;
-        p->partner->acc.y = -6.3999996f;
-        p->partner->vel.x = p->partner->vel.z = 0.0f;
-        p->partner->acc.x = p->partner->acc.z = 0.0f;
-        p->step++;
-        p->partner->f0c++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->timer-- <= 0) {
+        fighter->opponent->vel.y = -10.0f;
+        fighter->opponent->acc.y = -6.3999996f;
+        fighter->opponent->vel.x = fighter->opponent->vel.z = 0.0f;
+        fighter->opponent->acc.x = fighter->opponent->acc.z = 0.0f;
+        fighter->step++;
+        fighter->opponent->f0c++;
     }
-    p->fee--;
+    fighter->count_a--;
 }
 
-void pl_gunrock_special2_phase2(Player_g *p)
+/* Gunrock throw 2, phase 2: starts his own fall */
+void pl_gunrock_special2_phase2(Player_g *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (p->fee-- <= 0) {
-        p->vel.y = -1.0f;
-        p->acc.y = -1.1999999f;
-        p->vel.x = p->vel.z = 0.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->step++;
-    }
-}
-
-void pl_gunrock_special2_phase3(Player_g *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (pl_landed((Fighter *)p, 0.0f)) {
-        pl_spawn_hit_effect_with_se((Fighter *)p);
-        pl_start_motion((Fighter *)p, 0, 9);
-        p->step++;
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->count_a-- <= 0) {
+        fighter->vel.y = -1.0f;
+        fighter->acc.y = -1.1999999f;
+        fighter->vel.x = fighter->vel.z = 0.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->step++;
     }
 }
 
-void pl_gunrock_special2_phase4(Player_g *p)
+/* Gunrock throw 2, phase 3: falls and lands */
+void pl_gunrock_special2_phase3(Player_g *fighter)
 {
-    pl_apply_motion_translation((Fighter *)p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_spawn_hit_effect_with_se((Fighter *)fighter);
+        pl_start_motion((Fighter *)fighter, MOT_BANK_BASIC, MOT_LAND);
+        fighter->step++;
     }
 }
 
-void pl_gunrock_special2_dispatch(Player_g *p)
+/* Gunrock throw 2, phase 4: waits for the end of the motion */
+void pl_gunrock_special2_phase4(Player_g *fighter)
 {
-    switch (p->step) {
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_end_action_choose_state((Fighter *)fighter);
+    }
+}
+
+/* Throw 2: phase dispatcher. */
+void pl_gunrock_special2_dispatch(Player_g *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_gunrock_special2_phase0(p);
+        pl_gunrock_special2_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_special2_phase1(p);
+        pl_gunrock_special2_phase1(fighter);
         break;
     case 2:
-        pl_gunrock_special2_phase2(p);
+        pl_gunrock_special2_phase2(fighter);
         break;
     case 3:
-        pl_gunrock_special2_phase3(p);
+        pl_gunrock_special2_phase3(fighter);
         break;
     case 4:
-        pl_gunrock_special2_phase4(p);
+        pl_gunrock_special2_phase4(fighter);
         break;
     }
 }
 
-void pl_gunrock_victim_phase0(Player_g *p)
+/* Gunrock throw victim, phase 0: waits until the thrower lets go */
+void pl_gunrock_victim_phase0(Player_g *fighter)
 {
-    if (p->partner->ctrl != 2) {
-        pl_end_action_choose_state((Fighter *)p);
+    if (fighter->opponent->ctrl != PL_CTRL_THROWING) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_gunrock_victim_phase1(Pl_4_tail *p)
+/* Gunrock throw victim, phase 1: waits for the motion, then lies down */
+void pl_gunrock_victim_phase1(Pl_4_tail *fighter)
 {
-    pl_step_motion_owner((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        pl_change_state((Fighter *)p, 15, 0);
+    pl_step_motion_owner((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        pl_change_state((Fighter *)fighter, PL_STATE_DOWN, 0);
     }
 }
 
-void pl_gunrock_victim_phase2(Pl_4_tail *p)
+/* Gunrock throw victim, phase 2: falls, lands and takes the damage */
+void pl_gunrock_victim_phase2(Pl_4_tail *fighter)
 {
     Vec3 pos;
 
-    switch (p->fc) {
+    switch (fighter->f0c) {
     case 0:
-        pl_step_motion_owner((Fighter *)p);
-        pl_apply_motion_translation((Fighter *)p);
+        pl_step_motion_owner((Fighter *)fighter);
+        pl_apply_motion_translation((Fighter *)fighter);
         break;
     case 1:
-        pl_step_motion_owner((Fighter *)p);
-        pl_apply_velocity((Fighter *)p);
-        pl_apply_acceleration((Fighter *)p);
-        if (pl_landed((Fighter *)p, 0.0f)) {
-            pl_start_motion_owner((Fighter *)p, 2, -125);
-            p->f71a8 = p->f71a9 = 1;
-            p->fc++;
+        pl_step_motion_owner((Fighter *)fighter);
+        pl_apply_velocity((Fighter *)fighter);
+        pl_apply_acceleration((Fighter *)fighter);
+        if (pl_landed((Fighter *)fighter, 0.0f)) {
+            pl_start_motion_owner((Fighter *)fighter, 2, -125);
+            fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+            fighter->f0c++;
         }
         break;
     case 2:
         cam_set_shake_ramp(10, 10);
-        pl_spawn_floor_impact(p);
-        thunk_math_mat_get_translate(&g_players[p->id].mats[g_players[p->id].f71f1][2], &pos);
-        fx_spawn_hit_effect(&pos, &p->rot, p->id, 1);
-        snd_play_side_se(p->id, 3);
-        snd_play_char_voice((Fighter *)p, 12);
-        obj_set_owner_hit_record((Fighter *)p->owner, 50);
-        obj_force_owner_state27((Fighter *)p->owner, 50);
+        pl_spawn_floor_impact(fighter);
+        thunk_math_mat_get_translate(
+            &g_players[fighter->slot].mats[g_players[fighter->slot].power_form][2], &pos);
+        fx_spawn_hit_effect(&pos, &fighter->rot, fighter->slot, 1);
+        snd_play_side_se(fighter->slot, 3);
+        snd_play_char_voice((Fighter *)fighter, 12);
+        obj_set_owner_hit_record((Fighter *)fighter->opponent, 50);
+        obj_force_owner_state27((Fighter *)fighter->opponent, 50);
         break;
     }
 }
 
-void pl_gunrock_victim_dispatch(Player_g *p)
+/* Gunrock entry of the throw victim table */
+void pl_gunrock_victim_dispatch(Player_g *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step2) {
     case 0:
-        pl_gunrock_victim_phase0(p);
+        pl_gunrock_victim_phase0(fighter);
         break;
     case 1:
-        pl_gunrock_victim_phase1((Pl_4_tail *)p);
+        pl_gunrock_victim_phase1((Pl_4_tail *)fighter);
         break;
     case 2:
-        pl_gunrock_victim_phase2((Pl_4_tail *)p);
+        pl_gunrock_victim_phase2((Pl_4_tail *)fighter);
         break;
     }
 }
 
-void pl_gunrock_ease_scale(Pl_5_tail *p, int rec_idx, int lower, short tbl_idx)
+/* Moves the size of one body part (rec_idx; -1 = the whole body) one step. The table holds the largest size for
+   each slot and motion, mostly 1.4. With lower = 0 the part grows by an eighth of it per frame until it is
+   reached, otherwise it shrinks back to 1. */
+void pl_gunrock_ease_scale(Pl_5_tail *fighter, int rec_idx, int lower, short tbl_idx)
 {
-    ScaleCtrl_g *sc = &p->sc;
-    float tbl[5][112] = {
+    ScaleCtrl_g *ctrl = &fighter->sc;
+    float scale_keys[5][112] = {
         {1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f,
          1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f, 1.39999998f, 1.0f,        1.39999998f,
          2.19999981f, 1.39999998f, 1.0f,        1.19999993f, 1.39999998f, 1.39999998f, 1.39999998f,
@@ -2205,60 +2315,75 @@ void pl_gunrock_ease_scale(Pl_5_tail *p, int rec_idx, int lower, short tbl_idx)
 
     if (lower == 0) {
         if (rec_idx == -1) {
-            if (tbl[tbl_idx][sc->frame] > p->x) {
-                p->x += tbl[tbl_idx][sc->frame] / 8.0f;
-                p->y = p->z = p->x;
-                if (p->x > tbl[tbl_idx][sc->frame]) {
-                    p->y = p->z = p->x = tbl[tbl_idx][sc->frame];
+            if (scale_keys[tbl_idx][ctrl->frame] > fighter->x) {
+                fighter->x += scale_keys[tbl_idx][ctrl->frame] / 8.0f;
+                fighter->y = fighter->z = fighter->x;
+                if (fighter->x > scale_keys[tbl_idx][ctrl->frame]) {
+                    fighter->y = fighter->z = fighter->x = scale_keys[tbl_idx][ctrl->frame];
                 }
             } else {
-                p->y = p->z = p->x = tbl[tbl_idx][sc->frame];
+                fighter->y = fighter->z = fighter->x = scale_keys[tbl_idx][ctrl->frame];
             }
         } else {
-            if (p->mats[p->f71f1][rec_idx].x < tbl[tbl_idx][sc->frame]) {
-                p->mats[p->f71f1][rec_idx].x += tbl[tbl_idx][sc->frame] / 8.0f;
-                p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                    p->mats[p->f71f1][rec_idx].x;
-                if (p->mats[p->f71f1][rec_idx].x > tbl[tbl_idx][sc->frame]) {
-                    p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                        p->mats[p->f71f1][rec_idx].x = tbl[tbl_idx][sc->frame];
+            if (fighter->mats[fighter->power_form][rec_idx].x < scale_keys[tbl_idx][ctrl->frame]) {
+                fighter->mats[fighter->power_form][rec_idx].x +=
+                    scale_keys[tbl_idx][ctrl->frame] / 8.0f;
+                fighter->mats[fighter->power_form][rec_idx].y =
+                    fighter->mats[fighter->power_form][rec_idx].z =
+                        fighter->mats[fighter->power_form][rec_idx].x;
+                if (fighter->mats[fighter->power_form][rec_idx].x >
+                    scale_keys[tbl_idx][ctrl->frame]) {
+                    fighter->mats[fighter->power_form][rec_idx].y =
+                        fighter->mats[fighter->power_form][rec_idx].z =
+                            fighter->mats[fighter->power_form][rec_idx].x =
+                                scale_keys[tbl_idx][ctrl->frame];
                 }
             } else {
-                p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                    p->mats[p->f71f1][rec_idx].x = tbl[tbl_idx][sc->frame];
+                fighter->mats[fighter->power_form][rec_idx].y =
+                    fighter->mats[fighter->power_form][rec_idx].z =
+                        fighter->mats[fighter->power_form][rec_idx].x =
+                            scale_keys[tbl_idx][ctrl->frame];
             }
         }
     } else {
         if (rec_idx == -1) {
-            if (p->x > 1.0f) {
-                p->x -= tbl[tbl_idx][sc->frame] / 8.0f;
-                p->y = p->z = p->x;
-                if (1.0f > p->x) {
-                    p->y = p->z = p->x = 1.0f;
+            if (fighter->x > 1.0f) {
+                fighter->x -= scale_keys[tbl_idx][ctrl->frame] / 8.0f;
+                fighter->y = fighter->z = fighter->x;
+                if (1.0f > fighter->x) {
+                    fighter->y = fighter->z = fighter->x = 1.0f;
                 }
             } else {
-                p->y = p->z = p->x = 1.0f;
+                fighter->y = fighter->z = fighter->x = 1.0f;
             }
         } else {
-            if (p->mats[p->f71f1][rec_idx].x > 1.0f) {
-                p->mats[p->f71f1][rec_idx].x -= tbl[tbl_idx][sc->frame] / 8.0f;
-                p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                    p->mats[p->f71f1][rec_idx].x;
-                if (1.0f > p->mats[p->f71f1][rec_idx].x) {
-                    p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                        p->mats[p->f71f1][rec_idx].x = 1.0f;
+            if (fighter->mats[fighter->power_form][rec_idx].x > 1.0f) {
+                fighter->mats[fighter->power_form][rec_idx].x -=
+                    scale_keys[tbl_idx][ctrl->frame] / 8.0f;
+                fighter->mats[fighter->power_form][rec_idx].y =
+                    fighter->mats[fighter->power_form][rec_idx].z =
+                        fighter->mats[fighter->power_form][rec_idx].x;
+                if (1.0f > fighter->mats[fighter->power_form][rec_idx].x) {
+                    fighter->mats[fighter->power_form][rec_idx].y =
+                        fighter->mats[fighter->power_form][rec_idx].z =
+                            fighter->mats[fighter->power_form][rec_idx].x = 1.0f;
                 }
             } else {
-                p->mats[p->f71f1][rec_idx].y = p->mats[p->f71f1][rec_idx].z =
-                    p->mats[p->f71f1][rec_idx].x = 1.0f;
+                fighter->mats[fighter->power_form][rec_idx].y =
+                    fighter->mats[fighter->power_form][rec_idx].z =
+                        fighter->mats[fighter->power_form][rec_idx].x = 1.0f;
             }
         }
     }
 }
 
-int pl_gunrock_step_scale_script(Pl_5_tail *p)
+/* Steps the motion and, with it, the growing hands and feet. Five slots run side by side, each with three tables
+   indexed by motion: the frame at which the part starts to grow (-1 = never), the frame at which it shrinks again,
+   and the part: 0 or 1 = one arm, 2 or 3 = one leg, 4 = both arms, 5 = both legs, 6 = the whole body. Only slot 0
+   is filled in. Returns the result of pl_step_motion. */
+int pl_gunrock_step_scale_script(Pl_5_tail *fighter)
 {
-    ScaleCtrl_g *sc = &p->sc;
+    ScaleCtrl_g *ctrl = &fighter->sc;
     int i;
     signed char t_start[5][112] = {
         {-1, 10, -1, -1, -1, -1, -1, -1, -1, -1, 1,  -1, 5,  -1, 24, 8,  1,  1,  4,  -1, 4,  -1, -1,
@@ -2335,86 +2460,87 @@ int pl_gunrock_step_scale_script(Pl_5_tail *p)
          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
 
     for (i = 0; i < 5; i++) {
-        switch (sc->phase[i]) {
+        switch (ctrl->phase[i]) {
         case 0:
-            if (t_start[i][sc->frame] == -1) {
+            if (t_start[i][ctrl->frame] == -1) {
                 break;
             }
-            if (++sc->timer[i] == t_start[i][sc->frame]) {
-                sc->phase[i]++;
+            if (++ctrl->timer[i] == t_start[i][ctrl->frame]) {
+                ctrl->phase[i]++;
             }
             break;
         case 1:
-            switch (t_kind[i][sc->frame]) {
+            switch (t_kind[i][ctrl->frame]) {
             case 0:
-                pl_gunrock_ease_scale(p, 6, 0, i);
+                pl_gunrock_ease_scale(fighter, 6, 0, i);
                 break;
             case 1:
-                pl_gunrock_ease_scale(p, 10, 0, i);
+                pl_gunrock_ease_scale(fighter, 10, 0, i);
                 break;
             case 2:
-                pl_gunrock_ease_scale(p, 13, 0, i);
+                pl_gunrock_ease_scale(fighter, 13, 0, i);
                 break;
             case 3:
-                pl_gunrock_ease_scale(p, 16, 0, i);
+                pl_gunrock_ease_scale(fighter, 16, 0, i);
                 break;
             case 4:
-                pl_gunrock_ease_scale(p, 6, 0, i);
-                pl_gunrock_ease_scale(p, 10, 0, i);
+                pl_gunrock_ease_scale(fighter, 6, 0, i);
+                pl_gunrock_ease_scale(fighter, 10, 0, i);
                 break;
             case 5:
-                pl_gunrock_ease_scale(p, 13, 0, i);
-                pl_gunrock_ease_scale(p, 16, 0, i);
+                pl_gunrock_ease_scale(fighter, 13, 0, i);
+                pl_gunrock_ease_scale(fighter, 16, 0, i);
                 break;
             case 6:
-                pl_gunrock_ease_scale(p, -1, 0, i);
+                pl_gunrock_ease_scale(fighter, -1, 0, i);
                 break;
             }
-            if (++sc->timer[i] == t_end[i][sc->frame]) {
-                sc->phase[i]++;
+            if (++ctrl->timer[i] == t_end[i][ctrl->frame]) {
+                ctrl->phase[i]++;
             }
             break;
         case 2:
-            switch (t_kind[i][sc->frame]) {
+            switch (t_kind[i][ctrl->frame]) {
             case 0:
-                pl_gunrock_ease_scale(p, 6, 1, i);
+                pl_gunrock_ease_scale(fighter, 6, 1, i);
                 break;
             case 1:
-                pl_gunrock_ease_scale(p, 10, 1, i);
+                pl_gunrock_ease_scale(fighter, 10, 1, i);
                 break;
             case 2:
-                pl_gunrock_ease_scale(p, 13, 1, i);
+                pl_gunrock_ease_scale(fighter, 13, 1, i);
                 break;
             case 3:
-                pl_gunrock_ease_scale(p, 16, 1, i);
+                pl_gunrock_ease_scale(fighter, 16, 1, i);
                 break;
             case 4:
-                pl_gunrock_ease_scale(p, 6, 1, i);
-                pl_gunrock_ease_scale(p, 10, 1, i);
+                pl_gunrock_ease_scale(fighter, 6, 1, i);
+                pl_gunrock_ease_scale(fighter, 10, 1, i);
                 break;
             case 5:
-                pl_gunrock_ease_scale(p, 13, 1, i);
-                pl_gunrock_ease_scale(p, 16, 1, i);
+                pl_gunrock_ease_scale(fighter, 13, 1, i);
+                pl_gunrock_ease_scale(fighter, 16, 1, i);
                 break;
             case 6:
-                pl_gunrock_ease_scale(p, -1, 1, i);
+                pl_gunrock_ease_scale(fighter, -1, 1, i);
                 break;
             }
             break;
         }
     }
-    return pl_step_motion((Fighter *)p);
+    return pl_step_motion((Fighter *)fighter);
 }
 
-void pl_gunrock_start_motion_reset_slots(Pl_5_tail *p, char a, char b)
+/* Starts a motion with all body parts at their normal size and the scale script at its beginning. */
+void pl_gunrock_start_motion_reset_slots(Pl_5_tail *fighter, char bank, char motion)
 {
     int i;
-    ScaleCtrl_g *sc = &p->sc;
+    ScaleCtrl_g *ctrl = &fighter->sc;
     for (i = 0; i < 5; i++) {
-        sc->phase[i] = 0;
-        sc->timer[i] = 0;
+        ctrl->phase[i] = 0;
+        ctrl->timer[i] = 0;
     }
-    sc->frame = b;
-    pl_reset_scale((Fighter *)p);
-    pl_start_motion((Fighter *)p, a, b);
+    ctrl->frame = motion;
+    pl_reset_scale((Fighter *)fighter);
+    pl_start_motion((Fighter *)fighter, bank, motion);
 }

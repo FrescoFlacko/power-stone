@@ -1,31 +1,34 @@
 /* @unit 0c028c88-0c028dec -extra=a=400 */
+/* Attract demo: update of the shaking picture */
 
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 
-void demo_tick_picture_shake(GameObject *o)
+/* Shakes and flickers a demo picture until its time ends */
+void demo_tick_picture_shake(GameObject *obj)
 {
-    ObjPart *p;
+    ObjPart *part;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->flags |= 0x200;
+        obj->state++;
+        obj->flags |= DRAW_TINT;
     case 1:
-        o->timer--;
-        p = o->part[0];
-        p->pos.y =
-            (float)(o->timer % 3 - 1) * (float)(((unsigned int)(math_rand_float() * 255.0f)) % 3);
-        p->pos.x =
-            (float)(o->timer % 3 - 1) * (float)(((unsigned int)(math_rand_float() * 255.0f)) % 2);
-        if (!(((unsigned int)(math_rand_float() * 255.0f)) % 5)) {
-            o->tint.x = o->tint.y = o->tint.z = 0.099999994f;
+        obj->timer--;
+        part = obj->part[0];
+        part->pos.y = (float)(obj->timer % 3 - 1) *
+                      (float)(((unsigned int)(math_rand_float() * RAND_SPAN)) % 3);
+        part->pos.x = (float)(obj->timer % 3 - 1) *
+                      (float)(((unsigned int)(math_rand_float() * RAND_SPAN)) % 2);
+        if (!(((unsigned int)(math_rand_float() * RAND_SPAN)) % 5)) {
+            obj->tint.x = obj->tint.y = obj->tint.z = 0.099999994f;
         } else {
-            o->tint.x = o->tint.y = o->tint.z = 1.0f;
+            obj->tint.x = obj->tint.y = obj->tint.z = 1.0f;
         }
-        if (o->timer <= 0) {
-            obj_destroy(o);
+        if (obj->timer <= 0) {
+            obj_destroy(obj);
         }
         break;
     }

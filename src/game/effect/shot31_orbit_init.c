@@ -3,6 +3,7 @@
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -37,7 +38,7 @@ struct Obj {
     short ff0;
     short ff2;
     char pf4[0x101 - 0xF4];
-    signed char f101, f102, f103, f104, f105, f106, f107, f108, f109, f10a;
+    signed char hit_a, hit_b, f103, f104, f105, f106, f107, f108, f109, f10a;
     char p10b[0x118 - 0x10B];
     int f118; /* 0x118 */
     char p11c[0x2A8 - 0x11C];
@@ -46,7 +47,7 @@ struct Obj {
     signed char f2d8; /* 0x2D8 */
     char p2d9[0x2E0 - 0x2D9];
     ObjPart *part[10]; /* 0x2E0 */
-    signed char f308[8]; /* 0x308 */
+    signed char work[8]; /* 0x308 */
 };
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
@@ -55,70 +56,78 @@ extern void fx_update_31(Obj *o);
 
 void fx_spawn_31(Obj *owner)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(1, 1, 2, 0)) == 0) {
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) == 0) {
         return;
     }
-    o->active = 1;
-    o->id = owner->id;
-    o->visible = 1;
-    o->flags = 31;
-    o->prio = 25;
-    o->update = fx_update_31;
-    o->scale.x = o->scale.y = o->scale.z = 1.0f;
-    o->owner = owner;
+    obj->active = 1;
+    obj->id = owner->id;
+    obj->visible = 1;
+    obj->flags = DRAW_POS_ROT_SCALE;
+    obj->prio = LIGHTS_DEFAULT;
+    obj->update = fx_update_31;
+    obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+    obj->owner = owner;
     thunk_math_mat_get_translate(&PLAYER(owner->id)->body[PLAYER(owner->id)->power_form][4],
-                                 &o->pos);
-    o->pos.y += 100.0f;
-    o->kind = 0;
-    o->part[0]->active = 1;
-    o->part[0]->flags = 31;
-    obj_part_set_model(o->part[0], g_spr_bank_player_fx + (signed char)(o->id * 24), 46);
-    o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 0.099999994f;
-    o->part[1]->active = 1;
-    o->part[1]->flags = 63;
-    obj_part_set_model(o->part[1], g_spr_bank_player_fx + (signed char)(o->id * 24), 47);
-    o->part[1]->scale.x = o->part[1]->scale.y = o->part[1]->scale.z = 0.099999994f;
-    o->f101 = 2;
-    o->f102 = 2;
-    obj_set_record_char((GameObject *)o, 114);
-    o->f308[0] = o->f308[1] = 0;
+                                 &obj->pos);
+    obj->pos.y += 100.0f;
+    obj->kind = 0;
+    obj->part[0]->active = 1;
+    obj->part[0]->flags = DRAW_POS_ROT_SCALE;
+    obj_part_set_model(obj->part[0], g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE),
+                       46);
+    obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 0.099999994f;
+    obj->part[1]->active = 1;
+    obj->part[1]->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD;
+    obj_part_set_model(obj->part[1], g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE),
+                       47);
+    obj->part[1]->scale.x = obj->part[1]->scale.y = obj->part[1]->scale.z = 0.099999994f;
+    obj->hit_a = 2;
+    obj->hit_b = 2;
+    obj_set_record_char((GameObject *)obj, 114);
+    obj->work[0] = obj->work[1] = 0;
 }
 
-void fx31_sync_inner_scale(Obj *o)
+/* Effect 31: keeps the inner part at a tenth of the scale */
+void fx31_sync_inner_scale(Obj *obj)
 {
-    if (o->kind == 0) {
-        o->part[1]->scale.x = o->scale.x * 0.099999994f;
-        o->part[1]->scale.y = o->scale.y * 0.099999994f;
-        o->part[1]->scale.z = o->scale.z * 0.099999994f;
+    if (obj->kind == 0) {
+        obj->part[1]->scale.x = obj->scale.x * 0.099999994f;
+        obj->part[1]->scale.y = obj->scale.y * 0.099999994f;
+        obj->part[1]->scale.z = obj->scale.z * 0.099999994f;
     }
 }
 
-void fx31_set_kind(Obj *o, int kind)
+/* Effect 31: sets the models and flags of its kind */
+void fx31_set_kind(Obj *obj, int kind)
 {
-    o->kind = kind;
+    obj->kind = kind;
     if (kind) {
-        obj_part_change_model(o->part[0], g_spr_bank_player_fx + (signed char)(o->id * 24), 48);
-        o->part[1]->flags = 31;
-        obj_part_change_model(o->part[1], g_spr_bank_player_fx + (signed char)(o->id * 24), 51);
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 0.099999994f;
-        o->part[1]->scale.x = o->part[1]->scale.y = o->part[1]->scale.z = 0.099999994f;
-        o->part[0]->rot.x = o->part[0]->rot.y = o->part[0]->rot.z = 0;
-        o->part[1]->rot.x = o->part[1]->rot.y = o->part[1]->rot.z = 0;
+        obj_part_change_model(obj->part[0],
+                              g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE), 48);
+        obj->part[1]->flags = DRAW_POS_ROT_SCALE;
+        obj_part_change_model(obj->part[1],
+                              g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE), 51);
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 0.099999994f;
+        obj->part[1]->scale.x = obj->part[1]->scale.y = obj->part[1]->scale.z = 0.099999994f;
+        obj->part[0]->rot.x = obj->part[0]->rot.y = obj->part[0]->rot.z = 0;
+        obj->part[1]->rot.x = obj->part[1]->rot.y = obj->part[1]->rot.z = 0;
     } else {
-        obj_part_change_model(o->part[0], g_spr_bank_player_fx + (signed char)(o->id * 24), 46);
-        o->part[1]->flags = 63;
-        obj_part_change_model(o->part[1], g_spr_bank_player_fx + (signed char)(o->id * 24), 47);
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 0.099999994f;
-        fx31_sync_inner_scale(o);
+        obj_part_change_model(obj->part[0],
+                              g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE), 46);
+        obj->part[1]->flags = DRAW_POS_ROT_SCALE | DRAW_BILLBOARD;
+        obj_part_change_model(obj->part[1],
+                              g_spr_bank_player_fx + (signed char)(obj->id * SPR_BANK_SIZE), 47);
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 0.099999994f;
+        fx31_sync_inner_scale(obj);
     }
 }
 
-void fx31_spin_kid_angles(Obj *o)
+void fx31_spin_kid_angles(Obj *obj)
 {
-    o->part[0]->rot.x += 364;
-    o->part[0]->rot.x &= 0xFFFF;
-    o->part[0]->rot.y += 1820;
-    o->part[0]->rot.y &= 0xFFFF;
+    obj->part[0]->rot.x += 364;
+    obj->part[0]->rot.x &= ANGLE_MASK;
+    obj->part[0]->rot.y += 1820;
+    obj->part[0]->rot.y &= ANGLE_MASK;
 }

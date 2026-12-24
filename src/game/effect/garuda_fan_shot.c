@@ -2,12 +2,13 @@
 #define OWN_g_players
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *part, void *res, int id);
 extern char g_spr_bank_player_fx[];
-#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*24))
+#define SPR(n) (g_spr_bank_player_fx + (signed char)((n)*SPR_BANK_SIZE))
 extern Fighter g_players[2];
 #define PLAYER(n) (&g_players[n])
 extern void thunk_math_mat_get_translate(Joint *m, Vec3 *out);
@@ -20,153 +21,161 @@ extern int game_should_end_effects(void);
 extern void fx_spawn_21(GameObject *o, int kind);
 void fx_update_garuda_fan_shot(GameObject *o);
 
+/* Fires Garuda's fan-shaped shot from joint 8 with attack record 112. Kind 0 flies straight; kinds
+   1 and 2 start 30 degrees to either side. */
 void fx_spawn_garuda_fan_shot(GameObject *owner, char kind)
 {
-    GameObject *o;
+    GameObject *obj;
 
-    if ((o = obj_create(1, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_garuda_fan_shot;
-        o->pos = owner->pos;
-        o->rot = owner->rot;
-        o->vel.x = o->vel.y = o->vel.z = 0.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.5f;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_garuda_fan_shot;
+        obj->pos = owner->pos;
+        obj->rot = owner->rot;
+        obj->vel.x = obj->vel.y = obj->vel.z = 0.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.5f;
         thunk_math_mat_get_translate(&PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][8],
-                                     &o->pos);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 0x41F;
-        obj_part_set_model(o->part[0], SPR(owner->slot), 0);
-        o->part[0]->color.a = 1.0f;
-        o->part[1]->active = 1;
-        o->part[1]->flags = 0x41F;
-        obj_part_set_model(o->part[1], SPR(owner->slot), 1);
-        o->part[1]->color.a = 1.0f;
-        o->owner = owner;
-        o->timer = 180;
-        o->state = 0;
-        o->hit_a = 1;
-        o->hit_b = 2;
-        obj_set_record_char(o, 112);
-        o->count_a = 1;
-        o->count_b = 5;
-        o->count_c = 20;
+                                     &obj->pos);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        obj_part_set_model(obj->part[0], SPR(owner->slot), 0);
+        obj->part[0]->color.a = 1.0f;
+        obj->part[1]->active = 1;
+        obj->part[1]->flags = DRAW_POS_ROT_SCALE | DRAW_ALPHA;
+        obj_part_set_model(obj->part[1], SPR(owner->slot), 1);
+        obj->part[1]->color.a = 1.0f;
+        obj->owner = owner;
+        obj->timer = 180;
+        obj->state = 0;
+        obj->hit_a = 1;
+        obj->hit_b = 2;
+        obj_set_record_char(obj, 112);
+        obj->count_a = 1;
+        obj->count_b = 5;
+        obj->count_c = 20;
         switch (kind) {
         case 0:
             break;
         case 1:
-            o->rot.y = (o->rot.y + 5461) & 0xFFFF;
+            obj->rot.y = (obj->rot.y + 5461) & ANGLE_MASK;
             break;
         case 2:
-            o->rot.y = (o->rot.y + 0xEAAB) & 0xFFFF;
+            obj->rot.y = (obj->rot.y + 0xEAAB) & ANGLE_MASK;
             break;
         }
     }
 }
 
-void fx_update_garuda_fan_shot(GameObject *o)
+/* Flies the shot with growing speed, turning towards the opponent on the ground plane between
+   frames 5 and 20 and leaving an afterimage every fourth frame. The vertical turn is worked out
+   but never applied. At a wall or after 180 frames the shot stops hitting, wobbles for 15 frames
+   and fades out. */
+void fx_update_garuda_fan_shot(GameObject *obj)
 {
-    Vec3 d;
+    Vec3 to_target;
     float speed;
-    int a;
+    int angle;
 
     if (game_should_end_effects() == 1) {
-        o->state = -1;
+        obj->state = -1;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if (--o->count_c == 0) {
-            o->count_b = 255;
+        if (--obj->count_c == 0) {
+            obj->count_b = 255;
         }
-        if (!o->count_b) {
+        if (!obj->count_b) {
             thunk_math_mat_get_translate(
-                &PLAYER(1 - o->slot)->body[PLAYER(1 - o->slot)->power_form][0], &d);
-            d.x -= o->pos.x;
-            d.y -= o->pos.y;
-            d.z -= o->pos.z;
-            if (d.x == 0.0f) {
-                d.x = 0.000001f;
+                &PLAYER(1 - obj->slot)->body[PLAYER(1 - obj->slot)->power_form][0], &to_target);
+            to_target.x -= obj->pos.x;
+            to_target.y -= obj->pos.y;
+            to_target.z -= obj->pos.z;
+            if (to_target.x == 0.0f) {
+                to_target.x = 0.000001f;
             }
-            a = math_atan_angle16(-d.z / d.x) & 0xFFFF;
-            if (d.x < 0.0f) {
-                a += 0x8000;
+            angle = math_atan_angle16(-to_target.z / to_target.x) & ANGLE_MASK;
+            if (to_target.x < 0.0f) {
+                angle += ANGLE_180;
             }
-            a = (a + 0x4000) & 0xFFFF;
-            a = (a - o->rot.y) & 0xFFFF;
-            if (a & 0x8000) {
-                a |= 0xFFFF0000;
+            angle = (angle + ANGLE_90) & ANGLE_MASK;
+            angle = (angle - obj->rot.y) & ANGLE_MASK;
+            if (angle & ANGLE_SIGN) {
+                angle |= ANGLE_SIGN_EXT;
             }
-            if (a > 0) {
-                a = 546;
+            if (angle > 0) {
+                angle = 546;
             } else {
-                a = -546;
+                angle = -546;
             }
-            o->rot.y = (o->rot.y + a) & 0xFFFF;
-            a = math_atan_angle16(-math_signed_sqrt(d.x * d.x + d.z * d.z) / d.y);
-            if (d.y < 0.0f) {
-                a += 0x8000;
+            obj->rot.y = (obj->rot.y + angle) & ANGLE_MASK;
+            angle = math_atan_angle16(
+                -math_signed_sqrt(to_target.x * to_target.x + to_target.z * to_target.z) /
+                to_target.y);
+            if (to_target.y < 0.0f) {
+                angle += ANGLE_180;
             }
-            a = (a + 0x4000) & 0xFFFF;
-            a = -a;
-            a = (a - o->rot.x) & 0xFFFF;
-            if (a & 0x8000) {
-                a |= 0xFFFF0000;
+            angle = (angle + ANGLE_90) & ANGLE_MASK;
+            angle = -angle;
+            angle = (angle - obj->rot.x) & ANGLE_MASK;
+            if (angle & ANGLE_SIGN) {
+                angle |= ANGLE_SIGN_EXT;
             }
-            if (a > 0) {
-                a = 546;
+            if (angle > 0) {
+                angle = 546;
             } else {
-                a = -546;
+                angle = -546;
             }
         } else {
-            o->count_b--;
+            obj->count_b--;
         }
-        speed = o->count_a * 0.5f + 30.0f;
-        o->count_a++;
-        o->vel.x =
-            math_cos_angle16(0x14000 - o->rot.y) * math_sin_angle16(0x14000 - o->rot.x) * speed;
-        o->vel.z =
-            math_sin_angle16(0x14000 - o->rot.y) * math_sin_angle16(0x14000 - o->rot.x) * speed;
-        o->vel.y = -(math_cos_angle16(0x14000 - o->rot.x) * speed);
-        o->pos.x += o->vel.x;
-        o->pos.z += o->vel.z;
-        o->pos.y += o->vel.y;
-        if (!(o->timer & 3)) {
-            fx_spawn_21(o, 0);
+        speed = obj->count_a * 0.5f + 30.0f;
+        obj->count_a++;
+        obj->vel.x = math_cos_angle16(HEADING_BASE - obj->rot.y) *
+                     math_sin_angle16(HEADING_BASE - obj->rot.x) * speed;
+        obj->vel.z = math_sin_angle16(HEADING_BASE - obj->rot.y) *
+                     math_sin_angle16(HEADING_BASE - obj->rot.x) * speed;
+        obj->vel.y = -(math_cos_angle16(HEADING_BASE - obj->rot.x) * speed);
+        obj->pos.x += obj->vel.x;
+        obj->pos.z += obj->vel.z;
+        obj->pos.y += obj->vel.y;
+        if (!(obj->timer & 3)) {
+            fx_spawn_21(obj, 0);
         }
-        a = o->timer;
-        a &= 7;
-        o->part[1]->scale.x = k_fx_update_garuda_fan_shot_scale[(signed char)a];
-        o->part[1]->scale.y = k_fx_update_garuda_fan_shot_scale[(signed char)a];
-        o->part[1]->scale.z = k_fx_update_garuda_fan_shot_scale[(signed char)a];
-        if (--o->timer == 0 || o->nwalls) {
-            o->part[1]->active = 0;
-            o->hit_on[0] = o->hit_on[1] = o->hit_on[2] = 1;
-            o->timer = 15;
-            o->state++;
+        angle = obj->timer;
+        angle &= 7;
+        obj->part[1]->scale.x = k_fx_update_garuda_fan_shot_scale[(signed char)angle];
+        obj->part[1]->scale.y = k_fx_update_garuda_fan_shot_scale[(signed char)angle];
+        obj->part[1]->scale.z = k_fx_update_garuda_fan_shot_scale[(signed char)angle];
+        if (--obj->timer == 0 || obj->nwalls) {
+            obj->part[1]->active = 0;
+            obj->hit_on[0] = obj->hit_on[1] = obj->hit_on[2] = 1;
+            obj->timer = 15;
+            obj->state++;
         }
         break;
     case 1:
-        a = o->timer;
-        a &= 15;
-        o->rot.y += k_fx_update_garuda_fan_shot_rot[(signed char)a];
-        o->rot.y &= 0xFFFF;
-        if (--o->timer == 0) {
-            o->count_a = 10;
-            o->state++;
+        angle = obj->timer;
+        angle &= 15;
+        obj->rot.y += k_fx_update_garuda_fan_shot_rot[(signed char)angle];
+        obj->rot.y &= ANGLE_MASK;
+        if (--obj->timer == 0) {
+            obj->count_a = 10;
+            obj->state++;
         }
         break;
     case 2:
-        if ((o->part[0]->color.a = o->count_a / 10.0f) <= 0.0f) {
-            o->part[0]->color.a = 0.0f;
-            o->state++;
+        if ((obj->part[0]->color.a = obj->count_a / 10.0f) <= 0.0f) {
+            obj->part[0]->color.a = 0.0f;
+            obj->state++;
         }
-        o->count_a--;
+        obj->count_a--;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

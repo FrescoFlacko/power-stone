@@ -6,6 +6,7 @@
 #define OWN_thunk_math_mat_get_translate
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern void obj_part_set_model(ObjPart *, void *, int);
 extern Fighter g_players[2];
@@ -14,63 +15,68 @@ extern int game_should_end_effects(void);
 extern void thunk_math_mat_get_translate(Joint *m, Vec3 *out);
 extern float math_sin_angle16(int);
 
-void fx_tick_ryoma_owner_flash(GameObject *o)
+/* Follows Ryoma while he is in one of a few attack or pose states or throwing. The two parts spin
+   and part 0 grows to full size with a small flicker, then the effect fades out over ten frames. */
+void fx_tick_ryoma_owner_flash(GameObject *obj)
 {
-    int st;
+    int unused_state;
 
-    if (PLAYER(o->slot)->ctrl == 0 || PLAYER(o->slot)->ctrl == 2) {
-        if (PLAYER(o->slot)->ctrl == 2) {
+    if (PLAYER(obj->slot)->ctrl == PL_CTRL_SELF || PLAYER(obj->slot)->ctrl == PL_CTRL_THROWING) {
+        if (PLAYER(obj->slot)->ctrl == PL_CTRL_THROWING) {
             goto run;
-        } else if (PLAYER(o->slot)->state_id == 10 || PLAYER(o->slot)->state_id == 11 ||
-                   PLAYER(o->slot)->state_id == 12 || PLAYER(o->slot)->state_id == 22 ||
-                   PLAYER(o->slot)->state_id == 21) {
+        } else if (PLAYER(obj->slot)->state_id == PL_STATE_ATTACK ||
+                   PLAYER(obj->slot)->state_id == PL_STATE_SPECIAL ||
+                   PLAYER(obj->slot)->state_id == 12 ||
+                   PLAYER(obj->slot)->state_id == PL_STATE_ENTRANCE ||
+                   PLAYER(obj->slot)->state_id == PL_STATE_RESULT_POSE) {
             goto run;
         }
     }
-    o->visible = 0;
-    obj_destroy(o);
+    obj->visible = 0;
+    obj_destroy(obj);
     return;
 run:
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
     case 1:
-        thunk_math_mat_get_translate(PLAYER(o->slot)->body[PLAYER(o->slot)->power_form], &o->pos);
-        o->rot = o->owner->rot;
-        o->rot.y += 0x4000;
-        o->part[1]->rot.y += 0x1555;
-        o->part[0]->rot.z += 0xE38;
-        switch (o->sub) {
+        thunk_math_mat_get_translate(PLAYER(obj->slot)->body[PLAYER(obj->slot)->power_form],
+                                     &obj->pos);
+        obj->rot = obj->owner->rot;
+        obj->rot.y += ANGLE_90;
+        obj->part[1]->rot.y += 0x1555;
+        obj->part[0]->rot.z += 0xE38;
+        switch (obj->sub) {
         case 0:
-            o->sub++;
+            obj->sub++;
             break;
         case 1:
-            o->visible = 1;
-            o->sub++;
+            obj->visible = 1;
+            obj->sub++;
         case 2:
-            o->timer--;
-            o->part[0]->scale.z = (float)(o->count_a - o->timer) / (float)o->count_a * 0.5f;
-            o->part[0]->scale.z += 0.5f + math_sin_angle16(o->timer << 14) * 0.099999994f;
-            o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z;
-            if (!o->timer) {
-                o->sub++;
-                o->timer = 10;
+            obj->timer--;
+            obj->part[0]->scale.z = (float)(obj->count_a - obj->timer) / (float)obj->count_a * 0.5f;
+            obj->part[0]->scale.z += 0.5f + math_sin_angle16(obj->timer << 14) * 0.099999994f;
+            obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z;
+            if (!obj->timer) {
+                obj->sub++;
+                obj->timer = 10;
             }
             break;
         case 3:
-            o->alpha -= 0.099999994f;
-            o->timer--;
-            if (!o->timer) {
-                o->state++;
+            obj->alpha -= 0.099999994f;
+            obj->timer--;
+            if (!obj->timer) {
+                obj->state++;
             }
             break;
         }
         if (game_should_end_effects()) {
-            o->state++;
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

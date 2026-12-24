@@ -1,4 +1,7 @@
 /* @unit 0c09a808-0c09b0f8 -extra=a=400 -macsave=1 */
+/* Playing motions. A motion is a number in one of the banks of the character file: a list of keys with their
+   frames, and next to it a list of attack entries that say which hit spheres and which attack record are active up
+   to which frame. */
 #define OWN_pl_start_motion
 #define OWN_pl_start_motion_owner
 #define OWN_pl_step_motion
@@ -8,15 +11,15 @@
 
 typedef struct {
     unsigned int offset; /* 0x00 */
-    unsigned char f4; /* 0x04 */
-    unsigned char f5; /* 0x05 */
+    unsigned char flags; /* 0x04 */
+    unsigned char frames; /* 0x05 */
     char p6[2];
 } MotionKey;
 typedef struct {
-    signed char f0;
-    signed char f1;
-    signed char f2;
-    signed char f3;
+    signed char hit_b;
+    signed char hit_a;
+    signed char record_id;
+    signed char end_frame;
     char p4[4];
 } MotionAtk;
 typedef struct {
@@ -31,41 +34,41 @@ typedef struct Pl Pl;
 struct Pl {
     char p0[3];
     signed char slot; /* 0x0003 */
-    signed char kind; /* 0x0004 */
+    signed char chara; /* 0x0004 */
     char p5[0x1C - 5];
-    Pl *owner; /* 0x001C */
+    Pl *opponent; /* 0x001C */
     char p20[0xF4 - 0x20];
-    char *ff4; /* 0x00F4 */
+    char *attack_rec; /* 0x00F4 */
     char pf8[0x100 - 0xF8];
-    signed char f100;
-    signed char f101;
-    signed char f102;
+    signed char record_id;
+    signed char hit_a;
+    signed char hit_b;
     char p103[0x108 - 0x103];
-    signed char f108;
+    signed char hit_count;
     char p109[0x11C - 0x109];
-    int f11c[10]; /* 0x011C */
-    signed char f144; /* 0x0144 */
+    int hits[10]; /* 0x011C */
+    signed char nhits; /* 0x0144 */
     char p145[0x718C - 0x145];
-    short *f718c; /* 0x718C */
-    short *f7190; /* 0x7190 */
-    short *f7194; /* 0x7194 */
-    unsigned short f7198; /* 0x7198 */
-    unsigned short f719a; /* 0x719A */
-    unsigned char f719c; /* 0x719C */
-    unsigned char f719d; /* 0x719D */
-    unsigned short f719e; /* 0x719E */
-    unsigned short f71a0; /* 0x71A0 */
-    unsigned char f71a2; /* 0x71A2 */
-    unsigned char f71a3; /* 0x71A3 */
-    signed char f71a4; /* 0x71A4 */
-    signed char f71a5; /* 0x71A5 */
-    signed char f71a6; /* 0x71A6 */
-    signed char f71a7; /* 0x71A7 */
-    signed char f71a8; /* 0x71A8 */
-    signed char f71a9; /* 0x71A9 */
-    unsigned char f71aa; /* 0x71AA */
+    short *key_data; /* 0x718C */
+    short *key_data_prev; /* 0x7190 */
+    short *key_data_older; /* 0x7194 */
+    unsigned short motion_base; /* 0x7198 */
+    unsigned short motion_next; /* 0x719A */
+    unsigned char key_index; /* 0x719C */
+    unsigned char key_index_prev; /* 0x719D */
+    unsigned short motion_frame; /* 0x719E */
+    unsigned short key_start; /* 0x71A0 */
+    unsigned char attack_key; /* 0x71A2 */
+    unsigned char attack_key_end; /* 0x71A3 */
+    signed char motion_bank; /* 0x71A4 */
+    signed char motion_id; /* 0x71A5 */
+    signed char key_frames_left; /* 0x71A6 */
+    signed char key_length; /* 0x71A7 */
+    signed char motion_dirty_a; /* 0x71A8 */
+    signed char motion_dirty_b; /* 0x71A9 */
+    unsigned char key_flags; /* 0x71AA */
     char p71ab[0x71B4 - 0x71AB];
-    signed char f71b4; /* 0x71B4 */
+    signed char use_owner_motion; /* 0x71B4 */
 };
 extern MotionData g_pl_motion_data[];
 extern char *g_attack_record_tab[];
@@ -78,180 +81,246 @@ void pl_load_motion_key(Pl *p, Pl *src);
 void pl_load_motion_prev_key(Pl *p, Pl *src);
 void pl_load_motion_attack_record(Pl *pl, Pl *m);
 
-void pl_start_motion(Pl *p, char bank, char no)
+/* Starts a motion of the fighter. */
+void pl_start_motion(Pl *fighter, char bank, char motion)
 {
-    pl_start_motion_impl(p, p, bank, no);
+    pl_start_motion_impl(fighter, fighter, bank, motion);
 }
 
-void pl_start_motion_owner(Pl *p, char bank, char no)
+/* Starts a motion from the file of the opponent: the victim of a throw plays the part that belongs to the
+   thrower's motion. */
+void pl_start_motion_owner(Pl *fighter, char bank, char motion)
 {
-    pl_start_motion_impl(p, p->owner, bank, no);
+    pl_start_motion_impl(fighter, fighter->opponent, bank, motion);
 }
 
-void pl_start_motion_impl(Pl *p, Pl *src, signed char bank, unsigned char no)
+/* Starts motion `motion` of `bank` from the file of `source`, blended over 4 frames. */
+void pl_start_motion_impl(Pl *fighter, Pl *source, signed char bank, unsigned char motion)
 {
-    unsigned short v;
-    unsigned short w;
+    unsigned short first_key;
+    unsigned short attack_start;
 
-    p->f71a4 = bank;
-    p->f71a5 = no;
-    p->f719a = p->f7198;
-    p->f719d = p->f719c;
-    v = g_pl_motion_data[src->slot].frame_tab[bank][no];
-    v = SWAP16(v);
-    p->f7198 = v;
-    p->f719c = 0;
-    w = g_pl_motion_data[src->slot].atk_tab[bank][no];
-    p->f71a0 = ((w & 0xFF00) >> 8) | ((w & 0xFF) << 8);
-    p->f71a2 = 0;
-    pl_load_motion_attack_record(p, src);
-    p->f71a7 = p->f71a6 = 1;
-    p->f71a9 = 4;
-    p->f71a8 = 0;
-    p->f719e = 0;
-    pl_load_motion_key(p, src);
-    p->f719c++;
+    fighter->motion_bank = bank;
+    fighter->motion_id = motion;
+    fighter->motion_next = fighter->motion_base;
+    fighter->key_index_prev = fighter->key_index;
+    first_key = g_pl_motion_data[source->slot].frame_tab[bank][motion];
+    first_key = SWAP16(first_key);
+    fighter->motion_base = first_key;
+    fighter->key_index = 0;
+    attack_start = g_pl_motion_data[source->slot].atk_tab[bank][motion];
+    fighter->key_start = ((attack_start & 0xFF00) >> 8) | ((attack_start & 0xFF) << 8);
+    fighter->attack_key = 0;
+    pl_load_motion_attack_record(fighter, source);
+    fighter->key_length = fighter->key_frames_left = 1;
+    fighter->motion_dirty_b = 4;
+    fighter->motion_dirty_a = 0;
+    fighter->motion_frame = 0;
+    pl_load_motion_key(fighter, source);
+    fighter->key_index++;
 }
 
-int pl_step_motion(Pl *p)
+/* Plays one frame. Returns 0, 0x40 at the end of the motion, or -128 when it loops. */
+int pl_step_motion(Pl *fighter)
 {
-    return pl_step_motion_impl(p, p);
+    return pl_step_motion_impl(fighter, fighter);
 }
 
-int pl_step_motion_owner(Pl *p)
+/* The same for a motion from the opponent's file. */
+int pl_step_motion_owner(Pl *fighter)
 {
-    p->f71b4 = 1;
-    return pl_step_motion_impl(p, p->owner);
+    fighter->use_owner_motion = 1;
+    return pl_step_motion_impl(fighter, fighter->opponent);
 }
 
-int pl_step_motion_impl(Pl *p, Pl *src)
+/* Plays one frame. When a key is over the next one is loaded: flag 0x80 jumps back to the key that its offset
+   names, and 0x40 marks the last key, on which it stays. The attack entry follows the frame number. */
+int pl_step_motion_impl(Pl *fighter, Pl *source)
 {
     int ret;
     int i;
-    int n;
+    int old_frame;
 
     ret = 0;
-    p->f719e++;
-    p->f71a6--;
-    if (p->f71a6 == 0) {
-        if (g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].f4 & -128) {
-            p->f719a = p->f7198;
-            p->f719d = p->f719c;
-            p->f719c = (g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].offset &
-                        0xFF000000) >>
-                       24;
-            pl_load_motion_key(p, src);
-            p->f71a6 = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].f5;
-            p->f71a7 = p->f71a6;
-            p->f71a2 = 0;
-            p->f719e = 0;
-            for (i = 0; i < p->f719c; i++)
-                p->f719e += g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + i].f5;
-            n = p->f719e;
-            while ((unsigned char)(g_pl_motion_data[src->slot].atk + p->f71a0)[p->f71a2].f3 + 1 < n)
-                p->f71a2++;
-            p->f71a3 = (g_pl_motion_data[src->slot].atk + p->f71a0)[p->f71a2].f3 + 1;
-            p->f719c++;
+    fighter->motion_frame++;
+    fighter->key_frames_left--;
+    if (fighter->key_frames_left == 0) {
+        if (g_pl_motion_data[source->slot]
+                .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+                .flags &
+            -128) {
+            fighter->motion_next = fighter->motion_base;
+            fighter->key_index_prev = fighter->key_index;
+            fighter->key_index =
+                (g_pl_motion_data[source->slot]
+                     .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+                     .offset &
+                 0xFF000000) >>
+                24;
+            pl_load_motion_key(fighter, source);
+            fighter->key_frames_left =
+                g_pl_motion_data[source->slot]
+                    .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+                    .frames;
+            fighter->key_length = fighter->key_frames_left;
+            fighter->attack_key = 0;
+            fighter->motion_frame = 0;
+            for (i = 0; i < fighter->key_index; i++)
+                fighter->motion_frame += g_pl_motion_data[source->slot]
+                                             .list[fighter->motion_bank][fighter->motion_base + i]
+                                             .frames;
+            old_frame = fighter->motion_frame;
+            while ((unsigned char)(g_pl_motion_data[source->slot].atk +
+                                   fighter->key_start)[fighter->attack_key]
+                           .end_frame +
+                       1 <
+                   old_frame)
+                fighter->attack_key++;
+            fighter->attack_key_end =
+                (g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key]
+                    .end_frame +
+                1;
+            fighter->key_index++;
             ret = -128;
-        } else if (p->f719c != 0 &&
-                   g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c - 1].f4 & 0x40) {
-            pl_load_motion_prev_key(p, src);
-            p->f719e--;
+        } else if (fighter->key_index != 0 &&
+                   g_pl_motion_data[source->slot]
+                           .list[fighter->motion_bank]
+                                [fighter->motion_base + fighter->key_index - 1]
+                           .flags &
+                       0x40) {
+            pl_load_motion_prev_key(fighter, source);
+            fighter->motion_frame--;
             ret = 0x40;
-        } else if (p->f719c == 0 &&
-                   g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].f4 & 0x40) {
-            pl_load_motion_key(p, src);
-            p->f71aa ^= 0x40;
-            p->f719a = p->f7198;
-            p->f719d = p->f719c;
-            p->f719c++;
-            p->f719e--;
+        } else if (fighter->key_index == 0 &&
+                   g_pl_motion_data[source->slot]
+                           .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+                           .flags &
+                       0x40) {
+            pl_load_motion_key(fighter, source);
+            fighter->key_flags ^= 0x40;
+            fighter->motion_next = fighter->motion_base;
+            fighter->key_index_prev = fighter->key_index;
+            fighter->key_index++;
+            fighter->motion_frame--;
             ret = 0x40;
         } else {
-            pl_load_motion_key(p, src);
-            p->f719a = p->f7198;
-            p->f719d = p->f719c;
-            p->f719c++;
-            if (p->f71aa & 0x40)
-                p->f71aa ^= 0x40;
+            pl_load_motion_key(fighter, source);
+            fighter->motion_next = fighter->motion_base;
+            fighter->key_index_prev = fighter->key_index;
+            fighter->key_index++;
+            if (fighter->key_flags & 0x40)
+                fighter->key_flags ^= 0x40;
         }
     }
-    if (p->f719e > p->f71a3) {
-        p->f71a2++;
-        pl_load_motion_attack_record(p, src);
+    if (fighter->motion_frame > fighter->attack_key_end) {
+        fighter->attack_key++;
+        pl_load_motion_attack_record(fighter, source);
     }
     return ret;
 }
 
-void pl_load_motion_key(Pl *p, Pl *src)
+/* Loads the current key and keeps the last one for blending. */
+void pl_load_motion_key(Pl *fighter, Pl *source)
 {
     unsigned int ofs;
 
-    p->f718c = g_pl_motion_data[src->slot].base[p->f71a4];
-    ofs = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].offset;
+    fighter->key_data = g_pl_motion_data[source->slot].base[fighter->motion_bank];
+    ofs = g_pl_motion_data[source->slot]
+              .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+              .offset;
     ofs = SWAP32(ofs);
-    p->f718c += ofs;
-    p->f71aa = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].f4;
-    p->f71a6 = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c].f5;
-    p->f71a7 = p->f71a6;
-    p->f7194 = p->f7190;
-    p->f7190 = p->f718c;
+    fighter->key_data += ofs;
+    fighter->key_flags = g_pl_motion_data[source->slot]
+                             .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+                             .flags;
+    fighter->key_frames_left =
+        g_pl_motion_data[source->slot]
+            .list[fighter->motion_bank][fighter->motion_base + fighter->key_index]
+            .frames;
+    fighter->key_length = fighter->key_frames_left;
+    fighter->key_data_older = fighter->key_data_prev;
+    fighter->key_data_prev = fighter->key_data;
 }
 
-void pl_load_motion_prev_key(Pl *p, Pl *src)
+/* Loads the key before the current one again, at the end of a motion. */
+void pl_load_motion_prev_key(Pl *fighter, Pl *source)
 {
     unsigned int ofs;
 
-    p->f718c = g_pl_motion_data[src->slot].base[p->f71a4];
-    ofs = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c - 1].offset;
+    fighter->key_data = g_pl_motion_data[source->slot].base[fighter->motion_bank];
+    ofs = g_pl_motion_data[source->slot]
+              .list[fighter->motion_bank][fighter->motion_base + fighter->key_index - 1]
+              .offset;
     ofs = SWAP32(ofs);
-    p->f718c += ofs;
-    p->f71aa = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c - 1].f4;
-    p->f71a6 = g_pl_motion_data[src->slot].list[p->f71a4][p->f7198 + p->f719c - 1].f5;
-    p->f71a7 = p->f71a6;
-    p->f7194 = p->f7190;
-    p->f7190 = p->f718c;
+    fighter->key_data += ofs;
+    fighter->key_flags =
+        g_pl_motion_data[source->slot]
+            .list[fighter->motion_bank][fighter->motion_base + fighter->key_index - 1]
+            .flags;
+    fighter->key_frames_left =
+        g_pl_motion_data[source->slot]
+            .list[fighter->motion_bank][fighter->motion_base + fighter->key_index - 1]
+            .frames;
+    fighter->key_length = fighter->key_frames_left;
+    fighter->key_data_older = fighter->key_data_prev;
+    fighter->key_data_prev = fighter->key_data;
 }
 
-void pl_load_motion_attack_record(Pl *pl, Pl *m)
+/* Loads the attack entry: hit spheres, body and record. A new record can hit again; 255 ends it, 0 keeps the last
+   one. */
+void pl_load_motion_attack_record(Pl *fighter, Pl *source)
 {
     int i;
 
-    pl->f102 = (g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f0;
-    pl->f101 = (g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f1;
-    pl->f71a3 = (g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f3;
-    if ((g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f2) {
-        if ((unsigned char)(g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f2 == 255) {
-            pl->f100 = 0;
+    fighter->hit_b =
+        (g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key].hit_b;
+    fighter->hit_a =
+        (g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key].hit_a;
+    fighter->attack_key_end =
+        (g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key].end_frame;
+    if ((g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key].record_id) {
+        if ((unsigned char)(g_pl_motion_data[source->slot].atk +
+                            fighter->key_start)[fighter->attack_key]
+                .record_id == 255) {
+            fighter->record_id = 0;
         } else {
-            pl->f100 = (g_pl_motion_data[m->slot].atk + pl->f71a0)[pl->f71a2].f2;
-            pl->ff4 = g_attack_record_tab[pl->kind] + pl->f100 * 20;
-            pl->f108 = 0;
+            fighter->record_id =
+                (g_pl_motion_data[source->slot].atk + fighter->key_start)[fighter->attack_key]
+                    .record_id;
+            fighter->attack_rec = g_attack_record_tab[fighter->chara] + fighter->record_id * 20;
+            fighter->hit_count = 0;
             for (i = 0; i < 10; i++)
-                pl->f11c[i] = 0;
-            pl->f144 = 0;
+                fighter->hits[i] = 0;
+            fighter->nhits = 0;
         }
     }
 }
 
-void pl_reset_motion_blend_state(Pl *pl)
+/* Starts from the first key again without hit spheres. */
+void pl_reset_motion_blend_state(Pl *fighter)
 {
-    pl->f101 = 0;
-    pl->f102 = 0;
-    pl->f719c = 0;
-    pl->f71a7 = pl->f71a6 = 1;
-    pl->f71a9 = 4;
-    pl->f71a8 = 0;
+    fighter->hit_a = 0;
+    fighter->hit_b = 0;
+    fighter->key_index = 0;
+    fighter->key_length = fighter->key_frames_left = 1;
+    fighter->motion_dirty_b = 4;
+    fighter->motion_dirty_a = 0;
 }
 
-int pl_motion_length(Pl *p)
+/* Number of frames of the running motion. */
+int pl_motion_length(Pl *fighter)
 {
     int total = 0;
     int i = 0;
 
     do {
-        total += g_pl_motion_data[p->slot].list[p->f71a4][p->f7198 + i].f5;
+        total += g_pl_motion_data[fighter->slot]
+                     .list[fighter->motion_bank][fighter->motion_base + i]
+                     .frames;
         i++;
-    } while (!(g_pl_motion_data[p->slot].list[p->f71a4][p->f7198 + i - 1].f4 & 0x40));
+    } while (!(g_pl_motion_data[fighter->slot]
+                   .list[fighter->motion_bank][fighter->motion_base + i - 1]
+                   .flags &
+               0x40));
     return total;
 }

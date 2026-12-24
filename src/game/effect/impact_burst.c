@@ -2,12 +2,13 @@
 
 #define OWN_g_res_kyoutsuu
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
-    signed char f0;
-    signed char f1;
-    signed char f2;
-    signed char f3;
+    signed char frame_timer;
+    signed char frame;
+    signed char delay;
+    signed char done;
 } PartSub;
 
 typedef struct {
@@ -27,160 +28,168 @@ void fx_tick_impact_burst(GameObject *o);
 
 void fx_spawn_impact_burst(Vec3 *pos, float scale, signed char flag)
 {
-    GameObject *o;
+    GameObject *obj;
     FxMeta *meta;
     int i, count;
 
-    if (g_game_state.f16b >= 4) {
+    if (g_game_state.burst_count >= 4) {
         return;
     }
-    g_game_state.f16b++;
+    g_game_state.burst_count++;
     if (flag) {
-        count = (unsigned int)(math_rand_float() * 255.0f) % 2 + 3;
+        count = (unsigned int)(math_rand_float() * RAND_SPAN) % 2 + 3;
     } else {
         count = (g_game_state.frame & 1) + 1;
     }
-    if ((o = obj_create(5, 1, count + 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->flags = 49;
-        o->prio = 1;
-        o->update = fx_tick_impact_burst;
-        o->slot = 2;
-        o->pos = *pos;
-        o->attach_mtx = 0;
-        o->rot.x = o->rot.y = o->rot.z = 0;
-        o->scale.x = o->scale.y = o->scale.z = scale * 1.0f;
-        meta = &(*(FxMeta *)&o->rec);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, count + 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->flags = DRAW_POS | DRAW_SCALE | DRAW_BILLBOARD;
+        obj->prio = LIGHT_SCENE;
+        obj->update = fx_tick_impact_burst;
+        obj->slot = 2;
+        obj->pos = *pos;
+        obj->attach_mtx = 0;
+        obj->rot.x = obj->rot.y = obj->rot.z = 0;
+        obj->scale.x = obj->scale.y = obj->scale.z = scale * 1.0f;
+        meta = &(*(FxMeta *)&obj->rec);
         meta->count = count;
         meta->flag = flag;
-        obj_part_set_model(o->part[0], &g_res_kyoutsuu, 72);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 0x219;
-        o->part[0]->color.a = 1.0f;
-        o->part[0]->color.r = 1.0f;
-        o->part[0]->color.g = 1.0f;
-        o->part[0]->color.b = 1.0f;
-        o->part[0]->scale.x = o->part[0]->scale.y = o->part[0]->scale.z = 1.0f;
-        o->part[0]->rot.z = ((unsigned int)(math_rand_float() * 255.0f) % 16) << 12;
-        o->part[0]->pos.z = 100.0f;
+        obj_part_set_model(obj->part[0], &g_res_kyoutsuu, 72);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS | DRAW_ROT_Z | DRAW_SCALE | DRAW_TINT;
+        obj->part[0]->color.a = 1.0f;
+        obj->part[0]->color.r = 1.0f;
+        obj->part[0]->color.g = 1.0f;
+        obj->part[0]->color.b = 1.0f;
+        obj->part[0]->scale.x = obj->part[0]->scale.y = obj->part[0]->scale.z = 1.0f;
+        obj->part[0]->rot.z = ((unsigned int)(math_rand_float() * RAND_SPAN) % 16) << 12;
+        obj->part[0]->pos.z = 100.0f;
         for (i = 1; i < meta->count + 1; i++) {
-            obj_part_set_model(o->part[i], &g_res_kyoutsuu, 33);
-            o->part[i]->active = 0;
-            o->part[i]->flags = 0x619;
-            o->part[i]->color.a = 1.0f;
-            o->part[i]->color.r = 0.0f;
-            o->part[i]->color.g = 0.0f;
-            o->part[i]->color.b = 0.0f;
-            o->part[i]->scale.x = o->part[i]->scale.y = o->part[i]->scale.z = 0.099999994f;
-            o->part[i]->rot.z = ((unsigned int)(math_rand_float() * 255.0f) % 16) << 12;
-            o->part[i]->pos.z = 90.0f;
+            obj_part_set_model(obj->part[i], &g_res_kyoutsuu, 33);
+            obj->part[i]->active = 0;
+            obj->part[i]->flags = DRAW_POS | DRAW_ROT_Z | DRAW_SCALE | DRAW_TINT | DRAW_ALPHA;
+            obj->part[i]->color.a = 1.0f;
+            obj->part[i]->color.r = 0.0f;
+            obj->part[i]->color.g = 0.0f;
+            obj->part[i]->color.b = 0.0f;
+            obj->part[i]->scale.x = obj->part[i]->scale.y = obj->part[i]->scale.z = 0.099999994f;
+            obj->part[i]->rot.z = ((unsigned int)(math_rand_float() * RAND_SPAN) % 16) << 12;
+            obj->part[i]->pos.z = 90.0f;
         }
     }
 }
 
+/* Spawns this effect as kind 0 */
 void fx_spawn_impact_burst_kind0(Vec3 *pos, float scale)
 {
     fx_spawn_impact_burst(pos, scale, 0);
 }
 
+/* Spawns this effect as kind 1 */
 void fx_spawn_impact_burst_kind1(Vec3 *pos, float scale)
 {
     fx_spawn_impact_burst(pos, scale, 1);
 }
 
-void fx_tick_impact_burst(register GameObject *o)
+/* Plays an impact: a central flash of eight models and a cloud of smoke sprites, each with a
+   random offset and delay. The sound depends on the size of the burst. It ends when nothing is
+   left to show. */
+void fx_tick_impact_burst(register GameObject *obj)
 {
     FxMeta *meta;
-    ObjPart *p;
-    PartSub *st;
+    ObjPart *part;
+    PartSub *anim;
     int i;
     int alive;
 
-    meta = &(*(FxMeta *)&o->rec);
-    switch (o->state) {
+    meta = &(*(FxMeta *)&obj->rec);
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 4;
-        o->count_a = 0;
+        obj->state++;
+        obj->timer = 4;
+        obj->count_a = 0;
         for (i = 1; i < meta->count + 1; i++) {
-            p = o->part[i];
-            st = &(*(PartSub *)&p->rot);
-            p->pos.x +=
-                (float)((unsigned int)(math_rand_float() * 255.0f) % 40 - 20.0f) * o->scale.x;
-            p->pos.y +=
-                (float)((unsigned int)(math_rand_float() * 255.0f) % 20 - 10.0f) * o->scale.y;
-            st->f2 = (unsigned int)(math_rand_float() * 255.0f) % 4;
-            st->f1 = 0;
-            st->f0 = 2;
-            st->f3 = 0;
+            part = obj->part[i];
+            anim = &(*(PartSub *)&part->rot);
+            part->pos.x +=
+                (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 40 - 20.0f) * obj->scale.x;
+            part->pos.y +=
+                (float)((unsigned int)(math_rand_float() * RAND_SPAN) % 20 - 10.0f) * obj->scale.y;
+            anim->delay = (unsigned int)(math_rand_float() * RAND_SPAN) % 4;
+            anim->frame = 0;
+            anim->frame_timer = 2;
+            anim->done = 0;
         }
         if (meta->flag) {
-            int se;
-            if (o->scale.x <= 0.299999982f) {
-                se = 32;
-            } else if (o->scale.x <= 0.599999964f) {
-                se = 33;
+            int se_id;
+            if (obj->scale.x <= 0.299999982f) {
+                se_id = 32;
+            } else if (obj->scale.x <= 0.599999964f) {
+                se_id = 33;
             } else {
-                se = 34;
+                se_id = 34;
             }
-            snd_play_side_se(o->slot, se);
+            snd_play_side_se(obj->slot, se_id);
         }
     case 1:
-        p = o->part[0];
+        part = obj->part[0];
         alive = 0;
-        if (p->active) {
+        if (part->active) {
             alive++;
-            if (--o->timer == 0) {
-                o->timer = 4;
-                if (++o->count_a <= 7) {
-                    obj_part_change_model(p, &g_res_kyoutsuu, o->count_a + 72);
+            if (--obj->timer == 0) {
+                obj->timer = 4;
+                if (++obj->count_a <= 7) {
+                    obj_part_change_model(part, &g_res_kyoutsuu, obj->count_a + 72);
                 } else {
-                    p->active = 0;
+                    part->active = 0;
                 }
             }
-            if (p->active && o->count_a >= 4) {
-                p->color.r -= 0.0625f;
-                p->color.g -= 0.0625f;
-                p->color.b -= 0.0625f;
+            if (part->active && obj->count_a >= 4) {
+                part->color.r -= 0.0625f;
+                part->color.g -= 0.0625f;
+                part->color.b -= 0.0625f;
             }
         }
         for (i = 1; i < meta->count + 1; i++) {
-            p = o->part[i];
-            st = &(*(PartSub *)&p->rot);
-            if (!st->f2 && !st->f3) {
-                p->scale.x += 0.049999997f;
-                p->scale.y += 0.049999997f;
-                p->scale.z += 0.049999997f;
-                p->pos.y += 0.5f;
+            part = obj->part[i];
+            anim = &(*(PartSub *)&part->rot);
+            if (!anim->delay && !anim->done) {
+                part->scale.x += 0.049999997f;
+                part->scale.y += 0.049999997f;
+                part->scale.z += 0.049999997f;
+                part->pos.y += 0.5f;
                 alive++;
-                if (--st->f0 == 0) {
-                    st->f0 = 2;
-                    if (++st->f1 <= 15) {
-                        obj_part_change_model(p, &g_res_kyoutsuu, st->f1 + 33);
+                if (--anim->frame_timer == 0) {
+                    anim->frame_timer = 2;
+                    if (++anim->frame <= 15) {
+                        obj_part_change_model(part, &g_res_kyoutsuu, anim->frame + 33);
                     } else {
-                        p->active = 0;
-                        st->f3 = 1;
+                        part->active = 0;
+                        anim->done = 1;
                     }
                 }
-                if (st->f1 <= 12) {
-                    p->color.a = ((float)st->f1 * 2.0f - (float)st->f0 + 2.0f) / 24.0f;
+                if (anim->frame <= 12) {
+                    part->color.a =
+                        ((float)anim->frame * 2.0f - (float)anim->frame_timer + 2.0f) / 24.0f;
                 } else {
-                    p->color.a = ((float)st->f0 + (16.0f - (float)st->f1) * 2.0f + -2.0f) / 8.0f;
+                    part->color.a =
+                        ((float)anim->frame_timer + (16.0f - (float)anim->frame) * 2.0f + -2.0f) /
+                        8.0f;
                 }
-            } else if (!st->f3 && st->f2) {
-                if (--st->f2 == 0) {
-                    p->active = 1;
+            } else if (!anim->done && anim->delay) {
+                if (--anim->delay == 0) {
+                    part->active = 1;
                 }
             }
         }
         if (alive == 0) {
-            o->state++;
+            obj->state++;
         }
         break;
     case 2:
-        g_game_state.f16b--;
-        obj_destroy(o);
+        g_game_state.burst_count--;
+        obj_destroy(obj);
         break;
     }
 }

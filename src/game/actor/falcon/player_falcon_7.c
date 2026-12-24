@@ -1,34 +1,37 @@
 /* @unit 0c0691c4-0c06924c */
+/* Falcon: throw 2, the take-off. */
 #include "game/globals.h"
 #include "game/protos.h"
 
 typedef struct {
     char pad0[10];
-    char b10;
+    char step;
     char pad1[28 - 11];
-    Fighter *q28;
+    Fighter *opponent;
     char pad2[56 - 32];
-    float f56, f60, f64, f68, f72, f76;
+    float vel_x, vel_y, vel_z, acc_x, acc_y, acc_z; /* 0x38 */
     char pad3[236 - 80];
-    short s236;
-    short s238;
+    short timer;
+    short count_a;
 } O;
-void pl_falcon_special2_phase1(O *p)
+/* Waits 12 frames, then jumps straight up with the opponent; at frame 35 an opponent in the normal form shows its
+   other part model (effect_flag_a). */
+void pl_falcon_special2_phase1(O *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    if (--p->s236 == 0) {
-        p->f64 = 0;
-        p->f56 = 0;
-        p->f76 = 0;
-        p->f68 = 0;
-        p->f60 = 16.8f;
-        p->f72 = -1.1999999f;
-        p->s236 = 8;
-        *(int *)((char *)p + 29256) = 0;
-        p->b10++;
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->vel_z = 0;
+        fighter->vel_x = 0;
+        fighter->acc_z = 0;
+        fighter->acc_x = 0;
+        fighter->vel_y = 16.8f;
+        fighter->acc_y = -1.1999999f;
+        fighter->timer = 8;
+        *(int *)((char *)fighter + 29256) = 0;
+        fighter->step++;
     }
-    if (--p->s238 == 0) {
-        if (!(p->q28->power_form))
-            p->q28->effect_flag_a = 1;
+    if (--fighter->count_a == 0) {
+        if (!(fighter->opponent->power_form))
+            fighter->opponent->effect_flag_a = 1;
     }
 }

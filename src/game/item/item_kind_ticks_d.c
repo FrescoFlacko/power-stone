@@ -1,124 +1,134 @@
 /* @unit 0c05eb84-0c05eea0 -extra=a=400 */
+/* Items: the pickups (kinds 15 to 17), which act at once and are not held. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 
-void item_pickup_tick(GameObject *o)
+/* Tick of the pickup items (kinds 15-17) */
+void item_pickup_tick(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    if (o->mode == 5) {
-        item_draw_marker(o);
-        if (--o->count_c < 0)
-            o->count_c = 0;
+    if (obj->mode == ITEM_MODE_HELD) {
+        item_draw_marker(obj);
+        if (--obj->count_c < 0)
+            obj->count_c = 0;
     }
-    if (o->mode == 16 || o->mode == 0)
-        g_item_player_flags[o->f0d] = 1;
-    switch (o->mode) {
-    case 16:
-        item_tick_falling(o);
+    if (obj->mode == ITEM_MODE_FALLING || obj->mode == ITEM_MODE_FREE)
+        g_item_player_flags[obj->work_b] = 1;
+    switch (obj->mode) {
+    case ITEM_MODE_FALLING:
+        item_tick_falling(obj);
         break;
-    case 0:
-        item_pickup_tick_free(o);
+    case ITEM_MODE_FREE:
+        item_pickup_tick_free(obj);
         break;
-    case 21:
-        item_pickup_tick_consumed(o);
+    case ITEM_MODE_CONSUMED:
+        item_pickup_tick_consumed(obj);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void item_pickup_tick_free(GameObject *o)
+/* Pickup: free mode dispatcher. */
+void item_pickup_tick_free(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        item_pickup_free_init(o);
+        item_pickup_free_init(obj);
         break;
     case 1:
-        item_pickup_free_idle(o);
+        item_pickup_free_idle(obj);
         break;
     }
 }
 
-void item_pickup_free_init(GameObject *o)
+/* Pickup: starts lying on the ground */
+void item_pickup_free_init(GameObject *obj)
 {
-    o->state++;
-    o->count_a = 0;
-    o->rot.x = 0;
-    o->rot.z = 0;
-    o->vel = k_item_pickup_free_vel;
-    o->acc = k_item_pickup_free_acc;
-    o->hit_on[0] = 1;
-    o->hit_on[2] = 0;
+    obj->state++;
+    obj->count_a = 0;
+    obj->rot.x = 0;
+    obj->rot.z = 0;
+    obj->vel = k_item_pickup_free_vel;
+    obj->acc = k_item_pickup_free_acc;
+    obj->hit_on[0] = 1;
+    obj->hit_on[2] = 0;
 }
 
-void item_pickup_free_idle(GameObject *o)
+/* Pickup: lying on the ground */
+void item_pickup_free_idle(GameObject *obj)
 {
-    o->timer++;
-    o->part[0]->pos.y =
-        math_sin_angle16((int)(o->timer * 6 * 65536.0f / 360.0f + 0.5f) & 0xFFFF) * 10.0f;
-    o->part[0]->rot.y += 0xB6;
-    if (o->timer % 30 == math_rand_next() % 30)
-        fx_spawn_item_sparkle(&o->pos);
-    if (o->ground_contact > 0.0f)
-        o->vel.y = 0.0f;
-    if (!o->touched[0] && !o->touched[1]) {
-        if (++o->count_a >= 300) {
-            if (o->count_a >= 360) {
-                g_item_state.f315 = o->f0d;
-                g_item_state.f316 = 1;
-                obj_set_mode_owner(o, 3, 2);
+    obj->timer++;
+    obj->part[0]->pos.y =
+        math_sin_angle16((int)(obj->timer * 6 * ANGLE_TURN / DEGREES_TURN + 0.5f) & ANGLE_MASK) *
+        10.0f;
+    obj->part[0]->rot.y += 0xB6;
+    if (obj->timer % 30 == math_rand_next() % 30)
+        fx_spawn_item_sparkle(&obj->pos);
+    if (obj->ground_contact > 0.0f)
+        obj->vel.y = 0.0f;
+    if (!obj->touched[0] && !obj->touched[1]) {
+        if (++obj->count_a >= 300) {
+            if (obj->count_a >= 360) {
+                g_item_state.last_spot = obj->work_b;
+                g_item_state.spot_used = 1;
+                obj_set_mode_owner(obj, ITEM_MODE_GONE, SLOT_NONE);
                 return;
             }
-            o->visible = o->timer % 2;
+            obj->visible = obj->timer % 2;
         }
     } else {
-        o->visible = 1;
-        o->count_a = 0;
+        obj->visible = 1;
+        obj->count_a = 0;
     }
-    math_vec3_accumulate(&o->pos, &o->vel);
-    math_vec3_accumulate(&o->vel, &o->acc);
+    math_vec3_accumulate(&obj->pos, &obj->vel);
+    math_vec3_accumulate(&obj->vel, &obj->acc);
 }
 
-void item_pickup_tick_consumed(GameObject *o)
+/* Pickup: applies its effect and disappears */
+void item_pickup_tick_consumed(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        item_pickup_consumed_init(o);
+        item_pickup_consumed_init(obj);
         break;
     case 1:
-        item_pickup_consumed_grow(o);
+        item_pickup_consumed_grow(obj);
         break;
     }
 }
 
-void item_pickup_consumed_init(GameObject *o)
+/* Pickup: gives its spawn spot back when it is taken. */
+void item_pickup_consumed_init(GameObject *obj)
 {
-    o->state++;
-    o->timer = 0;
-    o->part[0]->flags |= 0x10;
-    o->hit_on[2] = 1;
-    if (o->step2 == 0) {
-        g_item_state.f315 = o->f0d;
-        g_item_state.f316 = 1;
-        o->step2 = 1;
+    obj->state++;
+    obj->timer = 0;
+    obj->part[0]->flags |= DRAW_SCALE;
+    obj->hit_on[2] = 1;
+    if (obj->step2 == 0) {
+        g_item_state.last_spot = obj->work_b;
+        g_item_state.spot_used = 1;
+        obj->step2 = 1;
     }
 }
 
-void item_pickup_consumed_grow(GameObject *o)
+/* Pickup: rises, spins and grows for 20 frames, then disappears. */
+void item_pickup_consumed_grow(GameObject *obj)
 {
-    float s;
+    float scale;
 
-    o->part[0]->pos.y += 2.0f;
-    o->part[0]->rot.y += 0xEAAC;
-    s = o->part[0]->scale.x * 1.04f;
-    o->part[0]->scale.x = s;
-    o->part[0]->scale.y = s;
-    o->part[0]->scale.z = s;
-    if (++o->timer == 20)
-        obj_set_mode_owner(o, 3, 2);
+    obj->part[0]->pos.y += 2.0f;
+    obj->part[0]->rot.y += 0xEAAC;
+    scale = obj->part[0]->scale.x * 1.04f;
+    obj->part[0]->scale.x = scale;
+    obj->part[0]->scale.y = scale;
+    obj->part[0]->scale.z = scale;
+    if (++obj->timer == 20)
+        obj_set_mode_owner(obj, ITEM_MODE_GONE, SLOT_NONE);
 }

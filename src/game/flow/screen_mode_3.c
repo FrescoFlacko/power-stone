@@ -1,31 +1,36 @@
 /* @unit 0c0d7f30-0c0d80d4 */
+/* The question about automatic saving, shown before the title. */
 #define OWN_g_game_work
 #define OWN_game_reset_objects
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
+#include "../include/ps1_ui_constants.h"
 
 struct G {
-    unsigned char s;
+    unsigned char scene;
     char pd[3];
-    unsigned char a[10];
+    unsigned char step[10];
     char pad[285];
-    char b299;
+    char f12b;
     char pad2[2];
-    char b302;
+    char f12e;
 };
 extern struct G g_game_work;
 extern GameObject g_screen_fade_rgb;
 void game_reset_objects();
+/* Main update of the automatic save question scene */
 void vmu_autosave_scene_update(void)
 {
-    unsigned char *p;
-    switch (g_game_work.s) {
+    unsigned char *step;
+    switch (g_game_work.scene) {
     case 0:
         gfx_set_background_color(0xff000000, 0xff000000, 0xff000000);
-        g_game_work.s = 1;
-        p = &g_game_work.a[0];
-        p[0] = p[1] = p[2] = p[3] = p[4] = p[5] = p[6] = p[7] = p[8] = p[9] = 0;
-        game_reset_objects(p);
+        g_game_work.scene = 1;
+        step = &g_game_work.step[0];
+        step[0] = step[1] = step[2] = step[3] = step[4] = step[5] = step[6] = step[7] = step[8] =
+            step[9] = 0;
+        game_reset_objects(step);
         cam_init_records();
         fxslot_setup_scene_lights(3, 0);
         vmu_menu_init();
@@ -39,7 +44,7 @@ void vmu_autosave_scene_update(void)
         snd_stop_port(4);
         cam_request_mode(28, 0, 240);
     case 1:
-        if (!g_game_work.b299 && !g_game_work.b302) {
+        if (!g_game_work.f12b && !g_game_work.f12e) {
             vmu_autosave_scene_step();
             cam_update_view_matrices();
             fxslot_update_all();
@@ -48,6 +53,7 @@ void vmu_autosave_scene_update(void)
         game_draw_frame();
     }
 }
+/* Automatic save question: loads the scene and runs the prompt */
 void vmu_autosave_scene_step(void)
 {
     switch (g_game_work_sub) {
@@ -58,8 +64,8 @@ void vmu_autosave_scene_step(void)
         (*(int *)&g_screen_fade_rgb.active) = (*(int *)&g_screen_fade_rgb.kind) =
             (*(int *)&g_screen_fade_rgb.state) = 0;
         cam_reset_shake(0, 0, 99, 0);
-        res_switch_scene(2);
-        res_switch_scene(13);
+        res_switch_scene(RES_SCENE_TITLE);
+        res_switch_scene(RES_SCENE_OPTION);
         logo_spawn_overlay(0.5f);
     case 1:
         vmu_menu_autosave_prompt_main();
@@ -69,6 +75,6 @@ void vmu_autosave_scene_step(void)
         g_7f2f06 = 0;
         break;
     }
-    obj_tick_class(5);
-    obj_update_matrices_class(5);
+    obj_tick_class(OBJ_CLASS_FX);
+    obj_update_matrices_class(OBJ_CLASS_FX);
 }

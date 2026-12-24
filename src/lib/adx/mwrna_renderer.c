@@ -227,11 +227,12 @@ void mwRnaInit(void)
     memset(g_mwrna_objs, 0, sizeof(g_mwrna_objs));
     memset(g_mwrna_zero_data, 0, sizeof(g_mwrna_zero_data));
     p = g_mwrna_work;
-    
+
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         *p = 0x80808080;
     }
-    
+
     for (i = 0; i < MWRNA_ZERO_NWORD; i = i + 1) {
         *p++ = 0x80808080;
     }
@@ -258,11 +259,12 @@ void mwRnaFinish(void)
     memset(g_mwrna_objs, 0, sizeof(g_mwrna_objs));
     memset(g_mwrna_zero_data, 0, sizeof(g_mwrna_zero_data));
     p = g_mwrna_work;
-    
+
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         *p = 0x80808080;
     }
-    
+
     for (i = 0; i < MWRNA_ZERO_NWORD; i = i + 1) {
         *p++ = 0x80808080;
     }
@@ -311,7 +313,7 @@ MWRNA_OBJ *mwlRnaAllocObj(void)
 MWRNA mwRnaCreate(SJ *sj, Sint32 nch)
 {
     MWRNA_OBJ *rna;
-    SJ *p; 
+    SJ *p;
     Sint32 ptr;
     Sint32 size;
     Sint32 imask;
@@ -325,7 +327,7 @@ MWRNA mwRnaCreate(SJ *sj, Sint32 nch)
         mwRnaErrCallFunc(k_err_e1202_mwrnacreate_illigal);
         return 0;
     }
-    
+
     p = sj;
     for (i = 0; i < nch; i++) {
         if (sj[i] == 0) {
@@ -406,8 +408,7 @@ void mwRnaStart(MWRNA rna)
     mwRnaUnlockCs(&imask);
 }
 
-Sint32 mwlRnaTransfer(MWRNA_OBJ *rna, Sint32 ch, void *src, Sint32 dst,
-                       Sint32 size)
+Sint32 mwlRnaTransfer(MWRNA_OBJ *rna, Sint32 ch, void *src, Sint32 dst, Sint32 size)
 {
     Sint32 err;
 
@@ -486,7 +487,7 @@ void mwRnaContinue(MWRNA rna)
     }
     mwRnaLockCs(&imask);
     if (rna->pause == 1) {
-        
+
         if (rna->swsave != 2 && rna->swsave != 0) {
             mwRnaGetTime(rna, &ncount, &tscale);
             ndata = mwRnaGetNumData(rna);
@@ -558,12 +559,13 @@ void mwlRnaAddWrPos(MWRNA_OBJ *rna)
         SJ_PUTCHUNK(rna->sj[i], SJ_LIN_FREE, &ck1);
         SJ_UNGETCHUNK(rna->sj[i], SJ_LIN_DATA, &ck2);
     }
-    
+
     if (rna->wrpos == 0 && rna->sfreq != MWRNA_SND_SFREQ) {
         for (i = 0; i < rna->nch; i++) {
             src = rna->ck[i].data;
             dst = rna->bufptr[i] + (rna->bufsize * rna->bps / 8);
-            
+
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0) {
                 mw_rna_noop_hook();
             }
@@ -581,7 +583,7 @@ void mwlRnaAddFlushPos(MWRNA_OBJ *rna)
     Sint32 i;
     Sint32 dst;
 
-    
+
     if (rna->flshpos == 0 && rna->sfreq != MWRNA_SND_SFREQ) {
         if (rna->bps == 4) {
             zero = g_mwrna_work;
@@ -590,7 +592,8 @@ void mwlRnaAddFlushPos(MWRNA_OBJ *rna)
         }
         for (i = 0; i < rna->nch; i++) {
             dst = rna->bufptr[i] + (rna->bufsize * rna->bps / 8);
-            
+
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0) {
                 mw_rna_noop_hook();
             }
@@ -755,11 +758,12 @@ void mwlRnaStartCopy(MWRNA_OBJ *rna)
     rest = rna->bufsize - rna->wrpos;
     n = (n >= rest) ? rest : n;
     n = (n >> 4) << 4;
-    
+
     nbyte = n * bps / (0.0F ? 0 : 8);
     for (i = 0; i < rna->nch; i++) {
         src = rna->ck[i].data;
         dst = rna->bufptr[i] + (rna->wrpos * rna->bps / 8);
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0) {
             mwlRnaTransfer(rna, i, src, dst, nbyte);
         }
@@ -790,7 +794,7 @@ void mwlRnaStartFlushCopy(MWRNA_OBJ *rna)
         n = room;
     } else {
         n = rest;
-        
+
         goto clamp;
     }
 clamp:
@@ -798,10 +802,9 @@ clamp:
     if (n >= lim) {
         n = lim;
     } else {
-        
     }
     n = n / unit * unit;
-    
+
     nbyte = n * bps / (0.0F ? 0 : 8);
     if (bps == 4) {
         zero = g_mwrna_work;
@@ -810,7 +813,8 @@ clamp:
     }
     for (i = 0; i < rna->nch; i++) {
         dst = rna->bufptr[i] + (rna->flshpos * rna->bps / 8);
-        
+
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0) {
             mwRnaSetPlaySw(rna, rna->pause);
         }
@@ -821,14 +825,12 @@ clamp:
 
 void mwlRnaExecSvrHndl(MWRNA_OBJ *rna)
 {
-    if (mwRnaGetTransSw(rna) == 1 && rna->copying == 1 &&
-        mwlRnaIsCopyEnd(rna) == 1) {
+    if (mwRnaGetTransSw(rna) == 1 && rna->copying == 1 && mwlRnaIsCopyEnd(rna) == 1) {
         mwlRnaAddWrPos(rna);
         rna->copying = 0;
     }
     if (rna->flush == 1) {
-        if (rna->sj[0]->vtbl->GetNumData(rna->sj[0], SJ_LIN_DATA) <
-            MWRNA_FLUSH_MIN) {
+        if (rna->sj[0]->vtbl->GetNumData(rna->sj[0], SJ_LIN_DATA) < MWRNA_FLUSH_MIN) {
             mwRnaSetTransSw(rna, 0);
             rna->flush = 0;
         }
@@ -850,8 +852,8 @@ void mwlRnaExecSvrHndl(MWRNA_OBJ *rna)
         mwlRnaStartCopy(rna);
         rna->copying = 1;
     }
-    if (rna->stat == (MWRNA_SW_AUTO | MWRNA_SW_TRANS) &&
-        rna->ndata >= rna->playndata && rna->pause == 0) {
+    if (rna->stat == (MWRNA_SW_AUTO | MWRNA_SW_TRANS) && rna->ndata >= rna->playndata &&
+        rna->pause == 0) {
         mwRnaSetPlaySw(rna, 1);
         rna->playndata = MWRNA_NO_AUTOPLAY;
     }

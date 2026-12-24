@@ -15,7 +15,7 @@ typedef struct GameObject GameObject;
 typedef struct ObjPart ObjPart;
 struct ObjPart {
     unsigned char active; /* 0x000 */
-    unsigned char f01; /* 0x001 */
+    unsigned char timer; /* 0x001 frame countdown of the marker effects */
     short flags; /* 0x002 */
     Vec3 pos; /* 0x004 */
     Rot3 rot; /* 0x010 */
@@ -34,15 +34,15 @@ struct ObjPart {
 typedef struct StageRec StageRec;
 struct StageRec {
     signed char type; /* 0x000 1, 2, 3, 4, 8, 11, 12, 13, 15 */
-    signed char f1; /* 0x001 */
+    signed char variant; /* 0x001 variant of the type, or a second model */
     signed char model; /* 0x002 */
-    signed char f3; /* 0x003 */
+    signed char debris; /* 0x003 debris group when it breaks, -1 = none */
     signed char hit_a; /* 0x004 */
     signed char hit_b; /* 0x005 */
     signed char rec_index; /* 0x006 */
     signed char gimmick; /* 0x007 index into the gimmick spawner table */
-    signed char f8; /* 0x008 */
-    signed char f9; /* 0x009 */
+    signed char special_flag; /* 0x008 PUSH_* */
+    signed char slide_off; /* 0x009 as in GameObject */
 };
 
 struct GameObject {
@@ -51,16 +51,17 @@ struct GameObject {
     unsigned char cls; /* 0x002 list index 0..9 (obj_create's first argument) */
     signed char slot; /* 0x003 owner's player slot 0/1; 2 = none */
     signed char kind; /* 0x004 kind or subtype */
-    unsigned char prio; /* 0x005 draw priority, usually 0x19 */
+    unsigned char prio; /* 0x005 bit mask of the lights (LIGHT*), not a priority */
     short flags; /* 0x006 draw/update mask, 0x80 = skipped by the draw pass */
     signed char state; /* 0x008 every update function switches on it */
     signed char sub; /* 0x009 */
     signed char step; /* 0x00A */
     signed char step2; /* 0x00B */
-    signed char f0c; /* 0x00C */
-    signed char f0d; /* 0x00D */
-    signed char f0e; /* 0x00E */
-    signed char f0f; /* 0x00F */
+    signed char
+        work_a; /* 0x00C scratch bytes: each kind of object uses them its own way, often as further steps */
+    signed char work_b; /* 0x00D items: spawn spot, -1 = none */
+    signed char work_c; /* 0x00E */
+    signed char work_d; /* 0x00F */
     void (*update)(GameObject *); /* 0x010 */
     GameObject *prev; /* 0x014 links of the class list */
     GameObject *next; /* 0x018 */
@@ -86,7 +87,8 @@ struct GameObject {
     signed char hit_b; /* 0x102 */
     signed char f103; /* 0x103 */
     signed char f104; /* 0x104 */
-    signed char hit_on[3]; /* 0x105 hit box enables */
+    signed char hit_on
+        [3]; /* 0x105 nonzero = OFF: [0] its attacks, [1] being hit, [2] its shape in the world */
     signed char hit_count; /* 0x108 */
     signed char f109; /* 0x109 */
     signed char hit_effect_on; /* 0x10A */
@@ -100,9 +102,9 @@ struct GameObject {
     char _pad249[0x24C - 0x249];
     float volume[6]; /* 0x24C */
     char _pad264[0x270 - 0x264];
-    float f270; /* 0x270 */
+    float contact_x; /* 0x270 how the contacts of this frame moved the object */
     float ground_contact; /* 0x274 > 0 on the ground */
-    float f278; /* 0x278 */
+    float contact_z; /* 0x278 */
     signed char surface_type; /* 0x27C */
     char _pad27D[0x280 - 0x27D];
     void *contact_vol[5]; /* 0x280 */
@@ -115,7 +117,7 @@ struct GameObject {
     float ground_height; /* 0x2D4 */
     signed char nwalls; /* 0x2D8 */
     signed char special_flag; /* 0x2D9 */
-    signed char f2da; /* 0x2DA */
+    signed char slide_off; /* 0x2DA what lands on it slides down */
     signed char f2db; /* 0x2DB */
     signed char nparts; /* 0x2DC obj_create */
     signed char part_kind; /* 0x2DD */
@@ -124,8 +126,8 @@ struct GameObject {
     StageRec *rec; /* 0x308 placement record (stage objects) */
     signed char item_kind; /* 0x30C */
     signed char mode; /* 0x30D items and stage objects */
-    signed char f30e; /* 0x30E */
-    signed char f30f; /* 0x30F */
+    signed char variant; /* 0x30E variant of the type (StageRec.variant) */
+    signed char shadow_size; /* 0x30F 0 none, 1 to 4 = 0.25, 0.75, 1, 1.5 */
     signed char touched[2]; /* 0x310 by player slot */
     signed char f312; /* 0x312 */
     signed char f313; /* 0x313 */

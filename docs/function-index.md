@@ -620,11 +620,11 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c0653c8` | `pl_mode11_phase1` | `c_body` | Mode 11 phase 1 |
 | `0c06680a` | `pl_mode15_cls15_f1_phase1` | `c_body` | Mode 15, held item class 15, phase 1 |
 | `0c066dc8` | `pl_mode15_cls14_f1_phase1` | `c_body` | Mode 15, held item class 14, phase 1 |
-| `0c067e1c` | `pl_falcon_attack_kind24_start` | `c_body` | Falcon special kinds 2 and 4: spends gauge and starts the whirl |
-| `0c068216` | `pl_falcon_attack_kind13_phase0` | `c_body` | Falcon special kinds 1 and 3, phase 0: spends gauge and starts |
-| `0c068284` | `pl_falcon_attack_kind13_phase1` | `c_body` | Falcon special kinds 1 and 3, phase 1 |
-| `0c068304` | `pl_falcon_attack_kind13_phase2` | `c_body` | Falcon special kinds 1 and 3, phase 2 |
-| `0c068488` | `pl_falcon_attack_kind68_check_passed_target` | `c_body` | Falcon special kinds 6 and 8: tests if the target was passed |
+| `0c067e1c` | `pl_falcon_attack_kind24_start` | `c_body` | Falcon power attacks 2 and 4: spends gauge and starts the whirl |
+| `0c068216` | `pl_falcon_attack_kind13_phase0` | `c_body` | Falcon power attacks 1 and 3, phase 0: spends gauge and starts |
+| `0c068284` | `pl_falcon_attack_kind13_phase1` | `c_body` | Falcon power attacks 1 and 3, phase 1 |
+| `0c068304` | `pl_falcon_attack_kind13_phase2` | `c_body` | Falcon power attacks 1 and 3, phase 2 |
+| `0c068488` | `pl_falcon_attack_kind68_check_passed_target` | `c_body` | Falcon power attacks 6 and 8: tests if the target was passed |
 | `0c068558` | `pl_falcon_bounce_off_contact` | `c_body` | Turns Falcon away from a touched wall or floor |
 | `0c069414` | `pl_falcon_victim_phase0` | `c_body` | Falcon throw victim, phase 0 |
 | `0c06a098` | `pl_ryoma_mode10_phase0` | `c_body` | Ryoma mode 10 phase 0 |
@@ -633,25 +633,25 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c06a69e` | `pl_ryoma_attack_init` | `c_body` | Ryoma attack start: dispatches by move mode |
 | `0c06a8ac` | `pl_ryoma_attack_update` | `c_body` | Ryoma attack update: dispatches by move mode |
 | `0c06acec` | `pl_ryoma_attack_dispatch` | `c_body` | Ryoma power form attacks: dispatches by attack kind |
-| `0c06b13a` | `pl_ryoma_attack_kind68_phase0` | `c_body` | Ryoma special kinds 6 and 8, phase 0 |
-| `0c06b4c0` | `pl_ryoma_attack_kind68_phase3` | `c_body` | Ryoma special kinds 6 and 8, phase 3 |
-| `0c06b5b2` | `pl_ryoma_attack_kind3_start_slash` | `c_body` | Ryoma special kind 3: starts a hop slash |
-| `0c06b630` | `pl_ryoma_attack_kind3_phase1` | `c_body` | Ryoma special kind 3, phase 1: slash effects by frame |
+| `0c06b13a` | `pl_ryoma_attack_kind68_phase0` | `c_body` | Ryoma power attacks 6 and 8, phase 0 |
+| `0c06b4c0` | `pl_ryoma_attack_kind68_phase3` | `c_body` | Ryoma power attacks 6 and 8, phase 3 |
+| `0c06b5b2` | `pl_ryoma_attack_kind3_start_slash` | `c_body` | Ryoma power attack 3: starts a hop slash |
+| `0c06b630` | `pl_ryoma_attack_kind3_phase1` | `c_body` | Ryoma power attack 3, phase 1: slash effects by frame |
 | `0c06b868` | `pl_ryoma_buttons_held` | `c_body` | Tests held attack buttons for Ryoma specials |
 | `0c06b8ee` | `pl_ryoma_step_blade_trail_table` | `c_body` | Spawns blade trail effects from a frame table |
-| `0c06b98c` | `pl_ryoma_attack_kind2_phase1` | `c_body` | Ryoma special kind 2, phase 1 |
-| `0c06baec` | `pl_ryoma_attack_kind2_phase3` | `c_body` | Ryoma special kind 2, phase 3 |
-| `0c06bccc` | `pl_ryoma_attack_kind4_phase0` | `c_body` | Ryoma special kind 4, phase 0 |
-| `0c06bd5e` | `pl_ryoma_attack_kind4_phase1` | `c_body` | Ryoma special kind 4, phase 1 |
-| `0c06be24` | `pl_ryoma_attack_kind4_phase2` | `c_body` | Ryoma special kind 4, phase 2 |
-| `0c06be98` | `pl_ryoma_attack_kind4_phase3` | `c_body` | Ryoma special kind 4, phase 3 |
-| `0c06bf90` | `pl_ryoma_attack_kind4_phase4` | `c_body` | Ryoma special kind 4, phase 4 |
-| `0c06c15e` | `pl_ryoma_attack_kind5_phase0` | `c_body` | Ryoma special kind 5, phase 0 |
-| `0c06c1c8` | `pl_ryoma_attack_kind5_phase1` | `c_body` | Ryoma special kind 5, phase 1 |
-| `0c06c2ac` | `pl_ryoma_attack_kind5_phase2` | `c_body` | Ryoma special kind 5, phase 2 |
-| `0c06c348` | `pl_ryoma_attack_kind7_phase0` | `c_body` | Ryoma special kind 7, phase 0 |
-| `0c06c3a8` | `pl_ryoma_attack_kind7_phase1` | `c_body` | Ryoma special kind 7, phase 1 |
-| `0c06c4e0` | `pl_ryoma_attack_kind7_phase2` | `c_body` | Ryoma special kind 7, phase 2 |
+| `0c06b98c` | `pl_ryoma_attack_kind2_phase1` | `c_body` | Ryoma power attack 2, phase 1 |
+| `0c06baec` | `pl_ryoma_attack_kind2_phase3` | `c_body` | Ryoma power attack 2, phase 3 |
+| `0c06bccc` | `pl_ryoma_attack_kind4_phase0` | `c_body` | Ryoma power attack 4, phase 0 |
+| `0c06bd5e` | `pl_ryoma_attack_kind4_phase1` | `c_body` | Ryoma power attack 4, phase 1 |
+| `0c06be24` | `pl_ryoma_attack_kind4_phase2` | `c_body` | Ryoma power attack 4, phase 2 |
+| `0c06be98` | `pl_ryoma_attack_kind4_phase3` | `c_body` | Ryoma power attack 4, phase 3 |
+| `0c06bf90` | `pl_ryoma_attack_kind4_phase4` | `c_body` | Ryoma power attack 4, phase 4 |
+| `0c06c15e` | `pl_ryoma_attack_kind5_phase0` | `c_body` | Ryoma power attack 5, phase 0 |
+| `0c06c1c8` | `pl_ryoma_attack_kind5_phase1` | `c_body` | Ryoma power attack 5, phase 1 |
+| `0c06c2ac` | `pl_ryoma_attack_kind5_phase2` | `c_body` | Ryoma power attack 5, phase 2 |
+| `0c06c348` | `pl_ryoma_attack_kind7_phase0` | `c_body` | Ryoma power attack 7, phase 0 |
+| `0c06c3a8` | `pl_ryoma_attack_kind7_phase1` | `c_body` | Ryoma power attack 7, phase 1 |
+| `0c06c4e0` | `pl_ryoma_attack_kind7_phase2` | `c_body` | Ryoma power attack 7, phase 2 |
 | `0c06c7b4` | `pl_ryoma_state12_init` | `c_body` | Ryoma state 12: start |
 | `0c06c852` | `pl_ryoma_state12_form0_step` | `c_body` | Ryoma state 12: step without the transformation effects |
 | `0c06c8b0` | `pl_ryoma_state12_form1_step` | `c_body` | Ryoma state 12: step with the transformation effects |
@@ -688,28 +688,28 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c06f6ca` | `pl_wangtang_rapid_kick_loop` | `c_body` | Unused Wang Tang rapid kicks: repeats kicks while the button is pressed |
 | `0c06f818` | `pl_wangtang_rapid_kick_land` | `c_body` | Unused Wang Tang rapid kicks: fall and landing |
 | `0c06f8a8` | `pl_wangtang_ground_shot_start` | `c_body` | Unused Wang Tang shot: stops and starts motion 96 |
-| `0c06fa2e` | `pl_wangtang_attack_kind68_phase0` | `c_body` | Wang Tang special kinds 6 and 8, phase 0 |
-| `0c06faa0` | `pl_wangtang_attack_kind68_phase1` | `c_body` | Wang Tang special kinds 6 and 8, phase 1 |
-| `0c06fb22` | `pl_wangtang_attack_kind68_phase2` | `c_body` | Wang Tang special kinds 6 and 8, phase 2 |
-| `0c06fc84` | `pl_wangtang_attack_kind68_phase3` | `c_body` | Wang Tang special kinds 6 and 8, phase 3 |
-| `0c06ff9c` | `pl_wangtang_attack_kind68_phase4` | `c_body` | Wang Tang special kinds 6 and 8, phase 4 |
-| `0c0700c4` | `pl_wangtang_attack_kind68_phase5` | `c_body` | Wang Tang special kinds 6 and 8, phase 5 |
-| `0c07030a` | `pl_wangtang_attack_kind68_phase6` | `c_body` | Wang Tang special kinds 6 and 8, phase 6 |
-| `0c070414` | `pl_wangtang_attack_kind68_phase7` | `c_body` | Wang Tang special kinds 6 and 8, phase 7 |
-| `0c070480` | `pl_wangtang_attack_kind68_phase8` | `c_body` | Wang Tang special kinds 6 and 8, phase 8 |
-| `0c0704f4` | `pl_wangtang_attack_kind68_phase9` | `c_body` | Wang Tang special kinds 6 and 8, phase 9: ends the action |
-| `0c070598` | `pl_wangtang_attack_kind13_phase0` | `c_body` | Wang Tang special kinds 1 and 3, phase 0: spends gauge |
-| `0c070618` | `pl_wangtang_attack_kind13_phase1` | `c_body` | Wang Tang special kinds 1 and 3, phase 1 |
-| `0c07080e` | `pl_wangtang_attack_kind13_phase2` | `c_body` | Wang Tang special kinds 1 and 3, phase 2 |
-| `0c070a06` | `pl_wangtang_attack_kind13_phase3` | `c_body` | Wang Tang special kinds 1 and 3, phase 3 |
+| `0c06fa2e` | `pl_wangtang_attack_kind68_phase0` | `c_body` | Wang Tang power attacks 6 and 8, phase 0 |
+| `0c06faa0` | `pl_wangtang_attack_kind68_phase1` | `c_body` | Wang Tang power attacks 6 and 8, phase 1 |
+| `0c06fb22` | `pl_wangtang_attack_kind68_phase2` | `c_body` | Wang Tang power attacks 6 and 8, phase 2 |
+| `0c06fc84` | `pl_wangtang_attack_kind68_phase3` | `c_body` | Wang Tang power attacks 6 and 8, phase 3 |
+| `0c06ff9c` | `pl_wangtang_attack_kind68_phase4` | `c_body` | Wang Tang power attacks 6 and 8, phase 4 |
+| `0c0700c4` | `pl_wangtang_attack_kind68_phase5` | `c_body` | Wang Tang power attacks 6 and 8, phase 5 |
+| `0c07030a` | `pl_wangtang_attack_kind68_phase6` | `c_body` | Wang Tang power attacks 6 and 8, phase 6 |
+| `0c070414` | `pl_wangtang_attack_kind68_phase7` | `c_body` | Wang Tang power attacks 6 and 8, phase 7 |
+| `0c070480` | `pl_wangtang_attack_kind68_phase8` | `c_body` | Wang Tang power attacks 6 and 8, phase 8 |
+| `0c0704f4` | `pl_wangtang_attack_kind68_phase9` | `c_body` | Wang Tang power attacks 6 and 8, phase 9: ends the action |
+| `0c070598` | `pl_wangtang_attack_kind13_phase0` | `c_body` | Wang Tang power attacks 1 and 3, phase 0: spends gauge |
+| `0c070618` | `pl_wangtang_attack_kind13_phase1` | `c_body` | Wang Tang power attacks 1 and 3, phase 1 |
+| `0c07080e` | `pl_wangtang_attack_kind13_phase2` | `c_body` | Wang Tang power attacks 1 and 3, phase 2 |
+| `0c070a06` | `pl_wangtang_attack_kind13_phase3` | `c_body` | Wang Tang power attacks 1 and 3, phase 3 |
 | `0c070b98` | `pl_wangtang_aimed_shot_start` | `c_body` | Unused Wang Tang aimed shots: stops and starts motion 96 |
 | `0c070bf4` | `pl_wangtang_aimed_shot_first` | `c_body` | Unused Wang Tang aimed shots: aims, fires shot 0 and tests for the next |
 | `0c070d3c` | `pl_wangtang_aimed_shot_second` | `c_body` | Unused Wang Tang aimed shots: aims, fires shot 1 and tests for the next |
 | `0c070e84` | `pl_wangtang_aimed_shot_last` | `c_body` | Unused Wang Tang aimed shots: aims and fires shot 2 |
-| `0c070f52` | `pl_wangtang_attack_kind57_phase0` | `c_body` | Wang Tang special kinds 5 and 7, phase 0 |
-| `0c070fd0` | `pl_wangtang_attack_kind57_phase1` | `c_body` | Wang Tang special kinds 5 and 7, phase 1 |
-| `0c0710a8` | `pl_wangtang_attack_kind57_phase2` | `c_body` | Wang Tang special kinds 5 and 7, phase 2 |
-| `0c0711b4` | `pl_wangtang_attack_kind57_phase3` | `c_body` | Wang Tang special kinds 5 and 7, phase 3 |
+| `0c070f52` | `pl_wangtang_attack_kind57_phase0` | `c_body` | Wang Tang power attacks 5 and 7, phase 0 |
+| `0c070fd0` | `pl_wangtang_attack_kind57_phase1` | `c_body` | Wang Tang power attacks 5 and 7, phase 1 |
+| `0c0710a8` | `pl_wangtang_attack_kind57_phase2` | `c_body` | Wang Tang power attacks 5 and 7, phase 2 |
+| `0c0711b4` | `pl_wangtang_attack_kind57_phase3` | `c_body` | Wang Tang power attacks 5 and 7, phase 3 |
 | `0c071d0e` | `pl_wangtang_victim_phase0` | `c_body` | Wang Tang throw victim, phase 0 |
 | `0c0732d8` | `pl_jack_mode12_jump_at_opponent` | `c_body` | Jack mode 12: waits, then jumps at the opponent |
 | `0c0734a8` | `pl_jack_mode12_phase3` | `c_body` | Jack mode 12 phase 3: falls and lands |
@@ -766,13 +766,13 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c079c90` | `pl_gunrock_victim_dispatch` | `c_body` | Gunrock entry of the throw victim table |
 | `0c07b0f2` | `pl_garuda_mode13_update` | `c_body` | Garuda mode 13 phase dispatcher |
 | `0c07b3cc` | `pl_garuda_attack_dispatch` | `c_body` | Garuda power form attacks: dispatches by attack kind |
-| `0c07c1e4` | `pl_garuda_attack_kind7_phase0` | `c_body` | Garuda special kind 7, phase 0: stops and starts the cast |
-| `0c07c23e` | `pl_garuda_attack_kind7_phase1` | `c_body` | Garuda special kind 7, phase 1: spawns the charge effects |
-| `0c07c290` | `pl_garuda_attack_kind7_phase2` | `c_body` | Garuda special kind 7, phase 2: fires ten falling shots |
-| `0c07c32c` | `pl_garuda_attack_kind7_phase3` | `c_body` | Garuda special kind 7, phase 3: holds the pose |
-| `0c07c360` | `pl_garuda_attack_kind7_phase4` | `c_body` | Garuda special kind 7, phase 4: starts the fall |
-| `0c07c392` | `pl_garuda_attack_kind7_phase5` | `c_body` | Garuda special kind 7, phase 5: falls and lands |
-| `0c07c3ea` | `pl_garuda_attack_kind7` | `c_body` | Garuda special kind 7: phase dispatcher |
+| `0c07c1e4` | `pl_garuda_attack_kind7_phase0` | `c_body` | Garuda power attack 7, phase 0: stops and starts the cast |
+| `0c07c23e` | `pl_garuda_attack_kind7_phase1` | `c_body` | Garuda power attack 7, phase 1: spawns the charge effects |
+| `0c07c290` | `pl_garuda_attack_kind7_phase2` | `c_body` | Garuda power attack 7, phase 2: fires ten falling shots |
+| `0c07c32c` | `pl_garuda_attack_kind7_phase3` | `c_body` | Garuda power attack 7, phase 3: holds the pose |
+| `0c07c360` | `pl_garuda_attack_kind7_phase4` | `c_body` | Garuda power attack 7, phase 4: starts the fall |
+| `0c07c392` | `pl_garuda_attack_kind7_phase5` | `c_body` | Garuda power attack 7, phase 5: falls and lands |
+| `0c07c3ea` | `pl_garuda_attack_kind7` | `c_body` | Garuda power attack 7: phase dispatcher |
 | `0c07c4c2` | `pl_garuda_state22_phase0` | `c_body` | Garuda state 22: starts motion bank 3 |
 | `0c07c4ec` | `pl_garuda_state22_phase1` | `c_body` | Garuda state 22: landing sound and end of the motion |
 | `0c07c708` | `pl_garuda_special_id0_phase0` | `c_body` | Garuda throw 0, phase 0: grabs the opponent |
@@ -812,45 +812,45 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c0816d2` | `pl_rouge_mode07_phase1` | `c_body` | Rouge mode 7 phase 1: flight, lands on a hit or misses |
 | `0c0817cc` | `pl_rouge_mode07_phase2` | `c_body` | Rouge mode 7 phase 2: end motion with fire sprites |
 | `0c081870` | `pl_rouge_mode07_update` | `c_body` | Rouge mode 7 phase dispatcher |
-| `0c0818c4` | `pl_rouge_attack_kind1_phase0` | `c_body` | Rouge special kind 1, phase 0: spends gauge and starts |
-| `0c081940` | `pl_rouge_attack_kind1_phase1` | `c_body` | Rouge special kind 1, phase 1: short wait |
-| `0c081984` | `pl_rouge_attack_kind1_phase2` | `c_body` | Rouge special kind 1, phase 2: fires shots at the opponent every five frames |
-| `0c081a20` | `pl_rouge_attack_kind1_phase3` | `c_body` | Rouge special kind 1, phase 3: ends the action |
-| `0c081a46` | `pl_rouge_attack_kind1` | `c_body` | Rouge special kind 1: phase dispatcher |
-| `0c081a70` | `pl_rouge_attack_kind3_phase0` | `c_body` | Rouge special kind 3, phase 0: spends gauge and starts in the air |
-| `0c081ad2` | `pl_rouge_attack_kind3_phase1` | `c_body` | Rouge special kind 3, phase 1: waits for the end of the shot motion |
-| `0c081b1c` | `pl_rouge_attack_kind3_phase2` | `c_body` | Rouge special kind 3, phase 2: falls and lands, can chain another special |
-| `0c081b72` | `pl_rouge_attack_kind3_phase3` | `c_body` | Rouge special kind 3, last phase: ends the action |
-| `0c081b98` | `pl_rouge_attack_kind3` | `c_body` | Rouge special kind 3: phase dispatcher |
-| `0c081bd8` | `pl_rouge_attack_kind2_phase0` | `c_body` | Rouge special kind 2, phase 0: spends gauge and starts the flaming dash |
-| `0c081db2` | `pl_rouge_attack_kind2_phase1` | `c_body` | Rouge special kind 2, phase 1: dash with up to three hits |
-| `0c081fa4` | `pl_rouge_attack_kind2_phase2` | `c_body` | Rouge special kind 2, phase 2: falls and lands |
-| `0c081fec` | `pl_rouge_attack_kind2_phase3` | `c_body` | Rouge special kind 2, phase 3: ends the action |
-| `0c082012` | `pl_rouge_attack_kind2` | `c_body` | Rouge special kind 2: phase dispatcher |
-| `0c082058` | `pl_rouge_attack_kind4_phase0` | `c_body` | Rouge special kind 4, phase 0: spends gauge and starts the air dash |
-| `0c08222c` | `pl_rouge_attack_kind4_phase1` | `c_body` | Rouge special kind 4, phase 1: dash with up to three hits |
-| `0c0823f8` | `pl_rouge_attack_kind4_phase2` | `c_body` | Rouge special kind 4, phase 2: falls and lands |
-| `0c082440` | `pl_rouge_attack_kind4_phase3` | `c_body` | Rouge special kind 4, phase 3: ends the action |
-| `0c082466` | `pl_rouge_attack_kind4` | `c_body` | Rouge special kind 4: phase dispatcher |
-| `0c082490` | `pl_rouge_attack_kind5_phase0` | `c_body` | Rouge special kind 5, phase 0: stops and starts the cast |
-| `0c082504` | `pl_rouge_attack_kind5_phase1` | `c_body` | Rouge special kind 5, phase 1: spawns the eight-way burst and ends |
-| `0c082574` | `pl_rouge_attack_kind5` | `c_body` | Rouge special kind 5: phase dispatcher |
-| `0c08258e` | `pl_rouge_attack_kind6_phase0` | `c_body` | Rouge special kind 6, phase 0: stops and starts |
-| `0c0825ee` | `pl_rouge_attack_kind6_phase1` | `c_body` | Rouge special kind 6, phase 1: spins while moved by the stick |
-| `0c0827dc` | `pl_rouge_attack_kind6_phase2` | `c_body` | Rouge special kind 6, phase 2: both fighters vanish in smoke |
-| `0c0829da` | `pl_rouge_attack_kind6_phase3` | `c_body` | Rouge special kind 6, phase 3: starts the throw scene |
-| `0c082a0c` | `pl_rouge_attack_kind6_end` | `c_body` | Rouge special kind 6: ends the action |
-| `0c082a18` | `pl_rouge_attack_kind6` | `c_body` | Rouge special kind 6: phase dispatcher |
-| `0c082a5c` | `pl_rouge_attack_kind7_phase0` | `c_body` | Rouge special kind 7, phase 0: stops in the air and starts the cast |
-| `0c082aac` | `pl_rouge_attack_kind7_phase1` | `c_body` | Rouge special kind 7, phase 1: cast, then starts the fall |
-| `0c082afe` | `pl_rouge_attack_kind7_phase2` | `c_body` | Rouge special kind 7, phase 2: falls and lands |
-| `0c082b42` | `pl_rouge_attack_kind7` | `c_body` | Rouge special kind 7: phase dispatcher |
-| `0c082b90` | `pl_rouge_attack_kind8_phase0` | `c_body` | Rouge special kind 8, phase 0: stops in the air and starts the cast |
-| `0c082bec` | `pl_rouge_attack_kind8_phase1` | `c_body` | Rouge special kind 8, phase 1: turns to the opponent |
-| `0c082c2a` | `pl_rouge_attack_kind8_phase2` | `c_body` | Rouge special kind 8, phase 2: flies, moved by the stick |
-| `0c082dec` | `pl_rouge_attack_kind8_phase3` | `c_body` | Rouge special kind 8, phase 3: falls and lands |
-| `0c082e34` | `pl_rouge_attack_kind8_phase4` | `c_body` | Rouge special kind 8, last phase: ends the action |
-| `0c082e5a` | `pl_rouge_attack_kind8` | `c_body` | Rouge special kind 8: phase dispatcher |
+| `0c0818c4` | `pl_rouge_attack_kind1_phase0` | `c_body` | Rouge power attack 1, phase 0: spends gauge and starts |
+| `0c081940` | `pl_rouge_attack_kind1_phase1` | `c_body` | Rouge power attack 1, phase 1: short wait |
+| `0c081984` | `pl_rouge_attack_kind1_phase2` | `c_body` | Rouge power attack 1, phase 2: fires shots at the opponent every five frames |
+| `0c081a20` | `pl_rouge_attack_kind1_phase3` | `c_body` | Rouge power attack 1, phase 3: ends the action |
+| `0c081a46` | `pl_rouge_attack_kind1` | `c_body` | Rouge power attack 1: phase dispatcher |
+| `0c081a70` | `pl_rouge_attack_kind3_phase0` | `c_body` | Rouge power attack 3, phase 0: spends gauge and starts in the air |
+| `0c081ad2` | `pl_rouge_attack_kind3_phase1` | `c_body` | Rouge power attack 3, phase 1: waits for the end of the shot motion |
+| `0c081b1c` | `pl_rouge_attack_kind3_phase2` | `c_body` | Rouge power attack 3, phase 2: falls and lands, can chain another power attack |
+| `0c081b72` | `pl_rouge_attack_kind3_phase3` | `c_body` | Rouge power attack 3, last phase: ends the action |
+| `0c081b98` | `pl_rouge_attack_kind3` | `c_body` | Rouge power attack 3: phase dispatcher |
+| `0c081bd8` | `pl_rouge_attack_kind2_phase0` | `c_body` | Rouge power attack 2, phase 0: spends gauge and starts the flaming dash |
+| `0c081db2` | `pl_rouge_attack_kind2_phase1` | `c_body` | Rouge power attack 2, phase 1: dash with up to three hits |
+| `0c081fa4` | `pl_rouge_attack_kind2_phase2` | `c_body` | Rouge power attack 2, phase 2: falls and lands |
+| `0c081fec` | `pl_rouge_attack_kind2_phase3` | `c_body` | Rouge power attack 2, phase 3: ends the action |
+| `0c082012` | `pl_rouge_attack_kind2` | `c_body` | Rouge power attack 2: phase dispatcher |
+| `0c082058` | `pl_rouge_attack_kind4_phase0` | `c_body` | Rouge power attack 4, phase 0: spends gauge and starts the air dash |
+| `0c08222c` | `pl_rouge_attack_kind4_phase1` | `c_body` | Rouge power attack 4, phase 1: dash with up to three hits |
+| `0c0823f8` | `pl_rouge_attack_kind4_phase2` | `c_body` | Rouge power attack 4, phase 2: falls and lands |
+| `0c082440` | `pl_rouge_attack_kind4_phase3` | `c_body` | Rouge power attack 4, phase 3: ends the action |
+| `0c082466` | `pl_rouge_attack_kind4` | `c_body` | Rouge power attack 4: phase dispatcher |
+| `0c082490` | `pl_rouge_attack_kind5_phase0` | `c_body` | Rouge power attack 5, phase 0: stops and starts the cast |
+| `0c082504` | `pl_rouge_attack_kind5_phase1` | `c_body` | Rouge power attack 5, phase 1: spawns the eight-way burst and ends |
+| `0c082574` | `pl_rouge_attack_kind5` | `c_body` | Rouge power attack 5: phase dispatcher |
+| `0c08258e` | `pl_rouge_attack_kind6_phase0` | `c_body` | Rouge power attack 6, phase 0: stops and starts |
+| `0c0825ee` | `pl_rouge_attack_kind6_phase1` | `c_body` | Rouge power attack 6, phase 1: spins while moved by the stick |
+| `0c0827dc` | `pl_rouge_attack_kind6_phase2` | `c_body` | Rouge power attack 6, phase 2: both fighters vanish in smoke |
+| `0c0829da` | `pl_rouge_attack_kind6_phase3` | `c_body` | Rouge power attack 6, phase 3: starts the throw scene |
+| `0c082a0c` | `pl_rouge_attack_kind6_end` | `c_body` | Rouge power attack 6: ends the action |
+| `0c082a18` | `pl_rouge_attack_kind6` | `c_body` | Rouge power attack 6: phase dispatcher |
+| `0c082a5c` | `pl_rouge_attack_kind7_phase0` | `c_body` | Rouge power attack 7, phase 0: stops in the air and starts the cast |
+| `0c082aac` | `pl_rouge_attack_kind7_phase1` | `c_body` | Rouge power attack 7, phase 1: cast, then starts the fall |
+| `0c082afe` | `pl_rouge_attack_kind7_phase2` | `c_body` | Rouge power attack 7, phase 2: falls and lands |
+| `0c082b42` | `pl_rouge_attack_kind7` | `c_body` | Rouge power attack 7: phase dispatcher |
+| `0c082b90` | `pl_rouge_attack_kind8_phase0` | `c_body` | Rouge power attack 8, phase 0: stops in the air and starts the cast |
+| `0c082bec` | `pl_rouge_attack_kind8_phase1` | `c_body` | Rouge power attack 8, phase 1: turns to the opponent |
+| `0c082c2a` | `pl_rouge_attack_kind8_phase2` | `c_body` | Rouge power attack 8, phase 2: flies, moved by the stick |
+| `0c082dec` | `pl_rouge_attack_kind8_phase3` | `c_body` | Rouge power attack 8, phase 3: falls and lands |
+| `0c082e34` | `pl_rouge_attack_kind8_phase4` | `c_body` | Rouge power attack 8, last phase: ends the action |
+| `0c082e5a` | `pl_rouge_attack_kind8` | `c_body` | Rouge power attack 8: phase dispatcher |
 | `0c082eac` | `pl_rouge_attack_dispatch` | `c_body` | Rouge power form attacks: dispatches by attack kind |
 | `0c082fe6` | `pl_rouge_state22_phase0` | `c_body` | Rouge state 22: starts motion bank 3 with effects |
 | `0c083044` | `pl_rouge_state22_phase1` | `c_body` | Rouge state 22: waits for the end of the motion |
@@ -873,19 +873,19 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c085606` | `pl_kraken_step_joint_keyframes` | `c_body` | Rotates one Kraken joint along a keyframe table |
 | `0c085782` | `pl_kraken_drag_opponent` | `c_body` | Moves the opponent sideways when in front of Kraken's spin |
 | `0c085870` | `pl_kraken_turn_to_opponent_slow` | `c_body` | Turns Kraken to the opponent by at most three degrees |
-| `0c0858f0` | `pl_kraken_attack_kind5_phase0` | `c_body` | Kraken special kind 5, phase 0: stops and starts |
-| `0c085996` | `pl_kraken_attack_kind5_phase1` | `c_body` | Kraken special kind 5, phase 1: grows the weapon part and turns |
-| `0c085ad4` | `pl_kraken_attack_kind5_phase2` | `c_body` | Kraken special kind 5, phase 2: drags the opponent in, throws on a hit |
-| `0c085bb4` | `pl_kraken_attack_kind5_phase3` | `c_body` | Kraken special kind 5, phase 3: shrinks the weapon part |
-| `0c085c16` | `pl_kraken_attack_kind5_phase4` | `c_body` | Kraken special kind 5, phase 4: ends the action |
-| `0c086392` | `pl_kraken_attack_kind78_phase0` | `c_body` | Kraken special kinds 7 and 8, phase 0: starts in the air |
-| `0c08642c` | `pl_kraken_attack_kind78_phase1` | `c_body` | Kraken special kinds 7 and 8, phase 1: turns to the chosen direction |
-| `0c0864b6` | `pl_kraken_attack_kind78_phase2` | `c_body` | Kraken special kinds 7 and 8, phase 2: timed motion 111 |
-| `0c0864f4` | `pl_kraken_attack_kind78_phase3` | `c_body` | Kraken special kinds 7 and 8, phase 3: prepares the salvo |
-| `0c086578` | `pl_kraken_attack_kind78_phase4` | `c_body` | Kraken special kinds 7 and 8, phase 4: salvo during motion 112 |
-| `0c0865c0` | `pl_kraken_attack_kind78_phase5` | `c_body` | Kraken special kinds 7 and 8, phase 5: salvo during motion 113 |
-| `0c086606` | `pl_kraken_attack_kind78_phase6` | `c_body` | Kraken special kinds 7 and 8, phase 6: waits for the end of the motion |
-| `0c08662a` | `pl_kraken_attack_kind78_phase7` | `c_body` | Kraken special kinds 7 and 8, phase 7: ends the action |
+| `0c0858f0` | `pl_kraken_attack_kind5_phase0` | `c_body` | Kraken power attack 5, phase 0: stops and starts |
+| `0c085996` | `pl_kraken_attack_kind5_phase1` | `c_body` | Kraken power attack 5, phase 1: grows the weapon part and turns |
+| `0c085ad4` | `pl_kraken_attack_kind5_phase2` | `c_body` | Kraken power attack 5, phase 2: drags the opponent in, throws on a hit |
+| `0c085bb4` | `pl_kraken_attack_kind5_phase3` | `c_body` | Kraken power attack 5, phase 3: shrinks the weapon part |
+| `0c085c16` | `pl_kraken_attack_kind5_phase4` | `c_body` | Kraken power attack 5, phase 4: ends the action |
+| `0c086392` | `pl_kraken_attack_kind78_phase0` | `c_body` | Kraken power attacks 7 and 8, phase 0: starts in the air |
+| `0c08642c` | `pl_kraken_attack_kind78_phase1` | `c_body` | Kraken power attacks 7 and 8, phase 1: turns to the chosen direction |
+| `0c0864b6` | `pl_kraken_attack_kind78_phase2` | `c_body` | Kraken power attacks 7 and 8, phase 2: timed motion 111 |
+| `0c0864f4` | `pl_kraken_attack_kind78_phase3` | `c_body` | Kraken power attacks 7 and 8, phase 3: prepares the salvo |
+| `0c086578` | `pl_kraken_attack_kind78_phase4` | `c_body` | Kraken power attacks 7 and 8, phase 4: salvo during motion 112 |
+| `0c0865c0` | `pl_kraken_attack_kind78_phase5` | `c_body` | Kraken power attacks 7 and 8, phase 5: salvo during motion 113 |
+| `0c086606` | `pl_kraken_attack_kind78_phase6` | `c_body` | Kraken power attacks 7 and 8, phase 6: waits for the end of the motion |
+| `0c08662a` | `pl_kraken_attack_kind78_phase7` | `c_body` | Kraken power attacks 7 and 8, phase 7: ends the action |
 | `0c0866fa` | `pl_kraken_special_id0_phase0` | `c_body` | Kraken throw 0, phase 0: grabs the opponent |
 | `0c086794` | `pl_kraken_special_id0_phase1` | `c_body` | Kraken throw 0, phase 1: hits at fixed frames, damage and end |
 | `0c086a04` | `pl_kraken_special_id2_phase0` | `c_body` | Kraken throw 2, phase 0: grabs the opponent |
@@ -1552,7 +1552,7 @@ Descriptions for the 2,386 functions renamed from `FUN_*` (plus 14 `thunk_*` wra
 | `0c0d7ff0` | `vmu_autosave_scene_step` | `c_body` | Automatic save question: loads the scene and runs the prompt |
 | `0c0d9078` | `cam_start_throw_camera` | `c_body` | Starts the throw camera of the throwing fighter |
 | `0c0d91d6` | `cam_update_throw_camera` | `c_body` | Ends the throw camera or switches its step |
-| `0c0da5b2` | `cam_is_target_pad_kind4` | `c_body` | Tests if the pad of the camera target is of kind 4 |
+| `0c0da5b2` | `cam_is_target_pad_kind4` | `c_body` | Tests if the player of the camera target pressed A and nothing else on this frame |
 | `0c0da8c0` | `cam_update_orbit_spin` | `c_body` | Turns the camera around the scene and slowly moves it closer |
 | `0c0dab5e` | `cam_request_mode_04_step` | `c_body` | Requests camera mode 4 with a start step |
 | `0c010000` | `crt0_program_start` | `sdk_sig` | Program entry point: sets up the stack and jumps into the C runtime start-up |

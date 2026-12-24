@@ -1,6 +1,7 @@
 /* @unit 0c0c5108-0c0c571c -extra=a=400 */
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern ResModel g_spr_bank_player_fx[2];
 extern void obj_destroy(GameObject *o);
@@ -10,172 +11,179 @@ extern float math_sin_angle16(int a);
 extern float math_tan_angle16(int a);
 extern float math_rand_float(void);
 extern void snd_play_side_se(int side, int id);
-#define RAND(n) ((unsigned int)(math_rand_float() * 255.0f) % (n))
+#define RAND(n) ((unsigned int)(math_rand_float() * RAND_SPAN) % (n))
 
-void fx33_step_sprite(GameObject *o)
+/* Effect 33: steps the sixteen-frame sprite */
+void fx33_step_sprite(GameObject *obj)
 {
-    if (++o->count_c >= 16)
-        o->count_c = 0;
-    obj_part_change_model(o->part[0], &g_spr_bank_player_fx[o->slot], o->count_c + 10);
+    if (++obj->count_c >= 16)
+        obj->count_c = 0;
+    obj_part_change_model(obj->part[0], &g_spr_bank_player_fx[obj->slot], obj->count_c + 10);
 }
 
-void fx_update_33(GameObject *o)
+/* Runs one spark: kind 0 stays in place for 15 frames; the others fly out in a random direction
+   for ten. Then it drifts on and darkens over 15 frames. */
+void fx_update_33(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        switch (o->kind) {
+        obj->state++;
+        switch (obj->kind) {
         case 0:
-            o->acc.x = o->acc.z = o->acc.y = 0.0f;
-            o->vel.x = o->vel.z = o->vel.y = 0.0f;
-            o->timer = 15;
+            obj->acc.x = obj->acc.z = obj->acc.y = 0.0f;
+            obj->vel.x = obj->vel.z = obj->vel.y = 0.0f;
+            obj->timer = 15;
             break;
         case 1:
         default:
-            o->timer = 10;
-            o->pos.y -= 50.0f;
-            o->acc.x = o->acc.z = o->acc.y = 0.0f;
-            o->vel.x =
-                math_sin_angle16((o->rot.y + (int)((float)RAND(90) * 65536.0f / 360.0f) - 0x2000) &
-                                 0xFFFF) *
+            obj->timer = 10;
+            obj->pos.y -= 50.0f;
+            obj->acc.x = obj->acc.z = obj->acc.y = 0.0f;
+            obj->vel.x =
+                math_sin_angle16(
+                    (obj->rot.y + (int)((float)RAND(90) * ANGLE_TURN / DEGREES_TURN) - ANGLE_45) &
+                    ANGLE_MASK) *
                 20.0f;
-            o->vel.z =
-                math_cos_angle16((o->rot.y + (int)((float)RAND(90) * 65536.0f / 360.0f) - 0x2000) &
-                                 0xFFFF) *
+            obj->vel.z =
+                math_cos_angle16(
+                    (obj->rot.y + (int)((float)RAND(90) * ANGLE_TURN / DEGREES_TURN) - ANGLE_45) &
+                    ANGLE_MASK) *
                 20.0f;
-            o->acc.y = (float)RAND(2) + 0.5f;
-            o->vel.y = -(math_tan_angle16(o->rot.x) * 20.0f);
-            if (o->vel.y < -10.0f)
-                o->vel.y = -10.0f;
+            obj->acc.y = (float)RAND(2) + 0.5f;
+            obj->vel.y = -(math_tan_angle16(obj->rot.x) * 20.0f);
+            if (obj->vel.y < -10.0f)
+                obj->vel.y = -10.0f;
             break;
         }
     case 1:
-        fx33_step_sprite(o);
-        switch (o->kind) {
+        fx33_step_sprite(obj);
+        switch (obj->kind) {
         case 0:
             break;
         case 1:
         default:
-            if (o->vel.y > 10.0f) {
-                o->vel.y = 10.0f;
-                o->acc.y = 0.0f;
+            if (obj->vel.y > 10.0f) {
+                obj->vel.y = 10.0f;
+                obj->acc.y = 0.0f;
             }
             break;
         }
-        if (--o->timer == 0) {
-            o->state++;
-            o->timer = 15;
-            o->vel.x = math_sin_angle16(o->rot.y) * 2.0f;
-            o->vel.z = math_cos_angle16(o->rot.y) * 2.0f;
-            o->vel.y = 2.0f;
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->timer = 15;
+            obj->vel.x = math_sin_angle16(obj->rot.y) * 2.0f;
+            obj->vel.z = math_cos_angle16(obj->rot.y) * 2.0f;
+            obj->vel.y = 2.0f;
         } else {
-            o->vel.x += o->acc.x;
-            o->vel.y += o->acc.y;
-            o->vel.z += o->acc.z;
-            o->pos.x += o->vel.x;
-            o->pos.y += o->vel.y;
-            o->pos.z += o->vel.z;
+            obj->vel.x += obj->acc.x;
+            obj->vel.y += obj->acc.y;
+            obj->vel.z += obj->acc.z;
+            obj->pos.x += obj->vel.x;
+            obj->pos.y += obj->vel.y;
+            obj->pos.z += obj->vel.z;
         }
         break;
     case 2:
-        if (--o->timer == 0)
-            o->state++;
-        o->part[0]->color.r -= 0.099999994f;
-        o->part[0]->color.g -= 0.099999994f;
-        o->part[0]->color.b -= 0.099999994f;
-        if (o->part[0]->color.r < 0.0f)
-            o->part[0]->color.r = 0.0f;
-        if (o->part[0]->color.g < 0.0f)
-            o->part[0]->color.g = 0.0f;
-        if (o->part[0]->color.b < 0.0f)
-            o->part[0]->color.b = 0.0f;
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
-        fx33_step_sprite(o);
+        if (--obj->timer == 0)
+            obj->state++;
+        obj->part[0]->color.r -= 0.099999994f;
+        obj->part[0]->color.g -= 0.099999994f;
+        obj->part[0]->color.b -= 0.099999994f;
+        if (obj->part[0]->color.r < 0.0f)
+            obj->part[0]->color.r = 0.0f;
+        if (obj->part[0]->color.g < 0.0f)
+            obj->part[0]->color.g = 0.0f;
+        if (obj->part[0]->color.b < 0.0f)
+            obj->part[0]->color.b = 0.0f;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        fx33_step_sprite(obj);
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void fx_update_expanding_flash(GameObject *o)
+/* Grows a flash to its size with a sound, then fades it */
+void fx_update_expanding_flash(GameObject *obj)
 {
-    int se;
+    int se_id;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->acc.y = o->acc.x / 10.0f;
-        if (o->acc.x <= 0.29999998f)
-            se = 32;
-        else if (o->acc.x <= 0.59999996f)
-            se = 33;
+        obj->state++;
+        obj->acc.y = obj->acc.x / 10.0f;
+        if (obj->acc.x <= 0.29999998f)
+            se_id = 32;
+        else if (obj->acc.x <= 0.59999996f)
+            se_id = 33;
         else
-            se = 34;
-        snd_play_side_se(o->slot, se);
+            se_id = 34;
+        snd_play_side_se(obj->slot, se_id);
     case 1:
-        o->rot.y += 109;
-        o->scale.x += o->acc.y;
-        o->scale.y += o->acc.y;
-        o->scale.z += o->acc.y;
-        switch (o->sub) {
+        obj->rot.y += 109;
+        obj->scale.x += obj->acc.y;
+        obj->scale.y += obj->acc.y;
+        obj->scale.z += obj->acc.y;
+        switch (obj->sub) {
         case 0:
-            if (!(o->scale.x < o->acc.x)) {
-                o->sub++;
-                o->vel.x = 0.0625f;
+            if (!(obj->scale.x < obj->acc.x)) {
+                obj->sub++;
+                obj->vel.x = 0.0625f;
             }
             break;
         case 1:
-            o->tint.x -= o->vel.x;
-            o->tint.y -= o->vel.x;
-            o->tint.z -= o->vel.x;
-            if (o->tint.x <= 0.0f)
-                o->state++;
+            obj->tint.x -= obj->vel.x;
+            obj->tint.y -= obj->vel.x;
+            obj->tint.z -= obj->vel.x;
+            if (obj->tint.x <= 0.0f)
+                obj->state++;
             break;
         }
         break;
     case 2:
     case 3:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }
 
-void fx_update_drifting_fade(GameObject *o)
+/* Waits, then drifts forward and fades */
+void fx_update_drifting_fade(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 15;
+        obj->state++;
+        obj->timer = 15;
     case 1:
-        if (--o->timer == 0) {
-            o->state++;
-            o->timer = 15;
-            o->vel.x = math_sin_angle16(o->rot.y) * 2.0f;
-            o->vel.z = math_cos_angle16(o->rot.y) * 2.0f;
-            o->vel.y = 2.0f;
+        if (--obj->timer == 0) {
+            obj->state++;
+            obj->timer = 15;
+            obj->vel.x = math_sin_angle16(obj->rot.y) * 2.0f;
+            obj->vel.z = math_cos_angle16(obj->rot.y) * 2.0f;
+            obj->vel.y = 2.0f;
         }
         break;
     case 2:
-        if (--o->timer == 0)
-            o->state++;
-        o->part[0]->color.r -= 0.099999994f;
-        o->part[0]->color.g -= 0.099999994f;
-        o->part[0]->color.b -= 0.099999994f;
-        if (o->part[0]->color.r < 0.0f)
-            o->part[0]->color.r = 0.0f;
-        if (o->part[0]->color.g < 0.0f)
-            o->part[0]->color.g = 0.0f;
-        if (o->part[0]->color.b < 0.0f)
-            o->part[0]->color.b = 0.0f;
-        o->pos.x += o->vel.x;
-        o->pos.y += o->vel.y;
-        o->pos.z += o->vel.z;
+        if (--obj->timer == 0)
+            obj->state++;
+        obj->part[0]->color.r -= 0.099999994f;
+        obj->part[0]->color.g -= 0.099999994f;
+        obj->part[0]->color.b -= 0.099999994f;
+        if (obj->part[0]->color.r < 0.0f)
+            obj->part[0]->color.r = 0.0f;
+        if (obj->part[0]->color.g < 0.0f)
+            obj->part[0]->color.g = 0.0f;
+        if (obj->part[0]->color.b < 0.0f)
+            obj->part[0]->color.b = 0.0f;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y += obj->vel.y;
+        obj->pos.z += obj->vel.z;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

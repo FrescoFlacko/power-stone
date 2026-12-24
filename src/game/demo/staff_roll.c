@@ -1,31 +1,32 @@
 /* @unit 0c017240-0c0172e0 */
+/* Ending: update of the fade object */
 #include "game/globals.h"
 #include "game/protos.h"
 
-void ending_fade_obj_update(GameObject *p)
+void ending_fade_obj_update(GameObject *obj)
 {
-    switch (p->state) {
+    switch (obj->state) {
     case 0:
-        p->alpha = 0.0f;
-        p->state++;
+        obj->alpha = 0.0f;
+        obj->state++;
     case 1:
-        p->pos.y += 0.015f;
-        p->alpha += 0.02f;
-        if (p->alpha > 1.0f)
-            p->state++;
+        obj->pos.y += 0.015f;
+        obj->alpha += 0.02f;
+        if (obj->alpha > 1.0f)
+            obj->state++;
         break;
     case 2:
-        p->pos.y += 0.01f;
-        if (p->pos.y > 1.25f)
-            p->state++;
+        obj->pos.y += 0.01f;
+        if (obj->pos.y > 1.25f)
+            obj->state++;
         break;
     case 3:
-        p->pos.y += 0.015f;
-        p->alpha -= 0.02f;
-        if (p->alpha < 0.0f)
-            p->state++;
+        obj->pos.y += 0.015f;
+        obj->alpha -= 0.02f;
+        if (obj->alpha < 0.0f)
+            obj->state++;
         break;
     default:
-        obj_destroy(p);
+        obj_destroy(obj);
     }
 }

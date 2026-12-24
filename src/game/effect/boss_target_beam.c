@@ -1,5 +1,6 @@
 /* @unit 0c03fd08-0c040260 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -31,13 +32,13 @@ struct Obj {
     Vec3 tint; /* 0x060 */
     char p6c[0xEC - 0x6C];
     short timer; /* 0x0EC */
-    short fee;
+    short count_a;
     short ff0;
-    short ff2;
+    short count_c;
     char pf4[0x101 - 0xF4];
     signed char f101, f102, f103, f104, f105, f106, f107, f108, f109, f10a;
     char p10b[0x118 - 0x10B];
-    int f118; /* 0x118 */
+    int attach_mtx; /* 0x118 */
     char p11c[0x270 - 0x11C];
     float f270, f274, f278; /* 0x270 */
     char p27c[0x2A8 - 0x27C];
@@ -54,7 +55,7 @@ struct Obj {
 extern GameObject *obj_create(int, int, int, int);
 extern void obj_destroy(GameObject *);
 extern void obj_part_set_model(ObjPart *, void *, int);
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 #define PLAYER(n) (&g_players[n])
 extern GameObject *obj_create_beside(int, GameObject *, int, int, int);
 extern void obj_part_change_model(ObjPart *p, void *res, int id);
@@ -70,177 +71,187 @@ void fx_spawn_boss_scatter(Obj *owner);
 #define AIM_MAT(pl) ((Joint *)((char *)(pl) + 0x47C0))
 #define PHASE(p) (*(short *)&(p)->vel.x)
 
+/* Attaches the beam's charging glow to the owner's right hand and spawns three groups of particles
+   around it. */
 void fx_spawn_boss_target_beam(Fighter *owner)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
 
-    if ((o = (Obj *)obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->id = ((Obj *)owner)->id;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_boss_target_beam;
-        o->pos = k_boss_scatter_zero;
-        o->scale = k_boss_scatter_one;
-        o->rot = k_boss_target_beam_rot;
-        o->pos.z = 50.0f;
-        o->pos.y = -30.0f;
-        o->fee = 80;
-        o->ff2 = 0;
-        o->f118 = (int)((Joint *)((Fighter *)owner)->hand_r);
-        o->owner = (Obj *)owner;
-        p = o->part[0];
-        p->active = 1;
-        obj_part_set_model(p, SPR(((Obj *)owner)->id), 17);
-        p->flags = 0x230;
-        p->pos = k_boss_scatter_zero;
-        p->scale = k_boss_scatter_zero;
-        p->scale.z = 1.0f;
-        COLOR(p) = k_boss_scatter_zero;
-        fx_spawn_boss_scatter(o);
-        fx_spawn_boss_scatter(o);
-        fx_spawn_boss_scatter(o);
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->id = ((Obj *)owner)->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_boss_target_beam;
+        obj->pos = k_boss_scatter_zero;
+        obj->scale = k_boss_scatter_one;
+        obj->rot = k_boss_target_beam_rot;
+        obj->pos.z = 50.0f;
+        obj->pos.y = -30.0f;
+        obj->count_a = 80;
+        obj->count_c = 0;
+        obj->attach_mtx = (int)((Joint *)((Fighter *)owner)->hand_r);
+        obj->owner = (Obj *)owner;
+        part = obj->part[0];
+        part->active = 1;
+        obj_part_set_model(part, SPR(((Obj *)owner)->id), 17);
+        part->flags = DRAW_SCALE | DRAW_BILLBOARD | DRAW_TINT;
+        part->pos = k_boss_scatter_zero;
+        part->scale = k_boss_scatter_zero;
+        part->scale.z = 1.0f;
+        COLOR(part) = k_boss_scatter_zero;
+        fx_spawn_boss_scatter(obj);
+        fx_spawn_boss_scatter(obj);
+        fx_spawn_boss_scatter(obj);
     }
 }
 
-void fx_aim_at_target(Obj *o, Fighter *tgt)
+/* Places the beam in front of the fighter's aiming joint, 200 units above the fighter's position,
+   and turns it to face away from the fighter. */
+void fx_aim_at_target(Obj *obj, Fighter *fighter)
 {
-    Vec3 d;
-    int a;
+    Vec3 from_fighter;
+    int angle;
 
-    o->pos.x = 0.0f;
-    o->pos.y = 0.0f;
-    o->pos.z = 70.0f;
-    math_mat_transform_point(&o->pos, AIM_MAT(tgt));
-    o->pos.y = tgt->pos.y + 200.0f;
-    math_vec3_sub(&d, &o->pos, &tgt->pos);
-    if (d.z == 0.0f) {
-        d.z = 9.99999975e-06f;
+    obj->pos.x = 0.0f;
+    obj->pos.y = 0.0f;
+    obj->pos.z = 70.0f;
+    math_mat_transform_point(&obj->pos, AIM_MAT(fighter));
+    obj->pos.y = fighter->pos.y + 200.0f;
+    math_vec3_sub(&from_fighter, &obj->pos, &fighter->pos);
+    if (from_fighter.z == 0.0f) {
+        from_fighter.z = 9.99999975e-06f;
     }
-    a = math_atan_angle16(d.x / d.z);
-    if (d.z < 0.0f) {
-        a += 0x8000;
+    angle = math_atan_angle16(from_fighter.x / from_fighter.z);
+    if (from_fighter.z < 0.0f) {
+        angle += ANGLE_180;
     }
-    o->rot = tgt->rot;
-    o->rot.x += tgt->f7244;
-    o->rot.y = a;
+    obj->rot = fighter->rot;
+    obj->rot.x += fighter->aim_angle;
+    obj->rot.y = angle;
 }
 
-void fx_tick_boss_target_beam(register Obj *o)
+/* Runs the beam: the glow brightens and grows at the hand, shrinks away after 80 frames, and is
+   replaced by the beam model, which is re-aimed every frame. The beam pulses once the owner's
+   motion changes and closes when the owner's count_a is set. It ends at once if the owner leaves
+   the special-move state. */
+void fx_tick_boss_target_beam(register Obj *obj)
 {
-    Fighter *owner = (Fighter *)o->owner;
-    ObjPart *p;
-    ObjPart *q;
+    Fighter *owner = (Fighter *)obj->owner;
+    ObjPart *part;
+    ObjPart *beam_part;
 
-    if (owner->state_id != 11) {
-        o->state = 9;
+    if (owner->state_id != PL_STATE_SPECIAL) {
+        obj->state = 9;
     }
-    if (o->fee != 0) {
-        o->fee--;
+    if (obj->count_a != 0) {
+        obj->count_a--;
     }
-    p = o->part[0];
-    switch (o->state) {
+    part = obj->part[0];
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 60;
+        obj->state++;
+        obj->timer = 60;
     case 1:
-        q = o->part[0];
-        if (q->color.r < 1.0f) {
-            q->color.r += 0.0333333313f;
-            q->color.g += 0.0333333313f;
-            q->color.b = q->color.b + 0.0333333313f;
-            if (q->color.b >= 1.0f) {
-                COLOR(q) = k_boss_scatter_one;
+        beam_part = obj->part[0];
+        if (beam_part->color.r < 1.0f) {
+            beam_part->color.r += 0.0333333313f;
+            beam_part->color.g += 0.0333333313f;
+            beam_part->color.b = beam_part->color.b + 0.0333333313f;
+            if (beam_part->color.b >= 1.0f) {
+                COLOR(beam_part) = k_boss_scatter_one;
             }
         }
-        if (q->scale.x < 2.0f) {
-            q->scale.x += 0.0333333313f;
-            q->scale.y += 0.0333333313f;
+        if (beam_part->scale.x < 2.0f) {
+            beam_part->scale.x += 0.0333333313f;
+            beam_part->scale.y += 0.0333333313f;
         }
-        if (--o->timer == 0) {
-            o->state++;
+        if (--obj->timer == 0) {
+            obj->state++;
         }
         break;
     case 2:
-        if (o->fee == 0) {
-            o->state++;
-            o->ff2 = 1;
+        if (obj->count_a == 0) {
+            obj->state++;
+            obj->count_c = 1;
         }
         break;
     case 3:
-        p = o->part[0];
-        p->scale.x -= 0.133333325f;
-        p->scale.y -= 0.133333325f;
-        if (p->scale.y <= 0.0f) {
-            o->state++;
-            o->visible = 1;
-            o->f118 = 0;
-            obj_part_change_model(p, SPR(o->id), 13);
-            o->pos.z = 130.0f;
-            p->flags = 16;
-            p->scale.x = p->scale.y = 0.5f;
-            p->scale.z = 1.0f;
-            fx_aim_at_target(o, owner);
+        part = obj->part[0];
+        part->scale.x -= 0.133333325f;
+        part->scale.y -= 0.133333325f;
+        if (part->scale.y <= 0.0f) {
+            obj->state++;
+            obj->visible = 1;
+            obj->attach_mtx = 0;
+            obj_part_change_model(part, SPR(obj->id), 13);
+            obj->pos.z = 130.0f;
+            part->flags = DRAW_SCALE;
+            part->scale.x = part->scale.y = 0.5f;
+            part->scale.z = 1.0f;
+            fx_aim_at_target(obj, owner);
         }
         break;
     case 4:
-        fx_aim_at_target(o, owner);
+        fx_aim_at_target(obj, owner);
         if (owner->motion_id != 99) {
-            o->state++;
-            PHASE(p) = 0x1000;
+            obj->state++;
+            PHASE(part) = 0x1000;
         }
         break;
     case 5:
-        fx_aim_at_target(o, owner);
-        p->scale.x = p->scale.y = math_sin_angle16(PHASE(p)) * 1.0f;
-        PHASE(p) = (PHASE(p) + 0x1000) & 0x3FFF;
-        if (((Obj *)owner)->fee != 0) {
-            o->state = 8;
-            p->vel.y = p->scale.x / 10.0f;
+        fx_aim_at_target(obj, owner);
+        part->scale.x = part->scale.y = math_sin_angle16(PHASE(part)) * 1.0f;
+        PHASE(part) = (PHASE(part) + 0x1000) & 0x3FFF;
+        if (((Obj *)owner)->count_a != 0) {
+            obj->state = 8;
+            part->vel.y = part->scale.x / 10.0f;
         }
         break;
     case 8:
-        fx_aim_at_target(o, owner);
-        q = o->part[0];
-        q->scale.x -= q->vel.y;
-        q->scale.y -= q->vel.y;
-        if (q->scale.y <= 0.0f) {
-            o->state++;
+        fx_aim_at_target(obj, owner);
+        beam_part = obj->part[0];
+        beam_part->scale.x -= beam_part->vel.y;
+        beam_part->scale.y -= beam_part->vel.y;
+        if (beam_part->scale.y <= 0.0f) {
+            obj->state++;
         }
         break;
     case 9:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }
 
+/* Spawns ten hidden particles beside the glow and attached to the same joint; fx_tick_boss_scatter
+   shows and moves them. */
 void fx_spawn_boss_scatter(Obj *owner)
 {
-    Obj *o;
-    ObjPart *p;
+    Obj *obj;
+    ObjPart *part;
     int i;
 
-    if ((o = (Obj *)obj_create_beside(5, (GameObject *)owner, 1, 10, 0)) != 0) {
-        o->active = 1;
-        o->id = owner->id;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_boss_scatter;
-        o->pos = owner->pos;
-        o->scale = k_boss_scatter_one;
-        o->rot = k_boss_target_beam_rot;
-        o->f118 = owner->f118;
-        o->owner = owner;
+    if ((obj = (Obj *)obj_create_beside(OBJ_CLASS_FX, (GameObject *)owner, 1, 10, 0)) != 0) {
+        obj->active = 1;
+        obj->id = owner->id;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_boss_scatter;
+        obj->pos = owner->pos;
+        obj->scale = k_boss_scatter_one;
+        obj->rot = k_boss_target_beam_rot;
+        obj->attach_mtx = owner->attach_mtx;
+        obj->owner = owner;
         for (i = 0; i < 10; i++) {
-            p = o->part[i];
-            p->active = 0;
-            obj_part_set_model(p, SPR(o->id), 16);
-            p->flags = 0x221;
-            p->scale = k_boss_scatter_one;
-            p->rot = k_boss_target_beam_rot;
+            part = obj->part[i];
+            part->active = 0;
+            obj_part_set_model(part, SPR(obj->id), 16);
+            part->flags = DRAW_POS | DRAW_BILLBOARD | DRAW_TINT;
+            part->scale = k_boss_scatter_one;
+            part->rot = k_boss_target_beam_rot;
         }
     }
 }

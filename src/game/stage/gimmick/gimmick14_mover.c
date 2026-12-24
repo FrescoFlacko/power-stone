@@ -1,85 +1,90 @@
 /* @unit 0c0aeab8-0c0aeca8 -extra=a=400 */
+/* Gimmick 14: a hanging part that comes down with a fighter who hangs on to it. */
 #define OWN_obj_find_contact_player
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 extern Fighter *obj_find_contact_player(GameObject *);
 
+/* Gimmick 14: creates it. */
 void stage_gimmick_14_spawn(StageRec *rec)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(2, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 1;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->count_a = 0;
-        o->update = stage_gimmick_14_update;
-        o->kind = 17;
-        o->rec = rec;
-        o->f30e = rec->f1;
-        o->hit_a = rec->hit_a;
-        o->hit_b = rec->hit_b;
-        o->rec_index = rec->rec_index;
-        obj_set_record(o, o->rec_index);
-        o->hit_on[0] = 1;
-        o->hit_on[1] = 1;
-        o->special_flag = rec->f8;
-        stage_obj_load_layout_pos(o);
-        o->scale = k_gimmick_14_scale;
-        part = o->part[0];
+    if ((obj = obj_create(OBJ_CLASS_STAGE, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->count_a = 0;
+        obj->update = stage_gimmick_14_update;
+        obj->kind = 17;
+        obj->rec = rec;
+        obj->variant = rec->variant;
+        obj->hit_a = rec->hit_a;
+        obj->hit_b = rec->hit_b;
+        obj->rec_index = rec->rec_index;
+        obj_set_record(obj, obj->rec_index);
+        obj->hit_on[0] = 1;
+        obj->hit_on[1] = 1;
+        obj->special_flag = rec->special_flag;
+        stage_obj_load_layout_pos(obj);
+        obj->scale = k_gimmick_14_scale;
+        part = obj->part[0];
         obj_part_set_model(part, g_res_stage_b, rec->model);
         part->active = 1;
-        part->flags = 1;
+        part->flags = DRAW_POS;
     }
 }
 
-void stage_gimmick_14_update(GameObject *o)
+/* Gimmick 14: falls as soon as a fighter hangs on it, breaks on whatever it meets and drops one item, or two for
+   subtype 2. */
+void stage_gimmick_14_update(GameObject *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if ((pl = obj_find_contact_player(o)) != 0 && pl->state_id == 36) {
-            o->state++;
-            o->slot = pl->slot;
-            o->timer = 0;
-            o->vel.y = 0.0f;
-            o->hit_on[0] = 0;
+        if ((fighter = obj_find_contact_player(obj)) != 0 && fighter->state_id == PL_STATE_HANG) {
+            obj->state++;
+            obj->slot = fighter->slot;
+            obj->timer = 0;
+            obj->vel.y = 0.0f;
+            obj->hit_on[0] = 0;
         }
         break;
     case 1:
-        if (hit_has_any_contact(o) && !obj_find_contact_player(o)) {
-            switch (o->f30e) {
+        if (hit_has_any_contact(obj) && !obj_find_contact_player(obj)) {
+            switch (obj->variant) {
             case 0:
-                fx_spawn_thrown_item_kind(&o->pos, 1);
+                fx_spawn_thrown_item_kind(&obj->pos, 1);
                 break;
             case 1:
-                fx_spawn_thrown_item_kind(&o->pos, 1);
+                fx_spawn_thrown_item_kind(&obj->pos, 1);
                 break;
             case 2:
-                fx_spawn_thrown_item_kind(&o->pos, 2);
-                fx_spawn_thrown_item_kind(&o->pos, 2);
+                fx_spawn_thrown_item_kind(&obj->pos, 2);
+                fx_spawn_thrown_item_kind(&obj->pos, 2);
                 break;
             }
-            stage_obj_on_break(o);
-            o->state++;
+            stage_obj_on_break(obj);
+            obj->state++;
             return;
         }
-        if (++o->timer >= 180) {
-            o->state++;
+        if (++obj->timer >= 180) {
+            obj->state++;
             break;
         }
-        o->vel.y += -1.0f;
-        o->pos.y += o->vel.y;
+        obj->vel.y += -1.0f;
+        obj->pos.y += obj->vel.y;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

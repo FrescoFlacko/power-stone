@@ -77,7 +77,10 @@ typedef struct tagKMVERTEX1 {
     KMFLOAT fBaseGreen;
     KMFLOAT fBaseBlue;
 } KMVERTEX1, *PKMVERTEX1;
-typedef enum { KM_LATENCYMODEL_3V = 0, KM_LATENCYMODEL_2V = 1 } KMLATENCYMODEL;
+typedef enum {
+    KM_LATENCYMODEL_3V = 0,
+    KM_LATENCYMODEL_2V = 1
+} KMLATENCYMODEL;
 typedef enum {
     KM_VERTEXBUFMODEL_NORMAL = 0x00,
     KM_VERTEXBUFMODEL_NOBUF_OPAQUE = 0x20,
@@ -352,7 +355,9 @@ struct kmi_device_extension {
     KMDWORD punchthrough_opb;
     KMDWORD list_limit[5];
 };
-#define RUN_WAIT_VSYNC()                                                        g_kamui_device.callback[WAIT_VSYNC_CALLBACK].function(                  g_kamui_device.callback[WAIT_VSYNC_CALLBACK].argument)
+#define RUN_WAIT_VSYNC()                                   \
+    g_kamui_device.callback[WAIT_VSYNC_CALLBACK].function( \
+        g_kamui_device.callback[WAIT_VSYNC_CALLBACK].argument)
 #define DMA_QUEUE_FULL 0x100
 #define DMA_SOURCE_UP 0x10
 #define KMI_CONFIG_VERTEX_BUFFER 0x100
@@ -426,15 +431,15 @@ struct dummy_polygon {
 #define LIST_BIT(list) (1 << (list))
 #define PCW_POLYGON 0x80000000
 #define PCW_LIST_SHIFT 24
-#define HEADER_TSP                                                              (((KMDWORD)KM_NOFOG << 22) | ((KMDWORD)KM_MIPMAP_D_ADJUST_1_00 << 8))
+#define HEADER_TSP (((KMDWORD)KM_NOFOG << 22) | ((KMDWORD)KM_MIPMAP_D_ADJUST_1_00 << 8))
 #define DUMMY_OPAQUE_WORDS (sizeof(struct dummy_polygon) / sizeof(KMDWORD))
 #define LIST_SPARE_WORDS 16
-#define DUMMY_OPAQUE_SHARE                                                      (LIST_HEADER_WORDS + DUMMY_OPAQUE_WORDS + LIST_SPARE_WORDS)
+#define DUMMY_OPAQUE_SHARE (LIST_HEADER_WORDS + DUMMY_OPAQUE_WORDS + LIST_SPARE_WORDS)
 #define OPB_NONE 0
 #define OPB_8 1
 #define OPB_16 2
 #define OPB_32 3
-#define OPB_FIELD(code, list)                                                   (((code) << OPB_SHIFT(list)) & (3UL << OPB_SHIFT(list)))
+#define OPB_FIELD(code, list) (((code) << OPB_SHIFT(list)) & (3UL << OPB_SHIFT(list)))
 #define OPB_CODE(options, list) (((options) >> OPB_SHIFT(list)) & 3)
 
 extern volatile struct kmi_device_extension g_kamui_device;
@@ -461,9 +466,15 @@ KMSTATUS kmFlushVertexBuffer(KMINT32 ListType);
 KMSTATUS kmQueryFinishFlushVertexBuffer(void);
 extern PKMDWORD kmiMemCopy8(PKMDWORD dstPtr, PKMDWORD SrcAdr, KMDWORD Size);
 KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct);
-extern KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth, KMINT32 nHeight, KMBOOLEAN fStripBuffer, KMBOOLEAN fBufferClear);
-extern KMSTATUS kmActivateFrameBuffer(PKMSURFACEDESC pPrimarySurfaceDesc, PKMSURFACEDESC pBackBufferSurfaceDesc, KMBOOLEAN fStripBuffer, KMBOOLEAN fWaitVSync);
-KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 OpaquePolygonBuffer, KMINT32 OpaqueModifierBuffer, KMINT32 TransPolygonBuffer, KMINT32 TransModifierBuffer);
+extern KMSTATUS kmCreateFrameBufferSurface(PKMSURFACEDESC pSurfaceDesc, KMINT32 nWidth,
+                                           KMINT32 nHeight, KMBOOLEAN fStripBuffer,
+                                           KMBOOLEAN fBufferClear);
+extern KMSTATUS kmActivateFrameBuffer(PKMSURFACEDESC pPrimarySurfaceDesc,
+                                      PKMSURFACEDESC pBackBufferSurfaceDesc, KMBOOLEAN fStripBuffer,
+                                      KMBOOLEAN fWaitVSync);
+KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 OpaquePolygonBuffer,
+                              KMINT32 OpaqueModifierBuffer, KMINT32 TransPolygonBuffer,
+                              KMINT32 TransModifierBuffer);
 KMSTATUS kmCreateTABuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 TABuffer);
 KMSTATUS kmDiscardVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc);
 KMSTATUS kmChangeLatencyModel(KMLATENCYMODEL LatencyModel, KMVERTEXBUFMODEL VbufModel);
@@ -472,7 +483,8 @@ extern KMDWORD kmiReadRegister(KMDWORD reg);
 extern void kmiMemCopy4(void *dst, void *src, KMDWORD size);
 extern KMINT32 kmiGetProfileInt(const char *section, const char *key, KMINT32 fallback);
 void kmiDiscardRenderPipeline(void);
-extern KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length, KMDWORD flags, KMDWORD **handle);
+extern KMSTATUS kmiDMAtoTARequest(KMDWORD target, const KMDWORD *source, KMDWORD length,
+                                  KMDWORD flags, KMDWORD **handle);
 extern KMBOOLEAN kmiQueryFinishDMA(KMDWORD handle);
 KMDWORD kmiAddSysConfigFlag(KMDWORD flag);
 KMDWORD kmiSetSysConfigFlag(KMDWORD flag);
@@ -480,13 +492,18 @@ KMDWORD kmiGetSysConfigFlag(void);
 KMSTATUS kmiAllocSysConfig(KMDWORD buffer_mode);
 extern void gfx_set_frame_buffer_size(KMDWORD bpp, KMDWORD strip_buffer, KMDWORD height);
 extern KMSTATUS kmi_init_vram_layout(void);
-extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params, KMDWORD tsp_params, KMDWORD options, KMDWORD unk);
+extern void kmi_set_system_config(KMDWORD region_array, KMDWORD object_list, KMDWORD isp_params,
+                                  KMDWORD tsp_params, KMDWORD options, KMDWORD unk);
 void kmiFlipVertexBuffer(KMDWORD bank);
-KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent, KMDWORD translucent_modifier, KMDWORD punchthrough);
-KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent, KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD direct);
+KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                             KMDWORD translucent_modifier, KMDWORD punchthrough);
+KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                           KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD direct);
 void kmiCopyDummyGlobalData(KMDWORD bank_count);
 void kmiGetNativeRegOBPSize(KMDWORD options);
-KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent, KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD words, KMDWORD bank_count);
+KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                                 KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD words,
+                                 KMDWORD bank_count);
 PKMDWORD *kmiGetDstVertexBuffer(void);
 
 PKMDWORD *kmiGetDstVertexBuffer(void)
@@ -494,10 +511,8 @@ PKMDWORD *kmiGetDstVertexBuffer(void)
     return &g_kamui_list_write_ptrs[g_kamui_list_type];
 }
 
-KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc,
-                              KMINT32 OpaquePolygonBuffer,
-                              KMINT32 OpaqueModifierBuffer,
-                              KMINT32 TransPolygonBuffer,
+KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 OpaquePolygonBuffer,
+                              KMINT32 OpaqueModifierBuffer, KMINT32 TransPolygonBuffer,
                               KMINT32 TransModifierBuffer)
 {
     KMSTATUS status = KMSTATUS_SUCCESS;
@@ -522,20 +537,18 @@ KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc,
     g_kamui_config.translucent = TransPolygonBuffer;
     g_kamui_config.translucent_modifier = TransModifierBuffer;
     if (kmiGetSysConfigFlag() == KMI_CONFIGURED) {
-        lists =
-            kmiChkActiveListType(OpaquePolygonBuffer, OpaqueModifierBuffer,
-                                 TransPolygonBuffer, TransModifierBuffer, 0);
+        lists = kmiChkActiveListType(OpaquePolygonBuffer, OpaqueModifierBuffer, TransPolygonBuffer,
+                                     TransModifierBuffer, 0);
         pBufferDesc->fActiveList = g_kamui_device.lists_used;
         g_kamui_ta_direct_mode = 0;
         for (i = 0; i < 4; i++) {
             g_kamui_list_offsets[i] = 0;
         }
-        options =
-            kmiGetPackOBPParam(OpaquePolygonBuffer, OpaqueModifierBuffer,
-                               TransPolygonBuffer, TransModifierBuffer, 0, 0);
+        options = kmiGetPackOBPParam(OpaquePolygonBuffer, OpaqueModifierBuffer, TransPolygonBuffer,
+                                     TransModifierBuffer, 0, 0);
         kmiGetNativeRegOBPSize(options);
-        total = OpaquePolygonBuffer + OpaqueModifierBuffer +
-                TransPolygonBuffer + TransModifierBuffer;
+        total =
+            OpaquePolygonBuffer + OpaqueModifierBuffer + TransPolygonBuffer + TransModifierBuffer;
         words = total + (lists * 8) + 160;
         sizes[0] = OpaquePolygonBuffer;
         sizes[1] = OpaqueModifierBuffer;
@@ -560,19 +573,18 @@ KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc,
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V) {
             bank_count = 1;
         }
-        status = kmiGetVertexBasePointer(
-            OpaquePolygonBuffer, OpaqueModifierBuffer, TransPolygonBuffer,
-            TransModifierBuffer, 0, words, bank_count);
+        status =
+            kmiGetVertexBasePointer(OpaquePolygonBuffer, OpaqueModifierBuffer, TransPolygonBuffer,
+                                    TransModifierBuffer, 0, words, bank_count);
         if (status) {
             return status;
         }
         gfx_set_frame_buffer_size(DISPLAY_BPP, g_kamui_config.strip_buffer,
-                          g_kamui_config.request[0].height);
+                                  g_kamui_config.request[0].height);
         if (total < 0x10000) {
             total = 0x10000;
         }
-        g_kamui_config.ta_buffer_size =
-            (total * 4) + g_kamui_config.region_opb_size;
+        g_kamui_config.ta_buffer_size = (total * 4) + g_kamui_config.region_opb_size;
         available = 0x200000 - g_kamui_config.frame_buffer_size;
         if (g_kamui_config.ta_buffer_size > available) {
             g_kamui_config.ta_buffer_size = available;
@@ -584,10 +596,10 @@ KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc,
         }
         g_kamui_device.ta_buffer_size = g_kamui_config.ta_buffer_size;
         kmi_set_system_config(g_kamui_device.ta_layout[0].region_array >> 7,
-                            g_kamui_device.ta_layout[0].object_list >> 7,
-                            g_kamui_device.ta_layout[0].isp_params >> 7,
-                            g_kamui_device.ta_layout[0].tsp_params >> 7,
-                            options & ~g_kamui_config.strip_buffer, 0);
+                              g_kamui_device.ta_layout[0].object_list >> 7,
+                              g_kamui_device.ta_layout[0].isp_params >> 7,
+                              g_kamui_device.ta_layout[0].tsp_params >> 7,
+                              options & ~g_kamui_config.strip_buffer, 0);
         g_kamui_list_base_ptrs[0] = g_kamui_vertex_list_ptrs[0][0];
         g_kamui_list_base_ptrs[1] = g_kamui_vertex_list_ptrs[0][1];
         g_kamui_list_base_ptrs[2] = g_kamui_vertex_list_ptrs[0][2];
@@ -613,8 +625,7 @@ KMSTATUS kmCreateVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc,
         pBufferDesc->pGlobalParam = &k_kamui_global_param.control;
         pBufferDesc->pCurrentListState = &g_kamui_current_list_state;
         pBufferDesc->ppBuffer = g_kamui_vertex_buffer_ptrs;
-    } else if (kmiAddSysConfigFlag(KMI_CONFIG_VERTEX_BUFFER) ==
-               KMI_CONFIG_ALL) {
+    } else if (kmiAddSysConfigFlag(KMI_CONFIG_VERTEX_BUFFER) == KMI_CONFIG_ALL) {
         kmiSetSysConfigFlag(KMI_CONFIGURED);
         status = kmiAllocSysConfig(g_kamui_config.buffer_mode);
     }
@@ -647,11 +658,10 @@ void kmiFlipVertexBuffer(KMDWORD bank)
 KMSTATUS kmFlushVertexBuffer(KMINT32 ListType)
 {
     KMDWORD *handle;
-    KMDWORD bytes =
-        (g_kamui_list_write_ptrs[ListType] - g_kamui_list_start_ptrs[ListType]) * 4;
+    KMDWORD bytes = (g_kamui_list_write_ptrs[ListType] - g_kamui_list_start_ptrs[ListType]) * 4;
 
-    while (kmiDMAtoTARequest(TA_INPUT, g_kamui_list_start_ptrs[ListType], bytes,
-                             DMA_SOURCE_UP, &handle) == DMA_QUEUE_FULL) {
+    while (kmiDMAtoTARequest(TA_INPUT, g_kamui_list_start_ptrs[ListType], bytes, DMA_SOURCE_UP,
+                             &handle) == DMA_QUEUE_FULL) {
     }
     g_kamui_list_write_ptrs[ListType] =
         g_kamui_list_start_ptrs[ListType] + g_kamui_list_offsets[ListType];
@@ -681,8 +691,7 @@ KMSTATUS kmCreateTABuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 TABuffer)
     if (kmiGetSysConfigFlag() == KMI_CONFIGURED) {
         g_kamui_ta_direct_mode = 1;
         g_kamui_device.ta_slot = g_kamui_device.write_slot;
-        g_kamui_device.slot_state[g_kamui_device.write_slot] =
-            SLOT_IN_TA;
+        g_kamui_device.slot_state[g_kamui_device.write_slot] = SLOT_IN_TA;
 
         *(volatile long *)&g_kamui_device.ta_busy = 0;
         g_kamui_device.flip_pending = 1;
@@ -691,13 +700,12 @@ KMSTATUS kmCreateTABuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 TABuffer)
         lists[2] = pBufferDesc->fActiveList & LIST_BIT(KM_TRANS_POLYGON);
         lists[3] = pBufferDesc->fActiveList & LIST_BIT(KM_TRANS_MODIFIER);
         kmiChkActiveListType(lists[0], lists[1], lists[2], lists[3], 0);
-        options =
-            kmiGetPackOBPParam(lists[0], lists[1], lists[2], lists[3], 0, 1);
+        options = kmiGetPackOBPParam(lists[0], lists[1], lists[2], lists[3], 0, 1);
         kmiGetNativeRegOBPSize(options);
 
         g_kamui_config.ta_buffer_size = g_kamui_config.ta_buffer_size >> 1;
         gfx_set_frame_buffer_size(DISPLAY_BPP, g_kamui_config.strip_buffer,
-                          g_kamui_config.request[0].height);
+                                  g_kamui_config.request[0].height);
         available = 0x200000 - g_kamui_config.frame_buffer_size;
         if (g_kamui_config.ta_buffer_size > available) {
             g_kamui_config.ta_buffer_size = available;
@@ -709,10 +717,10 @@ KMSTATUS kmCreateTABuffer(PKMVERTEXBUFFDESC pBufferDesc, KMINT32 TABuffer)
         }
         g_kamui_device.ta_buffer_size = g_kamui_config.ta_buffer_size;
         kmi_set_system_config(g_kamui_device.ta_layout[0].region_array >> 7,
-                            g_kamui_device.ta_layout[0].object_list >> 7,
-                            g_kamui_device.ta_layout[0].isp_params >> 7,
-                            g_kamui_device.ta_layout[0].tsp_params >> 7,
-                            options & ~g_kamui_config.strip_buffer, 0);
+                              g_kamui_device.ta_layout[0].object_list >> 7,
+                              g_kamui_device.ta_layout[0].isp_params >> 7,
+                              g_kamui_device.ta_layout[0].tsp_params >> 7,
+                              options & ~g_kamui_config.strip_buffer, 0);
         g_kamui_device.ta_busy = 1;
     } else {
 
@@ -740,8 +748,7 @@ KMSTATUS kmDiscardVertexBuffer(PKMVERTEXBUFFDESC pBufferDesc)
     return KMSTATUS_SUCCESS;
 }
 
-KMSTATUS kmChangeLatencyModel(KMLATENCYMODEL LatencyModel,
-                              KMVERTEXBUFMODEL VbufModel)
+KMSTATUS kmChangeLatencyModel(KMLATENCYMODEL LatencyModel, KMVERTEXBUFMODEL VbufModel)
 {
     g_kamui_device.vsync_count = 0;
     while (g_kamui_device.ta_busy) {
@@ -808,6 +815,7 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
     KMDWORD *out;
     KMSTATUS status;
 
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         if (pSystemConfigStruct->nNumOfFrameBuffer) {
         }
@@ -844,17 +852,13 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
         } else {
             g_kamui_device.latency_model = KM_LATENCYMODEL_3V;
         }
-        kmChangeLatencyModel(g_kamui_device.latency_model,
-                             pSystemConfigStruct->nVbufModel);
+        kmChangeLatencyModel(g_kamui_device.latency_model, pSystemConfigStruct->nVbufModel);
         available = pSystemConfigStruct->nVertexBufferSize;
-        g_kamui_device.vertex_base =
-            (KMDWORD)pSystemConfigStruct->pVertexBuffer;
+        g_kamui_device.vertex_base = (KMDWORD)pSystemConfigStruct->pVertexBuffer;
 
         if (*(KMDWORD *)&g_kamui_device.vertex_base & 31) {
-            available -=
-                32 - (*(KMDWORD *)&g_kamui_device.vertex_base & 31);
-            g_kamui_device.vertex_base =
-                (*(KMDWORD *)&g_kamui_device.vertex_base + 31) & ~31UL;
+            available -= 32 - (*(KMDWORD *)&g_kamui_device.vertex_base & 31);
+            g_kamui_device.vertex_base = (*(KMDWORD *)&g_kamui_device.vertex_base + 31) & ~31UL;
         }
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V) {
             available >>= 1;
@@ -920,20 +924,18 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
         opaque_modifier = &sizes[1];
         translucent = &sizes[2];
         translucent_modifier = &sizes[3];
-        kmiChkActiveListType(sizes[0], *opaque_modifier, *translucent, *translucent_modifier, sizes[4]);
-        pSystemConfigStruct->pBufferDesc->fActiveList =
-            g_kamui_device.lists_used;
+        kmiChkActiveListType(sizes[0], *opaque_modifier, *translucent, *translucent_modifier,
+                             sizes[4]);
+        pSystemConfigStruct->pBufferDesc->fActiveList = g_kamui_device.lists_used;
         for (i = 0; i < 5; i++) {
             g_kamui_list_offsets[i] = 0;
         }
-        options = kmiGetPackOBPParam(sizes[0], sizes[1], sizes[2], sizes[3],
-                                     sizes[4], 0);
+        options = kmiGetPackOBPParam(sizes[0], sizes[1], sizes[2], sizes[3], sizes[4], 0);
         kmiGetNativeRegOBPSize(options);
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V) {
             bank_count = 1;
         }
-        kmiGetVertexBasePointer(sizes[0], sizes[1], sizes[2], sizes[3],
-                                sizes[4], 0, bank_count);
+        kmiGetVertexBasePointer(sizes[0], sizes[1], sizes[2], sizes[3], sizes[4], 0, bank_count);
         g_kamui_list_base_ptrs[0] = g_kamui_vertex_list_ptrs[0][0];
         g_kamui_list_base_ptrs[1] = g_kamui_vertex_list_ptrs[0][1];
         g_kamui_list_base_ptrs[2] = g_kamui_vertex_list_ptrs[0][2];
@@ -960,31 +962,28 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
         g_kamui_device.frame_dma_wait = 1;
         g_kamui_ta_direct_mode = 1;
         g_kamui_device.ta_slot = g_kamui_device.write_slot;
-        g_kamui_device.slot_state[g_kamui_device.write_slot] =
-            SLOT_IN_TA;
+        g_kamui_device.slot_state[g_kamui_device.write_slot] = SLOT_IN_TA;
         g_kamui_device.ta_busy = 0;
         g_kamui_device.flip_pending = 1;
-        direct_lists[0] = pSystemConfigStruct->pBufferDesc->fActiveList &
-                          LIST_BIT(KM_OPAQUE_POLYGON);
-        direct_lists[1] = pSystemConfigStruct->pBufferDesc->fActiveList &
-                          LIST_BIT(KM_OPAQUE_MODIFIER);
+        direct_lists[0] =
+            pSystemConfigStruct->pBufferDesc->fActiveList & LIST_BIT(KM_OPAQUE_POLYGON);
+        direct_lists[1] =
+            pSystemConfigStruct->pBufferDesc->fActiveList & LIST_BIT(KM_OPAQUE_MODIFIER);
 
-        
-        direct_lists[2] = pSystemConfigStruct->pBufferDesc->fActiveList &
-                       LIST_BIT(KM_TRANS_POLYGON);
-        direct_lists[3] = pSystemConfigStruct->pBufferDesc->fActiveList &
-                          LIST_BIT(KM_TRANS_MODIFIER);
+
+        direct_lists[2] =
+            pSystemConfigStruct->pBufferDesc->fActiveList & LIST_BIT(KM_TRANS_POLYGON);
+        direct_lists[3] =
+            pSystemConfigStruct->pBufferDesc->fActiveList & LIST_BIT(KM_TRANS_MODIFIER);
         translucent = &direct_lists[2];
         translucent_modifier = &direct_lists[3];
-        direct_lists[4] =
-            (direct_lists[4] = pSystemConfigStruct->pBufferDesc->fActiveList &
-                               LIST_BIT(KM_PUNCHTHROUGH_POLYGON),
-             direct_lists[4]);
-        kmiChkActiveListType(direct_lists[0], direct_lists[1], *translucent,
-                             *translucent_modifier, direct_lists[4]);
-        options =
-            kmiGetPackOBPParam(direct_lists[0], direct_lists[1], direct_lists[2],
-                               direct_lists[3], direct_lists[4], 1);
+        direct_lists[4] = (direct_lists[4] = pSystemConfigStruct->pBufferDesc->fActiveList &
+                                             LIST_BIT(KM_PUNCHTHROUGH_POLYGON),
+                           direct_lists[4]);
+        kmiChkActiveListType(direct_lists[0], direct_lists[1], *translucent, *translucent_modifier,
+                             direct_lists[4]);
+        options = kmiGetPackOBPParam(direct_lists[0], direct_lists[1], direct_lists[2],
+                                     direct_lists[3], direct_lists[4], 1);
         kmiGetNativeRegOBPSize(options);
     }
     g_kamui_config.texture_size = pSystemConfigStruct->nTextureMemorySize;
@@ -993,10 +992,10 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
         g_kamui_config.texture_size += 7;
         g_kamui_config.texture_size &= ~7UL;
     }
-    g_kamui_config.ta_buffer_size = (g_kamui_device.texture_memory_size -
-                                      (g_kamui_config.texture_size * 4) -
-                                      (g_kamui_config.frame_buffer_size * 2)) /
-                                     2;
+    g_kamui_config.ta_buffer_size =
+        (g_kamui_device.texture_memory_size - (g_kamui_config.texture_size * 4) -
+         (g_kamui_config.frame_buffer_size * 2)) /
+        2;
     if (kmiGetProfileInt("HARDWARE\0\0\0", "EnableTexture16MB\0\0", 0) == 1) {
         if (g_kamui_config.ta_buffer_size > 0x400000) {
             g_kamui_config.ta_buffer_size = 0x400000;
@@ -1011,6 +1010,7 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
         return KMSTATUS_NOT_ENOUGH_MEMORY;
     }
     status = kmiTAallocEx(ta_size, &buffers[0], &buffers[1]);
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         ta_size++;
         available = ta_size;
@@ -1022,10 +1022,9 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
     }
     g_kamui_device.ta_buffer_size = g_kamui_config.ta_buffer_size;
     kmi_set_system_config(g_kamui_device.ta_layout[0].region_array >> 7,
-                        g_kamui_device.ta_layout[0].object_list >> 7,
-                        g_kamui_device.ta_layout[0].isp_params >> 7,
-                        g_kamui_device.ta_layout[0].tsp_params >> 7,
-                        options & ~strip_buffer, 0);
+                          g_kamui_device.ta_layout[0].object_list >> 7,
+                          g_kamui_device.ta_layout[0].isp_params >> 7,
+                          g_kamui_device.ta_layout[0].tsp_params >> 7, options & ~strip_buffer, 0);
     if (pSystemConfigStruct->flags & KM_CONFIGFLAG_USEDIRECTMODE) {
         g_kamui_device.ta_busy = 1;
     }
@@ -1035,13 +1034,11 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
     pSystemConfigStruct->pBufferDesc->ppBuffer = g_kamui_vertex_buffer_ptrs;
     g_kamui_config.strip_buffer = strip_buffer;
     g_kamui_device.strip_buffer = strip_buffer;
-    g_kamui_config.request[0].surface =
-        pSystemConfigStruct->ppSurfaceDescArray[0];
+    g_kamui_config.request[0].surface = pSystemConfigStruct->ppSurfaceDescArray[0];
     g_kamui_config.request[0].width = pSystemConfigStruct->nWidth;
     g_kamui_config.request[0].height = pSystemConfigStruct->nHeight;
     g_kamui_config.request[0].clear = clear;
-    g_kamui_config.request[1].surface =
-        pSystemConfigStruct->ppSurfaceDescArray[1];
+    g_kamui_config.request[1].surface = pSystemConfigStruct->ppSurfaceDescArray[1];
     g_kamui_config.request[1].width = pSystemConfigStruct->nWidth;
     g_kamui_config.request[1].height = pSystemConfigStruct->nHeight;
     g_kamui_config.request[1].clear = clear;
@@ -1049,6 +1046,7 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
     g_kamui_config.back = pSystemConfigStruct->ppSurfaceDescArray[1];
     g_kamui_config.wait_vsync = wait_vsync;
 
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         if (clear) {
         }
@@ -1058,9 +1056,8 @@ KMSTATUS kmSetSystemConfiguration(PKMSYSTEMCONFIGSTRUCT pSystemConfigStruct)
     return status;
 }
 
-KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier,
-                             KMDWORD translucent, KMDWORD translucent_modifier,
-                             KMDWORD punchthrough)
+KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                             KMDWORD translucent_modifier, KMDWORD punchthrough)
 {
     KMDWORD unbuffered[5];
     KMDWORD i;
@@ -1070,24 +1067,19 @@ KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier,
         unbuffered[i] = 0;
     }
     if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V) {
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
             unbuffered[KM_OPAQUE_POLYGON] = 1;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
             unbuffered[KM_OPAQUE_MODIFIER] = 1;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_TRANS) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS) {
             unbuffered[KM_TRANS_POLYGON] = 1;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
             unbuffered[KM_TRANS_MODIFIER] = 1;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
             unbuffered[KM_PUNCHTHROUGH_POLYGON] = 1;
         }
     }
@@ -1120,9 +1112,8 @@ KMDWORD kmiChkActiveListType(KMDWORD opaque, KMDWORD opaque_modifier,
     return count;
 }
 
-KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier,
-                           KMDWORD translucent, KMDWORD translucent_modifier,
-                           KMDWORD punchthrough, KMDWORD direct)
+KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                           KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD direct)
 {
 
     KMDWORD opb_words[4] = {0, 8, 16, 32};
@@ -1133,8 +1124,8 @@ KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier,
     KMDWORD translucent_modifier_opb;
     KMDWORD punchthrough_opb;
 
-    opaque_opb = opaque_modifier_opb = translucent_opb =
-        translucent_modifier_opb = punchthrough_opb = OPB_NONE;
+    opaque_opb = opaque_modifier_opb = translucent_opb = translucent_modifier_opb =
+        punchthrough_opb = OPB_NONE;
     if (opaque_modifier) {
         opaque_modifier_opb = OPB_8;
     }
@@ -1167,24 +1158,19 @@ KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier,
         }
     }
     if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V) {
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
             opaque_opb = OPB_32;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
             opaque_modifier_opb = OPB_16;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_TRANS) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS) {
             translucent_opb = OPB_32;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
             translucent_modifier_opb = OPB_16;
         }
-        if (g_kamui_device.vertex_buffer_model ==
-            KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
+        if (g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
             punchthrough_opb = OPB_32;
         }
     }
@@ -1192,8 +1178,7 @@ KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier,
                OPB_FIELD(opaque_modifier_opb, KM_OPAQUE_MODIFIER) |
                OPB_FIELD(translucent_opb, KM_TRANS_POLYGON) |
                OPB_FIELD(translucent_modifier_opb, KM_TRANS_MODIFIER) |
-               OPB_FIELD(punchthrough_opb, KM_PUNCHTHROUGH_POLYGON) |
-               OPB_DOWNWARD;
+               OPB_FIELD(punchthrough_opb, KM_PUNCHTHROUGH_POLYGON) | OPB_DOWNWARD;
     if (g_kamui_device.capabilities & KMI_CAP_TWO_ENTRIES) {
         g_kamui_device.dummy_translucent =
             opaque_modifier_opb && translucent_opb && punchthrough_opb;
@@ -1203,12 +1188,11 @@ KMDWORD kmiGetPackOBPParam(KMDWORD opaque, KMDWORD opaque_modifier,
 
 void kmiCopyDummyGlobalData(KMDWORD bank_count)
 {
-    static const struct list_header initial = {
-        PCW_POLYGON | (KM_OPAQUE_POLYGON << PCW_LIST_SHIFT),
-        0,
-        HEADER_TSP,
-        0,
-        {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}};
+    static const struct list_header initial = {PCW_POLYGON | (KM_OPAQUE_POLYGON << PCW_LIST_SHIFT),
+                                               0,
+                                               HEADER_TSP,
+                                               0,
+                                               {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}};
     struct list_header empty;
 
     struct list_header *header;
@@ -1219,8 +1203,7 @@ void kmiCopyDummyGlobalData(KMDWORD bank_count)
     empty = initial;
     if (g_kamui_device.lists_used & LIST_BIT(KM_OPAQUE_POLYGON)) {
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V ||
-            g_kamui_device.vertex_buffer_model !=
-                KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
+            g_kamui_device.vertex_buffer_model != KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
             for (i = 0; i < bank_count; i++) {
                 kmiMemCopy4(g_kamui_vertex_list_ptrs[i][KM_OPAQUE_POLYGON], header,
                             sizeof(struct list_header));
@@ -1231,8 +1214,7 @@ void kmiCopyDummyGlobalData(KMDWORD bank_count)
     if (g_kamui_device.lists_used & LIST_BIT(KM_OPAQUE_MODIFIER)) {
         header->control = PCW_POLYGON | (KM_OPAQUE_MODIFIER << PCW_LIST_SHIFT);
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V ||
-            g_kamui_device.vertex_buffer_model !=
-                KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
+            g_kamui_device.vertex_buffer_model != KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
             for (i = 0; i < bank_count; i++) {
                 kmiMemCopy4(g_kamui_vertex_list_ptrs[i][KM_OPAQUE_MODIFIER], header,
                             sizeof(struct list_header));
@@ -1243,8 +1225,7 @@ void kmiCopyDummyGlobalData(KMDWORD bank_count)
     if (g_kamui_device.lists_used & LIST_BIT(KM_TRANS_POLYGON)) {
         header->control = PCW_POLYGON | (KM_TRANS_POLYGON << PCW_LIST_SHIFT);
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V ||
-            g_kamui_device.vertex_buffer_model !=
-                KM_VERTEXBUFMODEL_NOBUF_TRANS) {
+            g_kamui_device.vertex_buffer_model != KM_VERTEXBUFMODEL_NOBUF_TRANS) {
             for (i = 0; i < bank_count; i++) {
                 kmiMemCopy4(g_kamui_vertex_list_ptrs[i][KM_TRANS_POLYGON], header,
                             sizeof(struct list_header));
@@ -1255,8 +1236,7 @@ void kmiCopyDummyGlobalData(KMDWORD bank_count)
     if (g_kamui_device.lists_used & LIST_BIT(KM_TRANS_MODIFIER)) {
         header->control = PCW_POLYGON | (KM_TRANS_MODIFIER << PCW_LIST_SHIFT);
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V ||
-            g_kamui_device.vertex_buffer_model !=
-                KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
+            g_kamui_device.vertex_buffer_model != KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
             for (i = 0; i < bank_count; i++) {
                 kmiMemCopy4(g_kamui_vertex_list_ptrs[i][KM_TRANS_MODIFIER], header,
                             sizeof(struct list_header));
@@ -1265,11 +1245,9 @@ void kmiCopyDummyGlobalData(KMDWORD bank_count)
         }
     }
     if (g_kamui_device.lists_used & LIST_BIT(KM_PUNCHTHROUGH_POLYGON)) {
-        header->control =
-            PCW_POLYGON | (KM_PUNCHTHROUGH_POLYGON << PCW_LIST_SHIFT);
+        header->control = PCW_POLYGON | (KM_PUNCHTHROUGH_POLYGON << PCW_LIST_SHIFT);
         if (g_kamui_device.latency_model == KM_LATENCYMODEL_3V ||
-            g_kamui_device.vertex_buffer_model !=
-                KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
+            g_kamui_device.vertex_buffer_model != KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
             for (i = 0; i < bank_count; i++) {
                 kmiMemCopy4(g_kamui_vertex_list_ptrs[i][KM_PUNCHTHROUGH_POLYGON], header,
                             sizeof(struct list_header));
@@ -1303,18 +1281,15 @@ void kmiGetNativeRegOBPSize(KMDWORD options)
         }
     }
     g_kamui_config.region_opb_size =
-        (((opb_words[opaque_opb] + opb_words[opaque_modifier_opb] +
-           opb_words[translucent_opb] + opb_words[translucent_modifier_opb] +
-           opb_words[punchthrough_opb]) *
+        (((opb_words[opaque_opb] + opb_words[opaque_modifier_opb] + opb_words[translucent_opb] +
+           opb_words[translucent_modifier_opb] + opb_words[punchthrough_opb]) *
           4) +
          24) *
         tiles;
 }
 
-KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
-                                 KMDWORD translucent,
-                                 KMDWORD translucent_modifier,
-                                 KMDWORD punchthrough, KMDWORD words,
+KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier, KMDWORD translucent,
+                                 KMDWORD translucent_modifier, KMDWORD punchthrough, KMDWORD words,
                                  KMDWORD bank_count)
 {
     long base[2];
@@ -1335,8 +1310,7 @@ KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
             }
 
             if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V &&
-                g_kamui_device.vertex_buffer_model ==
-                    KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
+                g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE) {
                 *g_kamui_vertex_list_ptrs[bank] = (PKMDWORD)TA_INPUT;
             } else if (opaque > 0) {
                 *g_kamui_vertex_list_ptrs[bank] = (PKMDWORD)base[bank] + used;
@@ -1347,12 +1321,10 @@ KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
                 *g_kamui_vertex_list_ptrs[bank] = 0;
             }
             if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V &&
-                g_kamui_device.vertex_buffer_model ==
-                    KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
+                g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_OPAQUE_MODIFIER) {
                 g_kamui_vertex_list_ptrs[bank][KM_OPAQUE_MODIFIER] = (PKMDWORD)TA_INPUT;
             } else if (opaque_modifier > 0) {
-                g_kamui_vertex_list_ptrs[bank][KM_OPAQUE_MODIFIER] =
-                    (PKMDWORD)base[bank] + used;
+                g_kamui_vertex_list_ptrs[bank][KM_OPAQUE_MODIFIER] = (PKMDWORD)base[bank] + used;
                 used += opaque_modifier;
                 used += LIST_SPARE_WORDS + 7;
                 used &= ~7UL;
@@ -1360,12 +1332,10 @@ KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
                 g_kamui_vertex_list_ptrs[bank][KM_OPAQUE_MODIFIER] = 0;
             }
             if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V &&
-                g_kamui_device.vertex_buffer_model ==
-                    KM_VERTEXBUFMODEL_NOBUF_TRANS) {
+                g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS) {
                 g_kamui_vertex_list_ptrs[bank][KM_TRANS_POLYGON] = (PKMDWORD)TA_INPUT;
             } else if (translucent > 0) {
-                g_kamui_vertex_list_ptrs[bank][KM_TRANS_POLYGON] =
-                    (PKMDWORD)base[bank] + used;
+                g_kamui_vertex_list_ptrs[bank][KM_TRANS_POLYGON] = (PKMDWORD)base[bank] + used;
                 used += translucent;
                 used += LIST_SPARE_WORDS + 7;
                 used &= ~7UL;
@@ -1373,12 +1343,10 @@ KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
                 g_kamui_vertex_list_ptrs[bank][KM_TRANS_POLYGON] = 0;
             }
             if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V &&
-                g_kamui_device.vertex_buffer_model ==
-                    KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
+                g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_TRANS_MODIFIER) {
                 g_kamui_vertex_list_ptrs[bank][KM_TRANS_MODIFIER] = (PKMDWORD)TA_INPUT;
             } else if (translucent_modifier > 0) {
-                g_kamui_vertex_list_ptrs[bank][KM_TRANS_MODIFIER] =
-                    (PKMDWORD)base[bank] + used;
+                g_kamui_vertex_list_ptrs[bank][KM_TRANS_MODIFIER] = (PKMDWORD)base[bank] + used;
                 used += translucent_modifier;
                 used += LIST_SPARE_WORDS + 7;
                 used &= ~7UL;
@@ -1386,10 +1354,8 @@ KMSTATUS kmiGetVertexBasePointer(KMDWORD opaque, KMDWORD opaque_modifier,
                 g_kamui_vertex_list_ptrs[bank][KM_TRANS_MODIFIER] = 0;
             }
             if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V &&
-                g_kamui_device.vertex_buffer_model ==
-                    KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
-                g_kamui_vertex_list_ptrs[bank][KM_PUNCHTHROUGH_POLYGON] =
-                    (PKMDWORD)TA_INPUT;
+                g_kamui_device.vertex_buffer_model == KM_VERTEXBUFMODEL_NOBUF_PUNCH_THROUGH) {
+                g_kamui_vertex_list_ptrs[bank][KM_PUNCHTHROUGH_POLYGON] = (PKMDWORD)TA_INPUT;
             } else if (punchthrough > 0) {
                 g_kamui_vertex_list_ptrs[bank][KM_PUNCHTHROUGH_POLYGON] =
                     (PKMDWORD)base[bank] + used;
@@ -1415,31 +1381,27 @@ KMSTATUS kmiAllocSysConfig(KMDWORD buffer_mode)
     KMDWORD bank;
 
     if (buffer_mode == KMI_BUFFERS_VERTEX) {
-        status = kmCreateVertexBuffer(
-            g_kamui_config.buffer, g_kamui_config.opaque,
-            g_kamui_config.opaque_modifier, g_kamui_config.translucent,
-            g_kamui_config.translucent_modifier);
+        status = kmCreateVertexBuffer(g_kamui_config.buffer, g_kamui_config.opaque,
+                                      g_kamui_config.opaque_modifier, g_kamui_config.translucent,
+                                      g_kamui_config.translucent_modifier);
         if (status) {
             return status;
         }
     }
     if (buffer_mode == KMI_BUFFERS_TA) {
-        status = kmCreateTABuffer(g_kamui_config.buffer,
-                                  g_kamui_config.ta_buffer_size);
+        status = kmCreateTABuffer(g_kamui_config.buffer, g_kamui_config.ta_buffer_size);
         if (status) {
             return status;
         }
     }
-    if (g_kamui_config.request[0].surface ==
-        g_kamui_config.request[1].surface) {
+    if (g_kamui_config.request[0].surface == g_kamui_config.request[1].surface) {
         count = 1;
     }
     for (i = 0; i < count; i++) {
 
         do {
             status = kmCreateFrameBufferSurface(
-                g_kamui_config.request[i].surface,
-                g_kamui_config.request[i].width,
+                g_kamui_config.request[i].surface, g_kamui_config.request[i].width,
                 g_kamui_config.request[i].height, g_kamui_config.strip_buffer,
                 g_kamui_config.request[i].clear);
             if (status) {
@@ -1448,29 +1410,22 @@ KMSTATUS kmiAllocSysConfig(KMDWORD buffer_mode)
         } while (0);
     }
     status = kmActivateFrameBuffer(g_kamui_config.front, g_kamui_config.back,
-                                   g_kamui_config.strip_buffer,
-                                   g_kamui_config.wait_vsync);
+                                   g_kamui_config.strip_buffer, g_kamui_config.wait_vsync);
     if (status) {
         return status;
     }
-    if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V ||
-        g_kamui_ta_direct_mode == 1) {
+    if (g_kamui_device.latency_model == KM_LATENCYMODEL_2V || g_kamui_ta_direct_mode == 1) {
         g_kamui_device.ta_slot = g_kamui_device.write_slot;
-        g_kamui_device.slot_state[g_kamui_device.write_slot] =
-            SLOT_FILLING;
+        g_kamui_device.slot_state[g_kamui_device.write_slot] = SLOT_FILLING;
         g_kamui_device.flip_pending = 1;
         bank = g_kamui_device.write_slot & 1;
         kmiWriteRegister(SOFT_RESET, 1);
         kmiWriteRegister(SOFT_RESET, 0);
         kmiWriteRegister(TA_OL_BASE, g_kamui_device.ta_bank[bank].ol_base);
-        kmiWriteRegister(TA_OL_LIMIT,
-                         g_kamui_device.ta_bank[bank].ol_limit);
-        kmiWriteRegister(TA_ISP_BASE,
-                         g_kamui_device.ta_bank[bank].isp_base);
-        kmiWriteRegister(TA_ISP_LIMIT,
-                         g_kamui_device.ta_bank[bank].isp_limit);
-        kmiWriteRegister(TA_NEXT_OPB_INIT,
-                         g_kamui_device.ta_bank[bank].next_opb_init);
+        kmiWriteRegister(TA_OL_LIMIT, g_kamui_device.ta_bank[bank].ol_limit);
+        kmiWriteRegister(TA_ISP_BASE, g_kamui_device.ta_bank[bank].isp_base);
+        kmiWriteRegister(TA_ISP_LIMIT, g_kamui_device.ta_bank[bank].isp_limit);
+        kmiWriteRegister(TA_NEXT_OPB_INIT, g_kamui_device.ta_bank[bank].next_opb_init);
         kmiWriteRegister(TA_LIST_INIT, 0x80000000);
         kmiReadRegister(TA_LIST_INIT);
         g_kamui_device.lists_done = 0;

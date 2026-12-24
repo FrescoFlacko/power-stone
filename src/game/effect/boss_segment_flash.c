@@ -1,6 +1,7 @@
 /* @unit 0c041820-0c0419a8 -extra=a=400 */
 
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int a, int b, int c, int d);
 extern void obj_destroy(GameObject *o);
@@ -10,69 +11,74 @@ extern int fx_is_owner_ending_boss_segment_flash(GameObject *o);
 
 void fx_tick_boss_segment_flash(GameObject *o);
 
+/* Spawns the flash model that follows one of the boss's body segments. */
 void fx_spawn_boss_segment_flash(GameObject *owner)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = owner->slot;
-        o->visible = 1;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_tick_boss_segment_flash;
-        o->pos = k_boss_segment_flash_pos;
-        o->scale = k_boss_segment_flash_scale;
-        o->rot = k_boss_segment_flash_rot;
-        o->attach_mtx = 0;
-        o->owner = owner;
-        part = o->part[0];
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_tick_boss_segment_flash;
+        obj->pos = k_boss_segment_flash_pos;
+        obj->scale = k_boss_segment_flash_scale;
+        obj->rot = k_boss_segment_flash_rot;
+        obj->attach_mtx = 0;
+        obj->owner = owner;
+        part = obj->part[0];
         part->active = 1;
-        obj_part_set_model(part, ((char *)g_spr_bank_player_fx) + (signed char)(o->slot * 24), 11);
-        part->flags = 31;
+        obj_part_set_model(
+            part, ((char *)g_spr_bank_player_fx) + (signed char)(obj->slot * SPR_BANK_SIZE), 11);
+        part->flags = DRAW_POS_ROT_SCALE;
     }
 }
 
-void fx_tick_boss_segment_flash(GameObject *o)
+/* Follows the owner and, while the timer is set, pulses the flash: it grows to full size, shrinks
+   to half and grows back. With no timer it is hidden and rewound. It is destroyed when the owner
+   is ending. */
+void fx_tick_boss_segment_flash(GameObject *obj)
 {
     ObjPart *part;
 
-    fx_follow_owner_boss_segment_flash(o);
-    part = o->part[0];
-    if (o->timer) {
+    fx_follow_owner_boss_segment_flash(obj);
+    part = obj->part[0];
+    if (obj->timer) {
         part->active = 1;
-        switch (o->state) {
+        switch (obj->state) {
         case 0:
-            o->state++;
+            obj->state++;
             part->scale.x = 0.25f;
             break;
         case 1:
             part->scale.x += 0.25f;
             if (part->scale.x >= 1.0f) {
-                o->state++;
+                obj->state++;
                 part->scale.x = 1.0f;
             }
             break;
         case 2:
             part->scale.x -= 0.25f;
             if (part->scale.x <= 0.5f) {
-                o->state++;
+                obj->state++;
             }
             break;
         case 3:
             part->scale.x += 0.25f;
             if (part->scale.x >= 1.0f) {
-                o->state++;
+                obj->state++;
             }
             break;
         }
         part->scale.z = part->scale.x;
     } else {
         part->active = 0;
-        o->state = 0;
+        obj->state = 0;
     }
-    if (fx_is_owner_ending_boss_segment_flash(o)) {
-        obj_destroy(o);
+    if (fx_is_owner_ending_boss_segment_flash(obj)) {
+        obj_destroy(obj);
     }
 }

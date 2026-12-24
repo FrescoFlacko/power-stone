@@ -1,5 +1,8 @@
 /* @unit 0c10121c-0c1012f4 @fill 00 @shc 5.1r13 */
-typedef struct { unsigned int reserved[12]; int directory_entries; } VmsGeometry;
+typedef struct {
+    unsigned int reserved[12];
+    int directory_entries;
+} VmsGeometry;
 typedef struct {
     unsigned char reserved0[2], mounted, reserved3[5], ready, reserved9[15];
     int search_index;
@@ -9,7 +12,10 @@ typedef struct {
 } VmsDrive;
 extern VmsDrive vmsfs_drives[];
 
-typedef struct { int reserved[2], progress; char trailing[116]; } VmsCallbacks;
+typedef struct {
+    int reserved[2], progress;
+    char trailing[116];
+} VmsCallbacks;
 #define CALLBACKS vmsfs_workers
 extern VmsCallbacks vmsfs_workers[];
 #define RETRIES vmsfs_retry_count
@@ -32,7 +38,8 @@ int vmsfs_read_retry(int drive, int block, void *buffer)
         if (result == 0)
             break;
         if (FAIL_FAST) {
-            if (result == -208) return -255;
+            if (result == -208)
+                return -255;
         }
         work->errors = work->errors + 1;
     } while (retries-- || RETRIES == -1);
@@ -40,10 +47,12 @@ int vmsfs_read_retry(int drive, int block, void *buffer)
     callbacks = &CALLBACKS[drive];
     vmsfs_c_progress(drive, callbacks->progress, work->requests++, work->errors);
     switch (result) {
-    case 0: return 0;
+    case 0:
+        return 0;
     case -255:
         return -255;
 
-    default: return -65536;
+    default:
+        return -65536;
     }
 }

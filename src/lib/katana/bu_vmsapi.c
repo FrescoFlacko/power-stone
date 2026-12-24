@@ -29,8 +29,7 @@ void bu_vblank_exec_server(void)
     buExecServer();
 }
 
-int buInit(int capacity, int drives, void *workspace,
-                 void (*initialized)(void))
+int buInit(int capacity, int drives, void *workspace, void (*initialized)(void))
 {
     int result;
     int mask;
@@ -85,7 +84,10 @@ int buExit(void)
     return buExitForce();
 }
 
-typedef int Sint32; typedef unsigned Uint32; typedef unsigned short Uint16; typedef unsigned char Uint8;
+typedef int Sint32;
+typedef unsigned Uint32;
+typedef unsigned short Uint16;
+typedef unsigned char Uint8;
 extern int vmsfs_c_getstate();
 extern int vmsfs_c_setfunc();
 extern int vmsfs_c_setparam();
@@ -118,7 +120,10 @@ extern int g_vms_6bec;
 extern void *g_vms_print;
 extern int buLastError[];
 #define BUD_ERR_OK 0
-typedef struct { int pad[10]; int drive; } *BUFILE;
+typedef struct {
+    int pad[10];
+    int drive;
+} * BUFILE;
 
 extern int thunk_vmsfb_exec();
 extern int vmsfs_isready();
@@ -129,41 +134,81 @@ Sint32 buConnect(Sint32 drive);
 
 void buExecServer(void)
 {
- int i; int bit; int j; int mask; int (*fn)();  int diff;
- if (!g_vms_flag) return;
- {
-  if (g_vms_mode) fn = buMount; else fn = buConnect;
-  thunk_vmsfb_exec();
-  g_vms_prev = g_vms_cur;
-  g_vms_cur = vmsfs_isready();
-  mask = 0;
-  for (i = 0, bit = 1; i < 8; i++, bit <<= 1) {
-   mask |= (buStat(i) == 0) ? bit : 0;
-  }
-  diff = (g_vms_prev ^ g_vms_cur) & g_vms_cur;
-  for (j = 0, bit = 1; j < 8; j++, bit <<= 1) {
-   if (diff & bit) {
-    if (mask & bit) { fn(j); g_vms_e &= ~bit; }
-    else g_vms_e |= bit;
-   }
-   if (mask & bit) { if (g_vms_e & bit) { fn(j); g_vms_e &= ~bit; } }
-  }
-  diff = (g_vms_cur ^ g_vms_prev) & g_vms_prev;
-  for (j = 0, bit = 1; j < 8; j++, bit <<= 1) {
-   if (diff & bit) {
-    if ((bit & mask)) { vmsfs_c_execcallback(j, 2, 0); g_vms_f &= ~bit; }
-    else g_vms_f |= bit;
-   }
-   if ((bit & mask)) { if (g_vms_f & bit) { vmsfs_c_execcallback(j, 2, 0); g_vms_f &= ~(unsigned)bit; } }
-  }
- }
+    int i;
+    int bit;
+    int j;
+    int mask;
+    int (*fn)();
+    int diff;
+    if (!g_vms_flag)
+        return;
+    {
+        if (g_vms_mode)
+            fn = buMount;
+        else
+            fn = buConnect;
+        thunk_vmsfb_exec();
+        g_vms_prev = g_vms_cur;
+        g_vms_cur = vmsfs_isready();
+        mask = 0;
+        for (i = 0, bit = 1; i < 8; i++, bit <<= 1) {
+            mask |= (buStat(i) == 0) ? bit : 0;
+        }
+        diff = (g_vms_prev ^ g_vms_cur) & g_vms_cur;
+        for (j = 0, bit = 1; j < 8; j++, bit <<= 1) {
+            if (diff & bit) {
+                if (mask & bit) {
+                    fn(j);
+                    g_vms_e &= ~bit;
+                } else
+                    g_vms_e |= bit;
+            }
+            if (mask & bit) {
+                if (g_vms_e & bit) {
+                    fn(j);
+                    g_vms_e &= ~bit;
+                }
+            }
+        }
+        diff = (g_vms_cur ^ g_vms_prev) & g_vms_prev;
+        for (j = 0, bit = 1; j < 8; j++, bit <<= 1) {
+            if (diff & bit) {
+                if ((bit & mask)) {
+                    vmsfs_c_execcallback(j, 2, 0);
+                    g_vms_f &= ~bit;
+                } else
+                    g_vms_f |= bit;
+            }
+            if ((bit & mask)) {
+                if (g_vms_f & bit) {
+                    vmsfs_c_execcallback(j, 2, 0);
+                    g_vms_f &= ~(unsigned)bit;
+                }
+            }
+        }
+    }
 }
 
-void buSetCompleteCallback(void) { vmsfs_c_setcompletecallback(); }
-void buSetProgressCallback(void) { vmsfs_c_setprogresscallback(); }
-void bu_set_callback_param(void) { vmsfs_c_setcallbackparam(); }
-int buIsReady(void) { return g_vms_6bec; }
-int bu_is_mounted(int a) { return vmsfs_ismount(a); }
+void buSetCompleteCallback(void)
+{
+    vmsfs_c_setcompletecallback();
+}
+void buSetProgressCallback(void)
+{
+    vmsfs_c_setprogresscallback();
+}
+void bu_set_callback_param(void)
+{
+    vmsfs_c_setcallbackparam();
+}
+int buIsReady(void)
+{
+    return g_vms_6bec;
+}
+int bu_is_mounted(int a)
+{
+    return vmsfs_ismount(a);
+}
 
 Sint32 buMount(Sint32 drive)
 {
@@ -198,8 +243,7 @@ Sint32 buIsFormat(Sint32 drive)
 {
     return vmsfs_isformat(drive);
 }
-Sint32 buFormatDisk(Sint32 drive, const Uint8 *volume, Sint32 icon,
-                    const void *time, Uint32 flag)
+Sint32 buFormatDisk(Sint32 drive, const Uint8 *volume, Sint32 icon, const void *time, Uint32 flag)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
@@ -339,8 +383,7 @@ Sint32 buDeleteFileEx(Sint32 drive, const char **fname, Sint32 nfiles)
     vmsfs_c_setparam(drive, drive, (Sint32)fname, nfiles, 0, 0, 0);
     return BUD_ERR_OK;
 }
-Sint32 buSetFileAttr(Sint32 drive, const char *fname, Uint16 hdrofs,
-                     Uint8 copyflag)
+Sint32 buSetFileAttr(Sint32 drive, const char *fname, Uint16 hdrofs, Uint8 copyflag)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
@@ -414,53 +457,48 @@ Sint32 buLoadFile(Sint32 drive, const char *fname, void *buf, Uint32 nblock)
     vmsfs_c_setfname(drive, fname, fname);
     return BUD_ERR_OK;
 }
-Sint32 buSaveFile(Sint32 drive, const char *fname, const void *buf,
-                  Uint32 nblock, void *time, Uint32 flag)
+Sint32 buSaveFile(Sint32 drive, const char *fname, const void *buf, Uint32 nblock, void *time,
+                  Uint32 flag)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
     }
     vmsfs_c_setfunc(drive, 12);
-    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, nblock,
-                     (Sint32)time, flag);
+    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, nblock, (Sint32)time, flag);
     vmsfs_c_setfname(drive, fname, fname);
     vmsfs_c_settime(drive, time);
     return BUD_ERR_OK;
 }
-Sint32 buSaveExecFile(Sint32 drive, const char *fname, const void *buf,
-                      Uint32 nblock, void *time, Uint32 flag)
+Sint32 buSaveExecFile(Sint32 drive, const char *fname, const void *buf, Uint32 nblock, void *time,
+                      Uint32 flag)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
     }
     vmsfs_c_setfunc(drive, 13);
-    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, nblock,
-                     (Sint32)time, flag);
+    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, nblock, (Sint32)time, flag);
     vmsfs_c_setfname(drive, fname, fname);
     vmsfs_c_settime(drive, time);
     return BUD_ERR_OK;
 }
-Sint32 buLoadFileEx(Sint32 drive, const char *fname, void *buf, Uint32 start,
-                    Uint32 nblock)
+Sint32 buLoadFileEx(Sint32 drive, const char *fname, void *buf, Uint32 start, Uint32 nblock)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
     }
     vmsfs_c_setfunc(drive, 14);
-    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, start, nblock,
-                     0);
+    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, start, nblock, 0);
     vmsfs_c_setfname(drive, fname, fname);
     return BUD_ERR_OK;
 }
-Sint32 buRewriteExecFile(Sint32 drive, const char *fname, const void *buf,
-                         Uint32 start, Uint32 nblock)
+Sint32 buRewriteExecFile(Sint32 drive, const char *fname, const void *buf, Uint32 start,
+                         Uint32 nblock)
 {
     if (vmsfs_c_getstate(drive)) {
         return BUD_ERR_BUSY;
     }
     vmsfs_c_setfunc(drive, 20);
-    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, start, nblock,
-                     0);
+    vmsfs_c_setparam(drive, drive, (Sint32)fname, (Sint32)buf, start, nblock, 0);
     vmsfs_c_setfname(drive, fname, fname);
     return BUD_ERR_OK;
 }
@@ -482,8 +520,14 @@ Sint32 buWriteDiskImage(Sint32 drive, const void *buf)
     vmsfs_c_setparam(drive, drive, (Sint32)buf, 0, 0, 0, 0);
     return BUD_ERR_OK;
 }
-void buSetPrintFunc(void *f) { g_vms_print = f; }
-void buSetRetryCount(Sint32 count) { vmsfs_setretry(count); }
+void buSetPrintFunc(void *f)
+{
+    g_vms_print = f;
+}
+void buSetRetryCount(Sint32 count)
+{
+    vmsfs_setretry(count);
+}
 Sint32 buMountDisk(Sint32 drive, void *addr, Sint32 size)
 {
     Sint32 result = vmsfs_setwork(drive, addr, size);
@@ -491,4 +535,7 @@ Sint32 buMountDisk(Sint32 drive, void *addr, Sint32 size)
         buMount(drive);
     }
 }
-void buUnmountDisk(Sint32 drive) { buUnmount(drive); }
+void buUnmountDisk(Sint32 drive)
+{
+    buUnmount(drive);
+}

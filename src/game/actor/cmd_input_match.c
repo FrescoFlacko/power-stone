@@ -1,4 +1,6 @@
 /* @unit 0c026c7c-0c027658 -macsave=1 -extra=a=400 */
+/* Command recognisers: each one steps through a script of inputs, such as a direction followed by a button, and
+   gives up when the time between two steps is too long. */
 #include "game/globals.h"
 
 typedef struct {
@@ -49,6 +51,7 @@ int cmd_input_step_release(unsigned char side, unsigned char i);
 int cmd_input_step_complete(unsigned char side, unsigned char i);
 int cmd_input_step_restart(unsigned char side, unsigned char i);
 
+/* Clears the command recognisers and active commands of both sides */
 void cmd_input_reset_all(void)
 {
     unsigned char i;
@@ -69,16 +72,17 @@ void cmd_input_reset_all(void)
     }
 }
 
-void cmd_input_update(Fighter *pl)
+/* Stores the pad history of a fighter and advances its command recognisers */
+void cmd_input_update(Fighter *fighter)
 {
-    unsigned char side = pl->slot;
-    unsigned char chr = pl->chara;
-    int pad = pl->held;
+    unsigned char side = fighter->slot;
+    unsigned char chara = fighter->chara;
+    int pad = fighter->held;
     int k;
-    unsigned char n;
+    unsigned char count;
     unsigned char i;
 
-    if (pl->mirror != 0) {
+    if (fighter->mirror != 0) {
         k = pad & 0x637;
         if (pad & 64) {
             k |= 128;
@@ -97,8 +101,8 @@ void cmd_input_update(Fighter *pl)
     g_cmd_pressed_history[side][2] = g_cmd_pressed_history[side][1];
     g_cmd_pressed_history[side][1] = g_cmd_pressed_history[side][0];
     g_cmd_pressed_history[side][0] = pad;
-    n = k_cmd_count_by_char[chr];
-    for (i = 0; i < n; i++) {
+    count = k_cmd_count_by_char[chara];
+    for (i = 0; i < count; i++) {
         if (g_cmd_entry_groups[side][i].on != 0) {
             if (--g_cmd_entry_groups[side][i].time == 0) {
                 g_cmd_entry_groups[side][i].on = 0;
@@ -110,10 +114,10 @@ void cmd_input_update(Fighter *pl)
         }
     }
     i = 0;
-    while (i != n) {
+    while (i != count) {
         switch (base362ab0[side][i].kind) {
         case 0:
-            if (cmd_input_load_script(side, chr, i)) {
+            if (cmd_input_load_script(side, chara, i)) {
                 i++;
             }
             break;
@@ -181,50 +185,52 @@ void cmd_input_update(Fighter *pl)
     }
 }
 
-int cmd_input_load_script(unsigned char side, unsigned char chr, unsigned char i)
+/* Loads the command script of a recogniser */
+int cmd_input_load_script(unsigned char side, unsigned char chara, unsigned char i)
 {
-    unsigned short **t;
-    unsigned short *s;
+    unsigned short **scripts;
+    unsigned short *script;
 
-    t = tab32100c[chr];
-    s = t[i];
-    base362ab0[side][i].kind = s[0];
-    base362ab0[side][i].time = s[1];
-    base362ab0[side][i].script = s;
+    scripts = tab32100c[chara];
+    script = scripts[i];
+    base362ab0[side][i].kind = script[0];
+    base362ab0[side][i].time = script[1];
+    base362ab0[side][i].script = script;
     base362ab0[side][i].f8 = 0;
-    if (0U) {
+    if (0U) { /* no effect: steers SHC's registers */
         cmd_input_reset_all();
-        base362ab0[0][0].script = s;
+        base362ab0[0][0].script = script;
     }
     return 0;
 }
 
+/* Command step that waits for all three attack buttons */
 int cmd_input_step_multi_press(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
-    unsigned short n;
+    unsigned short *script;
+    unsigned short count;
 
-    s = base362ab0[side][i].script;
+    script = base362ab0[side][i].script;
     k = g_cmd_held_history[side][0] & ~g_cmd_held_history[side][1];
-    if (0U) {
-        n = 0;
+    if (0U) { /* no effect: steers SHC's registers */
+        count = 0;
     }
-    n = 0;
+    count = 0;
     if (k & 0x400) {
-        n++;
+        count++;
     }
     if (k & 4) {
-        n++;
+        count++;
     }
     if (k & 2) {
-        n = n + 1;
+        count = count + 1;
     }
-    if (n > 2) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    if (count > 2) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
     if (--base362ab0[side][i].time == 0) {
@@ -233,21 +239,22 @@ int cmd_input_step_multi_press(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for newly pressed buttons */
 int cmd_input_step_press_exact(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0] & ~g_cmd_held_history[side][1];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) == ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) == ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     } else {
-        if ((k & ((Script *)s)->bad_mask) != ((Script *)s)->bad) {
+        if ((k & ((Script *)script)->bad_mask) != ((Script *)script)->bad) {
             if (--base362ab0[side][i].time != 0) {
                 return 1;
             }
@@ -257,21 +264,22 @@ int cmd_input_step_press_exact(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for held buttons (kind 254) */
 int cmd_input_step_hold_exact(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) == ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) == ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
-    if ((k & ((Script *)s)->bad_mask) != ((Script *)s)->bad) {
+    if ((k & ((Script *)script)->bad_mask) != ((Script *)script)->bad) {
         if (--base362ab0[side][i].time != 0) {
             return 1;
         }
@@ -280,21 +288,22 @@ int cmd_input_step_hold_exact(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for any wanted bit in the unmirrored input */
 int cmd_input_step_raw_any(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_pressed_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) & ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) & ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
-    if (!((k & ((Script *)s)->bad_mask) & ((Script *)s)->bad)) {
+    if (!((k & ((Script *)script)->bad_mask) & ((Script *)script)->bad)) {
         if (--base362ab0[side][i].time != 0) {
             return 1;
         }
@@ -303,21 +312,22 @@ int cmd_input_step_raw_any(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for an exact unmirrored input */
 int cmd_input_step_raw_exact(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_pressed_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) == ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) == ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
-    if ((k & ((Script *)s)->bad_mask) != ((Script *)s)->bad) {
+    if ((k & ((Script *)script)->bad_mask) != ((Script *)script)->bad) {
         if (--base362ab0[side][i].time != 0) {
             return 1;
         }
@@ -326,21 +336,22 @@ int cmd_input_step_raw_exact(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for an exact input (kind 2) */
 int cmd_input_step_exact(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) == ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) == ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
-    if ((k & ((Script *)s)->bad_mask) != ((Script *)s)->bad) {
+    if ((k & ((Script *)script)->bad_mask) != ((Script *)script)->bad) {
         if (--base362ab0[side][i].time != 0) {
             return 1;
         }
@@ -349,19 +360,20 @@ int cmd_input_step_exact(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that needs an input held for a number of frames */
 int cmd_input_step_hold_time(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) == ((Script *)s)->want) {
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) == ((Script *)script)->want) {
         if (--base362ab0[side][i].time == 0) {
-            s += 8;
-            base362ab0[side][i].kind = s[0];
-            base362ab0[side][i].time = s[1];
-            base362ab0[side][i].script = s;
+            script += 8;
+            base362ab0[side][i].kind = script[0];
+            base362ab0[side][i].time = script[1];
+            base362ab0[side][i].script = script;
             return 0;
         }
     } else {
@@ -370,18 +382,19 @@ int cmd_input_step_hold_time(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for a change of the wanted buttons */
 int cmd_input_step_change(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0] ^ g_cmd_held_history[side][1];
-    s = base362ab0[side][i].script;
-    if (k & ((Script *)s)->mask) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if (k & ((Script *)script)->mask) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
     } else {
         if (--base362ab0[side][i].time == 0) {
             base362ab0[side][i].kind = 0;
@@ -390,18 +403,19 @@ int cmd_input_step_change(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits for a change and stores its direction */
 int cmd_input_step_change_dir(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0] ^ g_cmd_held_history[side][1];
-    s = base362ab0[side][i].script;
-    if (((Script *)s)->mask & k) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if (((Script *)script)->mask & k) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         if (k & 0) {
             g_cmd_entry_groups[side][i].dir = 0;
         }
@@ -423,46 +437,49 @@ int cmd_input_step_change_dir(unsigned char side, unsigned char i)
     return 1;
 }
 
+/* Command step that waits until an input is released */
 int cmd_input_step_release(unsigned char side, unsigned char i)
 {
     unsigned short k;
-    unsigned short *s;
+    unsigned short *script;
 
     k = g_cmd_held_history[side][0];
-    s = base362ab0[side][i].script;
-    if ((k & ((Script *)s)->mask) != ((Script *)s)->want) {
-        s += 8;
-        base362ab0[side][i].kind = s[0];
-        base362ab0[side][i].time = s[1];
-        base362ab0[side][i].script = s;
+    script = base362ab0[side][i].script;
+    if ((k & ((Script *)script)->mask) != ((Script *)script)->want) {
+        script += 8;
+        base362ab0[side][i].kind = script[0];
+        base362ab0[side][i].time = script[1];
+        base362ab0[side][i].script = script;
         return 0;
     }
     return 1;
 }
 
+/* Marks a command as recognised for a number of frames */
 int cmd_input_step_complete(unsigned char side, unsigned char i)
 {
-    unsigned short *s = base362ab0[side][i].script;
+    unsigned short *script = base362ab0[side][i].script;
 
     g_cmd_entry_groups[side][i].on = 1;
-    g_cmd_entry_groups[side][i].time = s[1];
-    g_cmd_entry_groups[side][i].f0 = s[0];
-    g_cmd_entry_groups[side][i].f6 = s[2];
-    s += 9;
-    base362ab0[side][i].kind = s[0];
-    base362ab0[side][i].script = s;
+    g_cmd_entry_groups[side][i].time = script[1];
+    g_cmd_entry_groups[side][i].f0 = script[0];
+    g_cmd_entry_groups[side][i].f6 = script[2];
+    script += 9;
+    base362ab0[side][i].kind = script[0];
+    base362ab0[side][i].script = script;
     return 0;
 }
 
+/* Restarts a command recogniser */
 int cmd_input_step_restart(unsigned char side, unsigned char i)
 {
-    unsigned short **t;
-    unsigned short *s;
+    unsigned short **scripts;
+    unsigned short *script;
 
-    t = tab32100c[side];
-    s = t[i];
+    scripts = tab32100c[side];
+    script = scripts[i];
     base362ab0[side][i].kind = 0;
-    base362ab0[side][i].script = s;
+    base362ab0[side][i].script = script;
     return 1;
 }
 

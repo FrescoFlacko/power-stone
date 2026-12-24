@@ -104,16 +104,23 @@ void pd_peripheral_decode_buttons(PdPeripheral *out, U8 *data, int unit)
     data = *(U8 **)(data + 8) + 8;
     buttons = data[0] | ((U32)data[1] << 8) | 0xffff0000;
     if ((U32)(int)(signed char)data[3] >= (U32)(int)(signed char)g_pd_trigger_on_level) {
-        buttons &= ~0x20000; g_pd_trigger_l_held[unit] = 1;
+        buttons &= ~0x20000;
+        g_pd_trigger_l_held[unit] = 1;
     } else if ((U32)(int)(signed char)data[3] <= (U32)(int)(signed char)g_pd_trigger_off_level) {
-        buttons |= 0x20000; g_pd_trigger_l_held[unit] = 0;
-    } else if (g_pd_trigger_l_held[unit]) buttons &= ~0x20000;
+        buttons |= 0x20000;
+        g_pd_trigger_l_held[unit] = 0;
+    } else if (g_pd_trigger_l_held[unit])
+        buttons &= ~0x20000;
     if ((U32)(int)(signed char)data[2] >= (U32)(int)(signed char)g_pd_trigger_on_level) {
-        buttons &= ~0x10000; g_pd_trigger_r_held[unit] = 1;
+        buttons &= ~0x10000;
+        g_pd_trigger_r_held[unit] = 1;
     } else if ((U32)(int)(signed char)data[2] <= (U32)(int)(signed char)g_pd_trigger_off_level) {
-        buttons |= 0x10000; g_pd_trigger_r_held[unit] = 0;
-    } else if (g_pd_trigger_r_held[unit]) buttons &= ~0x10000;
-    if (!g_pd_logic_mode) buttons ^= 0xffffffff;
+        buttons |= 0x10000;
+        g_pd_trigger_r_held[unit] = 0;
+    } else if (g_pd_trigger_r_held[unit])
+        buttons &= ~0x10000;
+    if (!g_pd_logic_mode)
+        buttons ^= 0xffffffff;
     out->buttons = buttons;
     out->h24 = (out->w4 & 0x10000) ? data[2] : 0;
     out->h26 = (out->w4 & 0x20000) ? data[3] : 0;
@@ -184,7 +191,8 @@ void pdExecPeripheralServer(void)
         pdExecPeripheralServerUser();
 }
 
-extern void pd_peripheral_copy_extra_data(int port, PdPeripheral *out, U8 *device, KdDeviceInfo *info);
+extern void pd_peripheral_copy_extra_data(int port, PdPeripheral *out, U8 *device,
+                                          KdDeviceInfo *info);
 void pdExecPeripheralServerUser(void)
 {
     int port;

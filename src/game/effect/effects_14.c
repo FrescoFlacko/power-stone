@@ -2,6 +2,7 @@
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 struct R {
     char b0;
@@ -21,7 +22,7 @@ struct O {
     char c20[8];
     void *p28;
     char c32[48];
-    float f80, f84, f88, f92;
+    float scale_x, scale_y, scale_z, alpha;
     char c96[140];
     short s236;
     short s238;
@@ -39,29 +40,33 @@ struct O {
 };
 extern void fx_tick_ryoma_owner_flash(void);
 extern char g_spr_bank_player_fx[];
-void fx_spawn_ryoma_owner_flash(struct O *a, int b)
+/* Spawns a two-part flash that belongs to owner for timer frames (at least one). It starts hidden;
+   fx_tick_ryoma_owner_flash shows it. */
+void fx_spawn_ryoma_owner_flash(struct O *owner, int timer)
 {
-    struct O *o;
-    if (!(o = (struct O *)obj_create(5, 1, 2, 0)))
+    struct O *obj;
+    if (!(obj = (struct O *)obj_create(OBJ_CLASS_FX, 1, 2, 0)))
         return;
-    o->b0 = 1;
-    o->b3 = a->b3;
-    o->b1 = 0;
-    o->s6 = 1039;
-    o->b5 = 25;
-    o->fn = fx_tick_ryoma_owner_flash;
-    o->f88 = 1.0f;
-    o->f84 = 1.0f;
-    o->f80 = 1.0f;
-    o->f92 = 1.0f;
-    o->p28 = a;
-    o->s236 = o->s238 = b;
-    if (!o->s238)
-        o->s238 = 1;
-    o->p736->b0 = 1;
-    o->p736->s2 = 57;
-    obj_part_set_model((ObjPart *)o->p736, &g_spr_bank_player_fx[(char)(o->b3 * 24)], 13);
-    o->p740->b0 = 1;
-    o->p740->s2 = 31;
-    obj_part_set_model((ObjPart *)o->p740, &g_spr_bank_player_fx[(char)(o->b3 * 24)], 14);
+    obj->b0 = 1;
+    obj->b3 = owner->b3;
+    obj->b1 = 0;
+    obj->s6 = 1039;
+    obj->b5 = 25;
+    obj->fn = fx_tick_ryoma_owner_flash;
+    obj->scale_z = 1.0f;
+    obj->scale_y = 1.0f;
+    obj->scale_x = 1.0f;
+    obj->alpha = 1.0f;
+    obj->p28 = owner;
+    obj->s236 = obj->s238 = timer;
+    if (!obj->s238)
+        obj->s238 = 1;
+    obj->p736->b0 = 1;
+    obj->p736->s2 = 57;
+    obj_part_set_model((ObjPart *)obj->p736, &g_spr_bank_player_fx[(char)(obj->b3 * SPR_BANK_SIZE)],
+                       13);
+    obj->p740->b0 = 1;
+    obj->p740->s2 = 31;
+    obj_part_set_model((ObjPart *)obj->p740, &g_spr_bank_player_fx[(char)(obj->b3 * SPR_BANK_SIZE)],
+                       14);
 }

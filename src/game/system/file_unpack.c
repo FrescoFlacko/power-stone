@@ -1,10 +1,12 @@
 /* @unit 0c0612f4-0c061434 @fill 00 -extra=a=400 */
+/* Unpacks the run-length packed files */
 #include "game/globals.h"
 
 typedef unsigned short VmuWord;
 int res_unpack_rle_literal(VmuWord *);
 int res_unpack_rle_repeat(VmuWord *);
 
+/* Unpacks a run-length packed file */
 int res_unpack_rle(VmuWord *source, VmuWord *dest, int words)
 {
     VmuWord *packet = source + 1;
@@ -42,63 +44,67 @@ int res_unpack_rle(VmuWord *source, VmuWord *dest, int words)
                 return -1;
             }
         }
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
             *out = 0;
     } else {
-        VmuWord *in = packet;
+        VmuWord *input = packet;
         VmuWord *out = dest;
         int i;
         for (i = 0; i < words; i++) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 break;
-            *out++ = *in++;
+            *out++ = *input++;
         }
         total = words;
     }
     return total;
 }
 
+/* Copies a literal run of the packed data */
 int res_unpack_rle_literal(unsigned short *input)
 {
     short count;
-    unsigned short *src;
+    unsigned short *source;
     unsigned short *output;
-    register unsigned short hdr;
-    int n;
+    register unsigned short header;
+    int length;
     unsigned short i;
-    src = input;
-    hdr = *src++;
-    *(short *)&count = hdr & 0xfff;
-    n = (unsigned short)count;
+    source = input;
+    header = *source++;
+    *(short *)&count = header & 0xfff;
+    length = (unsigned short)count;
     output = vmu_lcd_unpack_buffer;
     {
-        for (i = 0; i < n; i++) {
-            *output = *src++;
+        for (i = 0; i < length; i++) {
+            *output = *source++;
             output = output + 1;
         }
     }
-    return n;
+    return length;
 }
 
 
+/* Expands a repeat run of the packed data */
 int res_unpack_rle_repeat(unsigned short *input)
 {
     short count;
-    unsigned short *src;
+    unsigned short *source;
     unsigned short *output;
-    register unsigned short hdr;
-    int n;
+    register unsigned short header;
+    int length;
     unsigned short i;
-    src = input;
-    hdr = *src++;
-    *(short *)&count = hdr & 0xfff;
-    n = (unsigned short)count;
+    source = input;
+    header = *source++;
+    *(short *)&count = header & 0xfff;
+    length = (unsigned short)count;
     output = vmu_lcd_unpack_buffer;
     {
-        for (i = 0; i < n; i++) {
-            *output = *src;
+        for (i = 0; i < length; i++) {
+            *output = *source;
             output = output + 1;
         }
     }
-    return n;
+    return length;
 }

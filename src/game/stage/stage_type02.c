@@ -1,5 +1,7 @@
 /* @unit 0c0ae1b4-0c0ae77c -macsave=1 -extra=a=400 */
+/* Stage objects of type 2: poles and trees that can be climbed and, by strong characters, torn out as a weapon. */
 #include "game/globals.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p0[0xB0];
@@ -23,296 +25,320 @@ extern void stage_obj_on_break(GameObject *);
 extern void fx_spawn_with_params(Vec3 *, float, float, float, float);
 extern int game_should_end_effects(void);
 
-void obj_update_distance_cull_b(GameObject *o)
+/* The same as obj_update_distance_cull. */
+void obj_update_distance_cull_b(GameObject *obj)
 {
-    View *w = (View *)(&((Cam *)g_cam_records)[0].view);
-    Vec3 *eye = &w->eye;
-    float dx, dz, d;
+    View *view = (View *)(&((Cam *)g_cam_records)[0].view);
+    Vec3 *eye = &view->eye;
+    float dx, dz, dist;
 
-    dx = eye->x - o->pos.x;
-    dz = eye->z - o->pos.z;
-    d = math_signed_sqrt(dx * dx + dz * dz);
-    if (d < 200.0f) {
-        o->visible = 0;
+    dx = eye->x - obj->pos.x;
+    dz = eye->z - obj->pos.z;
+    dist = math_signed_sqrt(dx * dx + dz * dz);
+    if (dist < 200.0f) {
+        obj->visible = 0;
     } else {
-        d -= 200.0f;
-        if (d < 300.0f) {
-            o->flags |= 0x400;
-            o->alpha = d / 300.0f;
+        dist -= 200.0f;
+        if (dist < 300.0f) {
+            obj->flags |= DRAW_ALPHA;
+            obj->alpha = dist / 300.0f;
         } else {
-            o->flags &= 0xFBFF;
+            obj->flags &= DRAW_ALPHA_OFF;
         }
-        o->visible = 1;
+        obj->visible = 1;
     }
 }
 
-void stage_type02_free_init(GameObject *o)
+/* Stage object type 2: starts the free mode */
+void stage_type02_free_init(GameObject *obj)
 {
-    o->slot = 2;
-    o->state++;
-    o->vel = k_stage_type02_free_vel;
-    o->acc = k_stage_type02_free_vel;
-    o->attach_mtx = 0;
-    o->hit_on[2] = 0;
+    obj->slot = SLOT_NONE;
+    obj->state++;
+    obj->vel = k_stage_type02_free_vel;
+    obj->acc = k_stage_type02_free_vel;
+    obj->attach_mtx = 0;
+    obj->hit_on[2] = 0;
 }
 
-void stage_type02_free_noop(GameObject *o)
+/* Stage object type 2: empty free step */
+void stage_type02_free_noop(GameObject *obj)
 {
 }
 
-void stage_type02_mode_00_free(GameObject *o)
+/* Stage object type 2: free mode dispatcher */
+void stage_type02_mode_00_free(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_free_init(o);
+        stage_type02_free_init(obj);
         break;
     case 1:
-        stage_type02_free_noop(o);
+        stage_type02_free_noop(obj);
         break;
     }
 }
 
-void stage_type02_held_init(GameObject *o)
+/* Stage object type 2: starts the held mode */
+void stage_type02_held_init(GameObject *obj)
 {
-    o->state++;
-    o->hit_on[2] = 1;
+    obj->state++;
+    obj->hit_on[2] = 1;
 }
 
-void stage_type02_held_noop(GameObject *o)
+/* Stage object type 2: empty held step */
+void stage_type02_held_noop(GameObject *obj)
 {
 }
 
-void stage_type02_mode_05_held(GameObject *o)
+/* Stage object type 2: is climbed or grabbed; free again when the fighter lets go. */
+void stage_type02_mode_05_held(GameObject *obj)
 {
-    Fighter *pl = (Fighter *)o->owner;
+    Fighter *fighter = (Fighter *)obj->owner;
 
-    if (!pl->held_kind) {
-        obj_set_mode_owner(o, 0, 2);
+    if (!fighter->held_kind) {
+        obj_set_mode_owner(obj, OBJ_MODE_FREE, SLOT_NONE);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_held_init(o);
+        stage_type02_held_init(obj);
         break;
     case 1:
-        stage_type02_held_noop(o);
+        stage_type02_held_noop(obj);
         break;
     }
-    pl->held_obj = o;
+    fighter->held_obj = obj;
 }
 
-void stage_type02_break_step(GameObject *o)
+/* Stage object type 2: breaks off and becomes a weapon in the hand of the owner. */
+void stage_type02_break_step(GameObject *obj)
 {
-    Fighter *pl = (Fighter *)o->owner;
-    Vec3 v;
+    Fighter *fighter = (Fighter *)obj->owner;
+    Vec3 pos;
 
-    o->state++;
-    stage_obj_on_break(o);
-    v = o->pos;
-    v.y += 50.0f;
-    fx_spawn_with_params(&v, 1.0f, 1.0f, 1.0f, 2.0f);
-    obj_part_set_model(o->part[0], g_res_stage_b, o->rec->f1);
-    o->attach_mtx = (void *)(&pl->body[pl->power_form][8]);
-    o->pos = k_stage_type02_break_step_pos;
-    o->rot = k_stage_type02_break_step_rot;
+    obj->state++;
+    stage_obj_on_break(obj);
+    pos = obj->pos;
+    pos.y += 50.0f;
+    fx_spawn_with_params(&pos, 1.0f, 1.0f, 1.0f, 2.0f);
+    obj_part_set_model(obj->part[0], g_res_stage_b, obj->rec->variant);
+    obj->attach_mtx = (void *)(&fighter->body[fighter->power_form][8]);
+    obj->pos = k_stage_type02_break_step_pos;
+    obj->rot = k_stage_type02_break_step_rot;
 }
 
-void stage_type02_mode_18_noop(GameObject *o)
+/* Stage object type 2: empty step of mode 18 */
+void stage_type02_mode_18_noop(GameObject *obj)
 {
 }
 
-void stage_type02_mode_18_held(GameObject *o)
+/* Stage object type 2: used as a weapon until it is dropped. */
+void stage_type02_mode_18_held(GameObject *obj)
 {
-    Fighter *pl = (Fighter *)o->owner;
+    Fighter *fighter = (Fighter *)obj->owner;
 
-    if (!pl->held_kind) {
-        obj_set_mode_owner(o, 4, pl->slot);
+    if (!fighter->held_kind) {
+        obj_set_mode_owner(obj, OBJ_MODE_DROPPED, fighter->slot);
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_break_step(o);
+        stage_type02_break_step(obj);
         break;
     case 1:
-        stage_type02_mode_18_noop(o);
+        stage_type02_mode_18_noop(obj);
         break;
     }
-    pl->held_obj = o;
+    fighter->held_obj = obj;
 }
 
-void stage_type02_shake_init(GameObject *o)
+/* Stage object type 2: starts shaking after a hit */
+void stage_type02_shake_init(GameObject *obj)
 {
-    o->state++;
+    obj->state++;
 }
 
-void stage_type02_shake_step(GameObject *o)
+/* Stage object type 2: shakes for 15 frames */
+void stage_type02_shake_step(GameObject *obj)
 {
-    if (o->timer / 2 % 2)
-        o->part[0]->pos.x = 3.0f;
+    if (obj->timer / 2 % 2)
+        obj->part[0]->pos.x = 3.0f;
     else
-        o->part[0]->pos.x = -3.0f;
-    if (o->timer == 15) {
-        o->state++;
-        o->part[0]->pos.x = 0.0f;
+        obj->part[0]->pos.x = -3.0f;
+    if (obj->timer == 15) {
+        obj->state++;
+        obj->part[0]->pos.x = 0.0f;
     }
-    o->timer++;
+    obj->timer++;
 }
 
-void stage_type02_shake_end(GameObject *o)
+/* Stage object type 2: returns to the free mode */
+void stage_type02_shake_end(GameObject *obj)
 {
-    obj_set_mode_owner(o, 0, 2);
+    obj_set_mode_owner(obj, OBJ_MODE_FREE, SLOT_NONE);
 }
 
-void stage_type02_mode_01_shake(GameObject *o)
+/* Stage object type 2: shake mode dispatcher */
+void stage_type02_mode_01_shake(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_shake_init(o);
+        stage_type02_shake_init(obj);
         break;
     case 1:
-        stage_type02_shake_step(o);
+        stage_type02_shake_step(obj);
         break;
     case 2:
-        stage_type02_shake_end(o);
+        stage_type02_shake_end(obj);
         break;
     }
 }
 
-void stage_type02_break_init(GameObject *o)
+/* Stage object type 2: starts breaking */
+void stage_type02_break_init(GameObject *obj)
 {
-    o->state++;
-    o->hit_on[2] = 1;
+    obj->state++;
+    obj->hit_on[2] = 1;
 }
 
-void stage_type02_break_finish(GameObject *o)
+/* Stage object type 2: break effects, then waits for the respawn */
+void stage_type02_break_finish(GameObject *obj)
 {
-    stage_obj_on_break(o);
-    obj_set_mode_owner(o, 3, 2);
+    stage_obj_on_break(obj);
+    obj_set_mode_owner(obj, OBJ_MODE_GONE, SLOT_NONE);
 }
 
-void stage_type02_mode_02_break(GameObject *o)
+/* Stage object type 2: break mode dispatcher */
+void stage_type02_mode_02_break(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_break_init(o);
+        stage_type02_break_init(obj);
         break;
     case 1:
-        stage_type02_break_finish(o);
+        stage_type02_break_finish(obj);
         break;
     }
 }
 
-void stage_type02_respawn_init(GameObject *o)
+/* Stage object type 2: hides at its layout position */
+void stage_type02_respawn_init(GameObject *obj)
 {
-    o->state++;
-    o->visible = 0;
-    o->slot = 2;
-    obj_part_set_model(o->part[0], g_res_stage_b, o->rec->model);
-    stage_obj_load_layout_pos(o);
+    obj->state++;
+    obj->visible = 0;
+    obj->slot = SLOT_NONE;
+    obj_part_set_model(obj->part[0], g_res_stage_b, obj->rec->model);
+    stage_obj_load_layout_pos(obj);
 }
 
-void stage_type02_respawn_wait(GameObject *o)
+/* Stage object type 2: waits, blinks and returns */
+void stage_type02_respawn_wait(GameObject *obj)
 {
-    switch (o->sub) {
+    switch (obj->sub) {
     case 0:
-        if (++o->timer >= 900) {
-            o->sub++;
-            o->timer = 0;
+        if (++obj->timer >= 900) {
+            obj->sub++;
+            obj->timer = 0;
         }
         break;
     case 1:
-        o->visible = o->timer % 2;
-        if (++o->timer >= 90) {
-            o->state++;
-            o->visible = 1;
-            obj_set_mode_owner(o, 0, 2);
+        obj->visible = obj->timer % 2;
+        if (++obj->timer >= 90) {
+            obj->state++;
+            obj->visible = 1;
+            obj_set_mode_owner(obj, OBJ_MODE_FREE, SLOT_NONE);
         }
         break;
     }
 }
 
-void stage_type02_mode_03(GameObject *o)
+/* Stage object type 2: gone until it comes back; stays away when the round is over. */
+void stage_type02_mode_03(GameObject *obj)
 {
     if (game_should_end_effects()) {
-        o->visible = 0;
+        obj->visible = 0;
         return;
     }
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_respawn_init(o);
+        stage_type02_respawn_init(obj);
         break;
     case 1:
-        stage_type02_respawn_wait(o);
+        stage_type02_respawn_wait(obj);
         break;
     }
 }
 
-void stage_type02_start_thrown(GameObject *o)
+/* Stage object type 2: flies off behind the owner. */
+void stage_type02_start_thrown(GameObject *obj)
 {
-    Fighter *pl = (Fighter *)o->owner;
+    Fighter *fighter = (Fighter *)obj->owner;
 
-    o->slot = 2;
-    o->state++;
-    o->timer = 0;
-    o->pos = pl->pos;
-    o->pos.y += 200.0f;
-    o->vel.x = -(math_cos_angle16(-pl->rot.y + 0x14000) * 5.0f);
-    o->vel.y = 10.0f;
-    o->vel.z = -(math_sin_angle16(-pl->rot.y + 0x14000) * 5.0f);
-    o->acc.x = -o->vel.x / 180.0f;
-    o->acc.y = -2.0f;
-    o->acc.z = -o->vel.z / 180.0f;
-    o->attach_mtx = 0;
+    obj->slot = SLOT_NONE;
+    obj->state++;
+    obj->timer = 0;
+    obj->pos = fighter->pos;
+    obj->pos.y += 200.0f;
+    obj->vel.x = -(math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 5.0f);
+    obj->vel.y = 10.0f;
+    obj->vel.z = -(math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 5.0f);
+    obj->acc.x = -obj->vel.x / 180.0f;
+    obj->acc.y = -2.0f;
+    obj->acc.z = -obj->vel.z / 180.0f;
+    obj->attach_mtx = 0;
 }
 
-void stage_type02_dropped_fly(GameObject *o)
+/* Stage object type 2: flies away for 120 frames */
+void stage_type02_dropped_fly(GameObject *obj)
 {
-    if (++o->timer >= 120) {
-        obj_set_mode_owner(o, 3, 2);
+    if (++obj->timer >= 120) {
+        obj_set_mode_owner(obj, OBJ_MODE_GONE, SLOT_NONE);
         return;
     }
-    math_vec3_accumulate(&o->pos, &o->vel);
-    math_vec3_accumulate(&o->vel, &o->acc);
-    o->rot.x += 182;
-    o->rot.y += 364;
-    o->rot.z += 546;
+    math_vec3_accumulate(&obj->pos, &obj->vel);
+    math_vec3_accumulate(&obj->vel, &obj->acc);
+    obj->rot.x += ANGLE_1;
+    obj->rot.y += ANGLE_2;
+    obj->rot.z += ANGLE_3;
 }
 
-void stage_type02_mode_04_dropped(GameObject *o)
+/* Stage object type 2: dropped mode dispatcher */
+void stage_type02_mode_04_dropped(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        stage_type02_start_thrown(o);
+        stage_type02_start_thrown(obj);
         break;
     case 1:
-        stage_type02_dropped_fly(o);
+        stage_type02_dropped_fly(obj);
         break;
     }
 }
 
-void stage_type02_update(GameObject *o)
+/* Stage object type 2: mode dispatcher. */
+void stage_type02_update(GameObject *obj)
 {
-    switch (o->mode) {
-    case 0:
-        stage_type02_mode_00_free(o);
+    switch (obj->mode) {
+    case OBJ_MODE_FREE:
+        stage_type02_mode_00_free(obj);
         break;
-    case 1:
-        stage_type02_mode_01_shake(o);
+    case OBJ_MODE_SHAKE:
+        stage_type02_mode_01_shake(obj);
         break;
-    case 2:
-        stage_type02_mode_02_break(o);
+    case OBJ_MODE_BREAK:
+        stage_type02_mode_02_break(obj);
         break;
-    case 3:
-        stage_type02_mode_03(o);
+    case OBJ_MODE_GONE:
+        stage_type02_mode_03(obj);
         break;
-    case 5:
-        stage_type02_mode_05_held(o);
+    case OBJ_MODE_HELD:
+        stage_type02_mode_05_held(obj);
         break;
-    case 18:
-        stage_type02_mode_18_held(o);
+    case OBJ_MODE_SWUNG:
+        stage_type02_mode_18_held(obj);
         break;
-    case 4:
-        stage_type02_mode_04_dropped(o);
+    case OBJ_MODE_DROPPED:
+        stage_type02_mode_04_dropped(obj);
         break;
     }
 }

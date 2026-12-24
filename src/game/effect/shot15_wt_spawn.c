@@ -4,6 +4,7 @@
 #define OWN_obj_part_set_model
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     signed char f0, f1, f2, f3, f4, f5, f6, f7, f8;
@@ -11,36 +12,39 @@ typedef struct {
 extern void obj_part_set_model(ObjPart *, void *, char);
 extern char g_players[];
 #define PLAYER(n) ((Fighter *)(g_players + (unsigned short)((n)*0x72D0)))
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 
-void fx_spawn_15(GameObject *a, unsigned char k)
+/* Fires Wang-Tang's large energy ball (shot 15) from one of his joints, chosen by k, with attack
+   record 113. It is drawn 1.5 times the normal size. */
+void fx_spawn_15(GameObject *owner, unsigned char k)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
 
-    if ((o = obj_create(1, 1, 2, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = a->slot;
-        o->update = fx_update_15;
-        o->owner = a;
-        o->flags = 31;
-        o->prio = 25;
-        o->rot.x = a->rot.x;
-        o->rot.y = a->rot.y;
-        o->rot.z = a->rot.z;
-        o->scale.x = 1.5f;
-        o->scale.y = 1.5f;
-        o->scale.z = 1.5f;
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 2, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = owner->slot;
+        obj->update = fx_update_15;
+        obj->owner = owner;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->rot.x = owner->rot.x;
+        obj->rot.y = owner->rot.y;
+        obj->rot.z = owner->rot.z;
+        obj->scale.x = 1.5f;
+        obj->scale.y = 1.5f;
+        obj->scale.z = 1.5f;
         thunk_math_mat_get_translate(
-            &PLAYER(a->slot)->body[PLAYER(a->slot)->power_form][k_wt_spawn_parts[k]], &o->pos);
-        obj_set_record_char(o, 113);
-        o->hit_a = 1;
-        o->hit_b = 1;
+            &PLAYER(owner->slot)->body[PLAYER(owner->slot)->power_form][k_wt_spawn_parts[k]],
+            &obj->pos);
+        obj_set_record_char(obj, 113);
+        obj->hit_a = 1;
+        obj->hit_b = 1;
         for (i = 0; i < 2; i++) {
-            obj_part_set_model(o->part[i], SPR(a->slot), i * 5);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
+            obj_part_set_model(obj->part[i], SPR(owner->slot), i * 5);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
         }
     }
 }

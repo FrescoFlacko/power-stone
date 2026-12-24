@@ -88,8 +88,7 @@ struct GDS_FS_WORK {
 };
 struct GDS_FS_LIF {
     void *iunknown[3];
-    long (*init)(long max_open, void *gdfs_work, long max_dirent,
-                   void *dirbuf, GDFS_LIF *lif);
+    long (*init)(long max_open, void *gdfs_work, long max_dirent, void *dirbuf, GDFS_LIF *lif);
     long (*reinit)(void);
     void (*finish)(void);
     long (*set_global_err)(long err);
@@ -146,8 +145,6 @@ extern GDFS_LIF *gdfs_lif;
 extern const GDFS_LIF k_gdfs_lib_interface;
 
 
-
-
 long gdFsReadW(long fad, long nsct, void *buf)
 {
     if (gdfs_lif != NULL) {
@@ -169,8 +166,7 @@ long gdFsGetGlobalErr(void)
     }
     return 0;
 }
-long gdFsInitOvl(long max_open, void *gdfs_work, long max_dirent,
-                   void *dirbuf)
+long gdFsInitOvl(long max_open, void *gdfs_work, long max_dirent, void *dirbuf)
 {
     long ret;
 

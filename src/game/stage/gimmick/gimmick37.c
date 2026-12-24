@@ -1,6 +1,8 @@
 /* @unit 0c0b5298-0c0b5420 -macsave=1 -extra=a=400 */
+/* Gimmick 37: decoration that fades when the camera comes close. */
 
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char pad00[12];
@@ -29,58 +31,61 @@ extern void obj_part_set_model(ObjPart *p, void *res, int id);
 
 void stage_gimmick_37_update(GameObject *o);
 
-void stage_gimmick_37_fade_near_camera(GameObject *o)
+/* Gimmick 37: fades when the camera is close */
+void stage_gimmick_37_fade_near_camera(GameObject *obj)
 {
     float dx;
     float dz;
-    float d;
-    CamRecordView *c = &((CamWrap *)g_cam_records)[0].c[1];
-    Vec3 *pos = &c->pos;
+    float dist;
+    CamRecordView *cam = &((CamWrap *)g_cam_records)[0].c[1];
+    Vec3 *pos = &cam->pos;
 
-    dx = pos->x - o->pos.x;
-    dz = pos->z - o->pos.z;
-    d = math_signed_sqrt(dx * dx + dz * dz);
-    if (d < 200.0f) {
-        o->visible = 0;
+    dx = pos->x - obj->pos.x;
+    dz = pos->z - obj->pos.z;
+    dist = math_signed_sqrt(dx * dx + dz * dz);
+    if (dist < 200.0f) {
+        obj->visible = 0;
     } else {
-        d -= 200.0f;
-        if (d < 400.0f) {
-            o->flags |= 0x400;
-            o->alpha = d / 400.0f;
+        dist -= 200.0f;
+        if (dist < 400.0f) {
+            obj->flags |= DRAW_ALPHA;
+            obj->alpha = dist / 400.0f;
         } else {
-            o->flags &= 0xfbff;
+            obj->flags &= DRAW_ALPHA_OFF;
         }
-        o->visible = 1;
+        obj->visible = 1;
     }
 }
 
-void stage_gimmick_37_spawn(LayoutEntry *e)
+/* Gimmick 37: creates it. */
+void stage_gimmick_37_spawn(LayoutEntry *entry)
 {
-    GameObject *o;
+    GameObject *obj;
     ObjPart *part;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 1;
-        o->prio = 25;
-        o->state = 0;
-        o->timer = 0;
-        o->update = stage_gimmick_37_update;
-        o->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[e->f2];
-        o->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[e->f2];
-        o->scale = k_gimmick_37_scale;
-        part = o->part[0];
-        obj_part_set_model(part, &(*(int *)g_res_stage_b), e->f2);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->timer = 0;
+        obj->update = stage_gimmick_37_update;
+        obj->pos = g_stage_obj_pos_tbl[g_game_state.stage].pos[entry->f2];
+        obj->rot = g_stage_obj_pos_tbl[g_game_state.stage].rot[entry->f2];
+        obj->scale = k_gimmick_37_scale;
+        part = obj->part[0];
+        obj_part_set_model(part, &(*(int *)g_res_stage_b), entry->f2);
         part->active = 1;
-        part->flags = 1;
+        part->flags = DRAW_POS;
     }
 }
 
-void stage_gimmick_37_update(GameObject *o)
+/* Gimmick 37: fades, but not on a split screen with its two cameras. */
+void stage_gimmick_37_update(GameObject *obj)
 {
     if (!g_cam_split_flag) {
-        stage_gimmick_37_fade_near_camera(o);
+        stage_gimmick_37_fade_near_camera(obj);
     }
 }

@@ -1,6 +1,8 @@
 /* @unit 0c07c450-0c07c708 -extra=a=400 */
+/* Garuda: result pose (state 21), entrance (state 22), character action (state 33) and the choice of the throw. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char c[20];
@@ -8,30 +10,31 @@ typedef struct {
 extern Cmd k_garuda_get_state28_action_tab_tbl[];
 
 
-void pl_garuda_state21_update(Fighter *p)
+/* Result pose: starts one of four motions of bank 3 by step2 and holds it. */
+void pl_garuda_state21_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        switch (p->step2) {
+        switch (fighter->step2) {
         case 0:
-            pl_start_motion(p, 3, 2);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A);
             break;
         case 1:
-            pl_start_motion(p, 3, 3);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B);
             break;
         case 2:
-            pl_start_motion(p, 3, 5);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_A_NEXT);
             break;
         case 3:
-            pl_start_motion(p, 3, 6);
+            pl_start_motion(fighter, MOT_BANK_SCENE, MOT_RESULT_B_NEXT);
             break;
         }
-        p->motion_dirty_a = p->motion_dirty_b = 1;
-        p->step++;
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
         break;
     case 1:
-        pl_step_motion(p);
-        switch (p->step2) {
+        pl_step_motion(fighter);
+        switch (fighter->step2) {
         case 0:
             break;
         case 1:
@@ -45,103 +48,111 @@ void pl_garuda_state21_update(Fighter *p)
     }
 }
 
-void pl_garuda_state22_phase0(Fighter *p)
+/* Garuda state 22: starts motion bank 3 */
+void pl_garuda_state22_phase0(Fighter *fighter)
 {
-    pl_start_motion(p, 3, p->step2 == 0 ? 1 : 0);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->step++;
+    pl_start_motion(fighter, 3, fighter->step2 == 0 ? 1 : 0);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step++;
 }
 
-void pl_garuda_state22_phase1(Fighter *p)
+/* Garuda state 22: landing sound and end of the motion */
+void pl_garuda_state22_phase1(Fighter *fighter)
 {
-    switch ((p->motion_bank << 8) + p->motion_id) {
-    case 0x300:
-        if (p->motion_frame == 55)
-            snd_play_floor_land_se(p->slot, ((signed char *)p)[0x27C]);
+    switch ((fighter->motion_bank << 8) + fighter->motion_id) {
+    case MOTION(MOT_BANK_SCENE, MOT_ENTRANCE_A):
+        if (fighter->motion_frame == 55)
+            snd_play_floor_land_se(fighter->slot, ((signed char *)fighter)[0x27C]);
         break;
     }
-    if (pl_step_motion(p)) {
-        pl_end_action_choose_state(p);
-        pl_timer_arm_forever(p);
+    if (pl_step_motion(fighter)) {
+        pl_end_action_choose_state(fighter);
+        pl_timer_arm_forever(fighter);
     }
 }
 
-void pl_garuda_state22_update(Fighter *p)
+/* Entrance. */
+void pl_garuda_state22_update(Fighter *fighter)
 {
-    switch (p->step) {
+    switch (fighter->step) {
     case 0:
-        pl_garuda_state22_phase0(p);
+        pl_garuda_state22_phase0(fighter);
         break;
     case 1:
-        pl_garuda_state22_phase1(p);
+        pl_garuda_state22_phase1(fighter);
         break;
     }
 }
 
-void pl_garuda_state31_phase0(Fighter *p)
+/* Starts motion 7 of bank 3. */
+void pl_garuda_state31_phase0(Fighter *fighter)
 {
-    pl_start_motion(p, 3, 7);
-    p->motion_dirty_a = p->motion_dirty_b = 1;
-    p->step2++;
+    pl_start_motion(fighter, MOT_BANK_SCENE, MOT_CHAR_ACTION);
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+    fighter->step2++;
 }
 
-void pl_garuda_state31_phase1(Fighter *p)
+/* Waits for the end of the motion. */
+void pl_garuda_state31_phase1(Fighter *fighter)
 {
-    if (pl_step_motion(p))
-        p->step++;
+    if (pl_step_motion(fighter))
+        fighter->step++;
 }
 
-void pl_garuda_state31_update(Fighter *p)
+/* Character action (state 33). */
+void pl_garuda_state31_update(Fighter *fighter)
 {
-    switch (p->step2) {
+    switch (fighter->step2) {
     case 0:
-        pl_garuda_state31_phase0(p);
+        pl_garuda_state31_phase0(fighter);
         break;
     case 1:
-        pl_garuda_state31_phase1(p);
+        pl_garuda_state31_phase1(fighter);
         break;
     }
 }
 
-int pl_garuda_get_state28_action(Fighter *p)
+/* Reads the throw command. During a power attack only the throw that belongs to it can come (2 to 3, 4 to 4, 6 and
+   8 to 5), and moves 12, 14 and class 13 have their own as well. 99 means no throw. */
+int pl_garuda_get_state28_action(Fighter *fighter)
 {
     Cmd *tab = k_garuda_get_state28_action_tab_tbl;
 
-    if (p->state_id == 11) {
-        switch (p->attack_kind) {
-        case 2:
-            if (pl_detect_special_input(p, &tab[3]))
+    if (fighter->state_id == PL_STATE_SPECIAL) {
+        switch (fighter->attack_kind) {
+        case POWER_ATTACK_GROUND_Y:
+            if (pl_detect_special_input(fighter, &tab[3]))
                 return 3;
             break;
-        case 4:
-            if (pl_detect_special_input(p, &tab[4]))
+        case POWER_ATTACK_AIR_Y:
+            if (pl_detect_special_input(fighter, &tab[4]))
                 return 4;
             break;
-        case 6:
-        case 8:
-            if (pl_detect_special_input(p, &tab[5]))
+        case POWER_CHORD_GROUND_Y:
+        case POWER_CHORD_AIR_Y:
+            if (pl_detect_special_input(fighter, &tab[5]))
                 return 5;
             break;
         }
-    } else if (p->move_class == 13) {
-        if (pl_detect_special_input(p, &tab[8]))
+    } else if (fighter->move_class == MOVE_CLASS_BEHIND) {
+        if (pl_detect_special_input(fighter, &tab[8]))
             return 8;
     } else {
-        switch (p->move_slot) {
+        switch (fighter->move_slot) {
         case 12:
-            if (pl_detect_special_input(p, &tab[6]))
+            if (pl_detect_special_input(fighter, &tab[6]))
                 return 6;
             break;
         case 14:
-            if (pl_detect_special_input(p, &tab[7]))
+            if (pl_detect_special_input(fighter, &tab[7]))
                 return 7;
             break;
         default:
-            if (pl_detect_special_input(p, &tab[1]))
+            if (pl_detect_special_input(fighter, &tab[1]))
                 return 1;
-            if (pl_detect_special_input(p, &k_garuda_get_state28_action_tab_tbl[0]))
+            if (pl_detect_special_input(fighter, &k_garuda_get_state28_action_tab_tbl[0]))
                 return 0;
-            if (pl_detect_special_input(p, &k_garuda_get_state28_action_tab_tbl[2]))
+            if (pl_detect_special_input(fighter, &k_garuda_get_state28_action_tab_tbl[2]))
                 return 2;
             break;
         }
@@ -149,7 +160,8 @@ int pl_garuda_get_state28_action(Fighter *p)
     return 99;
 }
 
-void pl_garuda_special_move_dispatch(Fighter *p)
+/* State 28, the thrower's side: runs the throw of special_index. */
+void pl_garuda_special_move_dispatch(Fighter *fighter)
 {
-    k_garuda_special_move_dispatch_handlers[p->special_index](p);
+    k_garuda_special_move_dispatch_handlers[fighter->special_index](fighter);
 }

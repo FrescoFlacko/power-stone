@@ -10,15 +10,13 @@ typedef int Int;
 typedef float Float;
 typedef Sint32 Bool;
 typedef struct adxb_obj *ADXB;
-typedef Sint16 *(*ADXB_GETWR)(void *obj, Sint32 *wpos, Sint32 *nroom,
-                              Sint32 *nleft);
+typedef Sint16 *(*ADXB_GETWR)(void *obj, Sint32 *wpos, Sint32 *nroom, Sint32 *nleft);
 
 typedef struct _adxpd_obj *ADXPD;
 
 Sint32 ADXPD_GetStat(ADXPD xpd);
 Sint32 ADXPD_EntryMono(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf);
-Sint32 ADXPD_EntrySte(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obufl,
-                      Sint16 *obufr);
+Sint32 ADXPD_EntrySte(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *obufr);
 void ADXPD_Start(ADXPD xpd);
 
 void ADXPD_Reset(ADXPD xpd);
@@ -282,8 +280,7 @@ void ADXB_EvokeDecode(struct adxb_obj *adxb)
     samples_per_block = step->blksmpl;
     left = step->nleft;
     left_blocks = (left + samples_per_block - 1) / samples_per_block;
-    padding = samples_per_block -
-              ((left + samples_per_block - 1) % samples_per_block) - 1;
+    padding = samples_per_block - ((left + samples_per_block - 1) % samples_per_block) - 1;
     ring_blocks -= position;
     ring_blocks = (ring_blocks + samples_per_block - 1) / samples_per_block;
     end_sample = ring_blocks * samples_per_block;
@@ -319,15 +316,13 @@ void memcpy2(Sint16 *destination, const Sint16 *source, long count)
     }
     return;
 }
-void ADXB_CopyExtraBufSte(Sint16 *buffer, long size, long distance,
-                                 long samples)
+void ADXB_CopyExtraBufSte(Sint16 *buffer, long size, long distance, long samples)
 {
     memcpy2(buffer, buffer + size, samples);
     memcpy2(buffer + distance, buffer + (size + distance), samples);
     return;
 }
-void ADXB_CopyExtraBufMono(Sint16 *buffer, long size, long distance,
-                                  long samples)
+void ADXB_CopyExtraBufMono(Sint16 *buffer, long size, long distance, long samples)
 {
     memcpy2(buffer, buffer + size, samples);
     return;
@@ -343,8 +338,7 @@ void ADXB_EndDecode(struct adxb_obj *adxb)
     Sint32 size = adxb->pcmbsize;
     Sint32 distance = adxb->pcmbdist;
     Sint32 left_blocks = (left + block_samples - 1) / block_samples;
-    Sint32 padding =
-        block_samples - ((left + block_samples - 1) % block_samples) - 1;
+    Sint32 padding = block_samples - ((left + block_samples - 1) % block_samples) - 1;
     Sint32 blocks = ADXPD_GetNumBlk(adxb->xpd);
     Sint32 samples = block_samples * blocks / step->nch;
     if (left_blocks <= blocks) {
@@ -491,8 +485,7 @@ void ADXB_ExecOneSpsd(ADXB adxb)
 void ADXB_ExecOneAdx(struct adxb_obj *adxb)
 {
     ADXB_DEC *step = &adxb->dec;
-    if (adxb->stat == 1 &&
-        ADXPD_GetStat(adxb->xpd) == 0) {
+    if (adxb->stat == 1 && ADXPD_GetStat(adxb->xpd) == 0) {
         adxb->get_wr(adxb->get_obj, &step->wpos, &step->nroom, &step->nleft);
         ADXB_EvokeDecode(adxb);
         adxb->stat = 2;

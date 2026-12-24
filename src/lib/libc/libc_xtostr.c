@@ -14,7 +14,11 @@ enum {
 };
 
 /* why xti gives no digits */
-enum { MINUS_INFINITY = -1, FINITE, PLUS_INFINITY };
+enum {
+    MINUS_INFINITY = -1,
+    FINITE,
+    PLUS_INFINITY
+};
 
 /* a directive and the zeros and padding its text needs */
 typedef struct {
@@ -33,21 +37,19 @@ typedef struct {
     int spaces;
 } FormatSpec;
 
-#define va_arg(ap, type)                                                       \
-    ((ap) = (int)((ap) + sizeof(type)) % 4U                                    \
-                ? (ap) + (((sizeof(type) / 4U) + 1U) * 4U)                     \
-                : (ap) + sizeof(type),                                         \
-     *(type *)((int)((ap) - sizeof(type)) % 4U                                 \
-                   ? (ap) - (((sizeof(type) / 4U) + 1U) * 4U)                  \
-                   : (ap) - sizeof(type)))
+#define va_arg(ap, type)                                                                  \
+    ((ap) = (int)((ap) + sizeof(type)) % 4U ? (ap) + (((sizeof(type) / 4U) + 1U) * 4U)    \
+                                            : (ap) + sizeof(type),                        \
+     *(type *)((int)((ap) - sizeof(type)) % 4U ? (ap) - (((sizeof(type) / 4U) + 1U) * 4U) \
+                                               : (ap) - sizeof(type)))
 
 extern u32 strlen(const char *text);
-extern int _xti(long double value, int digits, unsigned char *integer, int *scale, signed char *sign);
+extern int _xti(long double value, int digits, unsigned char *integer, int *scale,
+                signed char *sign);
 extern void its(const unsigned char *value, char *digits, int n);
 void _xtostr_round_digits(char *digits, int position);
 
-void _xtostr(char **arguments, char *text, int conversion,
-             FormatSpec *parts)
+void _xtostr(char **arguments, char *text, int conversion, FormatSpec *parts)
 {
     long double value;
     int scale;
@@ -73,6 +75,7 @@ void _xtostr(char **arguments, char *text, int conversion,
     int j;
 
     value = va_arg(*arguments, float);
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0) {
         value = value * value;
     }
@@ -166,22 +169,20 @@ void _xtostr(char **arguments, char *text, int conversion,
             parts->text = text;
             parts->zeros = scale;
             count = 0;
-            if ((!(parts->flags & GENERAL) && parts->precision > 0) ||
-                (parts->flags & ALTERNATE)) {
+            if ((!(parts->flags & GENERAL) && parts->precision > 0) || (parts->flags & ALTERNATE)) {
                 *text++ = '.';
                 count++;
             }
             if (!(parts->flags & GENERAL) ||
-                ((parts->flags & GENERAL) != 0 &&
-                 (parts->flags & ALTERNATE))) {
+                ((parts->flags & GENERAL) != 0 && (parts->flags & ALTERNATE))) {
                 parts->suffix = text;
                 parts->suffix_zeros = parts->precision;
                 count += parts->precision;
             }
             count += scale;
             count += length;
-            if ((*begin == '+' || *begin == '-' || *begin == ' ') &&
-                parts->width > count && parts->pad == '0') {
+            if ((*begin == '+' || *begin == '-' || *begin == ' ') && parts->width > count &&
+                parts->pad == '0') {
                 parts->prefix_end = sign_end;
                 parts->prefix_zeros = parts->width - count;
                 parts->spaces = 0;
@@ -221,8 +222,7 @@ void _xtostr(char **arguments, char *text, int conversion,
                     count++;
                 }
                 if (!(parts->flags & GENERAL) ||
-                    ((parts->flags & GENERAL) != 0 &&
-                     (parts->flags & ALTERNATE))) {
+                    ((parts->flags & GENERAL) != 0 && (parts->flags & ALTERNATE))) {
                     count += parts->precision;
                     parts->text = text;
                     parts->zeros = parts->precision;
@@ -239,8 +239,8 @@ void _xtostr(char **arguments, char *text, int conversion,
                     parts->zeros = 0;
                     parts->text = begin;
                 }
-                if ((*begin == '+' || *begin == '-' || *begin == ' ') &&
-                    parts->width > count && parts->pad == '0') {
+                if ((*begin == '+' || *begin == '-' || *begin == ' ') && parts->width > count &&
+                    parts->pad == '0') {
                     parts->prefix_end = sign_end;
                     parts->prefix_zeros = parts->width - count;
                     parts->spaces = 0;
@@ -289,8 +289,7 @@ void _xtostr(char **arguments, char *text, int conversion,
                     parts->precision--;
                 }
                 if (!(parts->flags & GENERAL) ||
-                    ((parts->flags & GENERAL) != 0 &&
-                     (parts->flags & ALTERNATE))) {
+                    ((parts->flags & GENERAL) != 0 && (parts->flags & ALTERNATE))) {
                     if (parts->precision > 0) {
                         parts->suffix = text;
                         parts->suffix_zeros = parts->precision;
@@ -303,18 +302,16 @@ void _xtostr(char **arguments, char *text, int conversion,
                     }
                 }
                 if (!(parts->flags & ALTERNATE) && text[-1] == '.' &&
-                    ((parts->zeros == 0 && parts->suffix_zeros == 0) ||
-                     (parts->flags & GENERAL))) {
-                    count =
-                        count - parts->zeros - parts->suffix_zeros - 1;
+                    ((parts->zeros == 0 && parts->suffix_zeros == 0) || (parts->flags & GENERAL))) {
+                    count = count - parts->zeros - parts->suffix_zeros - 1;
                     parts->suffix_zeros = 0;
                     parts->zeros = 0;
                     text--;
                     parts->text = begin;
                     parts->suffix = 0;
                 }
-                if ((*begin == '+' || *begin == '-' || *begin == ' ') &&
-                    parts->width > count && parts->pad == '0') {
+                if ((*begin == '+' || *begin == '-' || *begin == ' ') && parts->width > count &&
+                    parts->pad == '0') {
                     parts->prefix_end = sign_end;
                     parts->prefix_zeros = parts->width - count;
                     parts->spaces = 0;
@@ -343,6 +340,7 @@ void _xtostr(char **arguments, char *text, int conversion,
         *text++ = digits[skip];
         source = skip;
         count = 1;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0) {
             count = skip;
         }
@@ -355,8 +353,8 @@ void _xtostr(char **arguments, char *text, int conversion,
             source++;
             parts->precision--;
         }
-        if (!(parts->flags & GENERAL) || ((parts->flags & GENERAL) != 0 &&
-                                          (parts->flags & ALTERNATE))) {
+        if (!(parts->flags & GENERAL) ||
+            ((parts->flags & GENERAL) != 0 && (parts->flags & ALTERNATE))) {
             parts->text = text;
             parts->zeros = parts->precision;
             count += parts->precision;
@@ -401,8 +399,8 @@ void _xtostr(char **arguments, char *text, int conversion,
             scale = scale / 10;
         }
         text = end;
-        if ((*begin == '+' || *begin == '-' || *begin == ' ') &&
-            parts->width > count && parts->pad == '0') {
+        if ((*begin == '+' || *begin == '-' || *begin == ' ') && parts->width > count &&
+            parts->pad == '0') {
             parts->prefix_end = sign_end;
             parts->prefix_zeros = parts->width - count;
             parts->spaces = 0;

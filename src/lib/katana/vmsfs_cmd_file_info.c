@@ -13,7 +13,8 @@ typedef struct {
 extern void *memcpy(void *, const void *, unsigned int);
 /* descriptor table */
 extern VmsDesc vmsfs_workers[];
-void vmsfs_c_setfname(int fd, const char *name, const char *comment) {
+void vmsfs_c_setfname(int fd, const char *name, const char *comment)
+{
     register VmsDesc *d = &vmsfs_workers[fd];
     register char *p;
     char *q;
@@ -50,7 +51,8 @@ void vmsfs_c_setfname(int fd, const char *name, const char *comment) {
     }
 }
 
-void vmsfs_c_settime(int fd, const void *time) {
+void vmsfs_c_settime(int fd, const void *time)
+{
     VmsDesc *d = &vmsfs_workers[fd];
-    memcpy((void *) d->time, time, 8);
+    memcpy((void *)d->time, time, 8);
 }

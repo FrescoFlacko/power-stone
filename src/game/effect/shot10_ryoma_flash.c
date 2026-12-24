@@ -1,63 +1,66 @@
 /* @unit 0c0b87b0-0c0b8968 -extra=a=400 */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
 extern void obj_part_set_model(ObjPart *, void *, int);
-#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*24))
+#define SPR(n) (((char *)g_spr_bank_player_fx) + (signed char)((n)*SPR_BANK_SIZE))
 extern void math_vec3_add(Vec3 *out, Vec3 *a, Vec3 *b);
 extern int game_should_end_effects(void);
 void fx_update_10(GameObject *o);
 
-void fx_spawn_10(GameObject *s, int arg)
+/* Leaves a ground flash (shot 10) where a lightning bolt landed. arg picks its size. */
+void fx_spawn_10(GameObject *owner, int arg)
 {
-    register GameObject *o;
+    register GameObject *obj;
     int i;
 
-    if ((o = obj_create(5, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = s->slot;
-        o->visible = 1;
-        o->kind = arg;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_10;
-        o->rot = s->rot;
-        o->pos = s->pos;
-        o->scale = k_fx_spawn_10_scale[arg];
-        for (i = 0; i < o->nparts; i++) {
-            o->part[i]->active = 1;
-            o->part[i]->flags = 15;
-            obj_part_set_model(o->part[i], SPR(s->slot), 2);
+    if ((obj = obj_create(OBJ_CLASS_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = owner->slot;
+        obj->visible = 1;
+        obj->kind = arg;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_10;
+        obj->rot = owner->rot;
+        obj->pos = owner->pos;
+        obj->scale = k_fx_spawn_10_scale[arg];
+        for (i = 0; i < obj->nparts; i++) {
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS_ROT;
+            obj_part_set_model(obj->part[i], SPR(owner->slot), 2);
         }
     }
 }
 
-void fx_update_10(GameObject *o)
+/* Flickers the flash and grows it by its table step for eight frames. */
+void fx_update_10(GameObject *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->timer = 8;
-        o->count_a = 0;
+        obj->state++;
+        obj->timer = 8;
+        obj->count_a = 0;
     case 1:
-        o->count_a++;
-        if (o->count_a & 2) {
-            o->scale.z = o->scale.x += 0.02f;
+        obj->count_a++;
+        if (obj->count_a & 2) {
+            obj->scale.z = obj->scale.x += 0.02f;
         } else {
-            o->scale.z = o->scale.x -= 0.02f;
+            obj->scale.z = obj->scale.x -= 0.02f;
         }
-        math_vec3_add(&o->scale, &o->scale, &k_fx_update_10_offset[o->kind]);
-        if (--o->timer == 0) {
-            obj_destroy(o);
+        math_vec3_add(&obj->scale, &obj->scale, &k_fx_update_10_offset[obj->kind]);
+        if (--obj->timer == 0) {
+            obj_destroy(obj);
             return;
         }
         if (game_should_end_effects()) {
-            o->state++;
+            obj->state++;
         }
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

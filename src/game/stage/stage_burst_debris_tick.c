@@ -1,41 +1,43 @@
 /* @unit 0c0acc54-0c0ace1c */
+/* Pieces of a breaking wall: movement. */
 #include "game/globals.h"
 #include "game/protos.h"
 
 #define KIND(o) (*(signed char *)&(o)->count_a)
 
-void fx_update_debris_10(GameObject *o)
+/* Ten pieces fly away from the centre of the wall, then fall and fade. */
+void fx_update_debris_10(GameObject *obj)
 {
-    Vec3 v;
+    Vec3 dir;
     ObjPart *part;
     int i;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
+        obj->state++;
         for (i = 0; i < 10; i++) {
-            part = o->part[i];
-            v.x = part->pos.x - k_stage_debris10_centers[KIND(o)].x;
-            v.y = part->pos.y - k_stage_debris10_centers[KIND(o)].y;
-            v.z = part->pos.z - k_stage_debris10_centers[KIND(o)].z;
-            math_vec3_normalize_fast(&v);
-            part->vel.x = v.x * 10.0f;
-            part->vel.y = v.y * 10.0f;
-            part->vel.z = v.z * 10.0f;
+            part = obj->part[i];
+            dir.x = part->pos.x - k_stage_debris10_centers[KIND(obj)].x;
+            dir.y = part->pos.y - k_stage_debris10_centers[KIND(obj)].y;
+            dir.z = part->pos.z - k_stage_debris10_centers[KIND(obj)].z;
+            math_vec3_normalize_fast(&dir);
+            part->vel.x = dir.x * 10.0f;
+            part->vel.y = dir.y * 10.0f;
+            part->vel.z = dir.z * 10.0f;
         }
         break;
     case 1:
         for (i = 0; i < 10; i++) {
-            part = o->part[i];
+            part = obj->part[i];
             part->pos.x += part->vel.x;
             part->pos.y += part->vel.y;
             part->pos.z += part->vel.z;
         }
-        if (++o->timer > 10) {
-            o->state++;
-            o->timer = 0;
+        if (++obj->timer > 10) {
+            obj->state++;
+            obj->timer = 0;
             for (i = 0; i < 10; i++) {
-                part = o->part[i];
+                part = obj->part[i];
                 part->vel.x = 0.0f;
                 part->vel.y = 0.0f;
                 part->vel.z = 0.0f;
@@ -44,16 +46,16 @@ void fx_update_debris_10(GameObject *o)
         break;
     case 2:
         for (i = 0; i < 10; i++) {
-            part = o->part[i];
+            part = obj->part[i];
             part->vel.y += -1.0f;
             part->pos.y += part->vel.y;
             part->color.a -= part->color.a * 0.049999997f;
         }
-        if (++o->timer >= 30)
-            o->state++;
+        if (++obj->timer >= 30)
+            obj->state++;
         break;
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

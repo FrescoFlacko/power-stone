@@ -26,7 +26,7 @@ typedef struct {
 } BUS_BACKUPFILEHEADER;
 long buMakeBackupFileImage(void *buffer, const BUS_BACKUPFILEHEADER *header);
 long buCalcBackupFileSize(unsigned long icon_num, unsigned long visual_type,
-                            unsigned long save_size);
+                          unsigned long save_size);
 long buAnalyzeBackupFileImage(BUS_BACKUPFILEHEADER *header, void *buffer);
 unsigned short buCalcCRC(const void *buffer, unsigned long size);
 typedef struct {
@@ -49,12 +49,10 @@ typedef struct {
     unsigned short headerofs;
     BUS_TIME time;
 } BUS_FILEINFO;
-typedef long (*BU_COMPLETECALLBACK)(long drive, long operation,
-                                      long result, unsigned long argument);
-typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation,
-                                      long done, long total);
-long buInit(long capacity, long drives, void *workspace,
-              void (*initialized)(void));
+typedef long (*BU_COMPLETECALLBACK)(long drive, long operation, long result,
+                                    unsigned long argument);
+typedef long (*BU_PROGRESSCALLBACK)(long drive, long operation, long done, long total);
+long buInit(long capacity, long drives, void *workspace, void (*initialized)(void));
 long buExit(void);
 long buExitForce(void);
 void buExecServer(void);
@@ -66,24 +64,24 @@ long buIsReady(long drive);
 long is_multi_bank(long drive);
 long buMount(long drive);
 long buRemount(long drive);
-long buFormatDisk(long drive, const unsigned char *label, long icon,
-                    const BUS_TIME *time, unsigned long flags);
+long buFormatDisk(long drive, const unsigned char *label, long icon, const BUS_TIME *time,
+                  unsigned long flags);
 long buDeleteFile(long drive, const char *name);
 long buDeleteFileEx(long drive, const char **names, long count);
 long buSetFileAttr(long drive, const char *name, unsigned short header, unsigned char copy);
 long buRenameFile(long drive, const char *name, const char *new_name);
 long buDefragDisk(long drive, void *workspace);
 long buLoadFile(long drive, const char *name, void *buffer, unsigned long blocks);
-long buSaveFile(long drive, const char *name, const void *buffer,
-                  unsigned long blocks, BUS_TIME *time, unsigned long flags);
-long buSaveExecFile(long drive, const char *name, const void *buffer,
-                      unsigned long blocks, BUS_TIME *time, unsigned long flags);
+long buSaveFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                BUS_TIME *time, unsigned long flags);
+long buSaveExecFile(long drive, const char *name, const void *buffer, unsigned long blocks,
+                    BUS_TIME *time, unsigned long flags);
 long buLoadFileEx(long drive, const char *name, void *buffer, unsigned long first,
-                    unsigned long blocks);
-long buRewriteExecFile(long drive, const char *name, const void *buffer,
-                         unsigned long first, unsigned long blocks);
-long buRewriteFile(long drive, const char *name, const void *buffer,
-                     unsigned long first, unsigned long blocks);
+                  unsigned long blocks);
+long buRewriteExecFile(long drive, const char *name, const void *buffer, unsigned long first,
+                       unsigned long blocks);
+long buRewriteFile(long drive, const char *name, const void *buffer, unsigned long first,
+                   unsigned long blocks);
 long buGetBankInfo(long drive, long *current, long *locked);
 long buChangeBank(long drive, long bank);
 long buLockBank(long drive, long locked);
@@ -201,16 +199,14 @@ long vmsio_block_read(long drive, long block, void *buffer);
 long vmsio_block_write(long drive, long block, const void *buffer);
 long vmsio_bank_change(long drive, long bank);
 long vmsio_bank_lock(long drive, long locked);
-long vmsio_bank_info(long drive, long *current, long *locked,
-                       long *count);
+long vmsio_bank_info(long drive, long *current, long *locked, long *count);
 long vmsfs_setretry(long count);
 long vmsfs_mediainfo_retry(long drive, VMS_MEDIA *media);
 long vmsfs_read_retry(long drive, long block, void *buffer);
 long vmsfs_write_retry(long drive, long block, const void *buffer);
 long vmsfs_bank_change_retry(long drive, long bank);
 long vmsfs_bank_lock_retry(long drive, long locked);
-long vmsfs_bank_info_retry(long drive, long *current, long *locked,
-                             long *count);
+long vmsfs_bank_info_retry(long drive, long *current, long *locked, long *count);
 extern void (*_vmsfs_dbg_out)(const char *message);
 long vmsfs_init(long capacity, long enabled_drives, void *workspace);
 long vmsfs_setwork(long drive, void *workspace, long size);
@@ -221,8 +217,8 @@ long vmsfs_mount(long drive);
 long vmsfs_connect(long drive);
 long vmsfs_unmount(long drive);
 long vmsfs_isformat(long drive);
-long vmsfs_format(long drive, const char *label, long icon,
-                    const BUS_TIME *timestamp, long erase_blocks);
+long vmsfs_format(long drive, const char *label, long icon, const BUS_TIME *timestamp,
+                  long erase_blocks);
 long vmsfs_getinfo(long drive, BUS_DISKINFO *output);
 long vmsfs_diskfree(long drive, long kind);
 long vmsfs_fgetinfo(long drive, const char *name, BUS_FILEINFO *output);
@@ -234,38 +230,32 @@ long vmsfs_findfirst_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_findnext_ex(long drive, char *name, BUS_FILEINFO *output);
 long vmsfs_xfind(long drive, char *name);
 long vmsfs_fsetattr(long drive, const char *name, unsigned short header_offset,
-                      unsigned char copy_flag);
+                    unsigned char copy_flag);
 long vmsfs_frename(long drive, const char *old_name, const char *new_name);
 long vmsfs_fdelete(long drive, const char *name);
 long vmsfs_fdelete_ex(long drive, const char **names, long count);
 long vmsfs_xdefrag(long drive, void *buffer);
 long vmsfs_fopen(long drive, const char *name, BU_FILE **output);
-long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
-long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened);
+long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
+long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened);
 long vmsfs_fsetparam(BU_FILE *file, unsigned short header_offset, unsigned char copy_flag);
 long vmsfs_fclose(BU_FILE *file, long report_progress);
 long vmsfs_fread(BU_FILE *file, void *buffer, long count);
 long vmsfs_fwrite(BU_FILE *file, const void *buffer, long count);
 long vmsfs_read_disk_image(long drive, void *buffer);
 long vmsfs_write_disk_image(long drive, const void *buffer);
-long vmsfs_load_file(long drive, const char *name, void *buffer,
-                       unsigned long block_count);
-long vmsfs_load_file_ex(long drive, const char *name, void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_save_file(long drive, const char *name, const void *buffer,
-                       unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_load_file(long drive, const char *name, void *buffer, unsigned long block_count);
+long vmsfs_load_file_ex(long drive, const char *name, void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_save_file(long drive, const char *name, const void *buffer, unsigned long block_count,
+                     BUS_TIME *timestamp, long flags);
 long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
-                            unsigned long block_count, BUS_TIME *timestamp,
-                            long flags);
-long vmsfs_rewrite_exec_file(long drive, const char *name,
-                               const void *buffer, unsigned long first_block,
-                               unsigned long block_count);
-long vmsfs_rewrite_file(long drive, const char *name, const void *buffer,
-                          unsigned long first_block, unsigned long block_count);
-long vmsfs_getbankinfo(long drive, long *current, long *locked,
-                         long *count);
+                          unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_rewrite_exec_file(long drive, const char *name, const void *buffer,
+                             unsigned long first_block, unsigned long block_count);
+long vmsfs_rewrite_file(long drive, const char *name, const void *buffer, unsigned long first_block,
+                        unsigned long block_count);
+long vmsfs_getbankinfo(long drive, long *current, long *locked, long *count);
 long vmsfs_changebank(long drive, long bank);
 long vmsfs_lockbank(long drive, long locked);
 typedef struct {
@@ -289,23 +279,22 @@ long vmsfs_c_init(long drives);
 long vmsfs_c_exit(void);
 void vmsfs_c_synch(void);
 void vmsfs_c_execcallback(long drive, long operation, long result);
-void vmsfs_c_progress(long drive, long operation, long done,
-                      long total);
+void vmsfs_c_progress(long drive, long operation, long done, long total);
 void vmsfs_c_setcompletecallback(BU_COMPLETECALLBACK callback);
 void vmsfs_c_setprogresscallback(BU_PROGRESSCALLBACK callback);
 void vmsfs_c_setcallbackparam(unsigned long argument);
 long vmsfs_c_getstate(long drive);
 void vmsfs_c_setfunc(long drive, long operation);
-void vmsfs_c_setparam(long drive, long param0, long param1, long param2,
-                      long param3, long param4, long param5);
+void vmsfs_c_setparam(long drive, long param0, long param1, long param2, long param3, long param4,
+                      long param5);
 void vmsfs_c_setvolume(long drive, const unsigned char *label);
 void vmsfs_c_setfname(long drive, const char *name, const char *new_name);
 void vmsfs_c_settime(long drive, const BUS_TIME *time);
 typedef struct bu_fbr_server BU_FBR_SERVER;
 void buFbrInit(void);
 BU_FBR_SERVER *buFbrCreateServer(long fibers);
-long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void),
-                        unsigned long *stack, unsigned long size);
+long buFbrCreateFiber(BU_FBR_SERVER *server, void (*entry)(void), unsigned long *stack,
+                      unsigned long size);
 void buFbrDestroyServer(BU_FBR_SERVER *server);
 void buFbrEndFiber(void);
 void buFbrSleepVFiber(void);
@@ -332,8 +321,7 @@ struct dir_entry {
     unsigned char pad_1c[4];
 };
 long vmsfs_fat_find_system(long drive, unsigned short value);
-long vmsfs_fat_find_in(long drive, unsigned short value, long first,
-                          long last);
+long vmsfs_fat_find_in(long drive, unsigned short value, long first, long last);
 long vmsfs_drop_file(long drive, const char *name);
 long vmsfs_first_used_block(long drive);
 long vmsfs_last_free_block(long drive, long first);
@@ -362,7 +350,7 @@ unsigned short get_fat(long drive, long index);
 long check_cache(long drive);
 VMS_DIRENTRY *direntry(long drive, long index);
 void direntry_dirty(long drive, long index);
-BU_FILE * open_file_handle();
+BU_FILE *open_file_handle();
 void close_file_handle(BU_FILE *file);
 long check_isopen();
 long check_file_correct(long drive, const char *name);
@@ -378,8 +366,7 @@ extern void (*_vmsfs_dbg_out)(const char *message);
 void vmsfs_dpf(char *format, ...);
 void vmsfs_setdevicetype(long byte_order);
 long vmsfs_init_work_new();
-long vmsfs_init_work_normal(long capacity, long enabled_drives,
-                              void *workspace);
+long vmsfs_init_work_normal(long capacity, long enabled_drives, void *workspace);
 long vmsfs_resetwork(long drive);
 long vmsfs_mount2(long drive);
 long vmsfs_stat(void);
@@ -394,12 +381,10 @@ long vmsfs_fwrite1(BU_FILE *file, const void *buffer);
 long vmsfs_xwrite1(BU_FILE *file, const void *buffer);
 long vmsfs_scanfile(long drive, const char *name, unsigned short *chain);
 long vmsfs_fseek();
-long vmsfs_save_file_verify(long drive, const char *name,
-                              const void *buffer, unsigned long block_count,
-                              BUS_TIME *timestamp, long flags);
-long vmsfs_save_exec_file_verify(long drive, const char *name,
-                                   const void *buffer, unsigned long block_count,
-                                   BUS_TIME *timestamp, long flags);
+long vmsfs_save_file_verify(long drive, const char *name, const void *buffer,
+                            unsigned long block_count, BUS_TIME *timestamp, long flags);
+long vmsfs_save_exec_file_verify(long drive, const char *name, const void *buffer,
+                                 unsigned long block_count, BUS_TIME *timestamp, long flags);
 extern const long k_vmsfs_diskfree_check;
 extern const unsigned long k_vmsfs_fsetattr_check;
 extern long vmsfs_fat_block_table[];
@@ -445,14 +430,26 @@ long vmsfs_mount(long drive)
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][1]); };
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; VMS_COMMAND *command = &vmsfs_workers[drive]; vmsfs_c_progress(drive, command->operation, progress_record->progress_done++, progress_record->progress_total); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][1]);
+    };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        VMS_COMMAND *command = &vmsfs_workers[drive];
+        vmsfs_c_progress(drive, command->operation, progress_record->progress_done++,
+                         progress_record->progress_total);
+    };
     if (vmsfs_mediainfo_retry(drive, record->media) < 0) {
         record->connected = 0;
         record->mounted = 0;
         return ((long)0xffffff01);
     } else {
-        if (check_caps(record) < 0) { return ((long)0xffffff83); }
+        if (check_caps(record) < 0) {
+            return ((long)0xffffff83);
+        }
         record->media->user_blocks = record->media->extra_block;
         record->connected = 1;
         record->mounted = 1;
@@ -469,9 +466,20 @@ long vmsfs_connect(long drive)
     long result;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     record->media = &vmsfs_media_table[drive];
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][18]); };
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; VMS_COMMAND *command = &vmsfs_workers[drive]; vmsfs_c_progress(drive, command->operation, progress_record->progress_done++, progress_record->progress_total); };
-    if (vmsfs_mediainfo_retry(drive, record->media) >= 0) goto valid_media;
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][18]);
+    };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        VMS_COMMAND *command = &vmsfs_workers[drive];
+        vmsfs_c_progress(drive, command->operation, progress_record->progress_done++,
+                         progress_record->progress_total);
+    };
+    if (vmsfs_mediainfo_retry(drive, record->media) >= 0)
+        goto valid_media;
     return (record->connected = 0, record->mounted = 0, ((long)0xffffff01));
 valid_media:
     if (check_caps(record) < 0) {
@@ -504,8 +512,18 @@ long vmsfs_mount2(long drive)
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][1]); };
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; VMS_COMMAND *command = &vmsfs_workers[drive]; vmsfs_c_progress(drive, command->operation, progress_record->progress_done++, progress_record->progress_total); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][1]);
+    };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        VMS_COMMAND *command = &vmsfs_workers[drive];
+        vmsfs_c_progress(drive, command->operation, progress_record->progress_done++,
+                         progress_record->progress_total);
+    };
     return check_cache(drive);
 }
 long vmsfs_unmount(long drive)
@@ -560,8 +578,8 @@ long vmsfs_fgetinfo(long drive, const char *name, BUS_FILEINFO *output)
     get_vmstime(&output->time, info.time);
     return 0;
 }
-long vmsfs_format(long drive, const char *label, long icon,
-                    const BUS_TIME *timestamp, long erase_blocks)
+long vmsfs_format(long drive, const char *label, long icon, const BUS_TIME *timestamp,
+                  long erase_blocks)
 {
     long index;
     long result;
@@ -577,9 +595,19 @@ long vmsfs_format(long drive, const char *label, long icon,
         return ((long)0xffffff01);
     }
     if (erase_blocks) {
-        { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][3]); };
+        {
+            VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+            progress_record->progress_done = 1,
+            progress_record->progress_total =
+                (k_vmsfs_progress_steps[progress_record->capacity_class][3]);
+        };
     } else {
-        { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][3] / 10); };
+        {
+            VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+            progress_record->progress_done = 1,
+            progress_record->progress_total =
+                (k_vmsfs_progress_steps[progress_record->capacity_class][3] / 10);
+        };
     }
     if (!vmsio_ismount(drive)) {
         return ((long)0xffffff01);
@@ -589,10 +617,10 @@ long vmsfs_format(long drive, const char *label, long icon,
     }
     erase_buffer = (unsigned char *)g_vmsfs_erase_buf[drive];
     memset(record->system_cache, 0, 512);
-    result = vmsfs_write_retry(drive, record->media->system_block,
-                                    record->system_cache);
+    result = vmsfs_write_retry(drive, record->media->system_block, record->system_cache);
     if (result < 0) {
-        if (result != -192) return -255;
+        if (result != -192)
+            return -255;
         return -127;
     } else if ((result = vmsfs_mediainfo_retry(drive, record->media)) < 0) {
         return ((long)0xffffff01);
@@ -612,28 +640,19 @@ long vmsfs_format(long drive, const char *label, long icon,
     }
     fat_start = record->media->fat_block;
     directory_start = record->media->directory_block;
-    vmsfs_ctrl->write_word(record->system_cache, 66,
-                    record->media->partition);
+    vmsfs_ctrl->write_word(record->system_cache, 66, record->media->partition);
     record->system_cache[78] = icon;
     record->system_cache[79] = 0;
-    vmsfs_ctrl->write_word(record->system_cache, 64,
-                    record->media->last_block);
+    vmsfs_ctrl->write_word(record->system_cache, 64, record->media->last_block);
     vmsfs_ctrl->write_word(record->system_cache, 74, directory_start);
     vmsfs_ctrl->write_word(record->system_cache, 70, fat_start);
-    vmsfs_ctrl->write_word(record->system_cache, 76,
-                    record->media->directory_blocks);
-    vmsfs_ctrl->write_word(record->system_cache, 72,
-                    record->media->fat_blocks);
-    vmsfs_ctrl->write_word(record->system_cache, 80,
-                    record->media->extra_block);
-    vmsfs_ctrl->write_word(record->system_cache, 82,
-                    record->media->extra_blocks);
-    vmsfs_ctrl->write_word(record->system_cache, 84,
-                    record->media->exec_block);
-    vmsfs_ctrl->write_word(record->system_cache, 86,
-                    record->media->exec_blocks);
-    vmsfs_ctrl->write_word(record->system_cache, 68,
-                    record->media->last_block);
+    vmsfs_ctrl->write_word(record->system_cache, 76, record->media->directory_blocks);
+    vmsfs_ctrl->write_word(record->system_cache, 72, record->media->fat_blocks);
+    vmsfs_ctrl->write_word(record->system_cache, 80, record->media->extra_block);
+    vmsfs_ctrl->write_word(record->system_cache, 82, record->media->extra_blocks);
+    vmsfs_ctrl->write_word(record->system_cache, 84, record->media->exec_block);
+    vmsfs_ctrl->write_word(record->system_cache, 86, record->media->exec_blocks);
+    vmsfs_ctrl->write_word(record->system_cache, 68, record->media->last_block);
     memset(erase_buffer, 0, 512);
     for (index = 0; index < record->media->last_block; index++) {
         if (erase_blocks) {
@@ -678,8 +697,8 @@ long vmsfs_fat_find_system(long drive, unsigned short value)
     long last;
     long found;
     VMS_DRIVE *record = &vmsfs_drives[drive];
-    first = record->media->system_block - record->media->fat_blocks -
-            record->media->directory_blocks;
+    first =
+        record->media->system_block - record->media->fat_blocks - record->media->directory_blocks;
     last = record->media->system_block - record->media->fat_blocks - 1;
     if ((found = vmsfs_fat_find_in(drive, value, first, last)) > 0) {
         return found;
@@ -696,8 +715,7 @@ long vmsfs_fat_find_in(long drive, unsigned short value, long first, long last)
     long index;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     for (index = last; index >= first; index--) {
-        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) ==
-            value) {
+        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) == value) {
             return index;
         }
     }
@@ -725,8 +743,7 @@ long vmsfs_getinfo(long drive, BUS_DISKINFO *output)
     if (buIsFormat(drive) < 0) {
         return ((long)0xffffff03);
     }
-    for (index = 0; index < 32; index++,
-        unused_counter++) {
+    for (index = 0; index < 32; index++, unused_counter++) {
         output->volume[index] = record->system_cache[16 + index];
     }
     for (index = 0; index < 8; index++) {
@@ -813,8 +830,7 @@ long vmsfs_sysdiskfree(long drive)
         return ((long)0xffffff03);
     }
     available = 0;
-    for (block = 0; block < record->media->fat_blocks *
-                                (record->media->last_byte + 1) / 2;
+    for (block = 0; block < record->media->fat_blocks * (record->media->last_byte + 1) / 2;
          block++) {
         if (get_fat(drive, block) == 0xfffc) {
             available++;
@@ -869,12 +885,10 @@ long vmsfs_fopen(long drive, const char *name, BU_FILE **output)
     *output = file;
     return 0;
 }
-long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened)
+long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened)
 {
     long slot;
-    struct dir_entry
-        *entry;
+    struct dir_entry *entry;
     char *destination;
     BU_FILE *file;
     VMS_DIRINFO info;
@@ -937,12 +951,10 @@ long vmsfs_xcreate(long drive, const char *name, const BUS_TIME *timestamp,
     *opened = file;
     return 0;
 }
-long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp,
-                     BU_FILE **opened)
+long vmsfs_fcreate(long drive, const char *name, const BUS_TIME *timestamp, BU_FILE **opened)
 {
     long slot;
-    struct dir_entry
-        *entry;
+    struct dir_entry *entry;
     char *destination;
     BU_FILE *file;
     VMS_DIRINFO info;
@@ -1052,7 +1064,12 @@ long vmsfs_fclose(BU_FILE *file, long report_progress)
     drive = file->drive;
     if (file->mode != 0) {
         if (report_progress) {
-            { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][4]); };
+            {
+                VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+                progress_record->progress_done = 1,
+                progress_record->progress_total =
+                    (k_vmsfs_progress_steps[progress_record->capacity_class][4]);
+            };
         }
         entry = direntry(drive, file->directory_slot);
         if (file->type == 1) {
@@ -1105,7 +1122,10 @@ long vmsfs_fwrite(BU_FILE *file, const void *buffer, long count)
         return ((long)0xffffff0b);
     }
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[file->drive]; progress_record->progress_done = 1, progress_record->progress_total = (count); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[file->drive];
+        progress_record->progress_done = 1, progress_record->progress_total = (count);
+    };
     for (index = 0; index < count; index++) {
         result = write_block(file, cursor);
         if (result < 0) {
@@ -1224,7 +1244,10 @@ long vmsfs_fread(BU_FILE *file, void *buffer, long count)
         return ((long)0xffffff01);
     }
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[file->drive]; progress_record->progress_done = 1, progress_record->progress_total = (count); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[file->drive];
+        progress_record->progress_done = 1, progress_record->progress_total = (count);
+    };
     for (index = 0; index < count; index++) {
         result = vmsfs_fread1(file, cursor);
         if (result < 0) {
@@ -1374,8 +1397,7 @@ long vmsfs_findnext(long drive, char *name)
     }
     entry = direntry(drive, record->directory_cursor);
     found = 0;
-    for (index = record->directory_cursor; index < record->media->user_blocks;
-         index++, entry++) {
+    for (index = record->directory_cursor; index < record->media->user_blocks; index++, entry++) {
         record->directory_cursor++;
         kind = entry->kind;
         if (kind == 0x33 || kind == 0xcc) {
@@ -1477,8 +1499,7 @@ long vmsfs_findnext_ex(long drive, char *name, BUS_FILEINFO *output)
     }
     entry = direntry(drive, record->directory_cursor);
     found = 0;
-    for (index = record->directory_cursor; index < record->media->user_blocks;
-         index++, entry++) {
+    for (index = record->directory_cursor; index < record->media->user_blocks; index++, entry++) {
         record->directory_cursor++;
         kind = entry->kind;
         if (kind == 0x33 || kind == 0xcc) {
@@ -1536,7 +1557,12 @@ long vmsfs_drop_file(long drive, const char *name)
 long vmsfs_fdelete(long drive, const char *name)
 {
     long result;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][7]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][7]);
+    };
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
@@ -1569,7 +1595,12 @@ long vmsfs_fdelete_ex(long drive, const char **names, long count)
     long index;
     long result;
     long failed;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][17]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][17]);
+    };
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
@@ -1603,7 +1634,8 @@ long vmsfs_fdelete_ex(long drive, const char **names, long count)
     if ((result = write_fat(drive)) < 0) {
         return result;
     }
-    if (failed == 0) goto success;
+    if (failed == 0)
+        goto success;
 failed_delete:
     return ((long)0xffffff0a);
 success:
@@ -1615,7 +1647,12 @@ long vmsfs_frename(long drive, const char *old_name, const char *new_name)
     long slot;
     struct dir_entry *entry;
     VMS_DIRINFO info;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][8]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][8]);
+    };
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
@@ -1656,7 +1693,12 @@ long vmsfs_fsettime(long drive, const char *name, const BUS_TIME *time)
     struct dir_entry *entry;
     unsigned char disk_time[8];
     VMS_DIRINFO info;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][10]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][10]);
+    };
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
@@ -1726,13 +1768,18 @@ long vmsfs_fgettime(long drive, const char *name, BUS_TIME *time)
     return 0;
 }
 long vmsfs_fsetattr(long drive, const char *name, unsigned short header_offset,
-                      unsigned char copy_flag)
+                    unsigned char copy_flag)
 {
     long unused_local;
     long slot;
     struct dir_entry *entry;
     VMS_DIRINFO info;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][10]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][10]);
+    };
     if (!vmsfs_drives[drive].enabled) {
         return ((long)0xffffff01);
     }
@@ -1932,8 +1979,7 @@ long vmsfs_last_free_block(long drive, long first)
     long index;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     for (index = record->media->user_blocks - 1; index >= first; index--) {
-        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) ==
-            0xfffc) {
+        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) == 0xfffc) {
             return index;
         }
     }
@@ -2067,9 +2113,7 @@ long vmsfs_cache_dir(long drive)
     count = record->media->directory_blocks;
     block = record->media->directory_block;
     for (index = 0; index < count; index++) {
-        result = vmsfs_read_retry(drive, block,
-                                       record->directory_cache +
-                                           (index * 512));
+        result = vmsfs_read_retry(drive, block, record->directory_cache + (index * 512));
         if (result < 0) {
             return result;
         }
@@ -2107,9 +2151,7 @@ long vmsfs_rechain_dir(long drive)
     block = first;
     for (index = 0; index < count; index++) {
         while (1) {
-            result = vmsfs_write_retry(drive, block,
-                                       record->directory_cache +
-                                           (index * 512));
+            result = vmsfs_write_retry(drive, block, record->directory_cache + (index * 512));
             if (result == 0) {
                 break;
             }
@@ -2155,9 +2197,7 @@ long vmsfs_flush_dir(long drive)
     for (index = 0; index < count; index++) {
         if (record->dir_unsaved[index]) {
             while (1) {
-                result = vmsfs_write_retry(drive, block,
-                                           record->directory_cache +
-                                               (index * 512));
+                result = vmsfs_write_retry(drive, block, record->directory_cache + (index * 512));
                 if (result == 0) {
                     next = get_fat(drive, block);
                     break;
@@ -2174,8 +2214,7 @@ long vmsfs_flush_dir(long drive)
                 }
                 set_fat(drive, replacement, next);
                 if (index == 0) {
-                    vmsfs_ctrl->write_word(record->system_cache, 74,
-                                    replacement);
+                    vmsfs_ctrl->write_word(record->system_cache, 74, replacement);
                 } else {
                     set_fat(drive, previous, replacement);
                 }
@@ -2309,14 +2348,12 @@ long search_free_dir(long drive)
 long read_sys(long drive)
 {
     VMS_DRIVE *record = &vmsfs_drives[drive];
-    return vmsfs_read_retry(drive, record->media->system_block,
-                            record->system_cache);
+    return vmsfs_read_retry(drive, record->media->system_block, record->system_cache);
 }
 long write_sys(long drive)
 {
     VMS_DRIVE *record = &vmsfs_drives[drive];
-    return vmsfs_write_retry(drive, record->media->system_block,
-                             record->system_cache);
+    return vmsfs_write_retry(drive, record->media->system_block, record->system_cache);
 }
 long read_fat(long drive)
 {
@@ -2327,8 +2364,7 @@ long read_fat(long drive)
     count = record->media->fat_blocks;
     for (index = 0; index < count; index++) {
         result = vmsfs_read_retry(drive, record->media->fat_block + index,
-                                       record->fat_cache +
-                                           (index * 512));
+                                  record->fat_cache + (index * 512));
         if (result < 0) {
             return result;
         }
@@ -2344,8 +2380,7 @@ long write_fat_1(long drive)
     count = record->media->fat_blocks;
     for (index = 0; index < count; index++) {
         result = vmsfs_write_retry(drive, record->media->fat_block + index,
-                                        record->fat_cache +
-                                            (index * 512));
+                                   record->fat_cache + (index * 512));
         if (result < 0) {
             set_fat(drive, record->media->fat_block + index, 0xffff);
             return result;
@@ -2422,8 +2457,7 @@ long search_fat(long drive, unsigned short value)
     VMS_DRIVE *record = &vmsfs_drives[drive];
     count = record->media->user_blocks;
     for (index = count - 1; index >= 0; index--) {
-        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) ==
-            value) {
+        if (vmsfs_ctrl->read_word(record->fat_cache, index * 2) == value) {
             return index;
         }
     }
@@ -2526,7 +2560,7 @@ void direntry_dirty(long drive, long index)
     VMS_DRIVE *record = &vmsfs_drives[drive];
     record->dir_unsaved[index >> 4] = 1;
 }
-BU_FILE * open_file_handle()
+BU_FILE *open_file_handle()
 {
     long index;
     BU_FILE *file = g_vmsfs_files;
@@ -2554,8 +2588,7 @@ long check_file_correct(long drive, const char *name)
     long block;
     long next;
     long slot;
-    struct dir_entry
-        *entry;
+    struct dir_entry *entry;
     VMS_DIRINFO info;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     slot = vmsfs_find_file(drive, name, &info);
@@ -2645,8 +2678,7 @@ long check_caps(VMS_DRIVE *record)
     if (media->fat_block < 0 || media->fat_block >= media->last_block) {
         return -1;
     }
-    if (media->directory_block < 0 ||
-        media->directory_block >= media->last_block) {
+    if (media->directory_block < 0 || media->directory_block >= media->last_block) {
         return -1;
     }
     if (media->exec_block < 0 || media->exec_block > media->last_block) {
@@ -2688,7 +2720,12 @@ long vmsfs_read_disk_image(long drive, void *buffer)
     char *cursor;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][15]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][15]);
+    };
     for (index = 0; index < record->media->last_block + 1; index++) {
         result = vmsfs_read_retry(drive, index, cursor);
         if (result < 0) {
@@ -2705,7 +2742,12 @@ long vmsfs_write_disk_image(long drive, const void *buffer)
     const char *cursor;
     VMS_DRIVE *record = &vmsfs_drives[drive];
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (k_vmsfs_progress_steps[progress_record->capacity_class][16]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (k_vmsfs_progress_steps[progress_record->capacity_class][16]);
+    };
     for (index = 0; index < record->media->last_block + 1; index++) {
         result = vmsfs_write_retry(drive, index, cursor);
         if (result < 0) {
@@ -2715,8 +2757,7 @@ long vmsfs_write_disk_image(long drive, const void *buffer)
     }
     return 0;
 }
-long vmsfs_load_file(long drive, const char *name, void *buffer,
-                       unsigned long block_count)
+long vmsfs_load_file(long drive, const char *name, void *buffer, unsigned long block_count)
 {
     unsigned long index;
     long result;
@@ -2735,7 +2776,10 @@ long vmsfs_load_file(long drive, const char *name, void *buffer,
         return result;
     }
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (block_count); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1, progress_record->progress_total = (block_count);
+    };
     for (index = 0; index < block_count; index++) {
         result = vmsfs_fread1(file, cursor);
         if (result < 0) {
@@ -2748,8 +2792,8 @@ close_file:
     vmsfs_fclose(file, 0);
     return result;
 }
-long vmsfs_save_file(long drive, const char *name, const void *buffer,
-                       unsigned long block_count, BUS_TIME *timestamp, long flags)
+long vmsfs_save_file(long drive, const char *name, const void *buffer, unsigned long block_count,
+                     BUS_TIME *timestamp, long flags)
 {
     unsigned long index;
     long result;
@@ -2771,8 +2815,7 @@ long vmsfs_save_file(long drive, const char *name, const void *buffer,
     }
     verify_requested = flags & 0x80000000;
     if (verify_requested) {
-        return vmsfs_save_file_verify(drive, name, buffer, block_count,
-                                      timestamp, flags);
+        return vmsfs_save_file_verify(drive, name, buffer, block_count, timestamp, flags);
     }
     result = vmsfs_fcreate(drive, name, timestamp, &file);
     if (result < 0) {
@@ -2780,7 +2823,12 @@ long vmsfs_save_file(long drive, const char *name, const void *buffer,
     }
     file->copy = flags;
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (block_count + k_vmsfs_progress_steps[progress_record->capacity_class][12]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (block_count + k_vmsfs_progress_steps[progress_record->capacity_class][12]);
+    };
     for (index = 0; index < block_count; index++) {
         result = vmsfs_fwrite1(file, cursor);
         if (result < 0) {
@@ -2793,9 +2841,8 @@ close_file:
     vmsfs_fclose(file, 0);
     return result;
 }
-long vmsfs_save_file_verify(long drive, const char *name,
-                              const void *buffer, unsigned long block_count,
-                              BUS_TIME *timestamp, long flags)
+long vmsfs_save_file_verify(long drive, const char *name, const void *buffer,
+                            unsigned long block_count, BUS_TIME *timestamp, long flags)
 {
     unsigned long index;
     const unsigned char *verify_buffer;
@@ -2809,7 +2856,12 @@ long vmsfs_save_file_verify(long drive, const char *name,
     }
     file->copy = flags;
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = ((block_count * 2) + k_vmsfs_progress_steps[progress_record->capacity_class][12]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            ((block_count * 2) + k_vmsfs_progress_steps[progress_record->capacity_class][12]);
+    };
     for (index = 0; index < block_count; index++) {
         result = vmsfs_fwrite1(file, cursor);
         if (result < 0) {
@@ -2823,7 +2875,8 @@ long vmsfs_save_file_verify(long drive, const char *name,
         return result;
     }
     compare_cursor = buffer;
-    for (index = 0, verify_buffer = (const unsigned char *)g_vmsfs_verify_buf[drive]; index < block_count; index++) {
+    for (index = 0, verify_buffer = (const unsigned char *)g_vmsfs_verify_buf[drive];
+         index < block_count; index++) {
         result = vmsfs_fread1(file, (void *)verify_buffer);
         if (result < 0) {
             goto close_file;
@@ -2840,8 +2893,7 @@ close_file:
     return result;
 }
 long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
-                            unsigned long block_count, BUS_TIME *timestamp,
-                            long flags)
+                          unsigned long block_count, BUS_TIME *timestamp, long flags)
 {
     unsigned long index;
     long result;
@@ -2858,8 +2910,7 @@ long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
     }
     verify_requested = flags & 0x80000000;
     if (verify_requested) {
-        return vmsfs_save_exec_file_verify(drive, name, buffer, block_count,
-                                           timestamp, flags);
+        return vmsfs_save_exec_file_verify(drive, name, buffer, block_count, timestamp, flags);
     }
     result = vmsfs_xcreate(drive, name, timestamp, &file);
     if (result < 0) {
@@ -2867,7 +2918,12 @@ long vmsfs_save_exec_file(long drive, const char *name, const void *buffer,
     }
     file->copy = flags;
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (block_count + k_vmsfs_progress_steps[progress_record->capacity_class][12]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            (block_count + k_vmsfs_progress_steps[progress_record->capacity_class][12]);
+    };
     for (index = 0; index < block_count; index++) {
         result = vmsfs_xwrite1(file, cursor);
         if (result < 0) {
@@ -2880,9 +2936,8 @@ close_file:
     vmsfs_fclose(file, 0);
     return result;
 }
-long vmsfs_save_exec_file_verify(long drive, const char *name,
-                                   const void *buffer, unsigned long block_count,
-                                   BUS_TIME *timestamp, long flags)
+long vmsfs_save_exec_file_verify(long drive, const char *name, const void *buffer,
+                                 unsigned long block_count, BUS_TIME *timestamp, long flags)
 {
     unsigned long index;
     const unsigned char *verify_buffer;
@@ -2896,7 +2951,12 @@ long vmsfs_save_exec_file_verify(long drive, const char *name,
     }
     file->copy = flags;
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = ((block_count * 2) + k_vmsfs_progress_steps[progress_record->capacity_class][12]); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1,
+        progress_record->progress_total =
+            ((block_count * 2) + k_vmsfs_progress_steps[progress_record->capacity_class][12]);
+    };
     for (index = 0; index < block_count; index++) {
         result = vmsfs_xwrite1(file, cursor);
         if (result < 0) {
@@ -2910,7 +2970,8 @@ long vmsfs_save_exec_file_verify(long drive, const char *name,
         return result;
     }
     compare_cursor = buffer;
-    for (index = 0, verify_buffer = (const unsigned char *)g_vmsfs_verify_buf[drive]; index < block_count; index++) {
+    for (index = 0, verify_buffer = (const unsigned char *)g_vmsfs_verify_buf[drive];
+         index < block_count; index++) {
         result = vmsfs_fread1(file, (void *)verify_buffer);
         if (result < 0) {
             goto close_file;
@@ -2927,8 +2988,8 @@ close_file:
     return result;
 }
 long vmsfs_fseek(file, count)
-    BU_FILE * file;
-    unsigned long count;
+BU_FILE *file;
+unsigned long count;
 {
     long block;
     long drive;
@@ -2952,8 +3013,8 @@ long vmsfs_fseek(file, count)
     }
     return file->remaining_blocks;
 }
-long vmsfs_load_file_ex(long drive, const char *name, void *buffer,
-                          unsigned long first_block, unsigned long block_count)
+long vmsfs_load_file_ex(long drive, const char *name, void *buffer, unsigned long first_block,
+                        unsigned long block_count)
 {
     unsigned long index;
     long result;
@@ -2972,7 +3033,10 @@ long vmsfs_load_file_ex(long drive, const char *name, void *buffer,
         return result;
     }
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (block_count); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1, progress_record->progress_total = (block_count);
+    };
     vmsfs_fseek(file, first_block, 0);
     for (index = 0; index < block_count; index++) {
         result = vmsfs_fread1(file, cursor);
@@ -2993,8 +3057,7 @@ long vmsfs_scanfile(long drive, const char *name, unsigned short *chain)
     long block;
     long next_block;
     long slot;
-    struct dir_entry
-        *entry;
+    struct dir_entry *entry;
     VMS_DIRINFO info;
     slot = vmsfs_find_file(drive, name, &info);
     if (slot < 0) {
@@ -3013,9 +3076,8 @@ long vmsfs_scanfile(long drive, const char *name, unsigned short *chain)
     }
     return slot;
 }
-long vmsfs_rewrite_exec_file(long drive, const char *name,
-                               const void *buffer, unsigned long first_block,
-                               unsigned long block_count)
+long vmsfs_rewrite_exec_file(long drive, const char *name, const void *buffer,
+                             unsigned long first_block, unsigned long block_count)
 {
     long index;
     long result;
@@ -3023,7 +3085,10 @@ long vmsfs_rewrite_exec_file(long drive, const char *name,
     VMS_DRIVE *record = &vmsfs_drives[drive];
     BUS_FILEINFO info;
     cursor = buffer;
-    { VMS_DRIVE *progress_record = &vmsfs_drives[drive]; progress_record->progress_done = 1, progress_record->progress_total = (block_count); };
+    {
+        VMS_DRIVE *progress_record = &vmsfs_drives[drive];
+        progress_record->progress_done = 1, progress_record->progress_total = (block_count);
+    };
     result = vmsfs_fgetinfo(drive, name, &info);
     if (result < 0) {
         return result;

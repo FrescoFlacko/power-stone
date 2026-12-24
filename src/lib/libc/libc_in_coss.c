@@ -1,7 +1,12 @@
 /* @unit 0c0ef19c-0c0ef28c @fill 00 */
 #define FLOAT_SIGN 0x80000000
 #define FLOAT_EXPONENT 0x7f800000
-enum { CLASS_NAN = 1, CLASS_INFINITE = 2, CLASS_ZERO = 4, CLASS_NEGATIVE = 8 };
+enum {
+    CLASS_NAN = 1,
+    CLASS_INFINITE = 2,
+    CLASS_ZERO = 4,
+    CLASS_NEGATIVE = 8
+};
 extern const float k_fp_nan;
 extern const float k_fp_quarter_pi;
 extern const float k_fp_minus_quarter_pi;

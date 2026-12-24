@@ -1,34 +1,37 @@
 /* @unit 0c010160-0c011dec @fill 00 -extra=a=400 -macsave=1 */
+/* Memory cards: the library's callback, the save image, and save/load as steps run once a
+ * frame */
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     int port;
-    int op;
+    int event;
     int status;
-    int fc;
-    int f10;
-    int save;
-    int game;
-    int exec;
-    int free0;
-    int free1;
+    int blocks;
+    int connect_arg;
+    int save_state;
+    int vmgame_state;
+    int exec_state;
+    int free_blocks;
+    int free_exec_blocks;
 } VmuSlot;
 typedef struct {
-    char f0[9];
+    char unlock[9];
     char pad9;
-    short fa;
-    int fc;
+    short unlock_mask;
+    int f0c;
     int f10;
-    char f14;
-    char f15;
-    char f16;
-    char f17;
-    char f18;
-    char f19;
-    char f1a;
-    char f1b;
-    char f1c;
-    char f1d[2][8];
+    char option0;
+    char option1;
+    char option2;
+    char option3;
+    char option4;
+    char option5;
+    char option6;
+    char option7;
+    char option8;
+    char key_config[2][8];
 } SaveOptionsView;
 typedef struct {
     signed char c[4];
@@ -57,20 +60,20 @@ typedef struct {
 } BackupTime;
 typedef struct {
     RtcDate date;
-    char f0a[10];
-    char f14[10][4];
-    short f3c[10][3];
-    char f78[10];
-    char f82[10][4];
-    short faa[10];
-    char fbe;
-    char fbf;
-    char fc0;
+    char time_chara[10];
+    char time_name[10][4];
+    short time[10][3];
+    char win_chara[10];
+    char win_name[10][4];
+    short win[10];
+    char round_time;
+    char difficulty;
+    char damage_level;
     char padc1;
-    char fc2;
-    char fc3;
+    char rounds_1p;
+    char rounds_vs;
     char padc4[2];
-    char fc6;
+    char vib_disabled;
     char padc7;
     SaveOptionsView options;
 } SaveBuffer;
@@ -129,17 +132,17 @@ extern int buLoadFileEx(int disk, char *name, void *buf, int blocks, int flag);
 
 void vmu_lcd_set_idle_image(void)
 {
-    unsigned char *src = k_vmu_lcd_idle_image;
-    char *dst = g_vmu_lcd_buf;
+    unsigned char *source = k_vmu_lcd_idle_image;
+    char *dest = g_vmu_lcd_buf;
     int i, j;
 
     for (i = 0; i < 192; i++) {
-        unsigned char b = *src++;
+        unsigned char bits = *source++;
         for (j = 0; j < 8; j++) {
-            if ((b >> (7 - j)) & 1) {
-                *dst++ = 0;
+            if ((bits >> (7 - j)) & 1) {
+                *dest++ = 0;
             } else {
-                *dst++ = 8;
+                *dest++ = 8;
             }
         }
     }
@@ -147,17 +150,17 @@ void vmu_lcd_set_idle_image(void)
 
 void vmu_lcd_set_busy_image(void)
 {
-    unsigned char *src = k_vmu_lcd_busy_image;
-    char *dst = g_vmu_lcd_buf;
+    unsigned char *source = k_vmu_lcd_busy_image;
+    char *dest = g_vmu_lcd_buf;
     int i, j;
 
     for (i = 0; i < 192; i++) {
-        unsigned char b = *src++;
+        unsigned char bits = *source++;
         for (j = 0; j < 8; j++) {
-            if ((b >> (7 - j)) & 1) {
-                *dst++ = 8;
+            if ((bits >> (7 - j)) & 1) {
+                *dest++ = 8;
             } else {
-                *dst++ = 0;
+                *dest++ = 0;
             }
         }
     }
@@ -174,149 +177,160 @@ void vmu_lcd_refresh(int port)
     }
 }
 
-int vmu_event_handler(int port, int op, int status, int arg)
+/* Completion callback of the backup library: records what the card holds */
+int vmu_event_handler(int port, int event, int status, int arg)
 {
-    switch (op) {
-    case 18:
+    switch (event) {
+    case BUD_OP_CONNECT:
         g_vmu_port_slots[port].port = port;
-        g_vmu_port_slots[port].op = op;
-        g_vmu_port_slots[port].status = 0xFFFF0000;
-        g_vmu_port_slots[port].fc = status;
-        g_vmu_port_slots[port].f10 = arg;
-        g_vmu_port_slots[port].save = 0;
-        g_vmu_port_slots[port].game = 0;
-        g_vmu_port_slots[port].exec = 0;
-        g_vmu_port_slots[port].free0 = 0;
-        g_vmu_port_slots[port].free1 = 0;
+        g_vmu_port_slots[port].event = event;
+        g_vmu_port_slots[port].status = VMU_STATUS_BUSY;
+        g_vmu_port_slots[port].blocks = status;
+        g_vmu_port_slots[port].connect_arg = arg;
+        g_vmu_port_slots[port].save_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[port].vmgame_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[port].exec_state = VMU_EXEC_UNKNOWN;
+        g_vmu_port_slots[port].free_blocks = 0;
+        g_vmu_port_slots[port].free_exec_blocks = 0;
         return 0;
-    case 1:
-        g_vmu_port_slots[port].op = op;
+    case BUD_OP_MOUNT:
+        g_vmu_port_slots[port].event = event;
         g_vmu_port_slots[port].status = status;
         if (status == 0) {
             switch (buIsExistFile(port, k_txt_powstone_dat)) {
-            case 0:
-                g_vmu_port_slots[port].save = 2;
+            case BUD_ERR_OK:
+                g_vmu_port_slots[port].save_state = VMU_FILE_EXISTS;
                 break;
-            case -251:
-                g_vmu_port_slots[port].save = 1;
+            case BUD_ERR_FILE_NOT_FOUND:
+                g_vmu_port_slots[port].save_state = VMU_FILE_MISSING;
                 break;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
-                op = 0;
+                event = 0;
             switch (buFindExecFile(port, g_vmu_event_file_name)) {
-            case 0:
+            case BUD_ERR_OK:
                 switch (buIsExistFile(port, k_txt_powstone_vm)) {
-                case 0:
-                    g_vmu_port_slots[port].game = 2;
-                    g_vmu_port_slots[port].exec = 1;
+                case BUD_ERR_OK:
+                    g_vmu_port_slots[port].vmgame_state = VMU_FILE_EXISTS;
+                    g_vmu_port_slots[port].exec_state = VMU_EXEC_FREE;
                     break;
-                case -251:
-                    g_vmu_port_slots[port].game = 1;
-                    g_vmu_port_slots[port].exec = 2;
+                case BUD_ERR_FILE_NOT_FOUND:
+                    g_vmu_port_slots[port].vmgame_state = VMU_FILE_MISSING;
+                    g_vmu_port_slots[port].exec_state = VMU_EXEC_FOREIGN;
                     break;
                 }
                 break;
-            case -251:
-                g_vmu_port_slots[port].game = 1;
-                g_vmu_port_slots[port].exec = 1;
+            case BUD_ERR_FILE_NOT_FOUND:
+                g_vmu_port_slots[port].vmgame_state = VMU_FILE_MISSING;
+                g_vmu_port_slots[port].exec_state = VMU_EXEC_FREE;
                 break;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 g_vmu_op_pending = 0;
-            g_vmu_port_slots[port].free0 = buGetDiskFree(port, 0);
-            g_vmu_port_slots[port].free1 = buGetDiskFree(port, 1);
+            g_vmu_port_slots[port].free_blocks = buGetDiskFree(port, 0);
+            g_vmu_port_slots[port].free_exec_blocks = buGetDiskFree(port, 1);
             g_vmu_mounted_port = port;
             vmu_lcd_refresh(port);
         }
         break;
-    case 2:
+    case BUD_OP_UNMOUNT:
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
-            op = 0;
-        g_vmu_port_slots[port].op = op;
-        g_vmu_port_slots[port].status = -255;
-        g_vmu_port_slots[port].save = 0;
-        g_vmu_port_slots[port].game = 0;
-        g_vmu_port_slots[port].exec = 0;
-        g_vmu_port_slots[port].free0 = 0;
-        g_vmu_port_slots[port].free1 = 0;
+            event = 0;
+        g_vmu_port_slots[port].event = event;
+        g_vmu_port_slots[port].status = BUD_ERR_NO_DISK;
+        g_vmu_port_slots[port].save_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[port].vmgame_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[port].exec_state = VMU_EXEC_UNKNOWN;
+        g_vmu_port_slots[port].free_blocks = 0;
+        g_vmu_port_slots[port].free_exec_blocks = 0;
         if (g_vmu_mounted_port == port)
             g_vmu_mounted_port = -1;
         break;
-    case 11:
+    case BUD_OP_LOADFILE:
         g_vmu_port_slots[port].status = status;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
             status = 0;
         break;
-    case 12:
+    case BUD_OP_SAVEFILE:
         g_vmu_port_slots[port].status = status;
         if (status == 0) {
             switch (buIsExistFile(port, k_txt_powstone_dat)) {
-            case 0:
-                g_vmu_port_slots[port].save = 2;
+            case BUD_ERR_OK:
+                g_vmu_port_slots[port].save_state = VMU_FILE_EXISTS;
                 break;
-            case -251:
-                g_vmu_port_slots[port].save = 1;
+            case BUD_ERR_FILE_NOT_FOUND:
+                g_vmu_port_slots[port].save_state = VMU_FILE_MISSING;
                 break;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
-                op = 0;
-            g_vmu_port_slots[port].free0 = buGetDiskFree(port, 0);
-            g_vmu_port_slots[port].free1 = buGetDiskFree(port, 1);
+                event = 0;
+            g_vmu_port_slots[port].free_blocks = buGetDiskFree(port, 0);
+            g_vmu_port_slots[port].free_exec_blocks = buGetDiskFree(port, 1);
         }
         break;
-    case 9:
+    case BUD_OP_DEFRAGDISK:
         g_vmu_port_slots[port].status = status;
         if (status == 0) {
-            g_vmu_port_slots[port].free0 = buGetDiskFree(port, 0);
-            g_vmu_port_slots[port].free1 = buGetDiskFree(port, 1);
+            g_vmu_port_slots[port].free_blocks = buGetDiskFree(port, 0);
+            g_vmu_port_slots[port].free_exec_blocks = buGetDiskFree(port, 1);
         }
         break;
-    case 13:
+    case BUD_OP_SAVEEXECFILE:
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
-            op = 0;
+            event = 0;
         g_vmu_port_slots[port].status = status;
         if (status == 0) {
             switch (buFindExecFile(port, g_vmu_event_file_name)) {
-            case 0:
+            case BUD_ERR_OK:
                 switch (buIsExistFile(port, k_txt_powstone_vm)) {
-                case 0:
-                    g_vmu_port_slots[port].game = 2;
-                    g_vmu_port_slots[port].exec = 1;
+                case BUD_ERR_OK:
+                    g_vmu_port_slots[port].vmgame_state = VMU_FILE_EXISTS;
+                    g_vmu_port_slots[port].exec_state = VMU_EXEC_FREE;
                     break;
-                case -251:
-                    g_vmu_port_slots[port].game = 1;
-                    g_vmu_port_slots[port].exec = 2;
+                case BUD_ERR_FILE_NOT_FOUND:
+                    g_vmu_port_slots[port].vmgame_state = VMU_FILE_MISSING;
+                    g_vmu_port_slots[port].exec_state = VMU_EXEC_FOREIGN;
                     break;
                 }
                 break;
-            case -251:
-                g_vmu_port_slots[port].game = 1;
-                g_vmu_port_slots[port].exec = 1;
+            case BUD_ERR_FILE_NOT_FOUND:
+                g_vmu_port_slots[port].vmgame_state = VMU_FILE_MISSING;
+                g_vmu_port_slots[port].exec_state = VMU_EXEC_FREE;
                 break;
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 g_vmu_op_pending = 0;
-            g_vmu_port_slots[port].free0 = buGetDiskFree(port, 0);
-            g_vmu_port_slots[port].free1 = buGetDiskFree(port, 1);
+            g_vmu_port_slots[port].free_blocks = buGetDiskFree(port, 0);
+            g_vmu_port_slots[port].free_exec_blocks = buGetDiskFree(port, 1);
         }
         break;
-    case 14:
+    case BUD_OP_LOADFILEEX:
         g_vmu_port_slots[port].status = status;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U)
-            g_vmu_port_slots[port].status = 0;
+            g_vmu_port_slots[port].status = BUD_ERR_OK;
         break;
-    case 20:
+    case BUD_OP_REWRITEEXECFILE:
         g_vmu_port_slots[port].status = status;
         break;
     default:
         return 0;
     }
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U)
         return 0;
     g_vmu_op_pending = 0;
     return 0;
 }
 
+/* Registers the completion callback once the library is ready */
 void vmu_event_callback(void)
 {
     buSetCompleteCallback(vmu_event_handler);
@@ -329,7 +343,7 @@ void vmu_init(void)
     memset(&g_vmu_file_image, 0, 0x800);
     memset(&g_vmu_vmgame_buf, 0, 0x200);
     vmu_lcd_set_idle_image();
-    g_vmu_step_state = 0;
+    g_vmu_step_state = VMU_STEP_START;
     g_vmu_event_flag_a = 0;
     g_vmu_event_flag_b = 0;
     g_vmu_event_flag_c = 0;
@@ -338,18 +352,19 @@ void vmu_init(void)
     g_vmu_mounted_port = -1;
     g_vmu_op_pending = g_vmu_ctl = 0;
     for (i = 0; i < 8; i++) {
-        g_vmu_port_slots[i].op = 2;
-        g_vmu_port_slots[i].status = 0xFFFF0000;
-        g_vmu_port_slots[i].fc = 122;
-        g_vmu_port_slots[i].save = 0;
-        g_vmu_port_slots[i].game = 0;
-        g_vmu_port_slots[i].exec = 0;
-        g_vmu_port_slots[i].free0 = 0;
-        g_vmu_port_slots[i].free1 = 0;
+        g_vmu_port_slots[i].event = BUD_OP_UNMOUNT;
+        g_vmu_port_slots[i].status = VMU_STATUS_BUSY;
+        g_vmu_port_slots[i].blocks = 122;
+        g_vmu_port_slots[i].save_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[i].vmgame_state = VMU_FILE_UNKNOWN;
+        g_vmu_port_slots[i].exec_state = VMU_EXEC_UNKNOWN;
+        g_vmu_port_slots[i].free_blocks = 0;
+        g_vmu_port_slots[i].free_exec_blocks = 0;
     }
     buInit(122, 255, 0, vmu_event_callback);
 }
 
+/* Jump thunk to `buExit` */
 void thunk_buExit(void)
 {
     buExit();
@@ -362,17 +377,18 @@ void vmu_unmount_current(void)
 
     if (g_vmu_op_pending == 0) {
         for (i = 0; i < 8; i++) {
-            if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+            if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+                g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
                 if (g_vmu_mounted_port != -1) {
                     err = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
                     if (err == 0) {
-                        g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+                        g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                         g_vmu_mounted_port = -1;
                         break;
                     }
                 } else {
                     err = buMountDisk(g_vmu_port_slots[i].port, g_vmu_mount_work + 0,
-                                      (g_vmu_port_slots[i].fc << 9) + 32);
+                                      (g_vmu_port_slots[i].blocks << 9) + 32);
                     if (err == 0) {
                         g_vmu_op_pending = 1;
                         break;
@@ -383,20 +399,23 @@ void vmu_unmount_current(void)
     }
 }
 
+/* Mask of the ports with a mounted card, or -1 while one is being checked */
 int vmu_get_ready_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 || g_vmu_port_slots[i].op == 1) {
-            if (g_vmu_port_slots[i].status != 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT ||
+            g_vmu_port_slots[i].event == BUD_OP_MOUNT) {
+            if (g_vmu_port_slots[i].status != VMU_STATUS_BUSY) {
                 mask |= 1 << i;
             }
         }
@@ -404,20 +423,23 @@ int vmu_get_ready_mask(void)
     return mask;
 }
 
+/* Mask of the ports whose card has the save file */
 int vmu_get_savefile_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 || g_vmu_port_slots[i].op == 1) {
-            if (g_vmu_port_slots[i].save == 2) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT ||
+            g_vmu_port_slots[i].event == BUD_OP_MOUNT) {
+            if (g_vmu_port_slots[i].save_state == VMU_FILE_EXISTS) {
                 mask |= 1 << i;
             }
         }
@@ -425,20 +447,23 @@ int vmu_get_savefile_mask(void)
     return mask;
 }
 
+/* Mask of the ports whose card has the VMU game */
 int vmu_get_vmgame_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 || g_vmu_port_slots[i].op == 1) {
-            if (g_vmu_port_slots[i].game == 2) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT ||
+            g_vmu_port_slots[i].event == BUD_OP_MOUNT) {
+            if (g_vmu_port_slots[i].vmgame_state == VMU_FILE_EXISTS) {
                 mask |= 1 << i;
             }
         }
@@ -446,20 +471,23 @@ int vmu_get_vmgame_mask(void)
     return mask;
 }
 
+/* Mask of the ports whose card holds another game's VMU game */
 int vmu_get_foreign_exec_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 || g_vmu_port_slots[i].op == 1) {
-            if (g_vmu_port_slots[i].exec == 2) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT ||
+            g_vmu_port_slots[i].event == BUD_OP_MOUNT) {
+            if (g_vmu_port_slots[i].exec_state == VMU_EXEC_FOREIGN) {
                 mask |= 1 << i;
             }
         }
@@ -467,20 +495,23 @@ int vmu_get_foreign_exec_mask(void)
     return mask;
 }
 
+/* Mask of the ports with room for the save file */
 int vmu_get_free_space_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 || g_vmu_port_slots[i].op == 1) {
-            if (g_vmu_port_slots[i].free0 >= 4) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT ||
+            g_vmu_port_slots[i].event == BUD_OP_MOUNT) {
+            if (g_vmu_port_slots[i].free_blocks >= 4) {
                 mask |= 1 << i;
             }
         }
@@ -488,30 +519,34 @@ int vmu_get_free_space_mask(void)
     return mask;
 }
 
+/* Returns the ports that have room for the VMU mini-game (128 free blocks with a save file,
+ * 132 without) */
 int vmu_get_vmgame_space_mask(void)
 {
     int i;
     int mask;
 
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op == 18 && g_vmu_port_slots[i].status == 0xFFFF0000) {
+        if (g_vmu_port_slots[i].event == BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].status == VMU_STATUS_BUSY) {
             return -1;
         }
     }
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (g_vmu_port_slots[i].op != 18 && g_vmu_port_slots[i].op != 1) {
+        if (g_vmu_port_slots[i].event != BUD_OP_CONNECT &&
+            g_vmu_port_slots[i].event != BUD_OP_MOUNT) {
             continue;
         }
-        if (g_vmu_port_slots[i].exec != 1) {
+        if (g_vmu_port_slots[i].exec_state != VMU_EXEC_FREE) {
             continue;
         }
-        if (g_vmu_port_slots[i].save == 2) {
-            if (g_vmu_port_slots[i].free0 >= 128) {
+        if (g_vmu_port_slots[i].save_state == VMU_FILE_EXISTS) {
+            if (g_vmu_port_slots[i].free_blocks >= 128) {
                 mask |= 1 << i;
             }
         } else {
-            if (g_vmu_port_slots[i].free0 >= 132) {
+            if (g_vmu_port_slots[i].free_blocks >= 132) {
                 mask |= 1 << i;
             }
         }
@@ -521,79 +556,82 @@ int vmu_get_vmgame_space_mask(void)
 
 void opt_reset_system_settings(void)
 {
-    g_game_work.f31 = 3;
-    g_game_work.f38 = 3;
-    g_game_work.f34 = 1;
-    g_game_work.f35 = 1;
-    g_game_work.f32 = 1;
+    g_game_work.difficulty = 3;
+    g_game_work.round_time = 3;
+    g_game_work.rounds_1p = 1;
+    g_game_work.rounds_vs = 1;
+    g_game_work.damage_level = 1;
     g_game_work.vib_disabled = 1;
 }
 
 void opt_reset_game_options(void)
 {
-    g_save_options.f14 = 1;
-    g_save_options.f15 = 0;
-    g_save_options.f16 = 0;
-    g_save_options.f17 = 0;
-    g_save_options.f18 = 0;
-    g_save_options.f19 = 0;
-    g_save_options.f1a = 0;
-    g_save_options.f1b = 1;
-    g_save_options.f1c = 1;
+    g_save_options.option0 = 1;
+    g_save_options.option1 = 0;
+    g_save_options.option2 = 0;
+    g_save_options.option3 = 0;
+    g_save_options.option4 = 0;
+    g_save_options.option5 = 0;
+    g_save_options.option6 = 0;
+    g_save_options.option7 = 1;
+    g_save_options.option8 = 1;
 }
 
-void opt_reset_key_config(int n)
+void opt_reset_key_config(int side)
 {
-    g_save_options.f1d[n][0] = 2;
-    g_save_options.f1d[n][1] = 3;
-    g_save_options.f1d[n][2] = 0;
-    g_save_options.f1d[n][3] = 1;
-    g_save_options.f1d[n][4] = 4;
-    g_save_options.f1d[n][5] = 5;
-    g_save_options.f1d[n][6] = 4;
-    g_save_options.f1d[n][7] = 5;
+    g_save_options.key_config[side][0] = 2;
+    g_save_options.key_config[side][1] = 3;
+    g_save_options.key_config[side][2] = 0;
+    g_save_options.key_config[side][3] = 1;
+    g_save_options.key_config[side][4] = 4;
+    g_save_options.key_config[side][5] = 5;
+    g_save_options.key_config[side][6] = 4;
+    g_save_options.key_config[side][7] = 5;
 }
 
+/* Resets everything a save holds to the defaults: game settings, options, key configuration,
+   unlocks, and the two rankings (every entry is CAP, with 30 minutes in the time table and 2 wins
+   in the other). */
 void save_reset_all_data(void)
 {
     int i;
 
-    g_game_work.f31 = 3;
-    g_game_work.f38 = 3;
-    g_game_work.f34 = 1;
-    g_game_work.f35 = 1;
-    g_game_work.f32 = 1;
+    g_game_work.difficulty = 3;
+    g_game_work.round_time = 3;
+    g_game_work.rounds_1p = 1;
+    g_game_work.rounds_vs = 1;
+    g_game_work.damage_level = 1;
     g_game_work.vib_disabled = 1;
-    g_save_options.f14 = 1;
-    g_save_options.f15 = 0;
-    g_save_options.f16 = 0;
-    g_save_options.f17 = 0;
-    g_save_options.f18 = 0;
-    g_save_options.f19 = 0;
-    g_save_options.f1a = 0;
-    g_save_options.f1b = 1;
-    g_save_options.f1c = 1;
+    g_save_options.option0 = 1;
+    g_save_options.option1 = 0;
+    g_save_options.option2 = 0;
+    g_save_options.option3 = 0;
+    g_save_options.option4 = 0;
+    g_save_options.option5 = 0;
+    g_save_options.option6 = 0;
+    g_save_options.option7 = 1;
+    g_save_options.option8 = 1;
     for (i = 0; i < 2; i++) {
-        g_save_options.f1d[i][0] = 2;
-        g_save_options.f1d[i][1] = 3;
-        g_save_options.f1d[i][2] = 0;
-        g_save_options.f1d[i][3] = 1;
-        g_save_options.f1d[i][4] = 4;
-        g_save_options.f1d[i][5] = 5;
-        g_save_options.f1d[i][6] = 4;
-        g_save_options.f1d[i][7] = 5;
+        g_save_options.key_config[i][0] = 2;
+        g_save_options.key_config[i][1] = 3;
+        g_save_options.key_config[i][2] = 0;
+        g_save_options.key_config[i][3] = 1;
+        g_save_options.key_config[i][4] = 4;
+        g_save_options.key_config[i][5] = 5;
+        g_save_options.key_config[i][6] = 4;
+        g_save_options.key_config[i][7] = 5;
     }
-    g_save_options.f0[0] = 0;
-    g_save_options.f0[1] = 0;
-    g_save_options.f0[2] = 0;
-    g_save_options.f0[3] = 0;
-    g_save_options.f0[4] = 0;
-    g_save_options.f0[5] = 0;
-    g_save_options.f0[6] = 0;
-    g_save_options.f0[7] = 0;
-    g_save_options.f0[8] = 0;
-    g_save_options.fa = 0;
-    g_save_options.fc = 0;
+    g_save_options.unlock[0] = 0;
+    g_save_options.unlock[1] = 0;
+    g_save_options.unlock[2] = 0;
+    g_save_options.unlock[3] = 0;
+    g_save_options.unlock[4] = 0;
+    g_save_options.unlock[5] = 0;
+    g_save_options.unlock[6] = 0;
+    g_save_options.unlock[7] = 0;
+    g_save_options.unlock[8] = 0;
+    g_save_options.unlock_mask = 0;
+    g_save_options.f0c = 0;
     g_save_options.f10 = 0;
     for (i = 0; i < 10; i++)
         g_game_state.time_chara[i] = 0;
@@ -618,6 +656,8 @@ void save_reset_all_data(void)
         g_game_state.win[i] = 2;
 }
 
+/* Copies the settings, unlocks, key configuration and both ranking tables into the save buffer
+   that is written to the memory card. The date is filled in the first time only. */
 void save_pack_data(void)
 {
     RtcDate date;
@@ -628,60 +668,60 @@ void save_pack_data(void)
         syRtcGetDate(&date);
         g_save_buffer.date = date;
     }
-    g_save_buffer.fbe = g_game_work.f38;
-    g_save_buffer.fbf = g_game_work.f31;
-    g_save_buffer.fc0 = g_game_work.f32;
-    g_save_buffer.fc2 = g_game_work.f34;
-    g_save_buffer.fc3 = g_game_work.f35;
-    g_save_buffer.fc6 = g_game_work.vib_disabled;
-    g_save_buffer.options.f0[0] = g_save_options.f0[0];
-    g_save_buffer.options.f0[1] = g_save_options.f0[1];
-    g_save_buffer.options.f0[2] = g_save_options.f0[2];
-    g_save_buffer.options.f0[3] = g_save_options.f0[3];
-    g_save_buffer.options.f0[4] = g_save_options.f0[4];
-    g_save_buffer.options.f0[5] = g_save_options.f0[5];
-    g_save_buffer.options.f0[6] = g_save_options.f0[6];
-    g_save_buffer.options.f0[7] = g_save_options.f0[7];
-    g_save_buffer.options.f0[8] = g_save_options.f0[8];
-    g_save_buffer.options.fa = g_save_options.fa;
-    g_save_buffer.options.fc = g_save_options.fc;
+    g_save_buffer.round_time = g_game_work.round_time;
+    g_save_buffer.difficulty = g_game_work.difficulty;
+    g_save_buffer.damage_level = g_game_work.damage_level;
+    g_save_buffer.rounds_1p = g_game_work.rounds_1p;
+    g_save_buffer.rounds_vs = g_game_work.rounds_vs;
+    g_save_buffer.vib_disabled = g_game_work.vib_disabled;
+    g_save_buffer.options.unlock[0] = g_save_options.unlock[0];
+    g_save_buffer.options.unlock[1] = g_save_options.unlock[1];
+    g_save_buffer.options.unlock[2] = g_save_options.unlock[2];
+    g_save_buffer.options.unlock[3] = g_save_options.unlock[3];
+    g_save_buffer.options.unlock[4] = g_save_options.unlock[4];
+    g_save_buffer.options.unlock[5] = g_save_options.unlock[5];
+    g_save_buffer.options.unlock[6] = g_save_options.unlock[6];
+    g_save_buffer.options.unlock[7] = g_save_options.unlock[7];
+    g_save_buffer.options.unlock[8] = g_save_options.unlock[8];
+    g_save_buffer.options.unlock_mask = g_save_options.unlock_mask;
+    g_save_buffer.options.f0c = g_save_options.f0c;
     g_save_buffer.options.f10 = g_save_options.f10;
-    g_save_buffer.options.f14 = g_save_options.f14;
-    g_save_buffer.options.f15 = g_save_options.f15;
-    g_save_buffer.options.f16 = g_save_options.f16;
-    g_save_buffer.options.f17 = g_save_options.f17;
-    g_save_buffer.options.f18 = g_save_options.f18;
-    g_save_buffer.options.f19 = g_save_options.f19;
-    g_save_buffer.options.f1a = g_save_options.f1a;
-    g_save_buffer.options.f1b = g_save_options.f1b;
-    g_save_buffer.options.f1c = g_save_options.f1c;
+    g_save_buffer.options.option0 = g_save_options.option0;
+    g_save_buffer.options.option1 = g_save_options.option1;
+    g_save_buffer.options.option2 = g_save_options.option2;
+    g_save_buffer.options.option3 = g_save_options.option3;
+    g_save_buffer.options.option4 = g_save_options.option4;
+    g_save_buffer.options.option5 = g_save_options.option5;
+    g_save_buffer.options.option6 = g_save_options.option6;
+    g_save_buffer.options.option7 = g_save_options.option7;
+    g_save_buffer.options.option8 = g_save_options.option8;
     for (i = 0; i < 10; i++) {
-        g_save_buffer.f0a[i] = g_game_state.time_chara[i];
+        g_save_buffer.time_chara[i] = g_game_state.time_chara[i];
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            g_save_buffer.f14[i][j] = g_game_state.time_name[i][j];
+            g_save_buffer.time_name[i][j] = g_game_state.time_name[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            g_save_buffer.f3c[i][j] = g_game_state.time[i][j];
+            g_save_buffer.time[i][j] = g_game_state.time[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
-        g_save_buffer.f78[i] = g_game_state.win_chara[i];
+        g_save_buffer.win_chara[i] = g_game_state.win_chara[i];
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            g_save_buffer.f82[i][j] = g_game_state.win_name[i][j];
+            g_save_buffer.win_name[i][j] = g_game_state.win_name[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
-        g_save_buffer.faa[i] = g_game_state.win[i];
+        g_save_buffer.win[i] = g_game_state.win[i];
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            g_save_buffer.options.f1d[i][j] = g_save_options.f1d[i][j];
+            g_save_buffer.options.key_config[i][j] = g_save_options.key_config[i][j];
         }
     }
 }
@@ -734,7 +774,7 @@ int vmu_write_icondata_file(void *disk)
     switch (ret) {
     default:
         goto err;
-    case -251:
+    case BUD_ERR_FILE_NOT_FOUND:
         ret = buGetDiskFree((int)disk, 0);
         if (ret < 0) {
             goto err;
@@ -755,21 +795,22 @@ int vmu_write_icondata_file(void *disk)
     }
 }
 
+/* Saves to a port, one step a frame: VMU_STEP_BUSY, VMU_STEP_OK or an error */
 int vmu_step_save(int port)
 {
     int ret;
 
     switch ((g_vmu_wanted_port = g_vmu_wanted_port, g_vmu_mounted_port = g_vmu_mounted_port,
              g_vmu_step_state)) {
-    case 0:
+    case VMU_STEP_START:
         g_vmu_ctl = 1;
         g_vmu_wanted_port = port;
         vmu_lcd_set_busy_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 1;
-    case 1:
+        g_vmu_step_state = VMU_STEP_UNMOUNT;
+    case VMU_STEP_UNMOUNT:
         if (g_vmu_mounted_port == g_vmu_wanted_port) {
-            g_vmu_step_state = 3;
+            g_vmu_step_state = VMU_STEP_RUN;
             break;
         }
         if (g_vmu_mounted_port != -1) {
@@ -777,47 +818,50 @@ int vmu_step_save(int port)
                 break;
             }
             ret = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
-            if (ret == 0) {
-                g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+            if (ret == BUD_ERR_OK) {
+                g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                 g_vmu_mounted_port = -1;
-                g_vmu_step_state = 2;
+                g_vmu_step_state = VMU_STEP_MOUNT;
             } else {
                 return -1;
             }
         } else {
-            g_vmu_step_state = 2;
+            g_vmu_step_state = VMU_STEP_MOUNT;
         }
         break;
-    case 2:
+    case VMU_STEP_MOUNT:
         if (g_vmu_op_pending != 0) {
             break;
         }
         ret = buMountDisk(g_vmu_port_slots[g_vmu_wanted_port].port, g_vmu_mount_work,
-                          (g_vmu_port_slots[g_vmu_wanted_port].fc << 9) + 32);
-        if (ret != 0) {
+                          (g_vmu_port_slots[g_vmu_wanted_port].blocks << 9) + 32);
+        if (ret != BUD_ERR_OK) {
             return -1;
         }
         g_vmu_op_pending = 1;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
             port = 0;
         }
-        g_vmu_step_state = 3;
+        g_vmu_step_state = VMU_STEP_RUN;
         break;
-    case 3:
+    case VMU_STEP_RUN:
         if (g_vmu_op_pending == 0) {
             if (g_vmu_mounted_port == g_vmu_wanted_port) {
                 ret = vmu_write_icondata_file((void *)g_vmu_port_slots[g_vmu_mounted_port].port);
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
                     port = 0;
                 }
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
                 default:
                     return -1;
-                case -252:
-                    g_vmu_step_state = 4;
+                case BUD_ERR_DISK_FULL:
+                    g_vmu_step_state = VMU_STEP_RUN_2;
+                    /* always runs: steers SHC's register and scheduling choices (README.md) */
                     if (1U) {
                     } else {
                         return 0;
@@ -825,30 +869,30 @@ int vmu_step_save(int port)
                     return -1;
                 }
             }
-            g_vmu_step_state = 4;
+            g_vmu_step_state = VMU_STEP_RUN_2;
         }
         break;
-    case 4:
+    case VMU_STEP_RUN_2:
         if (g_vmu_op_pending == 0) {
             if (g_vmu_mounted_port == g_vmu_wanted_port) {
                 save_pack_data();
                 ret = vmu_write_save_file((void *)g_vmu_port_slots[g_vmu_mounted_port].port);
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
                 default:
                     return -1;
                 }
             }
-            g_vmu_step_state = 5;
+            g_vmu_step_state = VMU_STEP_FINISH;
         }
         break;
-    case 5:
+    case VMU_STEP_FINISH:
         if (g_vmu_op_pending == 0) {
             vmu_lcd_set_idle_image();
             vmu_lcd_refresh(g_vmu_wanted_port);
-            g_vmu_step_state = 0;
+            g_vmu_step_state = VMU_STEP_START;
             g_vmu_ctl = 0;
             return g_vmu_port_slots[g_vmu_wanted_port].status;
         }
@@ -857,65 +901,66 @@ int vmu_step_save(int port)
     return -1;
 }
 
+/* Copies the fields of the loaded save image into the game's globals */
 void save_unpack_data(void)
 {
     int i;
     int j;
 
-    g_game_work.f38 = g_save_buffer.fbe;
-    g_game_work.f31 = g_save_buffer.fbf;
-    g_game_work.f32 = g_save_buffer.fc0;
-    g_game_work.f34 = g_save_buffer.fc2;
-    g_game_work.f35 = g_save_buffer.fc3;
-    g_game_work.vib_disabled = g_save_buffer.fc6;
-    g_save_options.f0[0] = g_save_buffer.options.f0[0];
-    g_save_options.f0[1] = g_save_buffer.options.f0[1];
-    g_save_options.f0[2] = g_save_buffer.options.f0[2];
-    g_save_options.f0[3] = g_save_buffer.options.f0[3];
-    g_save_options.f0[4] = g_save_buffer.options.f0[4];
-    g_save_options.f0[5] = g_save_buffer.options.f0[5];
-    g_save_options.f0[6] = g_save_buffer.options.f0[6];
-    g_save_options.f0[7] = g_save_buffer.options.f0[7];
-    g_save_options.f0[8] = g_save_buffer.options.f0[8];
-    g_save_options.fa = g_save_buffer.options.fa;
-    g_save_options.fc = g_save_buffer.options.fc;
+    g_game_work.round_time = g_save_buffer.round_time;
+    g_game_work.difficulty = g_save_buffer.difficulty;
+    g_game_work.damage_level = g_save_buffer.damage_level;
+    g_game_work.rounds_1p = g_save_buffer.rounds_1p;
+    g_game_work.rounds_vs = g_save_buffer.rounds_vs;
+    g_game_work.vib_disabled = g_save_buffer.vib_disabled;
+    g_save_options.unlock[0] = g_save_buffer.options.unlock[0];
+    g_save_options.unlock[1] = g_save_buffer.options.unlock[1];
+    g_save_options.unlock[2] = g_save_buffer.options.unlock[2];
+    g_save_options.unlock[3] = g_save_buffer.options.unlock[3];
+    g_save_options.unlock[4] = g_save_buffer.options.unlock[4];
+    g_save_options.unlock[5] = g_save_buffer.options.unlock[5];
+    g_save_options.unlock[6] = g_save_buffer.options.unlock[6];
+    g_save_options.unlock[7] = g_save_buffer.options.unlock[7];
+    g_save_options.unlock[8] = g_save_buffer.options.unlock[8];
+    g_save_options.unlock_mask = g_save_buffer.options.unlock_mask;
+    g_save_options.f0c = g_save_buffer.options.f0c;
     g_save_options.f10 = g_save_buffer.options.f10;
-    g_save_options.f14 = g_save_buffer.options.f14;
-    g_save_options.f15 = g_save_buffer.options.f15;
-    g_save_options.f16 = g_save_buffer.options.f16;
-    g_save_options.f17 = g_save_buffer.options.f17;
-    g_save_options.f18 = g_save_buffer.options.f18;
-    g_save_options.f19 = g_save_buffer.options.f19;
-    g_save_options.f1a = g_save_buffer.options.f1a;
-    g_save_options.f1b = g_save_buffer.options.f1b;
-    g_save_options.f1c = g_save_buffer.options.f1c;
+    g_save_options.option0 = g_save_buffer.options.option0;
+    g_save_options.option1 = g_save_buffer.options.option1;
+    g_save_options.option2 = g_save_buffer.options.option2;
+    g_save_options.option3 = g_save_buffer.options.option3;
+    g_save_options.option4 = g_save_buffer.options.option4;
+    g_save_options.option5 = g_save_buffer.options.option5;
+    g_save_options.option6 = g_save_buffer.options.option6;
+    g_save_options.option7 = g_save_buffer.options.option7;
+    g_save_options.option8 = g_save_buffer.options.option8;
     for (i = 0; i < 10; i++) {
-        g_game_state.time_chara[i] = g_save_buffer.f0a[i];
+        g_game_state.time_chara[i] = g_save_buffer.time_chara[i];
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            g_game_state.time_name[i][j] = g_save_buffer.f14[i][j];
+            g_game_state.time_name[i][j] = g_save_buffer.time_name[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            g_game_state.time[i][j] = g_save_buffer.f3c[i][j];
+            g_game_state.time[i][j] = g_save_buffer.time[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
-        g_game_state.win_chara[i] = g_save_buffer.f78[i];
+        g_game_state.win_chara[i] = g_save_buffer.win_chara[i];
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            g_game_state.win_name[i][j] = g_save_buffer.f82[i][j];
+            g_game_state.win_name[i][j] = g_save_buffer.win_name[i][j];
         }
     }
     for (i = 0; i < 10; i++) {
-        g_game_state.win[i] = g_save_buffer.faa[i];
+        g_game_state.win[i] = g_save_buffer.win[i];
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            g_save_options.f1d[i][j] = g_save_buffer.options.f1d[i][j];
+            g_save_options.key_config[i][j] = g_save_buffer.options.key_config[i][j];
         }
     }
 }
@@ -923,23 +968,23 @@ void save_unpack_data(void)
 int vmu_parse_save_image(void)
 {
     BackupHeader header;
-    FileImage *p = &g_vmu_file_image;
+    FileImage *image = &g_vmu_file_image;
     int ret;
     int i;
     int size;
-    char *src;
-    char *dst;
+    char *source;
+    char *dest;
 
-    if (p->size != 248) {
+    if (image->size != 248) {
         return -191;
     }
     ret = buAnalyzeBackupFileImage(&header, &g_vmu_file_image);
-    if (ret == 0) {
-        dst = (char *)&g_save_buffer;
-        src = header.save_data;
+    if (ret == BUD_ERR_OK) {
+        dest = (char *)&g_save_buffer;
+        source = header.save_data;
         size = header.save_size;
         for (i = 0; i < size; i++) {
-            *dst++ = *src++;
+            *dest++ = *source++;
         }
     }
     return ret;
@@ -956,20 +1001,21 @@ int vmu_load_save_file(void *disk)
     return buLoadFile(disk, k_txt_powstone_dat, &g_vmu_file_image, size);
 }
 
+/* Loads from a port, one step a frame */
 int vmu_step_load(int port)
 {
     int ret;
 
     switch (g_vmu_step_state) {
-    case 0:
+    case VMU_STEP_START:
         g_vmu_ctl = 1;
         g_vmu_wanted_port = port;
         vmu_lcd_set_busy_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 1;
-    case 1:
+        g_vmu_step_state = VMU_STEP_UNMOUNT;
+    case VMU_STEP_UNMOUNT:
         if (g_vmu_mounted_port == g_vmu_wanted_port) {
-            g_vmu_step_state = 3;
+            g_vmu_step_state = VMU_STEP_RUN;
             break;
         }
         if (g_vmu_mounted_port != -1) {
@@ -977,64 +1023,66 @@ int vmu_step_load(int port)
                 break;
             }
             ret = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
-            if (ret == 0) {
-                g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+            if (ret == BUD_ERR_OK) {
+                g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                 g_vmu_mounted_port = -1;
-                g_vmu_step_state = 2;
+                g_vmu_step_state = VMU_STEP_MOUNT;
             } else {
                 return -1;
             }
         } else {
-            g_vmu_step_state = 2;
+            g_vmu_step_state = VMU_STEP_MOUNT;
         }
         break;
-    case 2:
+    case VMU_STEP_MOUNT:
         if (g_vmu_op_pending != 0) {
             break;
         }
         ret = buMountDisk(g_vmu_port_slots[g_vmu_wanted_port].port, g_vmu_mount_work,
-                          (g_vmu_port_slots[g_vmu_wanted_port].fc << 9) + 32);
-        if (ret != 0) {
+                          (g_vmu_port_slots[g_vmu_wanted_port].blocks << 9) + 32);
+        if (ret != BUD_ERR_OK) {
             return -1;
         }
         g_vmu_op_pending = 1;
-        g_vmu_step_state = 3;
+        g_vmu_step_state = VMU_STEP_RUN;
         break;
-    case 3:
+    case VMU_STEP_RUN:
         if (g_vmu_op_pending == 0) {
             if (g_vmu_mounted_port == g_vmu_wanted_port) {
                 ret = vmu_load_save_file((void *)g_vmu_port_slots[g_vmu_mounted_port].port);
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
-                case -255:
-                    g_vmu_step_state = 4;
+                case BUD_ERR_NO_DISK:
+                    g_vmu_step_state = VMU_STEP_RUN_2;
                     goto out;
-                case -253:
-                    g_vmu_step_state = 4;
+                case BUD_ERR_UNFORMAT:
+                    g_vmu_step_state = VMU_STEP_RUN_2;
                     goto out;
-                case -251:
-                    g_vmu_step_state = 4;
+                case BUD_ERR_FILE_NOT_FOUND:
+                    g_vmu_step_state = VMU_STEP_RUN_2;
                     goto out;
                 default:
                     return -1;
                 }
             }
-            g_vmu_step_state = 4;
+            g_vmu_step_state = VMU_STEP_RUN_2;
         }
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            ret = 0;
+            ret = BUD_ERR_OK;
         }
         break;
-    case 4:
+    case VMU_STEP_RUN_2:
         if (g_vmu_op_pending != 0) {
             break;
         }
-        if (g_vmu_port_slots[g_vmu_wanted_port].status == 0) {
+        if (g_vmu_port_slots[g_vmu_wanted_port].status == BUD_ERR_OK) {
             ret = vmu_parse_save_image();
             if (!ret) {
                 save_unpack_data();
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
                     port = 0;
                 }
@@ -1043,8 +1091,9 @@ int vmu_step_load(int port)
             }
             vmu_lcd_set_idle_image();
             vmu_lcd_refresh(g_vmu_wanted_port);
-            g_vmu_step_state = 0;
+            g_vmu_step_state = VMU_STEP_START;
             g_vmu_ctl = 0;
+            /* always runs: steers SHC's register and scheduling choices (README.md) */
             if (1U) {
             } else {
                 return 0;
@@ -1054,7 +1103,7 @@ int vmu_step_load(int port)
         save_reset_all_data();
         vmu_lcd_set_idle_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 0;
+        g_vmu_step_state = VMU_STEP_START;
         g_vmu_ctl = 0;
         return g_vmu_port_slots[g_vmu_wanted_port].status;
     }
@@ -1089,21 +1138,22 @@ int option;
     return buSaveExecFile(disk, k_txt_powstone_vm, k_vmu_vmgame_file, 128, &time, 0x800000ff);
 }
 
+/* Writes the VMU game to a port, one step a frame */
 int vmu_step_write_vmgame(int port, int option)
 {
     int ret;
-    int n;
+    int blocks;
 
     switch (g_vmu_step_state) {
-    case 0:
+    case VMU_STEP_START:
         g_vmu_ctl = 1;
         g_vmu_wanted_port = port;
         vmu_lcd_set_busy_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 1;
-    case 1:
+        g_vmu_step_state = VMU_STEP_UNMOUNT;
+    case VMU_STEP_UNMOUNT:
         if (g_vmu_mounted_port == g_vmu_wanted_port) {
-            g_vmu_step_state = 3;
+            g_vmu_step_state = VMU_STEP_RUN;
             break;
         }
         if (g_vmu_mounted_port != -1) {
@@ -1111,38 +1161,38 @@ int vmu_step_write_vmgame(int port, int option)
                 break;
             }
             ret = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
-            if (ret == 0) {
-                g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+            if (ret == BUD_ERR_OK) {
+                g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                 g_vmu_mounted_port = -1;
-                g_vmu_step_state = 2;
+                g_vmu_step_state = VMU_STEP_MOUNT;
             } else {
                 return -1;
             }
         } else {
-            g_vmu_step_state = 2;
+            g_vmu_step_state = VMU_STEP_MOUNT;
         }
         break;
-    case 2:
+    case VMU_STEP_MOUNT:
         if (g_vmu_op_pending != 0) {
             break;
         }
         ret = buMountDisk(g_vmu_port_slots[g_vmu_wanted_port].port, g_vmu_mount_work,
-                          (g_vmu_port_slots[g_vmu_wanted_port].fc << 9) + 32);
-        if (ret != 0) {
+                          (g_vmu_port_slots[g_vmu_wanted_port].blocks << 9) + 32);
+        if (ret != BUD_ERR_OK) {
             return -1;
         }
         g_vmu_op_pending = 1;
-        g_vmu_step_state = 3;
+        g_vmu_step_state = VMU_STEP_RUN;
         break;
-    case 3:
+    case VMU_STEP_RUN:
         if (g_vmu_op_pending == 0) {
             if (g_vmu_mounted_port == g_vmu_wanted_port) {
-                n = 128;
-                if (g_vmu_port_slots[g_vmu_mounted_port].free0 >= n &&
-                    g_vmu_port_slots[g_vmu_mounted_port].free1 < n) {
+                blocks = 128;
+                if (g_vmu_port_slots[g_vmu_mounted_port].free_blocks >= blocks &&
+                    g_vmu_port_slots[g_vmu_mounted_port].free_exec_blocks < blocks) {
                     ret = vmu_defrag_disk(g_vmu_port_slots[g_vmu_mounted_port].port);
                     switch (ret) {
-                    case 0:
+                    case BUD_ERR_OK:
                         g_vmu_op_pending = 1;
                         break;
                     default:
@@ -1150,29 +1200,29 @@ int vmu_step_write_vmgame(int port, int option)
                     }
                 }
             }
-            g_vmu_step_state = 4;
+            g_vmu_step_state = VMU_STEP_RUN_2;
         }
         break;
-    case 4:
+    case VMU_STEP_RUN_2:
         if (g_vmu_op_pending == 0) {
             if (g_vmu_mounted_port == g_vmu_wanted_port) {
                 ret = vmu_write_vmgame_file(g_vmu_port_slots[g_vmu_mounted_port].port);
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
                 default:
                     return -1;
                 }
             }
-            g_vmu_step_state = 5;
+            g_vmu_step_state = VMU_STEP_FINISH;
         }
         break;
-    case 5:
+    case VMU_STEP_FINISH:
         if (g_vmu_op_pending == 0) {
             vmu_lcd_set_idle_image();
             vmu_lcd_refresh(g_vmu_wanted_port);
-            g_vmu_step_state = 0;
+            g_vmu_step_state = VMU_STEP_START;
             g_vmu_ctl = 0;
             return g_vmu_port_slots[g_vmu_wanted_port].status;
         }
@@ -1182,20 +1232,21 @@ int vmu_step_write_vmgame(int port, int option)
 }
 
 typedef struct {
-    char f0, f1, f2, f3, f4, f5, f6, f7, f8;
+    char unlock0, unlock1, unlock2, unlock3, unlock4, unlock5, unlock6, unlock7, unlock8;
 } SaveFlags;
+/* Sets two save-option flags from the play counter of the VMU mini-game image */
 void vmu_apply_vmgame_unlock_flags(void)
 {
-    SaveFlags *p = (SaveFlags *)&g_save_options;
+    SaveFlags *flags = (SaveFlags *)&g_save_options;
 
-    if (!p->f6) {
+    if (!flags->unlock6) {
         if (((unsigned char *)&g_vmu_vmgame_buf)[0x12e] > 0) {
-            p->f6 = 1;
+            flags->unlock6 = 1;
         }
     }
-    if (!p->f8) {
+    if (!flags->unlock8) {
         if (((unsigned char *)&g_vmu_vmgame_buf)[0x12e] > 1) {
-            p->f8 = 1;
+            flags->unlock8 = 1;
         }
     }
 }
@@ -1205,9 +1256,10 @@ int vmu_load_vmgame_data(int disk)
     return buLoadFileEx(disk, k_txt_powstone_vm, &g_vmu_vmgame_buf, 4, 1);
 }
 
+/* Loads the VMU game's data from a port, one step a frame */
 int vmu_step_load_vmgame(int port)
 {
-    int m;
+    int mounted;
     int want;
     VmuSlot *slots;
     int ret;
@@ -1215,15 +1267,15 @@ int vmu_step_load_vmgame(int port)
     want = g_vmu_wanted_port;
     slots = g_vmu_port_slots;
     switch (g_vmu_step_state) {
-    case 0:
+    case VMU_STEP_START:
         g_vmu_ctl = 1;
         g_vmu_wanted_port = port;
         vmu_lcd_set_busy_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 1;
-    case 1:
+        g_vmu_step_state = VMU_STEP_UNMOUNT;
+    case VMU_STEP_UNMOUNT:
         if (g_vmu_mounted_port == g_vmu_wanted_port) {
-            g_vmu_step_state = 3;
+            g_vmu_step_state = VMU_STEP_RUN;
             break;
         }
         if (g_vmu_mounted_port != -1) {
@@ -1231,9 +1283,10 @@ int vmu_step_load_vmgame(int port)
                 break;
             }
             ret = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
-            if (ret == 0) {
-                g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+            if (ret == BUD_ERR_OK) {
+                g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                 g_vmu_mounted_port = -1;
+                /* never runs: steers SHC's register and scheduling choices (README.md) */
                 if (0U) {
                     g_vmu_step_state++;
                     g_vmu_op_pending++;
@@ -1242,53 +1295,54 @@ int vmu_step_load_vmgame(int port)
                     g_vmu_wanted_port++;
                     g_vmu_wanted_port++;
                 }
-                g_vmu_step_state = 2;
+                g_vmu_step_state = VMU_STEP_MOUNT;
             } else {
                 return -1;
             }
         } else {
-            g_vmu_step_state = 2;
+            g_vmu_step_state = VMU_STEP_MOUNT;
         }
         break;
-    case 2:
+    case VMU_STEP_MOUNT:
         if (g_vmu_op_pending != 0) {
             break;
         }
         ret = buMountDisk((*(VmuSlot(*)[8])slots)[want].port, g_vmu_mount_work,
-                          ((*(VmuSlot(*)[8])slots)[want].fc << 9) + 32);
-        if (ret != 0) {
+                          ((*(VmuSlot(*)[8])slots)[want].blocks << 9) + 32);
+        if (ret != BUD_ERR_OK) {
             return -1;
         }
         g_vmu_op_pending = 1;
-        g_vmu_step_state = 3;
+        g_vmu_step_state = VMU_STEP_RUN;
         break;
         do {
         } while (0U);
-    case 3:
+    case VMU_STEP_RUN:
         if (g_vmu_op_pending == 0) {
-            m = g_vmu_mounted_port;
-            if (m == want) {
-                ret = vmu_load_vmgame_data((*(VmuSlot(*)[8])slots)[m].port);
+            mounted = g_vmu_mounted_port;
+            if (mounted == want) {
+                ret = vmu_load_vmgame_data((*(VmuSlot(*)[8])slots)[mounted].port);
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
                 default:
                     return -1;
                 }
             }
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
-                g_vmu_port_slots[want].op++;
+                g_vmu_port_slots[want].event++;
             }
-            g_vmu_step_state = 4;
+            g_vmu_step_state = VMU_STEP_RUN_2;
         }
         break;
-    case 4:
+    case VMU_STEP_RUN_2:
         if (!g_vmu_op_pending) {
             vmu_apply_vmgame_unlock_flags();
             vmu_lcd_set_idle_image();
             vmu_lcd_refresh(g_vmu_wanted_port);
-            g_vmu_step_state = 0;
+            g_vmu_step_state = VMU_STEP_START;
             g_vmu_ctl = 0;
             return g_vmu_port_slots[g_vmu_wanted_port].status;
         }
@@ -1305,23 +1359,24 @@ int flag;
     return buRewriteExecFile(disk, k_txt_powstone_vm, &g_vmu_vmgame_buf, 5, 1);
 }
 
+/* Writes over the VMU game on a port, one step a frame */
 int vmu_step_rewrite_vmgame(int port)
 {
     VmuSlot *slots = g_vmu_port_slots;
-    int m;
+    int mounted;
     int want = g_vmu_wanted_port;
     int ret;
 
     switch ((slots = g_vmu_port_slots, want = g_vmu_wanted_port, g_vmu_step_state)) {
-    case 0:
+    case VMU_STEP_START:
         g_vmu_ctl = 1;
         g_vmu_wanted_port = port;
         vmu_lcd_set_busy_image();
         vmu_lcd_refresh(g_vmu_wanted_port);
-        g_vmu_step_state = 1;
-    case 1:
+        g_vmu_step_state = VMU_STEP_UNMOUNT;
+    case VMU_STEP_UNMOUNT:
         if (g_vmu_mounted_port == g_vmu_wanted_port) {
-            g_vmu_step_state = 3;
+            g_vmu_step_state = VMU_STEP_RUN;
             break;
         }
         if (g_vmu_mounted_port != -1) {
@@ -1329,56 +1384,58 @@ int vmu_step_rewrite_vmgame(int port)
                 break;
             }
             ret = buUnmount(g_vmu_port_slots[g_vmu_mounted_port].port);
-            if (ret == 0) {
-                g_vmu_port_slots[g_vmu_mounted_port].op = 18;
+            if (ret == BUD_ERR_OK) {
+                g_vmu_port_slots[g_vmu_mounted_port].event = BUD_OP_CONNECT;
                 g_vmu_mounted_port = -1;
-                g_vmu_step_state = 2;
+                g_vmu_step_state = VMU_STEP_MOUNT;
             } else {
                 return -1;
             }
         } else {
-            g_vmu_step_state = 2;
+            g_vmu_step_state = VMU_STEP_MOUNT;
         }
         break;
-    case 2:
+    case VMU_STEP_MOUNT:
         if (g_vmu_op_pending != 0) {
             break;
         }
         ret = buMountDisk(g_vmu_port_slots[want].port, g_vmu_mount_work,
-                          (g_vmu_port_slots[want].fc << 9) + 32);
-        if (ret != 0) {
+                          (g_vmu_port_slots[want].blocks << 9) + 32);
+        if (ret != BUD_ERR_OK) {
             return -1;
         }
         g_vmu_op_pending = 1;
+        /* never runs: steers SHC's register and scheduling choices (README.md) */
         if (0U) {
-            m = 0;
+            mounted = 0;
         }
-        g_vmu_step_state = 3;
+        g_vmu_step_state = VMU_STEP_RUN;
         break;
-    case 3:
+    case VMU_STEP_RUN:
         if (g_vmu_op_pending == 0) {
-            m = g_vmu_mounted_port;
-            if (m == want) {
-                ret = vmu_rewrite_vmgame_data(g_vmu_port_slots[m].port);
+            mounted = g_vmu_mounted_port;
+            if (mounted == want) {
+                ret = vmu_rewrite_vmgame_data(g_vmu_port_slots[mounted].port);
                 switch (ret) {
-                case 0:
+                case BUD_ERR_OK:
                     g_vmu_op_pending = 1;
                     break;
                 default:
                     return -1;
                 }
             }
-            g_vmu_step_state = 4;
+            g_vmu_step_state = VMU_STEP_RUN_2;
         }
         break;
-    case 4:
+    case VMU_STEP_RUN_2:
         if (g_vmu_op_pending == 0) {
             vmu_lcd_set_idle_image();
             vmu_lcd_refresh(g_vmu_wanted_port);
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 g_vmu_wanted_port = 0;
             }
-            g_vmu_step_state = 0;
+            g_vmu_step_state = VMU_STEP_START;
             g_vmu_ctl = 0;
             return g_vmu_port_slots[g_vmu_wanted_port].status;
         }

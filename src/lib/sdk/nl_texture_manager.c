@@ -313,9 +313,8 @@ void nl_texture_surface_words(TexSurface *s)
     uv = nl_texture_size_code(d->width) << 3;
     uv = (uv & ~7) | nl_texture_size_code(d->height);
     s->tsp = uv;
-    uv = ((d->flags & 1) << 31) | ((d->flags & 8) << 27) |
-         (d->type & 0x38000000) | ((~d->flags & 4) << 24) |
-         ((d->flags & 16) << 21) | (d->addr >> 3);
+    uv = ((d->flags & 1) << 31) | ((d->flags & 8) << 27) | (d->type & 0x38000000) |
+         ((~d->flags & 4) << 24) | ((d->flags & 16) << 21) | (d->addr >> 3);
     s->tcw = uv;
 }
 

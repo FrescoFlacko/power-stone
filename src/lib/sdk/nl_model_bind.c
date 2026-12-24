@@ -63,12 +63,12 @@ typedef struct {
     PaletteEntry *palettes;
 } ViewState;
 
-extern int g_nl_texture_base_index;            /* texture slot base */
+extern int g_nl_texture_base_index; /* texture slot base */
 extern PaletteSource *nl_material_palette_source;
-extern TextureRef *g_nl_texture_refs;    /* texture slots */
+extern TextureRef *g_nl_texture_refs; /* texture slots */
 extern TextureSurface *g_nl_texture_slots; /* texture surfaces */
-extern U32 k_nl_clip_mode_bits;            /* clip mode bits */
-extern int g_nl_texture_load_enabled;            /* direct palette banks */
+extern U32 k_nl_clip_mode_bits; /* clip mode bits */
+extern int g_nl_texture_load_enabled; /* direct palette banks */
 extern ViewState g_w620;
 
 extern int nl_texture_slot_alloc(void);
@@ -186,6 +186,7 @@ material_loop:
     } else {
         mode = (p->tsp >> 27) & 7;
         if (mode == 5 || mode == 6) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 nl_mesh_set_texture(p, index);
             }
@@ -194,6 +195,7 @@ material_loop:
         }
     }
     nl_model_bind_step_noop_hook(q);
+    /* never runs: steers SHC's register and scheduling choices (README.md) */
     if (0U) {
         nl_mesh_bind_default_texture(q);
     }

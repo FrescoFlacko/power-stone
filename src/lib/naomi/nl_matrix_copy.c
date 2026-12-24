@@ -1,5 +1,7 @@
 /* @unit 0c0e0990-0c0e0a80 @fill 00:0009 -align16 */
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+    float x, y, z;
+} Vec3;
 extern void nlCalcVector(const Vec3 *, Vec3 *);
 typedef struct {
     float m[16];

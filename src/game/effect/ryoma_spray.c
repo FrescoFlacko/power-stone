@@ -2,6 +2,7 @@
 #define OWN_g_players
 #define OWN_g_spr_bank_player_fx
 #include "game/globals.h"
+#include "../include/ps1_ui_constants.h"
 
 extern GameObject *obj_create(int cls, int count, int kind, int arg);
 extern void obj_destroy(GameObject *o);
@@ -22,132 +23,138 @@ extern void fx_spawn_ryoma_spray_fade(GameObject *o);
 extern void obj_part_set_model(ObjPart *part, void *res, int id);
 void fx_update_ryoma_spray(GameObject *o);
 
-void fx_spawn_ryoma_spray(GameObject *src, int n)
+/* Fires one shot of Ryoma's spray from his root joint at 15 units a frame with attack record 121.
+   index picks its direction from tables and which way it is rolled. */
+void fx_spawn_ryoma_spray(GameObject *source, int index)
 {
-    register GameObject *o;
-    Fighter *pl;
+    register GameObject *obj;
+    Fighter *fighter;
     register ObjPart *part;
     int i;
 
-    if ((o = obj_create(1, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->slot = src->slot;
-        o->visible = 1;
-        o->owner = src->owner;
-        o->flags = 31;
-        o->prio = 25;
-        o->update = fx_update_ryoma_spray;
-        thunk_math_mat_get_translate(&(pl = PLAYER(src->slot))->body[pl->power_form][0], &o->pos);
-        o->rot = src->rot;
-        o->rot.y += k_fx_spawn_ryoma_spray_rot_a[n];
-        o->rot.x += k_fx_spawn_ryoma_spray_rot_b[n];
-        o->vel.x = math_cos_angle16(-o->rot.y + 0x14000) * 15.0f;
-        o->vel.z = math_sin_angle16(-o->rot.y + 0x14000) * 15.0f;
-        o->vel.y = math_sin_angle16(-o->rot.x) * 15.0f;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->acc.x = 15.0f;
-        o->hit_a = 8;
-        o->hit_b = 1;
-        obj_set_record_char(o, 121);
-        for (i = 0; i < o->nparts; i++) {
-            part = o->part[i];
+    if ((obj = obj_create(OBJ_CLASS_FIGHTER_FX, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->slot = source->slot;
+        obj->visible = 1;
+        obj->owner = source->owner;
+        obj->flags = DRAW_POS_ROT_SCALE;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_update_ryoma_spray;
+        thunk_math_mat_get_translate(
+            &(fighter = PLAYER(source->slot))->body[fighter->power_form][0], &obj->pos);
+        obj->rot = source->rot;
+        obj->rot.y += k_fx_spawn_ryoma_spray_rot_a[index];
+        obj->rot.x += k_fx_spawn_ryoma_spray_rot_b[index];
+        obj->vel.x = math_cos_angle16(-obj->rot.y + HEADING_BASE) * 15.0f;
+        obj->vel.z = math_sin_angle16(-obj->rot.y + HEADING_BASE) * 15.0f;
+        obj->vel.y = math_sin_angle16(-obj->rot.x) * 15.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->acc.x = 15.0f;
+        obj->hit_a = 8;
+        obj->hit_b = 1;
+        obj_set_record_char(obj, 121);
+        for (i = 0; i < obj->nparts; i++) {
+            part = obj->part[i];
             part->active = 1;
-            part->flags = 31;
-            obj_part_set_model(part, &g_spr_bank_player_fx[src->slot], 16);
+            part->flags = DRAW_POS_ROT_SCALE;
+            obj_part_set_model(part, &g_spr_bank_player_fx[source->slot], 16);
             part->scale.x = part->scale.y = part->scale.z = 0.59999996f;
-            if (n & 1)
-                part->rot.z = 0x2000;
+            if (index & 1)
+                part->rot.z = ANGLE_45;
             else
-                part->rot.z = -0x2000;
+                part->rot.z = -ANGLE_45;
         }
     }
 }
 
-void fx_update_ryoma_spray(register GameObject *o)
+/* Flies the shot for 90 frames. After 25 frames it homes in on the opponent for 16, turning up to
+   15 degrees in yaw and 10 in pitch per frame and speeding up. It shrinks away when its time is
+   up, and leaves a fading flash when it hits something. */
+void fx_update_ryoma_spray(register GameObject *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
     float z, x;
-    Vec3 v;
-    register float zz;
-    register int d;
+    Vec3 to_target;
+    register float unused_z;
+    register int angle;
     float len;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->timer = 90;
-        o->count_a = 25;
-        o->count_b = 40;
-        o->state++;
+        obj->timer = 90;
+        obj->count_a = 25;
+        obj->count_b = 40;
+        obj->state++;
     case 1:
-        o->part[0]->rot.y += 0x11C7;
-        if (o->count_b != 0) {
-            o->count_b--;
-            if (--o->count_a == 0) {
-                thunk_math_mat_get_translate(&(pl = PLAYER(-o->slot + 1))->body[pl->power_form][0],
-                                             &v);
-                math_vec3_sub(&v, &v, &o->pos);
-                if (v.x == 0.0f)
-                    v.x = 1e-6f;
-                d = 0xFFFF & math_atan_angle16(-v.z / v.x);
-                if (v.x < 0.0f)
-                    d += 0x8000;
-                d = (d + 0x4000) & 0xFFFF;
-                d = (d - o->rot.y) & 0xFFFF;
-                if (d & 0x8000)
-                    d |= 0xFFFF0000;
-                if (d > 0) {
-                    if (d > 2730)
-                        d = 2730;
-                } else if (d < -2730) {
-                    d = -2730;
+        obj->part[0]->rot.y += 0x11C7;
+        if (obj->count_b != 0) {
+            obj->count_b--;
+            if (--obj->count_a == 0) {
+                thunk_math_mat_get_translate(
+                    &(fighter = PLAYER(-obj->slot + 1))->body[fighter->power_form][0], &to_target);
+                math_vec3_sub(&to_target, &to_target, &obj->pos);
+                if (to_target.x == 0.0f)
+                    to_target.x = 1e-6f;
+                angle = ANGLE_MASK & math_atan_angle16(-to_target.z / to_target.x);
+                if (to_target.x < 0.0f)
+                    angle += ANGLE_180;
+                angle = (angle + ANGLE_90) & ANGLE_MASK;
+                angle = (angle - obj->rot.y) & ANGLE_MASK;
+                if (angle & ANGLE_SIGN)
+                    angle |= ANGLE_SIGN_EXT;
+                if (angle > 0) {
+                    if (angle > 2730)
+                        angle = 2730;
+                } else if (angle < -2730) {
+                    angle = -2730;
                 }
-                o->rot.y = (unsigned short)(o->rot.y + d);
-                len = math_signed_sqrt((x = v.x) * x + (z = v.z) * z);
+                obj->rot.y = (unsigned short)(obj->rot.y + angle);
+                len = math_signed_sqrt((x = to_target.x) * x + (z = to_target.z) * z);
                 if (len == 0.0f)
                     len = 1e-6f;
-                d = math_atan2_angle16(-v.y, len);
-                d = (unsigned short)(d - o->rot.x);
-                if (d & 0x8000)
-                    d |= 0xFFFF0000;
-                if (d > 0) {
-                    if (d > 1820)
-                        d = 1820;
-                } else if (d < -1820) {
-                    d = -1820;
+                angle = math_atan2_angle16(-to_target.y, len);
+                angle = (unsigned short)(angle - obj->rot.x);
+                if (angle & ANGLE_SIGN)
+                    angle |= ANGLE_SIGN_EXT;
+                if (angle > 0) {
+                    if (angle > 1820)
+                        angle = 1820;
+                } else if (angle < -1820) {
+                    angle = -1820;
                 }
-                o->rot.x = (unsigned short)(o->rot.x + d);
-                o->count_a = 1;
-                o->acc.x += 0.27777776f;
-                o->vel.y = math_sin_angle16(-o->rot.x) * o->acc.x;
-                o->vel.x = math_cos_angle16(-o->rot.y + 0x14000) * o->acc.x;
-                o->vel.z = math_sin_angle16(-o->rot.y + 0x14000) * o->acc.x;
+                obj->rot.x = (unsigned short)(obj->rot.x + angle);
+                obj->count_a = 1;
+                obj->acc.x += 0.27777776f;
+                obj->vel.y = math_sin_angle16(-obj->rot.x) * obj->acc.x;
+                obj->vel.x = math_cos_angle16(-obj->rot.y + HEADING_BASE) * obj->acc.x;
+                obj->vel.z = math_sin_angle16(-obj->rot.y + HEADING_BASE) * obj->acc.x;
             }
         }
-        math_vec3_add(&o->pos, &o->pos, &o->vel);
-        o->timer--;
-        if (o->timer == 0) {
-            o->hit_a = 0;
-            o->hit_b = 0;
-            o->state = 2;
-            o->timer = 10;
+        math_vec3_add(&obj->pos, &obj->pos, &obj->vel);
+        obj->timer--;
+        if (obj->timer == 0) {
+            obj->hit_a = 0;
+            obj->hit_b = 0;
+            obj->state = 2;
+            obj->timer = 10;
         }
-        if (o->hit_count || o->hit_effect_on) {
-            o->hit_a = 0;
-            o->hit_b = 0;
-            o->state = 3;
+        if (obj->hit_count || obj->hit_effect_on) {
+            obj->hit_a = 0;
+            obj->hit_b = 0;
+            obj->state = 3;
         }
         if (game_should_end_effects())
-            o->state = 4;
+            obj->state = 4;
         break;
     case 2:
-        o->scale.y = o->scale.z = (o->scale.x -= 0.099999994f);
-        if (--o->timer == 0)
-            o->state = 4;
+        obj->scale.y = obj->scale.z = (obj->scale.x -= 0.099999994f);
+        if (--obj->timer == 0)
+            obj->state = 4;
         break;
     case 3:
-        fx_spawn_ryoma_spray_fade(o);
+        fx_spawn_ryoma_spray_fade(obj);
     default:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

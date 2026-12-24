@@ -10,7 +10,11 @@ extern volatile int g_libc_errno;
 int _duchek(long double value);
 int lsft(unsigned char *bytes, int n);
 void mvito4b(unsigned char *bytes, const unsigned long *word);
-enum { DUCHEK_FINITE, DUCHEK_NAN, DUCHEK_INFINITE };
+enum {
+    DUCHEK_FINITE,
+    DUCHEK_NAN,
+    DUCHEK_INFINITE
+};
 #define DOUBLE_TOP_HALF 3
 #define DOUBLE_TOP_SIGN 0x8000
 #define DOUBLE_TOP_FRACTION 0x000f
@@ -80,9 +84,7 @@ double _log10_split_exponent(long double value, int *exp)
      * lvalue at value's own address, where a union copy's fourth halfword
      * would do */
     top = *((unsigned short *)at + DOUBLE_TOP_HALF);
-    *exp = (((unsigned int)top >> DOUBLE_TOP_FRACTION_BITS) &
-            DOUBLE_EXPONENT_MAX) -
-           HALF_FIELD;
+    *exp = (((unsigned int)top >> DOUBLE_TOP_FRACTION_BITS) & DOUBLE_EXPONENT_MAX) - HALF_FIELD;
     if (!(*exp + HALF_FIELD)) {
         /* a subnormal. shift its fraction left until the leading 1 stands at
          * the implicit bit */
@@ -147,9 +149,7 @@ double _log10_split_whole(long double value, long double *whole)
      * do */
     exp = ((unsigned short *)((unsigned char *)&value +
                               (DOUBLE_TOP_HALF * sizeof(unsigned short))))[0];
-    exp =
-        ((unsigned int)exp >> DOUBLE_TOP_FRACTION_BITS & DOUBLE_EXPONENT_MAX) -
-        DOUBLE_BIAS;
+    exp = ((unsigned int)exp >> DOUBLE_TOP_FRACTION_BITS & DOUBLE_EXPONENT_MAX) - DOUBLE_BIAS;
     if (exp < 0) {
         *whole = 0.0;
     } else {

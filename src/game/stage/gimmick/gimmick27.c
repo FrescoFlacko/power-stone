@@ -1,5 +1,7 @@
 /* @unit 0c0b30c8-0c0b33fc -macsave=1 -extra=a=400 */
+/* Gimmick 27: walls that crack and break and may hide objects. */
 #include "game/game.h"
+#include "../include/ps1_constants.h"
 
 extern GameObject *obj_create(int, int, int, int);
 extern void obj_destroy(GameObject *);
@@ -33,101 +35,109 @@ void stage_gimmick_27_idle_noop(GameObject *o);
 void stage_gimmick_27_crack(GameObject *o);
 void stage_gimmick_27_break(GameObject *o);
 
+/* Gimmick 27: creates wall `f1` of the layout record, whole and cracked models as parts. */
 void stage_gimmick_27_spawn(StageRec *rec)
 {
-    GameObject *o;
+    GameObject *obj;
     int i;
-    char n;
+    char variant;
 
-    n = rec->f1;
-    if ((o = obj_create(2, 1, k_stage_gimmick_27_part_counts[n], 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->slot = 2;
-        o->flags = 15;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->timer = 0;
-        o->count_a = 0;
-        o->update = stage_gimmick_27_update;
-        o->kind = 12;
-        o->f30e = n;
-        o->mode = 0;
-        o->rec = rec;
-        o->f30e = n;
-        o->special_flag = 1;
-        o->f2da = 1;
-        o->f315 = 3;
-        o->hit_b = rec->hit_b;
-        o->hit_on[0] = 1;
-        stage_obj_load_layout_pos(o);
-        o->scale = k_gimmick_27_scale;
-        for (i = 0; i < k_stage_gimmick_27_part_counts[n]; i++) {
-            obj_part_set_model(o->part[i], &(*(ModelBank *)g_res_stage_b), k_stage_gimmick_27_part_ids[n][i]);
-            o->part[i]->active = 1;
-            o->part[i]->flags = 5;
-            o->part[i]->pos = g_stage_obj_pos_tbl[g_stage_id].pos[k_stage_gimmick_27_part_ids[n][i]];
-            o->part[i]->rot = g_stage_obj_pos_tbl[g_stage_id].rot[k_stage_gimmick_27_part_ids[n][i]];
-            o->part[i]->pos.x -= o->pos.x;
-            o->part[i]->pos.y -= o->pos.y;
-            o->part[i]->pos.z -= o->pos.z;
+    variant = rec->variant;
+    if ((obj = obj_create(OBJ_CLASS_STAGE, 1, k_stage_gimmick_27_part_counts[variant], 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->timer = 0;
+        obj->count_a = 0;
+        obj->update = stage_gimmick_27_update;
+        obj->kind = 12;
+        obj->variant = variant;
+        obj->mode = 0;
+        obj->rec = rec;
+        obj->variant = variant;
+        obj->special_flag = PUSH_FIXED;
+        obj->slide_off = 1;
+        obj->f315 = 3;
+        obj->hit_b = rec->hit_b;
+        obj->hit_on[0] = 1;
+        stage_obj_load_layout_pos(obj);
+        obj->scale = k_gimmick_27_scale;
+        for (i = 0; i < k_stage_gimmick_27_part_counts[variant]; i++) {
+            obj_part_set_model(obj->part[i], &(*(ModelBank *)g_res_stage_b),
+                               k_stage_gimmick_27_part_ids[variant][i]);
+            obj->part[i]->active = 1;
+            obj->part[i]->flags = DRAW_POS | DRAW_ROT_Y;
+            obj->part[i]->pos =
+                g_stage_obj_pos_tbl[g_stage_id].pos[k_stage_gimmick_27_part_ids[variant][i]];
+            obj->part[i]->rot =
+                g_stage_obj_pos_tbl[g_stage_id].rot[k_stage_gimmick_27_part_ids[variant][i]];
+            obj->part[i]->pos.x -= obj->pos.x;
+            obj->part[i]->pos.y -= obj->pos.y;
+            obj->part[i]->pos.z -= obj->pos.z;
         }
-        o->part[2]->active = 0;
-        o->part[2]->pos = k_gimmick_27_pos;
+        obj->part[2]->active = 0;
+        obj->part[2]->pos = k_gimmick_27_pos;
     }
 }
 
-void stage_gimmick_27_update(GameObject *o)
+/* Gimmick 27: mode dispatcher. Disappears when a fighter is defeated. */
+void stage_gimmick_27_update(GameObject *obj)
 {
     if (game_is_any_player_down()) {
-        obj_destroy(o);
+        obj_destroy(obj);
         return;
     }
-    switch (o->mode) {
+    switch (obj->mode) {
     case 0:
-        stage_gimmick_27_idle_noop(o);
+        stage_gimmick_27_idle_noop(obj);
         break;
     case 1:
-        stage_gimmick_27_crack(o);
+        stage_gimmick_27_crack(obj);
         break;
     case 2:
-        stage_gimmick_27_break(o);
+        stage_gimmick_27_break(obj);
         break;
     }
 }
 
-void stage_gimmick_27_idle_noop(GameObject *o)
+/* Gimmick 27: nothing to do. */
+void stage_gimmick_27_idle_noop(GameObject *obj)
 {
 }
 
-void stage_gimmick_27_crack(GameObject *o)
+/* Gimmick 27: the first hits show the cracked model. */
+void stage_gimmick_27_crack(GameObject *obj)
 {
-    o->mode = 0;
-    o->part[1]->active = 0;
-    o->part[2]->active = 1;
-    snd_play_stage_obj_se(g_stage_id, o->slot, 2);
-    fx_spawn_hit_effect(&o->hit_pos, &o->rot, 2, 1);
+    obj->mode = 0;
+    obj->part[1]->active = 0;
+    obj->part[2]->active = 1;
+    snd_play_stage_obj_se(g_stage_id, obj->slot, 2);
+    fx_spawn_hit_effect(&obj->hit_pos, &obj->rot, 2, 1);
 }
 
-void stage_gimmick_27_break(GameObject *o)
+/* Gimmick 27: bursts and leaves the objects of its list on the stage. */
+void stage_gimmick_27_break(GameObject *obj)
 {
-    SpawnRec *r;
+    SpawnRec *rec;
     int i;
 
-    fx_spawn_burst_sprites(o->f30e);
-    o->hit_on[2] = 1;
-    o->hit_on[1] = 1;
-    for (i = 0; i < k_stage_gimmick_27_debris_counts[o->f30e]; i++) {
-        r = &k_stage_gimmick_27_debris[o->f30e][i];
-        switch (r->type) {
+    fx_spawn_burst_sprites(obj->variant);
+    obj->hit_on[2] = 1;
+    obj->hit_on[1] = 1;
+    for (i = 0; i < k_stage_gimmick_27_debris_counts[obj->variant]; i++) {
+        rec = &k_stage_gimmick_27_debris[obj->variant][i];
+        switch (rec->type) {
         case 1:
-            stage_spawn_type01((StageRec *)r);
+            stage_spawn_type01((StageRec *)rec);
             break;
         case 2:
-            stage_spawn_type02((StageRec *)r);
+            stage_spawn_type02((StageRec *)rec);
             break;
         }
     }
-    obj_destroy(o);
+    obj_destroy(obj);
 }

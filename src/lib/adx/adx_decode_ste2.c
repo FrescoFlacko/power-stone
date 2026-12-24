@@ -14,8 +14,8 @@ typedef int Sint32;
 
 extern const int k_adx_adpcm_steps[16]; /* each 4-bit code as a signed step */
 
-Sint32 ADX_DecodeSte2(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *delayl,
-                      Sint16 *obufr, Sint16 *delayr, Sint16 k0, Sint16 k1)
+Sint32 ADX_DecodeSte2(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *delayl, Sint16 *obufr,
+                      Sint16 *delayr, Sint16 k0, Sint16 k1)
 {
     Sint8 *in = ibuf;
     int newer_l = delayl[0];
@@ -33,17 +33,17 @@ Sint32 ADX_DecodeSte2(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *delayl,
     int gain_l;
     int gain_r;
     Sint16 scale;
-    
+
     for (blk = 0, before_right = 1, before_left = 0; blk < nblk / 2;
          blk++, before_right += 2, before_left += 2) {
-        scale = (Sint16)(((*(Sint16 *)in >> 8) & 0xff) |
-                         ((*(Sint16 *)in << 8) & ~0xff));
+        scale = (Sint16)(((*(Sint16 *)in >> 8) & 0xff) | ((*(Sint16 *)in << 8) & ~0xff));
         if (scale & SCALE_END) {
             return before_left;
         }
         gain_l = (scale & SCALE_MASK) + 1;
         in += 2;
         for (i = 0; i < BLOCK_CODES; i += 2) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U) {
                 delayl[0] = 0;
             }
@@ -71,8 +71,7 @@ Sint32 ADX_DecodeSte2(Sint8 *ibuf, Sint32 nblk, Sint16 *obufl, Sint16 *delayl,
             newer_l = *obufl;
             obufl++;
         }
-        scale = (Sint16)(((*(Sint16 *)in >> 8) & 0xff) |
-                         ((*(Sint16 *)in << 8) & ~0xff));
+        scale = (Sint16)(((*(Sint16 *)in >> 8) & 0xff) | ((*(Sint16 *)in << 8) & ~0xff));
         if (scale & SCALE_END) {
             return before_right;
         }

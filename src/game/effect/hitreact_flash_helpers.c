@@ -1,6 +1,7 @@
 /* @unit 0c04add0-0c04b054 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     int frame;
@@ -22,23 +23,24 @@ typedef struct {
 extern Anim k_fx_keyframe_anims[24];
 extern Set k_fx_keyframe_sets[];
 
-signed char fx_keyframe_get_alpha(short frame, int id, float *out)
+/* Interpolates the alpha of a keyframe track */
+signed char fx_keyframe_get_alpha(short frame, int anim_id, float *out)
 {
-    Anim *t = &k_fx_keyframe_anims[id];
-    Key *a, *b;
+    Anim *anim = &k_fx_keyframe_anims[anim_id];
+    Key *key, *next_key;
     int i;
-    float n, d, v;
+    float span, delta, unused_v;
 
-    if (frame > t->len)
+    if (frame > anim->len)
         return 0;
-    if (t->flags & 0x400) {
+    if (anim->flags & DRAW_ALPHA) {
         for (i = 1;; i++) {
-            a = &t->alpha[i - 1];
-            b = &t->alpha[i];
-            if (frame <= b->frame) {
-                d = b->val - a->val;
-                n = (float)(b->frame - a->frame);
-                *out = a->val + d / n * (float)(frame - a->frame);
+            key = &anim->alpha[i - 1];
+            next_key = &anim->alpha[i];
+            if (frame <= next_key->frame) {
+                delta = next_key->val - key->val;
+                span = (float)(next_key->frame - key->frame);
+                *out = key->val + delta / span * (float)(frame - key->frame);
                 break;
             }
         }
@@ -48,27 +50,29 @@ signed char fx_keyframe_get_alpha(short frame, int id, float *out)
     return 1;
 }
 
-signed char fx_keyframe_get_scale(short frame, int id, float *out)
+/* Interpolates the three scale values of a keyframe track */
+signed char fx_keyframe_get_scale(short frame, int anim_id, float *out)
 {
-    Anim *t = &k_fx_keyframe_anims[id];
-    Key *a, *q, *b;
+    Anim *anim = &k_fx_keyframe_anims[anim_id];
+    Key *key, *keys, *unused_key;
     Key **k;
     int i, j;
-    float n, d, v;
+    float span, delta, unused_v;
 
-    if (frame > t->len)
+    if (frame > anim->len)
         return 0;
-    if (t->flags & 0x10) {
+    if (anim->flags & DRAW_SCALE) {
         j = 0;
-        for (k = t->scale; j < 3; j++, out++, k++) {
+        for (k = anim->scale; j < 3; j++, out++, k++) {
+            /* never runs: steers SHC's register and scheduling choices (README.md) */
             if (0U)
                 out++;
             for (i = 1;; i++) {
-                a = &(q = *k)[i - 1];
-                if (frame <= q[i].frame) {
-                    d = q[i].val - a->val;
-                    n = (float)(q[i].frame - a->frame);
-                    *out = a->val + d / n * (float)(frame - a->frame);
+                key = &(keys = *k)[i - 1];
+                if (frame <= keys[i].frame) {
+                    delta = keys[i].val - key->val;
+                    span = (float)(keys[i].frame - key->frame);
+                    *out = key->val + delta / span * (float)(frame - key->frame);
                     break;
                 }
             }
@@ -77,36 +81,39 @@ signed char fx_keyframe_get_scale(short frame, int id, float *out)
     return 1;
 }
 
-void fx_tick_keyframed_parts(GameObject *o)
+/* Animates effect parts from keyframe tracks */
+void fx_tick_keyframed_parts(GameObject *obj)
 {
     int i;
-    int r;
+    int running;
 
     g_hitreact_flash_fade -= 0.099999994f;
     if (g_hitreact_flash_fade <= 0.0f)
         g_hitreact_flash_fade = 1.0f;
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->state++;
-        o->count_c = k_fx_keyframe_sets[o->kind].len;
+        obj->state++;
+        obj->count_c = k_fx_keyframe_sets[obj->kind].len;
     case 1:
-        for (i = 0; i < o->nparts; i++) {
-            r = fx_keyframe_get_scale(o->count_b, k_fx_keyframe_sets[o->kind].ids[i], &o->part[i]->scale.x);
-            if (r)
-                r = fx_keyframe_get_alpha(o->count_b, k_fx_keyframe_sets[o->kind].ids[i], &o->part[i]->color.a);
-            o->part[i]->active = r;
-            o->part[i]->scale.x /= 10.0f;
-            o->part[i]->scale.y /= 10.0f;
-            o->part[i]->scale.z /= 10.0f;
-            o->part[i]->color.r = g_hitreact_flash_fade;
-            o->part[i]->color.g = g_hitreact_flash_fade;
-            o->part[i]->color.b = g_hitreact_flash_fade;
+        for (i = 0; i < obj->nparts; i++) {
+            running = fx_keyframe_get_scale(obj->count_b, k_fx_keyframe_sets[obj->kind].ids[i],
+                                            &obj->part[i]->scale.x);
+            if (running)
+                running = fx_keyframe_get_alpha(obj->count_b, k_fx_keyframe_sets[obj->kind].ids[i],
+                                                &obj->part[i]->color.a);
+            obj->part[i]->active = running;
+            obj->part[i]->scale.x /= 10.0f;
+            obj->part[i]->scale.y /= 10.0f;
+            obj->part[i]->scale.z /= 10.0f;
+            obj->part[i]->color.r = g_hitreact_flash_fade;
+            obj->part[i]->color.g = g_hitreact_flash_fade;
+            obj->part[i]->color.b = g_hitreact_flash_fade;
         }
-        if (o->count_b++ >= o->count_c)
-            o->state++;
+        if (obj->count_b++ >= obj->count_c)
+            obj->state++;
         break;
     case 2:
-        obj_destroy(o);
+        obj_destroy(obj);
         break;
     }
 }

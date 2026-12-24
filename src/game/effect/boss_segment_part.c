@@ -1,6 +1,7 @@
 /* @unit 0c0ca124-0c0ca268 -extra=a=400 */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct Obj Obj;
 struct Obj {
@@ -15,7 +16,7 @@ struct Obj {
     signed char sub; /* 0x009 */
     signed char step; /* 0x00A */
     signed char fb; /* 0x00B */
-    signed char fc; /* 0x00C */
+    signed char regrow_wait; /* 0x00C */
     char pd[3];
     void (*update)(Obj *); /* 0x010 */
     char p14[0x1C - 0x14];
@@ -30,7 +31,7 @@ struct Obj {
     short timer; /* 0x0EC */
     short fee; /* 0x0EE */
     char pf0[0x101 - 0xF0];
-    signed char f101, f102, f103, f104, f105[3];
+    signed char hit_a, hit_b, f103, f104, hit_on[3];
     char p108[0x118 - 0x108];
     void *mtx; /* 0x118 */
     char p11c[0x2E0 - 0x11C];
@@ -45,57 +46,60 @@ typedef struct {
 
 void fx_boss_beam_update_segment(Obj *o);
 
-Obj *fx_boss_beam_spawn_segment(Obj *src)
+/* Boss beam: spawns one hit segment */
+Obj *fx_boss_beam_spawn_segment(Obj *source)
 {
-    Obj *o;
-    Work *w;
+    Obj *obj;
+    Work *work;
 
-    if ((o = (Obj *)obj_create_beside(1, (GameObject *)src, 1, 0, 0)) != 0) {
-        o->active = 1;
-        o->id = src->id;
-        o->visible = 0;
-        o->flags = 15;
-        o->prio = 25;
-        o->update = fx_boss_beam_update_segment;
-        o->pos = src->pos;
-        o->rot = src->rot;
-        o->scale.x = o->scale.y = o->scale.z = 1.0f;
-        o->owner = src->owner;
-        w = (Work *)o->link;
-        w->src = src;
+    if ((obj = (Obj *)obj_create_beside(OBJ_CLASS_FIGHTER_FX, (GameObject *)source, 1, 0, 0)) !=
+        0) {
+        obj->active = 1;
+        obj->id = source->id;
+        obj->visible = 0;
+        obj->flags = DRAW_POS_ROT;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->update = fx_boss_beam_update_segment;
+        obj->pos = source->pos;
+        obj->rot = source->rot;
+        obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        obj->owner = source->owner;
+        work = (Work *)obj->link;
+        work->src = source;
     }
-    return o;
+    return obj;
 }
 
-void fx_boss_beam_update_segment(Obj *o)
+/* Boss beam: updates one hit segment */
+void fx_boss_beam_update_segment(Obj *obj)
 {
-    Obj *l;
-    Work *w;
+    Obj *beam;
+    Work *work;
 
-    if (o->owner->state_id != 11)
-        o->state = 3;
-    w = (Work *)o->link;
-    l = w->src;
-    if (l->update != fx_update_boss_beam)
-        o->state = 3;
+    if (obj->owner->state_id != PL_STATE_SPECIAL)
+        obj->state = 3;
+    work = (Work *)obj->link;
+    beam = work->src;
+    if (beam->update != fx_update_boss_beam)
+        obj->state = 3;
     if (game_should_end_effects())
-        o->state = 3;
-    switch (o->state) {
+        obj->state = 3;
+    switch (obj->state) {
     case 0:
-        o->f101 = 1;
-        o->f102 = 1;
-        obj_set_record_char((GameObject *)o, 112);
-        o->state++;
-        o->timer = 120;
+        obj->hit_a = 1;
+        obj->hit_b = 1;
+        obj_set_record_char((GameObject *)obj, 112);
+        obj->state++;
+        obj->timer = 120;
     case 1:
-        o->f105[0] = 0;
-        if (l->fc)
-            o->f105[0] = 2;
+        obj->hit_on[0] = 0;
+        if (beam->regrow_wait)
+            obj->hit_on[0] = 2;
         break;
     case 2:
-        o->state++;
+        obj->state++;
     case 3:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

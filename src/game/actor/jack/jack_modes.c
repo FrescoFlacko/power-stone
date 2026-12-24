@@ -1,182 +1,185 @@
 /* @unit 0c07282c-0c073814 -extra=a=400 -macsave=1 */
+/* Jack: normal attacks (state 10): enter and update by move class, his own versions of classes 1/3, 4 and 7/12,
+   and the start of an unused punch combo. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct Pl Pl;
 struct Pl {
-    unsigned char active, visible, f2;
-    signed char id;
-    signed char kind;
+    unsigned char active, visible, cls;
+    signed char slot;
+    signed char chara;
     char p05[4];
-    signed char f9, fa, fb, fc;
+    signed char ctrl, step, step2, f0c;
     char p0d[0x1C - 0x0D];
-    Pl *owner;
+    Pl *opponent;
     Vec3 pos;
     Rot3 rot;
     Vec3 vel;
     Vec3 acc;
     char p50[0xEC - 0x50];
-    short fec, fee, ff0, ff2;
+    short timer, count_a, count_b, count_c;
     char pf4[4];
-    HitRecord *hit;
+    HitRecord *recv_rec;
     char pfc[0x106 - 0xFC];
-    signed char f106, f107, f108;
+    signed char f106, f107, hit_count;
     char p109;
-    signed char f10a, f10b;
+    signed char hit_effect_on, hitstop;
     char p10c[0x11C - 0x10C];
     Pl *hits[10];
     signed char nhits;
     char p145[0x294 - 0x145];
-    Pl *targets[5];
-    signed char ntargets;
+    Pl *contacts[5];
+    signed char ncontacts;
     char p2a9[0x2D4 - 0x2A9];
-    float ground;
+    float ground_height;
     char p2d8[0x2DC - 0x2D8];
     int held;
-    int f2e0, pressed, f2e8;
+    int held_prev, pressed, released;
     char p2ec[0x300 - 0x2EC];
     Joint mats[8][20];
     char p6e00[0x710B - 0x7100];
-    signed char f710b, f710c;
+    signed char effect_flag_b, effect_flag_c;
     char p710d[0x7118 - 0x710D];
     float f7118;
     char p711c[0x719E - 0x711C];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[4];
-    signed char f71a4;
-    unsigned char f71a5;
+    signed char motion_bank;
+    unsigned char motion_id;
     char p71a6[2];
-    signed char f71a8, f71a9, f71aa;
+    signed char motion_dirty_a, motion_dirty_b, key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state;
+    signed char state_id;
     char p71bb;
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71C8 - 0x71BD];
-    int f71c8;
-    Pl *f71cc;
+    int near_obj;
+    Pl *held_obj;
     char p71d0[0x71DD - 0x71D0];
-    signed char f71dd;
+    signed char hit_reaction_id;
     char p71de[0x71F1 - 0x71DE];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[0x7209 - 0x71F2];
-    signed char special, f720a, f720b;
+    signed char special_index, throw_kind, throw_escape_frames;
     char p720c[0x720E - 0x720C];
-    signed char f720e;
+    signed char combo_count;
     char p720f[0x7213 - 0x720F];
-    signed char f7213;
+    signed char push_strength;
     char p7214[0x721A - 0x7214];
-    signed char f721a;
+    signed char wall_hit_count;
     char p721b[0x721E - 0x721B];
-    signed char f721e;
-    signed char f721f;
+    signed char attack_button;
+    signed char move_class;
     char p7220[0x7223 - 0x7220];
-    signed char f7223;
+    signed char attack_kind;
     char p7224;
-    signed char f7225;
-    signed char f7226;
+    signed char extra_push;
+    signed char status_effect;
     char p7227;
-    short f7228;
+    short status_timer;
     char p722a[0x7236 - 0x722A];
-    signed char f7236, f7237, f7238;
+    signed char held_kind, f7237, move_slot;
     char p7239[0x7240 - 0x7239];
-    signed char f7240;
+    signed char status_tick;
     char p7241;
-    signed char f7242;
+    signed char special_cam;
     char p7243[0x7248 - 0x7243];
-    int f7248;
+    int target_yaw;
     char p724c[0x728C - 0x724C];
-    float f728c;
+    float saved_acc_y;
     char p7290[0x72A4 - 0x7290];
-    short f72a4;
+    short recover_lock;
     char p72a6[0x72A8 - 0x72A6];
-    int f72a8;
-    signed char f72ac, f72ad, f72ae, f72af;
+    int push_heading;
+    signed char recover_input_timer, f72ad, f72ae, f72af;
     char p72b0[0x72D0 - 0x72B0];
 };
 typedef struct Player {
     char p0[0xA];
-    signed char phase;
+    signed char step;
     char pb[0xF0 - 0xB];
-    short ff0;
+    short count_b;
     char pf2[0x300 - 0xF2];
-    Joint mats[2][20];
+    Joint body[2][20];
     char p1e80[0x71AA - 0x1E80];
-    signed char f71aa;
+    signed char key_flags;
     char p71ab[0x71F1 - 0x71AB];
-    signed char f71f1;
+    signed char power_form;
 } Player;
 typedef struct Pl_3 Pl_3;
 struct Pl_3 {
     char p0[3];
-    signed char id; /* 0x003 */
-    signed char kind; /* 0x004 */
+    signed char slot; /* 0x003 */
+    signed char chara; /* 0x004 */
     char p5[0xA - 5];
-    signed char phase; /* 0x00A */
-    signed char f0b;
+    signed char step; /* 0x00A */
+    signed char step2;
     char p0c[0x1C - 0xC];
-    Pl_3 *link; /* 0x01C */
+    Pl_3 *opponent; /* 0x01C */
     Vec3 pos; /* 0x020 */
     Rot3 rot; /* 0x02C */
     Vec3 vel; /* 0x038 */
     Vec3 acc; /* 0x044 */
     char p50[0xEC - 0x50];
-    short fec;
-    short fee;
-    short ff0;
-    short ff2;
+    short timer;
+    short count_a;
+    short count_b;
+    short count_c;
     char pf4[0x106 - 0xF4];
     signed char f106;
     char p107;
-    signed char f108;
+    signed char hit_count;
     char p109[0x27C - 0x109];
-    signed char f27c;
+    signed char surface_type;
     char p27d[0x2D9 - 0x27D];
-    signed char f2d9;
+    signed char special_flag;
     char p2da[0x2DC - 0x2DA];
-    int f2dc;
+    int held;
     char p2e0[0x300 - 0x2E0];
     Joint mats[8][20]; /* 0x300 */
     char p7100[0x710A - 0x300 - 8 * 20 * 0xB0];
-    signed char f710a;
-    signed char f710b;
-    signed char f710c;
+    signed char effect_flag_a;
+    signed char effect_flag_b;
+    signed char effect_flag_c;
     char p710d[0x719E - 0x710D];
-    unsigned short f719e;
+    unsigned short motion_frame;
     char p71a0[0x71A8 - 0x71A0];
-    signed char f71a8;
-    signed char f71a9;
-    signed char f71aa;
+    signed char motion_dirty_a;
+    signed char motion_dirty_b;
+    signed char key_flags;
     char p71ab[0x71BA - 0x71AB];
-    signed char state; /* 0x71BA */
+    signed char state_id; /* 0x71BA */
     char p71bb;
-    signed char f71bc;
+    signed char ground_mode;
     char p71bd[0x71DF - 0x71BD];
     signed char f71df;
     char p71e0[0x71F1 - 0x71E0];
-    signed char f71f1;
+    signed char power_form;
     char p71f2[2];
-    short f71f4;
+    short power_gauge;
     char p71f6[0x7205 - 0x71F6];
-    signed char f7205;
+    signed char hit_side;
     char p7206[3];
-    signed char f7209;
-    signed char f720a;
-    signed char f720b;
+    signed char special_index;
+    signed char throw_kind;
+    signed char throw_escape_frames;
     char p720c[0x7214 - 0x720C];
-    signed char f7214;
+    signed char stun_meter;
     char p7215[0x721E - 0x7215];
-    signed char f721e;
-    signed char f721f;
+    signed char attack_button;
+    signed char move_class;
     char p7220[0x7223 - 0x7220];
-    signed char f7223;
+    signed char attack_kind;
     char p7224[0x722C - 0x7224];
-    float f722c;
+    float opponent_dist;
     char p7230[0x7238 - 0x7230];
-    signed char f7238;
+    signed char move_slot;
     char p7239[0x7243 - 0x7239];
-    signed char f7243;
+    signed char turn_frames;
     char p7244[0x7250 - 0x7244];
-    float f7250;
+    float ground_speed;
     float f7254[2];
 };
 #define FABS(x) _builtin_fabsf(x)
@@ -187,659 +190,698 @@ void pl_jack_mode12_update(Pl_3 *p);
 void pl_jack_mode01_03_enter(Pl_3 *p);
 extern void (*g_pl_jack_start_action_tbl[])(Pl *p);
 
-void pl_jack_state_enter(Pl *p)
+/* Starts the attack of the current move class: 0 and 2 are his own ground and air moves (table by move slot). In
+   the air X is his own drill, Y the common attack. */
+void pl_jack_state_enter(Pl *fighter)
 {
-    switch (p->f721f) {
-    case 0:
-    case 2:
-        p->ff0 = 0;
-        g_pl_jack_start_action_tbl[p->f7238](p);
+    switch (fighter->move_class) {
+    case MOVE_CLASS_GROUND:
+    case MOVE_CLASS_RUN:
+        fighter->count_b = 0;
+        g_pl_jack_start_action_tbl[fighter->move_slot](fighter);
         break;
-    case 1:
-    case 3:
-        switch (p->f721e) {
-        case 0:
-            pl_jack_mode01_03_enter((Pl_3 *)p);
+    case MOVE_CLASS_AIR:
+    case MOVE_CLASS_AIR_2:
+        switch (fighter->attack_button) {
+        case ATTACK_BUTTON_X:
+            pl_jack_mode01_03_enter((Pl_3 *)fighter);
             break;
         default:
-            pl_mode01_03_enter((Fighter *)p);
+            pl_mode01_03_enter((Fighter *)fighter);
             break;
         }
         break;
+    case MOVE_CLASS_DIVE:
+        pl_mode04_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_THROW_OBJECT:
+        pl_mode05_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_KICK_OBJECT:
+        pl_mode06_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_POLE_JUMP:
+        pl_mode07_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_EDGE:
+        pl_mode08_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_BAR:
+        pl_mode09_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_POLE:
+        pl_mode10_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_WALL_RUN:
+        pl_mode11_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_WALL_AIR:
+        pl_mode12_enter((Fighter *)fighter);
+        fighter->timer = 20;
+        break;
+    case MOVE_CLASS_BEHIND:
+        pl_mode13_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_GET_UP:
+        pl_mode14_enter((Fighter *)fighter);
+        break;
+    case MOVE_CLASS_ITEM:
+        pl_mode15_enter((Fighter *)fighter);
+        break;
+    }
+    fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+}
+
+/* The starts of his ground and air moves: each one only starts its motion of bank 1. */
+void pl_jack_start_motion_16(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 16);
+}
+
+void pl_jack_start_motion_24(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 24);
+}
+
+void pl_jack_start_motion_17(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 17);
+}
+
+void pl_jack_start_motion_25(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 25);
+}
+
+void pl_jack_start_motion_18(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 18);
+}
+
+void pl_jack_start_motion_27(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 27);
+}
+
+void pl_jack_start_motion_20(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 20);
+}
+
+void pl_jack_start_motion_26(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 26);
+}
+
+void pl_jack_start_motion_19(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 19);
+}
+
+void pl_jack_start_motion_26_b(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 26);
+}
+
+void pl_jack_start_motion_2(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 2);
+}
+
+void pl_jack_start_motion_28(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 28);
+}
+
+void pl_jack_start_motion_0(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 0);
+}
+
+void pl_jack_start_motion_3(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 3);
+}
+
+void pl_jack_start_motion_0_b(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 0);
+}
+
+void pl_jack_start_motion_1(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 1);
+}
+
+void pl_jack_start_motion_2_b(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 2);
+}
+
+void pl_jack_start_motion_3_b(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 3);
+}
+
+void pl_jack_start_motion_4(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 4);
+    fighter->step = 0;
+}
+
+void pl_jack_start_motion_5(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 5);
+    fighter->step = 0;
+}
+
+void pl_jack_start_motion_14(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 14);
+}
+
+void pl_jack_start_motion_48(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 48);
+}
+
+void pl_jack_start_motion_49(Pl *fighter)
+{
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 49);
+}
+
+/* Both arms stretch from frame 18 to 22, stay for 10 frames and shrink again. The hands get the inverse scale so
+   that they keep their size. */
+void pl_jack_update_action_18(Pl *fighter)
+{
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    switch (fighter->step) {
+    case 0:
+        fighter->step = 1;
+        fighter->count_b = 18;
+    case 1:
+        if (--fighter->count_b == 0) {
+            fighter->step = 2;
+            fighter->count_b = 4;
+        }
+        break;
+    case 2:
+        fighter->mats[fighter->power_form][11].scale.y += 1.5f;
+        fighter->mats[fighter->power_form][7].scale.y += 1.5f;
+        fighter->mats[fighter->power_form][12].scale.z =
+            1.0f / fighter->mats[fighter->power_form][11].scale.y;
+        fighter->mats[fighter->power_form][8].scale.z =
+            1.0f / fighter->mats[fighter->power_form][7].scale.y;
+        if (--fighter->count_b == 0) {
+            fighter->step = 3;
+            fighter->count_b = 10;
+        }
+        break;
+    case 3:
+        if (--fighter->count_b == 0) {
+            fighter->step = 4;
+            fighter->count_b = 4;
+        }
+        break;
     case 4:
-        pl_mode04_enter((Fighter *)p);
+        fighter->mats[fighter->power_form][11].scale.y -= 1.5f;
+        fighter->mats[fighter->power_form][7].scale.y -= 1.5f;
+        fighter->mats[fighter->power_form][12].scale.z =
+            1.0f / fighter->mats[fighter->power_form][11].scale.y;
+        fighter->mats[fighter->power_form][8].scale.z =
+            1.0f / fighter->mats[fighter->power_form][7].scale.y;
+        if (--fighter->count_b == 0)
+            fighter->step = 5;
         break;
     case 5:
-        pl_mode05_enter((Fighter *)p);
+        if (fighter->key_flags)
+            pl_end_action_choose_state((Fighter *)fighter);
+        break;
+    }
+}
+
+/* A kick with a stretching leg. The steps are a list of waits (3, 5, 4 and 3 frames), then the leg grows for 3
+   frames, stays for 6 and shrinks for 3; the foot gets the inverse scale so that it keeps its size. */
+void pl_jack_update_action_19(Player *fighter)
+{
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    switch (fighter->step) {
+    case 0:
+        fighter->step = 1;
+        fighter->count_b = 3;
+    case 1:
+        if (--fighter->count_b == 0) {
+            fighter->step = 2;
+            fighter->count_b = 5;
+        }
+        break;
+    case 2:
+        if (--fighter->count_b == 0) {
+            fighter->step = 3;
+            fighter->count_b = 4;
+        }
+        break;
+    case 3:
+        if (--fighter->count_b == 0) {
+            fighter->step = 4;
+            fighter->count_b = 3;
+        }
+        break;
+    case 4:
+        if (--fighter->count_b == 0) {
+            fighter->step = 5;
+            fighter->count_b = 3;
+        }
+        break;
+    case 5:
+        fighter->body[fighter->power_form][14].scale.y += 1.0f;
+        fighter->body[fighter->power_form][15].scale.z =
+            1.0f / fighter->body[fighter->power_form][14].scale.y;
+        if (--fighter->count_b == 0) {
+            fighter->step = 6;
+            fighter->count_b = 6;
+        }
         break;
     case 6:
-        pl_mode06_enter((Fighter *)p);
-        break;
-    case 7:
-        pl_mode07_enter((Fighter *)p);
-        break;
-    case 8:
-        pl_mode08_enter((Fighter *)p);
-        break;
-    case 9:
-        pl_mode09_enter((Fighter *)p);
-        break;
-    case 10:
-        pl_mode10_enter((Fighter *)p);
-        break;
-    case 11:
-        pl_mode11_enter((Fighter *)p);
-        break;
-    case 12:
-        pl_mode12_enter((Fighter *)p);
-        p->fec = 20;
-        break;
-    case 13:
-        pl_mode13_enter((Fighter *)p);
-        break;
-    case 14:
-        pl_mode14_enter((Fighter *)p);
-        break;
-    case 15:
-        pl_mode15_enter((Fighter *)p);
-        break;
-    }
-    p->f71a8 = p->f71a9 = 1;
-}
-
-void pl_jack_start_motion_16(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 16);
-}
-
-void pl_jack_start_motion_24(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 24);
-}
-
-void pl_jack_start_motion_17(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 17);
-}
-
-void pl_jack_start_motion_25(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 25);
-}
-
-void pl_jack_start_motion_18(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 18);
-}
-
-void pl_jack_start_motion_27(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 27);
-}
-
-void pl_jack_start_motion_20(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 20);
-}
-
-void pl_jack_start_motion_26(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 26);
-}
-
-void pl_jack_start_motion_19(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 19);
-}
-
-void pl_jack_start_motion_26_b(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 26);
-}
-
-void pl_jack_start_motion_2(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 2);
-}
-
-void pl_jack_start_motion_28(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 28);
-}
-
-void pl_jack_start_motion_0(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 0);
-}
-
-void pl_jack_start_motion_3(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 3);
-}
-
-void pl_jack_start_motion_0_b(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 0);
-}
-
-void pl_jack_start_motion_1(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 1);
-}
-
-void pl_jack_start_motion_2_b(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 2);
-}
-
-void pl_jack_start_motion_3_b(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 3);
-}
-
-void pl_jack_start_motion_4(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 4);
-    p->fa = 0;
-}
-
-void pl_jack_start_motion_5(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 5);
-    p->fa = 0;
-}
-
-void pl_jack_start_motion_14(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 14);
-}
-
-void pl_jack_start_motion_48(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 48);
-}
-
-void pl_jack_start_motion_49(Pl *p)
-{
-    pl_start_motion((Fighter *)p, 1, 49);
-}
-
-void pl_jack_update_action_18(Pl *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    switch (p->fa) {
-    case 0:
-        p->fa = 1;
-        p->ff0 = 18;
-    case 1:
-        if (--p->ff0 == 0) {
-            p->fa = 2;
-            p->ff0 = 4;
-        }
-        break;
-    case 2:
-        p->mats[p->f71f1][11].scale.y += 1.5f;
-        p->mats[p->f71f1][7].scale.y += 1.5f;
-        p->mats[p->f71f1][12].scale.z = 1.0f / p->mats[p->f71f1][11].scale.y;
-        p->mats[p->f71f1][8].scale.z = 1.0f / p->mats[p->f71f1][7].scale.y;
-        if (--p->ff0 == 0) {
-            p->fa = 3;
-            p->ff0 = 10;
-        }
-        break;
-    case 3:
-        if (--p->ff0 == 0) {
-            p->fa = 4;
-            p->ff0 = 4;
-        }
-        break;
-    case 4:
-        p->mats[p->f71f1][11].scale.y -= 1.5f;
-        p->mats[p->f71f1][7].scale.y -= 1.5f;
-        p->mats[p->f71f1][12].scale.z = 1.0f / p->mats[p->f71f1][11].scale.y;
-        p->mats[p->f71f1][8].scale.z = 1.0f / p->mats[p->f71f1][7].scale.y;
-        if (--p->ff0 == 0)
-            p->fa = 5;
-        break;
-    case 5:
-        if (p->f71aa)
-            pl_end_action_choose_state((Fighter *)p);
-        break;
-    }
-}
-
-void pl_jack_update_action_19(Player *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    switch (p->phase) {
-    case 0:
-        p->phase = 1;
-        p->ff0 = 3;
-    case 1:
-        if (--p->ff0 == 0) {
-            p->phase = 2;
-            p->ff0 = 5;
-        }
-        break;
-    case 2:
-        if (--p->ff0 == 0) {
-            p->phase = 3;
-            p->ff0 = 4;
-        }
-        break;
-    case 3:
-        if (--p->ff0 == 0) {
-            p->phase = 4;
-            p->ff0 = 3;
-        }
-        break;
-    case 4:
-        if (--p->ff0 == 0) {
-            p->phase = 5;
-            p->ff0 = 3;
-        }
-        break;
-    case 5:
-        p->mats[p->f71f1][14].scale.y += 1.0f;
-        p->mats[p->f71f1][15].scale.z = 1.0f / p->mats[p->f71f1][14].scale.y;
-        if (--p->ff0 == 0) {
-            p->phase = 6;
-            p->ff0 = 6;
-        }
-        break;
-    case 6:
-        if (--p->ff0 == 0) {
-            p->phase = 7;
-            p->ff0 = 3;
+        if (--fighter->count_b == 0) {
+            fighter->step = 7;
+            fighter->count_b = 3;
         }
         break;
     case 7:
-        p->mats[p->f71f1][14].scale.y -= 1.0f;
-        p->mats[p->f71f1][15].scale.z = 1.0f / p->mats[p->f71f1][14].scale.y;
-        if (--p->ff0 == 0) {
-            p->phase = 8;
-            p->ff0 = 4;
+        fighter->body[fighter->power_form][14].scale.y -= 1.0f;
+        fighter->body[fighter->power_form][15].scale.z =
+            1.0f / fighter->body[fighter->power_form][14].scale.y;
+        if (--fighter->count_b == 0) {
+            fighter->step = 8;
+            fighter->count_b = 4;
         }
         break;
     case 8:
-        if (--p->ff0 == 0) {
-            p->phase = 9;
-            p->ff0 = 10;
+        if (--fighter->count_b == 0) {
+            fighter->step = 9;
+            fighter->count_b = 10;
         }
         break;
     case 9:
-        if (--p->ff0 == 0) {
-            p->phase = 10;
+        if (--fighter->count_b == 0) {
+            fighter->step = 10;
         }
         break;
     case 10:
-        if (p->f71aa) {
-            pl_end_action_choose_state((Fighter *)p);
+        if (fighter->key_flags) {
+            pl_end_action_choose_state((Fighter *)fighter);
         }
         break;
     }
 }
 
-void pl_jack_update_action_14(Player *p)
+/* Like the default, moving twice as far as the motion says. */
+void pl_jack_update_action_14(Player *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa) {
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags) {
+        pl_end_action_choose_state((Fighter *)fighter);
     }
 }
 
-void pl_jack_state_update(Pl_3 *p)
+/* State 10: runs the update of the current move class. */
+void pl_jack_state_update(Pl_3 *fighter)
 {
-    switch (p->f721f) {
-    case 0:
-    case 2:
-        g_pl_jack_update_action_tbl[p->f7238](p);
+    switch (fighter->move_class) {
+    case MOVE_CLASS_GROUND:
+    case MOVE_CLASS_RUN:
+        g_pl_jack_update_action_tbl[fighter->move_slot](fighter);
         break;
-    case 1:
-    case 3:
-        switch (p->f721e) {
-        case 0:
-            pl_jack_mode01_03_update(p);
+    case MOVE_CLASS_AIR:
+    case MOVE_CLASS_AIR_2:
+        switch (fighter->attack_button) {
+        case ATTACK_BUTTON_X:
+            pl_jack_mode01_03_update(fighter);
             break;
         default:
-            pl_mode01_03_update((Fighter *)p);
+            pl_mode01_03_update((Fighter *)fighter);
             break;
         }
         break;
-    case 4:
-        pl_jack_mode04_update(p);
+    case MOVE_CLASS_DIVE:
+        pl_jack_mode04_update(fighter);
         break;
-    case 5:
-        pl_mode05_update((Fighter *)p);
+    case MOVE_CLASS_THROW_OBJECT:
+        pl_mode05_update((Fighter *)fighter);
         break;
-    case 6:
-        pl_mode06_update((Fighter *)p);
+    case MOVE_CLASS_KICK_OBJECT:
+        pl_mode06_update((Fighter *)fighter);
         break;
-    case 7:
-        pl_jack_mode12_update(p);
+    case MOVE_CLASS_POLE_JUMP:
+        pl_jack_mode12_update(fighter);
         break;
-    case 8:
-        pl_mode08_update((Fighter *)p);
+    case MOVE_CLASS_EDGE:
+        pl_mode08_update((Fighter *)fighter);
         break;
-    case 9:
-        pl_mode09_update((Fighter *)p);
+    case MOVE_CLASS_BAR:
+        pl_mode09_update((Fighter *)fighter);
         break;
-    case 10:
-        pl_mode10_update((Fighter *)p);
+    case MOVE_CLASS_POLE:
+        pl_mode10_update((Fighter *)fighter);
         break;
-    case 11:
-        pl_jack_mode11_update((Fighter *)p);
+    case MOVE_CLASS_WALL_RUN:
+        pl_jack_mode11_update((Fighter *)fighter);
         break;
-    case 12:
-        pl_jack_mode12_update(p);
+    case MOVE_CLASS_WALL_AIR:
+        pl_jack_mode12_update(fighter);
         break;
-    case 13:
-        pl_mode13_update((Fighter *)p);
+    case MOVE_CLASS_BEHIND:
+        pl_mode13_update((Fighter *)fighter);
         break;
-    case 14:
-        pl_mode14_update(p);
+    case MOVE_CLASS_GET_UP:
+        pl_mode14_update(fighter);
         break;
-    case 15:
-        pl_mode15_update((Fighter *)p);
+    case MOVE_CLASS_ITEM:
+        pl_mode15_update((Fighter *)fighter);
         break;
     }
 }
 
-void pl_jack_update_action_default(Pl_3 *p)
+/* Plays the attack motion with its own movement and leaves the state when it ends. */
+void pl_jack_update_action_default(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_motion_translation((Fighter *)p);
-    if (p->f71aa)
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (fighter->key_flags)
+        pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_jack_mode01_03_enter(Pl_3 *p)
+/* Air attack with X: brakes, then sinks slowly. */
+void pl_jack_mode01_03_enter(Pl_3 *fighter)
 {
-    pl_start_motion((Fighter *)p, 1, 10);
-    p->vel.y = -5.0f;
-    p->acc.y = 0.5f;
+    pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, 10);
+    fighter->vel.y = -5.0f;
+    fighter->acc.y = 0.5f;
 }
 
-void pl_jack_mode01_03_update(Pl_3 *p)
+/* Floats for 60 frames: slower and slower down, then faster again. Lands at any time. */
+void pl_jack_mode01_03_update(Pl_3 *fighter)
 {
-    if (p->vel.y <= 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_change_state((Fighter *)p, 6, 0);
+    if (fighter->vel.y <= 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
         return;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    pl_step_motion((Fighter *)p);
-    switch (p->phase) {
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    pl_step_motion((Fighter *)fighter);
+    switch (fighter->step) {
     case 0:
-        p->ff0 = 30;
-        p->phase = 1;
+        fighter->count_b = 30;
+        fighter->step = 1;
     case 1:
-        if (--p->ff0 == 0) {
-            p->acc.y = -0.5f;
-            p->ff0 = 30;
-            p->phase = 2;
+        if (--fighter->count_b == 0) {
+            fighter->acc.y = -0.5f;
+            fighter->count_b = 30;
+            fighter->step = 2;
         }
         break;
     case 2:
         break;
     case 3:
-        pl_end_action_choose_state((Fighter *)p);
+        pl_end_action_choose_state((Fighter *)fighter);
         break;
     }
 }
 
-void pl_jack_mode04_phase0(Pl_3 *p)
+/* After the start motion: dives straight down. */
+void pl_jack_mode04_phase0(Pl_3 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_start_motion((Fighter *)p, 1, 54);
-        p->f71a8 = p->f71a9 = 1;
-        p->vel.x = p->acc.x = p->vel.z = p->acc.z = 0.0f;
-        p->vel.y = -10.0f;
-        p->acc.y = -1.0f;
-        p->f108 = 0;
-        p->phase++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->vel.x = fighter->acc.x = fighter->vel.z = fighter->acc.z = 0.0f;
+        fighter->vel.y = -10.0f;
+        fighter->acc.y = -1.0f;
+        fighter->hit_count = 0;
+        fighter->step++;
     }
 }
 
-void pl_jack_mode04_phase1(Pl_3 *p)
+/* Dive: drifts toward an opponent within 200 units. A hit goes on to phase 2, the ground to phase 3. */
+void pl_jack_mode04_phase1(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
     if (g_fighter_distance < 200.0f) {
-        p->pos.x += (p->link->pos.x - p->pos.x) / 8.0f;
-        p->pos.z += (p->link->pos.z - p->pos.z) / 8.0f;
+        fighter->pos.x += (fighter->opponent->pos.x - fighter->pos.x) / 8.0f;
+        fighter->pos.z += (fighter->opponent->pos.z - fighter->pos.z) / 8.0f;
     }
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (pl_landed((Fighter *)p, 0.0f)) {
-        pl_start_motion((Fighter *)p, 1, 56);
-        p->phase = 3;
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE_END);
+        fighter->step = 3;
     }
-    if (p->f108 && pl_get_hit_count_of_opponent(p) == 1) {
-        p->f108 = 0;
-        p->phase = 2;
-    }
-}
-
-void pl_jack_mode04_phase2(Pl_3 *p)
-{
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (pl_landed((Fighter *)p, 0.0f)) {
-        pl_start_motion((Fighter *)p, 1, 55);
-        p->phase++;
+    if (fighter->hit_count && pl_get_hit_count_of_opponent(fighter) == 1) {
+        fighter->hit_count = 0;
+        fighter->step = 2;
     }
 }
 
-void pl_jack_wait_anim_end(Pl_3 *p)
+/* Falls on after the hit. */
+void pl_jack_mode04_phase2(Pl_3 *fighter)
 {
-    if (pl_step_motion((Fighter *)p))
-        pl_end_action_choose_state((Fighter *)p);
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_start_motion((Fighter *)fighter, MOT_BANK_ATTACK, MOT_DIVE_NEXT);
+        fighter->step++;
+    }
 }
 
-void pl_jack_mode04_update(Pl_3 *p)
+/* Waits for the end of the motion. */
+void pl_jack_wait_anim_end(Pl_3 *fighter)
 {
-    switch (p->phase) {
+    if (pl_step_motion((Fighter *)fighter))
+        pl_end_action_choose_state((Fighter *)fighter);
+}
+
+/* Move class 4: dive from the air. */
+void pl_jack_mode04_update(Pl_3 *fighter)
+{
+    switch (fighter->step) {
     case 0:
-        pl_jack_mode04_phase0(p);
+        pl_jack_mode04_phase0(fighter);
         break;
     case 1:
-        pl_jack_mode04_phase1(p);
+        pl_jack_mode04_phase1(fighter);
         break;
     case 2:
-        pl_jack_mode04_phase2(p);
+        pl_jack_mode04_phase2(fighter);
         break;
     case 3:
-        pl_jack_wait_anim_end(p);
+        pl_jack_wait_anim_end(fighter);
         break;
     }
 }
 
-void pl_jack_mode12_phase0(Pl_3 *p, float vy, float ay)
+/* Computes a jump that comes down on the opponent: the flight time follows from the start speed, the gravity and
+   the height difference, and the distance (at most 800) is spread over it. */
+void pl_jack_mode12_phase0(Pl_3 *fighter, float speed_y, float gravity)
 {
-    float d;
-    float t;
-    float h;
+    float dist;
+    float time;
+    float height;
 
-    d = g_fighter_distance;
-    if (d <= 1.0f)
-        d = 1.0f;
-    if (d >= 800.0f)
-        d = 800.0f;
-    t = -(vy / ay);
-    h = (vy * t - ay * t * t) / 2.0f;
-    h += FABS(p->pos.y - p->link->pos.y);
-    p->f7254[0] = h;
-    p->f7254[1] = math_signed_sqrt(p->f7254[0] * 2.0f / -ay) + t;
-    d /= p->f7254[1];
-    p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * d;
-    p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * d;
-    p->vel.y = vy;
-    p->acc.y = ay;
-    p->acc.x = p->acc.z = 0.0f;
+    dist = g_fighter_distance;
+    if (dist <= 1.0f)
+        dist = 1.0f;
+    if (dist >= 800.0f)
+        dist = 800.0f;
+    time = -(speed_y / gravity);
+    height = (speed_y * time - gravity * time * time) / 2.0f;
+    height += FABS(fighter->pos.y - fighter->opponent->pos.y);
+    fighter->f7254[0] = height;
+    fighter->f7254[1] = math_signed_sqrt(fighter->f7254[0] * 2.0f / -gravity) + time;
+    dist /= fighter->f7254[1];
+    fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * dist;
+    fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * dist;
+    fighter->vel.y = speed_y;
+    fighter->acc.y = gravity;
+    fighter->acc.x = fighter->acc.z = 0.0f;
 }
 
-void pl_jack_mode12_jump_at_opponent(Pl_3 *p)
+/* Jack mode 12: waits, then jumps at the opponent */
+void pl_jack_mode12_jump_at_opponent(Pl_3 *fighter)
 {
-    p->f2d9 = 2;
-    pl_step_motion((Fighter *)p);
-    if (--p->fec <= 0) {
-        p->f71bc = 2;
-        p->rot.y = pl_angle_to_opponent((Fighter *)p);
-        pl_jack_mode12_phase0(p, 35.0f, -3.5f);
-        pl_start_motion((Fighter *)p, 1, -105);
-        p->f71a8 = p->f71a9 = 1;
-        p->fec = 10;
-        p->phase++;
+    fighter->special_flag = PUSH_OFF;
+    pl_step_motion((Fighter *)fighter);
+    if (--fighter->timer <= 0) {
+        fighter->ground_mode = GROUND_AIR;
+        fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+        pl_jack_mode12_phase0(fighter, 35.0f, -3.5f);
+        pl_start_motion((Fighter *)fighter, 1, -105);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->timer = 10;
+        fighter->step++;
     }
 }
 
-void pl_jack_mode12_phase1(Pl_3 *p)
+/* In the air: a hit starts the follow-up, the ground ends the move. */
+void pl_jack_mode12_phase1(Pl_3 *fighter)
 {
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    pl_step_motion((Fighter *)p);
-    if (p->f108 && pl_get_hit_count_of_opponent(p) == 1) {
-        p->f108 = 0;
-        pl_start_motion((Fighter *)p, 1, -91);
-        p->f71a8 = p->f71a9 = 1;
-        p->phase++;
-    } else if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_change_state((Fighter *)p, 6, 0);
-        p->phase++;
-        p->phase++;
-        p->phase++;
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->hit_count && pl_get_hit_count_of_opponent(fighter) == 1) {
+        fighter->hit_count = 0;
+        pl_start_motion((Fighter *)fighter, 1, -91);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->step++;
+    } else if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
+        fighter->step++;
+        fighter->step++;
+        fighter->step++;
     }
 }
 
-void pl_jack_mode12_phase2(Pl_3 *p)
+/* After the hit: jumps off backwards. */
+void pl_jack_mode12_phase2(Pl_3 *fighter)
 {
-    if (pl_step_motion((Fighter *)p)) {
-        pl_start_motion((Fighter *)p, 1, -90);
-        p->f71a8 = p->f71a9 = 1;
-        p->vel.x = -(math_cos_angle16(-p->rot.y + 0x14000) * 5.0f);
-        p->vel.z = -(math_sin_angle16(-p->rot.y + 0x14000) * 5.0f);
-        p->vel.y = 20.0f;
-        p->acc.y = -1.0f;
-        p->acc.x = p->acc.z = 0.0f;
-        p->phase++;
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_start_motion((Fighter *)fighter, 1, -90);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->vel.x = -(math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 5.0f);
+        fighter->vel.z = -(math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 5.0f);
+        fighter->vel.y = 20.0f;
+        fighter->acc.y = -1.0f;
+        fighter->acc.x = fighter->acc.z = 0.0f;
+        fighter->step++;
     }
 }
 
-void pl_jack_mode12_phase3(Pl_3 *p)
+/* Jack mode 12 phase 3: falls and lands */
+void pl_jack_mode12_phase3(Pl_3 *fighter)
 {
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    pl_step_motion((Fighter *)p);
-    if (p->vel.y < 0.0f && pl_landed((Fighter *)p, 0.0f)) {
-        pl_change_state((Fighter *)p, 6, 0);
-        p->phase++;
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    pl_step_motion((Fighter *)fighter);
+    if (fighter->vel.y < 0.0f && pl_landed((Fighter *)fighter, 0.0f)) {
+        pl_change_state((Fighter *)fighter, PL_STATE_LAND, 0);
+        fighter->step++;
     }
 }
 
-void pl_jack_wait_anim_end_b(Pl_3 *p)
+/* Waits for the end of the motion (second copy). */
+void pl_jack_wait_anim_end_b(Pl_3 *fighter)
 {
-    if (pl_step_motion((Fighter *)p))
-        pl_end_action_choose_state((Fighter *)p);
+    if (pl_step_motion((Fighter *)fighter))
+        pl_end_action_choose_state((Fighter *)fighter);
 }
 
-void pl_jack_mode12_update(Pl_3 *p)
+/* Move classes 7 and 12: the jump attack. */
+void pl_jack_mode12_update(Pl_3 *fighter)
 {
-    switch (p->phase) {
+    switch (fighter->step) {
     case 0:
-        pl_jack_mode12_jump_at_opponent(p);
+        pl_jack_mode12_jump_at_opponent(fighter);
         break;
     case 1:
-        pl_jack_mode12_phase1(p);
+        pl_jack_mode12_phase1(fighter);
         break;
     case 2:
-        pl_jack_mode12_phase2(p);
+        pl_jack_mode12_phase2(fighter);
         break;
     case 3:
-        pl_jack_mode12_phase3(p);
+        pl_jack_mode12_phase3(fighter);
         break;
     case 4:
-        pl_jack_wait_anim_end_b(p);
+        pl_jack_wait_anim_end_b(fighter);
         break;
     }
 }
 
-void pl_jack_stretch_combo_start(Pl_3 *p)
+/* Unused Jack stretch punch combo: after the start motion turns to the opponent and approaches at 10 units per
+   frame. */
+void pl_jack_stretch_combo_start(Pl_3 *fighter)
 {
-    p->f71bc = 2;
-    pl_apply_motion_translation((Fighter *)p);
-    if (pl_step_motion((Fighter *)p)) {
-        pl_start_motion((Fighter *)p, 1, -99);
-        p->f71a8 = p->f71a9 = 1;
-        p->f710b = (p->f710b, 1);
-        p->f710c = (p->f710c, 1);
-        p->rot.y = (unsigned short)(p->rot.y + 0x8000);
-        pl_turn_to_opponent((Fighter *)p, 0x1555);
-        p->rot.y = pl_angle_to_opponent((Fighter *)p);
-        p->f7250 = p->f722c;
-        if (p->f7250 <= 100.0f)
-            p->f7250 = 100.0f;
-        if (p->f7250 >= 500.0f)
-            p->f7250 = 500.0f;
-        p->f7250 = p->f7250 - (200.0f - p->f7250) / 4.0f;
-        p->f7250 = p->f7250 / 20.0f;
-        p->vel.x = math_cos_angle16(-p->rot.y + 0x14000) * 10.0f;
-        p->vel.y = 0.0f;
-        p->vel.z = math_sin_angle16(-p->rot.y + 0x14000) * 10.0f;
-        p->acc.x = p->acc.y = p->acc.z = 0.0f;
-        p->fec = 5;
-        p->phase++;
+    fighter->ground_mode = GROUND_AIR;
+    pl_apply_motion_translation((Fighter *)fighter);
+    if (pl_step_motion((Fighter *)fighter)) {
+        pl_start_motion((Fighter *)fighter, 1, -99);
+        fighter->motion_dirty_a = fighter->motion_dirty_b = 1;
+        fighter->effect_flag_b = (fighter->effect_flag_b, 1);
+        fighter->effect_flag_c = (fighter->effect_flag_c, 1);
+        fighter->rot.y = (unsigned short)(fighter->rot.y + ANGLE_180);
+        pl_turn_to_opponent((Fighter *)fighter, 0x1555);
+        fighter->rot.y = pl_angle_to_opponent((Fighter *)fighter);
+        fighter->ground_speed = fighter->opponent_dist;
+        if (fighter->ground_speed <= 100.0f)
+            fighter->ground_speed = 100.0f;
+        if (fighter->ground_speed >= 500.0f)
+            fighter->ground_speed = 500.0f;
+        fighter->ground_speed = fighter->ground_speed - (200.0f - fighter->ground_speed) / 4.0f;
+        fighter->ground_speed = fighter->ground_speed / 20.0f;
+        fighter->vel.x = math_cos_angle16(-fighter->rot.y + HEADING_BASE) * 10.0f;
+        fighter->vel.y = 0.0f;
+        fighter->vel.z = math_sin_angle16(-fighter->rot.y + HEADING_BASE) * 10.0f;
+        fighter->acc.x = fighter->acc.y = fighter->acc.z = 0.0f;
+        fighter->timer = 5;
+        fighter->step++;
     }
 }
 
-void pl_jack_stretch_combo_approach(Pl_3 *p)
+/* Unused Jack stretch punch combo: approaches for 5 frames. */
+void pl_jack_stretch_combo_approach(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (--p->fec == 0) {
-        p->fec = 3;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->timer = 3;
+        fighter->step++;
     }
 }
 
-void pl_jack_stretch_combo_stretch_a(Pl_3 *p)
+/* Unused Jack stretch punch combo: stretches arm A for 3 frames. */
+void pl_jack_stretch_combo_stretch_a(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    p->mats[p->f71f1][11].scale.y += 1.0f;
-    p->mats[p->f71f1][12].scale.z = 1.0f / p->mats[p->f71f1][11].scale.y;
-    if (--p->fec == 0) {
-        p->fec = 3;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    fighter->mats[fighter->power_form][11].scale.y += 1.0f;
+    fighter->mats[fighter->power_form][12].scale.z =
+        1.0f / fighter->mats[fighter->power_form][11].scale.y;
+    if (--fighter->timer == 0) {
+        fighter->timer = 3;
+        fighter->step++;
     }
 }
 
-void pl_jack_stretch_combo_hold_a(Pl_3 *p)
+/* Unused Jack stretch punch combo: holds the first punch for a few frames */
+void pl_jack_stretch_combo_hold_a(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    if (--p->fec == 0) {
-        p->fec = 3;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    if (--fighter->timer == 0) {
+        fighter->timer = 3;
+        fighter->step++;
     }
 }
 
-void pl_jack_stretch_combo_retract_a(Pl_3 *p)
+/* Unused Jack stretch punch combo: shortens arm A */
+void pl_jack_stretch_combo_retract_a(Pl_3 *fighter)
 {
-    pl_step_motion((Fighter *)p);
-    pl_apply_velocity((Fighter *)p);
-    pl_apply_acceleration((Fighter *)p);
-    p->mats[p->f71f1][11].scale.y -= 0.59999996f;
-    p->mats[p->f71f1][12].scale.z = 1.0f / p->mats[p->f71f1][11].scale.y;
-    if (--p->fec == 0) {
-        p->fec = 2;
-        p->phase++;
+    pl_step_motion((Fighter *)fighter);
+    pl_apply_velocity((Fighter *)fighter);
+    pl_apply_acceleration((Fighter *)fighter);
+    fighter->mats[fighter->power_form][11].scale.y -= 0.59999996f;
+    fighter->mats[fighter->power_form][12].scale.z =
+        1.0f / fighter->mats[fighter->power_form][11].scale.y;
+    if (--fighter->timer == 0) {
+        fighter->timer = 2;
+        fighter->step++;
     }
 }

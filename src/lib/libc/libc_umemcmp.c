@@ -4,9 +4,11 @@ int umemcmp(const unsigned char *a, const unsigned char *b, size_t n)
 {
     size_t i;
     const unsigned char *p = b;
-    if (n == 0) return 0;
+    if (n == 0)
+        return 0;
     for (i = 0; i < n; i++) {
-        if (*a++ != *p++) break;
+        if (*a++ != *p++)
+            break;
     }
     return a[-1] - p[-1];
 }

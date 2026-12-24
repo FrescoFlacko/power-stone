@@ -1,5 +1,6 @@
 /* @unit 0c05eea0-0c05f6d8 @bss 0c494b18-0c494d1c -macsave=1 -extra=a=400 -nosize */
 #include "game/game.h"
+#include "../include/ps1_ui_constants.h"
 
 typedef struct {
     unsigned char cmd;
@@ -17,8 +18,8 @@ typedef struct {
     signed char v[4];
 } B4;
 typedef struct {
-    float f0;
-    float f4;
+    float start;
+    float end;
     int color;
 } FogParam;
 
@@ -66,6 +67,7 @@ void fxslot_clear_all(void)
     g_light_dim_timer = 0;
 }
 
+/* Initialises all light slots */
 void fxslot_init_all(void)
 {
     int i;
@@ -76,67 +78,70 @@ void fxslot_init_all(void)
     fxslot_clear_all();
 }
 
-LightSlot *fxslot_start(signed char idx, unsigned char prio, signed char p3, int fixed, float scale,
-                        Color *color, LightKey *keys)
+LightSlot *fxslot_start(signed char idx, unsigned char prio, signed char slot, int fixed,
+                        float scale, Color *color, LightKey *keys)
 {
-    LightSlot *s = &g_fxslots[idx];
+    LightSlot *light = &g_fxslots[idx];
 
-    if (prio >= s->prio) {
-        s->active = 1;
-        s->kind = 0;
-        s->prio = prio;
-        s->key = 1;
-        s->fixed = fixed;
-        s->keys = (void *)keys;
-        s->scale = scale;
+    if (prio >= light->prio) {
+        light->active = 1;
+        light->kind = 0;
+        light->prio = prio;
+        light->key = 1;
+        light->fixed = fixed;
+        light->keys = (void *)keys;
+        light->scale = scale;
         if (keys != 0) {
-            s->time = keys[s->key].arg;
+            light->time = keys[light->key].arg;
         }
-        s->timer = 0;
-        (*(Color *)&s->color) = *color;
-        s->slot = p3;
+        light->timer = 0;
+        (*(Color *)&light->color) = *color;
+        light->slot = slot;
     }
-    return s;
+    return light;
 }
 
+/* Starts a light bound to a fighter */
 void fxslot_start_player_light(signed char player_idx)
 {
     signed char slots[2];
-    signed char id;
-    int n;
+    signed char light_id;
+    int unused_n;
     signed char *slot;
-    signed char *b;
-    int c;
+    signed char *slot_base;
+    int unused_c;
 
-    b = slots;
+    slot_base = slots;
     *(B2 *)&slots = k_light_player_slots;
-    id = k_light_index_by_form[(g_players[player_idx].chara << 1) + g_players[player_idx].power_form];
-    if (slot = b + player_idx, id == -1) {
+    light_id = k_light_index_by_form[(g_players[player_idx].chara << 1) +
+                                     g_players[player_idx].power_form];
+    if (slot = slot_base + player_idx, light_id == -1) {
         fxslot_start(*slot, 128, 3, 0, 1.0f, &k_light_white[0], k_light_keys_player[0]);
         g_fxslots[*slot].kind = 1;
-    } else if (id == -2) {
+    } else if (light_id == -2) {
         fxslot_start(*slot, 128, 3, 0, 1.0f, &k_light_white[0],
                      k_light_keys_player_by_stage[k_light_player_keys_by_stage.v[g_stage_id]]);
         g_fxslots[*slot].kind = 0;
     } else {
-        fxslot_start(*slot, 128, 3, 0, 1.0f, &k_light_white[0], k_light_keys_player[id]);
+        fxslot_start(*slot, 128, 3, 0, 1.0f, &k_light_white[0], k_light_keys_player[light_id]);
         g_fxslots[*slot].kind = 0;
     }
 }
 
+/* Starts a light of the stage */
 void fxslot_start_stage_light(signed char stage_id, int unused)
 {
-    signed char id;
+    signed char light_id;
 
-    id = k_light_stage_defs[stage_id][0];
-    if (id >= 0) {
-        if (id == 0) {
+    light_id = k_light_stage_defs[stage_id][0];
+    if (light_id >= 0) {
+        if (light_id == 0) {
             fxslot_start(0, 128, k_light_stage_defs[stage_id][1], 0, 1.0f, &k_light_white[0],
                          k_light_keys_stage[0]);
             g_fxslots[0].kind = 1;
         } else {
             fxslot_start(0, 128, k_light_stage_defs[stage_id][1], 0, 1.0f, &k_light_white[0],
-                         k_light_keys_stage[id]);
+                         k_light_keys_stage[light_id]);
         }
     } else {
         g_fxslots[0].active = 0;
@@ -144,6 +149,7 @@ void fxslot_start_stage_light(signed char stage_id, int unused)
     g_fxslots[0].ambience = k_light_stage_ambience[stage_id];
 }
 
+/* Turns the fog off */
 void gfx_fog_disable(void)
 {
     int i;
@@ -156,6 +162,7 @@ void gfx_fog_disable(void)
     gfx_set_fog_density(0x0000FF09);
 }
 
+/* Sets the default fog density ramp */
 void gfx_fog_set_default_ramp(void)
 {
     int i;
@@ -174,34 +181,36 @@ void gfx_fog_set_default_ramp(void)
     gfx_set_fog_density(0x0000FF0E);
 }
 
-void gfx_fog_set_ramp(float f4, float f5, int color)
+/* Sets a fog density ramp */
+void gfx_fog_set_ramp(float start, float end, int color)
 {
     int i;
-    int n;
-    float tmp;
+    int count;
+    float unit;
 
-    tmp = f4 / 16384.0f;
-    n = (int)(128.0f - math_signed_sqrt(f5 / tmp));
-    n &= 0x7F;
-    for (i = 0; i < n; i++) {
-        g_fog_table_none[i] = 1.0f - (float)i / (float)n;
+    unit = start / 16384.0f;
+    count = (int)(128.0f - math_signed_sqrt(end / unit));
+    count &= 0x7F;
+    for (i = 0; i < count; i++) {
+        g_fog_table_none[i] = 1.0f - (float)i / (float)count;
     }
-    for (i = n; i < 129; i++) {
+    for (i = count; i < 129; i++) {
         g_fog_table_none[i] = 0.0f;
     }
     thunk_kmSetFogTable(g_fog_table_none);
     gfx_set_fog_color(color);
-    gfx_set_fog_density_float(f4);
+    gfx_set_fog_density_float(start);
 }
 
+/* Sets up the lights of a scene */
 void fxslot_setup_scene_lights(signed char mode, signed char stage_id)
 {
-    B4 tbl;
+    B4 flags;
 
-    tbl = k_light_scene_flags;
+    flags = k_light_scene_flags;
     fxslot_clear_all();
     switch (mode) {
-    case 1:
+    case SCENE_LIGHTS_SELECT:
         switch (stage_id) {
         case 0:
         case 1:
@@ -218,7 +227,7 @@ void fxslot_setup_scene_lights(signed char mode, signed char stage_id)
             break;
         }
         break;
-    case 2:
+    case SCENE_LIGHTS_MATCH:
         fxslot_start_stage_light(stage_id, 0);
         fxslot_start_player_light(0);
         fxslot_start_player_light(1);
@@ -228,17 +237,20 @@ void fxslot_setup_scene_lights(signed char mode, signed char stage_id)
         g_fxslots[7].active = 0;
         fxslot_start(5, 128, 3, 0, 1.0f, &k_light_white[0], k_light_keys_stage[0]);
         g_fxslots[5].kind = 1;
-        if ((*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).f0 >= 0.0f) {
+        if ((*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).start >=
+            0.0f) {
             gfx_fog_set_ramp(
-                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).f0,
-                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).f4,
-                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).color);
+                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12)))
+                    .start,
+                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12))).end,
+                (*(FogParam *)((char *)k_fog_params_by_stage + (unsigned char)(stage_id * 12)))
+                    .color);
             return;
         } else {
             gfx_fog_disable();
             return;
         }
-    case 3:
+    case SCENE_LIGHTS_MENU:
         fxslot_start(0, 128, 3, 0, 1.0f, &k_light_white[0], k_light_keys_scene[0]);
         g_fxslots[0].kind = 1;
         g_fxslots[1].active = 0;
@@ -268,10 +280,11 @@ void fxslot_setup_scene_lights(signed char mode, signed char stage_id)
     gfx_fog_disable();
 }
 
-LightSlot *fxslot_start_keyed_light(unsigned char prio, signed char p3, short n, int fixed, float scale,
-                        Color *color)
+/* Starts a light driven by colour keys */
+LightSlot *fxslot_start_keyed_light(unsigned char prio, signed char slot, short key_set, int fixed,
+                                    float scale, Color *color)
 {
-    LightKey *keys = k_light_keys_all[n];
+    LightKey *keys = k_light_keys_all[key_set];
 
     if (g_light_free_slot == 3) {
         g_light_free_slot = 4;
@@ -291,20 +304,23 @@ LightSlot *fxslot_start_keyed_light(unsigned char prio, signed char p3, short n,
             }
         }
     }
-    return fxslot_start(g_light_free_slot, prio, p3, fixed, scale, color, keys);
+    return fxslot_start(g_light_free_slot, prio, slot, fixed, scale, color, keys);
 }
 
-LightSlot *fxslot_start_keyed_light_preset(unsigned char prio, signed char p3, short n, int fixed, float scale,
-                        signed char c)
+/* Starts a keyed light from a preset */
+LightSlot *fxslot_start_keyed_light_preset(unsigned char prio, signed char slot, short key_set,
+                                           int fixed, float scale, signed char preset)
 {
-    return fxslot_start_keyed_light(prio, p3, n, fixed, scale, &k_light_preset_colors[c]);
+    return fxslot_start_keyed_light(prio, slot, key_set, fixed, scale,
+                                    &k_light_preset_colors[preset]);
 }
 
-LightSlot *fxslot_start_point_light(unsigned char prio, signed char p3, Color *color, Vec3 *pos, float scale,
-                        short time)
+/* Starts a moving point light */
+LightSlot *fxslot_start_point_light(unsigned char prio, signed char slot, Color *color, Vec3 *pos,
+                                    float scale, short time)
 {
     Vec3 zero;
-    LightSlot *s;
+    LightSlot *light;
 
     zero = k_light_zero_vec;
     if (g_light_free_slot == 3) {
@@ -325,15 +341,16 @@ LightSlot *fxslot_start_point_light(unsigned char prio, signed char p3, Color *c
             }
         }
     }
-    s = fxslot_start(g_light_free_slot, prio, p3, 0, scale, color, 0);
-    s->pos = *pos;
-    s->time = time;
-    s->pos_vel = zero;
-    s->target = zero;
-    s->target_vel = zero;
+    light = fxslot_start(g_light_free_slot, prio, slot, 0, scale, color, 0);
+    light->pos = *pos;
+    light->time = time;
+    light->pos_vel = zero;
+    light->target = zero;
+    light->target_vel = zero;
 }
 
-void fxslot_start_point_light_preset(signed char c, Vec3 *pos, short time, float scale)
+/* Starts a point light from a preset */
+void fxslot_start_point_light_preset(signed char preset, Vec3 *pos, short time, float scale)
 {
-    fxslot_start_point_light(128, 0, &k_light_preset_colors[c], pos, scale, time);
+    fxslot_start_point_light(128, 0, &k_light_preset_colors[preset], pos, scale, time);
 }

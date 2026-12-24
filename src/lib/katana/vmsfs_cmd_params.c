@@ -16,7 +16,9 @@ extern VmsWorker vmsfs_workers[8];
 
 void vmsfs_c_setcompletecallback(int callback)
 {
-    struct { VmsWorker *base; } first;
+    struct {
+        VmsWorker *base;
+    } first;
     register VmsWorker *worker;
     register unsigned int stride = sizeof(*worker);
     VmsWorker *end;
@@ -32,7 +34,9 @@ void vmsfs_c_setcompletecallback(int callback)
 
 void vmsfs_c_setprogresscallback(int callback)
 {
-    struct { VmsWorker *base; } first;
+    struct {
+        VmsWorker *base;
+    } first;
     register VmsWorker *worker;
     register unsigned int stride = sizeof(*worker);
     VmsWorker *end;
@@ -48,7 +52,9 @@ void vmsfs_c_setprogresscallback(int callback)
 
 void vmsfs_c_setcallbackparam(int param)
 {
-    struct { VmsWorker *base; } first;
+    struct {
+        VmsWorker *base;
+    } first;
     register VmsWorker *worker;
     register unsigned int stride = sizeof(*worker);
     VmsWorker *end;

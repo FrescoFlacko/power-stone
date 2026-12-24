@@ -1,6 +1,8 @@
 /* @unit 0c0b5a5c-0c0b5d60 -extra=a=400 */
+/* Gimmick 41: a part that drops an item when a fighter is thrown against it. */
 #include "game/globals.h"
 #include "game/protos.h"
+#include "../include/ps1_constants.h"
 
 typedef struct {
     char p00[2];
@@ -13,7 +15,7 @@ struct Obj {
     unsigned char active; /* 0x000 */
     unsigned char visible; /* 0x001 */
     unsigned char cls;
-    signed char id; /* 0x003 */
+    signed char slot; /* 0x003 */
     signed char kind; /* 0x004 */
     unsigned char prio; /* 0x005 */
     short flags; /* 0x006 */
@@ -33,133 +35,137 @@ struct Obj {
     Vec3 tint; /* 0x060 */
     char p6c[0xEC - 0x6C];
     short timer; /* 0x0EC */
-    short fee;
-    short ff0;
-    short ff2;
+    short count_a;
+    short count_b;
+    short count_c;
     char pf4[0x101 - 0xF4];
-    signed char f101; /* 0x101 */
-    unsigned char f102; /* 0x102 */
+    signed char hit_a; /* 0x101 */
+    unsigned char hit_b; /* 0x102 */
     char p103[2];
     signed char f105; /* 0x105 */
     signed char f106; /* 0x106 */
     signed char f107; /* 0x107 */
     char p108[0x274 - 0x108];
-    float f274; /* 0x274 */
+    float ground_contact; /* 0x274 */
     char p278[0x2DC - 0x278];
     signed char nparts; /* 0x2DC */
     char p2dd[3];
     ObjPart *part[10]; /* 0x2E0 */
-    Layout *layout; /* 0x308 */
+    Layout *rec; /* 0x308 */
 };
 void stage_gimmick_41_update(Obj *o);
 void stage_gimmick_41_spawn_b(Obj *src, char id);
 void stage_gimmick_41_update_b(Obj *o);
 
+/* Gimmick 41: creates the waiting part. */
 void stage_gimmick_41_spawn(Layout *layout)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(4, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = 2;
-        o->flags = 5;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->update = stage_gimmick_41_update;
-        o->kind = 15;
-        o->layout = layout;
-        o->f102 = layout->f5;
-        o->f105 = 1;
-        o->f106 = 1;
-        o->f107 = 0;
-        stage_obj_load_layout_pos((GameObject *)o);
-        o->scale = k_gimmick_41_scale;
-        o->vel = k_gimmick_41_vel;
-        obj_part_set_model(o->part[0], &g_res_stage_b, layout->model);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 15;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_GIMMICK, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = SLOT_NONE;
+        obj->flags = DRAW_POS | DRAW_ROT_Y;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->update = stage_gimmick_41_update;
+        obj->kind = 15;
+        obj->rec = layout;
+        obj->hit_b = layout->f5;
+        obj->f105 = 1;
+        obj->f106 = 1;
+        obj->f107 = 0;
+        stage_obj_load_layout_pos((GameObject *)obj);
+        obj->scale = k_gimmick_41_scale;
+        obj->vel = k_gimmick_41_vel;
+        obj_part_set_model(obj->part[0], &g_res_stage_b, layout->model);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS_ROT;
     }
 }
 
-void stage_gimmick_41_update(Obj *o)
+/* Gimmick 41: waits for a fighter in the wall bounce. */
+void stage_gimmick_41_update(Obj *obj)
 {
-    Fighter *pl;
+    Fighter *fighter;
 
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        if ((pl = (Fighter *)obj_find_hitting_player((GameObject *)o)) != 0) {
-            stage_gimmick_41_spawn_b(o, 1 - pl->slot);
-            o->state++;
+        if ((fighter = (Fighter *)obj_find_hitting_player((GameObject *)obj)) != 0) {
+            stage_gimmick_41_spawn_b(obj, 1 - fighter->slot);
+            obj->state++;
         }
         break;
     case 1:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }
 
-void stage_gimmick_41_spawn_b(Obj *src, char id)
+/* Gimmick 41: creates the loose part. */
+void stage_gimmick_41_spawn_b(Obj *parent, char id)
 {
-    Obj *o;
+    Obj *obj;
 
-    if ((o = (Obj *)obj_create(2, 1, 1, 0)) != 0) {
-        o->active = 1;
-        o->visible = 1;
-        o->id = id;
-        o->flags = 5;
-        o->prio = 25;
-        o->state = 0;
-        o->sub = 0;
-        o->update = stage_gimmick_41_update_b;
-        o->kind = 15;
-        o->layout = src->layout;
-        o->f102 = 172;
-        o->f105 = 1;
-        o->f106 = 1;
-        o->f107 = 0;
-        o->pos = src->pos;
-        o->rot = src->rot;
-        o->scale = k_gimmick_41_scale;
-        o->vel.y = -2.0f;
-        o->timer = 30;
-        obj_part_set_model(o->part[0], &g_res_stage_b, src->layout->model);
-        o->part[0]->active = 1;
-        o->part[0]->flags = 0x401;
-        o->part[0]->color.a = 1.0f;
+    if ((obj = (Obj *)obj_create(OBJ_CLASS_STAGE, 1, 1, 0)) != 0) {
+        obj->active = 1;
+        obj->visible = 1;
+        obj->slot = id;
+        obj->flags = DRAW_POS | DRAW_ROT_Y;
+        obj->prio = LIGHTS_DEFAULT;
+        obj->state = 0;
+        obj->sub = 0;
+        obj->update = stage_gimmick_41_update_b;
+        obj->kind = 15;
+        obj->rec = parent->rec;
+        obj->hit_b = 172;
+        obj->f105 = 1;
+        obj->f106 = 1;
+        obj->f107 = 0;
+        obj->pos = parent->pos;
+        obj->rot = parent->rot;
+        obj->scale = k_gimmick_41_scale;
+        obj->vel.y = -2.0f;
+        obj->timer = 30;
+        obj_part_set_model(obj->part[0], &g_res_stage_b, parent->rec->model);
+        obj->part[0]->active = 1;
+        obj->part[0]->flags = DRAW_POS | DRAW_ALPHA;
+        obj->part[0]->color.a = 1.0f;
     }
 }
 
-void stage_gimmick_41_update_b(Obj *o)
+/* Gimmick 41: shakes for 30 frames, falls, breaks and leaves an item. */
+void stage_gimmick_41_update_b(Obj *obj)
 {
-    switch (o->state) {
+    switch (obj->state) {
     case 0:
-        o->part[0]->pos.x = o->timer % 2 ? -5.0f : 5.0f;
-        if (--o->timer <= 0) {
-            o->state++;
-            o->part[0]->pos.x = 0.0f;
+        obj->part[0]->pos.x = obj->timer % 2 ? -5.0f : 5.0f;
+        if (--obj->timer <= 0) {
+            obj->state++;
+            obj->part[0]->pos.x = 0.0f;
         }
         break;
     case 1:
-        o->vel.y -= 1.0f;
-        o->pos.y += o->vel.y;
-        if (o->f274 > 0.0f) {
-            o->vel.y = 0.0f;
-            stage_obj_on_break((GameObject *)o);
-            snd_play_stage_obj_se(g_stage_id, o->id, 3);
-            fx_spawn_thrown_item_kind(&o->pos, 1);
-            o->timer = 30;
-            o->sub++;
+        obj->vel.y -= 1.0f;
+        obj->pos.y += obj->vel.y;
+        if (obj->ground_contact > 0.0f) {
+            obj->vel.y = 0.0f;
+            stage_obj_on_break((GameObject *)obj);
+            snd_play_stage_obj_se(g_stage_id, obj->slot, 3);
+            fx_spawn_thrown_item_kind(&obj->pos, 1);
+            obj->timer = 30;
+            obj->sub++;
         }
         break;
     case 2:
-        if (--o->timer < 0) {
-            o->state++;
+        if (--obj->timer < 0) {
+            obj->state++;
         }
         break;
     default:
-        obj_destroy((GameObject *)o);
+        obj_destroy((GameObject *)obj);
         break;
     }
 }

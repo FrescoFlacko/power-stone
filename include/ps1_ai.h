@@ -20,7 +20,7 @@ struct AiSlot {
     char _pad012[0x14 - 0x12];
     unsigned short timer; /* 0x014 starts at 600 */
     unsigned short f16; /* 0x016 */
-    unsigned short f18; /* 0x018 */
+    unsigned short script_var; /* 0x018 variable of the script (ops 77 to 79) */
     unsigned short timer1a; /* 0x01A */
     unsigned short timer1c; /* 0x01C */
     char _pad01E[0x24 - 0x1E];
@@ -28,7 +28,7 @@ struct AiSlot {
     signed char f25; /* 0x025 */
     short reg; /* 0x026 scratch register of the get and jump_if ops */
     unsigned short f28; /* 0x028 */
-    short f2a; /* 0x02A */
+    short choice; /* 0x02A direction or variant the running op chose */
     unsigned short script_id; /* 0x02C */
     char _pad02E[0x30 - 0x2E];
     Fighter *f30; /* 0x030 */
@@ -42,7 +42,7 @@ struct AiSlot {
     unsigned short own_form; /* 0x044 as last seen */
     unsigned short target_form; /* 0x046 */
     unsigned short own_state; /* 0x048 */
-    unsigned short difficulty; /* 0x04A debug "NANDO" */
+    unsigned short last_move_ok; /* 0x04A GameState.move_ok (phase of the round) as last seen */
     int goal_angle; /* 0x04C */
     Vec3 saved_pos; /* 0x050 */
     unsigned short idle_frames; /* 0x05C */

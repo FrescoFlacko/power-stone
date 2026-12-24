@@ -86,7 +86,7 @@ It adds an in-game **16:9 widescreen view** (`L+R+D-pad Right`) and a **frame/pe
 ## Layout
 
 ```text
-src/game/   reorganized game C units (544 units across 18 subsystems)
+src/game/   reorganized game C units (604 units across 18 subsystems)
 src/lib/    Katana, Shinobi, Kamui, NAOMI, CRI ADX/Sofdec, and SHC libc units
 include/    unified game headers (ps1_types.h, ps1_globals.h, ps1_protos.h, subsystem headers)
 dc/         Dreamcast sh-elf-gcc + SH4ZAM port, linker script, 16:9 & frame meter
@@ -95,6 +95,11 @@ overlays/   ARM AICA sound driver notes and proof of no SH-4 code overlays
 tools/      build, matching verification, shift relocatability, Kodachi, and test runners
 tests/      directed behavior tests (97.25% instruction coverage) and host/port tests
 ```
+
+Some files under `src/` keep odd C on purpose: `if (0U)` blocks that never run, `goto`s, `register`, repeated assignments.
+They steer the register and scheduling choices of Hitachi's SHC, so that the build stays byte-identical to the retail game.
+Don't tidy them away: removing one usually changes the generated code (`./build.sh` then no longer prints `MATCH`).
+Replacing one with natural C that still matches is welcome ([CONTRIBUTING.md](CONTRIBUTING.md#dead-blocks)).
 
 ## Read on
 
