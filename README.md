@@ -110,13 +110,18 @@ Replacing one with natural C that still matches is welcome ([CONTRIBUTING.md](CO
 - [MODDING.md](MODDING.md) — modifying game C and building custom discs
 - [CONTRIBUTING.md](CONTRIBUTING.md) — workflow, `.clang-format`, and verification checklist
 
-## Acknowledgements
+## Credits and acknowledgements
 
-- **[Subarasheese](https://github.com/Subarasheese/powerstone-decomp)** created the original *Power Stone* decompilation repository that this fork builds directly on — including the day-1 byte-matching build pipeline, executable & asset maps, function boundaries, initial matching units, and the complete 100% Equivalent C reference & test suite that enabled reaching full matching C.
-- **[wibo](https://github.com/decompals/wibo)** (decompals) runs Hitachi's Windows SHC toolchain natively on Linux.
-- **[decomp.me](https://decomp.me)** maintains the [compiler archive](https://github.com/decompme/compilers) for Hitachi SHC 5.x releases.
-- **[SH4ZAM](https://github.com/gyrovorbis/sh4zam)** (Falco Girgis and contributors) supplies the SH-4 math routines used by the Dreamcast GCC port.
-- **[Kodachi](https://github.com/reshaped/kodachi)** (reshaped) provides native Linux builds of Hitachi's SHC toolchain for fast opt-in matching rebuilds.
+- **[Subarasheese](https://github.com/Subarasheese/powerstone-decomp)** — created the original *Power Stone* decompilation repository that this fork builds directly on, including the day-1 byte-matching build pipeline, executable & asset maps, function boundaries, initial matching units, and the complete 100% Equivalent C reference & test suite that enabled reaching full matching C.
+- **[consolesplayingconsoles](https://github.com/consolesplayingconsoles)** (Francesc Montserrat) — [dc-decomp-kickoff](https://github.com/consolesplayingconsoles/dc-decomp-kickoff) v2.0, which bootstrapped this repository, its baseline splitting, SH-4 equivalence harness, asset maps, and build pipeline.
+- **[reshaped](https://github.com/reshaped)** — [sonic-adventure](https://github.com/reshaped/sonic-adventure) and [sonic-adventure-2](https://github.com/reshaped/sonic-adventure-2): direct inspiration and reference for the `src/` layout, `.clang-format` style, developer docs (`ENGINE.md` / `MODDING.md` / `CONTRIBUTING.md`), SHC matching patterns, readability standards, and the `sh-elf-gcc` + SH4ZAM Dreamcast port.
+- **[decompals](https://github.com/decompals)** — [wibo](https://github.com/decompals/wibo), which runs Hitachi's Windows SHC toolchain natively on Linux and makes the matching build possible.
+- **[Kodachi](https://github.com/reshaped/kodachi)** (reshaped) — native Linux builds of SHC, `asmsh`, and `lnk`, the optional fast backend of `build.sh` (`USE_KODACHI=1`).
+- **[decomp.me](https://decomp.me)** — [decompme/compilers](https://github.com/decompme/compilers), which maintains the compiler archive hosting the Hitachi SHC 5.x releases used by this build.
+- **Falco Girgis and contributors** — [SH4ZAM](https://github.com/gyrovorbis/sh4zam), supplying the SH-4 SIMD/matrix/math routines used by the modern `sh-elf-gcc` Dreamcast port (`dc/`).
+- **[Flycast](https://github.com/flyinghead/flycast)** (flyinghead and contributors) — Dreamcast emulator used to test and verify both the matching build and the modern GCC + SH4ZAM port.
+- **[GNU GCC](https://gcc.gnu.org/)** and **[GNU Binutils](https://www.gnu.org/software/binutils/)** — the open-source `sh-elf` cross-toolchain powering `make dc-disc`.
+- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** (NSA) — used for initial binary analysis and symbol recovery.
 
 ## License
 
